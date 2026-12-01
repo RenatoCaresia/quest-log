@@ -163,6 +163,13 @@ Os elementos clicáveis respondem ao mouse, ao teclado e ao toque como objetos f
 - **Reduzir movimento:** quem liga essa opção no sistema (`prefers-reduced-motion: reduce`) não vê nada subir nem afundar. O botão principal só clareia o fundo, e o secundário e o card só mudam a borda para creme.
 - **Um lugar só:** o comportamento fica dentro do componente de botão e de um utilitário para cards, nunca repetido tela a tela. Assim, mudar a subida de 2 para 3 px é uma linha.
 
+### Campos de formulário
+
+- **Rótulo** sempre visível em cima do campo, em Texto 2, caixa alta e espaçado. Placeholder nunca substitui o rótulo.
+- **Campo** com 48 px de altura e borda de 2 px em Texto 2. Com o foco, a borda fica creme e ganha o mesmo contorno ciano dos botões.
+- **Dica** embaixo, em Texto 2. **Erro** embaixo, na cor de filme (`#FF4D3D`), e a borda do campo também fica dessa cor. O texto do erro diz o que fazer, então a cor nunca é a única pista.
+- No código, tudo isso está no componente `<Campo>`, ligado ao rótulo, à dica e ao erro para os leitores de tela.
+
 ## Tokens para o Tailwind
 
 Os tokens estão no `src/app/globals.css`. Cada cor vira classe do Tailwind, como `bg-fundo`, `text-creme` e `border-borda-forte`:
