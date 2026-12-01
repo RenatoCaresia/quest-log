@@ -1,0 +1,85 @@
+# language: pt
+# Critérios da QL-01, escritos com o Renato em 01/12/2026.
+
+Funcionalidade: Criar conta e entrar
+  Como uma pessoa que quer organizar o que vê, joga e lê
+  Quero criar uma conta com e-mail e senha
+  Para que meu backlog fique salvo em qualquer dispositivo
+
+  Regra: a senha tem no mínimo 8 caracteres, no cadastro e na senha nova
+
+    Esquema do Cenário: Tamanho da senha no cadastro
+      Dado que ainda não tenho conta
+      Quando me cadastro com uma senha de <tamanho> caracteres
+      Então o cadastro é <resultado>
+
+      Exemplos:
+        | tamanho | resultado |
+        | 7       | recusado  |
+        | 8       | aceito    |
+        | 9       | aceito    |
+
+  Regra: o primeiro acesso exige confirmar o e-mail
+
+    Cenário: Cadastro pede a confirmação do e-mail
+      Dado que ainda não tenho conta
+      Quando me cadastro com um e-mail e uma senha válidos
+      Então recebo um e-mail de confirmação
+      E vejo um aviso para abrir o link que enviamos
+
+    Cenário: Abrir o link de confirmação já entra no app
+      Dado que me cadastrei e recebi o e-mail de confirmação
+      Quando abro o link do e-mail
+      Então entro no app sem digitar a senha de novo
+
+    Cenário: Entrar sem ter confirmado o e-mail
+      Dado que me cadastrei, mas não confirmei o e-mail
+      Quando tento entrar
+      Então vejo um aviso pedindo para confirmar o e-mail
+      E posso pedir um novo e-mail de confirmação
+
+  Regra: um e-mail tem uma conta só
+
+    Cenário: Cadastro com um e-mail que já tem conta
+      Dado que já existe uma conta com o e-mail "renato@email.com"
+      Quando tento me cadastrar com esse e-mail
+      Então vejo um aviso de que esse e-mail já tem conta
+      E posso ir direto para a tela de entrar
+
+  Regra: quem entrou continua logado até sair
+
+    Cenário: Voltar ao app outro dia
+      Dado que já entrei no app
+      Quando volto ao app outro dia
+      Então continuo logado
+
+    Cenário: Sair do app
+      Dado que estou logado
+      Quando saio do app
+      Então volto para a tela de entrar
+      E as páginas de dentro do app não abrem mais
+
+  Regra: o erro de login não revela se o e-mail existe
+
+    Esquema do Cenário: Mesma mensagem para e-mail errado e senha errada
+      Dado que existe uma conta confirmada com o e-mail "renato@email.com"
+      Quando tento entrar com o e-mail "<email>" e uma senha errada
+      Então vejo a mensagem "E-mail ou senha incorretos."
+
+      Exemplos:
+        | email             |
+        | renato@email.com  |
+        | ninguem@email.com |
+
+  Regra: quem esqueceu a senha cria uma nova pelo e-mail
+
+    Cenário: Pedir para recuperar a senha
+      Dado que tenho uma conta confirmada
+      Quando peço para recuperar a senha
+      Então recebo um e-mail com um link para criar uma senha nova
+
+    Cenário: Criar uma senha nova pelo link
+      Dado que recebi o e-mail de recuperação
+      Quando abro o link e crio uma senha nova válida
+      Então entro no app
+      E a senha antiga não funciona mais
