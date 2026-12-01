@@ -13,4 +13,15 @@ describe("Campo", () => {
     // Assert
     expect(campo).toBeInTheDocument();
   });
+
+  it("campo_ComDica_ADicaDescreveOCampo", () => {
+    // Arrange
+    render(<Campo rotulo="Nome de exibição" dica="Aparece no seu perfil e no story." />);
+
+    // Act
+    const campo = screen.getByRole("textbox", { name: "Nome de exibição" });
+
+    // Assert
+    expect(campo).toHaveAccessibleDescription("Aparece no seu perfil e no story.");
+  });
 });
