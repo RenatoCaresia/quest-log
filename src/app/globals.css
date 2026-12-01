@@ -1,26 +1,71 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Identidade visual do Quest Log. As regras e os contrastes estão em docs/identidade-visual.md. */
+@theme {
+  --color-fundo: #08060d;
+  --color-superficie: #14111c;
+  --color-superficie-2: #1e1a29;
+  --color-borda: #2a2438;
+  --color-borda-forte: #3a3150;
+  --color-creme: #f4ebd0;
+  --color-texto-2: #a69fb8;
+  --color-estrela: #ffcb2e;
+  --color-filme: #ff4d3d;
+  --color-serie: #ff5cc0;
+  --color-jogo: #2fe3ee;
+  --color-livro: #46ee7e;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-adventor), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* O eco: as camadas coloridas do logo aparecendo embaixo, nos momentos de vitória. */
+@utility eco {
+  box-shadow:
+    0 4px 0 var(--color-filme),
+    0 8px 0 var(--color-serie),
+    0 12px 0 var(--color-jogo),
+    0 16px 0 var(--color-livro);
+}
+
+@utility eco-botao {
+  box-shadow:
+    0 3px 0 var(--color-filme),
+    0 6px 0 var(--color-jogo);
+}
+
+@utility eco-numero {
+  text-shadow:
+    0 3px 0 var(--color-filme),
+    0 6px 0 var(--color-serie),
+    0 9px 0 var(--color-jogo),
+    0 12px 0 var(--color-livro);
+}
+
+/* Brilho de fósforo: só em títulos e números grandes, nunca em texto corrido. */
+@utility brilho {
+  text-shadow: 0 0 12px currentColor;
+}
+
+/* Linhas de varredura da TV de tubo: por cima do logo, de capas e de cards de destaque. */
+@utility linhas-de-varredura {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.32) 0 1px, transparent 1px 3px);
   }
 }
 
+html {
+  color-scheme: dark;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-fundo);
+  color: var(--color-creme);
 }
