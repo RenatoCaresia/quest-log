@@ -69,3 +69,102 @@ body {
   background: var(--color-fundo);
   color: var(--color-creme);
 }
+
+/* Botões. Estados de interação em docs/identidade-visual.md: um lugar só para mudar. */
+@layer components {
+  .botao {
+    min-height: 48px;
+    padding: 0 22px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 0.8125rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      transform 0.15s ease-out,
+      box-shadow 0.15s ease-out,
+      border-color 0.15s,
+      background-color 0.15s;
+  }
+
+  .botao:focus-visible {
+    outline: 2px solid var(--color-jogo);
+    outline-offset: 4px;
+  }
+
+  .botao-principal {
+    margin-bottom: 6px;
+    border: 0;
+    background-color: var(--color-creme);
+    color: var(--color-fundo);
+    box-shadow:
+      0 3px 0 var(--color-filme),
+      0 6px 0 var(--color-jogo);
+  }
+
+  .botao-secundario {
+    border: 2px solid var(--color-borda-forte);
+    background-color: transparent;
+    color: var(--color-creme);
+  }
+
+  /* Mouse em cima: só em telas com mouse e para quem não pediu menos movimento. */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .botao-principal:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 5px 0 var(--color-filme),
+        0 10px 0 var(--color-jogo);
+    }
+
+    .botao-secundario:hover {
+      transform: translateY(-2px);
+      border-color: var(--color-creme);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Foco pelo teclado: o mesmo destaque do mouse, mais o contorno. */
+    .botao-principal:focus-visible {
+      transform: translateY(-2px);
+      box-shadow:
+        0 5px 0 var(--color-filme),
+        0 10px 0 var(--color-jogo);
+    }
+
+    .botao-secundario:focus-visible {
+      transform: translateY(-2px);
+      border-color: var(--color-creme);
+    }
+
+    /* Clique: afunda levando o eco junto. O eco volta ao tamanho de repouso, mas nunca some. */
+    .botao-principal:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 3px 0 var(--color-filme),
+        0 6px 0 var(--color-jogo);
+    }
+
+    .botao-secundario:active {
+      transform: translateY(2px);
+    }
+  }
+
+  /* Reduzir movimento: nada sobe nem afunda, só muda a cor. */
+  @media (prefers-reduced-motion: reduce) {
+    .botao-principal:hover,
+    .botao-principal:focus-visible {
+      background-color: #fff8e6;
+    }
+
+    .botao-secundario:hover,
+    .botao-secundario:focus-visible {
+      border-color: var(--color-creme);
+    }
+  }
+}
