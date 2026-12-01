@@ -6,7 +6,7 @@ type CampoProps = Omit<ComponentProps<"input">, "id"> & {
   erro?: string;
 };
 
-export function Campo({ rotulo, dica, erro }: CampoProps) {
+export function Campo({ rotulo, dica, erro, ...resto }: CampoProps) {
   const id = useId();
   const idDica = `${id}-dica`;
   const idErro = `${id}-erro`;
@@ -15,6 +15,7 @@ export function Campo({ rotulo, dica, erro }: CampoProps) {
     <div>
       <label htmlFor={id}>{rotulo}</label>
       <input
+        {...resto}
         id={id}
         aria-describedby={descricao || undefined}
         aria-invalid={erro ? true : undefined}
