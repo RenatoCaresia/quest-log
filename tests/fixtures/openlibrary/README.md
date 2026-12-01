@@ -6,8 +6,10 @@ Os testes do adaptador da Open Library (QL-02) usam estas respostas como mocks: 
 
 | Arquivo | O que é |
 | --- | --- |
-| `busca-completa.json` | Livro encontrado com capa (`cover_i`) e número de páginas (`number_of_pages_median`) |
-| `busca-incompleta.json` | Livro encontrado, mas sem capa ou sem número de páginas |
+| `busca-completa.json` | Dom Casmurro: livro encontrado com capa (`cover_i`) e número de páginas (`number_of_pages_median`) |
+| `busca-incompleta.json` | Grande Sertão em quadrinhos: um falso positivo, sem capa e sem número de páginas |
 | `busca-vazia.json` | Busca sem nenhum resultado (`docs` vazio) |
+
+Capturadas em 01/12/2026. O resultado completo do spike está em [`docs/spikes/s0-08-open-library.md`](../../docs/spikes/s0-08-open-library.md).
 
 Não edite estes arquivos à mão. Se a Open Library mudar o formato das respostas, rode o script de novo para capturar respostas novas.
