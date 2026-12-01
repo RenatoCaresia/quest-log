@@ -74,6 +74,7 @@ npm run dev
 - [Regras do jogo (XP, níveis, conquistas, quests)](docs/regras-do-jogo.md)
 - [Decisões de arquitetura (ADRs)](docs/adr)
 - [Critérios de aceite em Gherkin](docs/features)
+- [Spikes (investigações curtas que terminam numa decisão)](docs/spikes)
 
 ## Créditos dos dados
 
