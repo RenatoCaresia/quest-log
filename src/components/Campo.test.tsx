@@ -24,4 +24,15 @@ describe("Campo", () => {
     // Assert
     expect(campo).toHaveAccessibleDescription("Aparece no seu perfil e no story.");
   });
+
+  it("campo_ComErro_AnunciaOErroComoAlerta", () => {
+    // Arrange
+    render(<Campo rotulo="E-mail" erro="Digite um e-mail válido." />);
+
+    // Act
+    const alerta = screen.queryByRole("alert");
+
+    // Assert
+    expect(alerta).toHaveTextContent("Digite um e-mail válido.");
+  });
 });

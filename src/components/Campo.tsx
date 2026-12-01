@@ -3,6 +3,7 @@ import { useId } from "react";
 type CampoProps = {
   rotulo: string;
   dica?: string;
+  erro?: string;
 };
 
 export function Campo({ rotulo, dica }: CampoProps) {
