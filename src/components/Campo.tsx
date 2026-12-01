@@ -1,6 +1,6 @@
-import { useId } from "react";
+import { useId, type ComponentProps } from "react";
 
-type CampoProps = {
+type CampoProps = Omit<ComponentProps<"input">, "id"> & {
   rotulo: string;
   dica?: string;
   erro?: string;

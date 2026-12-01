@@ -63,4 +63,15 @@ describe("Campo", () => {
     // Assert
     expect(campo).toHaveAccessibleDescription("Aparece no seu perfil e no story. Escolha um nome.");
   });
+
+  it("campo_ComTipoPassword_EscondeOQueEDigitado", () => {
+    // Arrange
+    render(<Campo rotulo="Senha" type="password" />);
+
+    // Act
+    const campo = screen.getByLabelText("Senha");
+
+    // Assert
+    expect(campo).toHaveAttribute("type", "password");
+  });
 });
