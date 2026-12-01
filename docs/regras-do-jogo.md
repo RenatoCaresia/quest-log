@@ -92,6 +92,7 @@ Estas regras ainda não estão definidas. Cada uma precisa de resposta antes do 
 2. **Maratonista (QL-06):** "7 dias" é uma janela móvel de 7 dias corridos? Conta o dia da conclusão?
 3. **Fuso horário dos prazos (QL-07):** prazos e "31 de dezembro" seguem o fuso do usuário ou UTC?
 4. **Estorno em quest completada (QL-05/QL-07):** se o usuário desmarcar um item que contou para uma quest já completada, a recompensa da quest é estornada?
-5. **Trocar a nota (QL-05):** mudar a nota de um item dá os 10 XP de novo?
+5. **Trocar a nota (QL-05):** mudar a nota de um item dá os 200 XP de novo?
 6. **Concluir de novo (QL-05):** reassistir ou rejogar algo já concluído dá XP?
 7. **Meta criada no meio do ano (QL-07):** itens concluídos no mesmo ano, antes da criação da meta, contam?
+8. **Recompensa de quest com "qualquer mídia" (QL-07):** a recompensa é metade do XP base dos itens pedidos, mas sem uma mídia escolhida não existe um XP base. Qual valor usar? Apareceu nos wireframes (S0-10).
