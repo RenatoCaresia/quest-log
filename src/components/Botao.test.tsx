@@ -13,4 +13,15 @@ describe("Botao", () => {
     // Assert
     expect(botao).toBeInTheDocument();
   });
+
+  it("botao_SemTipo_TemTipoButton", () => {
+    // Arrange
+    render(<Botao>Concluir</Botao>);
+
+    // Act
+    const botao = screen.getByRole("button", { name: "Concluir" });
+
+    // Assert
+    expect(botao).toHaveAttribute("type", "button");
+  });
 });
