@@ -24,4 +24,15 @@ describe("Botao", () => {
     // Assert
     expect(botao).toHaveAttribute("type", "button");
   });
+
+  it("botao_ComTipoSubmit_TemTipoSubmit", () => {
+    // Arrange
+    render(<Botao type="submit">Entrar</Botao>);
+
+    // Act
+    const botao = screen.getByRole("button", { name: "Entrar" });
+
+    // Assert
+    expect(botao).toHaveAttribute("type", "submit");
+  });
 });
