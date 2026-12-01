@@ -1,3 +1,3 @@
-export function senhaValida(_senha: string): boolean {
-  return true;
+export function senhaValida(senha: string): boolean {
+  return senha.length >= 8;
 }
