@@ -5,12 +5,14 @@ type CampoProps = {
   dica?: string;
 };
 
-export function Campo({ rotulo }: CampoProps) {
+export function Campo({ rotulo, dica }: CampoProps) {
   const id = useId();
+  const idDica = `${id}-dica`;
   return (
     <div>
       <label htmlFor={id}>{rotulo}</label>
-      <input id={id} />
+      <input id={id} aria-describedby={dica ? idDica : undefined} />
+      {dica && <p id={idDica}>{dica}</p>}
     </div>
   );
 }
