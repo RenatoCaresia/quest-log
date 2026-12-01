@@ -40,3 +40,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Star Avenue: a licença é só para uso pessoal, então o arquivo da fonte nunca entra no repositório.
+# O logo entra como SVG em contorno (scripts/gerar-logo.py).
+*staravenue*.ttf
+*staravenue*.otf
