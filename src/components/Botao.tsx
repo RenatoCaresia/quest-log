@@ -1,15 +1,9 @@
-import type { ReactNode } from "react";
+import type { ComponentProps } from "react";
 
-type BotaoProps = {
-  children: ReactNode;
+type BotaoProps = Omit<ComponentProps<"button">, "type"> & {
   type?: "button" | "submit";
-  onClick?: () => void;
 };
 
-export function Botao({ children, type = "button", onClick }: BotaoProps) {
-  return (
-    <button type={type} onClick={onClick}>
-      {children}
-    </button>
-  );
+export function Botao({ type = "button", ...resto }: BotaoProps) {
+  return <button type={type} {...resto} />;
 }
