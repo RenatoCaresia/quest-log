@@ -65,7 +65,7 @@ A identidade foi desenhada para fundo escuro. Os contrastes abaixo foram medidos
 | Superfície | `#14111C` | Cards | — |
 | Superfície 2 | `#1E1A29` | Cards dentro de cards, trilhas | — |
 | Borda | `#2A2438` | Divisórias e bordas decorativas | 1,35:1 |
-| Borda forte | `#3A3150` | Botão secundário, medalha bloqueada | 1,66:1 |
+| Borda forte | `#3A3150` | Botão secundário, conquista bloqueada | 1,66:1 |
 | Creme | `#F4EBD0` | Texto principal, logo, botão principal | 16,9:1 |
 | Texto 2 | `#A69FB8` | Texto secundário e rótulos | 7,9:1 (7,3:1 sobre a superfície) |
 
@@ -138,8 +138,8 @@ Os valores de XP, níveis e conquistas vêm de [`regras-do-jogo.md`](regras-do-j
 - **Barra de XP:** segmentada, com o degradê vermelho → rosa → ciano → verde sobre uma trilha `#2A2438`. Embaixo, o progresso no nível: "5.500 / 12.000 XP até o nível 13".
 - **Selo de nível:** quadrado de cantos arredondados, borda creme, número em bold e eco.
 - **Título do nível:** Aprendiz, Aventureiro, Veterano ou Lenda, conforme a tabela de níveis.
-- **Medalha desbloqueada:** círculo com borda creme, ícone amarelo e eco.
-- **Medalha bloqueada:** borda tracejada `#3A3150`, cadeado e o progresso ("7 / 10 filmes").
+- **Conquista desbloqueada (placa):** quadrado de 72 px com cantos de 18 px, borda de 3 px e ícone próprio na cor da conquista, com uma sombra sólida embaixo no tom escuro da mesma cor. A cor é a da mídia (Cinéfilo em vermelho, Seriador em rosa, Leitor em verde, Zerador em ciano); as gerais são creme, e a de notas (Crítico) é estrela. O Multiverso, que junta as quatro mídias, é a única com o eco completo. O nível da conquista (I, II, III) fica num selo no canto, e a data aparece pequena em Texto 2. Escolhida pelo Renato em 01/12/2026.
+- **Conquista bloqueada:** a mesma placa com borda `#3A3150`, ícone em Texto 2 e sem sombra, com uma barra de progresso na cor da conquista e o placar ("4 / 5").
 - **Selo de mídia:** fundo na cor da mídia, com ícone e nome em caixa alta em `#08060D`.
 - **Nota:** estrelas amarelas, com meia estrela.
 - **Botão principal:** fundo creme, texto `#08060D` em bold e caixa alta, eco embaixo.

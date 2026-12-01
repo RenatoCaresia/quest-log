@@ -19,7 +19,7 @@ Os wireframes são uma base para conversar e codar, não uma especificação fec
 
 A barra do app é um componente só, usado em todas as telas de dentro do app: [abrir](https://claude.ai/artifact/5kyBj7eJC4b5su6QwTfKwk#artboard-wireframes-topo).
 
-Dá para clicar pelas telas no modo de apresentação (Play): a barra navega entre Início, Backlog, Quests, Busca e Perfil, as abas e os filtros funcionam, o primeiro acesso só libera o botão depois de 3 itens, e o card de story tem chaves para ver as versões sem capa e sem nota.
+Dá para clicar pelas telas no modo de apresentação (Play): a barra navega entre Início, Backlog, Quests, Busca e Perfil, as abas e os filtros funcionam, o primeiro acesso só libera o botão depois de 3 itens, o card de story tem chaves para ver as versões sem capa, sem nota, com conquista e com nível, e a tela 01 tem um Tweak "tela" para escolher cada estado da conta.
 
 ## Decisões de interface
 
@@ -32,6 +32,17 @@ Dá para clicar pelas telas no modo de apresentação (Play): a barra navega ent
 - **Concluir direto do Início,** com o XP que o item vale no próprio botão.
 - **Erro de login genérico:** "E-mail ou senha incorretos", sem dizer qual dos dois.
 - **Os dados das telas são exemplos,** escolhidos para fechar com as regras: 71.500 XP dão nível 12 (Veterano) e faltam 5.500 de 12.000 XP para o nível 13; as recompensas das quests são metade do XP dos itens pedidos.
+
+## Revisão de 01/12/2026
+
+Depois de ver os wireframes, o Renato pediu mudanças (algumas a partir da opinião de um amigo que testou as telas):
+
+- **Estados da conta no W-01 (QL-01):** e-mail já tem conta, confirme seu e-mail, entrar sem confirmar, esqueci a senha, link enviado e senha nova. Avisos que não são erro ficam numa caixa neutra; o vermelho fica só para erro de verdade. A tela de link enviado diz "*se existir* uma conta com esse e-mail", para a recuperação de senha não revelar quem usa o app.
+- **Conquistas no formato placa:** cada conquista tem o seu ícone e a sua cor, em vez do mesmo troféu para todas. As três opções desenhadas (placa, hexágono e ficha de fliperama) ficaram no canvas, em [06b](https://claude.ai/artifact/5kyBj7eJC4b5su6QwTfKwk#artboard-wireframes-conquistas-opcoes); o Renato escolheu a placa. Detalhes em [Elementos de jogo](identidade-visual.md#elementos-de-jogo).
+- **Resumo no Início:** uma faixa com itens no backlog, concluídos no ano, páginas lidas e episódios vistos, que leva ao Perfil. O Início continua respondendo "o que eu faço agora?"; o Perfil, "quanto eu já fiz?". Episódios e páginas dependem da QL-10.
+- **Card de story sem XP:** quem vê o story não usa o app. Ficam a capa, o título, a nota e o logo. A parte de jogo só aparece quando a conclusão desbloqueou uma conquista ("Conquista desbloqueada: Cinéfilo I"), e mostrar o nível é uma opção desligada por padrão.
+- **Ícone de jogo novo:** um controle com as duas pegadas, o direcional e dois botões, no lugar do desenho anterior, que não era reconhecível em tamanho pequeno.
+- **O fundo escuro fica.** Ele é a base do visual CRT. Os wireframes parecem mais vazios do que o app vai ser porque ainda não têm capas de verdade.
 
 ## O que os wireframes deixaram em aberto
 
