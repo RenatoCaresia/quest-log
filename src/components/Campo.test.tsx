@@ -35,4 +35,15 @@ describe("Campo", () => {
     // Assert
     expect(alerta).toHaveTextContent("Digite um e-mail válido.");
   });
+
+  it("campo_ComErro_FicaMarcadoComoInvalido", () => {
+    // Arrange
+    render(<Campo rotulo="E-mail" erro="Digite um e-mail válido." />);
+
+    // Act
+    const campo = screen.getByRole("textbox", { name: "E-mail" });
+
+    // Assert
+    expect(campo).toBeInvalid();
+  });
 });
