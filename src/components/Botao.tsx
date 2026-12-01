@@ -4,6 +4,6 @@ type BotaoProps = {
   children: ReactNode;
 };
 
-export function Botao(_props: BotaoProps) {
-  return null;
+export function Botao({ children }: BotaoProps) {
+  return <button>{children}</button>;
 }
