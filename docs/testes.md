@@ -73,15 +73,15 @@ Em todo limite numérico, teste o valor exato, um abaixo e um acima.
 
 ### Tabela de decisão das transições de status
 
-Antes de QL-04, montamos juntos a tabela abaixo. Cada célula diz se a transição é permitida, e cada linha vira um teste.
+Montada com o Renato em 2026-12-01 (S0-11). Cada célula diz se a transição é permitida (✓) ou proibida (✗), e cada uma das 20 vira um teste na QL-04. A explicação de cada regra está em [`regras-do-jogo.md`](regras-do-jogo.md#status-de-um-item).
 
 | De \ Para | Quero | Em andamento | Pausado | Concluído | Abandonado |
 | --- | --- | --- | --- | --- | --- |
-| Quero | — | ? | ? | ? | ? |
-| Em andamento | ? | — | ? | ? | ? |
-| Pausado | ? | ? | — | ? | ? |
-| Concluído | ? | ? | ? | — | ? |
-| Abandonado | ? | ? | ? | ? | — |
+| Quero | — | ✓ | ✗ | ✓ | ✓ |
+| Em andamento | ✓ | — | ✓ | ✓ | ✓ |
+| Pausado | ✓ | ✓ | — | ✓ | ✓ |
+| Concluído | ✗ | ✓ (desmarcar) | ✗ | — | ✗ |
+| Abandonado | ✓ | ✓ | ✗ | ✓ | — |
 
 ### Datas e tempo
 

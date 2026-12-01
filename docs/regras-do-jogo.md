@@ -15,8 +15,26 @@ Esta é a fonte da verdade das regras de gamificação. Os valores abaixo foram 
 | Completar uma side quest ou meta | Metade do XP base dos itens pedidos |
 | Abandonar ou pausar um item | 0, sem penalidade |
 
-- Cada item dá XP de conclusão uma única vez.
-- Desmarcar a conclusão gera um evento negativo que estorna o XP daquele item.
+- Cada item dá XP de conclusão uma única vez. Concluir de novo (reassistir, rejogar, reler) não dá XP. Decidido em 2026-12-01.
+- Só a primeira nota de um item dá XP. Mudar a nota depois é livre, mas não dá XP de novo. Decidido em 2026-12-01.
+- Desmarcar a conclusão gera eventos negativos que estornam o XP da conclusão e o da nota daquele item. Concluir e avaliar de novo devolve os dois, então no total cada um conta uma vez. Decidido em 2026-12-01.
+
+## Status de um item
+
+Um item do backlog está sempre em um destes status: Quero, Em andamento, Pausado, Concluído ou Abandonado. Em andamento aparece com o nome da mídia: Lendo, Assistindo ou Jogando. Tabela decidida em 2026-12-01; cada célula vira um teste da QL-04.
+
+| De \ Para | Quero | Em andamento | Pausado | Concluído | Abandonado |
+| --- | --- | --- | --- | --- | --- |
+| Quero | — | ✓ | ✗ | ✓ | ✓ |
+| Em andamento | ✓ | — | ✓ | ✓ | ✓ |
+| Pausado | ✓ | ✓ | — | ✓ | ✓ |
+| Concluído | ✗ | ✓ (desmarcar) | ✗ | — | ✗ |
+| Abandonado | ✓ | ✓ | ✗ | ✓ | — |
+
+- **Pausado** só vem de Em andamento: não dá para pausar o que não começou.
+- **Concluído** vem de qualquer outro status.
+- **Sair de Concluído** só é possível desmarcando a conclusão, e o item volta para Em andamento, com o estorno do XP.
+- As 15 transições permitidas e as 5 proibidas viram testes.
 
 ## Níveis
 
@@ -43,7 +61,7 @@ Subir do nível *n* para o *n + 1* custa 1.000 · *n* de XP: cada nível pede 1.
 - Não existe nível máximo: o nível segue a fórmula para qualquer XP. Decidido em 2026-11-27.
 - XP negativo é um erro: o XP total nunca fica abaixo de zero, então um valor negativo indica bug em outra parte do sistema. Decidido em 2026-11-27.
 
-Os títulos abaixo são provisórios (ver a decisão pendente 9).
+Os títulos abaixo são provisórios (ver "Para revisar depois").
 
 | Níveis | Título |
 | --- | --- |
@@ -57,7 +75,7 @@ Os títulos abaixo são provisórios (ver a decisão pendente 9).
 | Conquista | Regra |
 | --- | --- |
 | Primeiro Passo | Concluir o primeiro item |
-| Maratonista | Concluir 3 itens em 7 dias |
+| Maratonista | Concluir 3 itens em 7 dias corridos |
 | Cinéfilo I | Concluir 10 filmes |
 | Seriador I | Concluir 5 séries |
 | Leitor I | Concluir 5 livros |
@@ -69,33 +87,36 @@ Os títulos abaixo são provisórios (ver a decisão pendente 9).
 
 Cada conquista é desbloqueada uma única vez, com data. As regras dependem de conclusões, notas e quests, nunca de XP, para uma conquista não disparar outra em cadeia.
 
+- **Maratonista** usa uma janela móvel: 3 conclusões em quaisquer 7 dias corridos, contando o dia da conclusão. Entre a primeira e a terceira conclusão cabem no máximo 6 dias (ex.: dias 1, 4 e 7 valem; dias 1, 4 e 8 não). Os dias seguem o fuso do usuário. Decidido em 2026-12-01.
+
 ## Side quests
 
 - Mídia: filme, série, livro, jogo ou qualquer uma.
 - Quantidade: de 1 a 10 itens.
-- Prazo: até 90 dias.
-- Só contam itens concluídos depois da criação da quest.
+- Prazo: até 90 dias. O prazo termina às 23:59 do último dia, no fuso do usuário.
+- Só contam itens concluídos depois da criação da quest. Vale a data da **primeira** conclusão do item: um item concluído antes da quest, desmarcado e concluído de novo depois, não conta. Decidido em 2026-12-01.
 - No máximo 3 quests ativas ao mesmo tempo.
 - Prazo vencido sem completar: a quest vira "falhou", sem perder XP.
+- Recompensa com "qualquer mídia": metade da soma do XP base dos itens que contaram (ex.: 2 filmes e 3 jogos = 7.000 ÷ 2 = 3.500 XP). Até completar, a recompensa aparece como "a calcular". Decidido em 2026-12-01.
+- Desmarcar um item que contou para uma quest já completada estorna a recompensa da quest, e ela volta a ficar ativa, ou vira "falhou" se o prazo já passou. Decidido em 2026-12-01.
 
 ## Metas anuais
 
 - Uma por mídia.
 - Quantidade: de 1 a 100 itens.
-- Prazo: 31 de dezembro do ano da meta.
+- Prazo: 31 de dezembro do ano da meta, às 23:59 no fuso do usuário.
+- Contam todos os itens concluídos no ano da meta, inclusive os de antes de ela ser criada. Decidido em 2026-12-01.
 - Ficam fora do limite de 3 quests.
 - A meta de leitura também mostra as páginas lidas no ano.
 
 ## Decisões pendentes
 
-Estas regras ainda não estão definidas. Cada uma precisa de resposta antes do TDD da funcionalidade correspondente.
+Nenhuma no momento. Toda regra nova que aparecer sem valor definido entra aqui e é decidida antes do TDD da funcionalidade.
 
-1. **Transições de status (QL-04):** a tabela de decisão com todas as combinações entre Quero, Em andamento, Pausado, Concluído e Abandonado. Ver [`testes.md`](testes.md).
-2. **Maratonista (QL-06):** "7 dias" é uma janela móvel de 7 dias corridos? Conta o dia da conclusão?
-3. **Fuso horário dos prazos (QL-07):** prazos e "31 de dezembro" seguem o fuso do usuário ou UTC?
-4. **Estorno em quest completada (QL-05/QL-07):** se o usuário desmarcar um item que contou para uma quest já completada, a recompensa da quest é estornada?
-5. **Trocar a nota (QL-05):** mudar a nota de um item dá os 200 XP de novo?
-6. **Concluir de novo (QL-05):** reassistir ou rejogar algo já concluído dá XP?
-7. **Meta criada no meio do ano (QL-07):** itens concluídos no mesmo ano, antes da criação da meta, contam?
-8. **Recompensa de quest com "qualquer mídia" (QL-07):** a recompensa é metade do XP base dos itens pedidos, mas sem uma mídia escolhida não existe um XP base. Qual valor usar? Apareceu nos wireframes (S0-10).
-9. **Títulos por nível:** o Renato acha o nível 12 cedo demais para "Veterano". As faixas e os nomes dos títulos vão ser revistos depois; até lá, a tabela acima vale como provisória.
+Histórico: as decisões de 2026-11-27 (nível máximo e XP negativo) e de 2026-12-01 (transições de status, Maratonista, fuso dos prazos, estorno de quest, troca de nota, concluir de novo, metas no meio do ano, quests de qualquer mídia) estão registradas nas seções acima.
+
+## Para revisar depois
+
+Regras que já têm um valor e podem ser usadas no código, mas que o Renato quer rever:
+
+- **Títulos por nível:** o nível 12 parece cedo demais para "Veterano". As faixas e os nomes dos títulos vão ser revistos depois; até lá, a tabela de títulos vale como provisória.

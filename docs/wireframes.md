@@ -35,6 +35,6 @@ Dá para clicar pelas telas no modo de apresentação (Play): a barra navega ent
 
 ## O que os wireframes deixaram em aberto
 
-- **Recompensa de quest com "qualquer mídia":** a regra é metade do XP base dos itens pedidos, mas sem uma mídia não existe um XP base. Foi para as [decisões pendentes](regras-do-jogo.md#decisões-pendentes).
-- **Títulos dos níveis:** as telas mostram "Veterano" no nível 12, mas os títulos são provisórios e vão ser revistos (decisão pendente 9).
+- **Recompensa de quest com "qualquer mídia":** a regra dizia "metade do XP base dos itens pedidos", mas sem uma mídia não existe um XP base. Decidido na S0-11: metade da soma do XP dos itens que contarem, "a calcular" até completar.
+- **Títulos dos níveis:** as telas mostram "Veterano" no nível 12, mas os títulos são provisórios e vão ser revistos (ver "Para revisar depois" nas [regras do jogo](regras-do-jogo.md#para-revisar-depois)).
 - **Versão para celular:** a tela Início e o card de story já têm um rascunho de celular na página Identidade visual do canvas. As outras telas ganham versão de celular quando forem codadas.
