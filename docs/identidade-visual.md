@@ -1,0 +1,184 @@
+# Identidade visual
+
+Esta é a referência visual do Quest Log. Os wireframes e a interface seguem o que está aqui. A identidade foi definida pelo Renato em 2026-11-30, fechando a issue S0-09.
+
+Os protótipos (logo, paleta, tipografia, elementos de jogo, tela Início e card de story) estão no [canvas de design](https://claude.ai/artifact/5kyBj7eJC4b5su6QwTfKwk), que só abre para quem tiver acesso compartilhado.
+
+## Conceito
+
+O Quest Log parece uma tela de TV de tubo dos anos 80: fundo preto, cores de neon com brilho e linhas de varredura. O logo junta as quatro mídias em camadas, uma cor para cada, com o creme por cima: é você reunindo tudo num lugar só.
+
+## Logo
+
+O logo é a palavra "quest log" em **Star Avenue**, uma fonte que só tem minúsculas.
+
+| Camada (de cima para baixo) | Cor | Deslocamento |
+| --- | --- | --- |
+| Você | Creme `#F4EBD0`, com brilho | 0 |
+| Filme | `#FF4D3D` | 0,35 em para baixo |
+| Série | `#FF5CC0` | 0,70 em |
+| Jogo | `#2FE3EE` | 1,05 em |
+| Livro | `#46EE7E` | 1,40 em |
+
+- Cada camada tem um contorno escuro (`#0B0812`, cerca de 0,08 em) que a separa da camada de baixo.
+- Uma estrela amarela de quatro pontas (`#FFCB2E`) fica acima do fim da palavra.
+- O Quest Log não tem slogan: o logo aparece sozinho.
+
+### Versões
+
+| Versão | Como é | Onde usar |
+| --- | --- | --- |
+| Completa | As cinco camadas e a estrela | Tela de entrada, README, divulgação |
+| Barra do app | "quest log" creme com eco vermelho e ciano | Cabeçalho do app e card de story |
+| Ícone do app | "ql" em três camadas: creme, rosa e ciano | Ícone de PWA, avatar de redes sociais |
+| Favicon | "ql" creme com eco vermelho | Aba do navegador |
+
+### Licença da Star Avenue
+
+A Star Avenue (Dirt2.com, de Andrew Hart) é gratuita **só para uso pessoal**. O uso comercial exige a licença vendida na SickCapital.com. Por isso:
+
+- O arquivo da fonte (`.ttf`) nunca entra no repositório. O `.gitignore` bloqueia ele.
+- O logo entra no projeto como **SVG com o texto convertido em contorno**, gerado pelo [`scripts/gerar-logo.py`](../scripts/gerar-logo.py) a partir de uma cópia local da fonte.
+- Se o Quest Log passar a gerar dinheiro, compre a licença comercial antes.
+
+### Arquivos do logo
+
+| Arquivo | Versão |
+| --- | --- |
+| `public/logo.svg` | Completa, com brilho |
+| `public/logo-barra.svg` | Barra do app |
+| `public/icone.svg` | Ícone do app |
+| `src/app/icon.svg`, `src/app/favicon.ico` | Favicon |
+| `src/app/apple-icon.png` | Ícone da tela inicial do iPhone (180 px, a partir do `icone.svg`) |
+
+Para mudar o logo, mude as regras no script e rode `python scripts/gerar-logo.py caminho/para/staravenue.ttf` (precisa do pacote `fonttools`).
+
+## Cores
+
+A identidade foi desenhada para fundo escuro. Os contrastes abaixo foram medidos sobre o fundo `#08060D`. O mínimo para texto é 4,5:1.
+
+### Base
+
+| Nome | Hex | Uso | Contraste |
+| --- | --- | --- | --- |
+| Fundo | `#08060D` | Fundo das telas | — |
+| Superfície | `#14111C` | Cards | — |
+| Superfície 2 | `#1E1A29` | Cards dentro de cards, trilhas | — |
+| Borda | `#2A2438` | Divisórias e bordas decorativas | 1,35:1 |
+| Borda forte | `#3A3150` | Botão secundário, medalha bloqueada | 1,66:1 |
+| Creme | `#F4EBD0` | Texto principal, logo, botão principal | 16,9:1 |
+| Texto 2 | `#A69FB8` | Texto secundário e rótulos | 7,9:1 (7,3:1 sobre a superfície) |
+
+As bordas não passam de 3:1, então servem só para decoração. A borda de um campo de formulário, que o usuário precisa enxergar para usar, fica em Texto 2 (`#A69FB8`).
+
+### Marca
+
+| Nome | Hex | Uso | Contraste |
+| --- | --- | --- | --- |
+| Creme | `#F4EBD0` | A cor principal: logo, botões e números | 16,9:1 |
+| Estrela | `#FFCB2E` | Notas, favoritos e ícones de conquista | 13,3:1 |
+
+### Mídias
+
+As quatro cores das camadas do logo são o código das mídias. Elas também formam o degradê da barra de XP, porque o XP vem das quatro.
+
+| Mídia | Hex | Contraste |
+| --- | --- | --- |
+| Filme | `#FF4D3D` | 6,1:1 |
+| Série | `#FF5CC0` | 7,2:1 |
+| Jogo | `#2FE3EE` | 12,8:1 |
+| Livro | `#46EE7E` | 13,2:1 |
+
+- A cor da mídia **nunca aparece sozinha**: sempre vem com o ícone e o nome. Filme e série têm claridade parecida e se confundem sem isso.
+- Texto escuro (`#08060D`) sobre essas cores tem o mesmo contraste da tabela. Os selos de mídia usam essa combinação.
+
+## O eco
+
+O eco é o elemento da marca fora do logo: um bloco creme com as camadas coloridas aparecendo embaixo, como no logo. Ele marca os momentos de vitória.
+
+| Onde | CSS |
+| --- | --- |
+| Selo de nível e medalhas desbloqueadas | `box-shadow: 0 4px 0 #FF4D3D, 0 8px 0 #FF5CC0, 0 12px 0 #2FE3EE, 0 16px 0 #46EE7E` |
+| Botão principal | `box-shadow: 0 3px 0 #FF4D3D, 0 6px 0 #2FE3EE` |
+| Números grandes de XP (56 px) | `text-shadow: 0 3px 0 #FF4D3D, 0 6px 0 #FF5CC0, 0 9px 0 #2FE3EE, 0 12px 0 #46EE7E` |
+
+Nos números menores, os passos diminuem na mesma proporção (por exemplo, 2 px num número de 34 px). O eco não aparece em texto corrido.
+
+## Tipografia
+
+Toda a interface usa **Avant Garde**, na versão livre **TeX Gyre Adventor**, com peso Regular e Bold. A licença dela (GUST Font License) permite colocar os arquivos no repositório. A Star Avenue fica só no logo e no ícone.
+
+| Papel | Tamanho | Peso | Detalhes |
+| --- | --- | --- | --- |
+| Display | 72 px | Bold | Espaçamento −2,5 px |
+| Título | 36 px | Bold | Espaçamento −1 px |
+| Subtítulo | 22 px | Bold | |
+| Número | 56 px | Bold | Com eco nos momentos de vitória |
+| Texto | 16 px | Regular | Altura de linha 1,6 |
+| Rótulo | 12 px | Bold | Caixa alta, espaçamento 3 px |
+
+No celular a tela Início usa uma escala menor: título da tela com 30 px, valores do card de nível com 17 px, títulos de item com 15 px e rótulos de 11 a 13 px.
+
+Os arquivos ficam em `src/app/fonts/` (TeX Gyre Adventor 2.501, Regular e Bold, com a licença ao lado) e são carregados pelo `next/font/local` no `src/app/layout.tsx`, na variável `--font-adventor`. O Tailwind usa essa variável como `font-sans`. Os arquivos são os OTF originais só reempacotados em WOFF, que comprime sem mudar nenhuma letra.
+
+## Textura de CRT
+
+| Efeito | Onde usar | CSS de base |
+| --- | --- | --- |
+| Linhas de varredura | Logo, capas e cards de destaque | `repeating-linear-gradient(0deg, rgba(0,0,0,.32) 0 1px, transparent 1px 3px)` por cima |
+| Máscara RGB | Só em ilustrações, bem sutil | Listras verticais vermelha, verde e azul de 1 px, com opacidade de 4% a 5% |
+| Brilho de fósforo | Títulos e números grandes | `text-shadow` com a própria cor, sem deslocamento |
+
+Texto corrido fica sempre limpo, sem brilho e sem listras. O efeito é tempero, e a leitura vem antes.
+
+## Elementos de jogo
+
+Os valores de XP, níveis e conquistas vêm de [`regras-do-jogo.md`](regras-do-jogo.md).
+
+- **Barra de XP:** segmentada, com o degradê vermelho → rosa → ciano → verde sobre uma trilha `#2A2438`. Embaixo, o progresso no nível: "5.500 / 12.000 XP até o nível 13".
+- **Selo de nível:** quadrado de cantos arredondados, borda creme, número em bold e eco.
+- **Título do nível:** Aprendiz, Aventureiro, Veterano ou Lenda, conforme a tabela de níveis.
+- **Medalha desbloqueada:** círculo com borda creme, ícone amarelo e eco.
+- **Medalha bloqueada:** borda tracejada `#3A3150`, cadeado e o progresso ("7 / 10 filmes").
+- **Selo de mídia:** fundo na cor da mídia, com ícone e nome em caixa alta em `#08060D`.
+- **Nota:** estrelas amarelas, com meia estrela.
+- **Botão principal:** fundo creme, texto `#08060D` em bold e caixa alta, eco embaixo.
+- **Botão secundário:** fundo transparente, borda `#3A3150` de 2 px e texto creme.
+- Botões e alvos de toque têm no mínimo 44 px. Os do protótipo têm 48 px.
+- **Ícones:** de traço, com 2 px de espessura e pontas arredondadas.
+
+## Tokens para o Tailwind
+
+Os tokens estão no `src/app/globals.css`. Cada cor vira classe do Tailwind, como `bg-fundo`, `text-creme` e `border-borda-forte`:
+
+```css
+@theme {
+  --color-fundo: #08060D;
+  --color-superficie: #14111C;
+  --color-superficie-2: #1E1A29;
+  --color-borda: #2A2438;
+  --color-borda-forte: #3A3150;
+  --color-creme: #F4EBD0;
+  --color-texto-2: #A69FB8;
+  --color-estrela: #FFCB2E;
+  --color-filme: #FF4D3D;
+  --color-serie: #FF5CC0;
+  --color-jogo: #2FE3EE;
+  --color-livro: #46EE7E;
+}
+```
+
+O mesmo arquivo define utilitários para os efeitos da marca:
+
+| Classe | Efeito |
+| --- | --- |
+| `eco` | Eco do selo de nível e das medalhas |
+| `eco-botao` | Eco do botão principal |
+| `eco-numero` | Eco dos números grandes de XP |
+| `brilho` | Brilho de fósforo em títulos e números grandes |
+| `linhas-de-varredura` | Linhas de varredura por cima de logo, capas e cards de destaque |
+
+## Pendências
+
+- Animações (subir de nível, desbloquear conquista): ainda não definidas.
+- Tema claro: não existe por enquanto.

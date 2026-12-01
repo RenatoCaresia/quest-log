@@ -1,8 +1,8 @@
+<p align="center"><img src="public/logo.svg" alt="" width="420"></p>
+
 # Quest Log
 
 [![CI](https://github.com/RenatoCaresia/quest-log/actions/workflows/ci.yml/badge.svg)](https://github.com/RenatoCaresia/quest-log/actions/workflows/ci.yml)
-
-> Seu backlog de filmes, séries, jogos e livros vira uma campanha de RPG.
 
 O Quest Log junta num lugar só tudo o que você quer ver, jogar e ler. Cada título concluído vale XP, você sobe de nível, desbloqueia conquistas e cria side quests e metas para finalmente terminar o que começou.
 
@@ -72,6 +72,7 @@ npm run dev
 - [Como contribuir e fluxo de trabalho](CONTRIBUTING.md)
 - [Estratégia de testes](docs/testes.md)
 - [Regras do jogo (XP, níveis, conquistas, quests)](docs/regras-do-jogo.md)
+- [Identidade visual (logo, cores, tipografia, elementos de jogo)](docs/identidade-visual.md)
 - [Decisões de arquitetura (ADRs)](docs/adr)
 - [Critérios de aceite em Gherkin](docs/features)
 - [Spikes (investigações curtas que terminam numa decisão)](docs/spikes)
