@@ -12,4 +12,15 @@ describe("senhaValida", () => {
     // Assert
     expect(valida).toBe(true);
   });
+
+  it("senhaValida_Com7Caracteres_RetornaFalse", () => {
+    // Arrange
+    const senha = "a".repeat(7);
+
+    // Act
+    const valida = senhaValida(senha);
+
+    // Assert
+    expect(valida).toBe(false);
+  });
 });
