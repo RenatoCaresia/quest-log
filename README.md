@@ -8,6 +8,8 @@ O Quest Log junta num lugar só tudo o que você quer ver, jogar e ler. Cada tí
 
 **Status:** em desenvolvimento, Sprint 0 (fundação).
 
+**No ar:** [quest-log-coral.vercel.app](https://quest-log-coral.vercel.app). Cada merge na `main` publica uma versão nova, e cada pull request ganha uma prévia própria.
+
 ## O problema
 
 Quem consome muita mídia tem listas espalhadas: a watchlist do streaming, a lista de desejos da Steam, a pilha de livros, anotações no celular ou só a memória. Nas entrevistas de descoberta, duas de três pessoas guardavam a lista só na cabeça e esqueciam o que queriam ver ou jogar. Quem já era organizado usava três apps diferentes.
