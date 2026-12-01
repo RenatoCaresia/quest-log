@@ -6,6 +6,10 @@ type BotaoProps = {
   onClick?: () => void;
 };
 
-export function Botao({ children, type = "button" }: BotaoProps) {
-  return <button type={type}>{children}</button>;
+export function Botao({ children, type = "button", onClick }: BotaoProps) {
+  return (
+    <button type={type} onClick={onClick}>
+      {children}
+    </button>
+  );
 }
