@@ -168,3 +168,63 @@ body {
     }
   }
 }
+
+/* Campos de formulário. Medidas do wireframe W-01; a borda em Texto 2 é para ser enxergada (3:1 ou mais). */
+@layer components {
+  .campo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .campo-rotulo {
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--color-texto-2);
+  }
+
+  .campo-input {
+    /* 48 px de altura: acima do alvo de toque mínimo de 44 px. */
+    min-height: 48px;
+    padding: 0 14px;
+    border: 2px solid var(--color-texto-2);
+    border-radius: 10px;
+    background-color: var(--color-fundo);
+    color: var(--color-creme);
+    /* 16 px evita que o iPhone dê zoom ao tocar no campo. */
+    font-size: 1rem;
+    transition: border-color 0.15s;
+  }
+
+  .campo-input::placeholder {
+    color: var(--color-texto-2);
+    opacity: 1;
+  }
+
+  .campo-input:focus-visible {
+    outline: 2px solid var(--color-jogo);
+    outline-offset: 4px;
+    border-color: var(--color-creme);
+  }
+
+  .campo-input[aria-invalid="true"] {
+    border-color: var(--color-filme);
+  }
+
+  .campo-dica,
+  .campo-erro {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .campo-dica {
+    color: var(--color-texto-2);
+  }
+
+  .campo-erro {
+    color: var(--color-filme);
+  }
+}
