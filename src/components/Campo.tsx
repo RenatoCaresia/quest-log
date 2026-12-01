@@ -1,7 +1,15 @@
+import { useId } from "react";
+
 type CampoProps = {
   rotulo: string;
 };
 
-export function Campo(_props: CampoProps) {
-  return null;
+export function Campo({ rotulo }: CampoProps) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id}>{rotulo}</label>
+      <input id={id} />
+    </div>
+  );
 }
