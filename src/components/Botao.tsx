@@ -5,5 +5,5 @@ type BotaoProps = {
 };
 
 export function Botao({ children }: BotaoProps) {
-  return <button>{children}</button>;
+  return <button type="button">{children}</button>;
 }
