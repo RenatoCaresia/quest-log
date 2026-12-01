@@ -1,3 +1,5 @@
+<p align="center"><img src="public/logo.svg" alt="" width="420"></p>
+
 # Quest Log
 
 [![CI](https://github.com/RenatoCaresia/quest-log/actions/workflows/ci.yml/badge.svg)](https://github.com/RenatoCaresia/quest-log/actions/workflows/ci.yml)
@@ -72,6 +74,7 @@ npm run dev
 - [Como contribuir e fluxo de trabalho](CONTRIBUTING.md)
 - [Estratégia de testes](docs/testes.md)
 - [Regras do jogo (XP, níveis, conquistas, quests)](docs/regras-do-jogo.md)
+- [Identidade visual (logo, cores, tipografia, elementos de jogo)](docs/identidade-visual.md)
 - [Decisões de arquitetura (ADRs)](docs/adr)
 - [Critérios de aceite em Gherkin](docs/features)
 
