@@ -24,7 +24,7 @@ Dá para clicar pelas telas no modo de apresentação (Play): a barra navega ent
 ## Decisões de interface
 
 - **Navegação no computador:** Início, Backlog e Quests na barra, a busca como um campo sempre visível e o perfil no canto, junto com o nível e o XP.
-- **Itens em andamento mostram desde quando,** não o episódio ou a página atual. Acompanhar o progresso dentro de um item não está em nenhuma história do MVP.
+- **Itens em andamento mostram desde quando.** O progresso dentro do item (episódio da série, página do livro), que aparece no rascunho de celular, não está em nenhuma história do MVP. O Renato quer manter essa ideia: ela vira uma história nova, a QL-10, ainda a escrever.
 - **A busca mostra uma lista para a pessoa escolher,** com autor ou diretor e ano para separar versões. É um aprendizado do [spike da Open Library](spikes/s0-08-open-library.md): o primeiro resultado pode ser outra edição.
 - **A nota do público aparece em estrelas de 0 a 5,** convertida da escala de cada API.
 - **Quando uma API cai,** a busca mostra as outras mídias e um aviso discreto com "tentar de novo". O filtro da mídia que caiu aparece como indisponível.
@@ -36,4 +36,5 @@ Dá para clicar pelas telas no modo de apresentação (Play): a barra navega ent
 ## O que os wireframes deixaram em aberto
 
 - **Recompensa de quest com "qualquer mídia":** a regra é metade do XP base dos itens pedidos, mas sem uma mídia não existe um XP base. Foi para as [decisões pendentes](regras-do-jogo.md#decisões-pendentes).
+- **Títulos dos níveis:** as telas mostram "Veterano" no nível 12, mas os títulos são provisórios e vão ser revistos (decisão pendente 9).
 - **Versão para celular:** a tela Início e o card de story já têm um rascunho de celular na página Identidade visual do canvas. As outras telas ganham versão de celular quando forem codadas.

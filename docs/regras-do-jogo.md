@@ -43,6 +43,8 @@ Subir do nível *n* para o *n + 1* custa 1.000 · *n* de XP: cada nível pede 1.
 - Não existe nível máximo: o nível segue a fórmula para qualquer XP. Decidido em 2026-11-27.
 - XP negativo é um erro: o XP total nunca fica abaixo de zero, então um valor negativo indica bug em outra parte do sistema. Decidido em 2026-11-27.
 
+Os títulos abaixo são provisórios (ver a decisão pendente 9).
+
 | Níveis | Título |
 | --- | --- |
 | 1 a 4 | Aprendiz |
@@ -96,3 +98,4 @@ Estas regras ainda não estão definidas. Cada uma precisa de resposta antes do 
 6. **Concluir de novo (QL-05):** reassistir ou rejogar algo já concluído dá XP?
 7. **Meta criada no meio do ano (QL-07):** itens concluídos no mesmo ano, antes da criação da meta, contam?
 8. **Recompensa de quest com "qualquer mídia" (QL-07):** a recompensa é metade do XP base dos itens pedidos, mas sem uma mídia escolhida não existe um XP base. Qual valor usar? Apareceu nos wireframes (S0-10).
+9. **Títulos por nível:** o Renato acha o nível 12 cedo demais para "Veterano". As faixas e os nomes dos títulos vão ser revistos depois; até lá, a tabela acima vale como provisória.
