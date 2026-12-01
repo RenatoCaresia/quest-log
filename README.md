@@ -73,6 +73,7 @@ npm run dev
 - [Estratégia de testes](docs/testes.md)
 - [Regras do jogo (XP, níveis, conquistas, quests)](docs/regras-do-jogo.md)
 - [Identidade visual (logo, cores, tipografia, elementos de jogo)](docs/identidade-visual.md)
+- [Wireframes das 8 telas do MVP](docs/wireframes.md)
 - [Decisões de arquitetura (ADRs)](docs/adr)
 - [Critérios de aceite em Gherkin](docs/features)
 - [Spikes (investigações curtas que terminam numa decisão)](docs/spikes)
