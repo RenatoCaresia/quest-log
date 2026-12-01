@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import { Botao } from "./Botao";
 
 describe("Botao", () => {
@@ -34,5 +35,18 @@ describe("Botao", () => {
 
     // Assert
     expect(botao).toHaveAttribute("type", "submit");
+  });
+
+  it("botao_AoClicar_ChamaAAcao", async () => {
+    // Arrange
+    const acao = vi.fn();
+    const pessoa = userEvent.setup();
+    render(<Botao onClick={acao}>Concluir</Botao>);
+
+    // Act
+    await pessoa.click(screen.getByRole("button", { name: "Concluir" }));
+
+    // Assert
+    expect(acao).toHaveBeenCalledTimes(1);
   });
 });
