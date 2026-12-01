@@ -46,4 +46,21 @@ describe("Campo", () => {
     // Assert
     expect(campo).toBeInvalid();
   });
+
+  it("campo_ComDicaEErro_ODescreveComOsDois", () => {
+    // Arrange
+    render(
+      <Campo
+        rotulo="Nome de exibição"
+        dica="Aparece no seu perfil e no story."
+        erro="Escolha um nome."
+      />,
+    );
+
+    // Act
+    const campo = screen.getByRole("textbox", { name: "Nome de exibição" });
+
+    // Assert
+    expect(campo).toHaveAccessibleDescription("Aparece no seu perfil e no story. Escolha um nome.");
+  });
 });
