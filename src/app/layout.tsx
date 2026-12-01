@@ -15,7 +15,7 @@ const adventor = localFont({
 
 export const metadata: Metadata = {
   title: "Quest Log",
-  description: "Seu backlog de filmes, séries, jogos e livros vira campanha.",
+  description: "Backlog gamificado de filmes, séries, jogos e livros.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

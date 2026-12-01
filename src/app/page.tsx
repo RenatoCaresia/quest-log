@@ -13,9 +13,6 @@ export default function Home() {
           className="h-auto w-full"
         />
       </h1>
-      <p className="text-xs font-bold uppercase tracking-[3px] text-texto-2">
-        Seu backlog vira campanha
-      </p>
       <p className="max-w-md text-base leading-[1.6] text-texto-2">
         Filmes, séries, jogos e livros num lugar só, com XP, níveis e conquistas. Em construção.
       </p>

@@ -4,8 +4,6 @@
 
 [![CI](https://github.com/RenatoCaresia/quest-log/actions/workflows/ci.yml/badge.svg)](https://github.com/RenatoCaresia/quest-log/actions/workflows/ci.yml)
 
-> Seu backlog de filmes, séries, jogos e livros vira uma campanha de RPG.
-
 O Quest Log junta num lugar só tudo o que você quer ver, jogar e ler. Cada título concluído vale XP, você sobe de nível, desbloqueia conquistas e cria side quests e metas para finalmente terminar o que começou.
 
 **Status:** em desenvolvimento, Sprint 0 (fundação).

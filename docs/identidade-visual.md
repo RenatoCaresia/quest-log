@@ -22,7 +22,7 @@ O logo é a palavra "quest log" em **Star Avenue**, uma fonte que só tem minús
 
 - Cada camada tem um contorno escuro (`#0B0812`, cerca de 0,08 em) que a separa da camada de baixo.
 - Uma estrela amarela de quatro pontas (`#FFCB2E`) fica acima do fim da palavra.
-- Slogan: "seu backlog vira campanha".
+- O Quest Log não tem slogan: o logo aparece sozinho.
 
 ### Versões
 
