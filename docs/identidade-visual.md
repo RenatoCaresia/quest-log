@@ -147,6 +147,22 @@ Os valores de XP, níveis e conquistas vêm de [`regras-do-jogo.md`](regras-do-j
 - Botões e alvos de toque têm no mínimo 44 px. Os do protótipo têm 48 px.
 - **Ícones:** de traço, com 2 px de espessura e pontas arredondadas.
 
+## Estados de interação
+
+Os elementos clicáveis respondem ao mouse, ao teclado e ao toque como objetos físicos: sobem um pouco quando o cursor passa e afundam no clique. Nada pula nem gira: o movimento é curto e rápido. Definido pelo Renato em 2026-12-01.
+
+| Estado | Botão principal | Botão secundário | Card clicável |
+| --- | --- | --- | --- |
+| Repouso | Eco de 3 px (vermelho) e 6 px (ciano) | Borda `#3A3150` | Borda `#2A2438` |
+| Mouse em cima ou foco pelo teclado | Sobe 2 px, e o eco cresce para 5 px e 10 px | Sobe 2 px, e a borda fica creme | Sobe 2 px, e a borda fica creme |
+| Clique | Afunda 3 px e leva o eco junto: o eco volta ao tamanho de repouso, mas nunca some | Afunda 2 px | Sem efeito de clique |
+
+- **Transição:** 0,15 s, `ease-out`, só em `transform`, `box-shadow`, `border-color` e `background`.
+- **Foco pelo teclado:** além do efeito do mouse, um contorno ciano (`#2FE3EE`) de 2 px, afastado 4 px. Quem navega com Tab precisa ver onde está.
+- **Celular e tablet:** não existe cursor passando por cima, então o efeito de subir só vale em telas com mouse (`@media (hover: hover)`). No toque, fica só o clique.
+- **Reduzir movimento:** quem liga essa opção no sistema (`prefers-reduced-motion: reduce`) não vê nada subir nem afundar. O botão principal só clareia o fundo, e o secundário e o card só mudam a borda para creme.
+- **Um lugar só:** o comportamento fica dentro do componente de botão e de um utilitário para cards, nunca repetido tela a tela. Assim, mudar a subida de 2 para 3 px é uma linha.
+
 ## Tokens para o Tailwind
 
 Os tokens estão no `src/app/globals.css`. Cada cor vira classe do Tailwind, como `bg-fundo`, `text-creme` e `border-borda-forte`:
