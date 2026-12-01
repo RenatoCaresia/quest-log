@@ -5,6 +5,6 @@ type BotaoProps = {
   type?: "button" | "submit";
 };
 
-export function Botao({ children }: BotaoProps) {
-  return <button type="button">{children}</button>;
+export function Botao({ children, type = "button" }: BotaoProps) {
+  return <button type={type}>{children}</button>;
 }
