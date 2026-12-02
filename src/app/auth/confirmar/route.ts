@@ -5,6 +5,6 @@ import { abrirSessaoDoLink } from "@/lib/supabase/abrir-sessao-do-link";
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   // Destinos fixos: o link nunca decide para onde a pessoa vai (evita redirecionamento aberto).
-  const destino = (await abrirSessaoDoLink(searchParams)) ? "/" : "/entrar?link=invalido";
+  const destino = (await abrirSessaoDoLink(searchParams)) ? "/inicio" : "/entrar?link=invalido";
   return NextResponse.redirect(new URL(destino, origin));
 }
