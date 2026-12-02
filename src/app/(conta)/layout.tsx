@@ -14,7 +14,7 @@ const midias: { nome: string; icone: NomeDoIcone; fundo: string }[] = [
 
 export default function LayoutDaConta({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <div className="flex flex-1 items-center justify-center px-6 py-12 md:px-10 md:py-16">
+    <main className="flex flex-1 items-center justify-center px-6 py-12 md:px-10 md:py-16">
       <div className="flex w-full max-w-[1160px] flex-wrap items-center gap-x-20 gap-y-12">
         <section className="flex min-w-0 flex-[1_1_460px] flex-col gap-8">
           <div className="linhas-de-varredura max-w-[520px]">
@@ -41,6 +41,6 @@ export default function LayoutDaConta({ children }: Readonly<{ children: ReactNo
           {children}
         </div>
       </div>
-    </div>
+    </main>
   );
 }

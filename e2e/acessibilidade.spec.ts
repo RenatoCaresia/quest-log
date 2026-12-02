@@ -1,0 +1,30 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { criarContaConfirmada } from "./apoio/conta";
+
+// O axe confere a página contra as regras da WCAG 2.2, níveis A e AA: contraste,
+// rótulos, nomes de botões e links, estrutura de títulos, atributos ARIA…
+const REGRAS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+async function violacoes(page: Page) {
+  const resultado = await new AxeBuilder({ page }).withTags(REGRAS).analyze();
+  // Só o essencial de cada violação, para a mensagem de erro dizer o que corrigir e onde.
+  return resultado.violations.map((violacao) => ({
+    regra: violacao.id,
+    impacto: violacao.impact,
+    onde: violacao.nodes.map((no) => no.target.join(" ")),
+  }));
+}
+
+for (const caminho of ["/", "/entrar", "/criar-conta", "/esqueci-a-senha"]) {
+  test(`acessibilidade: ${caminho} sem violações`, async ({ page }) => {
+    await page.goto(caminho);
+    expect(await violacoes(page)).toEqual([]);
+  });
+}
+
+test("acessibilidade: o Início, com a barra do app, sem violações", async ({ page }) => {
+  await criarContaConfirmada(page);
+  await expect(page.getByRole("link", { name: /Seu perfil/ })).toBeVisible();
+  expect(await violacoes(page)).toEqual([]);
+});

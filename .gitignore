@@ -45,3 +45,9 @@ next-env.d.ts
 # O logo entra como SVG em contorno (scripts/gerar-logo.py).
 *staravenue*.ttf
 *staravenue*.otf
+
+# Playwright: relatórios, vídeos e rastros dos testes de ponta a ponta
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, type ReactNode } from "react";
 import { Botao } from "@/components/Botao";
 import { Campo } from "@/components/Campo";
 import { Abas } from "../Abas";
@@ -11,28 +11,34 @@ import { entrar, type EstadoDoLogin } from "./acoes";
 
 const estadoInicial: EstadoDoLogin = { email: "" };
 
-type FormEntrarProps = { linkInvalido: boolean; proximo?: string };
+type FormEntrarProps = {
+  /** O aviso de link vencido, que chega depois, porque depende do endereço. */
+  avisoDoLink: ReactNode;
+};
 
-export function FormEntrar({ linkInvalido, proximo }: FormEntrarProps) {
+export function FormEntrar({ avisoDoLink }: FormEntrarProps) {
   const [estado, enviar, enviando] = useActionState(entrar, estadoInicial);
   const jaTentou = estado !== estadoInicial;
+
+  // A página que a pessoa tentou abrir antes de entrar (?proximo=, vindo do proxy) é lida
+  // do endereço na hora de enviar. Assim ela não se perde se o envio for muito rápido.
+  function enviarLembrandoAPagina(dados: FormData) {
+    const proximo = new URLSearchParams(window.location.search).get("proximo");
+    if (proximo) dados.set("proximo", proximo);
+    enviar(dados);
+  }
 
   return (
     <>
       <Abas atual="entrar" />
       <h1 className="m-0 text-[32px] leading-[1.1] font-bold tracking-[-1px]">Que bom te ver de novo</h1>
 
-      {linkInvalido && !jaTentou && (
-        <AvisoNeutro icone="info">
-          <span>Esse link expirou ou já foi usado. Entre com seu e-mail e senha.</span>
-        </AvisoNeutro>
-      )}
+      {!jaTentou && avisoDoLink}
       {estado.naoConfirmado && <AvisoNaoConfirmado email={estado.email} />}
       {estado.erro && <AvisoDeErro>{estado.erro}</AvisoDeErro>}
 
       {/* noValidate: as mensagens de erro são as nossas, ligadas ao campo, e não as do navegador. */}
-      <form action={enviar} noValidate className="flex flex-col gap-5">
-        {proximo && <input type="hidden" name="proximo" value={proximo} />}
+      <form action={enviarLembrandoAPagina} noValidate className="flex flex-col gap-5">
         <Campo
           rotulo="E-mail"
           name="email"
