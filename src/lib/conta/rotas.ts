@@ -1,7 +1,12 @@
 export type SituacaoDaRota = { caminho: string; logado: boolean };
 
+// Regras em docs/features/s1-02-paginas-protegidas.feature.
+
+/** Páginas de quem entrou: sem login, a pessoa vai para a tela de entrar. */
 const PAGINAS_DO_APP = ["/inicio", "/backlog", "/quests", "/perfil"];
-const TELAS_DE_CONTA = ["/", "/entrar", "/criar-conta"];
+
+/** Páginas para quem ainda não entrou: com login, a pessoa vai direto para o Início. */
+const PAGINAS_DE_FORA = ["/", "/entrar", "/criar-conta"];
 
 function ePaginaDoApp(caminho: string) {
   return PAGINAS_DO_APP.some((pagina) => caminho === pagina || caminho.startsWith(`${pagina}/`));
@@ -9,7 +14,6 @@ function ePaginaDoApp(caminho: string) {
 
 /** Para onde mandar a pessoa antes de abrir a página, ou null para seguir. */
 export function destinoDaRota({ caminho, logado }: SituacaoDaRota): string | null {
-  if (!logado && ePaginaDoApp(caminho)) return `/entrar?proximo=${encodeURIComponent(caminho)}`;
-  if (logado && TELAS_DE_CONTA.includes(caminho)) return "/inicio";
-  return null;
+  if (logado) return PAGINAS_DE_FORA.includes(caminho) ? "/inicio" : null;
+  return ePaginaDoApp(caminho) ? `/entrar?proximo=${encodeURIComponent(caminho)}` : null;
 }
