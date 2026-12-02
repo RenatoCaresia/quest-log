@@ -34,4 +34,15 @@ describe("destinoDaRota", () => {
     // Assert
     expect(destino).toBe("/inicio");
   });
+
+  it("destinoDaRota_ApresentacaoComLogin_VaiParaOInicio", () => {
+    // Arrange
+    const situacao = { caminho: "/", logado: true };
+
+    // Act
+    const destino = destinoDaRota(situacao);
+
+    // Assert
+    expect(destino).toBe("/inicio");
+  });
 });
