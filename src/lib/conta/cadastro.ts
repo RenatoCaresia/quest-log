@@ -6,6 +6,7 @@ export type RespostaDoCadastro = {
 
 export type ResultadoDoCadastro = "confirme-o-email" | "email-ja-tem-conta" | "erro";
 
-export function resultadoDoCadastro(_resposta: RespostaDoCadastro): ResultadoDoCadastro {
+export function resultadoDoCadastro(resposta: RespostaDoCadastro): ResultadoDoCadastro {
+  if (resposta.data.user?.identities?.length === 0) return "email-ja-tem-conta";
   return "confirme-o-email";
 }
