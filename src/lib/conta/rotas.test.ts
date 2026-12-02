@@ -23,4 +23,15 @@ describe("destinoDaRota", () => {
     // Assert
     expect(destino).toBeNull();
   });
+
+  it("destinoDaRota_TelaDeContaComLogin_VaiParaOInicio", () => {
+    // Arrange
+    const situacao = { caminho: "/entrar", logado: true };
+
+    // Act
+    const destino = destinoDaRota(situacao);
+
+    // Assert
+    expect(destino).toBe("/inicio");
+  });
 });
