@@ -170,6 +170,21 @@ Os elementos clicáveis respondem ao mouse, ao teclado e ao toque como objetos f
 - **Dica** embaixo, em Texto 2. **Erro** embaixo, na cor de filme (`#FF4D3D`), e a borda do campo também fica dessa cor. O texto do erro diz o que fazer, então a cor nunca é a única pista.
 - No código, tudo isso está no componente `<Campo>`, ligado ao rótulo, à dica e ao erro para os leitores de tela.
 
+## Resposta a cada ação
+
+O Quest Log é uma experiência, não só um catálogo. Cada coisa que a pessoa faz tem uma resposta na tela, e terminar um livro, um filme, uma série ou um jogo tem que dar o prazer de ter terminado, não só um número a mais. Definido pelo Renato em 2026-12-02, junto com a decisão de pensar o app primeiro para o celular.
+
+- **Proporcional ao feito.** Uma ação pequena (favoritar, mudar um status) tem uma resposta pequena e rápida. Concluir e avaliar é o grande momento: o XP sobe na hora, a barra enche e, se for o caso, a subida de nível ou a conquista ganha uma comemoração própria.
+- **Sem exagero.** A resposta é curta e não trava o app: a pessoa pode seguir mexendo enquanto a animação termina.
+- **Som e vibração.** Concluir pode ter um som curto e, no celular, uma vibração leve, onde o aparelho deixar (hoje, o iPhone não libera vibração para sites). O som toca a partir do toque em concluir, que é o que os navegadores exigem para liberar áudio.
+- **A mesma estética no celular.** As comemorações usam o eco, as cores das mídias e a textura de CRT, tanto no celular quanto no computador.
+- **Reduzir movimento:** quem liga essa opção vê o número e a barra já no valor novo, sem animação, e a comemoração vira um aviso parado.
+
+Para decidir antes da QL-05:
+
+- Se o som vem ligado ou desligado, e onde fica a opção de ligar e desligar.
+- O som e a animação de cada momento: concluir, subir de nível e desbloquear uma conquista.
+
 ## Tokens para o Tailwind
 
 Os tokens estão no `src/app/globals.css`. Cada cor vira classe do Tailwind, como `bg-fundo`, `text-creme` e `border-borda-forte`:

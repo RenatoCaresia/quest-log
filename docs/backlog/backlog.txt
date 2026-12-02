@@ -22,4 +22,5 @@ QL-08.md|QL-08 · Ver meu início e meu perfil|feat|Sprint 5
 QL-09.md|QL-09 · Compartilhar nos stories|feat|Sprint 5
 QL-10.md|QL-10 · Acompanhar o progresso dentro do item|feat|Sprint 3
 S2-01.md|S2-01 · Primeiro acesso: pedir 3 itens antes do Início|feat|Sprint 2
-QL-11.md|QL-11 · Ver o que está em alta na busca|feat|Sprint 2
+QL-11.md|QL-11 · Ver o que está em alta na busca|feat|Sprint 3
+S2-02.md|S2-02 · Celular primeiro: wireframes e barra do app embaixo|design|Sprint 2

@@ -1,28 +1,32 @@
 # Sprint 2 · Busca e backlog
 
 - **Período:** 03/12/2026 a 09/12/2026 (1 semana)
-- **Meta:** uma pessoa busca filmes, séries, jogos e livros num campo só e começa o seu backlog, já no primeiro acesso.
+- **Meta:** uma pessoa busca filmes, séries, jogos e livros num campo só e começa o seu backlog, já no primeiro acesso, no celular e no computador.
 
 ## Itens
 
 | Issue | Item |
 | --- | --- |
+| #71 | S2-02 · Celular primeiro: wireframes e barra do app embaixo |
 | #26 | QL-02 · Buscar títulos |
 | #27 | QL-03 · Adicionar ao backlog |
 | #68 | S2-01 · Primeiro acesso: pedir 3 itens antes do Início |
-| #69 | QL-11 · Ver o que está em alta na busca |
 
-A QL-11 veio da ideia #61, escolhida pelo Renato no planejamento. Se a semana apertar, ela é a primeira a sair, porque a meta não depende dela.
+## Mudança antes do início
+
+Em 02/12, antes de a sprint começar, o Renato decidiu que o Quest Log é pensado **primeiro para o celular**, com a barra do app embaixo, e o computador vira a adaptação. Entrou a S2-02 (#71) como primeiro item, para que a busca, o primeiro acesso e o backlog já nasçam no celular. Para caber na semana, a QL-11 (#69, Em alta na busca vazia) voltou para a Sprint 3, como estava previsto: ela era a primeira a sair se a semana apertasse.
+
+Junto veio um princípio para o app todo: cada ação tem uma resposta na tela, e concluir algo tem que dar prazer, não só XP. Ver [Resposta a cada ação](../identidade-visual.md#resposta-a-cada-ação).
 
 ## Ordem de trabalho
 
-1. Critérios da QL-02 em Gherkin, escritos com o Renato, com o valor-limite de 1, 2 e 3 letras.
-2. Adaptadores do TMDB, do IGDB e da Open Library, testados com MSW e respostas gravadas; depois, a tela da busca.
-3. Critérios da QL-03 e a primeira migration: o gatilho que liga o RLS em toda tabela nova, as tabelas do backlog, as permissões e o teste de integração do RLS.
-4. Adicionar ao backlog (QL-03).
-5. Primeiro acesso com 3 itens (S2-01), juntando a busca e o adicionar.
-6. Em alta na busca vazia (QL-11).
-7. Teste de ponta a ponta: buscar, adicionar e ver o item na lista.
+1. Celular primeiro (S2-02): wireframes de celular no canvas, barra do app embaixo e o Playwright num celular emulado.
+2. Critérios da QL-02 em Gherkin, escritos com o Renato, com o valor-limite de 1, 2 e 3 letras.
+3. Adaptadores do TMDB, do IGDB e da Open Library, testados com MSW e respostas gravadas; depois, a tela da busca.
+4. Critérios da QL-03 e a primeira migration: o gatilho que liga o RLS em toda tabela nova, as tabelas do backlog, as permissões e o teste de integração do RLS.
+5. Adicionar ao backlog (QL-03).
+6. Primeiro acesso com 3 itens (S2-01), juntando a busca e o adicionar.
+7. Teste de ponta a ponta, no celular e no computador: buscar, adicionar e ver o item na lista.
 
 ## Ações da retrospectiva da Sprint 1
 
