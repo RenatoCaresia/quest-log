@@ -34,4 +34,16 @@ describe("resultadoDoLogin", () => {
     // Assert
     expect(resultado).toBe("email-nao-confirmado");
   });
+
+  it("resultadoDoLogin_OutroErro_DevolveErro", () => {
+    // Arrange: por exemplo, tentativas demais do mesmo lugar. Não é culpa da senha,
+    // então a tela não pode dizer "e-mail ou senha incorretos".
+    const resposta: RespostaDoLogin = { error: { code: "over_request_rate_limit" } };
+
+    // Act
+    const resultado = resultadoDoLogin(resposta);
+
+    // Assert
+    expect(resultado).toBe("erro");
+  });
 });
