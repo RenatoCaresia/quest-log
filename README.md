@@ -64,6 +64,7 @@ npm run dev
 | `npm run lint` | Checa o estilo e erros comuns do código |
 | `npm run typecheck` | Checa os tipos do TypeScript |
 | `npm test` | Roda os testes de unidade e integração |
+| `npm run test:e2e` | Roda os testes de ponta a ponta no navegador, com verificação de acessibilidade (precisa do Supabase local ligado) |
 | `npm run build` | Gera o build de produção |
 | `npm run apis:testar` | Confere se as chaves do `.env.local` funcionam no TMDB, no IGDB e na Open Library (chama as APIs reais; não faz parte da suíte de testes) |
 

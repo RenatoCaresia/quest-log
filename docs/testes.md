@@ -119,9 +119,19 @@ Antes de implementar cada funcionalidade, escrevemos juntos os cenários em `doc
 - Poucos testes, só para os fluxos principais: cadastrar, adicionar item, concluir item e ver o XP subir.
 - Cada fluxo roda o axe e falha se encontrar problemas de contraste, capas sem texto alternativo ou elementos inacessíveis pelo teclado.
 
+Como funciona (desde a S1-03):
+
+- Os testes ficam em `e2e/` (`*.spec.ts`) e rodam com `npm run test:e2e`, contra o app de verdade e o **Supabase local**. O e-mail de confirmação é lido na API do **Mailpit**, a caixa de entrada falsa do Supabase local.
+- Cada teste cria a própria conta, com um e-mail que nunca se repete, então os testes não dependem uns dos outros nem de dados prontos.
+- O axe confere as regras da WCAG 2.2, níveis A e AA (`e2e/acessibilidade.spec.ts`), e a falha mostra a regra, o impacto e o elemento.
+- Sem novas tentativas automáticas: teste que às vezes falha é problema a corrigir, não a esconder.
+- Quando um teste falha no CI, o relatório, o vídeo e o rastro (cada passo com a página daquele momento) ficam para baixar na execução, em **Artifacts**.
+- No seu computador: Supabase local ligado (`npx supabase start`) e `npm run test:e2e`. Se o `npm run dev` já estiver rodando, o Playwright usa ele.
+
 ## Integração contínua
 
 - O GitHub Actions roda lint, tipos, testes e build a cada push e a cada Pull Request.
+- Em paralelo, um segundo job sobe o Supabase local e roda os testes de ponta a ponta (Playwright e axe).
 - A `main` é protegida: teste falhando bloqueia o merge (quality gate).
 - O selo de status dos testes fica no topo do README.
 
