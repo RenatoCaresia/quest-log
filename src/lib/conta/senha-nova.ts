@@ -5,6 +5,7 @@ export type RespostaDaSenhaNova = {
 
 export type ResultadoDaSenhaNova = "salva" | "igual-a-atual" | "erro";
 
-export function resultadoDaSenhaNova(_resposta: RespostaDaSenhaNova): ResultadoDaSenhaNova {
+export function resultadoDaSenhaNova(resposta: RespostaDaSenhaNova): ResultadoDaSenhaNova {
+  if (resposta.error) return "igual-a-atual";
   return "salva";
 }
