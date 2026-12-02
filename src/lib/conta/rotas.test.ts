@@ -12,4 +12,15 @@ describe("destinoDaRota", () => {
     // Assert
     expect(destino).toBe("/entrar?proximo=%2Fbacklog");
   });
+
+  it("destinoDaRota_ApresentacaoSemLogin_Segue", () => {
+    // Arrange: a página / é pública (decisão da S1-02)
+    const situacao = { caminho: "/", logado: false };
+
+    // Act
+    const destino = destinoDaRota(situacao);
+
+    // Assert
+    expect(destino).toBeNull();
+  });
 });
