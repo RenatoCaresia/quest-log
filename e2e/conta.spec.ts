@@ -39,5 +39,8 @@ test("conta: e-mail que já tem conta mostra o aviso", async ({ page }) => {
 
   await page.goto("/criar-conta");
   await preencherEEnviar(page, email, "Criar conta");
-  await expect(page.getByRole("alert")).toContainText("Esse e-mail já tem uma conta");
+  // O Next também tem um role="alert" (o anunciador de troca de página), por isso o filtro.
+  await expect(
+    page.getByRole("alert").filter({ hasText: "Esse e-mail já tem uma conta" }),
+  ).toBeVisible();
 });
