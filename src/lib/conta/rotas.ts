@@ -17,3 +17,8 @@ export function destinoDaRota({ caminho, logado }: SituacaoDaRota): string | nul
   if (logado) return PAGINAS_DE_FORA.includes(caminho) ? "/inicio" : null;
   return ePaginaDoApp(caminho) ? `/entrar?proximo=${encodeURIComponent(caminho)}` : null;
 }
+
+/** Para onde ir depois de entrar, a partir do ?proximo= da tela de entrar. */
+export function destinoDepoisDeEntrar(_proximo: string | null): string {
+  return "";
+}

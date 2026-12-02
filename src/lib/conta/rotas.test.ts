@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { destinoDaRota } from "./rotas";
+import { destinoDaRota, destinoDepoisDeEntrar } from "./rotas";
 
 describe("destinoDaRota", () => {
   it("destinoDaRota_PaginaDoAppSemLogin_VaiParaEntrarLembrandoAPagina", () => {
@@ -71,5 +71,18 @@ describe("destinoDaRota", () => {
 
     // Assert
     expect(destino).toBe(esperado);
+  });
+});
+
+describe("destinoDepoisDeEntrar", () => {
+  it("destinoDepoisDeEntrar_SemProximo_VaiParaOInicio", () => {
+    // Arrange
+    const proximo = null;
+
+    // Act
+    const destino = destinoDepoisDeEntrar(proximo);
+
+    // Assert
+    expect(destino).toBe("/inicio");
   });
 });
