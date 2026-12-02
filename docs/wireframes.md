@@ -24,7 +24,7 @@ Dá para clicar pelas telas no modo de apresentação (Play): a barra navega ent
 ## Decisões de interface
 
 - **Navegação no computador:** Início, Backlog e Quests na barra, a busca como um campo sempre visível e o perfil no canto, junto com o nível e o XP.
-- **Itens em andamento mostram desde quando.** O progresso dentro do item (episódio da série, página do livro), que aparece no rascunho de celular, não está em nenhuma história do MVP. O Renato quer manter essa ideia: ela vira uma história nova, a QL-10, ainda a escrever.
+- **Itens em andamento mostram desde quando.** O progresso dentro do item (episódio da série, página do livro), que aparece no rascunho de celular, não está em nenhuma história do MVP. O Renato quer manter essa ideia: ela virou a história [QL-10](backlog/QL-10.md), escrita em 02/12/2026, só para livros e séries.
 - **A busca mostra uma lista para a pessoa escolher,** com autor ou diretor e ano para separar versões. É um aprendizado do [spike da Open Library](spikes/s0-08-open-library.md): o primeiro resultado pode ser outra edição.
 - **A nota do público aparece em estrelas de 0 a 5,** convertida da escala de cada API.
 - **Quando uma API cai,** a busca mostra as outras mídias e um aviso discreto com "tentar de novo". O filtro da mídia que caiu aparece como indisponível.
