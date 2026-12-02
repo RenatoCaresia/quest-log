@@ -188,11 +188,13 @@
     "enabled": true,
     // The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
     // in emails.
-    "site_url": "http://127.0.0.1:3000",
+    // Quest Log: o endereço do `npm run dev`. Os links dos e-mails voltam para cá.
+    "site_url": "http://localhost:3000",
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    "additional_redirect_urls": ["https://127.0.0.1:3000"],
+    // Quest Log: qualquer página do app local pode receber a volta do link do e-mail.
+    "additional_redirect_urls": ["http://localhost:3000/**"],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
     // JWT issuer URL. If not set, defaults to auth.external_url.
@@ -211,7 +213,8 @@
     // Allow/disallow testing manual linking of accounts
     "enable_manual_linking": false,
     // Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.
-    "minimum_password_length": 6,
+    // Quest Log: regra da QL-01 (TAMANHO_MINIMO_DA_SENHA em src/domain/conta/senha.ts).
+    "minimum_password_length": 8,
     // Passwords that do not meet the following requirements will be rejected as weak. Supported values
     // are: `letters_digits`, `lower_upper_letters_digits`, `lower_upper_letters_digits_symbols`
     "password_requirements": "",
@@ -260,7 +263,8 @@
       // addresses. If disabled, only the new email is required to confirm.
       "double_confirm_changes": true,
       // If enabled, users need to confirm their email address before signing in.
-      "enable_confirmations": false,
+      // Quest Log: ligado, como em staging e produção (QL-01). O e-mail chega no Mailpit.
+      "enable_confirmations": true,
       // If enabled, users will need to reauthenticate or have logged in recently to change their password.
       "secure_password_change": false,
       // If enabled, users will need to provide their current password to change their password, unless
@@ -291,6 +295,21 @@
       //     "content_path": "./supabase/templates/invite.html"
       //   }
       // },
+
+      // Quest Log: e-mails de confirmação do cadastro e de senha nova (QL-01). O link volta para
+      // /auth/confirmar ou /auth/recuperar com o token, então funciona mesmo aberto em outro aparelho.
+      // Em staging e produção, editar os modelos exige um SMTP próprio (pendente para o
+      // lançamento). Até lá, eles usam o e-mail padrão, e as rotas aceitam também o link dele.
+      "template": {
+        "confirmation": {
+          "subject": "Confirme seu e-mail no Quest Log",
+          "content_path": "./supabase/templates/confirmacao.html"
+        },
+        "recovery": {
+          "subject": "Crie uma senha nova no Quest Log",
+          "content_path": "./supabase/templates/recuperacao.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {
