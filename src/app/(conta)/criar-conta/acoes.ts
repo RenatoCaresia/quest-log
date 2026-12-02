@@ -3,7 +3,7 @@
 import { senhaValida, TAMANHO_MINIMO_DA_SENHA } from "@/domain/conta/senha";
 import { resultadoDoCadastro } from "@/lib/conta/cadastro";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
-import { enderecoDeConfirmacao } from "../endereco-de-confirmacao";
+import { enderecoDeVolta } from "../endereco-de-volta";
 
 export type EstadoDoCadastro =
   | {
@@ -34,7 +34,7 @@ export async function criarConta(
   const resposta = await supabase.auth.signUp({
     email,
     password: senha,
-    options: { emailRedirectTo: await enderecoDeConfirmacao() },
+    options: { emailRedirectTo: await enderecoDeVolta("/auth/confirmar") },
   });
 
   switch (resultadoDoCadastro(resposta)) {

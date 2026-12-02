@@ -1,7 +1,7 @@
 "use server";
 
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
-import { enderecoDeConfirmacao } from "../endereco-de-confirmacao";
+import { enderecoDeVolta } from "../endereco-de-volta";
 
 export type EstadoDoPedido = { etapa: "formulario" | "enviado"; email: string; erroDoEmail?: string; erro?: string };
 
@@ -14,7 +14,7 @@ export async function pedirLinkDeSenha(
 
   const supabase = await criarClienteDoServidor();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: await enderecoDeConfirmacao(),
+    redirectTo: await enderecoDeVolta("/auth/recuperar"),
   });
 
   // O Supabase não diz se o e-mail tem conta, e a tela também não (wireframe W-01).

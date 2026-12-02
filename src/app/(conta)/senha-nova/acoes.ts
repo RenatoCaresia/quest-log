@@ -16,7 +16,7 @@ export async function salvarSenhaNova(
     return { erroDaSenha: `A senha precisa ter pelo menos ${TAMANHO_MINIMO_DA_SENHA} caracteres.` };
   }
 
-  // Quem chega aqui pelo link do e-mail já está logado: /auth/confirmar abriu a sessão.
+  // Quem chega aqui pelo link do e-mail já está logado: /auth/recuperar abriu a sessão.
   const supabase = await criarClienteDoServidor();
   const resposta = await supabase.auth.updateUser({ password: senha });
 
