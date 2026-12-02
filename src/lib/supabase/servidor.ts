@@ -8,8 +8,10 @@ import { configDoSupabase } from "./config";
  * supabase.auth.getClaims(), que confere a assinatura do token; nunca getSession().
  */
 export async function criarClienteDoServidor() {
-  const { url, chavePublicavel } = configDoSupabase();
+  // cookies() primeiro: no build, é aqui que o Next para de pré-renderizar e deixa o
+  // resto para a hora do pedido. Ler a configuração antes quebraria o build sem as variáveis.
   const cookieStore = await cookies();
+  const { url, chavePublicavel } = configDoSupabase();
 
   return createServerClient(url, chavePublicavel, {
     cookies: {
