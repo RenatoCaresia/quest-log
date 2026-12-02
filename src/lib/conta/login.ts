@@ -5,9 +5,19 @@ export type RespostaDoLogin = {
 
 export type ResultadoDoLogin = "entrou" | "email-ou-senha-incorretos" | "email-nao-confirmado" | "erro";
 
-export function resultadoDoLogin(resposta: RespostaDoLogin): ResultadoDoLogin {
-  if (resposta.error?.code === "email_not_confirmed") return "email-nao-confirmado";
-  if (resposta.error?.code === "invalid_credentials") return "email-ou-senha-incorretos";
-  if (resposta.error) return "erro";
-  return "entrou";
+/**
+ * Traduz a resposta do Supabase ao entrar no que a tela vai mostrar.
+ * O erro de credenciais é genérico de propósito (QL-01): a tela não diz se o
+ * e-mail existe, para ninguém descobrir quem usa o app testando endereços.
+ */
+export function resultadoDoLogin({ error }: RespostaDoLogin): ResultadoDoLogin {
+  if (!error) return "entrou";
+  switch (error.code) {
+    case "invalid_credentials":
+      return "email-ou-senha-incorretos";
+    case "email_not_confirmed":
+      return "email-nao-confirmado";
+    default:
+      return "erro";
+  }
 }
