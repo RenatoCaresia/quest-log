@@ -23,4 +23,15 @@ describe("resultadoDaSenhaNova", () => {
     // Assert
     expect(resultado).toBe("igual-a-atual");
   });
+
+  it("resultadoDaSenhaNova_SemSessao_DevolveErro", () => {
+    // Arrange: o link venceu, ou a pessoa abriu /senha-nova sem passar pelo e-mail.
+    const resposta: RespostaDaSenhaNova = { error: { code: "session_not_found" } };
+
+    // Act
+    const resultado = resultadoDaSenhaNova(resposta);
+
+    // Assert
+    expect(resultado).toBe("erro");
+  });
 });
