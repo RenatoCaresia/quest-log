@@ -6,6 +6,7 @@ export type RespostaDoLogin = {
 export type ResultadoDoLogin = "entrou" | "email-ou-senha-incorretos" | "email-nao-confirmado" | "erro";
 
 export function resultadoDoLogin(resposta: RespostaDoLogin): ResultadoDoLogin {
+  if (resposta.error?.code === "email_not_confirmed") return "email-nao-confirmado";
   if (resposta.error) return "email-ou-senha-incorretos";
   return "entrou";
 }
