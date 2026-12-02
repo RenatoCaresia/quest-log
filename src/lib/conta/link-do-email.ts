@@ -8,5 +8,7 @@ export function comoAbrirASessao(parametros: URLSearchParams): ComoAbrirASessao 
   const tokenHash = parametros.get("token_hash");
   const tipo = parametros.get("type") as EmailOtpType | null;
   if (tokenHash && tipo) return { metodo: "token", tokenHash, tipo };
+  const codigo = parametros.get("code");
+  if (codigo) return { metodo: "codigo", codigo };
   return null;
 }
