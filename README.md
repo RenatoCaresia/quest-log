@@ -6,7 +6,7 @@
 
 O Quest Log junta num lugar só tudo o que você quer ver, jogar e ler. Cada título concluído vale XP, você sobe de nível, desbloqueia conquistas e cria side quests e metas para finalmente terminar o que começou.
 
-**Status:** em desenvolvimento, Sprint 0 (fundação).
+**Status:** em desenvolvimento, Sprint 2 (busca e backlog), de 03/12 a 09/12/2026. A conta (criar, confirmar o e-mail, entrar e sair) já está no ar.
 
 **No ar:** [quest-log-coral.vercel.app](https://quest-log-coral.vercel.app). Cada merge na `main` publica uma versão nova, e cada pull request ganha uma prévia própria.
 
@@ -27,6 +27,8 @@ Quem consome muita mídia tem listas espalhadas: a watchlist do streaming, a lis
 | QL-07 | Criar side quests e metas anuais |
 | QL-08 | Tela inicial pessoal e perfil com estatísticas e páginas lidas |
 | QL-09 | Compartilhar a conclusão nos stories do Instagram |
+| QL-10 | Registrar a página do livro e o episódio da série |
+| QL-11 | Ver o que está em alta na busca |
 
 ## Stack
 
