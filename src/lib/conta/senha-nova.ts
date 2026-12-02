@@ -5,8 +5,11 @@ export type RespostaDaSenhaNova = {
 
 export type ResultadoDaSenhaNova = "salva" | "igual-a-atual" | "erro";
 
-export function resultadoDaSenhaNova(resposta: RespostaDaSenhaNova): ResultadoDaSenhaNova {
-  if (resposta.error?.code === "same_password") return "igual-a-atual";
-  if (resposta.error) return "erro";
-  return "salva";
+/**
+ * Traduz a resposta do Supabase ao salvar a senha nova no que a tela vai mostrar.
+ * Sem sessão (link vencido ou página aberta sem passar pelo e-mail) cai em "erro".
+ */
+export function resultadoDaSenhaNova({ error }: RespostaDaSenhaNova): ResultadoDaSenhaNova {
+  if (!error) return "salva";
+  return error.code === "same_password" ? "igual-a-atual" : "erro";
 }
