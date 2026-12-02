@@ -96,4 +96,16 @@ describe("destinoDepoisDeEntrar", () => {
     // Assert
     expect(destino).toBe("/backlog");
   });
+
+  it("destinoDepoisDeEntrar_ComOutroSite_VaiParaOInicio", () => {
+    // Arrange: alguém manda um link /entrar?proximo=//site-falso.com para levar
+    // a pessoa, já logada, a um site que imita o Quest Log (redirecionamento aberto).
+    const proximo = "//site-falso.com";
+
+    // Act
+    const destino = destinoDepoisDeEntrar(proximo);
+
+    // Assert
+    expect(destino).toBe("/inicio");
+  });
 });
