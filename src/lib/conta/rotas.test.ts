@@ -85,4 +85,15 @@ describe("destinoDepoisDeEntrar", () => {
     // Assert
     expect(destino).toBe("/inicio");
   });
+
+  it("destinoDepoisDeEntrar_ComPaginaDoApp_VoltaParaEla", () => {
+    // Arrange: a pessoa tentou abrir o Backlog sem ter entrado
+    const proximo = "/backlog";
+
+    // Act
+    const destino = destinoDepoisDeEntrar(proximo);
+
+    // Assert
+    expect(destino).toBe("/backlog");
+  });
 });
