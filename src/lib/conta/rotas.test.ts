@@ -45,4 +45,31 @@ describe("destinoDaRota", () => {
     // Assert
     expect(destino).toBe("/inicio");
   });
+
+  // Tabela de decisão completa: cada linha é [caminho, logado, destino esperado].
+  // As quatro primeiras são os Exemplos do Esquema do Cenário "Abrir uma página do app sem ter entrado".
+  it.each([
+    ["/inicio", false, "/entrar?proximo=%2Finicio"],
+    ["/backlog", false, "/entrar?proximo=%2Fbacklog"],
+    ["/quests", false, "/entrar?proximo=%2Fquests"],
+    ["/perfil", false, "/entrar?proximo=%2Fperfil"],
+    ["/backlog/filme-123", false, "/entrar?proximo=%2Fbacklog%2Ffilme-123"],
+    ["/entrar", false, null],
+    ["/criar-conta", false, null],
+    ["/auth/confirmar", false, null],
+    ["/inicio", true, null],
+    ["/backlog", true, null],
+    ["/criar-conta", true, "/inicio"],
+    ["/esqueci-a-senha", true, null],
+    ["/backlogs", false, null],
+  ])("destinoDaRota_%s_Logado%s_Vai%s", (caminho, logado, esperado) => {
+    // Arrange
+    const situacao = { caminho, logado };
+
+    // Act
+    const destino = destinoDaRota(situacao);
+
+    // Assert
+    expect(destino).toBe(esperado);
+  });
 });
