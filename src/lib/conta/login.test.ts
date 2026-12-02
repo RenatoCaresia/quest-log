@@ -12,4 +12,15 @@ describe("resultadoDoLogin", () => {
     // Assert
     expect(resultado).toBe("entrou");
   });
+
+  it("resultadoDoLogin_ErroInvalidCredentials_EmailOuSenhaIncorretos", () => {
+    // Arrange: o Supabase não diz se errou o e-mail ou a senha, e a tela também não diz.
+    const resposta: RespostaDoLogin = { error: { code: "invalid_credentials" } };
+
+    // Act
+    const resultado = resultadoDoLogin(resposta);
+
+    // Assert
+    expect(resultado).toBe("email-ou-senha-incorretos");
+  });
 });
