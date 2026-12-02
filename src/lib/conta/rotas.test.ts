@@ -13,6 +13,17 @@ describe("destinoDaRota", () => {
     expect(destino).toBe("/entrar?proximo=%2Fbacklog");
   });
 
+  it("destinoDaRota_BuscaSemLogin_VaiParaEntrar", () => {
+    // Arrange: a busca também é do app (adicionar ao backlog exige conta)
+    const situacao = { caminho: "/busca", logado: false };
+
+    // Act
+    const destino = destinoDaRota(situacao);
+
+    // Assert
+    expect(destino).toBe("/entrar?proximo=%2Fbusca");
+  });
+
   it("destinoDaRota_ApresentacaoSemLogin_Segue", () => {
     // Arrange: a página / é pública (decisão da S1-02)
     const situacao = { caminho: "/", logado: false };

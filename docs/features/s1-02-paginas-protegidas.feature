@@ -28,6 +28,7 @@ Funcionalidade: Páginas de quem entrou
         | Início  |
         | Backlog |
         | Quests  |
+        | Busca   |
         | Perfil  |
 
     Cenário: Voltar para a página que eu queria depois de entrar
