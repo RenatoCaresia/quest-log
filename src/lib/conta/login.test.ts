@@ -23,4 +23,15 @@ describe("resultadoDoLogin", () => {
     // Assert
     expect(resultado).toBe("email-ou-senha-incorretos");
   });
+
+  it("resultadoDoLogin_ErroEmailNotConfirmed_PedeParaConfirmar", () => {
+    // Arrange
+    const resposta: RespostaDoLogin = { error: { code: "email_not_confirmed" } };
+
+    // Act
+    const resultado = resultadoDoLogin(resposta);
+
+    // Assert
+    expect(resultado).toBe("email-nao-confirmado");
+  });
 });
