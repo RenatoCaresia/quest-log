@@ -132,7 +132,7 @@ Como funciona (desde a S1-03):
 
 - O GitHub Actions roda lint, tipos, testes e build a cada push e a cada Pull Request.
 - Em paralelo, um segundo job sobe o Supabase local e roda os testes de ponta a ponta (Playwright e axe).
-- A `main` é protegida: teste falhando bloqueia o merge (quality gate).
+- A `main` é protegida: teste falhando bloqueia o merge (quality gate). As duas verificações obrigatórias da regra "Proteger main" são "Lint, tipos, testes e build" e "Testes de ponta a ponta (Playwright e axe)".
 - O selo de status dos testes fica no topo do README.
 
 ## Teste de mutação
