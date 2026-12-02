@@ -45,4 +45,18 @@ describe("resultadoDoCadastro", () => {
     // Assert
     expect(resultado).toBe("email-ja-tem-conta");
   });
+
+  it("resultadoDoCadastro_OutroErro_DevolveErro", () => {
+    // Arrange: por exemplo, e-mails demais enviados para o mesmo endereço
+    const resposta: RespostaDoCadastro = {
+      data: { user: null },
+      error: { code: "over_email_send_rate_limit" },
+    };
+
+    // Act
+    const resultado = resultadoDoCadastro(resposta);
+
+    // Assert
+    expect(resultado).toBe("erro");
+  });
 });
