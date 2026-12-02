@@ -24,4 +24,18 @@ describe("comoAbrirASessao", () => {
     // Assert
     expect(como).toEqual({ metodo: "codigo", codigo: "xyz789" });
   });
+
+  it.each([
+    ["sem nada", ""],
+    ["token sem tipo", "token_hash=abc123"],
+  ])("comoAbrirASessao_LinkIncompleto_%s_DevolveNull", (_caso, consulta) => {
+    // Arrange: link quebrado ou aberto à mão; a rota manda para /entrar?link=invalido.
+    const parametros = new URLSearchParams(consulta);
+
+    // Act
+    const como = comoAbrirASessao(parametros);
+
+    // Assert
+    expect(como).toBeNull();
+  });
 });
