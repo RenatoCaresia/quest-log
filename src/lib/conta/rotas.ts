@@ -20,6 +20,6 @@ export function destinoDaRota({ caminho, logado }: SituacaoDaRota): string | nul
 
 /** Para onde ir depois de entrar, a partir do ?proximo= da tela de entrar. */
 export function destinoDepoisDeEntrar(proximo: string | null): string {
-  if (proximo?.startsWith("/") && !proximo.startsWith("//")) return proximo;
+  if (proximo && /^\/(?![/\\])/.test(proximo)) return proximo;
   return "/inicio";
 }
