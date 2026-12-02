@@ -119,4 +119,18 @@ describe("destinoDepoisDeEntrar", () => {
     // Assert
     expect(destino).toBe("/inicio");
   });
+
+  it.each([
+    ["https://site-falso.com", "/inicio"],
+    ["", "/inicio"],
+    ["backlog", "/inicio"],
+    ["/backlog/filme-123", "/backlog/filme-123"],
+  ])("destinoDepoisDeEntrar_%s_Vai%s", (proximo, esperado) => {
+    // Arrange: endereço completo, vazio, sem a barra do começo e subpágina
+    // Act
+    const destino = destinoDepoisDeEntrar(proximo);
+
+    // Assert
+    expect(destino).toBe(esperado);
+  });
 });

@@ -18,8 +18,17 @@ export function destinoDaRota({ caminho, logado }: SituacaoDaRota): string | nul
   return ePaginaDoApp(caminho) ? `/entrar?proximo=${encodeURIComponent(caminho)}` : null;
 }
 
-/** Para onde ir depois de entrar, a partir do ?proximo= da tela de entrar. */
+/**
+ * Caminho do próprio site: começa com uma barra só. "//site.com" e "/\\site.com"
+ * os navegadores entendem como outro site, então ficam de fora.
+ */
+const CAMINHO_DO_SITE = /^\/(?![/\\])/;
+
+/**
+ * Para onde ir depois de entrar, a partir do ?proximo= da tela de entrar.
+ * Qualquer coisa que não seja um caminho do próprio site vira o Início, para ninguém
+ * usar o nosso login para levar a pessoa a um site falso (redirecionamento aberto).
+ */
 export function destinoDepoisDeEntrar(proximo: string | null): string {
-  if (proximo && /^\/(?![/\\])/.test(proximo)) return proximo;
-  return "/inicio";
+  return proximo && CAMINHO_DO_SITE.test(proximo) ? proximo : "/inicio";
 }
