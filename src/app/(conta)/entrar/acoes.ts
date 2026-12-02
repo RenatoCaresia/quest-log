@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { resultadoDoLogin } from "@/lib/conta/login";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
+import { registrarErroDoSupabase } from "@/lib/supabase/registrar-erro";
 
 export type EstadoDoLogin = {
   email: string;
@@ -36,6 +37,7 @@ export async function entrar(_anterior: EstadoDoLogin, formulario: FormData): Pr
     case "email-nao-confirmado":
       return { email, naoConfirmado: true };
     case "erro":
+      registrarErroDoSupabase("ao entrar", resposta.error);
       return { email, erro: "Não foi possível entrar agora. Tente de novo em alguns minutos." };
   }
 }

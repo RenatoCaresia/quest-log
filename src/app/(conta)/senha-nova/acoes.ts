@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { senhaValida, TAMANHO_MINIMO_DA_SENHA } from "@/domain/conta/senha";
 import { resultadoDaSenhaNova } from "@/lib/conta/senha-nova";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
+import { registrarErroDoSupabase } from "@/lib/supabase/registrar-erro";
 
 export type EstadoDaSenhaNova = { erroDaSenha?: string; erro?: boolean };
 
@@ -26,6 +27,7 @@ export async function salvarSenhaNova(
     case "igual-a-atual":
       return { erroDaSenha: "A senha nova precisa ser diferente da atual." };
     case "erro":
+      registrarErroDoSupabase("ao salvar a senha nova", resposta.error);
       return { erro: true };
   }
 }

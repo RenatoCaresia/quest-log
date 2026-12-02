@@ -3,6 +3,7 @@
 import { senhaValida, TAMANHO_MINIMO_DA_SENHA } from "@/domain/conta/senha";
 import { resultadoDoCadastro } from "@/lib/conta/cadastro";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
+import { registrarErroDoSupabase } from "@/lib/supabase/registrar-erro";
 import { enderecoDeVolta } from "../endereco-de-volta";
 
 export type EstadoDoCadastro =
@@ -43,6 +44,7 @@ export async function criarConta(
     case "email-ja-tem-conta":
       return { etapa: "formulario", email, jaTemConta: true };
     case "erro":
+      registrarErroDoSupabase("ao criar conta", resposta.error);
       return {
         etapa: "formulario",
         email,
