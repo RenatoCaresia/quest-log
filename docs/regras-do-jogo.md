@@ -18,6 +18,7 @@ Esta é a fonte da verdade das regras de gamificação. Os valores abaixo foram 
 - Cada item dá XP de conclusão uma única vez. Concluir de novo (reassistir, rejogar, reler) não dá XP. Decidido em 2026-12-01.
 - Só a primeira nota de um item dá XP. Mudar a nota depois é livre, mas não dá XP de novo. Decidido em 2026-12-01.
 - Desmarcar a conclusão gera eventos negativos que estornam o XP da conclusão e o da nota daquele item. Concluir e avaliar de novo devolve os dois, então no total cada um conta uma vez. Decidido em 2026-12-01.
+- Registrar o progresso dentro de um item (página do livro, episódio da série) não dá XP: o XP vem da conclusão. Decidido em 2026-12-02 (QL-10).
 
 ## Status de um item
 

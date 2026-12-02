@@ -20,3 +20,4 @@ QL-06.md|QL-06 · Desbloquear conquistas|feat|Sprint 4
 QL-07.md|QL-07 · Criar side quests e metas|feat|Sprint 4
 QL-08.md|QL-08 · Ver meu início e meu perfil|feat|Sprint 5
 QL-09.md|QL-09 · Compartilhar nos stories|feat|Sprint 5
+QL-10.md|QL-10 · Acompanhar o progresso dentro do item|feat|Sprint 3
