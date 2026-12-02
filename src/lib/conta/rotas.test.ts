@@ -108,4 +108,15 @@ describe("destinoDepoisDeEntrar", () => {
     // Assert
     expect(destino).toBe("/inicio");
   });
+
+  it("destinoDepoisDeEntrar_ComBarraInvertida_VaiParaOInicio", () => {
+    // Arrange: os navegadores leem "/\" como "//", então isto também leva a outro site.
+    const proximo = "/\\site-falso.com";
+
+    // Act
+    const destino = destinoDepoisDeEntrar(proximo);
+
+    // Assert
+    expect(destino).toBe("/inicio");
+  });
 });
