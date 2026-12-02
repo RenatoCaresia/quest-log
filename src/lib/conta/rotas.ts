@@ -1,7 +1,7 @@
 export type SituacaoDaRota = { caminho: string; logado: boolean };
 
 const PAGINAS_DO_APP = ["/inicio", "/backlog", "/quests", "/perfil"];
-const TELAS_DE_CONTA = ["/entrar", "/criar-conta"];
+const TELAS_DE_CONTA = ["/", "/entrar", "/criar-conta"];
 
 function ePaginaDoApp(caminho: string) {
   return PAGINAS_DO_APP.some((pagina) => caminho === pagina || caminho.startsWith(`${pagina}/`));
