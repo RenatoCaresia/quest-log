@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "apis:testar": "node --env-file=.env.local scripts/testar-apis.mjs"
   },
   "engines": {

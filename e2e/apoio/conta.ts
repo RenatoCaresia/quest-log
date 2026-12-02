@@ -1,0 +1,28 @@
+import { expect, type Page } from "@playwright/test";
+import { linkDoEmail } from "./mailpit";
+
+// Senha de teste: só existe no Supabase local, que é apagado e recriado à vontade.
+export const SENHA_DE_TESTE = "senha-de-teste-e2e";
+
+/** Um e-mail que nunca se repete, para cada teste ter a própria conta. */
+export function emailNovo() {
+  const sorteio = Math.random().toString(36).slice(2, 8);
+  return `e2e-${Date.now()}-${sorteio}@questlog.test`;
+}
+
+export async function preencherEEnviar(page: Page, email: string, botao: "Criar conta" | "Entrar") {
+  await page.getByLabel("E-mail", { exact: true }).fill(email);
+  await page.getByLabel("Senha", { exact: true }).fill(SENHA_DE_TESTE);
+  await page.getByRole("button", { name: botao }).click();
+}
+
+/** Cria uma conta pela tela e confirma pelo link do e-mail. Termina logado, no Início. */
+export async function criarContaConfirmada(page: Page, email = emailNovo()) {
+  await page.goto("/criar-conta");
+  await preencherEEnviar(page, email, "Criar conta");
+  await expect(page.getByRole("heading", { name: "Confirme seu e-mail" })).toBeVisible();
+
+  await page.goto(await linkDoEmail(email));
+  await expect(page).toHaveURL(/\/inicio$/);
+  return email;
+}
