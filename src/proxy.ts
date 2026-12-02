@@ -1,9 +1,14 @@
 import type { NextRequest } from "next/server";
-import { atualizarSessao } from "@/lib/supabase/sessao";
+import { destinoDaRota } from "@/lib/conta/rotas";
+import { atualizarSessao, redirecionarMantendoASessao } from "@/lib/supabase/sessao";
 
-// O proxy (no Next 15 e antes, "middleware") roda antes de cada página.
+// O proxy (no Next 15 e antes, "middleware") roda antes de cada página:
+// renova a sessão e decide se a pessoa pode abrir a página (S1-02).
 export async function proxy(request: NextRequest) {
-  return atualizarSessao(request);
+  const { resposta, logado } = await atualizarSessao(request);
+  const destino = destinoDaRota({ caminho: request.nextUrl.pathname, logado });
+  if (!destino) return resposta;
+  return redirecionarMantendoASessao(new URL(destino, request.url), resposta);
 }
 
 export const config = {

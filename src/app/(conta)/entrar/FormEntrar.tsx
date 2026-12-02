@@ -11,7 +11,9 @@ import { entrar, type EstadoDoLogin } from "./acoes";
 
 const estadoInicial: EstadoDoLogin = { email: "" };
 
-export function FormEntrar({ linkInvalido }: { linkInvalido: boolean }) {
+type FormEntrarProps = { linkInvalido: boolean; proximo?: string };
+
+export function FormEntrar({ linkInvalido, proximo }: FormEntrarProps) {
   const [estado, enviar, enviando] = useActionState(entrar, estadoInicial);
   const jaTentou = estado !== estadoInicial;
 
@@ -30,6 +32,7 @@ export function FormEntrar({ linkInvalido }: { linkInvalido: boolean }) {
 
       {/* noValidate: as mensagens de erro são as nossas, ligadas ao campo, e não as do navegador. */}
       <form action={enviar} noValidate className="flex flex-col gap-5">
+        {proximo && <input type="hidden" name="proximo" value={proximo} />}
         <Campo
           rotulo="E-mail"
           name="email"

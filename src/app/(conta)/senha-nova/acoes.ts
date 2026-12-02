@@ -23,7 +23,7 @@ export async function salvarSenhaNova(
 
   switch (resultadoDaSenhaNova(resposta)) {
     case "salva":
-      return redirect("/");
+      return redirect("/inicio");
     case "igual-a-atual":
       return { erroDaSenha: "A senha nova precisa ser diferente da atual." };
     case "erro":

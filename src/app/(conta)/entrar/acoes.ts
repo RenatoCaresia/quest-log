@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { resultadoDoLogin } from "@/lib/conta/login";
+import { destinoDepoisDeEntrar } from "@/lib/conta/rotas";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { registrarErroDoSupabase } from "@/lib/supabase/registrar-erro";
 
@@ -31,7 +32,8 @@ export async function entrar(_anterior: EstadoDoLogin, formulario: FormData): Pr
   switch (resultadoDoLogin(resposta)) {
     case "entrou":
       // A sessão já está nos cookies; daqui em diante o proxy a renova sozinho.
-      return redirect("/");
+      // Volta para a página que a pessoa tentou abrir antes de entrar (S1-02).
+      return redirect(destinoDepoisDeEntrar(String(formulario.get("proximo") ?? "") || null));
     case "email-ou-senha-incorretos":
       return { email, erro: "E-mail ou senha incorretos." };
     case "email-nao-confirmado":
