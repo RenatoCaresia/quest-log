@@ -296,6 +296,16 @@
       //   }
       // },
 
+      // Quest Log: e-mail de confirmação do cadastro (QL-01). O link volta para
+      // /auth/confirmar com o token, então funciona mesmo aberto em outro aparelho.
+      // Em staging e produção, o mesmo modelo é colado no painel do Supabase.
+      "template": {
+        "confirmation": {
+          "subject": "Confirme seu e-mail no Quest Log",
+          "content_path": "./supabase/templates/confirmacao.html"
+        }
+      },
+
       // Uncomment to customize notification email template
       // "notification": {
       //   "password_changed": {
