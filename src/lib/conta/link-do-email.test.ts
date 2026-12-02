@@ -12,4 +12,16 @@ describe("comoAbrirASessao", () => {
     // Assert
     expect(como).toEqual({ metodo: "token", tokenHash: "abc123", tipo: "email" });
   });
+
+  it("comoAbrirASessao_ComCode_UsaOCodigo", () => {
+    // Arrange: o link do e-mail padrão do Supabase passa pelo servidor dele
+    // e volta para o app com ?code=, que só vale no navegador que pediu o e-mail.
+    const parametros = new URLSearchParams("code=xyz789");
+
+    // Act
+    const como = comoAbrirASessao(parametros);
+
+    // Assert
+    expect(como).toEqual({ metodo: "codigo", codigo: "xyz789" });
+  });
 });
