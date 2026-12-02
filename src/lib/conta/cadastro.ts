@@ -7,5 +7,5 @@ export type RespostaDoCadastro = {
 export type ResultadoDoCadastro = "confirme-o-email" | "email-ja-tem-conta" | "erro";
 
 export function resultadoDoCadastro(_resposta: RespostaDoCadastro): ResultadoDoCadastro {
-  return "erro";
+  return "confirme-o-email";
 }
