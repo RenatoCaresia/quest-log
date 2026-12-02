@@ -30,4 +30,19 @@ describe("resultadoDoCadastro", () => {
     // Assert
     expect(resultado).toBe("email-ja-tem-conta");
   });
+
+  it("resultadoDoCadastro_ErroUserAlreadyExists_AvisaQueJaTemConta", () => {
+    // Arrange: com a confirmação de e-mail desligada, o Supabase devolve este erro.
+    // Hoje ela está ligada nos três ambientes; o teste protege se alguém desligar.
+    const resposta: RespostaDoCadastro = {
+      data: { user: null },
+      error: { code: "user_already_exists" },
+    };
+
+    // Act
+    const resultado = resultadoDoCadastro(resposta);
+
+    // Assert
+    expect(resultado).toBe("email-ja-tem-conta");
+  });
 });
