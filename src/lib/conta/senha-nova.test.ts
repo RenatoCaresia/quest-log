@@ -12,4 +12,15 @@ describe("resultadoDaSenhaNova", () => {
     // Assert
     expect(resultado).toBe("salva");
   });
+
+  it("resultadoDaSenhaNova_ErroSamePassword_PedeUmaSenhaDiferente", () => {
+    // Arrange: o Supabase recusa trocar a senha pela mesma que já estava.
+    const resposta: RespostaDaSenhaNova = { error: { code: "same_password" } };
+
+    // Act
+    const resultado = resultadoDaSenhaNova(resposta);
+
+    // Assert
+    expect(resultado).toBe("igual-a-atual");
+  });
 });
