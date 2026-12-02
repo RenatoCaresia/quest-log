@@ -15,4 +15,19 @@ describe("resultadoDoCadastro", () => {
     // Assert
     expect(resultado).toBe("confirme-o-email");
   });
+
+  it("resultadoDoCadastro_EmailDeContaConfirmada_AvisaQueJaTemConta", () => {
+    // Arrange: com a confirmação de e-mail ligada, o Supabase não dá erro para
+    // e-mail repetido. Ele devolve um usuário falso, sem nenhuma identidade.
+    const resposta: RespostaDoCadastro = {
+      data: { user: { identities: [] } },
+      error: null,
+    };
+
+    // Act
+    const resultado = resultadoDoCadastro(resposta);
+
+    // Assert
+    expect(resultado).toBe("email-ja-tem-conta");
+  });
 });
