@@ -45,3 +45,57 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  ponta-a-ponta:
+    name: Testes de ponta a ponta (Playwright e axe)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+
+      - name: Instalar o Node.js (versão do .nvmrc)
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      # Só o que os testes usam: banco, Auth, API e o Mailpit (a caixa de e-mails falsa).
+      - name: Subir o Supabase local
+        run: npx supabase start -x studio,imgproxy,realtime,storage-api,edge-runtime,logflare,vector,supavisor,postgres-meta
+
+      # As chaves do Supabase local são as mesmas em qualquer computador; mesmo assim, ficam escondidas no log.
+      - name: Apontar o app para o Supabase local
+        run: |
+          npx supabase status -o env > supabase.env
+          valor() { grep "^$1=" supabase.env | cut -d= -f2- | tr -d '"'; }
+          URL="$(valor API_URL)"
+          CHAVE="$(valor PUBLISHABLE_KEY)"
+          CHAVE="${CHAVE:-$(valor ANON_KEY)}"
+          echo "::add-mask::$CHAVE"
+          echo "NEXT_PUBLIC_SUPABASE_URL=$URL" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$CHAVE" >> "$GITHUB_ENV"
+          rm supabase.env
+
+      - name: Instalar o navegador dos testes
+        run: npx playwright install --with-deps chromium
+
+      - name: Build
+        run: npm run build
+
+      - name: Testes de ponta a ponta
+        run: npm run test:e2e
+
+      # Quando algum teste falha: o relatório, o vídeo e o rastro de cada passo ficam para baixar.
+      - name: Guardar o relatório do Playwright
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-playwright
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
