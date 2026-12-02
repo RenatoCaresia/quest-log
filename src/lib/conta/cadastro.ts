@@ -7,6 +7,7 @@ export type RespostaDoCadastro = {
 export type ResultadoDoCadastro = "confirme-o-email" | "email-ja-tem-conta" | "erro";
 
 export function resultadoDoCadastro(resposta: RespostaDoCadastro): ResultadoDoCadastro {
+  if (resposta.error?.code === "user_already_exists") return "email-ja-tem-conta";
   if (resposta.data.user?.identities?.length === 0) return "email-ja-tem-conta";
   return "confirme-o-email";
 }
