@@ -6,5 +6,5 @@ export type RespostaDoLogin = {
 export type ResultadoDoLogin = "entrou" | "email-ou-senha-incorretos" | "email-nao-confirmado" | "erro";
 
 export function resultadoDoLogin(_resposta: RespostaDoLogin): ResultadoDoLogin {
-  return "erro";
+  return "entrou";
 }
