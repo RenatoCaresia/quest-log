@@ -7,12 +7,9 @@ import { Campo } from "@/components/Campo";
 import { Icone } from "@/components/Icone";
 import { TAMANHO_MINIMO_DA_SENHA } from "@/domain/conta/senha";
 import { Abas } from "../Abas";
-import {
-  criarConta,
-  reenviarConfirmacao,
-  type EstadoDoCadastro,
-  type EstadoDoReenvio,
-} from "./acoes";
+import { AvisoDeErro, AvisoNeutro } from "../avisos";
+import { reenviarConfirmacao, type EstadoDoReenvio } from "../confirmacao";
+import { criarConta, type EstadoDoCadastro } from "./acoes";
 
 const estadoInicial: EstadoDoCadastro = { etapa: "formulario", email: "" };
 
@@ -37,29 +34,15 @@ function Cadastro({ aoUsarOutroEmail }: { aoUsarOutroEmail: () => void }) {
         <h1 className="m-0 text-[32px] leading-[1.1] font-bold tracking-[-1px]">Crie sua conta</h1>
 
         {estado.jaTemConta && (
-          <div
-            role="alert"
-            className="flex items-start gap-2.5 rounded-[10px] border-2 border-borda-forte bg-superficie-2 px-3.5 py-3 text-[15px] leading-normal"
-          >
-            <Icone nome="info" className="mt-0.5 shrink-0" />
-            <div className="flex flex-col items-start">
-              <span>Esse e-mail já tem uma conta no Quest Log.</span>
-              <Link href="/entrar" className="py-2 font-bold text-creme underline underline-offset-4">
-                Entrar com esse e-mail
-              </Link>
-            </div>
-          </div>
+          <AvisoNeutro icone="info">
+            <span>Esse e-mail já tem uma conta no Quest Log.</span>
+            <Link href="/entrar" className="py-2 font-bold text-creme underline underline-offset-4">
+              Entrar com esse e-mail
+            </Link>
+          </AvisoNeutro>
         )}
 
-        {estado.erro && (
-          <div
-            role="alert"
-            className="flex items-start gap-2.5 rounded-[10px] border-2 border-filme bg-[#1f0e10] px-3.5 py-3 text-[15px] leading-normal"
-          >
-            <Icone nome="alerta" className="mt-0.5 shrink-0 text-filme" />
-            <span>{estado.erro}</span>
-          </div>
-        )}
+        {estado.erro && <AvisoDeErro>{estado.erro}</AvisoDeErro>}
 
         <Campo
           rotulo="E-mail"

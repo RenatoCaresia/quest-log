@@ -1,9 +1,9 @@
 "use server";
 
-import { headers } from "next/headers";
 import { senhaValida, TAMANHO_MINIMO_DA_SENHA } from "@/domain/conta/senha";
 import { resultadoDoCadastro } from "@/lib/conta/cadastro";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
+import { enderecoDeConfirmacao } from "../endereco-de-confirmacao";
 
 export type EstadoDoCadastro =
   | {
@@ -15,15 +15,6 @@ export type EstadoDoCadastro =
       erro?: string;
     }
   | { etapa: "confirme-o-email"; email: string };
-
-export type EstadoDoReenvio = { mensagem?: string; erro?: string };
-
-/** Para onde o link do e-mail volta: o mesmo endereço em que a pessoa está (local, prévia ou produção). */
-async function enderecoDeConfirmacao() {
-  const cabecalhos = await headers();
-  const origem = cabecalhos.get("origin") ?? `https://${cabecalhos.get("host")}`;
-  return `${origem}/auth/confirmar`;
-}
 
 export async function criarConta(
   _anterior: EstadoDoCadastro,
@@ -58,19 +49,4 @@ export async function criarConta(
         erro: "Não foi possível criar a conta agora. Tente de novo em alguns minutos.",
       };
   }
-}
-
-export async function reenviarConfirmacao(
-  _anterior: EstadoDoReenvio,
-  formulario: FormData,
-): Promise<EstadoDoReenvio> {
-  const email = String(formulario.get("email") ?? "").trim();
-  const supabase = await criarClienteDoServidor();
-  const { error } = await supabase.auth.resend({
-    type: "signup",
-    email,
-    options: { emailRedirectTo: await enderecoDeConfirmacao() },
-  });
-  if (error) return { erro: "Não deu para reenviar agora. Espere um minuto e tente de novo." };
-  return { mensagem: "Enviamos de novo. Confira sua caixa de entrada." };
 }

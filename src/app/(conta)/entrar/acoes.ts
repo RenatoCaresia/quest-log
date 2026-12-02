@@ -1,0 +1,41 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { resultadoDoLogin } from "@/lib/conta/login";
+import { criarClienteDoServidor } from "@/lib/supabase/servidor";
+
+export type EstadoDoLogin = {
+  email: string;
+  erroDoEmail?: string;
+  erroDaSenha?: string;
+  naoConfirmado?: boolean;
+  erro?: string;
+};
+
+export async function entrar(_anterior: EstadoDoLogin, formulario: FormData): Promise<EstadoDoLogin> {
+  const email = String(formulario.get("email") ?? "").trim();
+  const senha = String(formulario.get("senha") ?? "");
+
+  if (!email || !senha) {
+    return {
+      email,
+      erroDoEmail: email ? undefined : "Digite seu e-mail.",
+      erroDaSenha: senha ? undefined : "Digite sua senha.",
+    };
+  }
+
+  const supabase = await criarClienteDoServidor();
+  const resposta = await supabase.auth.signInWithPassword({ email, password: senha });
+
+  switch (resultadoDoLogin(resposta)) {
+    case "entrou":
+      // A sessão já está nos cookies; daqui em diante o proxy a renova sozinho.
+      return redirect("/");
+    case "email-ou-senha-incorretos":
+      return { email, erro: "E-mail ou senha incorretos." };
+    case "email-nao-confirmado":
+      return { email, naoConfirmado: true };
+    case "erro":
+      return { email, erro: "Não foi possível entrar agora. Tente de novo em alguns minutos." };
+  }
+}
