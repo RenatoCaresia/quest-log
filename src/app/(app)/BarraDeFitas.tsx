@@ -66,7 +66,12 @@ export function BarraDeFitas() {
     const atualGesto = gesto.current;
     gesto.current = null;
     if (!atualGesto?.arrastando) return;
+    // Só o clique que vem logo depois de soltar é do arrasto: no próximo instante a trava
+    // sai, para um Enter do teclado (que não começa com toque) não ser cancelado.
     ignorarClique.current = true;
+    setTimeout(() => {
+      ignorarClique.current = false;
+    }, 0);
     const destino = erguida;
     setErguida(null);
     if (destino && destino !== atual) {
