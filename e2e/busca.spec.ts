@@ -37,6 +37,21 @@ async function simularABusca(page: Page) {
   return termos;
 }
 
+/**
+ * As capas entram com uma animação curta, e o axe mediria o contraste no meio dela, com o
+ * texto ainda transparente. Espera as animações com fim (os carretéis giram sem parar).
+ */
+async function esperarAsCapasEntrarem(page: Page) {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animacao) => animacao.effect?.getComputedTiming().iterations !== Infinity)
+        .map((animacao) => animacao.finished.catch(() => undefined)),
+    ),
+  );
+}
+
 test("busca: sem login, a rota não chama as APIs", async ({ request }) => {
   const resposta = await request.get("/api/busca?q=duna");
 
@@ -74,6 +89,7 @@ test("busca: no celular, a grade de capas, os filtros e o aviso", async ({ page 
   });
 
   await test.step("sem problemas de acessibilidade", async () => {
+    await esperarAsCapasEntrarem(page);
     const analise = await new AxeBuilder({ page }).analyze();
     expect(analise.violations).toEqual([]);
   });
@@ -98,6 +114,7 @@ test("busca: no computador, a prateleira desce da estante", async ({ page }) => 
   });
 
   await test.step("sem problemas de acessibilidade com a prateleira aberta", async () => {
+    await esperarAsCapasEntrarem(page);
     const analise = await new AxeBuilder({ page }).analyze();
     expect(analise.violations).toEqual([]);
   });
