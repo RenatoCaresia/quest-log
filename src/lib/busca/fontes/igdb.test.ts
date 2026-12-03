@@ -1,8 +1,27 @@
-import { describe, expect, it } from "vitest";
+import { http, HttpResponse } from "msw/http";
+import { setupServer } from "msw/node";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import jogosDune from "../../../../tests/fixtures/igdb/jogos-dune.json";
 import jogosHollowKnight from "../../../../tests/fixtures/igdb/jogos-hollow-knight.json";
 import jogosVazia from "../../../../tests/fixtures/igdb/jogos-vazia.json";
-import { converterJogosDoIgdb } from "./igdb";
+import { converterJogosDoIgdb, fonteDeJogosDoIgdb } from "./igdb";
+
+// O MSW responde no lugar da Twitch e do IGDB: nenhum teste chama a API real.
+const TWITCH = "https://id.twitch.tv/oauth2/token";
+const IGDB = "https://api.igdb.com/v4/games";
+const CHAVES = { clientId: "id-de-teste", clientSecret: "segredo-de-teste" };
+const servidor = setupServer();
+
+beforeAll(() => servidor.listen({ onUnhandledFrame: "error" }));
+afterEach(() => servidor.resetHandlers());
+afterAll(() => servidor.close());
+
+/** A Twitch de mentira: entrega um token que vale pelo tempo pedido (o de verdade vale uns 60 dias). */
+function twitchEntregaToken(token = "token-da-twitch", validadeEmSegundos = 5_000_000) {
+  return http.post(TWITCH, () =>
+    HttpResponse.json({ access_token: token, expires_in: validadeEmSegundos, token_type: "bearer" }),
+  );
+}
 
 // As respostas reais estão em tests/fixtures/igdb (gravadas com npm run respostas:gravar).
 describe("converterJogosDoIgdb", () => {
@@ -57,5 +76,19 @@ describe("converterJogosDoIgdb", () => {
 
     // Assert
     expect(resultados).toEqual([]);
+  });
+});
+
+describe("fonteDeJogosDoIgdb", () => {
+  it("fonteDeJogosDoIgdb_BuscaHollowKnight_ResultadosConvertidos", async () => {
+    // Arrange
+    servidor.use(twitchEntregaToken(), http.post(IGDB, () => HttpResponse.json(jogosHollowKnight)));
+    const buscarJogos = fonteDeJogosDoIgdb(CHAVES);
+
+    // Act
+    const resultados = await buscarJogos("hollow knight");
+
+    // Assert
+    expect(resultados).toEqual(converterJogosDoIgdb(jogosHollowKnight));
   });
 });

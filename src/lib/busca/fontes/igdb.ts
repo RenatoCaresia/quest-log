@@ -1,6 +1,8 @@
 // Adaptador do IGDB (jogos) para o formato único da busca.
+import type { FonteDaBusca } from "../buscar";
 import { notaDoPublico } from "../nota";
 import { POR_FONTE, type ResultadoDaBusca } from "../resultado";
+import { TEMPO_LIMITE } from "./pedir";
 
 export type JogoDoIgdb = {
   id: number;
@@ -27,4 +29,12 @@ export function converterJogosDoIgdb(jogos: JogoDoIgdb[]): ResultadoDaBusca[] {
     capa: jogo.cover ? `${CAPA}/${jogo.cover.image_id}.jpg` : null,
     nota: notaDoPublico(jogo.total_rating, jogo.total_rating_count, 100),
   }));
+}
+
+/** O IGDB entra com o login de app da Twitch. As chaves ficam só no servidor. */
+export type ChavesDaTwitch = { clientId: string; clientSecret: string };
+
+/** A busca de jogos do IGDB, pronta para o orquestrador. */
+export function fonteDeJogosDoIgdb(_chaves: ChavesDaTwitch, _tempoLimite = TEMPO_LIMITE): FonteDaBusca {
+  return async () => [];
 }
