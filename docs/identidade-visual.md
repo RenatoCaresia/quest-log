@@ -107,6 +107,35 @@ O eco é o elemento da marca fora do logo: um bloco creme com as camadas colorid
 
 Nos números menores, os passos diminuem na mesma proporção (por exemplo, 2 px num número de 34 px). O eco não aparece em texto corrido.
 
+## Fitas VHS
+
+Desde 03/12/2026, a fita VHS é o objeto que guia a navegação e a busca. O desenho parte de uma fita de verdade, mas no estilo animado do app, não realista: traço escuro grosso (`#06050A`), etiqueta de papel creme (`#F4EBD0`) e as cores da marca.
+
+| Onde | Como é |
+| --- | --- |
+| Barra do celular | A fita vista de frente: faixas listradas em cima e embaixo, duas janelas com os carretéis e a etiqueta no meio, com uma faixa na cor da tela e o símbolo dela. Fora do aparelho, a etiqueta fica acinzentada (`#9A92A8`). A fita da tela atual entra no aparelho, acende e gira os carretéis. |
+| Barra do computador | A lombada: um bloco na cor da tela, uma listra, a etiqueta com o nome em caixa alta e a lingueta com o ▶ na ponta, numa prateleira. |
+| Resultados da busca | A capa: lombada colorida com o título na vertical, a faixa preta de cima com o tipo da mídia, a etiqueta creme com o título e o autor ou diretor e ano, a arte com o ícone e um selo redondo com a nota. |
+
+As cores das telas são Início `#FF4D3D`, Backlog `#FF5CC0`, Busca `#2FE3EE`, Quests `#46EE7E` e Perfil `#A06BFF`. São as cores das mídias mais o ametista, então a fita de cada tela combina com o resto do app.
+
+### Troca de tela
+
+Toda troca de tela tem o mesmo efeito curto, de cerca de 0,4 s:
+
+- uma faixa de tracking de VHS (listras claras com um leve tom da cor da tela) passa de cima para baixo;
+- "▶ PLAY" aparece no canto de cima, em fonte monoespaçada, com o eco na cor da tela e em ciano.
+
+O efeito não trava nada: a tela nova já pode ser usada enquanto ele termina. Quem pede para reduzir movimento não vê a faixa nem o PLAY. No código, ele fica no layout das páginas de quem está logado, uma vez só, e não em cada página.
+
+### Lupa com eco
+
+O símbolo do campo de busca é uma lupa de traço creme com o eco do logo: uma camada vermelha e outra atrás dela, deslocadas para baixo e para a direita.
+
+- A camada de trás é ciano (a cor da Busca) e pega a cor da fita em destaque nos resultados.
+- Com o campo ativo, o eco se abre um pouco. A cada letra digitada, ele salta e volta.
+- Quem pede para reduzir movimento vê a lupa parada.
+
 ## Tipografia
 
 Toda a interface usa **Avant Garde**, na versão livre **TeX Gyre Adventor**, com peso Regular e Bold. A licença dela (GUST Font License) permite colocar os arquivos no repositório. A Star Avenue fica só no logo e no ícone.
@@ -180,6 +209,7 @@ O Quest Log é uma experiência, não só um catálogo. Cada coisa que a pessoa 
 - **Proporcional ao feito.** Uma ação pequena (favoritar, mudar um status) tem uma resposta pequena e rápida. Concluir e avaliar é o grande momento: o XP sobe na hora, a barra enche e, se for o caso, a subida de nível ou a conquista ganha uma comemoração própria.
 - **Sem exagero.** A resposta é curta e não trava o app: a pessoa pode seguir mexendo enquanto a animação termina.
 - **Som e vibração.** Concluir pode ter um som curto e, no celular, uma vibração leve, onde o aparelho deixar (hoje, o iPhone não libera vibração para sites). O som toca a partir do toque em concluir, que é o que os navegadores exigem para liberar áudio.
+- **Trocar de tela** tem sempre o mesmo efeito curto de fita VHS, descrito em [Troca de tela](#troca-de-tela).
 - **A mesma estética no celular.** As comemorações usam o eco, as cores das mídias e a textura de CRT, tanto no celular quanto no computador.
 - **Reduzir movimento:** quem liga essa opção vê o número e a barra já no valor novo, sem animação, e a comemoração vira um aviso parado.
 
