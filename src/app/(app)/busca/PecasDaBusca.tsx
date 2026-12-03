@@ -1,0 +1,115 @@
+import type { CSSProperties } from "react";
+import { Icone } from "@/components/Icone";
+import type { Midia } from "@/lib/busca/resultado";
+import { rotuloDoFiltro } from "@/lib/busca/tela";
+import { INFO_DAS_MIDIAS, MIDIAS } from "./midias";
+
+// Peças que a tela de busca do celular e a prateleira do computador usam igual.
+
+type PropsDosFiltros = {
+  contagem: Record<Midia, number>;
+  foraDoAr: readonly Midia[];
+  filtro: Midia | null;
+  aoEscolher: (midia: Midia) => void;
+};
+
+/** Um botão por mídia, com o número de resultados num selo; a mídia fora do ar fica tracejada. */
+export function FiltrosDeMidia({ contagem, foraDoAr, filtro, aoEscolher }: PropsDosFiltros) {
+  return (
+    <div role="group" aria-label="Filtrar por mídia" className="flex gap-2.5">
+      {MIDIAS.map((midia) => {
+        const info = INFO_DAS_MIDIAS[midia];
+        const fora = foraDoAr.includes(midia);
+        const quantos = contagem[midia];
+        return (
+          <button
+            key={midia}
+            type="button"
+            className="filtro-de-midia"
+            aria-pressed={filtro === midia}
+            aria-label={rotuloDoFiltro(midia, quantos, fora)}
+            disabled={fora || quantos === 0}
+            data-fora-do-ar={fora || undefined}
+            style={{ "--cor-da-midia": info.cor } as CSSProperties}
+            onClick={() => aoEscolher(midia)}
+          >
+            <Icone nome={info.icone} tamanho={22} />
+            <span aria-hidden="true" className="filtro-contagem">
+              {fora ? "!" : quantos}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** O aviso discreto de que uma fonte (ou a busca toda) não respondeu, com "Tentar de novo". */
+export function AvisoDaBusca({ texto, aoTentar }: { texto: string; aoTentar: () => void }) {
+  return (
+    <div role="status" className="aviso-da-busca">
+      <Icone nome="alerta" tamanho={18} className="shrink-0 text-jogo" />
+      <span className="flex-1">{texto}</span>
+      <button type="button" className="aviso-da-busca-botao" onClick={aoTentar}>
+        Tentar de novo
+      </button>
+    </div>
+  );
+}
+
+/** A prateleira sem fitas: antes de digitar, ou quando a busca não acha nada. */
+export function PrateleiraVazia({ titulo, texto }: { titulo: string; texto: string }) {
+  return (
+    <div className="prateleira-vazia">
+      <span aria-hidden="true" className="flex gap-2.5">
+        {MIDIAS.map((midia) => (
+          <span
+            key={midia}
+            className="prateleira-vazia-midia"
+            style={{ "--cor-da-midia": INFO_DAS_MIDIAS[midia].cor } as CSSProperties}
+          >
+            <Icone nome={INFO_DAS_MIDIAS[midia].icone} tamanho={22} />
+          </span>
+        ))}
+      </span>
+      <span className="text-[17px] font-bold">{titulo}</span>
+      <p className="m-0 max-w-[300px] text-base leading-[1.5] text-texto-2">{texto}</p>
+    </div>
+  );
+}
+
+/** A lupa com o eco do logo (docs/identidade-visual.md, "Lupa com eco"). */
+export function LupaComEco() {
+  const lupa = (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="M16.3 16.3L23.5 23.5" />
+    </>
+  );
+  return (
+    <svg
+      aria-hidden="true"
+      className="lupa-eco shrink-0"
+      width="28"
+      height="28"
+      viewBox="0 0 28 28"
+      overflow="visible"
+      fill="none"
+      strokeWidth="2.6"
+      strokeLinecap="round"
+    >
+      <g className="lupa-eco-2">{lupa}</g>
+      <g className="lupa-eco-1">{lupa}</g>
+      <g className="lupa-eco-frente">{lupa}</g>
+    </svg>
+  );
+}
+
+export const TEXTOS_DA_BUSCA = {
+  esperando: {
+    titulo: "Prateleira esperando",
+    texto: "Digite pelo menos 2 letras para buscar filmes, séries, jogos e livros num campo só.",
+  },
+  nada: { titulo: "Nenhuma fita nessa prateleira", texto: "Tente outro nome, ou confira a grafia." },
+  falhou: "Não deu para buscar agora. Confira a sua conexão.",
+};

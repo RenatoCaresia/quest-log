@@ -1,0 +1,57 @@
+import type { CSSProperties } from "react";
+import { Icone } from "@/components/Icone";
+import type { ResultadoDaBusca } from "@/lib/busca/resultado";
+import { detalheDaCapa, notaNaCapa } from "@/lib/busca/tela";
+import { INFO_DAS_MIDIAS } from "./midias";
+
+/**
+ * A capa de fita VHS de um resultado (docs/identidade-visual.md, "Fitas VHS"): a lombada
+ * com o título, a faixa preta com o tipo, a etiqueta creme com o título e o detalhe, e a
+ * arte com o selo da nota. É só o desenho: quem usa decide o que o toque faz, e o nome
+ * para o leitor de tela fica no botão em volta (rotuloDaCapa).
+ */
+export function CapaVhs({ resultado }: { resultado: ResultadoDaBusca }) {
+  const info = INFO_DAS_MIDIAS[resultado.midia];
+  const detalhe = detalheDaCapa(resultado);
+
+  return (
+    <span className="capa-vhs" style={{ "--cor-da-midia": info.cor } as CSSProperties}>
+      <span aria-hidden="true" className="capa-lombada">
+        <span>{resultado.titulo}</span>
+      </span>
+      <span className="capa-corpo">
+        <span className="capa-topo">
+          <span aria-hidden="true" className="capa-janela" />
+          <span className="capa-tipo">{info.nome}</span>
+        </span>
+        <span className="capa-etiqueta">
+          <span className="capa-titulo">{resultado.titulo}</span>
+          {detalhe && <span className="capa-detalhe">{detalhe}</span>}
+        </span>
+        <span aria-hidden="true" className="capa-arte">
+          {resultado.capa ? (
+            // As fontes já mandam a capa no tamanho da fita. Passar pelo otimizador de
+            // imagens do Next só gastaria a cota da Vercel a cada busca.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={resultado.capa} alt="" loading="lazy" decoding="async" draggable={false} className="capa-imagem" />
+          ) : (
+            <Icone nome={info.icone} tamanho={40} className="capa-icone" />
+          )}
+          <span className="capa-nota" data-sem-nota={resultado.nota === null || undefined}>
+            {resultado.nota === null ? (
+              "sem nota"
+            ) : (
+              <>
+                <span className="capa-estrela">★</span>
+                {notaNaCapa(resultado.nota)}
+              </>
+            )}
+          </span>
+          <span className="capa-osd">▶ PLAY</span>
+          <span className="capa-rastro" />
+        </span>
+      </span>
+      <span aria-hidden="true" className="capa-fita" />
+    </span>
+  );
+}
