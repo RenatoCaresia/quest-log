@@ -1,5 +1,6 @@
 import { http, HttpResponse } from "msw/http";
 import { setupServer } from "msw/node";
+import { delay } from "msw/utils";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import filmesDuna from "../../../../tests/fixtures/tmdb/filmes-duna.json";
 import filmesVazia from "../../../../tests/fixtures/tmdb/filmes-vazia.json";
@@ -128,5 +129,16 @@ describe("fonteDeFilmesDoTmdb", () => {
       adulto: parametros.get("include_adult"),
       autorizacao,
     }).toEqual({ termo: "duna: messias", idioma: "pt-BR", adulto: "false", autorizacao: "Bearer token-de-teste" });
+  });
+
+  it("fonteDeFilmesDoTmdb_PassaDoTempoLimite_Falha", async () => {
+    // Arrange: o TMDB nunca responde
+    servidor.use(http.get(`${API}/search/movie`, () => delay("infinite").then(() => HttpResponse.json(filmesVazia))));
+
+    // Act: 50 ms no teste, no lugar dos 5 s de verdade
+    const busca = fonteDeFilmesDoTmdb("token-de-teste", 50)("duna");
+
+    // Assert
+    await expect(busca).rejects.toThrow("api.themoviedb.org demorou mais de 50 ms");
   });
 });
