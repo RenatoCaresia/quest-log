@@ -217,4 +217,28 @@ describe("fonteDeJogosDoIgdb", () => {
     // Assert: a falha não fica guardada no lugar do token
     expect(resultados).toEqual(converterJogosDoIgdb(jogosHollowKnight));
   });
+
+  it("fonteDeJogosDoIgdb_TokenRecusado401_ProximaBuscaPedeOutro", async () => {
+    // Arrange: o IGDB recusa o primeiro token (a Twitch pode revogá-lo antes de vencer)
+    let tokensPedidos = 0;
+    servidor.use(
+      http.post(TWITCH, () => {
+        tokensPedidos++;
+        return HttpResponse.json({ access_token: `token-${tokensPedidos}`, expires_in: 5_000_000, token_type: "bearer" });
+      }),
+      http.post(IGDB, ({ request }) =>
+        request.headers.get("authorization") === "Bearer token-1"
+          ? HttpResponse.json({ message: "token inválido" }, { status: 401 })
+          : HttpResponse.json(jogosHollowKnight),
+      ),
+    );
+    const buscarJogos = fonteDeJogosDoIgdb(CHAVES);
+    await expect(buscarJogos("hollow knight")).rejects.toThrow("api.igdb.com respondeu HTTP 401");
+
+    // Act
+    const resultados = await buscarJogos("hollow knight");
+
+    // Assert: sem isso, o token recusado ficaria guardado por semanas
+    expect(resultados).toEqual(converterJogosDoIgdb(jogosHollowKnight));
+  });
 });
