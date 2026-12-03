@@ -1,0 +1,392 @@
+{
+  "page": 1,
+  "results": [
+    {
+      "adult": false,
+      "backdrop_path": "/xS0g3s4blsiPmtpjjb7chFjI1ip.jpg",
+      "genre_ids": [
+        878,
+        12
+      ],
+      "id": 438631,
+      "title": "Duna",
+      "original_language": "en",
+      "original_title": "Dune",
+      "overview": "Em um futuro distante, planetas são comandados por casas nobres que fazem parte de um império feudal intergalático. Paul Atreides é um jovem cuja família toma o controle do planeta deserto Arrakis, também conhecido como Duna. A única fonte da especiaria Melange, a substância mais importante do cosmos, Arrakis se mostra ser um planeta nem um pouco fácil de governar.",
+      "popularity": 53.0724,
+      "poster_path": "/uzERcfV2rSHNhW5eViQiO9hNiA7.jpg",
+      "release_date": "2021-09-15",
+      "softcore": false,
+      "video": false,
+      "vote_average": 7.8,
+      "vote_count": 16105
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/eZ239CUp1d6OryZEBPnO2n87gMG.jpg",
+      "genre_ids": [
+        878,
+        12
+      ],
+      "id": 693134,
+      "title": "Duna: Parte Dois",
+      "original_language": "en",
+      "original_title": "Dune: Part Two",
+      "overview": "A jornada de Paul Atreides continua. Ele está determinado a buscar vingança contra aqueles que destruíram sua família e seu lar. Com a ajuda de Chani e dos Fremen, ele embarca em uma jornada espiritual, mística e marcial. Se torna Muad'Dib, o líder messiânico dos Fremen, enquanto luta para evitar um futuro sombrio que ele testemunhou em visões. No entanto, suas ações inadvertidamente desencadeiam uma Guerra Santa em seu nome, que se espalha pelo universo conhecido. Enquanto enfrenta escolhas difíceis entre o amor por Chani e o destino de seu povo, Paul precisa usar suas habilidades e conhecimentos para evitar o terrível futuro que previu.",
+      "popularity": 63.9901,
+      "poster_path": "/VMy4UGsI2u3f4fALGeCqCdsQBb.jpg",
+      "release_date": "2024-02-27",
+      "softcore": false,
+      "video": false,
+      "vote_average": 8.145,
+      "vote_count": 9118
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/i5E9H7Ik0u61ylDDTbmUpTL3Yw.jpg",
+      "genre_ids": [
+        878,
+        12
+      ],
+      "id": 1170608,
+      "title": "Duna: Parte Três",
+      "original_language": "en",
+      "original_title": "Dune: Part Three",
+      "overview": "Na qualidade de Imperador, Paul Atreides debate-se com as consequências da sua ascensão ao poder, enquanto conspirações políticas e uma guerra santa que se estende por toda a galáxia ameaçam o futuro que só ele consegue prever.",
+      "popularity": 77.1687,
+      "poster_path": "/1vqK5KEGbD8ItrxHZnvuvvdBhKe.jpg",
+      "release_date": "2026-12-15",
+      "softcore": false,
+      "video": false,
+      "vote_average": 0,
+      "vote_count": 0
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/5wJ2tckpvwcxGCAgZiccodwEJpf.jpg",
+      "genre_ids": [
+        28,
+        878,
+        12
+      ],
+      "id": 841,
+      "title": "Duna",
+      "original_language": "en",
+      "original_title": "Dune",
+      "overview": "Em 10.190 D.C., um duque e sua família são mandados pelo Imperador para Arrakis, um árido planeta conhecido como Duna, que tem uma matéria essencial às viagens interplanetárias: a Especiaria. O motivo desta mudança é que o Imperador planeja destruir o duque e sua família, mas seu filho escapa e procura se vingar usando a ecologia deste mundo como uma de suas armas.",
+      "popularity": 15.0192,
+      "poster_path": "/jNudhkxXRHkug5nzOVTYCQt2Tf9.jpg",
+      "release_date": "1984-12-14",
+      "softcore": false,
+      "video": false,
+      "vote_average": 6.2,
+      "vote_count": 3655
+    },
+    {
+      "adult": false,
+      "backdrop_path": null,
+      "genre_ids": [
+        18
+      ],
+      "id": 1464568,
+      "title": "Duna",
+      "original_language": "es",
+      "original_title": "Duna",
+      "overview": "",
+      "popularity": 0.3026,
+      "poster_path": "/iKdPQUYQ6cElMGzGZTnc3mXEd6H.jpg",
+      "release_date": "2021-05-25",
+      "softcore": false,
+      "video": false,
+      "vote_average": 0,
+      "vote_count": 0
+    },
+    {
+      "adult": false,
+      "backdrop_path": null,
+      "genre_ids": [
+        9648,
+        18
+      ],
+      "id": 783658,
+      "title": "Duna",
+      "original_language": "lv",
+      "original_title": "Duna",
+      "overview": "",
+      "popularity": 0.17,
+      "poster_path": "/7PQdUB1KDxMxdw7KBdFFgI9kJPv.jpg",
+      "release_date": "2018-09-09",
+      "softcore": false,
+      "video": false,
+      "vote_average": 5.4,
+      "vote_count": 5
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/coc8t0MCzvk0INviClX3SLJsMU5.jpg",
+      "genre_ids": [
+        16
+      ],
+      "id": 1811898,
+      "title": "Duna",
+      "original_language": "pt",
+      "original_title": "Duna",
+      "overview": "Em um Nordeste fantástico, Duna acompanha uma figura em travessia por paisagens vivas e memórias soterradas. Entre delírio e pertencimento, sua jornada revela camadas invisíveis do território até um encontro íntimo com aquilo que resiste.",
+      "popularity": 0.0573,
+      "poster_path": null,
+      "release_date": "",
+      "softcore": false,
+      "video": false,
+      "vote_average": 0,
+      "vote_count": 0
+    },
+    {
+      "adult": false,
+      "backdrop_path": null,
+      "genre_ids": [
+        99
+      ],
+      "id": 1274770,
+      "title": "La Duna",
+      "original_language": "it",
+      "original_title": "La Duna",
+      "overview": "",
+      "popularity": 0.136,
+      "poster_path": "/ssOSQT4hc651eegZDGvA4iinBx4.jpg",
+      "release_date": "2025-03-23",
+      "softcore": false,
+      "video": false,
+      "vote_average": 0,
+      "vote_count": 0
+    },
+    {
+      "adult": false,
+      "backdrop_path": null,
+      "genre_ids": [],
+      "id": 1283373,
+      "title": "Duna Atacama",
+      "original_language": "en",
+      "original_title": "Duna Atacama",
+      "overview": "",
+      "popularity": 0.0301,
+      "poster_path": "/we2DH0DpeLqp0VfPelI8lDrPVXj.jpg",
+      "release_date": "2024-04-30",
+      "softcore": false,
+      "video": false,
+      "vote_average": 0,
+      "vote_count": 0
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/3BBwgGaZmM8KqEdCqovoTwLQHBY.jpg",
+      "genre_ids": [
+        878,
+        27,
+        12
+      ],
+      "id": 881460,
+      "title": "Planeta Duna",
+      "original_language": "en",
+      "original_title": "Planet Dune",
+      "overview": "Uma missão para resgatar uma base isolada em um planeta deserto torna-se mortal quando a tripulação se vê caçada vermes da areia gigantes.",
+      "popularity": 1.3939,
+      "poster_path": "/7MRtUoNmVvwE5NNOFo5YdRTPIx3.jpg",
+      "release_date": "2021-10-29",
+      "softcore": false,
+      "video": false,
+      "vote_average": 5.074,
+      "vote_count": 74
+    },
+    {
+      "adult": false,
+      "backdrop_path": null,
+      "genre_ids": [
+        35
+      ],
+      "id": 1230351,
+      "title": "The Duna Bull",
+      "original_language": "en",
+      "original_title": "The Duna Bull",
+      "overview": "",
+      "popularity": 0.4034,
+      "poster_path": null,
+      "release_date": "1972-01-01",
+      "softcore": false,
+      "video": false,
+      "vote_average": 7,
+      "vote_count": 1
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/xfC6hsmcsnf2MY1iXDs56gJNfQZ.jpg",
+      "genre_ids": [
+        99
+      ],
+      "id": 191720,
+      "title": "Duna de Jodorowsky",
+      "original_language": "en",
+      "original_title": "Jodorowsky's Dune",
+      "overview": "Em 1974, o diretor chileno-francês Alejandro Jodorowsky embarcou no projeto quixotesco de adaptar o influente romance “Duna” (1969), de Frank Herbert, para o cinema. Após investir dois anos e milhões de dólares, o gigantesco projeto terminou em fracasso; mas os artistas que Jodorowsky reuniu para realizá-lo continuaram a trabalhar juntos e acabaram lançando as bases para o cinema de ficção científica moderno.",
+      "popularity": 2.1066,
+      "poster_path": "/rr0hc1CGxaMhrlLz1F8XgmJDIsW.jpg",
+      "release_date": "2013-08-30",
+      "softcore": false,
+      "video": false,
+      "vote_average": 7.819,
+      "vote_count": 792
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/kfp9VBvt3VT8L4CfE6DnmQ1s3ii.jpg",
+      "genre_ids": [
+        18,
+        35
+      ],
+      "id": 197504,
+      "title": "Kék Duna keringö",
+      "original_language": "hu",
+      "original_title": "Kék Duna keringö",
+      "overview": "",
+      "popularity": 0.5165,
+      "poster_path": "/ajwfm6F8MPoT5bwaJ18e3H2Lca7.jpg",
+      "release_date": "1992-05-30",
+      "softcore": false,
+      "video": false,
+      "vote_average": 7.6,
+      "vote_count": 5
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/rMRwi8KPWZTbg3R90CnMzOk7Wgr.jpg",
+      "genre_ids": [
+        18
+      ],
+      "id": 482292,
+      "title": "Donau, Duna, Dunaj, Dunav, Dunarea",
+      "original_language": "de",
+      "original_title": "Donau, Duna, Dunaj, Dunav, Dunarea",
+      "overview": "",
+      "popularity": 0.7016,
+      "poster_path": "/eNPkT92y3LDqK7Z5jSMqI8YXfoe.jpg",
+      "release_date": "2003-10-27",
+      "softcore": false,
+      "video": false,
+      "vote_average": 6.3,
+      "vote_count": 3
+    },
+    {
+      "adult": false,
+      "backdrop_path": null,
+      "genre_ids": [],
+      "id": 1703502,
+      "title": "Atrapadas en la duna",
+      "original_language": "es",
+      "original_title": "Atrapadas en la duna",
+      "overview": "",
+      "popularity": 0.0291,
+      "poster_path": "/soTUY9CeBLrwcjJUfWY6oZLAroG.jpg",
+      "release_date": "2022-01-01",
+      "softcore": false,
+      "video": false,
+      "vote_average": 0,
+      "vote_count": 0
+    },
+    {
+      "adult": false,
+      "backdrop_path": null,
+      "genre_ids": [],
+      "id": 1825625,
+      "title": "Duna y el ogro",
+      "original_language": "es",
+      "original_title": "Duna y el ogro",
+      "overview": "",
+      "popularity": 0.1086,
+      "poster_path": "/pQ5Pckg9lh2aKaQEIAohqrmqCBi.jpg",
+      "release_date": "",
+      "softcore": false,
+      "video": false,
+      "vote_average": 0,
+      "vote_count": 0
+    },
+    {
+      "adult": false,
+      "backdrop_path": null,
+      "genre_ids": [
+        99
+      ],
+      "id": 109691,
+      "title": "Crònica d'una campanya",
+      "original_language": "ca",
+      "original_title": "Crònica d'una campanya",
+      "overview": "",
+      "popularity": 0.476,
+      "poster_path": "/dpwhsL6JBXDP5rpLUiQrLhsQyAj.jpg",
+      "release_date": "2012-04-12",
+      "softcore": false,
+      "video": false,
+      "vote_average": 0,
+      "vote_count": 0
+    },
+    {
+      "adult": false,
+      "backdrop_path": null,
+      "genre_ids": [
+        18,
+        10749
+      ],
+      "id": 1124879,
+      "title": "D'una matinada",
+      "original_language": "ca",
+      "original_title": "D'una matinada",
+      "overview": "",
+      "popularity": 0.0205,
+      "poster_path": "/ktY2h7aOLVi8P6lpeph010sgR0S.jpg",
+      "release_date": "1972-01-01",
+      "softcore": false,
+      "video": false,
+      "vote_average": 0,
+      "vote_count": 0
+    },
+    {
+      "adult": false,
+      "backdrop_path": null,
+      "genre_ids": [
+        35,
+        16
+      ],
+      "id": 1404664,
+      "title": "Anatomia d'una Barbeta",
+      "original_language": "ca",
+      "original_title": "Anatomia d'una Barbeta",
+      "overview": "",
+      "popularity": 0.0667,
+      "poster_path": "/8ecc1cSqrpceSQebQz6a8izQXAC.jpg",
+      "release_date": "",
+      "softcore": false,
+      "video": false,
+      "vote_average": 0,
+      "vote_count": 0
+    },
+    {
+      "adult": false,
+      "backdrop_path": null,
+      "genre_ids": [
+        35
+      ],
+      "id": 1219479,
+      "title": "Escenes d'una orgia a Formentera",
+      "original_language": "ca",
+      "original_title": "Escenes d'una orgia a Formentera",
+      "overview": "",
+      "popularity": 0.4307,
+      "poster_path": "/2WOvBnxcHO6RtKSxr3WLu6I1nW.jpg",
+      "release_date": "1996-07-26",
+      "softcore": false,
+      "video": false,
+      "vote_average": 10,
+      "vote_count": 1
+    }
+  ],
+  "total_pages": 10,
+  "total_results": 192
+}

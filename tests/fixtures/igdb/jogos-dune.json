@@ -1,0 +1,224 @@
+[
+  {
+    "id": 86,
+    "cover": {
+      "id": 227952,
+      "image_id": "co4vw0"
+    },
+    "first_release_date": 723168000,
+    "involved_companies": [
+      {
+        "id": 91765,
+        "company": {
+          "id": 8108,
+          "name": "Virgin Games"
+        },
+        "developer": false
+      },
+      {
+        "id": 7892,
+        "company": {
+          "id": 113,
+          "name": "Westwood Studios"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Dune II: The Building of a Dynasty",
+    "total_rating": 89.38610605690906,
+    "total_rating_count": 111
+  },
+  {
+    "id": 89,
+    "cover": {
+      "id": 93972,
+      "image_id": "co20ic"
+    },
+    "first_release_date": 992304000,
+    "involved_companies": [
+      {
+        "id": 402,
+        "company": {
+          "id": 113,
+          "name": "Westwood Studios"
+        },
+        "developer": true
+      },
+      {
+        "id": 401,
+        "company": {
+          "id": 178,
+          "name": "Intelligent Games"
+        },
+        "developer": true
+      },
+      {
+        "id": 7414,
+        "company": {
+          "id": 1,
+          "name": "Electronic Arts"
+        },
+        "developer": false
+      }
+    ],
+    "name": "Emperor: Battle for Dune",
+    "total_rating": 75.52762740237411,
+    "total_rating_count": 22
+  },
+  {
+    "id": 359688,
+    "cover": {
+      "id": 477723,
+      "image_id": "coa8m3"
+    },
+    "first_release_date": 1749513600,
+    "name": "Dune: Awakening - Dune Film Stillsuit"
+  },
+  {
+    "id": 282716,
+    "cover": {
+      "id": 355955,
+      "image_id": "co7mnn"
+    },
+    "name": "Dune"
+  },
+  {
+    "id": 85,
+    "cover": {
+      "id": 118764,
+      "image_id": "co2jn0"
+    },
+    "first_release_date": 700531200,
+    "involved_companies": [
+      {
+        "id": 271423,
+        "company": {
+          "id": 234,
+          "name": "Cryo Interactive"
+        },
+        "developer": true
+      },
+      {
+        "id": 271424,
+        "company": {
+          "id": 8108,
+          "name": "Virgin Games"
+        },
+        "developer": false
+      },
+      {
+        "id": 271425,
+        "company": {
+          "id": 10069,
+          "name": "The Hit Squad"
+        },
+        "developer": false
+      },
+      {
+        "id": 271426,
+        "company": {
+          "id": 17160,
+          "name": "Virgin Interactive Entertainment"
+        },
+        "developer": false
+      },
+      {
+        "id": 271427,
+        "company": {
+          "id": 8115,
+          "name": "Sold Out Software"
+        },
+        "developer": false
+      }
+    ],
+    "name": "Dune",
+    "total_rating": 79.75777153842812,
+    "total_rating_count": 67
+  },
+  {
+    "id": 74550,
+    "cover": {
+      "id": 64364,
+      "image_id": "qdhfpowmapgbxeshwvqh"
+    },
+    "first_release_date": 1507680000,
+    "name": "Dune!",
+    "total_rating": 90,
+    "total_rating_count": 2
+  },
+  {
+    "id": 87,
+    "cover": {
+      "id": 201322,
+      "image_id": "co4bca"
+    },
+    "first_release_date": 904608000,
+    "involved_companies": [
+      {
+        "id": 24487,
+        "company": {
+          "id": 1,
+          "name": "Electronic Arts"
+        },
+        "developer": false
+      },
+      {
+        "id": 52612,
+        "company": {
+          "id": 113,
+          "name": "Westwood Studios"
+        },
+        "developer": true
+      },
+      {
+        "id": 52613,
+        "company": {
+          "id": 178,
+          "name": "Intelligent Games"
+        },
+        "developer": false
+      }
+    ],
+    "name": "Dune 2000",
+    "total_rating": 79.7576590332838,
+    "total_rating_count": 91
+  },
+  {
+    "id": 299377,
+    "cover": {
+      "id": 428758,
+      "image_id": "co96ty"
+    },
+    "first_release_date": 1692835200,
+    "involved_companies": [
+      {
+        "id": 264203,
+        "company": {
+          "id": 54356,
+          "name": "Bundem Games"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Dune Dasher"
+  },
+  {
+    "id": 386586,
+    "cover": {
+      "id": 528647,
+      "image_id": "cobbwn"
+    },
+    "first_release_date": 1770163200,
+    "involved_companies": [
+      {
+        "id": 367964,
+        "company": {
+          "id": 18479,
+          "name": "Jestercraft"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Dune Rancher"
+  }
+]

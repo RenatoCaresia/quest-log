@@ -1,0 +1,126 @@
+{
+  "numFound": 2283,
+  "start": 0,
+  "numFoundExact": true,
+  "num_found": 2283,
+  "documentation_url": "https://openlibrary.org/dev/docs/api/search",
+  "q": "duna",
+  "offset": null,
+  "docs": [
+    {
+      "author_name": [
+        "Brian Herbert",
+        "Kevin J. Anderson"
+      ],
+      "cover_i": 8027982,
+      "first_publish_year": 2012,
+      "key": "/works/OL16450971W",
+      "number_of_pages_median": 568,
+      "title": "Sisterhood of Dune",
+      "ratings_average": 3.7777777,
+      "ratings_count": 9
+    },
+    {
+      "author_name": [
+        "Frank Herbert"
+      ],
+      "cover_i": 11481354,
+      "first_publish_year": 1965,
+      "key": "/works/OL893414W",
+      "number_of_pages_median": 605,
+      "title": "Dune",
+      "ratings_average": 4.315565,
+      "ratings_count": 469
+    },
+    {
+      "author_name": [
+        "Trevor Noah"
+      ],
+      "cover_i": 8294078,
+      "first_publish_year": 2016,
+      "key": "/works/OL17824318W",
+      "number_of_pages_median": 304,
+      "title": "Born a Crime",
+      "ratings_average": 4.5571427,
+      "ratings_count": 70
+    },
+    {
+      "author_name": [
+        "Muriel Villanueva Perarnau"
+      ],
+      "cover_i": 12008209,
+      "first_publish_year": 2015,
+      "key": "/works/OL25310926W",
+      "number_of_pages_median": 180,
+      "title": "DUNA"
+    },
+    {
+      "author_name": [
+        "Carlos de Oliveira"
+      ],
+      "cover_i": 12313385,
+      "first_publish_year": 1964,
+      "key": "/works/OL3658593W",
+      "number_of_pages_median": 178,
+      "title": "Casa na duna"
+    },
+    {
+      "author_name": [
+        "Linda M. Jennings"
+      ],
+      "cover_i": 3780765,
+      "first_publish_year": 1997,
+      "key": "/works/OL802646W",
+      "number_of_pages_median": 30,
+      "title": "Penny and Pup"
+    },
+    {
+      "author_name": [
+        "Frank Herbert"
+      ],
+      "cover_i": 5536140,
+      "first_publish_year": 1985,
+      "key": "/works/OL893508W",
+      "number_of_pages_median": 495,
+      "title": "Chapterhouse Dune",
+      "ratings_average": 3.9047618,
+      "ratings_count": 21
+    },
+    {
+      "author_name": [
+        "Frank Herbert"
+      ],
+      "cover_i": 284530,
+      "first_publish_year": 1984,
+      "key": "/works/OL893502W",
+      "number_of_pages_median": 512,
+      "title": "Heretics of Dune",
+      "ratings_average": 3.8448277,
+      "ratings_count": 58
+    },
+    {
+      "author_name": [
+        "Brian Herbert",
+        "Kevin J. Anderson"
+      ],
+      "cover_i": 2399372,
+      "first_publish_year": 1999,
+      "key": "/works/OL14961043W",
+      "number_of_pages_median": 624,
+      "title": "House Atreides (Prelude to Dune)",
+      "ratings_average": 2,
+      "ratings_count": 1
+    },
+    {
+      "author_name": [
+        "Gurdial Singh Phul"
+      ],
+      "first_publish_year": 1972,
+      "key": "/works/OL303170W",
+      "number_of_pages_median": 106,
+      "title": "Asīṃ dūṇa sawāi hoi",
+      "ratings_average": 0,
+      "ratings_count": 0
+    }
+  ]
+}
