@@ -81,7 +81,7 @@ function guardarTokenDaTwitch(chaves: ChavesDaTwitch) {
 }
 
 /** A busca de jogos do IGDB, pronta para o orquestrador. */
-export function fonteDeJogosDoIgdb(chaves: ChavesDaTwitch, _tempoLimite = TEMPO_LIMITE): FonteDaBusca {
+export function fonteDeJogosDoIgdb(chaves: ChavesDaTwitch, tempoLimite = TEMPO_LIMITE): FonteDaBusca {
   const token = guardarTokenDaTwitch(chaves);
   return async (termo) => {
     try {
@@ -94,7 +94,7 @@ export function fonteDeJogosDoIgdb(chaves: ChavesDaTwitch, _tempoLimite = TEMPO_
           "involved_companies.company.name,involved_companies.developer;",
           `limit ${POR_FONTE};`,
         ].join(" "),
-      });
+      }, tempoLimite);
       return converterJogosDoIgdb(jogos);
     } catch (erro) {
       // 401: o token foi recusado antes de vencer. Esquecido, a próxima busca pede outro.
