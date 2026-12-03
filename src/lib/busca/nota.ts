@@ -8,3 +8,16 @@ export function notaEmEstrelas(nota: number | null | undefined, maximo: number):
   if (nota === null || nota === undefined) return null;
   return Math.round((nota / maximo) * 5 * 10) / 10;
 }
+
+/**
+ * A nota que a busca mostra: só a partir de 5 avaliações (decisão de 03/12/2026), porque
+ * uma nota 10 dada por uma pessoa só viraria 5 estrelas. Abaixo disso, "sem nota".
+ */
+export function notaDoPublico(
+  _nota: number | null | undefined,
+  _avaliacoes: number | null | undefined,
+  _maximo: number,
+): number | null {
+  return null;
+}
+

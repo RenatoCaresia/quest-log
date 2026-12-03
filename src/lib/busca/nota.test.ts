@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { notaEmEstrelas } from "./nota";
+import { notaDoPublico, notaEmEstrelas } from "./nota";
 
 describe("notaEmEstrelas", () => {
   it("notaEmEstrelas_TmdbOitoESeis_QuatroETres", () => {
@@ -53,5 +53,19 @@ describe("notaEmEstrelas", () => {
 
     // Assert
     expect(estrelas).toBe(esperado);
+  });
+});
+
+describe("notaDoPublico", () => {
+  it("notaDoPublico_MuitasAvaliacoes_MostraANota", () => {
+    // Arrange: Duna (2021) no TMDB, das respostas gravadas
+    const nota = 7.8;
+    const avaliacoes = 16105;
+
+    // Act
+    const estrelas = notaDoPublico(nota, avaliacoes, 10);
+
+    // Assert
+    expect(estrelas).toBe(3.9);
   });
 });
