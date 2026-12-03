@@ -31,3 +31,8 @@ export function contarPorMidia(resultados: readonly ResultadoDaBusca[]): Record<
   for (const { midia } of resultados) contagem[midia]++;
   return contagem;
 }
+
+/** O filtro depois de tocar num deles: tocar no mesmo de novo volta a mostrar tudo (null). */
+export function proximoFiltro(_atual: Midia | null, _tocado: Midia): Midia | null {
+  return null;
+}
