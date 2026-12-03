@@ -8,7 +8,7 @@ export type ResultadoDaBusca = {
   id: string;
   midia: Midia;
   titulo: string;
-  /** O título na língua original, quando a fonte informa e ele é diferente. */
+  /** O título na língua original, quando a fonte informa (só o TMDB informa). */
   tituloOriginal: string | null;
   ano: number | null;
   /** O autor do livro ou o estúdio do jogo. Filmes e séries ficam sem (decisão de 03/12/2026). */
