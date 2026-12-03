@@ -33,7 +33,11 @@ export async function buscar(termo: string, fontes: Fontes): Promise<RespostaDaB
   const original = tituloOriginalParaJogos(termo, [
     listas[0][0]?.tituloOriginal ?? listas[1][0]?.tituloOriginal ?? "",
   ]);
-  if (original) listas[2] = [...listas[2], ...(await fontes.jogos(original))];
+  if (original) {
+    const extras = await fontes.jogos(original);
+    const jaVistos = new Set(listas[2].map((jogo) => jogo.id));
+    listas[2] = [...listas[2], ...extras.filter((jogo) => !jaVistos.has(jogo.id))];
+  }
   return {
     resultados: intercalar(listas),
     foraDoAr: midias.filter((_, posicao) => respostas[posicao].status === "rejected"),
