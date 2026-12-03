@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw/http";
 import { setupServer } from "msw/node";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import jogosDune from "../../../../tests/fixtures/igdb/jogos-dune.json";
 import livrosDuna from "../../../../tests/fixtures/openlibrary/livros-duna.json";
 import filmesDuna from "../../../../tests/fixtures/tmdb/filmes-duna.json";
@@ -8,7 +8,7 @@ import seriesDuna from "../../../../tests/fixtures/tmdb/series-duna.json";
 import type { Fontes } from "../buscar";
 import { converterJogosDoIgdb } from "./igdb";
 import { converterLivrosDaOpenLibrary } from "./openlibrary";
-import { criarFontes } from "./servidor";
+import { criarFontes, registrarFalhas } from "./servidor";
 import { converterFilmesDoTmdb, converterSeriesDoTmdb } from "./tmdb";
 
 // O MSW responde no lugar das quatro APIs: nenhum teste chama a API real.
@@ -81,5 +81,22 @@ describe("criarFontes", () => {
       jogos: converterJogosDoIgdb(jogosDune),
       livros: converterLivrosDaOpenLibrary(livrosDuna),
     });
+  });
+});
+
+describe("registrarFalhas", () => {
+  it("registrarFalhas_FonteFalha_RegistraOMotivoEContinuaFalhando", async () => {
+    // Arrange
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const erro = new Error("api.igdb.com respondeu HTTP 500");
+    const fontes = registrarFalhas({ ...criarFontes({}), jogos: vi.fn().mockRejectedValue(erro) });
+
+    // Act
+    const busca = fontes.jogos("duna");
+
+    // Assert: o orquestrador ainda precisa ver a falha para avisar "fora do ar"
+    await expect(busca).rejects.toThrow("api.igdb.com respondeu HTTP 500");
+    expect(log).toHaveBeenCalledWith("[Busca] jogos fora do ar", { mensagem: "api.igdb.com respondeu HTTP 500" });
+    log.mockRestore();
   });
 });

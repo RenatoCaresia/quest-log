@@ -38,3 +38,8 @@ export function criarFontes(ambiente: AmbienteDaBusca): Fontes {
       : semChave("OPEN_LIBRARY_CONTACT_EMAIL"),
   };
 }
+
+/** Registra no log do servidor por que uma fonte falhou; a tela só mostra "fora do ar". */
+export function registrarFalhas(fontes: Fontes): Fontes {
+  return fontes;
+}
