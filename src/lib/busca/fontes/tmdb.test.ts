@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import filmesDuna from "../../../../tests/fixtures/tmdb/filmes-duna.json";
-import { converterFilmesDoTmdb } from "./tmdb";
+import seriesDuna from "../../../../tests/fixtures/tmdb/series-duna.json";
+import { converterFilmesDoTmdb, converterSeriesDoTmdb } from "./tmdb";
 
 // As respostas reais estão em tests/fixtures/tmdb (gravadas com npm run respostas:gravar).
 describe("converterFilmesDoTmdb", () => {
@@ -44,5 +45,27 @@ describe("converterFilmesDoTmdb", () => {
 
     // Assert
     expect(resultados).toHaveLength(10);
+  });
+});
+
+describe("converterSeriesDoTmdb", () => {
+  it("converterSeriesDoTmdb_DunaAProfecia_ViraUmResultadoCompleto", () => {
+    // Arrange
+    const resposta = seriesDuna;
+
+    // Act
+    const [primeira] = converterSeriesDoTmdb(resposta);
+
+    // Assert
+    expect(primeira).toEqual({
+      id: "tmdb-serie-90228",
+      midia: "serie",
+      titulo: "Duna: A Profecia",
+      tituloOriginal: "Dune: Prophecy",
+      ano: 2024,
+      autoria: null,
+      capa: "https://image.tmdb.org/t/p/w342/9kyqa103Ih22hT955ZaZdipAOAD.jpg",
+      nota: 3.6,
+    });
   });
 });
