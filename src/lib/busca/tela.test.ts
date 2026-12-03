@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Midia, ResultadoDaBusca } from "./resultado";
 import { anuncioDaBusca, contarPorMidia, detalheDaCapa, midiasPorExtenso, notaNaCapa, proximoFiltro, resumoDaBusca, rotuloDaCapa, rotuloDoFiltro } from "./tela";
+import { avisoForaDoAr } from "./tela";
 
 describe("notaNaCapa", () => {
   it.each([
@@ -137,5 +138,22 @@ describe("rotuloDoFiltro", () => {
 
     // Assert
     expect(rotulo).toBe(esperado);
+  });
+});
+
+// Tabela do Esquema "Uma fonte fora do ar ou demorando", mais os casos de nenhuma e de todas.
+describe("avisoForaDoAr", () => {
+  it.each<[Midia[], string | null]>([
+    [[], null],
+    [["filme", "serie"], "Não conseguimos buscar filmes e séries agora. Mostrando o resto."],
+    [["jogo"], "Não conseguimos buscar jogos agora. Mostrando o resto."],
+    [["livro"], "Não conseguimos buscar livros agora. Mostrando o resto."],
+    [["filme", "serie", "jogo", "livro"], "Não deu para buscar agora. Confira a sua conexão."],
+  ])("avisoForaDoAr_%j_Diz %s", (foraDoAr, esperado) => {
+    // Act
+    const aviso = avisoForaDoAr(foraDoAr);
+
+    // Assert
+    expect(aviso).toBe(esperado);
   });
 });
