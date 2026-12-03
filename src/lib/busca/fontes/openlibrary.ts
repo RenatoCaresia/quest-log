@@ -3,7 +3,7 @@ import { autoresSemRepeticao } from "../autores";
 import type { FonteDaBusca } from "../buscar";
 import { notaDoPublico } from "../nota";
 import { POR_FONTE, type ResultadoDaBusca } from "../resultado";
-import { TEMPO_LIMITE } from "./pedir";
+import { pedirJson, TEMPO_LIMITE } from "./pedir";
 
 export type LivroDaOpenLibrary = {
   key: string;
@@ -15,6 +15,7 @@ export type LivroDaOpenLibrary = {
   ratings_count?: number | null;
 };
 
+const API = "https://openlibrary.org/search.json";
 const CAPA = "https://covers.openlibrary.org/b/id";
 
 /** Converte a resposta de search.json para o formato único da busca. */
@@ -35,5 +36,5 @@ export function converterLivrosDaOpenLibrary(resposta: { docs: LivroDaOpenLibrar
 
 /** A busca de livros da Open Library, pronta para o orquestrador. */
 export function fonteDeLivrosDaOpenLibrary(_email: string, _tempoLimite = TEMPO_LIMITE): FonteDaBusca {
-  return async () => [];
+  return async () => converterLivrosDaOpenLibrary(await pedirJson(API));
 }
