@@ -45,10 +45,14 @@ export function criarBuscaComEspera({ pedir, aoMudar, agendar = agendarDeVerdade
         const pedido = new AbortController();
         pedidoNoAr = pedido;
         aoMudar({ fase: "buscando", termo: limpo });
-        const resposta = await pedir(limpo, pedido.signal);
-        // A pessoa já digitou outra coisa: esta resposta não interessa mais.
-        if (pedido.signal.aborted) return;
-        aoMudar({ fase: "pronta", termo: limpo, resposta });
+        try {
+          const resposta = await pedir(limpo, pedido.signal);
+          // A pessoa já digitou outra coisa: esta resposta não interessa mais.
+          if (!pedido.signal.aborted) aoMudar({ fase: "pronta", termo: limpo, resposta });
+        } catch {
+          // Cancelado de propósito não é falha; sem rede ou sem a rota, é.
+          if (!pedido.signal.aborted) aoMudar({ fase: "falhou", termo: limpo });
+        }
       }, ESPERA);
     },
     tentarDeNovo() {},
