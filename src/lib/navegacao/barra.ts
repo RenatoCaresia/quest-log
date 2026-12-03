@@ -7,5 +7,5 @@ const TELAS: Tela[] = ["inicio", "backlog", "busca", "quests", "perfil"];
 
 /** A tela da barra que corresponde ao endereço aberto, ou null fora do app. */
 export function telaDaRota(caminho: string): Tela | null {
-  return TELAS.find((tela) => caminho === `/${tela}`) ?? null;
+  return TELAS.find((tela) => caminho === `/${tela}` || caminho.startsWith(`/${tela}/`)) ?? null;
 }
