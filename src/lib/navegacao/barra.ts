@@ -14,6 +14,6 @@ export function telaDaRota(caminho: string): Tela | null {
  * A fita embaixo do dedo, de 0 (Início) a 4 (Perfil), quando ele arrasta pela barra.
  * As cinco fitas dividem a largura da barra em partes iguais.
  */
-export function fitaEmbaixoDoDedo(_x: number, _largura: number): number {
-  return 0;
+export function fitaEmbaixoDoDedo(x: number, largura: number): number {
+  return Math.floor(x / (largura / TELAS.length));
 }
