@@ -63,4 +63,15 @@ describe("termoParaOpenLibrary", () => {
     // Assert
     expect(limpo).toBe("Grande Sertão Veredas");
   });
+
+  it("termoParaOpenLibrary_DoisPontosColados_ViramEspaco", () => {
+    // Arrange: sem espaço depois dos dois-pontos, as palavras não podem grudar
+    const termo = "Duna:Messias";
+
+    // Act
+    const limpo = termoParaOpenLibrary(termo);
+
+    // Assert
+    expect(limpo).toBe("Duna Messias");
+  });
 });
