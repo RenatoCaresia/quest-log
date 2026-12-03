@@ -132,4 +132,15 @@ describe("virouArrasto", () => {
     // Assert
     expect(arrasto).toBe(true);
   });
+
+  it("virouArrasto_Moveu7px_ContinuaToque", () => {
+    // Arrange: um abaixo do limite
+    const deslocamento = 7;
+
+    // Act
+    const arrasto = virouArrasto(deslocamento);
+
+    // Assert
+    expect(arrasto).toBe(false);
+  });
 });
