@@ -14,6 +14,12 @@ export type FilmeDoTmdb = {
 
 const CAPA = "https://image.tmdb.org/t/p/w342";
 
+/** O ano de uma data "2021-09-15". O TMDB manda "" quando não sabe a data. */
+function anoDaData(data: string | undefined): number | null {
+  const ano = Number.parseInt(data?.slice(0, 4) ?? "", 10);
+  return Number.isNaN(ano) ? null : ano;
+}
+
 /** Converte a resposta de /search/movie para o formato único da busca. */
 export function converterFilmesDoTmdb(resposta: { results: FilmeDoTmdb[] }): ResultadoDaBusca[] {
   return resposta.results.map((filme) => ({
@@ -21,9 +27,9 @@ export function converterFilmesDoTmdb(resposta: { results: FilmeDoTmdb[] }): Res
     midia: "filme",
     titulo: filme.title,
     tituloOriginal: filme.original_title ?? null,
-    ano: Number(filme.release_date?.slice(0, 4)),
+    ano: anoDaData(filme.release_date),
     autoria: null,
-    capa: `${CAPA}${filme.poster_path}`,
+    capa: filme.poster_path ? `${CAPA}${filme.poster_path}` : null,
     nota: notaDoPublico(filme.vote_average, filme.vote_count, 10),
   }));
 }
