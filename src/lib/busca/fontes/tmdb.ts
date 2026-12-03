@@ -87,12 +87,12 @@ export function converterSeriesDoTmdb(resposta: { results: SerieDoTmdb[] }): Res
 
 
 /** A busca de filmes do TMDB, em português, pronta para o orquestrador. O token fica só no servidor. */
-export function fonteDeFilmesDoTmdb(token: string, _tempoLimite = TEMPO_LIMITE): FonteDaBusca {
+export function fonteDeFilmesDoTmdb(token: string, tempoLimite = TEMPO_LIMITE): FonteDaBusca {
   return async (termo) => {
     const parametros = new URLSearchParams({ query: termo, language: "pt-BR", include_adult: "false", page: "1" });
     const resposta = await pedirJson<{ results: FilmeDoTmdb[] }>(`${API}/search/movie?${parametros}`, {
       headers: { Authorization: `Bearer ${token}`, accept: "application/json" },
-    });
+    }, tempoLimite);
     return converterFilmesDoTmdb(resposta);
   };
 }
