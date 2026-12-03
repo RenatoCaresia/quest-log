@@ -174,4 +174,17 @@ describe("criarBuscaComEspera", () => {
     // Assert: a tela voltou a "curta", então precisa da busca de novo
     expect(vi.mocked(pedir).mock.calls.length).toBe(2);
   });
+
+  it("parar_ComBuscaEsperando_NaoPedeMais", async () => {
+    // Arrange
+    const { busca, pedir, avancar } = montar();
+    busca.digitar("duna");
+
+    // Act: a pessoa saiu da tela antes dos 300 ms
+    busca.parar();
+    await avancar(300);
+
+    // Assert
+    expect(vi.mocked(pedir).mock.calls.length).toBe(0);
+  });
 });
