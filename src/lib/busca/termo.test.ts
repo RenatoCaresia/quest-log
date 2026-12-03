@@ -23,4 +23,15 @@ describe("podeBuscar", () => {
     // Assert
     expect(busca).toBe(false);
   });
+
+  it("podeBuscar_UmaLetraComEspacosEmVolta_NaoBusca", () => {
+    // Arrange: os espaços não contam como letras
+    const termo = " d ";
+
+    // Act
+    const busca = podeBuscar(termo);
+
+    // Assert
+    expect(busca).toBe(false);
+  });
 });
