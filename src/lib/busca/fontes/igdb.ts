@@ -64,9 +64,13 @@ function guardarTokenDaTwitch(chaves: ChavesDaTwitch) {
   };
 
   return async function tokenValido(): Promise<string> {
+    // Um pedido que falhou não fica guardado: vira null, e a busca pede um token novo.
+    const guardado = token ? await token.catch(() => null) : null;
     // Um token recém-pedido serve para a busca que o pediu; a validade conta quando ele é reaproveitado.
-    if (token === null || (await token).venceEm <= Date.now()) token = pedirToken();
-    return (await token).valor;
+    if (guardado && guardado.venceEm > Date.now()) return guardado.valor;
+    const novo = pedirToken();
+    token = novo;
+    return (await novo).valor;
   };
 }
 
