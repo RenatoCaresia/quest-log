@@ -96,3 +96,8 @@ export function fonteDeFilmesDoTmdb(token: string, tempoLimite = TEMPO_LIMITE): 
     return converterFilmesDoTmdb(resposta);
   };
 }
+
+/** A busca de séries do TMDB, em português, pronta para o orquestrador. */
+export function fonteDeSeriesDoTmdb(_token: string, _tempoLimite = TEMPO_LIMITE): FonteDaBusca {
+  return async () => [];
+}

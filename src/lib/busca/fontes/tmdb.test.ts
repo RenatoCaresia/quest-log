@@ -5,7 +5,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import filmesDuna from "../../../../tests/fixtures/tmdb/filmes-duna.json";
 import filmesVazia from "../../../../tests/fixtures/tmdb/filmes-vazia.json";
 import seriesDuna from "../../../../tests/fixtures/tmdb/series-duna.json";
-import { converterFilmesDoTmdb, converterSeriesDoTmdb, fonteDeFilmesDoTmdb } from "./tmdb";
+import { converterFilmesDoTmdb, converterSeriesDoTmdb, fonteDeFilmesDoTmdb, fonteDeSeriesDoTmdb } from "./tmdb";
 
 // O MSW responde no lugar do TMDB, com as respostas gravadas: nenhum teste chama a API real.
 const API = "https://api.themoviedb.org/3";
@@ -151,5 +151,19 @@ describe("fonteDeFilmesDoTmdb", () => {
 
     // Assert: quem chama (o orquestrador) transforma a falha em aviso de fora do ar
     await expect(busca).rejects.toThrow("api.themoviedb.org respondeu HTTP 500");
+  });
+});
+
+describe("fonteDeSeriesDoTmdb", () => {
+  it("fonteDeSeriesDoTmdb_BuscaDuna_ResultadosConvertidos", async () => {
+    // Arrange
+    servidor.use(http.get(`${API}/search/tv`, () => HttpResponse.json(seriesDuna)));
+    const buscarSeries = fonteDeSeriesDoTmdb("token-de-teste");
+
+    // Act
+    const resultados = await buscarSeries("duna");
+
+    // Assert
+    expect(resultados).toEqual(converterSeriesDoTmdb(seriesDuna));
   });
 });
