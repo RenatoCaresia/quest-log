@@ -172,4 +172,28 @@ describe("fonteDeJogosDoIgdb", () => {
     // Assert: o token vale semanas; pedir um por busca gastaria o limite da Twitch
     expect(tokensPedidos).toBe(1);
   });
+
+  it("fonteDeJogosDoIgdb_TokenPertoDeVencer_PedeOutro", async () => {
+    // Arrange: a Twitch entrega tokens que vencem em 30 s
+    const tokensUsados: (string | null)[] = [];
+    let tokensPedidos = 0;
+    servidor.use(
+      http.post(TWITCH, () => {
+        tokensPedidos++;
+        return HttpResponse.json({ access_token: `token-${tokensPedidos}`, expires_in: 30, token_type: "bearer" });
+      }),
+      http.post(IGDB, ({ request }) => {
+        tokensUsados.push(request.headers.get("authorization"));
+        return HttpResponse.json(jogosVazia);
+      }),
+    );
+    const buscarJogos = fonteDeJogosDoIgdb(CHAVES);
+
+    // Act
+    await buscarJogos("duna");
+    await buscarJogos("dune");
+
+    // Assert: com menos de 1 minuto de validade, o token já é trocado
+    expect(tokensUsados).toEqual(["Bearer token-1", "Bearer token-2"]);
+  });
 });
