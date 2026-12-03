@@ -62,7 +62,7 @@ describe("anuncioDaBusca", () => {
 });
 
 /** Um resultado só com a mídia, que é o que importa nos filtros. */
-function da(midia: Midia, id = midia): ResultadoDaBusca {
+function da(midia: Midia, id: string = midia): ResultadoDaBusca {
   return { id, midia, titulo: id, tituloOriginal: null, ano: null, autoria: null, capa: null, nota: null };
 }
 
