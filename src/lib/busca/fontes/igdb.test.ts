@@ -91,4 +91,47 @@ describe("fonteDeJogosDoIgdb", () => {
     // Assert
     expect(resultados).toEqual(converterJogosDoIgdb(jogosHollowKnight));
   });
+
+  it("fonteDeJogosDoIgdb_QualquerBusca_EntraComOTokenDaTwitch", async () => {
+    // Arrange: guarda o que chegou à Twitch e ao IGDB
+    let pedidoDoToken = "";
+    let clientId: string | null = null;
+    let autorizacao: string | null = null;
+    let consulta = "";
+    servidor.use(
+      http.post(TWITCH, async ({ request }) => {
+        pedidoDoToken = await request.text();
+        return HttpResponse.json({ access_token: "token-da-twitch", expires_in: 5_000_000, token_type: "bearer" });
+      }),
+      http.post(IGDB, async ({ request }) => {
+        clientId = request.headers.get("client-id");
+        autorizacao = request.headers.get("authorization");
+        consulta = await request.text();
+        return HttpResponse.json(jogosVazia);
+      }),
+    );
+
+    // Act
+    await fonteDeJogosDoIgdb(CHAVES)("hollow knight");
+
+    // Assert
+    const token = new URLSearchParams(pedidoDoToken);
+    expect({
+      appDoToken: token.get("client_id"),
+      segredo: token.get("client_secret"),
+      tipo: token.get("grant_type"),
+      clientId,
+      autorizacao,
+      busca: consulta.match(/search "[^"]*";/)?.[0],
+      limite: consulta.includes("limit 10;"),
+    }).toEqual({
+      appDoToken: "id-de-teste",
+      segredo: "segredo-de-teste",
+      tipo: "client_credentials",
+      clientId: "id-de-teste",
+      autorizacao: "Bearer token-da-twitch",
+      busca: 'search "hollow knight";',
+      limite: true,
+    });
+  });
 });
