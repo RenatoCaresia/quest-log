@@ -1,0 +1,51 @@
+import { describe, expect, it, vi } from "vitest";
+import type { RespostaDaBusca } from "./buscar";
+import { criarBuscaComEspera, type Agendar, type EstadoDaBusca, type PedirBusca } from "./espera";
+
+const VAZIA: RespostaDaBusca = { resultados: [], foraDoAr: [] };
+
+/** Um relógio de mentira: o teste decide quanto tempo passa. */
+function relogioDeMentira() {
+  let agora = 0;
+  let tarefas: { quando: number; acao: () => void }[] = [];
+  const agendar: Agendar = (acao, ms) => {
+    const tarefa = { quando: agora + ms, acao };
+    tarefas.push(tarefa);
+    return () => {
+      tarefas = tarefas.filter((t) => t !== tarefa);
+    };
+  };
+  const avancar = async (ms: number) => {
+    agora += ms;
+    const vencidas = tarefas.filter((t) => t.quando <= agora);
+    tarefas = tarefas.filter((t) => t.quando > agora);
+    vencidas.forEach((t) => t.acao());
+    // Deixa as promessas resolvidas andarem (a resposta do pedido, por exemplo).
+    await new Promise((pronto) => setTimeout(pronto, 0));
+  };
+  return { agendar, avancar };
+}
+
+function montar(pedir: PedirBusca = vi.fn().mockResolvedValue(VAZIA)) {
+  const relogio = relogioDeMentira();
+  const estados: EstadoDaBusca[] = [];
+  const busca = criarBuscaComEspera({ pedir, aoMudar: (estado) => estados.push(estado), agendar: relogio.agendar });
+  return { busca, pedir, estados, avancar: relogio.avancar };
+}
+
+// Critérios em docs/features/ql-02-busca.feature ("A busca espera eu parar de digitar").
+describe("criarBuscaComEspera", () => {
+  it("digitar_Duna_Pede300msDepoisENaoAntes", async () => {
+    // Arrange
+    const { busca, pedir, avancar } = montar();
+
+    // Act
+    busca.digitar("duna");
+    await avancar(299);
+    const aos299 = vi.mocked(pedir).mock.calls.length;
+    await avancar(1);
+
+    // Assert: o limite exato, um milissegundo antes e na hora
+    expect({ aos299, aos300: vi.mocked(pedir).mock.calls.map(([termo]) => termo) }).toEqual({ aos299: 0, aos300: ["duna"] });
+  });
+});
