@@ -68,4 +68,16 @@ describe("notaDoPublico", () => {
     // Assert
     expect(estrelas).toBe(3.9);
   });
+
+  it("notaDoPublico_UmaAvaliacaoSo_SemNota", () => {
+    // Arrange: "Duna World News" no TMDB, nota 10 com uma avaliação só
+    const nota = 10;
+    const avaliacoes = 1;
+
+    // Act
+    const estrelas = notaDoPublico(nota, avaliacoes, 10);
+
+    // Assert
+    expect(estrelas).toBeNull();
+  });
 });
