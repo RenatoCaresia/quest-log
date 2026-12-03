@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { telaDaRota } from "./barra";
+import { fitaEmbaixoDoDedo, telaDaRota } from "./barra";
 
 describe("telaDaRota", () => {
   it("telaDaRota_Inicio_FitaDoInicio", () => {
@@ -53,5 +53,19 @@ describe("telaDaRota", () => {
 
     // Assert
     expect(tela).toBe(esperado);
+  });
+});
+
+describe("fitaEmbaixoDoDedo", () => {
+  it("fitaEmbaixoDoDedo_ComecoDaBarra_PrimeiraFita", () => {
+    // Arrange: uma barra de 365 px, com 73 px para cada fita
+    const x = 0;
+    const largura = 365;
+
+    // Act
+    const fita = fitaEmbaixoDoDedo(x, largura);
+
+    // Assert
+    expect(fita).toBe(0);
   });
 });

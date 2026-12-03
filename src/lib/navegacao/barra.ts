@@ -9,3 +9,11 @@ const TELAS: Tela[] = ["inicio", "backlog", "busca", "quests", "perfil"];
 export function telaDaRota(caminho: string): Tela | null {
   return TELAS.find((tela) => caminho === `/${tela}` || caminho.startsWith(`/${tela}/`)) ?? null;
 }
+
+/**
+ * A fita embaixo do dedo, de 0 (Início) a 4 (Perfil), quando ele arrasta pela barra.
+ * As cinco fitas dividem a largura da barra em partes iguais.
+ */
+export function fitaEmbaixoDoDedo(_x: number, _largura: number): number {
+  return -1;
+}
