@@ -36,12 +36,20 @@ export function converterJogosDoIgdb(jogos: JogoDoIgdb[]): ResultadoDaBusca[] {
 /** O IGDB entra com o login de app da Twitch. As chaves ficam só no servidor. */
 export type ChavesDaTwitch = { clientId: string; clientSecret: string };
 
-/** A busca de jogos do IGDB, pronta para o orquestrador. */
-export function fonteDeJogosDoIgdb(chaves: ChavesDaTwitch, _tempoLimite = TEMPO_LIMITE): FonteDaBusca {
-  // Guarda o pedido do token, e não só o token: duas buscas ao mesmo tempo esperam o mesmo pedido.
-  let pedidoDoToken: Promise<{ access_token: string }> | null = null;
-  return async (termo) => {
-    pedidoDoToken ??= pedirJson<{ access_token: string }>(TWITCH, {
+/** Com menos que isso de validade, o token é trocado antes de usar. */
+const MARGEM_EM_SEGUNDOS = 60;
+
+type Token = { valor: string; venceEm: number };
+
+/**
+ * O token de app da Twitch vale semanas, então fica guardado entre as buscas. Guarda o
+ * pedido, e não só o token: duas buscas ao mesmo tempo esperam o mesmo pedido.
+ */
+function guardarTokenDaTwitch(chaves: ChavesDaTwitch) {
+  let token: Promise<Token> | null = null;
+
+  const pedirToken = async (): Promise<Token> => {
+    const resposta = await pedirJson<{ access_token: string; expires_in: number }>(TWITCH, {
       method: "POST",
       body: new URLSearchParams({
         client_id: chaves.clientId,
@@ -49,10 +57,26 @@ export function fonteDeJogosDoIgdb(chaves: ChavesDaTwitch, _tempoLimite = TEMPO_
         grant_type: "client_credentials",
       }),
     });
-    const token = await pedidoDoToken;
+    return {
+      valor: resposta.access_token,
+      venceEm: Date.now() + (resposta.expires_in - MARGEM_EM_SEGUNDOS) * 1000,
+    };
+  };
+
+  return async function tokenValido(): Promise<string> {
+    // Um token recém-pedido serve para a busca que o pediu; a validade conta quando ele é reaproveitado.
+    if (token === null || (await token).venceEm <= Date.now()) token = pedirToken();
+    return (await token).valor;
+  };
+}
+
+/** A busca de jogos do IGDB, pronta para o orquestrador. */
+export function fonteDeJogosDoIgdb(chaves: ChavesDaTwitch, _tempoLimite = TEMPO_LIMITE): FonteDaBusca {
+  const tokenValido = guardarTokenDaTwitch(chaves);
+  return async (termo) => {
     const jogos = await pedirJson<JogoDoIgdb[]>(API, {
       method: "POST",
-      headers: { "Client-ID": chaves.clientId, Authorization: `Bearer ${token.access_token}`, accept: "application/json" },
+      headers: { "Client-ID": chaves.clientId, Authorization: `Bearer ${await tokenValido()}`, accept: "application/json" },
       body: [
         `search "${termo.replaceAll('"', "")}";`,
         "fields name,first_release_date,cover.image_id,total_rating,total_rating_count,",
