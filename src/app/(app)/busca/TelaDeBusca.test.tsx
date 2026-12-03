@@ -1,5 +1,7 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { RespostaDaBusca } from "@/lib/busca/buscar";
 import type { PedirBusca } from "@/lib/busca/espera";
@@ -126,5 +128,23 @@ describe("TelaDeBusca", () => {
       capas: 4,
       termo: "duna",
     });
+  });
+
+  it("telaDeBusca_DigitouAntesDeAPaginaCarregar_BuscaQuandoCarrega", async () => {
+    // Arrange: a tela chega pronta do servidor, mas o JavaScript ainda não carregou
+    const pedir = responde(BUSCA_DUNA);
+    const pagina = document.createElement("div");
+    pagina.innerHTML = renderToString(<TelaDeBusca pedir={pedir} />);
+    document.body.append(pagina);
+    // A pessoa já digitou, e o React ainda não estava ouvindo o campo.
+    pagina.querySelector("input")!.value = "duna";
+
+    // Act: o JavaScript carrega
+    const raiz = await act(async () => hydrateRoot(pagina, <TelaDeBusca pedir={pedir} />));
+
+    // Assert: a busca sai com o que já estava no campo
+    expect(await capasNaGrade()).toHaveLength(4);
+    act(() => raiz.unmount());
+    pagina.remove();
   });
 });
