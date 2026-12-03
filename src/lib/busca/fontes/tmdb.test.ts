@@ -34,4 +34,15 @@ describe("converterFilmesDoTmdb", () => {
     // Assert
     expect(setimo).toMatchObject({ titulo: "Duna", ano: null, capa: null, nota: null });
   });
+
+  it("converterFilmesDoTmdb_VinteFilmes_FicaComDez", () => {
+    // Arrange: o TMDB manda 20 por página; a busca mostra até 10 por fonte
+    const resposta = filmesDuna;
+
+    // Act
+    const resultados = converterFilmesDoTmdb(resposta);
+
+    // Assert
+    expect(resultados).toHaveLength(10);
+  });
 });
