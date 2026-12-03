@@ -71,6 +71,7 @@ export function criarBuscaComEspera({ pedir, aoMudar, agendar = agendarDeVerdade
     parar() {
       cancelarEspera();
       pedidoNoAr.abort();
+      ultimoTermo = "";
     },
   };
 }
