@@ -267,4 +267,15 @@ describe("fonteDeJogosDoIgdb", () => {
     // Assert
     await expect(busca).rejects.toThrow("id.twitch.tv demorou mais de 50 ms");
   });
+
+  it("fonteDeJogosDoIgdb_Resposta500_Falha", async () => {
+    // Arrange
+    servidor.use(twitchEntregaToken(), http.post(IGDB, () => HttpResponse.json({}, { status: 500 })));
+
+    // Act
+    const busca = fonteDeJogosDoIgdb(CHAVES)("duna");
+
+    // Assert: o orquestrador transforma a falha em aviso de fora do ar
+    await expect(busca).rejects.toThrow("api.igdb.com respondeu HTTP 500");
+  });
 });
