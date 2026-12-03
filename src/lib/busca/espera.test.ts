@@ -48,4 +48,19 @@ describe("criarBuscaComEspera", () => {
     // Assert: o limite exato, um milissegundo antes e na hora
     expect({ aos299, aos300: vi.mocked(pedir).mock.calls.map(([termo]) => termo) }).toEqual({ aos299: 0, aos300: ["duna"] });
   });
+
+  it("digitar_LetraALetraSemPausa_PedeUmaVezSoComOTermoFinal", async () => {
+    // Arrange
+    const { busca, pedir, avancar } = montar();
+
+    // Act: uma letra a cada 100 ms, e depois a pausa
+    for (const termo of ["d", "du", "dun", "duna"]) {
+      busca.digitar(termo);
+      await avancar(100);
+    }
+    await avancar(300);
+
+    // Assert
+    expect(vi.mocked(pedir).mock.calls.map(([termo]) => termo)).toEqual(["duna"]);
+  });
 });
