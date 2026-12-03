@@ -1,6 +1,6 @@
 // Adaptador do TMDB (filmes e séries) para o formato único da busca.
 import { notaDoPublico } from "../nota";
-import type { ResultadoDaBusca } from "../resultado";
+import { POR_FONTE, type ResultadoDaBusca } from "../resultado";
 
 export type FilmeDoTmdb = {
   id: number;
@@ -22,7 +22,7 @@ function anoDaData(data: string | undefined): number | null {
 
 /** Converte a resposta de /search/movie para o formato único da busca. */
 export function converterFilmesDoTmdb(resposta: { results: FilmeDoTmdb[] }): ResultadoDaBusca[] {
-  return resposta.results.map((filme) => ({
+  return resposta.results.slice(0, POR_FONTE).map((filme) => ({
     id: `tmdb-filme-${filme.id}`,
     midia: "filme",
     titulo: filme.title,

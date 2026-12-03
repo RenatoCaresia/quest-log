@@ -17,3 +17,7 @@ export type ResultadoDaBusca = {
   /** De 0 a 5 estrelas, ou null com menos de 5 avaliações. */
   nota: number | null;
 };
+
+/** Até quantos resultados cada fonte mostra (decisão de 03/12/2026). */
+export const POR_FONTE = 10;
+
