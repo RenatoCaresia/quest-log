@@ -134,4 +134,22 @@ describe("fonteDeJogosDoIgdb", () => {
       limite: true,
     });
   });
+
+  it("fonteDeJogosDoIgdb_TermoComAspas_ConsultaSemAspas", async () => {
+    // Arrange: aspas no termo fechariam a busca no meio
+    let consulta = "";
+    servidor.use(
+      twitchEntregaToken(),
+      http.post(IGDB, async ({ request }) => {
+        consulta = await request.text();
+        return HttpResponse.json(jogosVazia);
+      }),
+    );
+
+    // Act
+    await fonteDeJogosDoIgdb(CHAVES)('o "duna"');
+
+    // Assert
+    expect(consulta.match(/search ".*?";/)?.[0]).toBe('search "o duna";');
+  });
 });
