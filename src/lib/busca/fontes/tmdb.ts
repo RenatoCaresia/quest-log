@@ -20,18 +20,42 @@ function anoDaData(data: string | undefined): number | null {
   return Number.isNaN(ano) ? null : ano;
 }
 
+/** O que filmes e séries têm em comum, com os nomes de campo do TMDB já traduzidos. */
+type ObraDoTmdb = {
+  id: number;
+  titulo: string;
+  tituloOriginal?: string;
+  data?: string;
+  poster: string | null;
+  nota?: number;
+  avaliacoes?: number;
+};
+
+function converterObras(obras: ObraDoTmdb[], midia: "filme" | "serie"): ResultadoDaBusca[] {
+  return obras.slice(0, POR_FONTE).map((obra) => ({
+    id: `tmdb-${midia}-${obra.id}`,
+    midia,
+    titulo: obra.titulo,
+    tituloOriginal: obra.tituloOriginal ?? null,
+    ano: anoDaData(obra.data),
+    autoria: null,
+    capa: obra.poster ? `${CAPA}${obra.poster}` : null,
+    nota: notaDoPublico(obra.nota, obra.avaliacoes, 10),
+  }));
+}
+
 /** Converte a resposta de /search/movie para o formato único da busca. */
 export function converterFilmesDoTmdb(resposta: { results: FilmeDoTmdb[] }): ResultadoDaBusca[] {
-  return resposta.results.slice(0, POR_FONTE).map((filme) => ({
-    id: `tmdb-filme-${filme.id}`,
-    midia: "filme",
+  const obras = resposta.results.map((filme) => ({
+    id: filme.id,
     titulo: filme.title,
-    tituloOriginal: filme.original_title ?? null,
-    ano: anoDaData(filme.release_date),
-    autoria: null,
-    capa: filme.poster_path ? `${CAPA}${filme.poster_path}` : null,
-    nota: notaDoPublico(filme.vote_average, filme.vote_count, 10),
+    tituloOriginal: filme.original_title,
+    data: filme.release_date,
+    poster: filme.poster_path,
+    nota: filme.vote_average,
+    avaliacoes: filme.vote_count,
   }));
+  return converterObras(obras, "filme");
 }
 
 export type SerieDoTmdb = {
@@ -46,15 +70,15 @@ export type SerieDoTmdb = {
 
 /** Converte a resposta de /search/tv para o formato único da busca. */
 export function converterSeriesDoTmdb(resposta: { results: SerieDoTmdb[] }): ResultadoDaBusca[] {
-  return resposta.results.slice(0, POR_FONTE).map((serie) => ({
-    id: `tmdb-serie-${serie.id}`,
-    midia: "serie",
+  const obras = resposta.results.map((serie) => ({
+    id: serie.id,
     titulo: serie.name,
-    tituloOriginal: serie.original_name ?? null,
-    ano: anoDaData(serie.first_air_date),
-    autoria: null,
-    capa: serie.poster_path ? `${CAPA}${serie.poster_path}` : null,
-    nota: notaDoPublico(serie.vote_average, serie.vote_count, 10),
+    tituloOriginal: serie.original_name,
+    data: serie.first_air_date,
+    poster: serie.poster_path,
+    nota: serie.vote_average,
+    avaliacoes: serie.vote_count,
   }));
+  return converterObras(obras, "serie");
 }
 
