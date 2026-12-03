@@ -1,0 +1,19 @@
+// O formato único da busca (QL-02): cada fonte responde do seu jeito, e os adaptadores em
+// fontes/ convertem tudo para isto (padrão Adapter).
+
+export type Midia = "filme" | "serie" | "jogo" | "livro";
+
+export type ResultadoDaBusca = {
+  /** Único entre as fontes: "tmdb-filme-438631", "igdb-14593", "ol-OL893415W". */
+  id: string;
+  midia: Midia;
+  titulo: string;
+  /** O título na língua original, quando a fonte informa e ele é diferente. */
+  tituloOriginal: string | null;
+  ano: number | null;
+  /** O autor do livro ou o estúdio do jogo. Filmes e séries ficam sem (decisão de 03/12/2026). */
+  autoria: string | null;
+  capa: string | null;
+  /** De 0 a 5 estrelas, ou null com menos de 5 avaliações. */
+  nota: number | null;
+};
