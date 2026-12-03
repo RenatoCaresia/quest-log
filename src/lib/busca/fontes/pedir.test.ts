@@ -34,4 +34,20 @@ describe("pedirJson", () => {
     // Assert
     await expect(pedido).rejects.toThrow("api.exemplo.test respondeu HTTP 500");
   });
+
+  it("pedirJson_FontePassaDoTempoLimite_Falha", async () => {
+    // Arrange: a fonte nunca responde
+    servidor.use(
+      http.get(URL_DA_FONTE, async () => {
+        await delay("infinite");
+        return HttpResponse.json({});
+      }),
+    );
+
+    // Act: 50 ms no teste, no lugar dos 5 s de verdade
+    const pedido = pedirJson(URL_DA_FONTE, {}, 50);
+
+    // Assert
+    await expect(pedido).rejects.toThrow("api.exemplo.test demorou mais de 50 ms");
+  });
 });
