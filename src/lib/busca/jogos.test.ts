@@ -13,4 +13,16 @@ describe("tituloOriginalParaJogos", () => {
     // Assert
     expect(titulo).toBe("Dune");
   });
+
+  it("tituloOriginalParaJogos_TermoIgualAoTituloOriginal_SemPedidoAMais", () => {
+    // Arrange: quem já digitou o nome original não precisa de outra busca
+    const termo = "dune";
+    const titulosOriginais = ["Dune"];
+
+    // Act
+    const titulo = tituloOriginalParaJogos(termo, titulosOriginais);
+
+    // Assert
+    expect(titulo).toBeNull();
+  });
 });
