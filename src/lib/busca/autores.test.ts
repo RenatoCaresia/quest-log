@@ -12,4 +12,18 @@ describe("autoresSemRepeticao", () => {
     // Assert
     expect(unicos).toEqual(["Itamar Vieira Junior"]);
   });
+
+  it.each([
+    [undefined, []],
+    [[], []],
+    [["Frank Herbert"], ["Frank Herbert"]],
+    [["Frank Herbert", "Brian Herbert"], ["Frank Herbert", "Brian Herbert"]],
+    [["CLARICE LISPECTOR", "Clarice Lispector"], ["CLARICE LISPECTOR"]],
+  ])("autoresSemRepeticao_%j_%j", (autores, esperado) => {
+    // Act
+    const unicos = autoresSemRepeticao(autores);
+
+    // Assert
+    expect(unicos).toEqual(esperado);
+  });
 });
