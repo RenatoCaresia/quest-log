@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { detalheDaCapa, notaNaCapa } from "./tela";
+import type { Midia } from "./resultado";
+import { detalheDaCapa, midiasPorExtenso, notaNaCapa } from "./tela";
 
 describe("notaNaCapa", () => {
   it.each([
@@ -28,5 +29,19 @@ describe("detalheDaCapa", () => {
 
     // Assert
     expect(detalhe).toBe(esperado);
+  });
+});
+
+describe("midiasPorExtenso", () => {
+  it.each<[Midia[], string]>([
+    [["jogo"], "jogos"],
+    [["filme", "serie"], "filmes e séries"],
+    [["filme", "serie", "livro"], "filmes, séries e livros"],
+  ])("midiasPorExtenso_%j_Mostra '%s'", (midias, esperado) => {
+    // Act
+    const texto = midiasPorExtenso(midias);
+
+    // Assert
+    expect(texto).toBe(esperado);
   });
 });

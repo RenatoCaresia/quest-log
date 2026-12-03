@@ -11,3 +11,8 @@ export function notaNaCapa(nota: number | null): string {
 export function detalheDaCapa({ autoria, ano }: Pick<ResultadoDaBusca, "autoria" | "ano">): string {
   return [autoria, ano].filter((parte) => parte !== null).join(" · ");
 }
+
+/** As mídias por extenso, para os avisos: "filmes e séries", "jogos". */
+export function midiasPorExtenso(_midias: readonly Midia[]): string {
+  return "";
+}
