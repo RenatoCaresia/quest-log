@@ -11,6 +11,7 @@ export type PedidoDeBusca = {
 
 export type RespostaDaRota = { status: number; corpo: RespostaDaBusca | { erro: string } };
 
-export async function responderBusca(_pedido: PedidoDeBusca): Promise<RespostaDaRota> {
+export async function responderBusca(pedido: PedidoDeBusca): Promise<RespostaDaRota> {
+  if (!pedido.logado) return { status: 401, corpo: { erro: "Entre na sua conta para buscar." } };
   return { status: 200, corpo: { resultados: [], foraDoAr: [] } };
 }
