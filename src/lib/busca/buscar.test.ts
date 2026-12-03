@@ -164,4 +164,20 @@ describe("buscar", () => {
     // Assert
     expect(resposta).toEqual({ resultados: [], foraDoAr: ["filme", "serie", "jogo", "livro"] });
   });
+
+  it("buscar_LivrosDemorando_JogosPeloOriginalNaoEsperam", async () => {
+    // Arrange: a Open Library só responde quando o teste mandar
+    let responderLivros: (livros: ResultadoDaBusca[]) => void = () => {};
+    const fontes = fontesDeMentira({ filmes: [resultado("f1", "filme", { tituloOriginal: "Dune" })] });
+    fontes.livros = vi.fn().mockImplementation(() => new Promise((resolver) => (responderLivros = resolver)));
+
+    // Act: a busca começa, e deixamos os filmes e as séries responderem
+    const busca = buscar("duna", fontes);
+    await new Promise((pronto) => setTimeout(pronto, 0));
+
+    // Assert: a busca a mais de jogos já saiu, mesmo com os livros pendentes
+    expect(fontes.jogos).toHaveBeenCalledWith("Dune");
+    responderLivros([]);
+    await busca;
+  });
 });
