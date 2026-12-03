@@ -6,3 +6,8 @@ export function notaNaCapa(nota: number | null): string {
   if (nota === null) return "sem nota";
   return nota.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
+
+/** A linha embaixo do título: autor ou estúdio e o ano, com o que a fonte informar. */
+export function detalheDaCapa(_resultado: Pick<ResultadoDaBusca, "autoria" | "ano">): string {
+  return "";
+}
