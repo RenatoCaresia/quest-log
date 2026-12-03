@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw/http";
 import { setupServer } from "msw/node";
-import { delay } from "msw/utils";
+import { delay } from "msw";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { pedirJson } from "./pedir";
 
