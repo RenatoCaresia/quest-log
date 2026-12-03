@@ -120,9 +120,12 @@ export function GradeDeCapas({ resultados }: { resultados: readonly ResultadoDaB
         <li
           key={resultado.id}
           data-id={resultado.id}
+          data-destaque={resultado.id === destacada || undefined}
           className="grade-de-capas-item"
           style={{ animationDelay: `${Math.min(posicao, 12) * 50}ms` }}
         >
+          <CapaVhs resultado={resultado} />
+          {/* O botão fica por cima do desenho, sem texto dentro: o nome dele diz tudo. */}
           <button
             type="button"
             className="capa-botao"
@@ -133,9 +136,7 @@ export function GradeDeCapas({ resultados }: { resultados: readonly ResultadoDaB
               vibrar(5);
               setDestacada(resultado.id);
             }}
-          >
-            <CapaVhs resultado={resultado} />
-          </button>
+          />
         </li>
       ))}
     </ul>

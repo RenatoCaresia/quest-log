@@ -7,9 +7,10 @@ import { INFO_DAS_MIDIAS } from "./midias";
 /**
  * A capa de fita VHS de um resultado (docs/identidade-visual.md, "Fitas VHS"): a lombada
  * com o título, a faixa preta com o tipo, a etiqueta creme com o título e o detalhe, e a
- * arte com o selo da nota. É só o desenho: quem usa decide o que o toque faz. O leitor de
- * tela não lê o desenho, e sim o nome do botão em volta (rotuloDaCapa), que diz o mesmo
- * começando pelo título; lendo os dois, ele ouviria tudo duas vezes e em outra ordem.
+ * arte com o selo da nota. É só o desenho: quem usa põe um botão transparente por cima,
+ * com o nome completo (rotuloDaCapa), começando pelo título. O desenho fica fora do botão
+ * porque o texto visível dentro de um botão tem que estar, na mesma ordem, no nome dele
+ * (WCAG 2.5.3), e o leitor de tela ouviria tudo duas vezes.
  */
 export function CapaVhs({ resultado }: { resultado: ResultadoDaBusca }) {
   const info = INFO_DAS_MIDIAS[resultado.midia];

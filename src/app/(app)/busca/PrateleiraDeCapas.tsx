@@ -153,9 +153,8 @@ export function PrateleiraDeCapas({ id, termo, estado, resposta, aoTentarDeNovo,
                 onMouseEnter={() => setEmDestaque(posicao)}
                 onFocus={() => setEmDestaque(posicao)}
               >
-                <button type="button" data-capa className="capa-botao" aria-label={rotuloDaCapa(resultado)}>
-                  <CapaVhs resultado={resultado} />
-                </button>
+                <CapaVhs resultado={resultado} />
+                <button type="button" data-capa className="capa-botao" aria-label={rotuloDaCapa(resultado)} />
               </li>
             ))}
           </ul>
