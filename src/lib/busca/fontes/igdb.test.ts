@@ -196,4 +196,25 @@ describe("fonteDeJogosDoIgdb", () => {
     // Assert: com menos de 1 minuto de validade, o token já é trocado
     expect(tokensUsados).toEqual(["Bearer token-1", "Bearer token-2"]);
   });
+
+  it("fonteDeJogosDoIgdb_TwitchFalhaUmaVez_ProximaBuscaPedeDeNovo", async () => {
+    // Arrange: a Twitch falha no primeiro pedido e volta no segundo
+    let tokensPedidos = 0;
+    servidor.use(
+      http.post(TWITCH, () => {
+        tokensPedidos++;
+        if (tokensPedidos === 1) return HttpResponse.json({}, { status: 503 });
+        return HttpResponse.json({ access_token: "token-da-twitch", expires_in: 5_000_000, token_type: "bearer" });
+      }),
+      http.post(IGDB, () => HttpResponse.json(jogosHollowKnight)),
+    );
+    const buscarJogos = fonteDeJogosDoIgdb(CHAVES);
+    await expect(buscarJogos("hollow knight")).rejects.toThrow("id.twitch.tv respondeu HTTP 503");
+
+    // Act: a pessoa busca de novo
+    const resultados = await buscarJogos("hollow knight");
+
+    // Assert: a falha não fica guardada no lugar do token
+    expect(resultados).toEqual(converterJogosDoIgdb(jogosHollowKnight));
+  });
 });
