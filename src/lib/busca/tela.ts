@@ -52,8 +52,11 @@ export function rotuloDaCapa(resultado: ResultadoDaBusca): string {
 const SINGULARES: Record<Midia, string> = { filme: "filme", serie: "série", jogo: "jogo", livro: "livro" };
 
 /** O nome de um filtro para o leitor de tela, já que o número fica num selo só visual. */
-export function rotuloDoFiltro(_midia: Midia, _quantos: number, _foraDoAr: boolean): string {
-  return "";
+export function rotuloDoFiltro(midia: Midia, quantos: number, foraDoAr: boolean): string {
+  const nome = PLURAIS[midia].charAt(0).toUpperCase() + PLURAIS[midia].slice(1);
+  if (foraDoAr) return `${nome}: fora do ar agora`;
+  if (quantos === 0) return `${nome}: nenhum resultado`;
+  return `${nome}: ${quantos} ${quantos === 1 ? "resultado" : "resultados"}`;
 }
 
 /** O aviso discreto quando uma fonte cai, ou null quando todas responderam. */
