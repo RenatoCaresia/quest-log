@@ -9,15 +9,19 @@ export function notaEmEstrelas(nota: number | null | undefined, maximo: number):
   return Math.round((nota / maximo) * 5 * 10) / 10;
 }
 
+/** Quantas avaliações a nota precisa para aparecer (decisão de 03/12/2026). */
+export const MINIMO_DE_AVALIACOES = 5;
+
 /**
  * A nota que a busca mostra: só a partir de 5 avaliações (decisão de 03/12/2026), porque
  * uma nota 10 dada por uma pessoa só viraria 5 estrelas. Abaixo disso, "sem nota".
  */
 export function notaDoPublico(
   nota: number | null | undefined,
-  _avaliacoes: number | null | undefined,
+  avaliacoes: number | null | undefined,
   maximo: number,
 ): number | null {
+  if ((avaliacoes ?? 0) < MINIMO_DE_AVALIACOES) return null;
   return notaEmEstrelas(nota, maximo);
 }
 
