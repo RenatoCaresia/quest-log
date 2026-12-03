@@ -145,4 +145,18 @@ describe("criarBuscaComEspera", () => {
       ultimo: { fase: "pronta", termo: "duna", resposta: VAZIA },
     });
   });
+
+  it("digitar_SoUmEspacoNoFim_NaoBuscaDeNovo", async () => {
+    // Arrange
+    const { busca, pedir, avancar } = montar();
+    busca.digitar("duna");
+    await avancar(300);
+
+    // Act: o termo limpo continua o mesmo
+    busca.digitar("duna ");
+    await avancar(300);
+
+    // Assert: as APIs têm limite de pedidos; buscar o mesmo termo de novo seria desperdício
+    expect(vi.mocked(pedir).mock.calls.length).toBe(1);
+  });
 });
