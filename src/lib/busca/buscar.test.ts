@@ -46,4 +46,19 @@ describe("buscar", () => {
     expect(resposta.resultados).toEqual([]);
     expect(fontes.filmes).not.toHaveBeenCalled();
   });
+
+  it("buscar_JogosForaDoAr_OutrosResultadosEAviso", async () => {
+    // Arrange: o IGDB responde com erro
+    const fontes = fontesDeMentira({ filmes: [resultado("f1", "filme")], livros: [resultado("l1", "livro")] });
+    fontes.jogos = vi.fn().mockRejectedValue(new Error("o IGDB respondeu HTTP 500"));
+
+    // Act
+    const resposta = await buscar("duna", fontes);
+
+    // Assert
+    expect(resposta).toEqual({
+      resultados: [resultado("f1", "filme"), resultado("l1", "livro")],
+      foraDoAr: ["jogo"],
+    });
+  });
 });
