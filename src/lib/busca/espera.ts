@@ -30,7 +30,11 @@ export type OpcoesDaBusca = {
 
 export function criarBuscaComEspera({ pedir, aoMudar, agendar = agendarDeVerdade }: OpcoesDaBusca) {
   return {
-    digitar(_termo: string) {},
+    digitar(termo: string) {
+      agendar(() => {
+        void pedir(termo, new AbortController().signal);
+      }, ESPERA);
+    },
     tentarDeNovo() {},
     parar() {},
   };
