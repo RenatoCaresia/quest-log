@@ -12,7 +12,10 @@ export function podeBuscar(termo: string): boolean {
  * O termo como a Open Library entende. Ela lê sinais como os dois-pontos como parte da
  * consulta ("campo:valor"), e "Grande Sertão: Veredas" achava o livro errado (spike S0-08).
  */
+/** Sinais que a consulta da Open Library (Solr) lê como comandos, e não como texto. */
+const SINAIS_DA_CONSULTA = /[:()"[\]{}^~*?\\/!+]/g;
+
 export function termoParaOpenLibrary(termo: string): string {
-  return termo.replaceAll(":", " ").replace(/\s+/g, " ").trim();
+  return termo.replace(SINAIS_DA_CONSULTA, " ").replace(/\s+/g, " ").trim();
 }
 
