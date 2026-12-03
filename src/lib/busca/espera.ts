@@ -50,13 +50,17 @@ export function criarBuscaComEspera({ pedir, aoMudar, agendar = agendarDeVerdade
 
   return {
     digitar(termo: string) {
+      const limpo = termo.trim();
+      // Só um espaço a mais: a busca (feita ou a caminho) continua valendo.
+      if (limpo === ultimoTermo) return;
       cancelarEspera();
       pedidoNoAr.abort();
-      if (!podeBuscar(termo)) {
+      if (!podeBuscar(limpo)) {
+        ultimoTermo = "";
         aoMudar({ fase: "curta" });
         return;
       }
-      ultimoTermo = termo.trim();
+      ultimoTermo = limpo;
       cancelarEspera = agendar(() => void buscarAgora(ultimoTermo), ESPERA);
     },
     /** Depois de uma falha: a pessoa já parou de digitar, então não espera os 300 ms. */
