@@ -1,0 +1,26 @@
+import { http, HttpResponse } from "msw/http";
+import { setupServer } from "msw/node";
+import { delay } from "msw/utils";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { pedirJson } from "./pedir";
+
+// O MSW responde no lugar da internet: nenhum teste chama uma API de verdade.
+const URL_DA_FONTE = "https://api.exemplo.test/busca";
+const servidor = setupServer();
+
+beforeAll(() => servidor.listen({ onUnhandledFrame: "error" }));
+afterEach(() => servidor.resetHandlers());
+afterAll(() => servidor.close());
+
+describe("pedirJson", () => {
+  it("pedirJson_Resposta200_DevolveOJson", async () => {
+    // Arrange
+    servidor.use(http.get(URL_DA_FONTE, () => HttpResponse.json({ results: [1, 2] })));
+
+    // Act
+    const json = await pedirJson(URL_DA_FONTE);
+
+    // Assert
+    expect(json).toEqual({ results: [1, 2] });
+  });
+});
