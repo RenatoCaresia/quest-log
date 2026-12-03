@@ -38,8 +38,11 @@ export function criarBuscaComEspera({ pedir, aoMudar, agendar = agendarDeVerdade
         aoMudar({ fase: "curta" });
         return;
       }
-      cancelarEspera = agendar(() => {
-        void pedir(termo, new AbortController().signal);
+      const limpo = termo.trim();
+      cancelarEspera = agendar(async () => {
+        aoMudar({ fase: "buscando", termo: limpo });
+        const resposta = await pedir(limpo, new AbortController().signal);
+        aoMudar({ fase: "pronta", termo: limpo, resposta });
       }, ESPERA);
     },
     tentarDeNovo() {},
