@@ -80,4 +80,19 @@ describe("fitaEmbaixoDoDedo", () => {
     // Assert
     expect(fita).toBe(1);
   });
+
+  // Valores-limite na divisa entre a primeira e a segunda fita (73 px numa barra de 365 px)
+  // e no fim da barra.
+  it.each([
+    [72.9, 0],
+    [73, 1],
+    [73.1, 1],
+    [364.9, 4],
+  ])("fitaEmbaixoDoDedo_Em%spx_Fita%i", (x, esperada) => {
+    // Act
+    const fita = fitaEmbaixoDoDedo(x, 365);
+
+    // Assert
+    expect(fita).toBe(esperada);
+  });
 });
