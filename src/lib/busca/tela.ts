@@ -55,7 +55,6 @@ const SINGULARES: Record<Midia, string> = { filme: "filme", serie: "série", jog
 export function rotuloDoFiltro(midia: Midia, quantos: number, foraDoAr: boolean): string {
   const nome = PLURAIS[midia].charAt(0).toUpperCase() + PLURAIS[midia].slice(1);
   if (foraDoAr) return `${nome}: fora do ar agora`;
-  if (quantos === 0) return `${nome}: nenhum resultado`;
   return `${nome}: ${quantos} ${quantos === 1 ? "resultado" : "resultados"}`;
 }
 
