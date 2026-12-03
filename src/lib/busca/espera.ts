@@ -1,6 +1,7 @@
 // A busca enquanto a pessoa digita (QL-02): espera ela parar, cancela o pedido velho
 // e ignora resposta atrasada. Sem React, para testar com um relógio de mentira.
 import type { RespostaDaBusca } from "./buscar";
+import { podeBuscar } from "./termo";
 
 /** Quanto esperar depois da última letra (decisão do QL-02). */
 export const ESPERA = 300;
@@ -33,6 +34,10 @@ export function criarBuscaComEspera({ pedir, aoMudar, agendar = agendarDeVerdade
   return {
     digitar(termo: string) {
       cancelarEspera();
+      if (!podeBuscar(termo)) {
+        aoMudar({ fase: "curta" });
+        return;
+      }
       cancelarEspera = agendar(() => {
         void pedir(termo, new AbortController().signal);
       }, ESPERA);
