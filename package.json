@@ -10,7 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "apis:testar": "node --env-file=.env.local scripts/testar-apis.mjs"
+    "apis:testar": "node --env-file=.env.local scripts/testar-apis.mjs",
+    "respostas:gravar": "node --env-file=.env.local scripts/gravar-respostas.mjs"
   },
   "engines": {
     "node": "26.x"
