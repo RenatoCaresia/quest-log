@@ -36,7 +36,7 @@ Funcionalidade: Buscar filmes, séries, jogos e livros num campo só
     Cenário: O que aparece em cada resultado
       Quando busco "duna"
       Então cada resultado mostra a capa, o título, o tipo (filme, série, jogo ou livro) e a nota do público
-      E também o ano e o autor, diretor ou estúdio, quando a fonte informa
+      E também o ano e o autor ou o estúdio, quando a fonte informa
 
     Esquema do Cenário: A nota de todas as fontes na mesma escala de 5 estrelas
       Dado que <fonte> dá a nota <original> a um resultado
@@ -53,9 +53,16 @@ Funcionalidade: Buscar filmes, séries, jogos e livros num campo só
       Dado que a fonte não tem a capa de um resultado
       Então a capa mostra o ícone do tipo na cor da mídia, como a capa padrão
 
-    Cenário: Resultado sem nota
-      Dado que ninguém deu nota a um resultado
-      Então no lugar das estrelas aparece "sem nota"
+    Esquema do Cenário: Nota com poucas avaliações
+      Dado que um resultado tem <avaliações> avaliações do público
+      Então <nota>
+
+      Exemplos:
+        | avaliações | nota                                       |
+        | 0          | no lugar das estrelas aparece "sem nota"   |
+        | 4          | no lugar das estrelas aparece "sem nota"   |
+        | 5          | vejo a nota em estrelas                    |
+        | 6          | vejo a nota em estrelas                    |
 
     Cenário: Autor repetido ou com o nome completo
       Dado que a Open Library informa "Itamar Vieira Junior" e "Itamar Vieira Júnior"
@@ -67,6 +74,11 @@ Funcionalidade: Buscar filmes, séries, jogos e livros num campo só
       Quando busco "duna"
       Então os resultados das fontes aparecem intercalados: o mais relevante de cada uma primeiro
       E nenhuma mídia fica escondida no fim da lista
+
+    Cenário: Jogos pelo título original
+      Dado que o IGDB guarda os jogos pelo nome em inglês
+      Quando busco "duna"
+      Então também vejo os jogos de "Dune", o título original do filme encontrado
 
     Cenário: Filtrar por mídia
       Dado que busquei "duna"
