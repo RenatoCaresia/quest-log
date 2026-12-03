@@ -7,8 +7,11 @@
  */
 export function intercalar<T>(listas: readonly (readonly T[])[]): T[] {
   const juntos: T[] = [];
-  for (let posicao = 0; posicao < listas[0].length; posicao++) {
-    for (const lista of listas) juntos.push(lista[posicao]);
+  const maior = Math.max(0, ...listas.map((lista) => lista.length));
+  for (let posicao = 0; posicao < maior; posicao++) {
+    for (const lista of listas) {
+      if (posicao < lista.length) juntos.push(lista[posicao]);
+    }
   }
   return juntos;
 }
