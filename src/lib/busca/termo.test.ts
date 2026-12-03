@@ -85,4 +85,18 @@ describe("termoParaOpenLibrary", () => {
     // Assert
     expect(limpo).toBe("Duna edição especial");
   });
+
+  // Termos comuns ficam como estão; acentos e hífens são texto, não sinais.
+  it.each([
+    ["Duna", "Duna"],
+    ["Capitães da Areia", "Capitães da Areia"],
+    ["Guerra-e-Paz", "Guerra-e-Paz"],
+    ["  O   Hobbit  ", "O Hobbit"],
+  ])("termoParaOpenLibrary_'%s'_'%s'", (termo, esperado) => {
+    // Act
+    const limpo = termoParaOpenLibrary(termo);
+
+    // Assert
+    expect(limpo).toBe(esperado);
+  });
 });
