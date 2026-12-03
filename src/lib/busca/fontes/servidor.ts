@@ -59,3 +59,11 @@ export function registrarFalhas(fontes: Fontes): Fontes {
     livros: comRegistro("livros"),
   };
 }
+
+let fontesDoServidor: Fontes | null = null;
+
+/** As fontes de verdade, montadas uma vez por servidor: assim o token da Twitch fica guardado entre as buscas. */
+export function fontesDaBusca(): Fontes {
+  fontesDoServidor ??= registrarFalhas(criarFontes(process.env));
+  return fontesDoServidor;
+}
