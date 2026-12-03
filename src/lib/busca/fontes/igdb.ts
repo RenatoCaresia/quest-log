@@ -38,8 +38,10 @@ export type ChavesDaTwitch = { clientId: string; clientSecret: string };
 
 /** A busca de jogos do IGDB, pronta para o orquestrador. */
 export function fonteDeJogosDoIgdb(chaves: ChavesDaTwitch, _tempoLimite = TEMPO_LIMITE): FonteDaBusca {
+  // Guarda o pedido do token, e não só o token: duas buscas ao mesmo tempo esperam o mesmo pedido.
+  let pedidoDoToken: Promise<{ access_token: string }> | null = null;
   return async (termo) => {
-    const token = await pedirJson<{ access_token: string }>(TWITCH, {
+    pedidoDoToken ??= pedirJson<{ access_token: string }>(TWITCH, {
       method: "POST",
       body: new URLSearchParams({
         client_id: chaves.clientId,
@@ -47,6 +49,7 @@ export function fonteDeJogosDoIgdb(chaves: ChavesDaTwitch, _tempoLimite = TEMPO_
         grant_type: "client_credentials",
       }),
     });
+    const token = await pedidoDoToken;
     const jogos = await pedirJson<JogoDoIgdb[]>(API, {
       method: "POST",
       headers: { "Client-ID": chaves.clientId, Authorization: `Bearer ${token.access_token}`, accept: "application/json" },
