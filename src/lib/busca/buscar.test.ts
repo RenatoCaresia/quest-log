@@ -88,4 +88,15 @@ describe("buscar", () => {
     expect(fontes.jogos).toHaveBeenCalledWith("Dune");
     expect(resposta.resultados.map((r) => r.id)).toEqual(["f1", "j1"]);
   });
+
+  it("buscar_SemFilmeComSerie_JogosPeloOriginalDaSerie", async () => {
+    // Arrange: nenhum filme, e a primeira série tem título original
+    const fontes = fontesDeMentira({ series: [resultado("s1", "serie", { tituloOriginal: "Dune: Prophecy" })] });
+
+    // Act
+    await buscar("duna profecia", fontes);
+
+    // Assert
+    expect(fontes.jogos).toHaveBeenCalledWith("Dune: Prophecy");
+  });
 });
