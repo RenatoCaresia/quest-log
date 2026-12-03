@@ -31,17 +31,23 @@ export type OpcoesDaBusca = {
 
 export function criarBuscaComEspera({ pedir, aoMudar, agendar = agendarDeVerdade }: OpcoesDaBusca) {
   let cancelarEspera = () => {};
+  let pedidoNoAr = new AbortController();
   return {
     digitar(termo: string) {
       cancelarEspera();
+      pedidoNoAr.abort();
       if (!podeBuscar(termo)) {
         aoMudar({ fase: "curta" });
         return;
       }
       const limpo = termo.trim();
       cancelarEspera = agendar(async () => {
+        const pedido = new AbortController();
+        pedidoNoAr = pedido;
         aoMudar({ fase: "buscando", termo: limpo });
-        const resposta = await pedir(limpo, new AbortController().signal);
+        const resposta = await pedir(limpo, pedido.signal);
+        // A pessoa já digitou outra coisa: esta resposta não interessa mais.
+        if (pedido.signal.aborted) return;
         aoMudar({ fase: "pronta", termo: limpo, resposta });
       }, ESPERA);
     },
