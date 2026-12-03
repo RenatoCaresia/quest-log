@@ -76,6 +76,20 @@ test("barra: quem pede menos movimento troca de tela sem o efeito", async ({ pag
   await expect(page.locator(".faixa-de-tracking")).toBeHidden();
 });
 
+test("barra: as telas da conta não rolam para o lado em 360 px", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+
+  for (const caminho of ["/", "/entrar", "/criar-conta", "/esqueci-a-senha"]) {
+    await test.step(caminho, async () => {
+      await page.goto(caminho);
+      const sobra = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(sobra).toBe(0);
+    });
+  }
+});
+
 test("barra: no celular, nenhuma página rola para o lado e o Início passa no axe", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await criarContaConfirmada(page);

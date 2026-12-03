@@ -25,6 +25,10 @@ for (const caminho of ["/", "/entrar", "/criar-conta", "/esqueci-a-senha"]) {
 
 test("acessibilidade: o Início, com a barra do app, sem violações", async ({ page }) => {
   await criarContaConfirmada(page);
-  await expect(page.getByRole("link", { name: /Seu perfil/ })).toBeVisible();
+  // No computador, espera o chip do perfil chegar; no celular, a barra de fitas.
+  const celular = test.info().project.name === "celular";
+  await expect(
+    celular ? page.getByRole("navigation", { name: "Principal" }) : page.getByRole("link", { name: /Seu perfil/ }),
+  ).toBeVisible();
   expect(await violacoes(page)).toEqual([]);
 });
