@@ -77,17 +77,9 @@ As bordas não passam de 3:1, então servem só para decoração. A borda de um 
 | --- | --- | --- | --- |
 | Creme | `#F4EBD0` | A cor principal: logo, botões e números | 16,9:1 |
 | Estrela | `#FFCB2E` | Notas e ícones de conquista | 13,3:1 |
-| Favorito | roxo, tom a escolher | Coração dos favoritos | ver abaixo |
+| Favorito | `#A06BFF` | Coração dos favoritos (roxo ametista) | 5,8:1 (5,4:1 sobre a superfície) |
 
-**O coração dos favoritos é roxo, não amarelo** (Renato, 2026-12-02). O amarelo fica só para as estrelas, como a estrela do logo, e o roxo é uma cor que nenhuma mídia usa. O tom sai de três opções testadas no wireframe de celular do Backlog (Tweak "roxo"):
-
-| Tom | Hex | Contraste no fundo | Na superfície |
-| --- | --- | --- | --- |
-| Ametista | `#A06BFF` | 5,8:1 | 5,4:1 |
-| Ultravioleta | `#8B5CFF` | 4,9:1 | 4,5:1 |
-| Lavanda neon | `#C38BFF` | 8,1:1 | 7,5:1 |
-
-O coração de um item que não é favorito fica só com o contorno em Texto 2.
+**O coração dos favoritos é roxo, não amarelo** (Renato, 2026-12-02). O amarelo fica só para as estrelas, como a estrela do logo, e o roxo é uma cor que nenhuma mídia usa. O Renato escolheu o ametista (`#A06BFF`) entre três tons testados no wireframe de celular do Backlog; os outros eram o ultravioleta (`#8B5CFF`) e a lavanda neon (`#C38BFF`). O coração de um item que não é favorito fica só com o contorno em Texto 2.
 
 ### Mídias
 
