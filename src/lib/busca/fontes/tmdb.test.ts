@@ -1,7 +1,18 @@
-import { describe, expect, it } from "vitest";
+import { http, HttpResponse } from "msw/http";
+import { setupServer } from "msw/node";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import filmesDuna from "../../../../tests/fixtures/tmdb/filmes-duna.json";
+import filmesVazia from "../../../../tests/fixtures/tmdb/filmes-vazia.json";
 import seriesDuna from "../../../../tests/fixtures/tmdb/series-duna.json";
-import { converterFilmesDoTmdb, converterSeriesDoTmdb } from "./tmdb";
+import { converterFilmesDoTmdb, converterSeriesDoTmdb, fonteDeFilmesDoTmdb } from "./tmdb";
+
+// O MSW responde no lugar do TMDB, com as respostas gravadas: nenhum teste chama a API real.
+const API = "https://api.themoviedb.org/3";
+const servidor = setupServer();
+
+beforeAll(() => servidor.listen({ onUnhandledFrame: "error" }));
+afterEach(() => servidor.resetHandlers());
+afterAll(() => servidor.close());
 
 // As respostas reais estão em tests/fixtures/tmdb (gravadas com npm run respostas:gravar).
 describe("converterFilmesDoTmdb", () => {
@@ -78,5 +89,19 @@ describe("converterSeriesDoTmdb", () => {
 
     // Assert
     expect(quarta).toMatchObject({ titulo: "Duna World News", nota: null });
+  });
+});
+
+describe("fonteDeFilmesDoTmdb", () => {
+  it("fonteDeFilmesDoTmdb_BuscaDuna_ResultadosConvertidos", async () => {
+    // Arrange
+    servidor.use(http.get(`${API}/search/movie`, () => HttpResponse.json(filmesDuna)));
+    const buscarFilmes = fonteDeFilmesDoTmdb("token-de-teste");
+
+    // Act
+    const resultados = await buscarFilmes("duna");
+
+    // Assert
+    expect(resultados).toEqual(converterFilmesDoTmdb(filmesDuna));
   });
 });

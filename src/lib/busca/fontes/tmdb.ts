@@ -1,6 +1,8 @@
 // Adaptador do TMDB (filmes e séries) para o formato único da busca.
+import type { FonteDaBusca } from "../buscar";
 import { notaDoPublico } from "../nota";
 import { POR_FONTE, type ResultadoDaBusca } from "../resultado";
+import { TEMPO_LIMITE } from "./pedir";
 
 export type FilmeDoTmdb = {
   id: number;
@@ -82,3 +84,8 @@ export function converterSeriesDoTmdb(resposta: { results: SerieDoTmdb[] }): Res
   return converterObras(obras, "serie");
 }
 
+
+/** A busca de filmes do TMDB, em português, pronta para o orquestrador. O token fica só no servidor. */
+export function fonteDeFilmesDoTmdb(_token: string, _tempoLimite = TEMPO_LIMITE): FonteDaBusca {
+  return async () => [];
+}
