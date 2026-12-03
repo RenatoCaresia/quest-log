@@ -17,7 +17,7 @@ Os wireframes são uma base para conversar e codar, não uma especificação fec
 | 07 | Quests e metas | QL-07 | [abrir](https://claude.ai/artifact/5kyBj7eJC4b5su6QwTfKwk#artboard-wireframes-w07-quests) |
 | 08 | Card de story (1080 × 1920) | QL-09 | [abrir](https://claude.ai/artifact/5kyBj7eJC4b5su6QwTfKwk#artboard-wireframes-w08-story) |
 
-A barra do app é um componente só, usado em todas as telas de dentro do app: [abrir](https://claude.ai/artifact/5kyBj7eJC4b5su6QwTfKwk#artboard-wireframes-topo). Em 02/12/2026 ela ganhou as interações da barra de celular, sem a lente de vidro (ver [S2-02](backlog/S2-02.md)); no Tweak "modo", a opção "Demonstração" deixa clicar sem trocar de tela.
+A barra do app é um componente só, usado em todas as telas de dentro do app: [abrir](https://claude.ai/artifact/5kyBj7eJC4b5su6QwTfKwk#artboard-wireframes-topo). Em 03/12/2026 ela virou a estante de locadora, com lombadas de fita VHS, e a busca virou uma prateleira de capas VHS que desce da barra (ver [S2-02](backlog/S2-02.md) e [Fitas VHS](identidade-visual.md#fitas-vhs)). No Tweak "modo", a opção "Demonstração" deixa clicar sem trocar de tela.
 
 Dá para clicar pelas telas no modo de apresentação (Play): a barra navega entre Início, Backlog, Quests, Busca e Perfil, as abas e os filtros funcionam, o primeiro acesso só libera o botão depois de 3 itens, o card de story tem chaves para ver as versões sem capa, sem nota, com conquista e com nível, e a tela 01 tem um Tweak "tela" para escolher cada estado da conta.
 
@@ -25,7 +25,7 @@ Dá para clicar pelas telas no modo de apresentação (Play): a barra navega ent
 
 - **Navegação no computador:** Início, Backlog e Quests na barra, a busca como um campo sempre visível e o perfil no canto, junto com o nível e o XP.
 - **Itens em andamento mostram desde quando.** O progresso dentro do item (episódio da série, página do livro), que aparece no rascunho de celular, não está em nenhuma história do MVP. O Renato quer manter essa ideia: ela virou a história [QL-10](backlog/QL-10.md), escrita em 02/12/2026, só para livros e séries.
-- **A busca mostra uma lista para a pessoa escolher,** com autor ou diretor e ano para separar versões. É um aprendizado do [spike da Open Library](spikes/s0-08-open-library.md): o primeiro resultado pode ser outra edição.
+- **A busca mostra uma lista para a pessoa escolher,** com autor ou diretor e ano para separar versões. É um aprendizado do [spike da Open Library](spikes/s0-08-open-library.md): o primeiro resultado pode ser outra edição. Desde 03/12/2026, cada resultado é uma capa de fita VHS, com essas informações na etiqueta.
 - **A nota do público aparece em estrelas de 0 a 5,** convertida da escala de cada API.
 - **Quando uma API cai,** a busca mostra as outras mídias e um aviso discreto com "tentar de novo". O filtro da mídia que caiu aparece como indisponível.
 - **Item que já está no backlog** aparece com o status atual no lugar do botão de adicionar.
