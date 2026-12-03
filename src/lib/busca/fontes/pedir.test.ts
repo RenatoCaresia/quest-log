@@ -50,4 +50,15 @@ describe("pedirJson", () => {
     // Assert
     await expect(pedido).rejects.toThrow("api.exemplo.test demorou mais de 50 ms");
   });
+
+  it("pedirJson_SemRede_Falha", async () => {
+    // Arrange: a conexão cai antes de qualquer resposta
+    servidor.use(http.get(URL_DA_FONTE, () => HttpResponse.error()));
+
+    // Act
+    const pedido = pedirJson(URL_DA_FONTE);
+
+    // Assert
+    await expect(pedido).rejects.toThrow();
+  });
 });
