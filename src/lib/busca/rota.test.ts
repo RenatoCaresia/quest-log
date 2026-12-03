@@ -36,4 +36,15 @@ describe("responderBusca", () => {
     expect(resposta).toEqual({ status: 401, corpo: { erro: "Entre na sua conta para buscar." } });
     expect(montarFontes).not.toHaveBeenCalled();
   });
+
+  it("responderBusca_ComLogin_DevolveABusca", async () => {
+    // Arrange
+    const fontes = fontesDeMentira();
+
+    // Act
+    const resposta = await responderBusca({ logado: true, termo: "duna", fontes: () => fontes });
+
+    // Assert
+    expect(resposta).toEqual({ status: 200, corpo: { resultados: [duna], foraDoAr: [] } });
+  });
 });
