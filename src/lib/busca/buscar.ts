@@ -30,7 +30,9 @@ export async function buscar(termo: string, fontes: Fontes): Promise<RespostaDaB
   ]);
   const midias: Midia[] = ["filme", "serie", "jogo", "livro"];
   const listas = respostas.map((resposta) => (resposta.status === "fulfilled" ? resposta.value : []));
-  const original = tituloOriginalParaJogos(termo, [listas[0][0]?.tituloOriginal ?? ""]);
+  const original = tituloOriginalParaJogos(termo, [
+    listas[0][0]?.tituloOriginal ?? listas[1][0]?.tituloOriginal ?? "",
+  ]);
   if (original) listas[2] = [...listas[2], ...(await fontes.jogos(original))];
   return {
     resultados: intercalar(listas),
