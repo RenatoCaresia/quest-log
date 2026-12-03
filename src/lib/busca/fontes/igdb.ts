@@ -12,7 +12,19 @@ export type JogoDoIgdb = {
   involved_companies?: { company: { name: string }; developer: boolean }[];
 };
 
+const CAPA = "https://images.igdb.com/igdb/image/upload/t_cover_big";
+
 /** Converte a resposta de /v4/games para o formato único da busca. */
-export function converterJogosDoIgdb(_jogos: JogoDoIgdb[]): ResultadoDaBusca[] {
-  return [];
+export function converterJogosDoIgdb(jogos: JogoDoIgdb[]): ResultadoDaBusca[] {
+  return jogos.slice(0, POR_FONTE).map((jogo) => ({
+    id: `igdb-${jogo.id}`,
+    midia: "jogo",
+    titulo: jogo.name,
+    tituloOriginal: null,
+    // O IGDB manda a data em segundos desde 1970, e não em milissegundos.
+    ano: jogo.first_release_date ? new Date(jogo.first_release_date * 1000).getUTCFullYear() : null,
+    autoria: jogo.involved_companies?.find((envolvida) => envolvida.developer)?.company.name ?? null,
+    capa: jogo.cover ? `${CAPA}/${jogo.cover.image_id}.jpg` : null,
+    nota: notaDoPublico(jogo.total_rating, jogo.total_rating_count, 100),
+  }));
 }
