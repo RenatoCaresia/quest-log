@@ -5,6 +5,10 @@
  * diante. Assim nenhuma mídia fica escondida no fim, e cada fonte mantém a própria ordem
  * de relevância.
  */
-export function intercalar<T>(_listas: readonly (readonly T[])[]): T[] {
-  return [];
+export function intercalar<T>(listas: readonly (readonly T[])[]): T[] {
+  const juntos: T[] = [];
+  for (let posicao = 0; posicao < listas[0].length; posicao++) {
+    for (const lista of listas) juntos.push(lista[posicao]);
+  }
+  return juntos;
 }
