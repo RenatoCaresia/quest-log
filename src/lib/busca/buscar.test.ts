@@ -113,4 +113,17 @@ describe("buscar", () => {
     // Assert
     expect(resposta.resultados.map((r) => r.id)).toEqual(["f1", "j1", "j2"]);
   });
+
+  it("buscar_DuasBuscasDeJogosCheias_NoMaximoDez", async () => {
+    // Arrange: 6 jogos por cada busca, todos diferentes
+    const seis = (prefixo: string) => Array.from({ length: 6 }, (_, i) => resultado(`${prefixo}${i}`, "jogo"));
+    const fontes = fontesDeMentira({ filmes: [resultado("f1", "filme", { tituloOriginal: "Dune" })] });
+    fontes.jogos = vi.fn().mockImplementation(async (termo: string) => seis(termo === "Dune" ? "en" : "pt"));
+
+    // Act
+    const resposta = await buscar("duna", fontes);
+
+    // Assert: o limite por fonte vale para os jogos somados
+    expect(resposta.resultados.filter((r) => r.midia === "jogo")).toHaveLength(10);
+  });
 });
