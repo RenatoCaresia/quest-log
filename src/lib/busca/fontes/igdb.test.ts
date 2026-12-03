@@ -152,4 +152,24 @@ describe("fonteDeJogosDoIgdb", () => {
     // Assert
     expect(consulta.match(/search ".*?";/)?.[0]).toBe('search "o duna";');
   });
+
+  it("fonteDeJogosDoIgdb_DuasBuscasAoMesmoTempo_PedeUmTokenSo", async () => {
+    // Arrange: conta quantas vezes a Twitch foi chamada
+    let tokensPedidos = 0;
+    servidor.use(
+      http.post(TWITCH, () => {
+        tokensPedidos++;
+        return HttpResponse.json({ access_token: "token-da-twitch", expires_in: 5_000_000, token_type: "bearer" });
+      }),
+      http.post(IGDB, () => HttpResponse.json(jogosVazia)),
+    );
+    const buscarJogos = fonteDeJogosDoIgdb(CHAVES);
+
+    // Act: o orquestrador busca pelo termo e pelo título original ao mesmo tempo
+    await Promise.all([buscarJogos("duna"), buscarJogos("Dune")]);
+    await buscarJogos("hollow knight");
+
+    // Assert: o token vale semanas; pedir um por busca gastaria o limite da Twitch
+    expect(tokensPedidos).toBe(1);
+  });
 });
