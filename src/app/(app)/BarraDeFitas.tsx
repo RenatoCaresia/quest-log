@@ -136,11 +136,10 @@ export function BarraDeFitas() {
                 </span>
                 <span className="fita-listras fita-listras-baixo" />
               </span>
-              <span className="fita-legenda">
-                <svg aria-hidden="true" className="fita-led" width="10" height="10" viewBox="0 0 10 10">
-                  <path d="M2 1L9 5L2 9Z" />
-                </svg>
-                <span className="fita-nome">{info.nome}</span>
+              {/* A frente do aparelho: a luz da fita que está tocando e a tecla com o nome da tela. */}
+              <span className="fita-painel">
+                <span aria-hidden="true" className="fita-luz" />
+                <span className="fita-tecla">{info.nome}</span>
               </span>
             </Link>
           );
