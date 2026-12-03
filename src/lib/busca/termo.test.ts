@@ -12,4 +12,15 @@ describe("podeBuscar", () => {
     // Assert
     expect(busca).toBe(true);
   });
+
+  it("podeBuscar_UmaLetra_NaoBusca", () => {
+    // Arrange: um abaixo do mínimo
+    const termo = "d";
+
+    // Act
+    const busca = podeBuscar(termo);
+
+    // Assert
+    expect(busca).toBe(false);
+  });
 });
