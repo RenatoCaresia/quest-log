@@ -13,6 +13,6 @@ export function podeBuscar(termo: string): boolean {
  * consulta ("campo:valor"), e "Grande Sertão: Veredas" achava o livro errado (spike S0-08).
  */
 export function termoParaOpenLibrary(termo: string): string {
-  return termo;
+  return termo.replace(":", "");
 }
 
