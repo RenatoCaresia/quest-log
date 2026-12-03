@@ -140,7 +140,8 @@ describe("rotuloDoFiltro", () => {
   it.each<[Midia, number, boolean, string]>([
     ["livro", 3, false, "Livros: 3 resultados"],
     ["serie", 1, false, "Séries: 1 resultado"],
-    ["filme", 0, false, "Filmes: nenhum resultado"],
+    // O selo mostra "0", e o número que se vê tem que estar no nome (WCAG 2.5.3).
+    ["filme", 0, false, "Filmes: 0 resultados"],
     ["jogo", 0, true, "Jogos: fora do ar agora"],
   ])("rotuloDoFiltro_%s_%i_ForaDoAr%s_Diz '%s'", (midia, quantos, foraDoAr, esperado) => {
     // Act
