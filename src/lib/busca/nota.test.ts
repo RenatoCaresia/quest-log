@@ -12,4 +12,15 @@ describe("notaEmEstrelas", () => {
     // Assert
     expect(estrelas).toBe(4.3);
   });
+
+  it("notaEmEstrelas_TmdbDez_CincoEstrelas", () => {
+    // Arrange: o topo da escala
+    const nota = 10;
+
+    // Act
+    const estrelas = notaEmEstrelas(nota, 10);
+
+    // Assert
+    expect(estrelas).toBe(5);
+  });
 });
