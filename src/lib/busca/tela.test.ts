@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Midia, ResultadoDaBusca } from "./resultado";
-import { anuncioDaBusca, contarPorMidia, detalheDaCapa, midiasPorExtenso, notaNaCapa, proximoFiltro, resumoDaBusca, rotuloDaCapa } from "./tela";
+import { anuncioDaBusca, contarPorMidia, detalheDaCapa, midiasPorExtenso, notaNaCapa, proximoFiltro, resumoDaBusca, rotuloDaCapa, rotuloDoFiltro } from "./tela";
 
 describe("notaNaCapa", () => {
   it.each([
@@ -119,6 +119,21 @@ describe("rotuloDaCapa", () => {
 
     // Act
     const rotulo = rotuloDaCapa(resultado);
+
+    // Assert
+    expect(rotulo).toBe(esperado);
+  });
+});
+
+describe("rotuloDoFiltro", () => {
+  it.each<[Midia, number, boolean, string]>([
+    ["livro", 3, false, "Livros: 3 resultados"],
+    ["serie", 1, false, "Séries: 1 resultado"],
+    ["filme", 0, false, "Filmes: nenhum resultado"],
+    ["jogo", 0, true, "Jogos: fora do ar agora"],
+  ])("rotuloDoFiltro_%s_%i_ForaDoAr%s_Diz '%s'", (midia, quantos, foraDoAr, esperado) => {
+    // Act
+    const rotulo = rotuloDoFiltro(midia, quantos, foraDoAr);
 
     // Assert
     expect(rotulo).toBe(esperado);

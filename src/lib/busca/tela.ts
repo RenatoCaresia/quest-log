@@ -50,3 +50,13 @@ export function rotuloDaCapa(resultado: ResultadoDaBusca): string {
 }
 
 const SINGULARES: Record<Midia, string> = { filme: "filme", serie: "série", jogo: "jogo", livro: "livro" };
+
+/** O nome de um filtro para o leitor de tela, já que o número fica num selo só visual. */
+export function rotuloDoFiltro(_midia: Midia, _quantos: number, _foraDoAr: boolean): string {
+  return "";
+}
+
+/** O aviso discreto quando uma fonte cai, ou null quando todas responderam. */
+export function avisoForaDoAr(_foraDoAr: readonly Midia[]): string | null {
+  return null;
+}
