@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { PedirBusca } from "@/lib/busca/espera";
 import type { Midia } from "@/lib/busca/resultado";
 import {
@@ -28,10 +28,17 @@ type Props = {
  * fitas do "Ver todas". Critérios em docs/features/ql-02-busca.feature.
  */
 export function TelaDeBusca({ termoInicial = "", pedir }: Props) {
-  const [termo, setTermo] = useState(termoInicial);
   const [filtro, setFiltro] = useState<Midia | null>(null);
   const { estado, resposta, digitar, tentarDeNovo } = useBusca({ termoInicial, pedir });
   const idDaDica = useId();
+  const campo = useRef<HTMLInputElement>(null);
+
+  // Num celular mais lento, dá para digitar antes de o JavaScript carregar: o texto fica no
+  // campo, mas ninguém ouviu. Quando a tela carrega, ela busca o que já estiver lá.
+  useEffect(() => {
+    const digitado = campo.current?.value ?? "";
+    if (digitado !== termoInicial) digitar(digitado);
+  }, [digitar, termoInicial]);
 
   const resultados = resposta?.resultados ?? [];
   const foraDoAr = resposta?.foraDoAr ?? [];
@@ -57,15 +64,16 @@ export function TelaDeBusca({ termoInicial = "", pedir }: Props) {
         </label>
         <div className="campo-de-busca campo-de-busca-largo">
           <LupaComEco />
+          {/* Sem value controlado: assim o React não apaga o que foi digitado antes de carregar. */}
           <input
+            ref={campo}
             id="campo-da-tela-de-busca"
             type="search"
             enterKeyHint="search"
             autoComplete="off"
-            value={termo}
+            defaultValue={termoInicial}
             aria-describedby={idDaDica}
             onChange={(evento) => {
-              setTermo(evento.target.value);
               setFiltro(null);
               digitar(evento.target.value);
             }}
