@@ -104,4 +104,15 @@ describe("fonteDeLivrosDaOpenLibrary", () => {
       identificacao: "QuestLog/0.1 (contato@exemplo.test)",
     });
   });
+
+  it("fonteDeLivrosDaOpenLibrary_PassaDoTempoLimite_Falha", async () => {
+    // Arrange: a Open Library nunca responde
+    servidor.use(http.get(API, () => delay("infinite").then(() => HttpResponse.json(buscaVazia))));
+
+    // Act: 50 ms no teste, no lugar dos 5 s de verdade
+    const busca = fonteDeLivrosDaOpenLibrary("contato@exemplo.test", 50)("duna");
+
+    // Assert
+    await expect(busca).rejects.toThrow("openlibrary.org demorou mais de 50 ms");
+  });
 });
