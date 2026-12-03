@@ -16,6 +16,8 @@ export type LivroDaOpenLibrary = {
 };
 
 const API = "https://openlibrary.org/search.json";
+/** Só os campos que a busca mostra: a resposta completa da Open Library é bem maior. */
+const CAMPOS = "key,title,author_name,first_publish_year,cover_i,ratings_average,ratings_count";
 const CAPA = "https://covers.openlibrary.org/b/id";
 
 /** Converte a resposta de search.json para o formato único da busca. */
@@ -35,6 +37,12 @@ export function converterLivrosDaOpenLibrary(resposta: { docs: LivroDaOpenLibrar
 }
 
 /** A busca de livros da Open Library, pronta para o orquestrador. */
-export function fonteDeLivrosDaOpenLibrary(_email: string, _tempoLimite = TEMPO_LIMITE): FonteDaBusca {
-  return async () => converterLivrosDaOpenLibrary(await pedirJson(API));
+export function fonteDeLivrosDaOpenLibrary(email: string, _tempoLimite = TEMPO_LIMITE): FonteDaBusca {
+  return async (termo) => {
+    const parametros = new URLSearchParams({ q: termo, fields: CAMPOS, limit: String(POR_FONTE) });
+    const resposta = await pedirJson<{ docs: LivroDaOpenLibrary[] }>(`${API}?${parametros}`, {
+      headers: { "User-Agent": `QuestLog/0.1 (${email})`, accept: "application/json" },
+    });
+    return converterLivrosDaOpenLibrary(resposta);
+  };
 }
