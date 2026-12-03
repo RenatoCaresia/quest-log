@@ -18,3 +18,11 @@ export function fitaEmbaixoDoDedo(x: number, largura: number): number {
   const fita = Math.floor(x / (largura / TELAS.length));
   return Math.min(TELAS.length - 1, Math.max(0, fita));
 }
+
+/** A partir de quantos px o dedo deixa de tocar e passa a arrastar (o valor do protótipo aprovado). */
+export const LIMITE_DO_ARRASTO = 8;
+
+/** Se o movimento do dedo, para qualquer lado, já conta como arrastar em vez de tocar. */
+export function virouArrasto(_deslocamento: number): boolean {
+  return false;
+}

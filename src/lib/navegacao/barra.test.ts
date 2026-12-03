@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fitaEmbaixoDoDedo, telaDaRota } from "./barra";
+import { fitaEmbaixoDoDedo, telaDaRota, virouArrasto } from "./barra";
 
 describe("telaDaRota", () => {
   it("telaDaRota_Inicio_FitaDoInicio", () => {
@@ -118,5 +118,18 @@ describe("fitaEmbaixoDoDedo", () => {
 
     // Assert
     expect(fita).toBe(0);
+  });
+});
+
+describe("virouArrasto", () => {
+  it("virouArrasto_Moveu8px_Arrasta", () => {
+    // Arrange: 8 px é o limite decidido (o mesmo do protótipo)
+    const deslocamento = 8;
+
+    // Act
+    const arrasto = virouArrasto(deslocamento);
+
+    // Assert
+    expect(arrasto).toBe(true);
   });
 });
