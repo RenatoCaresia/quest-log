@@ -1,6 +1,9 @@
 // As fontes da busca montadas com as chaves do servidor (QL-02).
 // As variáveis não têm o prefixo NEXT_PUBLIC_, então nunca chegam ao navegador.
-import type { Fontes } from "../buscar";
+import type { FonteDaBusca, Fontes } from "../buscar";
+import { fonteDeJogosDoIgdb } from "./igdb";
+import { fonteDeLivrosDaOpenLibrary } from "./openlibrary";
+import { fonteDeFilmesDoTmdb, fonteDeSeriesDoTmdb } from "./tmdb";
 
 /** As variáveis de ambiente que a busca lê. */
 export type AmbienteDaBusca = Partial<
@@ -10,8 +13,28 @@ export type AmbienteDaBusca = Partial<
   >
 >;
 
+/** Uma fonte que sempre falha, dizendo qual variável falta no ambiente. */
+function semChave(...variaveis: string[]): FonteDaBusca {
+  return async () => {
+    throw new Error(`Falta ${variaveis.join(" e ")}. Veja o .env.example.`);
+  };
+}
+
 /** Monta as quatro fontes. Sem a chave de uma fonte, só ela fica fora do ar. */
-export function criarFontes(_ambiente: AmbienteDaBusca): Fontes {
-  const nada = async () => [];
-  return { filmes: nada, series: nada, jogos: nada, livros: nada };
+export function criarFontes(ambiente: AmbienteDaBusca): Fontes {
+  const { TMDB_READ_ACCESS_TOKEN, TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET, OPEN_LIBRARY_CONTACT_EMAIL } = ambiente;
+  const faltaNaTwitch = Object.entries({ TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET })
+    .filter(([, valor]) => !valor)
+    .map(([nome]) => nome);
+  return {
+    filmes: TMDB_READ_ACCESS_TOKEN ? fonteDeFilmesDoTmdb(TMDB_READ_ACCESS_TOKEN) : semChave("TMDB_READ_ACCESS_TOKEN"),
+    series: TMDB_READ_ACCESS_TOKEN ? fonteDeSeriesDoTmdb(TMDB_READ_ACCESS_TOKEN) : semChave("TMDB_READ_ACCESS_TOKEN"),
+    jogos:
+      TWITCH_CLIENT_ID && TWITCH_CLIENT_SECRET
+        ? fonteDeJogosDoIgdb({ clientId: TWITCH_CLIENT_ID, clientSecret: TWITCH_CLIENT_SECRET })
+        : semChave(...faltaNaTwitch),
+    livros: OPEN_LIBRARY_CONTACT_EMAIL
+      ? fonteDeLivrosDaOpenLibrary(OPEN_LIBRARY_CONTACT_EMAIL)
+      : semChave("OPEN_LIBRARY_CONTACT_EMAIL"),
+  };
 }
