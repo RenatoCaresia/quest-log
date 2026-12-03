@@ -26,4 +26,18 @@ describe("intercalar", () => {
     // Assert
     expect(juntos).toEqual(["filme 1", "jogo 1", "livro 1", "jogo 2", "livro 2", "jogo 3"]);
   });
+
+  // Limites: nenhuma fonte, fontes vazias (uma fora do ar) e uma fonte só.
+  it.each([
+    [[], []],
+    [[[], []], []],
+    [[["livro 1"], []], ["livro 1"]],
+    [[[], ["jogo 1", "jogo 2"]], ["jogo 1", "jogo 2"]],
+  ])("intercalar_%j_%j", (listas, esperado) => {
+    // Act
+    const juntos = intercalar(listas);
+
+    // Assert
+    expect(juntos).toEqual(esperado);
+  });
 });
