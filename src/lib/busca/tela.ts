@@ -13,6 +13,8 @@ export function detalheDaCapa({ autoria, ano }: Pick<ResultadoDaBusca, "autoria"
 }
 
 /** As mídias por extenso, para os avisos: "filmes e séries", "jogos". */
-export function midiasPorExtenso(_midias: readonly Midia[]): string {
-  return "";
+export function midiasPorExtenso(midias: readonly Midia[]): string {
+  return new Intl.ListFormat("pt-BR", { type: "conjunction" }).format(midias.map((midia) => PLURAIS[midia]));
 }
+
+const PLURAIS: Record<Midia, string> = { filme: "filmes", serie: "séries", jogo: "jogos", livro: "livros" };
