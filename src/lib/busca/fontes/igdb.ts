@@ -2,7 +2,7 @@
 import type { FonteDaBusca } from "../buscar";
 import { notaDoPublico } from "../nota";
 import { POR_FONTE, type ResultadoDaBusca } from "../resultado";
-import { pedirJson, TEMPO_LIMITE } from "./pedir";
+import { pedirJson, RespostaComErro, TEMPO_LIMITE } from "./pedir";
 
 export type JogoDoIgdb = {
   id: number;
@@ -63,7 +63,11 @@ function guardarTokenDaTwitch(chaves: ChavesDaTwitch) {
     };
   };
 
-  return async function tokenValido(): Promise<string> {
+  const esquecer = () => {
+    token = null;
+  };
+
+  const valido = async (): Promise<string> => {
     // Um pedido que falhou não fica guardado: vira null, e a busca pede um token novo.
     const guardado = token ? await token.catch(() => null) : null;
     // Um token recém-pedido serve para a busca que o pediu; a validade conta quando ele é reaproveitado.
@@ -72,22 +76,30 @@ function guardarTokenDaTwitch(chaves: ChavesDaTwitch) {
     token = novo;
     return (await novo).valor;
   };
+
+  return { valido, esquecer };
 }
 
 /** A busca de jogos do IGDB, pronta para o orquestrador. */
 export function fonteDeJogosDoIgdb(chaves: ChavesDaTwitch, _tempoLimite = TEMPO_LIMITE): FonteDaBusca {
-  const tokenValido = guardarTokenDaTwitch(chaves);
+  const token = guardarTokenDaTwitch(chaves);
   return async (termo) => {
-    const jogos = await pedirJson<JogoDoIgdb[]>(API, {
-      method: "POST",
-      headers: { "Client-ID": chaves.clientId, Authorization: `Bearer ${await tokenValido()}`, accept: "application/json" },
-      body: [
-        `search "${termo.replaceAll('"', "")}";`,
-        "fields name,first_release_date,cover.image_id,total_rating,total_rating_count,",
-        "involved_companies.company.name,involved_companies.developer;",
-        `limit ${POR_FONTE};`,
-      ].join(" "),
-    });
-    return converterJogosDoIgdb(jogos);
+    try {
+      const jogos = await pedirJson<JogoDoIgdb[]>(API, {
+        method: "POST",
+        headers: { "Client-ID": chaves.clientId, Authorization: `Bearer ${await token.valido()}`, accept: "application/json" },
+        body: [
+          `search "${termo.replaceAll('"', "")}";`,
+          "fields name,first_release_date,cover.image_id,total_rating,total_rating_count,",
+          "involved_companies.company.name,involved_companies.developer;",
+          `limit ${POR_FONTE};`,
+        ].join(" "),
+      });
+      return converterJogosDoIgdb(jogos);
+    } catch (erro) {
+      // 401: o token foi recusado antes de vencer. Esquecido, a próxima busca pede outro.
+      if (erro instanceof RespostaComErro && erro.status === 401) token.esquecer();
+      throw erro;
+    }
   };
 }
