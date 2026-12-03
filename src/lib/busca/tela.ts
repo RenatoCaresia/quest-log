@@ -20,6 +20,7 @@ export function midiasPorExtenso(midias: readonly Midia[]): string {
 const PLURAIS: Record<Midia, string> = { filme: "filmes", serie: "séries", jogo: "jogos", livro: "livros" };
 
 /** O que o leitor de tela anuncia quando a busca termina. */
-export function anuncioDaBusca(_total: number): string {
-  return "";
+export function anuncioDaBusca(total: number): string {
+  if (total === 0) return "Nenhuma fita encontrada";
+  return total === 1 ? "1 fita encontrada" : `${total} fitas encontradas`;
 }
