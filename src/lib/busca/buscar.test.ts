@@ -141,4 +141,27 @@ describe("buscar", () => {
     // Assert: a busca a mais é um bônus; se falhar, fica o que já veio
     expect(resposta).toEqual({ resultados: [resultado("f1", "filme", { tituloOriginal: "Dune" }), resultado("j1", "jogo")], foraDoAr: [] });
   });
+
+  it("buscar_TermoIgualAoOriginal_JogosBuscadosUmaVezSo", async () => {
+    // Arrange: a pessoa já digitou o título original
+    const fontes = fontesDeMentira({ filmes: [resultado("f1", "filme", { tituloOriginal: "Dune" })] });
+
+    // Act
+    await buscar("dune", fontes);
+
+    // Assert: o IGDB aceita 4 pedidos por segundo; não gastamos um à toa
+    expect(fontes.jogos).toHaveBeenCalledTimes(1);
+  });
+
+  it("buscar_TodasAsFontesForaDoAr_SemResultadosEQuatroAvisos", async () => {
+    // Arrange
+    const erro = vi.fn().mockRejectedValue(new Error("sem rede"));
+    const fontes: Fontes = { filmes: erro, series: erro, jogos: erro, livros: erro };
+
+    // Act
+    const resposta = await buscar("duna", fontes);
+
+    // Assert
+    expect(resposta).toEqual({ resultados: [], foraDoAr: ["filme", "serie", "jogo", "livro"] });
+  });
 });
