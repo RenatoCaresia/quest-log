@@ -25,4 +25,20 @@ describe("tituloOriginalParaJogos", () => {
     // Assert
     expect(titulo).toBeNull();
   });
+
+  // Sem filme ou série encontrado, maiúsculas, acentos e espaços em volta não geram outra busca.
+  it.each([
+    ["duna", [], null],
+    ["Hollow Knight", [], null],
+    ["DUNE", ["Dune"], null],
+    ["  dune ", ["Dune"], null],
+    ["amélie", ["Amelie"], null],
+    ["a viagem de chihiro", ["千と千尋の神隠し"], "千と千尋の神隠し"],
+  ])("tituloOriginalParaJogos_'%s'_%j_%s", (termo, titulos, esperado) => {
+    // Act
+    const titulo = tituloOriginalParaJogos(termo, titulos);
+
+    // Assert
+    expect(titulo).toBe(esperado);
+  });
 });
