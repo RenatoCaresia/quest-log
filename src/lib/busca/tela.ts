@@ -8,6 +8,6 @@ export function notaNaCapa(nota: number | null): string {
 }
 
 /** A linha embaixo do título: autor ou estúdio e o ano, com o que a fonte informar. */
-export function detalheDaCapa(_resultado: Pick<ResultadoDaBusca, "autoria" | "ano">): string {
-  return "";
+export function detalheDaCapa({ autoria, ano }: Pick<ResultadoDaBusca, "autoria" | "ano">): string {
+  return [autoria, ano].filter((parte) => parte !== null).join(" · ");
 }
