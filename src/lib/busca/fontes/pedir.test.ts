@@ -23,4 +23,15 @@ describe("pedirJson", () => {
     // Assert
     expect(json).toEqual({ results: [1, 2] });
   });
+
+  it("pedirJson_Resposta500_Falha", async () => {
+    // Arrange
+    servidor.use(http.get(URL_DA_FONTE, () => HttpResponse.json({ erro: "interno" }, { status: 500 })));
+
+    // Act
+    const pedido = pedirJson(URL_DA_FONTE);
+
+    // Assert
+    await expect(pedido).rejects.toThrow("api.exemplo.test respondeu HTTP 500");
+  });
 });
