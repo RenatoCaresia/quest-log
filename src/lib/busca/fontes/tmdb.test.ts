@@ -68,4 +68,15 @@ describe("converterSeriesDoTmdb", () => {
       nota: 3.6,
     });
   });
+
+  it("converterSeriesDoTmdb_NotaDezComUmaAvaliacao_SemNota", () => {
+    // Arrange: "Duna World News", o caso que motivou o mínimo de 5 avaliações
+    const resposta = seriesDuna;
+
+    // Act
+    const quarta = converterSeriesDoTmdb(resposta)[3];
+
+    // Assert
+    expect(quarta).toMatchObject({ titulo: "Duna World News", nota: null });
+  });
 });
