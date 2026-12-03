@@ -32,6 +32,22 @@ export type OpcoesDaBusca = {
 export function criarBuscaComEspera({ pedir, aoMudar, agendar = agendarDeVerdade }: OpcoesDaBusca) {
   let cancelarEspera = () => {};
   let pedidoNoAr = new AbortController();
+  let ultimoTermo = "";
+
+  async function buscarAgora(termo: string) {
+    const pedido = new AbortController();
+    pedidoNoAr = pedido;
+    aoMudar({ fase: "buscando", termo });
+    try {
+      const resposta = await pedir(termo, pedido.signal);
+      // A pessoa já digitou outra coisa: esta resposta não interessa mais.
+      if (!pedido.signal.aborted) aoMudar({ fase: "pronta", termo, resposta });
+    } catch {
+      // Cancelado de propósito não é falha; sem rede ou sem a rota, é.
+      if (!pedido.signal.aborted) aoMudar({ fase: "falhou", termo });
+    }
+  }
+
   return {
     digitar(termo: string) {
       cancelarEspera();
@@ -40,22 +56,13 @@ export function criarBuscaComEspera({ pedir, aoMudar, agendar = agendarDeVerdade
         aoMudar({ fase: "curta" });
         return;
       }
-      const limpo = termo.trim();
-      cancelarEspera = agendar(async () => {
-        const pedido = new AbortController();
-        pedidoNoAr = pedido;
-        aoMudar({ fase: "buscando", termo: limpo });
-        try {
-          const resposta = await pedir(limpo, pedido.signal);
-          // A pessoa já digitou outra coisa: esta resposta não interessa mais.
-          if (!pedido.signal.aborted) aoMudar({ fase: "pronta", termo: limpo, resposta });
-        } catch {
-          // Cancelado de propósito não é falha; sem rede ou sem a rota, é.
-          if (!pedido.signal.aborted) aoMudar({ fase: "falhou", termo: limpo });
-        }
-      }, ESPERA);
+      ultimoTermo = termo.trim();
+      cancelarEspera = agendar(() => void buscarAgora(ultimoTermo), ESPERA);
     },
-    tentarDeNovo() {},
+    /** Depois de uma falha: a pessoa já parou de digitar, então não espera os 300 ms. */
+    tentarDeNovo() {
+      if (ultimoTermo) void buscarAgora(ultimoTermo);
+    },
     parar() {},
   };
 }
