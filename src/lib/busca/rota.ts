@@ -1,5 +1,5 @@
 // A regra da rota /api/busca (QL-02): só quem entrou busca.
-import type { Fontes, RespostaDaBusca } from "./buscar";
+import { buscar, type Fontes, type RespostaDaBusca } from "./buscar";
 
 export type PedidoDeBusca = {
   logado: boolean;
@@ -13,5 +13,5 @@ export type RespostaDaRota = { status: number; corpo: RespostaDaBusca | { erro: 
 
 export async function responderBusca(pedido: PedidoDeBusca): Promise<RespostaDaRota> {
   if (!pedido.logado) return { status: 401, corpo: { erro: "Entre na sua conta para buscar." } };
-  return { status: 200, corpo: { resultados: [], foraDoAr: [] } };
+  return { status: 200, corpo: await buscar(pedido.termo ?? "", pedido.fontes()) };
 }
