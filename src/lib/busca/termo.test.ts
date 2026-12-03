@@ -34,4 +34,20 @@ describe("podeBuscar", () => {
     // Assert
     expect(busca).toBe(false);
   });
+
+  // Tabela do Esquema "Quantas letras a busca precisa": um abaixo (1), o mínimo (2) e um acima (3).
+  it.each([
+    ["", false],
+    ["d", false],
+    ["du", true],
+    ["dun", true],
+    [" d ", false],
+    ["  du  ", true],
+  ])("podeBuscar_Termo'%s'_%s", (termo, esperado) => {
+    // Act
+    const busca = podeBuscar(termo);
+
+    // Assert
+    expect(busca).toBe(esperado);
+  });
 });
