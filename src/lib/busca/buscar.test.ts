@@ -1,0 +1,37 @@
+import { describe, expect, it, vi } from "vitest";
+import { buscar, type Fontes } from "./buscar";
+import type { Midia, ResultadoDaBusca } from "./resultado";
+
+/** Um resultado só com o que importa para o teste; o resto fica vazio. */
+function resultado(id: string, midia: Midia, extra: Partial<ResultadoDaBusca> = {}): ResultadoDaBusca {
+  return { id, midia, titulo: id, tituloOriginal: null, ano: null, autoria: null, capa: null, nota: null, ...extra };
+}
+
+/** Fontes de mentira: cada uma devolve o que o teste mandar, ou nada. */
+function fontesDeMentira(respostas: Partial<Record<keyof Fontes, ResultadoDaBusca[]>> = {}): Fontes {
+  return {
+    filmes: vi.fn().mockResolvedValue(respostas.filmes ?? []),
+    series: vi.fn().mockResolvedValue(respostas.series ?? []),
+    jogos: vi.fn().mockResolvedValue(respostas.jogos ?? []),
+    livros: vi.fn().mockResolvedValue(respostas.livros ?? []),
+  };
+}
+
+// Critérios em docs/features/ql-02-busca.feature.
+describe("buscar", () => {
+  it("buscar_QuatroFontes_ResultadosIntercalados", async () => {
+    // Arrange
+    const fontes = fontesDeMentira({
+      filmes: [resultado("f1", "filme"), resultado("f2", "filme")],
+      series: [resultado("s1", "serie")],
+      jogos: [resultado("j1", "jogo")],
+      livros: [resultado("l1", "livro"), resultado("l2", "livro")],
+    });
+
+    // Act
+    const resposta = await buscar("duna", fontes);
+
+    // Assert
+    expect(resposta.resultados.map((r) => r.id)).toEqual(["f1", "s1", "j1", "l1", "f2", "l2"]);
+  });
+});
