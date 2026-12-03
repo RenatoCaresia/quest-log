@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Midia } from "./resultado";
-import { detalheDaCapa, midiasPorExtenso, notaNaCapa } from "./tela";
+import { anuncioDaBusca, detalheDaCapa, midiasPorExtenso, notaNaCapa } from "./tela";
 
 describe("notaNaCapa", () => {
   it.each([
@@ -43,5 +43,20 @@ describe("midiasPorExtenso", () => {
 
     // Assert
     expect(texto).toBe(esperado);
+  });
+});
+
+describe("anuncioDaBusca", () => {
+  it.each([
+    [0, "Nenhuma fita encontrada"],
+    [1, "1 fita encontrada"],
+    [2, "2 fitas encontradas"],
+    [38, "38 fitas encontradas"],
+  ])("anuncioDaBusca_%i_Anuncia '%s'", (total, esperado) => {
+    // Act
+    const anuncio = anuncioDaBusca(total);
+
+    // Assert
+    expect(anuncio).toBe(esperado);
   });
 });
