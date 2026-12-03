@@ -64,6 +64,13 @@ let fontesDoServidor: Fontes | null = null;
 
 /** As fontes de verdade, montadas uma vez por servidor: assim o token da Twitch fica guardado entre as buscas. */
 export function fontesDaBusca(): Fontes {
-  fontesDoServidor ??= registrarFalhas(criarFontes(process.env));
+  fontesDoServidor ??= registrarFalhas(
+    criarFontes({
+      TMDB_READ_ACCESS_TOKEN: process.env.TMDB_READ_ACCESS_TOKEN,
+      TWITCH_CLIENT_ID: process.env.TWITCH_CLIENT_ID,
+      TWITCH_CLIENT_SECRET: process.env.TWITCH_CLIENT_SECRET,
+      OPEN_LIBRARY_CONTACT_EMAIL: process.env.OPEN_LIBRARY_CONTACT_EMAIL,
+    }),
+  );
   return fontesDoServidor;
 }
