@@ -44,6 +44,9 @@ export function resumoDaBusca(total: number, filtro: Midia | null, noFiltro: num
 }
 
 /** O nome da capa para o leitor de tela: começa pelo título, que é o texto que se vê. */
-export function rotuloDaCapa(_resultado: ResultadoDaBusca): string {
-  return "";
+export function rotuloDaCapa(resultado: ResultadoDaBusca): string {
+  const nota = resultado.nota === null ? "sem nota" : `nota ${notaNaCapa(resultado.nota)} de 5`;
+  return [resultado.titulo, SINGULARES[resultado.midia], detalheDaCapa(resultado), nota].filter(Boolean).join(", ");
 }
+
+const SINGULARES: Record<Midia, string> = { filme: "filme", serie: "série", jogo: "jogo", livro: "livro" };
