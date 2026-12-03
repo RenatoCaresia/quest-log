@@ -2,7 +2,7 @@
 import type { FonteDaBusca } from "../buscar";
 import { notaDoPublico } from "../nota";
 import { POR_FONTE, type ResultadoDaBusca } from "../resultado";
-import { TEMPO_LIMITE } from "./pedir";
+import { pedirJson, TEMPO_LIMITE } from "./pedir";
 
 export type JogoDoIgdb = {
   id: number;
@@ -14,6 +14,7 @@ export type JogoDoIgdb = {
   involved_companies?: { company: { name: string }; developer: boolean }[];
 };
 
+const API = "https://api.igdb.com/v4/games";
 const CAPA = "https://images.igdb.com/igdb/image/upload/t_cover_big";
 
 /** Converte a resposta de /v4/games para o formato único da busca. */
@@ -36,5 +37,5 @@ export type ChavesDaTwitch = { clientId: string; clientSecret: string };
 
 /** A busca de jogos do IGDB, pronta para o orquestrador. */
 export function fonteDeJogosDoIgdb(_chaves: ChavesDaTwitch, _tempoLimite = TEMPO_LIMITE): FonteDaBusca {
-  return async () => [];
+  return async () => converterJogosDoIgdb(await pedirJson(API, { method: "POST" }));
 }
