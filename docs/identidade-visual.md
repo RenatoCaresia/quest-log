@@ -79,7 +79,7 @@ As bordas não passam de 3:1, então servem só para decoração. A borda de um 
 | Estrela | `#FFCB2E` | Notas e ícones de conquista | 13,3:1 |
 | Favorito | `#A06BFF` | Coração dos favoritos (roxo ametista) | 5,8:1 (5,4:1 sobre a superfície) |
 
-**O coração dos favoritos é roxo, não amarelo** (Renato, 2026-12-02). O amarelo fica só para as estrelas, como a estrela do logo, e o roxo é uma cor que nenhuma mídia usa. O Renato escolheu o ametista (`#A06BFF`) entre três tons testados no wireframe de celular do Backlog; os outros eram o ultravioleta (`#8B5CFF`) e a lavanda neon (`#C38BFF`). O coração de um item que não é favorito fica só com o contorno em Texto 2.
+**O coração dos favoritos é roxo, não amarelo** (Renato, 2026-12-02). O amarelo fica só para as estrelas, como a estrela do logo, e o roxo é uma cor que nenhuma mídia usa. O Renato escolheu o ametista (`#A06BFF`) entre três tons testados no wireframe de celular do Backlog; os outros eram o ultravioleta (`#8B5CFF`) e a lavanda neon (`#C38BFF`). O coração de um item que não é favorito fica só com o contorno em Texto 2. O favorito brilha como neon: o recheio é ametista, o contorno é um lilás quase branco (`#E4D6FF`), como o tubo de um letreiro, e um brilho roxo em volta o destaca no fundo escuro. Ao favoritar, ele acende piscando, como um letreiro ligando; quem pede para reduzir movimento vê o coração já aceso, sem piscar.
 
 ### Mídias
 
