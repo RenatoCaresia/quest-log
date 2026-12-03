@@ -877,6 +877,7 @@ body {
   .capa-arte {
     position: relative;
     display: flex;
+    transition: filter 0.2s;
     min-height: 0;
     flex: 1;
     align-items: center;
@@ -1010,17 +1011,16 @@ body {
   .grade-de-capas-item {
     height: 270px;
     transform-origin: 50% 100%;
-    transition:
-      transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1),
-      filter 0.2s;
+    transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
   }
 
   .grade-de-capas-item:has([aria-pressed="true"]) {
     transform: translateY(-8px) scale(1.03);
   }
 
-  .grade-de-capas[data-folheando] .grade-de-capas-item:not(:has([aria-pressed="true"])) {
-    filter: brightness(0.72) saturate(0.85);
+  /* As outras escurecem só na arte: escurecer a capa toda tiraria o contraste dos textos pequenos. */
+  .grade-de-capas[data-folheando] .grade-de-capas-item:not(:has([aria-pressed="true"])) .capa-arte {
+    filter: brightness(0.55) saturate(0.8);
   }
 
   /* ---------- Busca: filtros, aviso e prateleira vazia ---------- */
@@ -1219,9 +1219,7 @@ body {
     height: 268px;
     flex-shrink: 0;
     transform-origin: 50% 100%;
-    transition:
-      transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1),
-      filter 0.2s;
+    transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
   }
 
   .prateleira-capa + .prateleira-capa {
@@ -1244,8 +1242,8 @@ body {
     transform: translateX(10px);
   }
 
-  .prateleira-capas[data-com-destaque] .prateleira-capa:not([data-destaque]) {
-    filter: brightness(0.72) saturate(0.85);
+  .prateleira-capas[data-com-destaque] .prateleira-capa:not([data-destaque]) .capa-arte {
+    filter: brightness(0.55) saturate(0.8);
   }
 
   .prateleira-tabua {
