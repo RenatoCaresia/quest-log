@@ -75,4 +75,20 @@ describe("criarBuscaComEspera", () => {
     // Assert
     expect({ pedidos: vi.mocked(pedir).mock.calls.length, estados }).toEqual({ pedidos: 0, estados: [{ fase: "curta" }] });
   });
+
+  it("digitar_RespostaChega_BuscandoEDepoisPronta", async () => {
+    // Arrange
+    const resposta: RespostaDaBusca = { resultados: [], foraDoAr: ["jogo"] };
+    const { busca, estados, avancar } = montar(vi.fn().mockResolvedValue(resposta));
+
+    // Act
+    busca.digitar(" duna ");
+    await avancar(300);
+
+    // Assert: o termo vai sem os espaços em volta
+    expect(estados).toEqual([
+      { fase: "buscando", termo: "duna" },
+      { fase: "pronta", termo: "duna", resposta },
+    ]);
+  });
 });
