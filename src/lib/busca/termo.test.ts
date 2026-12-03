@@ -74,4 +74,15 @@ describe("termoParaOpenLibrary", () => {
     // Assert
     expect(limpo).toBe("Duna Messias");
   });
+
+  it("termoParaOpenLibrary_ComParentesesEAspas_TiraOsSinais", () => {
+    // Arrange: parênteses e aspas também são sinais da consulta da Open Library
+    const termo = 'Duna (edição "especial")';
+
+    // Act
+    const limpo = termoParaOpenLibrary(termo);
+
+    // Assert
+    expect(limpo).toBe("Duna edição especial");
+  });
 });
