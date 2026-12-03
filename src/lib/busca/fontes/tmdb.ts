@@ -45,7 +45,16 @@ export type SerieDoTmdb = {
 };
 
 /** Converte a resposta de /search/tv para o formato único da busca. */
-export function converterSeriesDoTmdb(_resposta: { results: SerieDoTmdb[] }): ResultadoDaBusca[] {
-  return [];
+export function converterSeriesDoTmdb(resposta: { results: SerieDoTmdb[] }): ResultadoDaBusca[] {
+  return resposta.results.slice(0, POR_FONTE).map((serie) => ({
+    id: `tmdb-serie-${serie.id}`,
+    midia: "serie",
+    titulo: serie.name,
+    tituloOriginal: serie.original_name ?? null,
+    ano: anoDaData(serie.first_air_date),
+    autoria: null,
+    capa: serie.poster_path ? `${CAPA}${serie.poster_path}` : null,
+    nota: notaDoPublico(serie.vote_average, serie.vote_count, 10),
+  }));
 }
 
