@@ -85,19 +85,22 @@ export function converterSeriesDoTmdb(resposta: { results: SerieDoTmdb[] }): Res
   return converterObras(obras, "serie");
 }
 
-
-/** A busca de filmes do TMDB, em português, pronta para o orquestrador. O token fica só no servidor. */
-export function fonteDeFilmesDoTmdb(token: string, tempoLimite = TEMPO_LIMITE): FonteDaBusca {
-  return async (termo) => {
-    const parametros = new URLSearchParams({ query: termo, language: "pt-BR", include_adult: "false", page: "1" });
-    const resposta = await pedirJson<{ results: FilmeDoTmdb[] }>(`${API}/search/movie?${parametros}`, {
-      headers: { Authorization: `Bearer ${token}`, accept: "application/json" },
-    }, tempoLimite);
-    return converterFilmesDoTmdb(resposta);
-  };
+/** Pede uma busca ao TMDB, em português e sem conteúdo adulto. */
+function buscarNoTmdb<T>(tipo: "movie" | "tv", termo: string, token: string, tempoLimite: number) {
+  const parametros = new URLSearchParams({ query: termo, language: "pt-BR", include_adult: "false", page: "1" });
+  return pedirJson<{ results: T[] }>(
+    `${API}/search/${tipo}?${parametros}`,
+    { headers: { Authorization: `Bearer ${token}`, accept: "application/json" } },
+    tempoLimite,
+  );
 }
 
-/** A busca de séries do TMDB, em português, pronta para o orquestrador. */
-export function fonteDeSeriesDoTmdb(_token: string, _tempoLimite = TEMPO_LIMITE): FonteDaBusca {
-  return async () => [];
+/** A busca de filmes do TMDB, pronta para o orquestrador. O token fica só no servidor. */
+export function fonteDeFilmesDoTmdb(token: string, tempoLimite = TEMPO_LIMITE): FonteDaBusca {
+  return async (termo) => converterFilmesDoTmdb(await buscarNoTmdb<FilmeDoTmdb>("movie", termo, token, tempoLimite));
+}
+
+/** A busca de séries do TMDB, pronta para o orquestrador. */
+export function fonteDeSeriesDoTmdb(token: string, tempoLimite = TEMPO_LIMITE): FonteDaBusca {
+  return async (termo) => converterSeriesDoTmdb(await buscarNoTmdb<SerieDoTmdb>("tv", termo, token, tempoLimite));
 }
