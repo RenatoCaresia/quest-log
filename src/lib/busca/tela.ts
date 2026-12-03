@@ -26,6 +26,8 @@ export function anuncioDaBusca(total: number): string {
 }
 
 /** Quantos resultados cada mídia tem, para os números dos filtros. */
-export function contarPorMidia(_resultados: readonly ResultadoDaBusca[]): Record<Midia, number> {
-  return { filme: 0, serie: 0, jogo: 0, livro: 0 };
+export function contarPorMidia(resultados: readonly ResultadoDaBusca[]): Record<Midia, number> {
+  const contagem: Record<Midia, number> = { filme: 0, serie: 0, jogo: 0, livro: 0 };
+  for (const { midia } of resultados) contagem[midia]++;
+  return contagem;
 }
