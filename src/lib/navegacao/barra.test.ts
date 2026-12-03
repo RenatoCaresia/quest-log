@@ -154,4 +154,21 @@ describe("virouArrasto", () => {
     // Assert
     expect(arrasto).toBe(true);
   });
+
+  // Valores-limite para os dois lados: um abaixo (7), o limite (8) e um acima (9).
+  it.each([
+    [0, false],
+    [7, false],
+    [8, true],
+    [9, true],
+    [-7, false],
+    [-8, true],
+    [-9, true],
+  ])("virouArrasto_Moveu%ipx_%s", (deslocamento, esperado) => {
+    // Act
+    const arrasto = virouArrasto(deslocamento);
+
+    // Assert
+    expect(arrasto).toBe(esperado);
+  });
 });
