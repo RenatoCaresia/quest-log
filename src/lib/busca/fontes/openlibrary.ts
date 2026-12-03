@@ -13,7 +13,20 @@ export type LivroDaOpenLibrary = {
   ratings_count?: number | null;
 };
 
+const CAPA = "https://covers.openlibrary.org/b/id";
+
 /** Converte a resposta de search.json para o formato único da busca. */
-export function converterLivrosDaOpenLibrary(_resposta: { docs: LivroDaOpenLibrary[] }): ResultadoDaBusca[] {
-  return [];
+export function converterLivrosDaOpenLibrary(resposta: { docs: LivroDaOpenLibrary[] }): ResultadoDaBusca[] {
+  return resposta.docs.slice(0, POR_FONTE).map((livro) => ({
+    // A chave vem como "/works/OL893414W"; o id fica só com a parte final.
+    id: `ol-${livro.key.split("/").pop()}`,
+    midia: "livro",
+    titulo: livro.title,
+    tituloOriginal: null,
+    ano: livro.first_publish_year ?? null,
+    // O primeiro autor, sem as repetições com e sem acento (spike S0-08).
+    autoria: autoresSemRepeticao(livro.author_name)[0] ?? null,
+    capa: livro.cover_i ? `${CAPA}/${livro.cover_i}-M.jpg` : null,
+    nota: notaDoPublico(livro.ratings_average, livro.ratings_count, 5),
+  }));
 }
