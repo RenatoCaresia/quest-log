@@ -115,4 +115,15 @@ describe("fonteDeLivrosDaOpenLibrary", () => {
     // Assert
     await expect(busca).rejects.toThrow("openlibrary.org demorou mais de 50 ms");
   });
+
+  it("fonteDeLivrosDaOpenLibrary_Resposta500_Falha", async () => {
+    // Arrange
+    servidor.use(http.get(API, () => HttpResponse.json({}, { status: 500 })));
+
+    // Act
+    const busca = fonteDeLivrosDaOpenLibrary("contato@exemplo.test")("duna");
+
+    // Assert: o orquestrador transforma a falha em aviso de fora do ar
+    await expect(busca).rejects.toThrow("openlibrary.org respondeu HTTP 500");
+  });
 });
