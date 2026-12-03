@@ -23,6 +23,6 @@ export function fitaEmbaixoDoDedo(x: number, largura: number): number {
 export const LIMITE_DO_ARRASTO = 8;
 
 /** Se o movimento do dedo, para qualquer lado, já conta como arrastar em vez de tocar. */
-export function virouArrasto(_deslocamento: number): boolean {
-  return true;
+export function virouArrasto(deslocamento: number): boolean {
+  return deslocamento >= LIMITE_DO_ARRASTO;
 }
