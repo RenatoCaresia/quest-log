@@ -1,7 +1,18 @@
-import { describe, expect, it } from "vitest";
+import { delay } from "msw";
+import { http, HttpResponse } from "msw/http";
+import { setupServer } from "msw/node";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import buscaVazia from "../../../../tests/fixtures/openlibrary/busca-vazia.json";
 import livrosDuna from "../../../../tests/fixtures/openlibrary/livros-duna.json";
-import { converterLivrosDaOpenLibrary } from "./openlibrary";
+import { converterLivrosDaOpenLibrary, fonteDeLivrosDaOpenLibrary } from "./openlibrary";
+
+// O MSW responde no lugar da Open Library: nenhum teste chama a API real.
+const API = "https://openlibrary.org/search.json";
+const servidor = setupServer();
+
+beforeAll(() => servidor.listen({ onUnhandledFrame: "error" }));
+afterEach(() => servidor.resetHandlers());
+afterAll(() => servidor.close());
 
 // As respostas reais estão em tests/fixtures/openlibrary.
 describe("converterLivrosDaOpenLibrary", () => {
@@ -48,5 +59,19 @@ describe("converterLivrosDaOpenLibrary", () => {
 
     // Assert
     expect(resultados).toEqual([]);
+  });
+});
+
+describe("fonteDeLivrosDaOpenLibrary", () => {
+  it("fonteDeLivrosDaOpenLibrary_BuscaDuna_ResultadosConvertidos", async () => {
+    // Arrange
+    servidor.use(http.get(API, () => HttpResponse.json(livrosDuna)));
+    const buscarLivros = fonteDeLivrosDaOpenLibrary("contato@exemplo.test");
+
+    // Act
+    const resultados = await buscarLivros("duna");
+
+    // Assert
+    expect(resultados).toEqual(converterLivrosDaOpenLibrary(livrosDuna));
   });
 });

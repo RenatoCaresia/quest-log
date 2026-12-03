@@ -1,7 +1,9 @@
 // Adaptador da Open Library (livros) para o formato único da busca.
 import { autoresSemRepeticao } from "../autores";
+import type { FonteDaBusca } from "../buscar";
 import { notaDoPublico } from "../nota";
 import { POR_FONTE, type ResultadoDaBusca } from "../resultado";
+import { TEMPO_LIMITE } from "./pedir";
 
 export type LivroDaOpenLibrary = {
   key: string;
@@ -29,4 +31,9 @@ export function converterLivrosDaOpenLibrary(resposta: { docs: LivroDaOpenLibrar
     capa: livro.cover_i ? `${CAPA}/${livro.cover_i}-M.jpg` : null,
     nota: notaDoPublico(livro.ratings_average, livro.ratings_count, 5),
   }));
+}
+
+/** A busca de livros da Open Library, pronta para o orquestrador. */
+export function fonteDeLivrosDaOpenLibrary(_email: string, _tempoLimite = TEMPO_LIMITE): FonteDaBusca {
+  return async () => [];
 }
