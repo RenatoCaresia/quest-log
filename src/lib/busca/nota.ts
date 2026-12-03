@@ -14,10 +14,10 @@ export function notaEmEstrelas(nota: number | null | undefined, maximo: number):
  * uma nota 10 dada por uma pessoa só viraria 5 estrelas. Abaixo disso, "sem nota".
  */
 export function notaDoPublico(
-  _nota: number | null | undefined,
+  nota: number | null | undefined,
   _avaliacoes: number | null | undefined,
-  _maximo: number,
+  maximo: number,
 ): number | null {
-  return null;
+  return notaEmEstrelas(nota, maximo);
 }
 
