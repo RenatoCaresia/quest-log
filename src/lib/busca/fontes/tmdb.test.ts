@@ -104,4 +104,29 @@ describe("fonteDeFilmesDoTmdb", () => {
     // Assert
     expect(resultados).toEqual(converterFilmesDoTmdb(filmesDuna));
   });
+
+  it("fonteDeFilmesDoTmdb_QualquerBusca_PedeEmPortuguesComOToken", async () => {
+    // Arrange: guarda o pedido que chegou ao "TMDB"
+    let enderecoPedido = "";
+    let autorizacao: string | null = null;
+    servidor.use(
+      http.get(`${API}/search/movie`, ({ request }) => {
+        enderecoPedido = request.url;
+        autorizacao = request.headers.get("authorization");
+        return HttpResponse.json(filmesVazia);
+      }),
+    );
+
+    // Act
+    await fonteDeFilmesDoTmdb("token-de-teste")("duna: messias");
+
+    // Assert
+    const parametros = new URL(enderecoPedido).searchParams;
+    expect({
+      termo: parametros.get("query"),
+      idioma: parametros.get("language"),
+      adulto: parametros.get("include_adult"),
+      autorizacao,
+    }).toEqual({ termo: "duna: messias", idioma: "pt-BR", adulto: "false", autorizacao: "Bearer token-de-teste" });
+  });
 });
