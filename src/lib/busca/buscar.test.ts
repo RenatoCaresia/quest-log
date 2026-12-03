@@ -99,4 +99,18 @@ describe("buscar", () => {
     // Assert
     expect(fontes.jogos).toHaveBeenCalledWith("Dune: Prophecy");
   });
+
+  it("buscar_JogoNasDuasBuscas_ApareceUmaVezSo", async () => {
+    // Arrange: o mesmo jogo volta pelo termo e pelo título original
+    const fontes = fontesDeMentira({ filmes: [resultado("f1", "filme", { tituloOriginal: "Dune" })] });
+    fontes.jogos = vi.fn().mockImplementation(async (termo: string) =>
+      termo === "Dune" ? [resultado("j1", "jogo"), resultado("j2", "jogo")] : [resultado("j1", "jogo")],
+    );
+
+    // Act
+    const resposta = await buscar("duna", fontes);
+
+    // Assert
+    expect(resposta.resultados.map((r) => r.id)).toEqual(["f1", "j1", "j2"]);
+  });
 });
