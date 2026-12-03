@@ -1,5 +1,6 @@
 // A busca que junta as três fontes (QL-02, docs/features/ql-02-busca.feature).
 import { intercalar } from "./intercalar";
+import { tituloOriginalParaJogos } from "./jogos";
 import type { Midia, ResultadoDaBusca } from "./resultado";
 import { podeBuscar, termoParaOpenLibrary } from "./termo";
 
@@ -28,8 +29,11 @@ export async function buscar(termo: string, fontes: Fontes): Promise<RespostaDaB
     fontes.livros(termoParaOpenLibrary(termo)),
   ]);
   const midias: Midia[] = ["filme", "serie", "jogo", "livro"];
+  const listas = respostas.map((resposta) => (resposta.status === "fulfilled" ? resposta.value : []));
+  const original = tituloOriginalParaJogos(termo, [listas[0][0]?.tituloOriginal ?? ""]);
+  if (original) listas[2] = [...listas[2], ...(await fontes.jogos(original))];
   return {
-    resultados: intercalar(respostas.map((resposta) => (resposta.status === "fulfilled" ? resposta.value : []))),
+    resultados: intercalar(listas),
     foraDoAr: midias.filter((_, posicao) => respostas[posicao].status === "rejected"),
   };
 }
