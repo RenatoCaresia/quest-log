@@ -115,4 +115,16 @@ describe("criarBuscaComEspera", () => {
       ultimo: { fase: "pronta", termo: "dune", resposta: respostaDune },
     });
   });
+
+  it("digitar_RotaDaBuscaFalha_EstadoFalhou", async () => {
+    // Arrange: sem internet, nem a nossa rota responde
+    const { busca, estados, avancar } = montar(vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
+
+    // Act
+    busca.digitar("duna");
+    await avancar(300);
+
+    // Assert
+    expect(estados.at(-1)).toEqual({ fase: "falhou", termo: "duna" });
+  });
 });
