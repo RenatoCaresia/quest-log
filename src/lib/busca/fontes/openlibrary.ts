@@ -37,12 +37,12 @@ export function converterLivrosDaOpenLibrary(resposta: { docs: LivroDaOpenLibrar
 }
 
 /** A busca de livros da Open Library, pronta para o orquestrador. */
-export function fonteDeLivrosDaOpenLibrary(email: string, _tempoLimite = TEMPO_LIMITE): FonteDaBusca {
+export function fonteDeLivrosDaOpenLibrary(email: string, tempoLimite = TEMPO_LIMITE): FonteDaBusca {
   return async (termo) => {
     const parametros = new URLSearchParams({ q: termo, fields: CAMPOS, limit: String(POR_FONTE) });
     const resposta = await pedirJson<{ docs: LivroDaOpenLibrary[] }>(`${API}?${parametros}`, {
       headers: { "User-Agent": `QuestLog/0.1 (${email})`, accept: "application/json" },
-    });
+    }, tempoLimite);
     return converterLivrosDaOpenLibrary(resposta);
   };
 }
