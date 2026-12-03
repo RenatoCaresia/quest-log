@@ -76,7 +76,10 @@ As bordas não passam de 3:1, então servem só para decoração. A borda de um 
 | Nome | Hex | Uso | Contraste |
 | --- | --- | --- | --- |
 | Creme | `#F4EBD0` | A cor principal: logo, botões e números | 16,9:1 |
-| Estrela | `#FFCB2E` | Notas, favoritos e ícones de conquista | 13,3:1 |
+| Estrela | `#FFCB2E` | Notas e ícones de conquista | 13,3:1 |
+| Favorito | `#A06BFF` | Coração dos favoritos (roxo ametista) | 5,8:1 (5,4:1 sobre a superfície) |
+
+**O coração dos favoritos é roxo, não amarelo** (Renato, 2026-12-02). O amarelo fica só para as estrelas, como a estrela do logo, e o roxo é uma cor que nenhuma mídia usa. O Renato escolheu o ametista (`#A06BFF`) entre três tons testados no wireframe de celular do Backlog; os outros eram o ultravioleta (`#8B5CFF`) e a lavanda neon (`#C38BFF`). O coração de um item que não é favorito fica só com o contorno em Texto 2. O favorito brilha como neon: o recheio é ametista, o contorno é um lilás quase branco (`#E4D6FF`), como o tubo de um letreiro, e um brilho roxo em volta o destaca no fundo escuro. Ao favoritar, ele acende piscando, como um letreiro ligando; quem pede para reduzir movimento vê o coração já aceso, sem piscar.
 
 ### Mídias
 
@@ -169,6 +172,21 @@ Os elementos clicáveis respondem ao mouse, ao teclado e ao toque como objetos f
 - **Campo** com 48 px de altura e borda de 2 px em Texto 2. Com o foco, a borda fica creme e ganha o mesmo contorno ciano dos botões.
 - **Dica** embaixo, em Texto 2. **Erro** embaixo, na cor de filme (`#FF4D3D`), e a borda do campo também fica dessa cor. O texto do erro diz o que fazer, então a cor nunca é a única pista.
 - No código, tudo isso está no componente `<Campo>`, ligado ao rótulo, à dica e ao erro para os leitores de tela.
+
+## Resposta a cada ação
+
+O Quest Log é uma experiência, não só um catálogo. Cada coisa que a pessoa faz tem uma resposta na tela, e terminar um livro, um filme, uma série ou um jogo tem que dar o prazer de ter terminado, não só um número a mais. Definido pelo Renato em 2026-12-02, junto com a decisão de pensar o app primeiro para o celular.
+
+- **Proporcional ao feito.** Uma ação pequena (favoritar, mudar um status) tem uma resposta pequena e rápida. Concluir e avaliar é o grande momento: o XP sobe na hora, a barra enche e, se for o caso, a subida de nível ou a conquista ganha uma comemoração própria.
+- **Sem exagero.** A resposta é curta e não trava o app: a pessoa pode seguir mexendo enquanto a animação termina.
+- **Som e vibração.** Concluir pode ter um som curto e, no celular, uma vibração leve, onde o aparelho deixar (hoje, o iPhone não libera vibração para sites). O som toca a partir do toque em concluir, que é o que os navegadores exigem para liberar áudio.
+- **A mesma estética no celular.** As comemorações usam o eco, as cores das mídias e a textura de CRT, tanto no celular quanto no computador.
+- **Reduzir movimento:** quem liga essa opção vê o número e a barra já no valor novo, sem animação, e a comemoração vira um aviso parado.
+
+Para decidir antes da QL-05:
+
+- Se o som vem ligado ou desligado, e onde fica a opção de ligar e desligar.
+- O som e a animação de cada momento: concluir, subir de nível e desbloquear uma conquista.
 
 ## Tokens para o Tailwind
 
