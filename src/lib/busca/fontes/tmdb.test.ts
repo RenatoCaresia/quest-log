@@ -141,4 +141,15 @@ describe("fonteDeFilmesDoTmdb", () => {
     // Assert
     await expect(busca).rejects.toThrow("api.themoviedb.org demorou mais de 50 ms");
   });
+
+  it("fonteDeFilmesDoTmdb_Resposta500_Falha", async () => {
+    // Arrange
+    servidor.use(http.get(`${API}/search/movie`, () => HttpResponse.json({}, { status: 500 })));
+
+    // Act
+    const busca = fonteDeFilmesDoTmdb("token-de-teste")("duna");
+
+    // Assert: quem chama (o orquestrador) transforma a falha em aviso de fora do ar
+    await expect(busca).rejects.toThrow("api.themoviedb.org respondeu HTTP 500");
+  });
 });
