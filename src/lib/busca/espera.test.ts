@@ -63,4 +63,16 @@ describe("criarBuscaComEspera", () => {
     // Assert
     expect(vi.mocked(pedir).mock.calls.map(([termo]) => termo)).toEqual(["duna"]);
   });
+
+  it("digitar_UmaLetraComEspacos_NaoPedeEFicaCurta", async () => {
+    // Arrange
+    const { busca, pedir, estados, avancar } = montar();
+
+    // Act
+    busca.digitar(" d ");
+    await avancar(1000);
+
+    // Assert
+    expect({ pedidos: vi.mocked(pedir).mock.calls.length, estados }).toEqual({ pedidos: 0, estados: [{ fase: "curta" }] });
+  });
 });
