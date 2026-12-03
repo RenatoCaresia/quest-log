@@ -33,6 +33,6 @@ export function contarPorMidia(resultados: readonly ResultadoDaBusca[]): Record<
 }
 
 /** O filtro depois de tocar num deles: tocar no mesmo de novo volta a mostrar tudo (null). */
-export function proximoFiltro(_atual: Midia | null, _tocado: Midia): Midia | null {
-  return null;
+export function proximoFiltro(atual: Midia | null, tocado: Midia): Midia | null {
+  return atual === tocado ? null : tocado;
 }
