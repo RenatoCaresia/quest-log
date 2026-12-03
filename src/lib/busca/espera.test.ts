@@ -127,4 +127,22 @@ describe("criarBuscaComEspera", () => {
     // Assert
     expect(estados.at(-1)).toEqual({ fase: "falhou", termo: "duna" });
   });
+
+  it("tentarDeNovo_DepoisDeFalhar_PedeDeNovoNaHora", async () => {
+    // Arrange: a primeira tentativa falha
+    const pedir = vi.fn<PedirBusca>().mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValue(VAZIA);
+    const { busca, estados, avancar } = montar(pedir);
+    busca.digitar("duna");
+    await avancar(300);
+
+    // Act: sem esperar os 300 ms, porque a pessoa já parou de digitar
+    busca.tentarDeNovo();
+    await avancar(0);
+
+    // Assert
+    expect({ pedidos: pedir.mock.calls.map(([termo]) => termo), ultimo: estados.at(-1) }).toEqual({
+      pedidos: ["duna", "duna"],
+      ultimo: { fase: "pronta", termo: "duna", resposta: VAZIA },
+    });
+  });
 });
