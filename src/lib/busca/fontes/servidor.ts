@@ -41,5 +41,21 @@ export function criarFontes(ambiente: AmbienteDaBusca): Fontes {
 
 /** Registra no log do servidor por que uma fonte falhou; a tela só mostra "fora do ar". */
 export function registrarFalhas(fontes: Fontes): Fontes {
-  return fontes;
+  const comRegistro =
+    (nome: keyof Fontes): FonteDaBusca =>
+    async (termo) => {
+      try {
+        return await fontes[nome](termo);
+      } catch (erro) {
+        // Só o motivo (host e status, ou a variável que falta): nem o termo nem chave nenhuma.
+        console.error(`[Busca] ${nome} fora do ar`, { mensagem: erro instanceof Error ? erro.message : String(erro) });
+        throw erro;
+      }
+    };
+  return {
+    filmes: comRegistro("filmes"),
+    series: comRegistro("series"),
+    jogos: comRegistro("jogos"),
+    livros: comRegistro("livros"),
+  };
 }
