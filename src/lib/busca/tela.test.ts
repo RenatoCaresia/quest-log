@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Midia } from "./resultado";
-import { anuncioDaBusca, detalheDaCapa, midiasPorExtenso, notaNaCapa } from "./tela";
+import type { Midia, ResultadoDaBusca } from "./resultado";
+import { anuncioDaBusca, contarPorMidia, detalheDaCapa, midiasPorExtenso, notaNaCapa } from "./tela";
 
 describe("notaNaCapa", () => {
   it.each([
@@ -58,5 +58,23 @@ describe("anuncioDaBusca", () => {
 
     // Assert
     expect(anuncio).toBe(esperado);
+  });
+});
+
+/** Um resultado só com a mídia, que é o que importa nos filtros. */
+function da(midia: Midia, id = midia): ResultadoDaBusca {
+  return { id, midia, titulo: id, tituloOriginal: null, ano: null, autoria: null, capa: null, nota: null };
+}
+
+describe("contarPorMidia", () => {
+  it("contarPorMidia_DunaComTresMidias_ContaCadaUmaEZeroNaQueFaltou", () => {
+    // Arrange
+    const resultados = [da("filme", "f1"), da("livro", "l1"), da("filme", "f2"), da("serie", "s1")];
+
+    // Act
+    const contagem = contarPorMidia(resultados);
+
+    // Assert
+    expect(contagem).toEqual({ filme: 2, serie: 1, jogo: 0, livro: 1 });
   });
 });

@@ -24,3 +24,8 @@ export function anuncioDaBusca(total: number): string {
   if (total === 0) return "Nenhuma fita encontrada";
   return total === 1 ? "1 fita encontrada" : `${total} fitas encontradas`;
 }
+
+/** Quantos resultados cada mídia tem, para os números dos filtros. */
+export function contarPorMidia(_resultados: readonly ResultadoDaBusca[]): Record<Midia, number> {
+  return { filme: 0, serie: 0, jogo: 0, livro: 0 };
+}
