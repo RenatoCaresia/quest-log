@@ -20,11 +20,16 @@ export type RespostaDaBusca = {
  */
 export async function buscar(termo: string, fontes: Fontes): Promise<RespostaDaBusca> {
   if (!podeBuscar(termo)) return { resultados: [], foraDoAr: [] };
-  const [filmes, series, jogos, livros] = await Promise.all([
+  // allSettled, e não all: uma fonte que falha não pode derrubar as outras.
+  const respostas = await Promise.allSettled([
     fontes.filmes(termo),
     fontes.series(termo),
     fontes.jogos(termo),
     fontes.livros(termo),
   ]);
-  return { resultados: intercalar([filmes, series, jogos, livros]), foraDoAr: [] };
+  const midias: Midia[] = ["filme", "serie", "jogo", "livro"];
+  return {
+    resultados: intercalar(respostas.map((resposta) => (resposta.status === "fulfilled" ? resposta.value : []))),
+    foraDoAr: midias.filter((_, posicao) => respostas[posicao].status === "rejected"),
+  };
 }
