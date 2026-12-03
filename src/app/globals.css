@@ -934,9 +934,10 @@ body {
     line-height: 1.05;
   }
 
+  /* A estrela é desenho, e não o caractere ★: o dourado sobre o creme não teria contraste de texto. */
   .capa-estrela {
-    color: #c79a00;
-    font-size: 10px;
+    margin-bottom: 2px;
+    fill: #c79a00;
   }
 
   .capa-osd {

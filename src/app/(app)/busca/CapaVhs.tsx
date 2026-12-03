@@ -42,7 +42,9 @@ export function CapaVhs({ resultado }: { resultado: ResultadoDaBusca }) {
               "sem nota"
             ) : (
               <>
-                <span className="capa-estrela">★</span>
+                <svg className="capa-estrela" width="10" height="10" viewBox="0 0 24 24">
+                  <path d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18.3 5.5 22l1.7-7.4-5.7-5 7.5-.7z" />
+                </svg>
                 {notaNaCapa(resultado.nota)}
               </>
             )}
