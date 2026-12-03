@@ -23,4 +23,15 @@ describe("telaDaRota", () => {
     // Assert
     expect(tela).toBe("backlog");
   });
+
+  it("telaDaRota_PaginaDentroDoBacklog_FitaDoBacklog", () => {
+    // Arrange: Gherkin, "uma página dentro do Backlog" mantém a fita do Backlog
+    const caminho = "/backlog/duna";
+
+    // Act
+    const tela = telaDaRota(caminho);
+
+    // Assert
+    expect(tela).toBe("backlog");
+  });
 });
