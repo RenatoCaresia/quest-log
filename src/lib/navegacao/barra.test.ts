@@ -143,4 +143,15 @@ describe("virouArrasto", () => {
     // Assert
     expect(arrasto).toBe(false);
   });
+
+  it("virouArrasto_Moveu8pxParaAEsquerda_Arrasta", () => {
+    // Arrange: para a esquerda o deslocamento é negativo
+    const deslocamento = -8;
+
+    // Act
+    const arrasto = virouArrasto(deslocamento);
+
+    // Assert
+    expect(arrasto).toBe(true);
+  });
 });
