@@ -68,4 +68,16 @@ describe("fitaEmbaixoDoDedo", () => {
     // Assert
     expect(fita).toBe(0);
   });
+
+  it("fitaEmbaixoDoDedo_ComecoDaSegundaFita_SegundaFita", () => {
+    // Arrange: 73 px é exatamente onde a segunda fita começa
+    const x = 73;
+    const largura = 365;
+
+    // Act
+    const fita = fitaEmbaixoDoDedo(x, largura);
+
+    // Assert
+    expect(fita).toBe(1);
+  });
 });
