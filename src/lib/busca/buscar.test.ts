@@ -34,4 +34,16 @@ describe("buscar", () => {
     // Assert
     expect(resposta.resultados.map((r) => r.id)).toEqual(["f1", "s1", "j1", "l1", "f2", "l2"]);
   });
+
+  it("buscar_UmaLetra_NaoChamaAsFontes", async () => {
+    // Arrange
+    const fontes = fontesDeMentira({ filmes: [resultado("f1", "filme")] });
+
+    // Act
+    const resposta = await buscar("d", fontes);
+
+    // Assert
+    expect(resposta.resultados).toEqual([]);
+    expect(fontes.filmes).not.toHaveBeenCalled();
+  });
 });
