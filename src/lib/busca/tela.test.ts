@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Midia, ResultadoDaBusca } from "./resultado";
-import { anuncioDaBusca, contarPorMidia, detalheDaCapa, midiasPorExtenso, notaNaCapa, proximoFiltro } from "./tela";
+import { anuncioDaBusca, contarPorMidia, detalheDaCapa, midiasPorExtenso, notaNaCapa, proximoFiltro, resumoDaBusca } from "./tela";
 
 describe("notaNaCapa", () => {
   it.each([
@@ -90,5 +90,20 @@ describe("proximoFiltro", () => {
 
     // Assert
     expect(filtro).toBe(esperado);
+  });
+});
+
+describe("resumoDaBusca", () => {
+  it.each<[number, Midia | null, number, string]>([
+    [12, null, 12, "Tudo · 12 fitas"],
+    [1, null, 1, "Tudo · 1 fita"],
+    [12, "livro", 3, "Só livros · 3"],
+    [12, "serie", 1, "Só séries · 1"],
+  ])("resumoDaBusca_%i_%s_%i_Mostra '%s'", (total, filtro, noFiltro, esperado) => {
+    // Act
+    const resumo = resumoDaBusca(total, filtro, noFiltro);
+
+    // Assert
+    expect(resumo).toBe(esperado);
   });
 });

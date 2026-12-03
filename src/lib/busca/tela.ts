@@ -36,3 +36,8 @@ export function contarPorMidia(resultados: readonly ResultadoDaBusca[]): Record<
 export function proximoFiltro(atual: Midia | null, tocado: Midia): Midia | null {
   return atual === tocado ? null : tocado;
 }
+
+/** O resumo ao lado dos filtros: "Tudo · 12 fitas" ou "Só livros · 3". */
+export function resumoDaBusca(_total: number, _filtro: Midia | null, _noFiltro: number): string {
+  return "";
+}
