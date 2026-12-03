@@ -91,4 +91,28 @@ describe("criarBuscaComEspera", () => {
       { fase: "pronta", termo: "duna", resposta },
     ]);
   });
+
+  it("digitar_OutroTermoComOPedidoNoAr_CancelaEIgnoraARespostaVelha", async () => {
+    // Arrange: a resposta de "duna" só chega quando o teste mandar
+    const respostaDune: RespostaDaBusca = { resultados: [], foraDoAr: ["livro"] };
+    let responderDuna: (resposta: RespostaDaBusca) => void = () => {};
+    const pedir = vi.fn<PedirBusca>((termo) =>
+      termo === "duna" ? new Promise((resolver) => (responderDuna = resolver)) : Promise.resolve(respostaDune),
+    );
+    const { busca, estados, avancar } = montar(pedir);
+    busca.digitar("duna");
+    await avancar(300);
+
+    // Act: a pessoa muda o termo, e a resposta de "duna" chega atrasada
+    busca.digitar("dune");
+    await avancar(300);
+    responderDuna(VAZIA);
+    await avancar(0);
+
+    // Assert
+    expect({ cancelado: pedir.mock.calls[0][1].aborted, ultimo: estados.at(-1) }).toEqual({
+      cancelado: true,
+      ultimo: { fase: "pronta", termo: "dune", resposta: respostaDune },
+    });
+  });
 });
