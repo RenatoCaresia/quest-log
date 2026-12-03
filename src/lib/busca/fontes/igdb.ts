@@ -51,7 +51,7 @@ export function fonteDeJogosDoIgdb(chaves: ChavesDaTwitch, _tempoLimite = TEMPO_
       method: "POST",
       headers: { "Client-ID": chaves.clientId, Authorization: `Bearer ${token.access_token}`, accept: "application/json" },
       body: [
-        `search "${termo}";`,
+        `search "${termo.replaceAll('"', "")}";`,
         "fields name,first_release_date,cover.image_id,total_rating,total_rating_count,",
         "involved_companies.company.name,involved_companies.developer;",
         `limit ${POR_FONTE};`,
