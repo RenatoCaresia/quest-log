@@ -67,6 +67,10 @@ export function criarBuscaComEspera({ pedir, aoMudar, agendar = agendarDeVerdade
     tentarDeNovo() {
       if (ultimoTermo) void buscarAgora(ultimoTermo);
     },
-    parar() {},
+    /** A tela saiu: nada de pedido esperando nem resposta chegando depois. */
+    parar() {
+      cancelarEspera();
+      pedidoNoAr.abort();
+    },
   };
 }
