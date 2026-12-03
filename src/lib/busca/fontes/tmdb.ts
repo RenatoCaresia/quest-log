@@ -2,7 +2,7 @@
 import type { FonteDaBusca } from "../buscar";
 import { notaDoPublico } from "../nota";
 import { POR_FONTE, type ResultadoDaBusca } from "../resultado";
-import { TEMPO_LIMITE } from "./pedir";
+import { pedirJson, TEMPO_LIMITE } from "./pedir";
 
 export type FilmeDoTmdb = {
   id: number;
@@ -14,6 +14,7 @@ export type FilmeDoTmdb = {
   vote_count?: number;
 };
 
+const API = "https://api.themoviedb.org/3";
 const CAPA = "https://image.tmdb.org/t/p/w342";
 
 /** O ano de uma data "2021-09-15". O TMDB manda "" quando não sabe a data. */
@@ -87,5 +88,5 @@ export function converterSeriesDoTmdb(resposta: { results: SerieDoTmdb[] }): Res
 
 /** A busca de filmes do TMDB, em português, pronta para o orquestrador. O token fica só no servidor. */
 export function fonteDeFilmesDoTmdb(_token: string, _tempoLimite = TEMPO_LIMITE): FonteDaBusca {
-  return async () => [];
+  return async () => converterFilmesDoTmdb(await pedirJson(`${API}/search/movie`));
 }
