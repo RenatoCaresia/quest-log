@@ -159,4 +159,19 @@ describe("criarBuscaComEspera", () => {
     // Assert: as APIs têm limite de pedidos; buscar o mesmo termo de novo seria desperdício
     expect(vi.mocked(pedir).mock.calls.length).toBe(1);
   });
+
+  it("digitar_VoltaAoMesmoTermoDepoisDeApagar_BuscaDeNovo", async () => {
+    // Arrange: buscou "duna" e apagou tudo
+    const { busca, pedir, avancar } = montar();
+    busca.digitar("duna");
+    await avancar(300);
+    busca.digitar("");
+
+    // Act
+    busca.digitar("duna");
+    await avancar(300);
+
+    // Assert: a tela voltou a "curta", então precisa da busca de novo
+    expect(vi.mocked(pedir).mock.calls.length).toBe(2);
+  });
 });
