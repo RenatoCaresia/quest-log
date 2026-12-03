@@ -1,6 +1,7 @@
 // A busca que junta as três fontes (QL-02, docs/features/ql-02-busca.feature).
 import { intercalar } from "./intercalar";
 import type { Midia, ResultadoDaBusca } from "./resultado";
+import { podeBuscar } from "./termo";
 
 /** Uma fonte recebe o termo e devolve os resultados já no formato único, ou falha. */
 export type FonteDaBusca = (termo: string) => Promise<ResultadoDaBusca[]>;
@@ -18,6 +19,7 @@ export type RespostaDaBusca = {
  * dependência): no app são as APIs de verdade; nos testes, fontes de mentira.
  */
 export async function buscar(termo: string, fontes: Fontes): Promise<RespostaDaBusca> {
+  if (!podeBuscar(termo)) return { resultados: [], foraDoAr: [] };
   const [filmes, series, jogos, livros] = await Promise.all([
     fontes.filmes(termo),
     fontes.series(termo),
