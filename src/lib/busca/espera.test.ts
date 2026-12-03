@@ -187,4 +187,18 @@ describe("criarBuscaComEspera", () => {
     // Assert
     expect(vi.mocked(pedir).mock.calls.length).toBe(0);
   });
+
+  it("parar_DepoisDigitaOMesmoTermo_BuscaDeNovo", async () => {
+    // Arrange: o React, no modo estrito, monta, desmonta e monta a tela de novo
+    const { busca, pedir, avancar } = montar();
+    busca.digitar("duna");
+    busca.parar();
+
+    // Act
+    busca.digitar("duna");
+    await avancar(300);
+
+    // Assert: a busca cancelada não conta como feita
+    expect(vi.mocked(pedir).mock.calls.length).toBe(1);
+  });
 });
