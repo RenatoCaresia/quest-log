@@ -80,4 +80,21 @@ describe("notaDoPublico", () => {
     // Assert
     expect(estrelas).toBeNull();
   });
+
+  // Tabela do Esquema "Nota com poucas avaliações": 0, um abaixo (4), o mínimo (5) e um acima (6).
+  // Sem o número de avaliações (a Open Library às vezes não manda), também fica sem nota.
+  it.each([
+    [0, null],
+    [4, null],
+    [5, 4.3],
+    [6, 4.3],
+    [null, null],
+    [undefined, null],
+  ])("notaDoPublico_%sAvaliacoes_%s", (avaliacoes, esperado) => {
+    // Act
+    const estrelas = notaDoPublico(8.6, avaliacoes, 10);
+
+    // Assert
+    expect(estrelas).toBe(esperado);
+  });
 });
