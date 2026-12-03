@@ -1,5 +1,6 @@
 import { http, HttpResponse } from "msw/http";
 import { setupServer } from "msw/node";
+import { delay } from "msw";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import jogosDune from "../../../../tests/fixtures/igdb/jogos-dune.json";
 import jogosHollowKnight from "../../../../tests/fixtures/igdb/jogos-hollow-knight.json";
@@ -240,5 +241,16 @@ describe("fonteDeJogosDoIgdb", () => {
 
     // Assert: sem isso, o token recusado ficaria guardado por semanas
     expect(resultados).toEqual(converterJogosDoIgdb(jogosHollowKnight));
+  });
+
+  it("fonteDeJogosDoIgdb_IgdbPassaDoTempoLimite_Falha", async () => {
+    // Arrange: a Twitch responde, o IGDB nunca
+    servidor.use(twitchEntregaToken(), http.post(IGDB, () => delay("infinite").then(() => HttpResponse.json([]))));
+
+    // Act: 50 ms no teste, no lugar dos 5 s de verdade
+    const busca = fonteDeJogosDoIgdb(CHAVES, 50)("duna");
+
+    // Assert
+    await expect(busca).rejects.toThrow("api.igdb.com demorou mais de 50 ms");
   });
 });
