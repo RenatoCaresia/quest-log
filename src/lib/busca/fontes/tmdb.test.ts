@@ -23,4 +23,15 @@ describe("converterFilmesDoTmdb", () => {
       nota: 3.9,
     });
   });
+
+  it("converterFilmesDoTmdb_SemCapaSemDataSemAvaliacoes_CamposVazios", () => {
+    // Arrange: o sétimo filme da resposta real não tem capa, nem data, nem avaliações
+    const resposta = filmesDuna;
+
+    // Act
+    const setimo = converterFilmesDoTmdb(resposta)[6];
+
+    // Assert
+    expect(setimo).toMatchObject({ titulo: "Duna", ano: null, capa: null, nota: null });
+  });
 });
