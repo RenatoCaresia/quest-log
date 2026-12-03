@@ -47,4 +47,16 @@ describe("responderBusca", () => {
     // Assert
     expect(resposta).toEqual({ status: 200, corpo: { resultados: [duna], foraDoAr: [] } });
   });
+
+  it("responderBusca_SemOTermo_ListaVaziaSemChamarAsApis", async () => {
+    // Arrange: /api/busca sem o ?q=
+    const fontes = fontesDeMentira();
+
+    // Act
+    const resposta = await responderBusca({ logado: true, termo: null, fontes: () => fontes });
+
+    // Assert
+    expect(resposta).toEqual({ status: 200, corpo: { resultados: [], foraDoAr: [] } });
+    expect(fontes.filmes).not.toHaveBeenCalled();
+  });
 });
