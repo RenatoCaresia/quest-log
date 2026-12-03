@@ -107,4 +107,16 @@ describe("fitaEmbaixoDoDedo", () => {
     // Assert
     expect(fita).toBe(4);
   });
+
+  it("fitaEmbaixoDoDedo_DedoAntesDoComeco_PrimeiraFita", () => {
+    // Arrange: o dedo pode sair da barra pela esquerda enquanto arrasta
+    const x = -12;
+    const largura = 365;
+
+    // Act
+    const fita = fitaEmbaixoDoDedo(x, largura);
+
+    // Assert
+    expect(fita).toBe(0);
+  });
 });
