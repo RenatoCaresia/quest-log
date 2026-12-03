@@ -34,7 +34,7 @@ export async function buscar(termo: string, fontes: Fontes): Promise<RespostaDaB
     listas[0][0]?.tituloOriginal ?? listas[1][0]?.tituloOriginal ?? "",
   ]);
   if (original) {
-    const extras = await fontes.jogos(original);
+    const extras = await fontes.jogos(original).catch(() => []);
     const jaVistos = new Set(listas[2].map((jogo) => jogo.id));
     listas[2] = [...listas[2], ...extras.filter((jogo) => !jaVistos.has(jogo.id))].slice(0, POR_FONTE);
   }
