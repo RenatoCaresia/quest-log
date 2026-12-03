@@ -53,11 +53,11 @@ describe("Estante", () => {
 
     // Act
     const lombadas = screen.getByRole("navigation", { name: "Principal" }).querySelectorAll("[aria-current]");
-    const campo = screen.getByRole("link", { name: "Buscar filme, série, jogo ou livro" });
+    const campo = screen.getByRole("combobox", { name: "Buscar filme, série, jogo ou livro" });
 
     // Assert
     expect(lombadas).toHaveLength(0);
-    expect(campo).toHaveAttribute("aria-current", "page");
+    expect(campo.closest(".campo-de-busca")).toHaveAttribute("data-atual");
   });
 
   it("estante_NoPerfil_PerfilDestacado", () => {
