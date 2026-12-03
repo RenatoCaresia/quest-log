@@ -126,4 +126,19 @@ describe("buscar", () => {
     // Assert: o limite por fonte vale para os jogos somados
     expect(resposta.resultados.filter((r) => r.midia === "jogo")).toHaveLength(10);
   });
+
+  it("buscar_BuscaPeloOriginalFalha_JogosNaoFicamForaDoAr", async () => {
+    // Arrange: a busca pelo termo responde; a busca a mais, pelo original, falha
+    const fontes = fontesDeMentira({ filmes: [resultado("f1", "filme", { tituloOriginal: "Dune" })] });
+    fontes.jogos = vi.fn().mockImplementation(async (termo: string) => {
+      if (termo === "Dune") throw new Error("o IGDB demorou mais de 5 s");
+      return [resultado("j1", "jogo")];
+    });
+
+    // Act
+    const resposta = await buscar("duna", fontes);
+
+    // Assert: a busca a mais é um bônus; se falhar, fica o que já veio
+    expect(resposta).toEqual({ resultados: [resultado("f1", "filme", { tituloOriginal: "Dune" }), resultado("j1", "jogo")], foraDoAr: [] });
+  });
 });
