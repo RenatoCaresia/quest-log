@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { podeBuscar } from "./termo";
+import { podeBuscar, termoParaOpenLibrary } from "./termo";
 
 describe("podeBuscar", () => {
   it("podeBuscar_DuasLetras_Busca", () => {
@@ -49,5 +49,18 @@ describe("podeBuscar", () => {
 
     // Assert
     expect(busca).toBe(esperado);
+  });
+});
+
+describe("termoParaOpenLibrary", () => {
+  it("termoParaOpenLibrary_ComDoisPontos_TiraOsDoisPontos", () => {
+    // Arrange: o caso do spike S0-08
+    const termo = "Grande Sertão: Veredas";
+
+    // Act
+    const limpo = termoParaOpenLibrary(termo);
+
+    // Assert
+    expect(limpo).toBe("Grande Sertão Veredas");
   });
 });

@@ -7,3 +7,12 @@ export const MINIMO_DE_LETRAS = 2;
 export function podeBuscar(termo: string): boolean {
   return termo.trim().length >= MINIMO_DE_LETRAS;
 }
+
+/**
+ * O termo como a Open Library entende. Ela lê sinais como os dois-pontos como parte da
+ * consulta ("campo:valor"), e "Grande Sertão: Veredas" achava o livro errado (spike S0-08).
+ */
+export function termoParaOpenLibrary(termo: string): string {
+  return termo;
+}
+
