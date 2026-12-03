@@ -12,4 +12,15 @@ describe("telaDaRota", () => {
     // Assert
     expect(tela).toBe("inicio");
   });
+
+  it("telaDaRota_Backlog_FitaDoBacklog", () => {
+    // Arrange
+    const caminho = "/backlog";
+
+    // Act
+    const tela = telaDaRota(caminho);
+
+    // Assert
+    expect(tela).toBe("backlog");
+  });
 });
