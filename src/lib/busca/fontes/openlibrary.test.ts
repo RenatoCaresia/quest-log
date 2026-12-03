@@ -74,4 +74,34 @@ describe("fonteDeLivrosDaOpenLibrary", () => {
     // Assert
     expect(resultados).toEqual(converterLivrosDaOpenLibrary(livrosDuna));
   });
+
+  it("fonteDeLivrosDaOpenLibrary_QualquerBusca_PedidoIdentificadoComOsCampos", async () => {
+    // Arrange: guarda o pedido que chegou à "Open Library"
+    let enderecoPedido = "";
+    let identificacao: string | null = null;
+    servidor.use(
+      http.get(API, ({ request }) => {
+        enderecoPedido = request.url;
+        identificacao = request.headers.get("user-agent");
+        return HttpResponse.json(buscaVazia);
+      }),
+    );
+
+    // Act
+    await fonteDeLivrosDaOpenLibrary("contato@exemplo.test")("grande sertão");
+
+    // Assert: a Open Library libera mais pedidos para apps que se identificam
+    const parametros = new URL(enderecoPedido).searchParams;
+    expect({
+      termo: parametros.get("q"),
+      campos: parametros.get("fields"),
+      limite: parametros.get("limit"),
+      identificacao,
+    }).toEqual({
+      termo: "grande sertão",
+      campos: "key,title,author_name,first_publish_year,cover_i,ratings_average,ratings_count",
+      limite: "10",
+      identificacao: "QuestLog/0.1 (contato@exemplo.test)",
+    });
+  });
 });
