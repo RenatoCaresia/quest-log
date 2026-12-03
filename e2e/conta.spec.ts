@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { criarContaConfirmada, emailNovo, preencherEEnviar } from "./apoio/conta";
+import { criarContaConfirmada, emailNovo, preencherEEnviar, sair } from "./apoio/conta";
 
 // O caminho inteiro da conta, como uma pessoa faria: docs/features/ql-01-conta.feature
 // e docs/features/s1-02-paginas-protegidas.feature.
@@ -17,7 +17,7 @@ test("conta: criar, confirmar pelo e-mail, sair e entrar de novo", async ({ page
   });
 
   await test.step("sair encerra a sessão", async () => {
-    await page.getByRole("button", { name: "Sair" }).click();
+    await sair(page);
     await expect(page).toHaveURL(/\/entrar$/);
     await page.goto("/inicio");
     await expect(page).toHaveURL(/\/entrar\?proximo=%2Finicio$/);
@@ -34,7 +34,7 @@ test("conta: criar, confirmar pelo e-mail, sair e entrar de novo", async ({ page
 
 test("conta: e-mail que já tem conta mostra o aviso", async ({ page }) => {
   const email = await criarContaConfirmada(page);
-  await page.getByRole("button", { name: "Sair" }).click();
+  await sair(page);
   await expect(page).toHaveURL(/\/entrar$/);
 
   await page.goto("/criar-conta");

@@ -11,6 +11,7 @@ export const icones = {
   quests: "M5 21V4h12l-2.5 4 2.5 4H5",
   busca: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5",
   sair: "M10 4H5v16h5M14 8l4 4-4 4M18 12H9",
+  perfil: "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0",
   envelope: "M3 5h18v14H3zM3 6l9 7 9-7",
   info: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 11v6M12 7.5v.5",
   alerta: "M12 3 2 20h20zM12 10v4M12 17v.01",

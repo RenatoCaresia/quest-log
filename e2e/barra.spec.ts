@@ -1,0 +1,112 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { criarContaConfirmada } from "./apoio/conta";
+
+// A barra do app no navegador de verdade: docs/features/s2-02-barra-do-app.feature.
+const CELULAR = { width: 390, height: 844 };
+
+test("barra: a posição muda em 768 px", async ({ page }) => {
+  await criarContaConfirmada(page);
+  const principal = page.getByRole("navigation", { name: "Principal" });
+
+  // Valores-limite: um abaixo (767), o limite (768) e um acima (769).
+  for (const [largura, fitas] of [
+    [767, true],
+    [768, false],
+    [769, false],
+  ] as const) {
+    await test.step(`${largura} px: ${fitas ? "fitas embaixo" : "estante em cima"}`, async () => {
+      await page.setViewportSize({ width: largura, height: 800 });
+      // Só a barra de fitas tem o Perfil como fita; a estante tem o chip do perfil.
+      await expect(principal.getByRole("link", { name: "Perfil" })).toHaveCount(fitas ? 1 : 0);
+      await expect(page.getByRole("link", { name: /Seu perfil/ })).toBeVisible({ visible: !fitas });
+    });
+  }
+});
+
+test("barra: no celular, tocar e arrastar trocam de tela", async ({ page }) => {
+  await page.setViewportSize(CELULAR);
+  await criarContaConfirmada(page);
+  const barra = page.getByRole("navigation", { name: "Principal" });
+
+  await test.step("no Início, a fita do Início está inserida", async () => {
+    await expect(barra.getByRole("link", { name: "Início" })).toHaveAttribute("aria-current", "page");
+  });
+
+  await test.step("tocar na fita do Backlog abre o Backlog, com o efeito", async () => {
+    await barra.getByRole("link", { name: "Backlog" }).click();
+    await expect(page).toHaveURL(/\/backlog$/);
+    await expect(barra.getByRole("link", { name: "Backlog" })).toHaveAttribute("aria-current", "page");
+    // O "▶ PLAY" aparece, mas o leitor de tela não o lê.
+    await expect(page.locator(".osd-play")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  await test.step("arrastar o dedo até Quests e soltar abre Quests", async () => {
+    const inicio = await barra.getByRole("link", { name: "Início" }).boundingBox();
+    const quests = await barra.getByRole("link", { name: "Quests" }).boundingBox();
+    if (!inicio || !quests) throw new Error("A barra de fitas não apareceu.");
+    await page.mouse.move(inicio.x + inicio.width / 2, inicio.y + 30);
+    await page.mouse.down();
+    await page.mouse.move(quests.x + quests.width / 2, quests.y + 30, { steps: 8 });
+    await page.mouse.up();
+    await expect(page).toHaveURL(/\/quests$/);
+  });
+
+  await test.step("com o teclado, a fita da Busca abre com o Enter", async () => {
+    await barra.getByRole("link", { name: "Busca" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/busca$/);
+  });
+
+  await test.step("o Sair fica na tela do Perfil", async () => {
+    await barra.getByRole("link", { name: "Perfil" }).click();
+    await expect(page).toHaveURL(/\/perfil$/);
+    await expect(page.getByRole("button", { name: "Sair" })).toBeVisible();
+  });
+});
+
+test("barra: quem pede menos movimento troca de tela sem o efeito", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize(CELULAR);
+  await criarContaConfirmada(page);
+
+  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Backlog" }).click();
+  await expect(page).toHaveURL(/\/backlog$/);
+  await expect(page.locator(".osd-play")).toBeHidden();
+  await expect(page.locator(".faixa-de-tracking")).toBeHidden();
+});
+
+test("barra: as telas da conta não rolam para o lado em 360 px", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+
+  for (const caminho of ["/", "/entrar", "/criar-conta", "/esqueci-a-senha"]) {
+    await test.step(caminho, async () => {
+      await page.goto(caminho);
+      const sobra = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(sobra).toBe(0);
+    });
+  }
+});
+
+test("barra: no celular, nenhuma página rola para o lado e o Início passa no axe", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await criarContaConfirmada(page);
+
+  for (const caminho of ["/inicio", "/backlog", "/busca", "/quests", "/perfil"]) {
+    await test.step(caminho, async () => {
+      await page.goto(caminho);
+      const sobra = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(sobra).toBe(0);
+    });
+  }
+
+  await page.goto("/inicio");
+  const resultado = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(resultado.violations.map((violacao) => violacao.id)).toEqual([]);
+});
