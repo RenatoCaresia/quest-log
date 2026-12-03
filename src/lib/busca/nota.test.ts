@@ -23,4 +23,15 @@ describe("notaEmEstrelas", () => {
     // Assert
     expect(estrelas).toBe(5);
   });
+
+  it("notaEmEstrelas_SemNota_Nulo", () => {
+    // Arrange: ninguém deu nota, e a capa mostra "sem nota"
+    const nota = null;
+
+    // Act
+    const estrelas = notaEmEstrelas(nota, 10);
+
+    // Assert
+    expect(estrelas).toBeNull();
+  });
 });
