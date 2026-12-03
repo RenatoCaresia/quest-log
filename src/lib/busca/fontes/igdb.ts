@@ -45,7 +45,7 @@ type Token = { valor: string; venceEm: number };
  * O token de app da Twitch vale semanas, então fica guardado entre as buscas. Guarda o
  * pedido, e não só o token: duas buscas ao mesmo tempo esperam o mesmo pedido.
  */
-function guardarTokenDaTwitch(chaves: ChavesDaTwitch) {
+function guardarTokenDaTwitch(chaves: ChavesDaTwitch, tempoLimite: number) {
   let token: Promise<Token> | null = null;
 
   const pedirToken = async (): Promise<Token> => {
@@ -56,7 +56,7 @@ function guardarTokenDaTwitch(chaves: ChavesDaTwitch) {
         client_secret: chaves.clientSecret,
         grant_type: "client_credentials",
       }),
-    });
+    }, tempoLimite);
     return {
       valor: resposta.access_token,
       venceEm: Date.now() + (resposta.expires_in - MARGEM_EM_SEGUNDOS) * 1000,
@@ -82,7 +82,7 @@ function guardarTokenDaTwitch(chaves: ChavesDaTwitch) {
 
 /** A busca de jogos do IGDB, pronta para o orquestrador. */
 export function fonteDeJogosDoIgdb(chaves: ChavesDaTwitch, tempoLimite = TEMPO_LIMITE): FonteDaBusca {
-  const token = guardarTokenDaTwitch(chaves);
+  const token = guardarTokenDaTwitch(chaves, tempoLimite);
   return async (termo) => {
     try {
       const jogos = await pedirJson<JogoDoIgdb[]>(API, {
