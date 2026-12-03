@@ -5,5 +5,5 @@ export type Tela = "inicio" | "backlog" | "busca" | "quests" | "perfil";
 
 /** A tela da barra que corresponde ao endereço aberto, ou null fora do app. */
 export function telaDaRota(_caminho: string): Tela | null {
-  return null;
+  return "inicio";
 }
