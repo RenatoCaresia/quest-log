@@ -4,6 +4,7 @@
 export const TEMPO_LIMITE = 5000;
 
 /** Pede à fonte e devolve o JSON. Falha se a fonte responder com erro ou passar do tempo limite. */
-export async function pedirJson<T>(_url: string, _opcoes: RequestInit = {}, _tempoLimite = TEMPO_LIMITE): Promise<T> {
-  return null as T;
+export async function pedirJson<T>(url: string, opcoes: RequestInit = {}, _tempoLimite = TEMPO_LIMITE): Promise<T> {
+  const resposta = await fetch(url, opcoes);
+  return (await resposta.json()) as T;
 }
