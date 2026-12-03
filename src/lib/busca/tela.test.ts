@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Midia, ResultadoDaBusca } from "./resultado";
-import { anuncioDaBusca, contarPorMidia, detalheDaCapa, midiasPorExtenso, notaNaCapa, proximoFiltro, resumoDaBusca } from "./tela";
+import { anuncioDaBusca, contarPorMidia, detalheDaCapa, midiasPorExtenso, notaNaCapa, proximoFiltro, resumoDaBusca, rotuloDaCapa } from "./tela";
 
 describe("notaNaCapa", () => {
   it.each([
@@ -105,5 +105,22 @@ describe("resumoDaBusca", () => {
 
     // Assert
     expect(resumo).toBe(esperado);
+  });
+});
+
+describe("rotuloDaCapa", () => {
+  it.each<[Partial<ResultadoDaBusca>, string]>([
+    [{ titulo: "Duna", midia: "livro", autoria: "Frank Herbert", ano: 1965, nota: 4.3 }, "Duna, livro, Frank Herbert · 1965, nota 4,3 de 5"],
+    [{ titulo: "Duna: A Profecia", midia: "serie", ano: 2024, nota: null }, "Duna: A Profecia, série, 2024, sem nota"],
+    [{ titulo: "Dune", midia: "jogo", nota: 3.8 }, "Dune, jogo, nota 3,8 de 5"],
+  ])("rotuloDaCapa_%j_Diz '%s'", (campos, esperado) => {
+    // Arrange
+    const resultado = { ...da(campos.midia ?? "filme"), ...campos };
+
+    // Act
+    const rotulo = rotuloDaCapa(resultado);
+
+    // Assert
+    expect(rotulo).toBe(esperado);
   });
 });

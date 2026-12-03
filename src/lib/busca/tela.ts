@@ -42,3 +42,8 @@ export function resumoDaBusca(total: number, filtro: Midia | null, noFiltro: num
   if (filtro) return `Só ${PLURAIS[filtro]} · ${noFiltro}`;
   return `Tudo · ${total} ${total === 1 ? "fita" : "fitas"}`;
 }
+
+/** O nome da capa para o leitor de tela: começa pelo título, que é o texto que se vê. */
+export function rotuloDaCapa(_resultado: ResultadoDaBusca): string {
+  return "";
+}
