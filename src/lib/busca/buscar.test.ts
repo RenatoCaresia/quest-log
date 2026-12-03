@@ -73,4 +73,19 @@ describe("buscar", () => {
     expect(fontes.livros).toHaveBeenCalledWith("duna messias");
     expect(fontes.filmes).toHaveBeenCalledWith("duna: messias");
   });
+
+  it("buscar_FilmeComTituloOriginal_JogosTambemPeloOriginal", async () => {
+    // Arrange: o IGDB não acha "duna", mas acha "Dune"
+    const fontes = fontesDeMentira({ filmes: [resultado("f1", "filme", { tituloOriginal: "Dune" })] });
+    fontes.jogos = vi.fn().mockImplementation(async (termo: string) =>
+      termo === "Dune" ? [resultado("j1", "jogo")] : [],
+    );
+
+    // Act
+    const resposta = await buscar("duna", fontes);
+
+    // Assert
+    expect(fontes.jogos).toHaveBeenCalledWith("Dune");
+    expect(resposta.resultados.map((r) => r.id)).toEqual(["f1", "j1"]);
+  });
 });
