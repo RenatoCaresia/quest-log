@@ -61,4 +61,16 @@ describe("buscar", () => {
       foraDoAr: ["jogo"],
     });
   });
+
+  it("buscar_TermoComSinais_LivrosRecebemTermoLimpo", async () => {
+    // Arrange
+    const fontes = fontesDeMentira();
+
+    // Act
+    await buscar("duna: messias", fontes);
+
+    // Assert: a Open Library leria ":" como campo da consulta
+    expect(fontes.livros).toHaveBeenCalledWith("duna messias");
+    expect(fontes.filmes).toHaveBeenCalledWith("duna: messias");
+  });
 });
