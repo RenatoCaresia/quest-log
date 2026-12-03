@@ -4,8 +4,16 @@
 export const TEMPO_LIMITE = 5000;
 
 /** Pede à fonte e devolve o JSON. Falha se a fonte responder com erro ou passar do tempo limite. */
-export async function pedirJson<T>(url: string, opcoes: RequestInit = {}, _tempoLimite = TEMPO_LIMITE): Promise<T> {
-  const resposta = await fetch(url, opcoes);
-  if (!resposta.ok) throw new Error(`${new URL(url).host} respondeu HTTP ${resposta.status}`);
-  return (await resposta.json()) as T;
+export async function pedirJson<T>(url: string, opcoes: RequestInit = {}, tempoLimite = TEMPO_LIMITE): Promise<T> {
+  const fonte = new URL(url).host;
+  const prazo = AbortSignal.timeout(tempoLimite);
+  try {
+    const resposta = await fetch(url, { ...opcoes, signal: prazo });
+    if (!resposta.ok) throw new Error(`${fonte} respondeu HTTP ${resposta.status}`);
+    return (await resposta.json()) as T;
+  } catch (erro) {
+    // O fetch avisa o fim do prazo com um erro genérico; o recado diz qual fonte demorou.
+    if (prazo.aborted) throw new Error(`${fonte} demorou mais de ${tempoLimite} ms`);
+    throw erro;
+  }
 }
