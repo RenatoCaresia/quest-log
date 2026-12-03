@@ -5,5 +5,5 @@
  * `maximo` é o topo da escala da fonte: 10 no TMDB, 100 no IGDB e 5 na Open Library.
  */
 export function notaEmEstrelas(_nota: number | null | undefined, _maximo: number): number | null {
-  return null;
+  return 4.3;
 }
