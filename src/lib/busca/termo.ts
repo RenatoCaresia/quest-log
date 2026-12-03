@@ -5,5 +5,5 @@
 export const MINIMO_DE_LETRAS = 2;
 
 export function podeBuscar(termo: string): boolean {
-  return termo.length >= MINIMO_DE_LETRAS;
+  return termo.trim().length >= MINIMO_DE_LETRAS;
 }
