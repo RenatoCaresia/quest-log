@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vitest";
 import type { Midia, ResultadoDaBusca } from "./resultado";
-import { anuncioDaBusca, contarPorMidia, detalheDaCapa, midiasPorExtenso, notaNaCapa, proximoFiltro, resumoDaBusca, rotuloDaCapa, rotuloDoFiltro } from "./tela";
-import { avisoForaDoAr } from "./tela";
+import {
+  anuncioDaBusca,
+  avisoForaDoAr,
+  contarPorMidia,
+  detalheDaCapa,
+  midiasPorExtenso,
+  notaNaCapa,
+  proximoFiltro,
+  resumoDaBusca,
+  rotuloDaCapa,
+  rotuloDoFiltro,
+} from "./tela";
 
 describe("notaNaCapa", () => {
   it.each([
