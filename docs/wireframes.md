@@ -17,7 +17,7 @@ Os wireframes são uma base para conversar e codar, não uma especificação fec
 | 07 | Quests e metas | QL-07 | [abrir](https://claude.ai/artifact/5kyBj7eJC4b5su6QwTfKwk#artboard-wireframes-w07-quests) |
 | 08 | Card de story (1080 × 1920) | QL-09 | [abrir](https://claude.ai/artifact/5kyBj7eJC4b5su6QwTfKwk#artboard-wireframes-w08-story) |
 
-A barra do app é um componente só, usado em todas as telas de dentro do app: [abrir](https://claude.ai/artifact/5kyBj7eJC4b5su6QwTfKwk#artboard-wireframes-topo).
+A barra do app é um componente só, usado em todas as telas de dentro do app: [abrir](https://claude.ai/artifact/5kyBj7eJC4b5su6QwTfKwk#artboard-wireframes-topo). Em 02/12/2026 ela ganhou as interações da barra de celular, sem a lente de vidro (ver [S2-02](backlog/S2-02.md)); no Tweak "modo", a opção "Demonstração" deixa clicar sem trocar de tela.
 
 Dá para clicar pelas telas no modo de apresentação (Play): a barra navega entre Início, Backlog, Quests, Busca e Perfil, as abas e os filtros funcionam, o primeiro acesso só libera o botão depois de 3 itens, o card de story tem chaves para ver as versões sem capa, sem nota, com conquista e com nível, e a tela 01 tem um Tweak "tela" para escolher cada estado da conta.
 

@@ -144,7 +144,7 @@ Os valores de XP, níveis e conquistas vêm de [`regras-do-jogo.md`](regras-do-j
 - **Conquista desbloqueada (placa):** quadrado de 72 px com cantos de 18 px, borda de 3 px e ícone próprio na cor da conquista, com uma sombra sólida embaixo no tom escuro da mesma cor. A cor é a da mídia (Cinéfilo em vermelho, Seriador em rosa, Leitor em verde, Zerador em ciano); as gerais são creme, e a de notas (Crítico) é estrela. O Multiverso, que junta as quatro mídias, é a única com o eco completo. O nível da conquista (I, II, III) fica num selo no canto, e a data aparece pequena em Texto 2. Escolhida pelo Renato em 01/12/2026.
 - **Conquista bloqueada:** a mesma placa com borda `#3A3150`, ícone em Texto 2 e sem sombra, com uma barra de progresso na cor da conquista e o placar ("4 / 5").
 - **Selo de mídia:** fundo na cor da mídia, com ícone e nome em caixa alta em `#08060D`.
-- **Nota:** estrelas amarelas, com meia estrela.
+- **Nota:** estrelas amarelas, com meia estrela, e com o mesmo brilho neon do coração dos favoritos (Renato, 2026-12-02): recheio amarelo, contorno creme quase branco (`#FFF3C2`) e um brilho amarelo em volta. A meia estrela brilha mais fraco, e a estrela vazia não brilha.
 - **Botão principal:** fundo creme, texto `#08060D` em bold e caixa alta, eco embaixo.
 - **Botão secundário:** fundo transparente, borda `#3A3150` de 2 px e texto creme.
 - Botões e alvos de toque têm no mínimo 44 px. Os do protótipo têm 48 px.
