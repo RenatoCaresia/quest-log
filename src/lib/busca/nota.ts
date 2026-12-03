@@ -4,6 +4,6 @@
  * Converte a nota de uma fonte para 0 a 5 estrelas, com uma casa decimal.
  * `maximo` é o topo da escala da fonte: 10 no TMDB, 100 no IGDB e 5 na Open Library.
  */
-export function notaEmEstrelas(_nota: number | null | undefined, _maximo: number): number | null {
-  return 4.3;
+export function notaEmEstrelas(nota: number | null | undefined, maximo: number): number | null {
+  return Math.round(((nota as number) / maximo) * 5 * 10) / 10;
 }
