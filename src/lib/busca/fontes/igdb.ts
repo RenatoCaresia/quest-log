@@ -15,6 +15,7 @@ export type JogoDoIgdb = {
 };
 
 const API = "https://api.igdb.com/v4/games";
+const TWITCH = "https://id.twitch.tv/oauth2/token";
 const CAPA = "https://images.igdb.com/igdb/image/upload/t_cover_big";
 
 /** Converte a resposta de /v4/games para o formato único da busca. */
@@ -36,6 +37,26 @@ export function converterJogosDoIgdb(jogos: JogoDoIgdb[]): ResultadoDaBusca[] {
 export type ChavesDaTwitch = { clientId: string; clientSecret: string };
 
 /** A busca de jogos do IGDB, pronta para o orquestrador. */
-export function fonteDeJogosDoIgdb(_chaves: ChavesDaTwitch, _tempoLimite = TEMPO_LIMITE): FonteDaBusca {
-  return async () => converterJogosDoIgdb(await pedirJson(API, { method: "POST" }));
+export function fonteDeJogosDoIgdb(chaves: ChavesDaTwitch, _tempoLimite = TEMPO_LIMITE): FonteDaBusca {
+  return async (termo) => {
+    const token = await pedirJson<{ access_token: string }>(TWITCH, {
+      method: "POST",
+      body: new URLSearchParams({
+        client_id: chaves.clientId,
+        client_secret: chaves.clientSecret,
+        grant_type: "client_credentials",
+      }),
+    });
+    const jogos = await pedirJson<JogoDoIgdb[]>(API, {
+      method: "POST",
+      headers: { "Client-ID": chaves.clientId, Authorization: `Bearer ${token.access_token}`, accept: "application/json" },
+      body: [
+        `search "${termo}";`,
+        "fields name,first_release_date,cover.image_id,total_rating,total_rating_count,",
+        "involved_companies.company.name,involved_companies.developer;",
+        `limit ${POR_FONTE};`,
+      ].join(" "),
+    });
+    return converterJogosDoIgdb(jogos);
+  };
 }
