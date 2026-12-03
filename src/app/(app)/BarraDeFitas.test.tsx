@@ -101,4 +101,22 @@ describe("BarraDeFitas", () => {
     // Assert
     expect(navegacao.push).not.toHaveBeenCalled();
   });
+
+  it("barraDeFitas_TecladoDepoisDeUmArrasto_AbreAFita", async () => {
+    // Arrange: bug achado no teste de ponta a ponta. Depois de um arrasto, o próximo Enter
+    // numa fita era cancelado, porque a trava do clique do arrasto ficava presa.
+    render(<BarraDeFitas />);
+    const aparelho = screen.getByRole("navigation", { name: "Principal" }).firstElementChild as HTMLElement;
+    vi.spyOn(aparelho, "getBoundingClientRect").mockReturnValue({ left: 0, width: 365 } as DOMRect);
+    fireEvent.pointerDown(aparelho, { clientX: 30, pointerId: 1 });
+    fireEvent.pointerMove(aparelho, { clientX: 250, pointerId: 1 });
+    fireEvent.pointerUp(aparelho, { clientX: 250, pointerId: 1 });
+    await new Promise((pronto) => setTimeout(pronto, 0));
+
+    // Act: o Enter do teclado vira um clique no link, sem toque antes
+    const seguiu = fireEvent.click(screen.getByRole("link", { name: "Busca" }));
+
+    // Assert
+    expect(seguiu).toBe(true);
+  });
 });
