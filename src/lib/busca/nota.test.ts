@@ -34,4 +34,24 @@ describe("notaEmEstrelas", () => {
     // Assert
     expect(estrelas).toBeNull();
   });
+
+  // Tabela do Esquema "A nota de todas as fontes na mesma escala de 5 estrelas", com o
+  // arredondamento na metade: 4,35 sobe para 4,4 e 3,625 fica em 3,6.
+  it.each([
+    [8.6, 10, 4.3],
+    [10, 10, 5],
+    [0, 10, 0],
+    [8.7, 10, 4.4],
+    [7.25, 10, 3.6],
+    [86, 100, 4.3],
+    [87, 100, 4.4],
+    [4.3, 5, 4.3],
+    [5, 5, 5],
+  ])("notaEmEstrelas_%sDe%s_%s", (nota, maximo, esperado) => {
+    // Act
+    const estrelas = notaEmEstrelas(nota, maximo);
+
+    // Assert
+    expect(estrelas).toBe(esperado);
+  });
 });
