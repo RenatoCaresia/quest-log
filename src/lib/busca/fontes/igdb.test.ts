@@ -253,4 +253,18 @@ describe("fonteDeJogosDoIgdb", () => {
     // Assert
     await expect(busca).rejects.toThrow("api.igdb.com demorou mais de 50 ms");
   });
+
+  it("fonteDeJogosDoIgdb_TwitchPassaDoTempoLimite_Falha", async () => {
+    // Arrange: a Twitch nunca entrega o token
+    servidor.use(
+      http.post(TWITCH, () => delay("infinite").then(() => HttpResponse.json({}))),
+      http.post(IGDB, () => HttpResponse.json(jogosVazia)),
+    );
+
+    // Act
+    const busca = fonteDeJogosDoIgdb(CHAVES, 50)("duna");
+
+    // Assert
+    await expect(busca).rejects.toThrow("id.twitch.tv demorou mais de 50 ms");
+  });
 });
