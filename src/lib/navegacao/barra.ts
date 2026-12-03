@@ -1,0 +1,29 @@
+// Regras da barra do app, em docs/features/s2-02-barra-do-app.feature.
+
+/** As telas que têm lugar na barra: uma fita no celular, uma lombada ou o campo no computador. */
+export type Tela = "inicio" | "backlog" | "busca" | "quests" | "perfil";
+
+/** As telas na ordem das fitas do celular, da esquerda para a direita. */
+export const TELAS: readonly Tela[] = ["inicio", "backlog", "busca", "quests", "perfil"];
+
+/** A tela da barra que corresponde ao endereço aberto, ou null fora do app. */
+export function telaDaRota(caminho: string): Tela | null {
+  return TELAS.find((tela) => caminho === `/${tela}` || caminho.startsWith(`/${tela}/`)) ?? null;
+}
+
+/**
+ * A fita embaixo do dedo, de 0 (Início) a 4 (Perfil), quando ele arrasta pela barra.
+ * As cinco fitas dividem a largura da barra em partes iguais.
+ */
+export function fitaEmbaixoDoDedo(x: number, largura: number): number {
+  const fita = Math.floor(x / (largura / TELAS.length));
+  return Math.min(TELAS.length - 1, Math.max(0, fita));
+}
+
+/** A partir de quantos px o dedo deixa de tocar e passa a arrastar (o valor do protótipo aprovado). */
+export const LIMITE_DO_ARRASTO = 8;
+
+/** Se o movimento do dedo, para qualquer lado, já conta como arrastar em vez de tocar. */
+export function virouArrasto(deslocamento: number): boolean {
+  return Math.abs(deslocamento) >= LIMITE_DO_ARRASTO;
+}

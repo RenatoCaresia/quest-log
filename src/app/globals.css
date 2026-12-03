@@ -14,6 +14,7 @@
   --color-serie: #ff5cc0;
   --color-jogo: #2fe3ee;
   --color-livro: #46ee7e;
+  --color-ametista: #a06bff;
 }
 
 @theme inline {
@@ -226,5 +227,680 @@ body {
 
   .campo-erro {
     color: var(--color-filme);
+  }
+}
+
+/*
+ * Barra do app (S2-02): fitas VHS embaixo no celular e estante de locadora em cima no
+ * computador, com o efeito de troca de tela. Regras em docs/identidade-visual.md, "Fitas VHS".
+ * Cada fita recebe a cor da sua tela em --cor-da-fita; a página recebe a dela em --cor-da-tela.
+ */
+@layer components {
+  /* ---------- Celular: o aparelho com as cinco fitas ---------- */
+  .aparelho {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    height: 112px;
+    border: 1px solid var(--color-borda);
+    border-radius: 20px;
+    overflow: hidden;
+    background:
+      repeating-linear-gradient(0deg, rgb(0 0 0 / 0.25) 0 1px, transparent 1px 3px),
+      #100d17;
+    box-shadow: 0 10px 24px rgb(0 0 0 / 0.55);
+    /* O dedo arrasta pela barra sem rolar a página nem selecionar texto. */
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* A frente do aparelho: a fita inserida some atrás dela até a metade. */
+  .aparelho-frente {
+    position: absolute;
+    z-index: 2;
+    inset: 66px 0 0;
+    pointer-events: none;
+    /* Metal escovado escuro, como a frente de um videocassete. */
+    background:
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.018) 0 1px, transparent 1px 3px),
+      linear-gradient(180deg, #221d2e, #15121c 60%, #110e19);
+    box-shadow:
+      inset 0 3px 0 #06050a,
+      inset 0 4px 0 var(--color-borda),
+      inset 0 -1px 0 rgb(255 255 255 / 0.04);
+  }
+
+  .fita-link {
+    position: relative;
+    display: block;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .fita-link:focus-visible {
+    outline: 2px solid var(--color-jogo);
+    outline-offset: -4px;
+    border-radius: 14px;
+  }
+
+  .fita {
+    position: absolute;
+    z-index: 1;
+    top: 18px;
+    left: 50%;
+    width: 70px;
+    height: 38px;
+    margin-left: -35px;
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 2px solid #06050a;
+    border-radius: 3px;
+    background: #1b1722;
+    box-shadow: 0 4px 8px rgb(0 0 0 / 0.45);
+    transition:
+      top 0.38s cubic-bezier(0.3, 1.6, 0.5, 1),
+      transform 0.18s ease-out,
+      box-shadow 0.15s,
+      border-color 0.15s;
+  }
+
+  .fita-link[aria-current="page"] .fita {
+    top: 36px;
+    border-color: var(--cor-da-fita);
+    box-shadow: 0 0 16px color-mix(in srgb, var(--cor-da-fita) 45%, transparent);
+  }
+
+  .fita[data-erguida="true"] {
+    top: 10px;
+    border-color: var(--cor-da-fita);
+    box-shadow: 0 10px 18px rgb(0 0 0 / 0.6);
+    transform: scale(1.08) rotate(-3deg);
+  }
+
+  .fita-listras {
+    position: absolute;
+    inset-inline: 0;
+    background: repeating-linear-gradient(0deg, #2e283a 0 1px, #1b1722 1px 2.5px);
+  }
+
+  .fita-listras-cima {
+    top: 0;
+    height: 8px;
+    border-bottom: 1.5px solid #06050a;
+  }
+
+  .fita-listras-baixo {
+    bottom: 0;
+    height: 6px;
+    border-top: 1.5px solid #06050a;
+  }
+
+  .fita-aba {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    width: 9px;
+    height: 4px;
+    box-sizing: border-box;
+    border: 1px solid #6f687c;
+    border-radius: 1px;
+  }
+
+  .fita-janela {
+    position: absolute;
+    top: 10px;
+    width: 15px;
+    height: 17px;
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 1.5px solid #06050a;
+    background: #3e3750;
+  }
+
+  .fita-janela-esquerda {
+    left: 3px;
+    border-radius: 8px 3px 3px 8px;
+  }
+
+  .fita-janela-direita {
+    right: 3px;
+    border-radius: 3px 8px 8px 3px;
+  }
+
+  .fita-carretel {
+    position: absolute;
+    top: 2px;
+  }
+
+  .fita-janela-esquerda .fita-carretel {
+    right: 1px;
+  }
+
+  .fita-janela-direita .fita-carretel {
+    left: 1px;
+  }
+
+  .fita-cubo {
+    fill: #b8b0c8;
+  }
+
+  .fita-link[aria-current="page"] .fita-cubo {
+    fill: var(--color-creme);
+  }
+
+  .fita-link[aria-current="page"] .fita-carretel {
+    animation: carretel-gira 1.6s linear infinite;
+  }
+
+  .fita-etiqueta {
+    position: absolute;
+    top: 9px;
+    inset-inline: 20px;
+    height: 19px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1.5px solid #06050a;
+    border-radius: 1px;
+    background: #9a92a8;
+    transition:
+      background-color 0.15s,
+      box-shadow 0.15s;
+  }
+
+  .fita-faixa {
+    height: 3px;
+    flex-shrink: 0;
+    background: color-mix(in srgb, var(--cor-da-fita) 55%, transparent);
+  }
+
+  .fita-simbolo {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-fundo);
+    background: repeating-linear-gradient(180deg, transparent 0 3px, rgb(8 6 13 / 0.16) 3px 4px);
+  }
+
+  .fita-link[aria-current="page"] .fita-etiqueta,
+  .fita[data-erguida="true"] .fita-etiqueta {
+    background: var(--color-creme);
+  }
+
+  .fita-link[aria-current="page"] .fita-etiqueta {
+    box-shadow: 0 0 10px color-mix(in srgb, var(--cor-da-fita) 70%, transparent);
+  }
+
+  .fita-link[aria-current="page"] .fita-faixa,
+  .fita[data-erguida="true"] .fita-faixa {
+    background: var(--cor-da-fita);
+  }
+
+  /* A frente do aparelho, como um videocassete: uma luz quadrada e uma tecla por fita. */
+  .fita-painel {
+    position: absolute;
+    z-index: 3;
+    inset-inline: 0;
+    top: 72px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .fita-luz {
+    width: 7px;
+    height: 7px;
+    border-radius: 1.5px;
+    background: var(--color-borda);
+    box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.6);
+    transition:
+      background-color 0.15s,
+      box-shadow 0.15s;
+  }
+
+  .fita-link[aria-current="page"] .fita-luz {
+    background: var(--cor-da-fita);
+    box-shadow:
+      0 0 6px var(--cor-da-fita),
+      0 0 2px var(--cor-da-fita);
+  }
+
+  /* A tecla não é um botão à parte: a coluna inteira é o link. Ela só afunda quando a fita toca. */
+  .fita-tecla {
+    width: calc(100% - 12px);
+    max-width: 58px;
+    height: 22px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #06050a;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #2e2840, #1b1722);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.09),
+      0 2px 0 #06050a;
+    color: var(--color-texto-2);
+    font-size: 0.65625rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    transition:
+      transform 0.12s ease-out,
+      box-shadow 0.12s,
+      background-color 0.12s,
+      color 0.15s;
+  }
+
+  .fita-link[aria-current="page"] .fita-tecla,
+  .fita-link:active .fita-tecla {
+    background: linear-gradient(180deg, #17131f, #211c2b);
+    box-shadow:
+      inset 0 1px 3px rgb(0 0 0 / 0.7),
+      0 1px 0 #06050a;
+    transform: translateY(1px);
+  }
+
+  .fita-link[aria-current="page"] .fita-tecla,
+  .fita[data-erguida="true"] ~ .fita-painel .fita-tecla {
+    color: var(--color-creme);
+  }
+
+  /* ---------- Computador: a estante de lombadas ---------- */
+  .estante {
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px 12px;
+    border-radius: 12px;
+    background: #0e0b14;
+    box-shadow:
+      inset 0 -6px 0 var(--color-superficie-2),
+      inset 0 -7px 0 var(--color-borda);
+  }
+
+  .lombada {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    width: 192px;
+    height: 42px;
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 2px solid #06050a;
+    border-radius: 4px;
+    background:
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.04) 0 1px, transparent 1px 3px),
+      #1b1722;
+    box-shadow: 0 3px 0 #06050a;
+    text-decoration: none;
+    transition:
+      transform 0.3s cubic-bezier(0.3, 1.45, 0.5, 1),
+      box-shadow 0.2s,
+      border-color 0.15s;
+  }
+
+  .lombada:focus-visible {
+    outline: 2px solid var(--color-jogo);
+    outline-offset: 4px;
+  }
+
+  .lombada-bloco {
+    width: 20px;
+    flex-shrink: 0;
+    background: color-mix(in srgb, var(--cor-da-fita) 55%, transparent);
+  }
+
+  .lombada-listra {
+    width: 6px;
+    flex-shrink: 0;
+    border-right: 2px solid #06050a;
+    background: #6f687c;
+  }
+
+  .lombada-etiqueta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 5px 6px 5px 7px;
+    padding: 0 9px;
+    border-radius: 2px;
+    background: #9a92a8;
+    color: var(--color-fundo);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .lombada-ponta {
+    width: 22px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-left: 2px solid #06050a;
+  }
+
+  .lombada-led {
+    width: 11px;
+    height: 14px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-borda-forte);
+    border-radius: 2px;
+    background: #0b0812;
+    color: var(--color-borda);
+  }
+
+  .lombada[aria-current="page"] {
+    border-color: var(--cor-da-fita);
+    box-shadow:
+      0 0 18px color-mix(in srgb, var(--cor-da-fita) 40%, transparent),
+      0 4px 0 #06050a;
+    transform: translateY(-2px);
+  }
+
+  .lombada[aria-current="page"] .lombada-etiqueta {
+    box-shadow: 0 0 12px color-mix(in srgb, var(--cor-da-fita) 55%, transparent);
+  }
+
+  .lombada[aria-current="page"] .lombada-led {
+    color: var(--color-creme);
+  }
+
+  .lombada[aria-current="page"] .lombada-bloco,
+  .lombada:hover .lombada-bloco,
+  .lombada:focus-visible .lombada-bloco {
+    background: var(--cor-da-fita);
+  }
+
+  .lombada[aria-current="page"] .lombada-listra,
+  .lombada[aria-current="page"] .lombada-etiqueta,
+  .lombada:hover .lombada-listra,
+  .lombada:hover .lombada-etiqueta,
+  .lombada:focus-visible .lombada-listra,
+  .lombada:focus-visible .lombada-etiqueta {
+    background: var(--color-creme);
+  }
+
+  /* A fita sai um pouco da estante com o mouse em cima ou com o foco do teclado. */
+  @media (prefers-reduced-motion: no-preference) {
+    .lombada:hover,
+    .lombada:focus-visible {
+      transform: translateY(-7px);
+    }
+
+    .lombada:not([aria-current="page"]):hover,
+    .lombada:not([aria-current="page"]):focus-visible {
+      border-color: color-mix(in srgb, var(--cor-da-fita) 80%, transparent);
+      box-shadow: 0 12px 16px rgb(0 0 0 / 0.55);
+    }
+  }
+
+  /* ---------- Computador: o campo de busca com a lupa com eco ---------- */
+  .campo-de-busca {
+    display: flex;
+    flex: 1 1 280px;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    max-width: 460px;
+    height: 54px;
+    box-sizing: border-box;
+    padding: 0 14px;
+    border: 2px solid var(--color-texto-2);
+    border-radius: 10px;
+    background: #0b0812;
+    color: var(--color-texto-2);
+    font-size: 0.9375rem;
+    text-decoration: none;
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s;
+  }
+
+  .campo-de-busca:hover,
+  .campo-de-busca[aria-current="page"] {
+    border-color: var(--color-creme);
+  }
+
+  .campo-de-busca[aria-current="page"] {
+    box-shadow: 0 0 0 3px rgb(244 235 208 / 0.12);
+  }
+
+  .campo-de-busca:focus-visible {
+    outline: 2px solid var(--color-jogo);
+    outline-offset: 4px;
+  }
+
+  .lupa-eco-frente {
+    stroke: var(--color-creme);
+  }
+
+  .lupa-eco-1 {
+    stroke: var(--color-filme);
+    transform: translate(1.2px, 1.2px);
+  }
+
+  .lupa-eco-2 {
+    stroke: var(--color-jogo);
+    transform: translate(2.4px, 2.4px);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lupa-eco-1,
+    .lupa-eco-2 {
+      transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+    }
+
+    .campo-de-busca:hover .lupa-eco-1,
+    .campo-de-busca:focus-visible .lupa-eco-1,
+    .campo-de-busca[aria-current="page"] .lupa-eco-1 {
+      transform: translate(1.8px, 1.8px);
+    }
+
+    .campo-de-busca:hover .lupa-eco-2,
+    .campo-de-busca:focus-visible .lupa-eco-2,
+    .campo-de-busca[aria-current="page"] .lupa-eco-2 {
+      transform: translate(3.6px, 3.6px);
+    }
+  }
+
+  /* O perfil fica destacado na tela do Perfil, já que ele não é uma lombada. */
+  .destaque-do-perfil {
+    padding: 2px 8px;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    transition: border-color 0.15s;
+  }
+
+  .destaque-do-perfil[data-atual="true"] {
+    border-color: var(--color-ametista);
+  }
+
+  /* ---------- O efeito de troca de tela ---------- */
+  .faixa-de-tracking {
+    position: fixed;
+    z-index: 60;
+    inset-inline: 0;
+    top: 0;
+    height: 120px;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(0deg, rgb(244 235 208 / 0.14) 0 2px, transparent 2px 5px),
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--cor-da-tela) 22%, transparent),
+        rgb(47 227 238 / 0.14)
+      );
+    mask-image: linear-gradient(180deg, transparent, #000 35%, #000 65%, transparent);
+    will-change: transform, opacity;
+    animation: faixa-de-tracking 0.52s cubic-bezier(0.45, 0, 0.25, 1) forwards;
+  }
+
+  .osd-play {
+    position: fixed;
+    z-index: 61;
+    top: 16px;
+    right: 18px;
+    pointer-events: none;
+    font-family: ui-monospace, "Courier New", monospace;
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--color-creme);
+    text-shadow:
+      2px 0 0 var(--cor-da-tela),
+      -2px 0 0 var(--color-jogo),
+      0 0 8px var(--cor-da-tela);
+    opacity: 0;
+    animation: osd-play 0.6s ease-out forwards;
+  }
+
+  @media (min-width: 48rem) {
+    .osd-play {
+      top: 108px;
+      right: 40px;
+      font-size: 1.25rem;
+    }
+  }
+
+  /* As letras herdam o eco do contêiner da página, e o conteúdo treme de leve. */
+  .sintonia-a {
+    animation:
+      sintonia-a 0.65s ease-out,
+      chegada-a 0.4s ease-out;
+  }
+
+  .sintonia-b {
+    animation:
+      sintonia-b 0.65s ease-out,
+      chegada-b 0.4s ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fita,
+    .fita-etiqueta,
+    .fita-tecla,
+    .lombada {
+      transition: none;
+    }
+
+    .fita-link[aria-current="page"] .fita-carretel,
+    .sintonia-a,
+    .sintonia-b {
+      animation: none;
+    }
+
+    .faixa-de-tracking,
+    .osd-play {
+      display: none;
+    }
+  }
+}
+
+@keyframes carretel-gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes faixa-de-tracking {
+  from {
+    transform: translateY(-120px);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(100vh);
+    opacity: 0.3;
+  }
+}
+
+@keyframes osd-play {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes sintonia-a {
+  0% {
+    text-shadow: 3px 0 0 color-mix(in srgb, var(--cor-da-tela) 80%, transparent), -3px 0 0 rgb(47 227 238 / 0.7);
+  }
+  10% {
+    text-shadow: -2px 0 0 color-mix(in srgb, var(--cor-da-tela) 75%, transparent), 2px 0 0 rgb(47 227 238 / 0.65);
+  }
+  20% {
+    text-shadow: 3px 0 0 color-mix(in srgb, var(--cor-da-tela) 80%, transparent), -3px 0 0 rgb(47 227 238 / 0.7);
+  }
+  35% {
+    text-shadow: 2px 0 0 color-mix(in srgb, var(--cor-da-tela) 60%, transparent), -2px 0 0 rgb(47 227 238 / 0.5);
+  }
+  100% {
+    text-shadow: 0 0 0 transparent, 0 0 0 transparent;
+  }
+}
+
+@keyframes chegada-a {
+  0% {
+    transform: translateX(-3px);
+  }
+  35% {
+    transform: translateX(2px);
+  }
+  65% {
+    transform: translateX(-1px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes sintonia-b {
+  0% {
+    text-shadow: 3px 0 0 color-mix(in srgb, var(--cor-da-tela) 80%, transparent), -3px 0 0 rgb(47 227 238 / 0.7);
+  }
+  10% {
+    text-shadow: -2px 0 0 color-mix(in srgb, var(--cor-da-tela) 75%, transparent), 2px 0 0 rgb(47 227 238 / 0.65);
+  }
+  20% {
+    text-shadow: 3px 0 0 color-mix(in srgb, var(--cor-da-tela) 80%, transparent), -3px 0 0 rgb(47 227 238 / 0.7);
+  }
+  35% {
+    text-shadow: 2px 0 0 color-mix(in srgb, var(--cor-da-tela) 60%, transparent), -2px 0 0 rgb(47 227 238 / 0.5);
+  }
+  100% {
+    text-shadow: 0 0 0 transparent, 0 0 0 transparent;
+  }
+}
+
+@keyframes chegada-b {
+  0% {
+    transform: translateX(-3px);
+  }
+  35% {
+    transform: translateX(2px);
+  }
+  65% {
+    transform: translateX(-1px);
+  }
+  100% {
+    transform: none;
   }
 }

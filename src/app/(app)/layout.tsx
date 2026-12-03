@@ -3,14 +3,18 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { Icone } from "@/components/Icone";
 import { sair } from "./acoes";
+import { BarraDeFitas } from "./BarraDeFitas";
 import { ChipDoPerfil, ChipDoPerfilCarregando } from "./ChipDoPerfil";
-import { Navegacao } from "./Navegacao";
+import { EfeitoDeTroca } from "./EfeitoDeTroca";
+import { Estante } from "./Estante";
 
 // Páginas de quem entrou (S1-02). Quem não entrou nem chega aqui: o proxy manda para /entrar.
+// Celular primeiro (S2-02): até 767 px a barra de fitas fica embaixo; a partir de 768 px
+// (o "md" do Tailwind) a estante fica em cima.
 export default function LayoutDoApp({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <>
-      <header className="flex min-h-[84px] flex-wrap items-center gap-x-8 gap-y-4 border-b border-borda bg-[#0b0812] px-6 py-3.5 md:px-10">
+      <header className="relative z-10 hidden min-h-[92px] flex-wrap items-center gap-x-7 gap-y-4 border-b border-borda bg-[#0b0812] px-10 py-3.5 md:flex">
         <Link
           href="/inicio"
           aria-label="Quest Log, início"
@@ -18,23 +22,31 @@ export default function LayoutDoApp({ children }: Readonly<{ children: ReactNode
         >
           <Image src="/logo-barra.svg" alt="" width={123} height={40} priority />
         </Link>
-        <Navegacao />
-        <div className="ml-auto flex items-center gap-4">
-          <Suspense fallback={<ChipDoPerfilCarregando />}>
-            <ChipDoPerfil />
-          </Suspense>
-          <form action={sair}>
-            <button
-              type="submit"
-              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-[10px] border-0 bg-transparent px-3 text-[15px] font-bold text-texto-2 hover:text-creme focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jogo"
-            >
-              <Icone nome="sair" />
-              Sair
-            </button>
-          </form>
-        </div>
+        <Estante
+          perfil={
+            <Suspense fallback={<ChipDoPerfilCarregando />}>
+              <ChipDoPerfil />
+            </Suspense>
+          }
+          sair={
+            <form action={sair}>
+              <button
+                type="submit"
+                aria-label="Sair"
+                title="Sair"
+                className="flex size-11 cursor-pointer items-center justify-center rounded-[10px] border-2 border-borda-forte bg-transparent text-texto-2 hover:border-creme hover:text-creme focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jogo"
+              >
+                <Icone nome="sair" tamanho={18} />
+              </button>
+            </form>
+          }
+        />
       </header>
-      <main className="flex flex-1 flex-col px-6 py-12 md:px-10">{children}</main>
+      <EfeitoDeTroca>
+        {/* Embaixo, no celular, sobra espaço para a barra de fitas não cobrir o fim da página. */}
+        <main className="flex flex-1 flex-col px-6 pt-12 pb-[172px] md:px-10 md:pb-12">{children}</main>
+      </EfeitoDeTroca>
+      <BarraDeFitas />
     </>
   );
 }

@@ -16,6 +16,16 @@ export async function preencherEEnviar(page: Page, email: string, botao: "Criar 
   await page.getByRole("button", { name: botao }).click();
 }
 
+/**
+ * Sai da conta. No computador o botão fica na barra de cima; no celular ele fica na tela do
+ * Perfil (S2-02), então o teste vai até lá antes.
+ */
+export async function sair(page: Page) {
+  const botao = page.getByRole("button", { name: "Sair" });
+  if (!(await botao.isVisible())) await page.goto("/perfil");
+  await page.getByRole("button", { name: "Sair" }).click();
+}
+
 /** Cria uma conta pela tela e confirma pelo link do e-mail. Termina logado, no Início. */
 export async function criarContaConfirmada(page: Page, email = emailNovo()) {
   await page.goto("/criar-conta");
