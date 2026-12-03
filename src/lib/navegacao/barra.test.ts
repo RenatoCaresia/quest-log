@@ -34,4 +34,24 @@ describe("telaDaRota", () => {
     // Assert
     expect(tela).toBe("backlog");
   });
+
+  // Tabela de decisão do Esquema "Fita inserida em cada tela", com os limites do endereço:
+  // a barra no fim ("/backlog/") ainda é o Backlog, e "/backlogs" é outra página.
+  it.each([
+    ["/inicio", "inicio"],
+    ["/backlog", "backlog"],
+    ["/busca", "busca"],
+    ["/quests", "quests"],
+    ["/perfil", "perfil"],
+    ["/backlog/", "backlog"],
+    ["/backlogs", null],
+    ["/", null],
+    ["/entrar", null],
+  ])("telaDaRota_%s_%s", (caminho, esperado) => {
+    // Act
+    const tela = telaDaRota(caminho);
+
+    // Assert
+    expect(tela).toBe(esperado);
+  });
 });
