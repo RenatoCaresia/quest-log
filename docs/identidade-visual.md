@@ -121,11 +121,11 @@ As cores das telas são Início `#FF4D3D`, Backlog `#FF5CC0`, Busca `#2FE3EE`, Q
 
 ### Troca de tela
 
-Toda troca de tela tem o mesmo efeito curto, de cerca de 0,4 s, e tudo nele entra e sai de forma suave, sem corte seco (ajuste do Renato em 03/12/2026):
+Toda troca de tela tem o mesmo efeito curto, de cerca de 0,6 s, e tudo nele entra e sai de forma suave, sem corte seco (ajustes do Renato em 03/12/2026):
 
-- **Faixa de tracking:** listras claras com um leve tom da cor da tela, com as bordas esfumadas. Ela desce a tela em 0,45 s, acelerando no começo e freando no fim (`cubic-bezier(.45, 0, .25, 1)`), e vai ficando mais fraca enquanto desce.
-- **Letras:** os títulos ganham por um instante o eco separado, vermelho (ou a cor da tela) para um lado e ciano para o outro, como uma imagem de VHS fora de sintonia. Depois de um instante, o eco volta ao normal aos poucos, em cerca de 0,3 s.
-- **Tremor:** a tela balança de leve (3 px) e para, amortecendo, sem degraus.
+- **Faixa de tracking:** listras claras com um leve tom da cor da tela, com as bordas esfumadas. Ela desce a tela em 0,52 s, acelerando no começo e freando no fim (`cubic-bezier(.45, 0, .25, 1)`), e vai ficando mais fraca enquanto desce.
+- **Letras:** todas as letras da tela, não só os títulos, ganham o eco separado: a cor da tela para um lado e ciano para o outro, 3 px, como uma imagem de VHS fora de sintonia. O eco treme uma vez de lado e volta ao normal aos poucos, em 0,65 s no total. No código, a animação fica no `text-shadow` do conteúdo da página, que as letras herdam.
+- **Tremor:** o conteúdo balança de leve (3 px) e para em 0,4 s, amortecendo, sem degraus.
 - **"▶ PLAY":** aparece rápido no canto de cima, em fonte monoespaçada, com o eco na cor da tela e em ciano, e some aos poucos em 0,3 s.
 
 O efeito não trava nada: a tela nova já pode ser usada enquanto ele termina. No código, ele usa só `transform`, `opacity` e `text-shadow`, que o navegador anima sem recalcular a página, para ficar fluido também em celulares mais simples. Quem pede para reduzir movimento não vê a faixa nem o PLAY. No código, ele fica no layout das páginas de quem está logado, uma vez só, e não em cada página.

@@ -110,8 +110,9 @@ Funcionalidade: Barra do app no celular e no computador
     Cenário: Efeito ao trocar de tela
       Quando vou para outra tela pela barra
       Então uma faixa de tracking passa pela tela
+      E todas as letras da tela ficam por um instante com o eco separado, como um VHS fora de sintonia
       E "▶ PLAY" aparece no canto, na cor da tela nova
-      E em menos de meio segundo tudo volta ao normal, aos poucos
+      E em cerca de 0,6 s tudo volta ao normal, aos poucos
 
     Cenário: O efeito não atrapalha
       Quando vou para outra tela pela barra
