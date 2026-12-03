@@ -60,6 +60,10 @@ export function rotuloDoFiltro(midia: Midia, quantos: number, foraDoAr: boolean)
 }
 
 /** O aviso discreto quando uma fonte cai, ou null quando todas responderam. */
-export function avisoForaDoAr(_foraDoAr: readonly Midia[]): string | null {
-  return null;
+export function avisoForaDoAr(foraDoAr: readonly Midia[]): string | null {
+  if (foraDoAr.length === 0) return null;
+  if (foraDoAr.length === TODAS_AS_MIDIAS) return "Não deu para buscar agora. Confira a sua conexão.";
+  return `Não conseguimos buscar ${midiasPorExtenso(foraDoAr)} agora. Mostrando o resto.`;
 }
+
+const TODAS_AS_MIDIAS = Object.keys(PLURAIS).length;
