@@ -38,6 +38,7 @@ export function proximoFiltro(atual: Midia | null, tocado: Midia): Midia | null 
 }
 
 /** O resumo ao lado dos filtros: "Tudo · 12 fitas" ou "Só livros · 3". */
-export function resumoDaBusca(_total: number, _filtro: Midia | null, _noFiltro: number): string {
-  return "";
+export function resumoDaBusca(total: number, filtro: Midia | null, noFiltro: number): string {
+  if (filtro) return `Só ${PLURAIS[filtro]} · ${noFiltro}`;
+  return `Tudo · ${total} ${total === 1 ? "fita" : "fitas"}`;
 }
