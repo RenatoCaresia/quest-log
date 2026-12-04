@@ -78,12 +78,14 @@ export function PrateleiraVazia({ titulo, texto }: { titulo: string; texto: stri
   );
 }
 
-/** A lupa com o eco do logo (docs/identidade-visual.md, "Lupa com eco"). */
+/** A lupa com o ▶ e o eco do logo (docs/identidade-visual.md, "Lupa com eco"). */
 export function LupaComEco() {
   const lupa = (
     <>
       <circle cx="11" cy="11" r="7" />
       <path d="M16.3 16.3L23.5 23.5" />
+      {/* O ▶ dentro da lente: a busca é o "play" do app. */}
+      <path d="M9.6 8.5v5l3.9-2.5z" />
     </>
   );
   return (
@@ -97,6 +99,7 @@ export function LupaComEco() {
       fill="none"
       strokeWidth="2.6"
       strokeLinecap="round"
+      strokeLinejoin="round"
     >
       <g className="lupa-eco-2">{lupa}</g>
       <g className="lupa-eco-1">{lupa}</g>

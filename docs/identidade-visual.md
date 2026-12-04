@@ -132,7 +132,7 @@ O efeito não trava nada: a tela nova já pode ser usada enquanto ele termina. N
 
 ### Lupa com eco
 
-O símbolo do campo de busca é uma lupa de traço creme com o eco do logo: uma camada vermelha e outra atrás dela, deslocadas para baixo e para a direita.
+O símbolo do campo de busca é uma lupa de traço creme com o ▶ dentro da lente (o mesmo símbolo da Busca, desde 04/12/2026) e o eco do logo: uma camada vermelha e outra atrás dela, deslocadas para baixo e para a direita.
 
 - A camada de trás é ciano (a cor da Busca) e pega a cor da fita em destaque nos resultados.
 - Com o campo ativo, o eco se abre um pouco. A cada letra digitada, ele salta e volta.
@@ -179,7 +179,16 @@ Os valores de XP, níveis e conquistas vêm de [`regras-do-jogo.md`](regras-do-j
 - **Botão principal:** fundo creme, texto `#08060D` em bold e caixa alta, eco embaixo.
 - **Botão secundário:** fundo transparente, borda `#3A3150` de 2 px e texto creme.
 - Botões e alvos de toque têm no mínimo 44 px. Os do protótipo têm 48 px.
-- **Ícones:** de traço, com 2 px de espessura e pontas arredondadas.
+- **Ícones:** de traço, com 2,75 px de espessura (num quadro de 24 px) e pontas e cantos arredondados. Era 2 px até 04/12/2026, quando o Renato pediu linhas um pouco mais grossas.
+- **Símbolos das páginas:** escolhidos pelo Renato em 04/12/2026, os mesmos no celular e no computador.
+
+| Página | Símbolo |
+| --- | --- |
+| Início | A casa com a porta em arco |
+| Backlog | Três linhas, a última mais curta (o de antes, só mais grosso) |
+| Busca | A lupa com o ▶ dentro da lente |
+| Quests | O alvo com a flecha cravada |
+| Perfil | O cartão do jogador, uma pessoa dentro de um cartão, como o da locadora |
 
 ## Estados de interação
 
