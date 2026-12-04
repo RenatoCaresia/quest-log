@@ -85,4 +85,22 @@ describe("criarBacklogDaBusca", () => {
     // Assert
     expect(ultimo()).toEqual({ marcas: { "tmdb-filme-438631": "em_andamento" }, aviso: null });
   });
+
+  it.each([
+    [4999, true],
+    [5000, false],
+  ])("aviso_Passam%ims_ContinuaNaTela%s", async (ms, naTela) => {
+    // Arrange
+    const { backlog, ultimo, avancar } = montar();
+    backlog.adicionar(DUNA);
+
+    // Act
+    await avancar(ms);
+
+    // Assert: o aviso some, e o filme continua no backlog
+    expect({ aviso: ultimo()?.aviso !== null, marca: ultimo()?.marcas["tmdb-filme-438631"] }).toEqual({
+      aviso: naTela,
+      marca: "quero",
+    });
+  });
 });
