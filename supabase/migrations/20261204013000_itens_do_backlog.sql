@@ -17,3 +17,14 @@ create table public.itens_do_backlog (
   status text not null,
   adicionado_em timestamptz not null default now()
 );
+
+alter table public.itens_do_backlog alter column status set default 'quero';
+
+-- Permissões escritas aqui, sem depender do padrão do projeto (auto_expose_new_tables desligado).
+grant select, insert on public.itens_do_backlog to authenticated;
+
+create policy "ver o backlog" on public.itens_do_backlog
+  for select to authenticated using (true);
+
+create policy "adicionar ao backlog" on public.itens_do_backlog
+  for insert to authenticated with check (true);
