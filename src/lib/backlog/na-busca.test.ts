@@ -103,4 +103,21 @@ describe("criarBacklogDaBusca", () => {
       marca: "quero",
     });
   });
+
+  it("desfazer_DepoisDeAdicionar_TiraDoBacklogEACapaVoltaAoAdicionar", async () => {
+    // Arrange
+    const { backlog, acoes, ultimo, avancar } = montar();
+    backlog.adicionar(DUNA);
+    await avancar(0);
+
+    // Act
+    backlog.desfazer();
+    await avancar(0);
+
+    // Assert: null quer dizer "saiu do backlog", mesmo que a busca tenha dito que estava
+    expect({ tirou: vi.mocked(acoes.tirar).mock.calls, estado: ultimo() }).toEqual({
+      tirou: [["tmdb-filme-438631"]],
+      estado: { marcas: { "tmdb-filme-438631": null }, aviso: null },
+    });
+  });
 });
