@@ -237,6 +237,26 @@ describe("fonteDeJogosDoIgdb", () => {
     expect(consulta).toContain("where version_parent = null & game_type = (0,4,8,9,10);");
   });
 
+  it("fonteDeJogosDoIgdb_QualquerBusca_PedeOTipoEOJogoOriginal", async () => {
+    // Arrange: com os dois campos na resposta, a conversão confere de novo o que o filtro deixou passar
+    let consulta = "";
+    servidor.use(
+      twitchEntregaToken(),
+      http.post(IGDB, async ({ request }) => {
+        consulta = await request.text();
+        return HttpResponse.json(jogosVazia);
+      }),
+    );
+
+    // Act
+    await fonteDeJogosDoIgdb(CHAVES)("hollow knight");
+
+    // Assert
+    const campos = consulta.match(/fields (.*?);/)?.[1].split(",").map((campo) => campo.trim());
+    expect(campos).toContain("game_type");
+    expect(campos).toContain("version_parent");
+  });
+
   it("fonteDeJogosDoIgdb_DuasBuscasAoMesmoTempo_PedeUmTokenSo", async () => {
     // Arrange: conta quantas vezes a Twitch foi chamada
     let tokensPedidos = 0;
