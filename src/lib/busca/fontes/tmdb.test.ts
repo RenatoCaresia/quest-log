@@ -93,6 +93,17 @@ describe("converterFilmesDoTmdb, o que não aparece", () => {
     // Assert
     expect(resultados).toEqual([]);
   });
+
+  it("converterFilmesDoTmdb_MarcadoComoVideo_NaoAparece", () => {
+    // Arrange: show, compilação ou stand-up, com capa e avaliações
+    const resposta = { results: [filme({ video: true })] };
+
+    // Act
+    const resultados = converterFilmesDoTmdb(resposta, "duna");
+
+    // Assert
+    expect(resultados).toEqual([]);
+  });
 });
 
 describe("converterSeriesDoTmdb", () => {
