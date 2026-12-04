@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { itemDaLinha, type LinhaDoBacklog } from "./lista";
+import { itemDaLinha, rotuloDoItem, type LinhaDoBacklog } from "./lista";
 
 const LINHA: LinhaDoBacklog = {
   id_na_fonte: "ol-OL893415W",
@@ -30,5 +30,15 @@ describe("itemDaLinha", () => {
       status: "em_andamento",
       adicionadoEm: "2026-12-04T01:30:00+00:00",
     });
+  });
+});
+
+describe("rotuloDoItem", () => {
+  it("rotuloDoItem_LivroDunaLendo_DizTudoComOStatusDaMidia", () => {
+    // Act
+    const rotulo = rotuloDoItem(itemDaLinha(LINHA));
+
+    // Assert
+    expect(rotulo).toBe("Duna, livro, Frank Herbert · 1965, Lendo");
   });
 });

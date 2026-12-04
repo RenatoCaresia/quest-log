@@ -34,3 +34,8 @@ export function itemDaLinha(linha: LinhaDoBacklog): ItemDoBacklog {
     adicionadoEm: linha.adicionado_em,
   };
 }
+
+/** O nome de um item da lista para o leitor de tela: título, mídia, detalhe e status. */
+export function rotuloDoItem(_item: ItemDoBacklog): string {
+  return "";
+}
