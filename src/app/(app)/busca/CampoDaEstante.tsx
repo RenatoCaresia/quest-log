@@ -7,7 +7,7 @@ import type { PedirBusca } from "@/lib/busca/espera";
 import { useBusca } from "@/lib/busca/useBusca";
 import { AvisoDoBacklog } from "./AvisoDoBacklog";
 import { LupaComEco } from "./PecasDaBusca";
-import { PrateleiraDeCapas } from "./PrateleiraDeCapas";
+import { PainelDaBusca } from "./PainelDaBusca";
 
 const NOME_DO_CAMPO = "Buscar filme, série, jogo ou livro";
 
@@ -21,9 +21,9 @@ type Props = {
 };
 
 /**
- * O campo de busca da estante, no computador (QL-02). Digitar abre a prateleira de capas
- * embaixo da barra; a seta para baixo leva o foco para a primeira capa, e o Esc fecha.
- * Sair do campo e da prateleira (com o Tab ou clicando fora) também fecha.
+ * O campo de busca da estante, no computador (QL-02). Digitar abre o painel de resultados
+ * embaixo da barra; a seta para baixo leva o foco para o primeiro resultado, e o Esc fecha.
+ * Sair do campo e do painel (com o Tab ou clicando fora) também fecha.
  */
 export function CampoDaEstante({ atual, pedir, acoes }: Props) {
   const [termo, setTermo] = useState("");
@@ -31,7 +31,7 @@ export function CampoDaEstante({ atual, pedir, acoes }: Props) {
   const { estado, resposta, digitar, tentarDeNovo } = useBusca({ pedir });
   const backlog = useBacklogDaBusca(acoes);
   const campo = useRef<HTMLInputElement>(null);
-  const idDaPrateleira = useId();
+  const idDoPainel = useId();
 
   function fechar() {
     setAberta(false);
@@ -46,8 +46,8 @@ export function CampoDaEstante({ atual, pedir, acoes }: Props) {
       return;
     }
     if (evento.key === "ArrowDown") {
-      const prateleira = document.getElementById(idDaPrateleira);
-      const primeira = prateleira?.querySelector<HTMLElement>("[data-capa]");
+      const painel = document.getElementById(idDoPainel);
+      const primeira = painel?.querySelector<HTMLElement>("[data-capa]");
       if (!primeira) return;
       evento.preventDefault();
       primeira.focus();
@@ -69,7 +69,7 @@ export function CampoDaEstante({ atual, pedir, acoes }: Props) {
           aria-label={NOME_DO_CAMPO}
           aria-haspopup="dialog"
           aria-expanded={aberta}
-          aria-controls={idDaPrateleira}
+          aria-controls={idDoPainel}
           placeholder={NOME_DO_CAMPO}
           autoComplete="off"
           value={termo}
@@ -79,7 +79,7 @@ export function CampoDaEstante({ atual, pedir, acoes }: Props) {
             digitar(evento.target.value);
           }}
           onClick={() => {
-            // Voltar ao campo com o mouse reabre a prateleira da última busca.
+            // Voltar ao campo com o mouse reabre o painel da última busca.
             if (termo.trim()) setAberta(true);
           }}
           onKeyDown={teclaNoCampo}
@@ -87,22 +87,23 @@ export function CampoDaEstante({ atual, pedir, acoes }: Props) {
       </label>
       {aberta && (
         <>
-          {/* Clicar fora da prateleira fecha a busca. */}
-          <div aria-hidden="true" className="prateleira-fundo" onClick={() => setAberta(false)} />
-          <PrateleiraDeCapas
-            id={idDaPrateleira}
+          {/* Clicar fora do painel fecha a busca. */}
+          <div aria-hidden="true" className="painel-fundo" onClick={() => setAberta(false)} />
+          <PainelDaBusca
+            id={idDoPainel}
             termo={termo}
             estado={estado}
             resposta={resposta}
             aoTentarDeNovo={tentarDeNovo}
             aoFechar={fechar}
+            aoVoltarAoCampo={() => campo.current?.focus()}
             aoVerTodas={() => setAberta(false)}
             statusDe={(id) => statusNaTela(id, resposta?.noBacklog, backlog.estado.marcas)}
             aoAdicionar={backlog.adicionar}
           />
         </>
       )}
-      {/* Fora da prateleira: o aviso continua na tela se a prateleira fechar. */}
+      {/* Fora do painel: o aviso continua na tela se o painel fechar. */}
       <AvisoDoBacklog
         aviso={backlog.estado.aviso}
         aoDesfazer={backlog.desfazer}

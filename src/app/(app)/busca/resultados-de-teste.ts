@@ -23,8 +23,8 @@ export const BUSCA_DUNA: RespostaDaBusca = {
   foraDoAr: [],
 };
 
-/** Uma busca com mais capas do que cabem na prateleira do computador. */
-export const BUSCA_COM_12: RespostaDaBusca = {
-  resultados: Array.from({ length: 12 }, (_, posicao) => resultado(`f${posicao + 1}`, "filme", `Filme ${posicao + 1}`)),
+/** Uma busca com mais resultados do que cabem no painel do computador (12). */
+export const BUSCA_COM_14: RespostaDaBusca = {
+  resultados: Array.from({ length: 14 }, (_, posicao) => resultado(`f${posicao + 1}`, "filme", `Filme ${posicao + 1}`)),
   foraDoAr: [],
 };

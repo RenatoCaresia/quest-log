@@ -16,7 +16,7 @@ Funcionalidade: Adicionar um resultado da busca ao meu backlog
       Dado que busquei "duna"
       Quando adiciono o filme "Duna", de 2021
       Então ele entra no meu backlog com o status "Quero"
-      E a capa troca o botão "Adicionar" pelo selo "No backlog · Quero"
+      E o resultado troca o botão "Adicionar" pelo selo "No backlog · Quero"
       E vejo o aviso "Duna entrou no backlog como Quero." com um atalho para o backlog
 
   Regra: dá para desfazer um toque sem querer, enquanto o aviso está na tela
@@ -25,7 +25,7 @@ Funcionalidade: Adicionar um resultado da busca ao meu backlog
       Dado que acabei de adicionar o filme "Duna"
       Quando escolho "Desfazer" no aviso
       Então "Duna" sai do meu backlog
-      E a capa volta a mostrar o botão "Adicionar"
+      E o resultado volta a mostrar o botão "Adicionar"
 
     Cenário: O aviso fica 5 segundos na tela
       Dado que acabei de adicionar o filme "Duna"
@@ -43,7 +43,7 @@ Funcionalidade: Adicionar um resultado da busca ao meu backlog
     Esquema do Cenário: O que já está no backlog mostra o status atual
       Dado que o <titulo> já está no meu backlog como <status>
       Quando busco "duna"
-      Então a capa dele mostra o selo "No backlog · <selo>" no lugar do botão "Adicionar"
+      Então o resultado mostra o selo "No backlog · <selo>" no lugar do botão "Adicionar"
       E o selo leva ao meu backlog
 
       Exemplos:
@@ -66,7 +66,7 @@ Funcionalidade: Adicionar um resultado da busca ao meu backlog
     Cenário: Buscas diferentes acham o mesmo item
       Dado que adicionei o filme "Duna" buscando "duna"
       Quando busco "dune"
-      Então a capa do filme "Duna" mostra o selo "No backlog · Quero"
+      Então o filme "Duna" mostra o selo "No backlog · Quero"
 
   Regra: o que eu adicionei aparece na minha lista
 
@@ -95,20 +95,20 @@ Funcionalidade: Adicionar um resultado da busca ao meu backlog
 
   Regra: adicionar funciona do mesmo jeito no celular e no computador
 
-    Cenário: No celular, adicionar pela capa
+    Cenário: No celular, adicionar pela lista
       Dado que estou no celular e busquei "duna"
-      Quando toco em "Adicionar" na capa do filme "Duna"
-      Então ele entra no meu backlog, a capa dá um pulinho e o celular vibra de leve, onde o aparelho deixa
+      Quando toco em "Adicionar" no filme "Duna"
+      Então ele entra no meu backlog, o selo dá um pulinho e o celular vibra de leve, onde o aparelho deixa
 
     Cenário: No computador, adicionar só com o teclado
-      Dado que estou no computador e a prateleira da busca está aberta
-      Quando a capa do filme "Duna" está em foco e aperto Enter
+      Dado que estou no computador e o painel da busca está aberto
+      Quando o "Adicionar" do filme "Duna" está em foco e aperto Enter
       Então ele entra no meu backlog
 
     Cenário: O leitor de tela sabe o que aconteceu
       Quando adiciono o filme "Duna"
       Então o leitor de tela anuncia "Duna entrou no backlog como Quero."
-      E o selo da capa passa a se chamar "Duna (filme), no backlog · Quero: ver o backlog"
+      E o selo do resultado passa a se chamar "Duna (filme), no backlog · Quero: ver o backlog"
 
   Regra: uma falha ao adicionar não passa em silêncio
 
@@ -116,4 +116,4 @@ Funcionalidade: Adicionar um resultado da busca ao meu backlog
       Dado que estou sem conexão
       Quando adiciono o filme "Duna"
       Então vejo o aviso "Não deu para adicionar agora." com "Tentar de novo"
-      E a capa continua com o botão "Adicionar"
+      E o resultado continua com o botão "Adicionar"
