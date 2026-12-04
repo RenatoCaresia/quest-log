@@ -36,6 +36,7 @@ export type TeclaApertada = { tela: Tela; caminho: string };
 
 /** A tecla que fica travada embaixo na barra do computador. */
 export function teclaTravada(caminho: string, apertada: TeclaApertada | null): Tela | null {
+  if (apertada) return apertada.tela;
   const tela = telaDaRota(caminho);
   return tela !== null && TECLAS.includes(tela) ? tela : null;
 }
