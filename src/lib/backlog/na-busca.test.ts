@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Agendar } from "@/lib/busca/espera";
+import type { StatusDoItem } from "@/domain/backlog/status";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
-import { criarBacklogDaBusca, TEMPO_DO_AVISO, type AcoesDoBacklog, type EstadoDoBacklog } from "./na-busca";
+import { criarBacklogDaBusca, statusNaTela, TEMPO_DO_AVISO, type AcoesDoBacklog, type EstadoDoBacklog } from "./na-busca";
 
 const DUNA: ResultadoDaBusca = {
   id: "tmdb-filme-438631",
@@ -208,5 +209,23 @@ describe("criarBacklogDaBusca", () => {
       continuaDepoisDe5s: "nao_adicionou",
       estado: { marcas: {}, aviso: null },
     });
+  });
+});
+
+describe("statusNaTela", () => {
+  it.each<[string, StatusDoItem | null | undefined, StatusDoItem | undefined, StatusDoItem | null]>([
+    ["a busca disse que está, sem mudança na tela", undefined, "em_andamento", "em_andamento"],
+    ["fora do backlog, sem mudança na tela", undefined, undefined, null],
+    ["adicionado agora", "quero", undefined, "quero"],
+    ["desfeito agora, mesmo a busca dizendo que estava", null, "quero", null],
+  ])("statusNaTela_%s", (_caso, marca, daBusca, esperado) => {
+    // Arrange
+    const marcas = marca === undefined ? {} : { [DUNA.id]: marca };
+
+    // Act
+    const status = statusNaTela(DUNA.id, daBusca ? { [DUNA.id]: daBusca } : undefined, marcas);
+
+    // Assert
+    expect(status).toBe(esperado);
   });
 });
