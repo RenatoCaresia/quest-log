@@ -33,6 +33,12 @@ const ate300 = (texto: string) => texto.slice(0, LIMITE_DOS_TEXTOS);
 export type ResultadoDeAdicionar = "adicionado" | "ja_estava" | "falhou";
 
 /** Lê a resposta do banco: sem erro, entrou; com o erro de repetido (23505), já estava lá. */
-export function resultadoDeAdicionar(_erro: { code?: string } | null): ResultadoDeAdicionar {
-  return "adicionado";
+export function resultadoDeAdicionar(erro: { code?: string } | null): ResultadoDeAdicionar {
+  if (erro === null) return "adicionado";
+  // A regra "um título por pessoa" do banco: um toque duplo ou outra aba já adicionou.
+  if (erro.code === CODIGO_DE_REPETIDO) return "ja_estava";
+  return "falhou";
 }
+
+/** O código do Postgres para "valor repetido" numa regra unique. */
+const CODIGO_DE_REPETIDO = "23505";
