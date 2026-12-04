@@ -179,4 +179,17 @@ describe("criarBacklogDaBusca", () => {
       sumiu: true,
     });
   });
+
+  it("adicionar_ToqueDuplo_PedeAoServidorUmaVezSo", async () => {
+    // Arrange
+    const { backlog, acoes, avancar } = montar();
+
+    // Act: dois toques seguidos no mesmo "Adicionar"
+    backlog.adicionar(DUNA);
+    backlog.adicionar(DUNA);
+    await avancar(0);
+
+    // Assert: o banco também barraria, mas não precisa nem pedir
+    expect(vi.mocked(acoes.adicionar).mock.calls.length).toBe(1);
+  });
 });
