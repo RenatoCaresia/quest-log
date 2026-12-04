@@ -1,0 +1,18 @@
+"use client";
+
+import { useEffect } from "react";
+
+/**
+ * O Safari do iPhone só aplica o :active quando a página escuta algum toque. Sem isto, a
+ * capa do Backlog não responderia ao dedo no iPhone (no Android, responde de qualquer jeito).
+ * O ouvinte não faz nada e é passivo, então não atrapalha a rolagem.
+ */
+export function AtivarToque() {
+  useEffect(() => {
+    const nada = () => {};
+    document.addEventListener("touchstart", nada, { passive: true });
+    return () => document.removeEventListener("touchstart", nada);
+  }, []);
+
+  return null;
+}
