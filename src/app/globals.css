@@ -753,25 +753,7 @@ body {
     border-color: var(--color-ametista);
   }
 
-  /* ---------- Busca (QL-02): a capa de fita VHS de cada resultado ---------- */
-  /* O botão é uma camada transparente por cima do desenho da capa. */
-  .capa-botao {
-    position: absolute;
-    z-index: 2;
-    inset: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 6px;
-    background: transparent;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .capa-botao:focus-visible {
-    outline: 2px solid var(--color-jogo);
-    outline-offset: 4px;
-  }
-
+  /* ---------- Backlog (QL-03): a capa de fita VHS de cada item ---------- */
   .capa-vhs {
     display: flex;
     height: 100%;
@@ -972,18 +954,6 @@ body {
     background: repeating-linear-gradient(0deg, #2e283a 0 1px, #1b1722 1px 3px);
   }
 
-  /* A capa em destaque: borda e brilho na cor da mídia, o "▶ PLAY" e o rastro de varredura. */
-  [data-destaque] .capa-vhs {
-    border-color: var(--cor-da-midia);
-    box-shadow:
-      0 18px 30px rgb(0 0 0 / 0.6),
-      0 0 22px color-mix(in srgb, var(--cor-da-midia) 45%, transparent);
-  }
-
-  [data-destaque] .capa-vhs .capa-osd {
-    opacity: 1;
-  }
-
   /* ---------- Adicionar ao backlog (QL-03): o rodapé da capa ---------- */
   /* O desenho e o botão de destaque ficam juntos; o rodapé, embaixo, continua a caixa da fita. */
   .capa-desenho {
@@ -1008,7 +978,6 @@ body {
     background: #1b1722;
   }
 
-  .capa-acao-adicionar,
   .capa-acao-selo {
     display: flex;
     width: 100%;
@@ -1026,17 +995,6 @@ body {
     text-transform: uppercase;
   }
 
-  .capa-acao-adicionar {
-    border: 0;
-    background: var(--color-creme);
-    color: var(--color-fundo);
-    cursor: pointer;
-  }
-
-  .capa-acao-adicionar:hover {
-    background: #fff;
-  }
-
   .capa-acao-selo {
     padding: 0 6px;
     border: 2px solid var(--cor-da-midia);
@@ -1044,7 +1002,6 @@ body {
     letter-spacing: 1px;
   }
 
-  .capa-acao-adicionar:focus-visible,
   .capa-acao-selo:focus-visible {
     outline: 2px solid var(--color-jogo);
     outline-offset: 3px;
@@ -1110,7 +1067,7 @@ body {
     outline-offset: 2px;
   }
 
-  /* ---------- Busca no celular: a grade de capas em 2 colunas ---------- */
+  /* ---------- Backlog: a grade de capas (até o Backlog ganhar a linha compacta) ---------- */
   .grade-de-capas {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1118,9 +1075,6 @@ body {
     margin: 0;
     padding: 12px 0 0;
     list-style: none;
-    touch-action: pan-y;
-    user-select: none;
-    -webkit-touch-callout: none;
   }
 
   @media (width >= 48rem) {
@@ -1135,17 +1089,6 @@ body {
     display: flex;
     height: 318px;
     flex-direction: column;
-    transform-origin: 50% 100%;
-    transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
-  }
-
-  .grade-de-capas-item[data-destaque] {
-    transform: translateY(-8px) scale(1.03);
-  }
-
-  /* As outras escurecem só na arte: escurecer a capa toda tiraria o contraste dos textos pequenos. */
-  .grade-de-capas[data-folheando] .grade-de-capas-item:not([data-destaque]) .capa-arte {
-    filter: brightness(0.55) saturate(0.8);
   }
 
   /* ---------- Busca: filtros, aviso e prateleira vazia ---------- */
@@ -1259,8 +1202,8 @@ body {
     color: var(--color-fundo);
   }
 
-  /* ---------- Busca no computador: a prateleira que desce da estante ---------- */
-  .prateleira-fundo {
+  /* ---------- Busca no computador: o painel que desce da estante ---------- */
+  .painel-fundo {
     position: absolute;
     z-index: 4;
     inset-inline: 0;
@@ -1269,11 +1212,13 @@ body {
     background: rgb(5 4 9 / 0.62);
   }
 
-  .prateleira {
+  .painel-da-busca {
     position: absolute;
     z-index: 5;
     top: calc(100% + 16px);
     inset-inline: 40px;
+    max-width: 1000px;
+    margin-inline: auto;
     display: flex;
     box-sizing: border-box;
     flex-direction: column;
@@ -1303,7 +1248,7 @@ body {
     font-size: 11px;
   }
 
-  .prateleira-ver-todas {
+  .painel-ver-todas {
     display: inline-flex;
     height: 36px;
     align-items: center;
@@ -1319,106 +1264,258 @@ body {
     text-transform: uppercase;
   }
 
-  .prateleira-ver-todas:hover {
+  .painel-ver-todas:hover {
     border-color: var(--color-creme);
   }
 
-  .prateleira-ver-todas:focus-visible {
+  .painel-ver-todas:focus-visible {
     outline: 2px solid var(--color-jogo);
     outline-offset: 2px;
   }
 
-  .prateleira-capas {
-    display: flex;
+  /* ---------- Busca (QL-02): a lista compacta, uma linha por resultado ---------- */
+  .lista-de-fitas,
+  .painel-de-fitas {
+    display: grid;
+    gap: 6px;
     margin: 0;
-    padding: 40px 18px 0;
-    overflow-x: auto;
-    overflow-y: hidden;
+    padding: 4px 0 0;
     list-style: none;
-    scrollbar-width: none;
   }
 
-  .prateleira-capa {
+  .painel-de-fitas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+    padding: 2px;
+  }
+
+  @media (width >= 48rem) {
+    .lista-de-fitas {
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 10px 12px;
+    }
+  }
+
+  /* O contorno na cor da mídia; ela nunca vem sozinha: o ícone e o nome vão junto. */
+  .linha-da-fita {
     position: relative;
     display: flex;
-    width: 176px;
-    height: 326px;
-    flex-direction: column;
+    min-width: 0;
+    align-items: center;
+    gap: 12px;
+    padding: 6px;
+    border: 2px solid var(--cor-da-midia);
+    border-radius: 12px;
+    background: var(--color-superficie);
+    transition:
+      box-shadow 0.2s,
+      background-color 0.2s;
+  }
+
+  .linha-da-fita:hover,
+  .linha-da-fita:focus-within {
+    background: #18141f;
+    box-shadow: 0 0 18px -5px var(--cor-da-midia);
+  }
+
+  .capa-pequena {
+    position: relative;
+    display: flex;
+    width: 36px;
+    height: 54px;
     flex-shrink: 0;
-    transform-origin: 50% 100%;
-    transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 5px;
+    background: linear-gradient(160deg, var(--cor-da-midia), var(--color-superficie-2) 88%);
+    box-shadow: 0 0 0 1px #06050a;
+    color: var(--color-fundo);
   }
 
-  .prateleira-capa + .prateleira-capa {
-    margin-left: -12px;
+  .capa-pequena img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
-  .prateleira-capa .capa-vhs {
-    box-shadow: -6px 0 12px rgb(0 0 0 / 0.45);
+  /* As linhas de varredura da TV, por cima da arte. */
+  .capa-pequena::after {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.28) 0 1px, transparent 1px 3px);
+    content: "";
+    pointer-events: none;
   }
 
-  .prateleira-capa[data-destaque] {
-    transform: translateY(-18px) scale(1.06);
+  .painel-de-fitas .capa-pequena {
+    width: 40px;
+    height: 60px;
   }
 
-  .prateleira-capa[data-lado="antes"] {
-    transform: translateX(-10px);
+  .linha-da-fita-texto {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
   }
 
-  .prateleira-capa[data-lado="depois"] {
-    transform: translateX(10px);
+  .linha-da-fita-titulo {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    color: var(--color-creme);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
   }
 
-  .prateleira-capas[data-com-destaque] .prateleira-capa:not([data-destaque]) .capa-arte {
-    filter: brightness(0.55) saturate(0.8);
+  .painel-de-fitas .linha-da-fita-titulo {
+    font-size: 16px;
   }
 
-  .prateleira-tabua {
-    height: 16px;
-    margin: 0 4px;
-    border-radius: 4px;
-    background: linear-gradient(180deg, #2e283a, #15121b);
+  .linha-da-fita-meta {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-texto-2);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  /* O "·" entre o ano e a nota ou o selo; é só desenho, o leitor de tela não lê. */
+  .linha-da-fita-meta > span:not(.sr-only) ~ span:not(.sr-only)::before {
+    margin-right: 6px;
+    content: "·" / "";
+  }
+
+  .linha-da-fita-icone {
+    flex-shrink: 0;
+    color: var(--cor-da-midia);
+  }
+
+  .linha-da-fita-nota {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .linha-da-fita-estrela {
+    fill: var(--color-estrela);
+  }
+
+  .linha-da-fita-selo {
+    overflow: hidden;
+    color: var(--cor-da-midia);
+    font-weight: 700;
+    text-overflow: ellipsis;
+  }
+
+  .linha-acao {
+    display: flex;
+    width: 44px;
+    height: 44px;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-decoration: none;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .linha-acao-texto {
+    display: none;
+  }
+
+  /* No painel, e na lista a partir de 768 px, a ação mostra o texto. */
+  .linha-acao-com-texto {
+    width: auto;
+    height: 38px;
+    padding: 0 12px 0 10px;
+  }
+
+  .linha-acao-com-texto .linha-acao-texto {
+    display: inline;
+  }
+
+  @media (width >= 48rem) {
+    .lista-de-fitas .linha-acao {
+      width: auto;
+      height: 38px;
+      padding: 0 12px 0 10px;
+    }
+
+    .lista-de-fitas .linha-acao-texto {
+      display: inline;
+    }
+  }
+
+  .linha-acao-adicionar {
+    margin-bottom: 4px;
+    border: 0;
+    background: var(--color-creme);
     box-shadow:
-      inset 0 2px 0 var(--color-borda-forte),
-      0 6px 0 #06050a;
+      0 2px 0 var(--color-filme),
+      0 4px 0 var(--color-jogo);
+    color: var(--color-fundo);
+  }
+
+  .linha-acao-adicionar:hover {
+    background: #fff;
+  }
+
+  .linha-acao-adicionar:active {
+    transform: translateY(2px);
+    box-shadow:
+      0 0 0 var(--color-filme),
+      0 2px 0 var(--color-jogo);
+  }
+
+  .linha-acao-selo {
+    border: 2px solid var(--cor-da-midia);
+    color: var(--cor-da-midia);
+  }
+
+  .linha-acao-selo .linha-acao-texto {
+    color: var(--color-creme);
+  }
+
+  .linha-acao:focus-visible {
+    outline: 2px solid var(--color-jogo);
+    outline-offset: 3px;
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .grade-de-capas-item,
-    .prateleira-capa {
+    .linha-da-fita {
       animation: capa-entra 0.38s cubic-bezier(0.3, 1.3, 0.5, 1) both;
     }
 
-    .prateleira {
-      animation: prateleira-desce 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    }
-
-    [data-destaque] .capa-vhs .capa-osd {
-      animation: capa-pisca 0.4s steps(2) 1;
-    }
-
-    [data-destaque] .capa-vhs .capa-rastro {
-      animation: capa-rastro 0.4s ease-out 1;
+    .painel-da-busca {
+      animation: painel-desce 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
     }
 
     /* O selo do backlog chega com um pulinho (QL-03). */
-    .capa-acao-selo {
+    .capa-acao-selo,
+    .linha-acao-selo {
       animation: capa-pulinho 0.3s ease-out;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .grade-de-capas-item,
-    .prateleira-capa,
-    .capa-vhs {
+    .linha-da-fita {
       transition: none;
-    }
-
-    /* Sem movimento, o destaque fica só na borda e no brilho. */
-    .grade-de-capas-item[data-destaque],
-    .prateleira-capa[data-destaque],
-    .prateleira-capa[data-lado] {
-      transform: none;
     }
   }
 
@@ -1526,7 +1623,7 @@ body {
   }
 }
 
-@keyframes prateleira-desce {
+@keyframes painel-desce {
   from {
     opacity: 0;
     transform: translateY(-16px);
@@ -1534,32 +1631,6 @@ body {
   to {
     opacity: 1;
     transform: none;
-  }
-}
-
-@keyframes capa-pisca {
-  0% {
-    opacity: 0;
-  }
-  50% {
-    opacity: 1;
-  }
-  75% {
-    opacity: 0.2;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-@keyframes capa-rastro {
-  from {
-    opacity: 0.9;
-    transform: translateY(-100%);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(340%);
   }
 }
 

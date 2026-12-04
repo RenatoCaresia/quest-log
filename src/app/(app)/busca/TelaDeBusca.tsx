@@ -14,7 +14,7 @@ import {
 } from "@/lib/busca/tela";
 import { useBusca } from "@/lib/busca/useBusca";
 import { AvisoDoBacklog } from "./AvisoDoBacklog";
-import { GradeDeCapas } from "./GradeDeCapas";
+import { ListaDeFitas } from "./ListaDeFitas";
 import { MIDIAS } from "./midias";
 import { AvisoDaBusca, FiltrosDeMidia, LupaComEco, PrateleiraVazia, TEXTOS_DA_BUSCA } from "./PecasDaBusca";
 
@@ -45,8 +45,8 @@ export function BuscarOTermoDoEndereco({ termo }: { termo: string }) {
 }
 
 /**
- * A tela de Busca (QL-02). No celular, é onde se busca: o campo, os filtros e a grade de
- * capas. No computador, o campo fica na estante lá em cima, e esta tela mostra todas as
+ * A tela de Busca (QL-02). No celular, é onde se busca: o campo, os filtros e a lista de
+ * fitas. No computador, o campo fica na estante lá em cima, e esta tela mostra todas as
  * fitas do "Ver todas". Critérios em docs/features/ql-02-busca.feature.
  */
 export function TelaDeBusca({ termoInicial = "", pedir, acoes, children }: Props) {
@@ -112,7 +112,8 @@ export function TelaDeBusca({ termoInicial = "", pedir, acoes, children }: Props
             }}
           />
         </div>
-        <span id={idDaDica} className="text-[13px] text-texto-2">
+        {/* Com resultados na tela, a dica sai da vista (sobra lugar para a lista), mas o leitor de tela continua lendo. */}
+        <span id={idDaDica} className={estado.fase === "curta" ? "text-[13px] text-texto-2" : "sr-only"}>
           A busca começa a partir de 2 letras.
         </span>
       </div>
@@ -146,16 +147,11 @@ export function TelaDeBusca({ termoInicial = "", pedir, acoes, children }: Props
           {aviso && <AvisoDaBusca texto={aviso} aoTentar={tentar} />}
           {!todasForaDoAr && resultados.length === 0 && <PrateleiraVazia {...TEXTOS_DA_BUSCA.nada} />}
           {visiveis.length > 0 && (
-            <>
-              <p className="m-0 text-[13px] text-texto-2 md:hidden">
-                Toque numa fita para destacar. Segure e passe o dedo para folhear.
-              </p>
-              <GradeDeCapas
-                resultados={visiveis}
-                statusDe={(id) => statusNaTela(id, resposta.noBacklog, backlog.estado.marcas)}
-                aoAdicionar={backlog.adicionar}
-              />
-            </>
+            <ListaDeFitas
+              resultados={visiveis}
+              statusDe={(id) => statusNaTela(id, resposta.noBacklog, backlog.estado.marcas)}
+              aoAdicionar={backlog.adicionar}
+            />
           )}
         </div>
       )}
