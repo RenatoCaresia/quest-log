@@ -11,4 +11,14 @@ describe("destinoNaGrade", () => {
     // Assert
     expect(destino).toBe(1);
   });
+
+  it("destinoNaGrade_SetaParaBaixo_VaiParaALinhaDeBaixo", () => {
+    // Arrange: o foco no primeiro; embaixo dele, na mesma coluna, está o terceiro
+
+    // Act
+    const destino = destinoNaGrade("ArrowDown", 0, 12, 2);
+
+    // Assert
+    expect(destino).toBe(2);
+  });
 });
