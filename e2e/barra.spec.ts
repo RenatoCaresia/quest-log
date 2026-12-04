@@ -77,6 +77,19 @@ test("barra: no computador, as teclas do deck travam, afundam e mudam com a larg
   const descida = (tecla: typeof inicio) =>
     tecla.locator(".tecla-tampa").evaluate((tampa) => new DOMMatrix(getComputedStyle(tampa).transform).m42);
 
+  await test.step("a tampa ocupa a tecla inteira, com a frente embaixo", async () => {
+    // Bug de 04/12/2026: outra regra .tecla (as dicas de teclado do painel da busca)
+    // encolhia a tecla para 22 px de altura e a tampa para o tamanho do texto.
+    for (const tecla of [inicio, backlog]) {
+      const caixa = await tecla.boundingBox();
+      const tampa = await tecla.locator(".tecla-tampa").boundingBox();
+      expect(caixa?.width).toBe(136);
+      expect(caixa?.height).toBe(47);
+      expect(tampa?.width).toBe(136);
+      expect(tampa?.height).toBe(36);
+    }
+  });
+
   await test.step("no Início, a tecla do Início fica travada embaixo", async () => {
     await expect(inicio).toHaveAttribute("aria-current", "page");
     await expect(inicio).toHaveAttribute("data-travada", "true");

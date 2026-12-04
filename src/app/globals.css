@@ -518,6 +518,7 @@ body {
 
   /* ---------- Computador: as teclas do deck de fita (04/12/2026) ---------- */
   /* Início, Backlog e Quests são teclas encostadas num bloco, como as de um deck de fita.
+     (A classe .tecla, sem o "do-deck", é a das dicas de teclado do painel da busca.)
      Cada tecla tem a tampa e, embaixo dela, a frente: quanto mais a tampa desce (--fundo),
      menos frente aparece. A da página atual fica travada no meio do caminho, apertar leva
      até o fundo, e a que solta volta com um pulinho (a mola passa um pouco do ponto). */
@@ -538,7 +539,7 @@ body {
     background: #06050a;
   }
 
-  .tecla {
+  .tecla-do-deck {
     --fundo: 0px;
     --frente: #16121d;
     --tampa: linear-gradient(180deg, #2d2739, #221d2c);
@@ -586,11 +587,11 @@ body {
       color 0.15s;
   }
 
-  .tecla:first-child .tecla-tampa {
+  .tecla-do-deck:first-child .tecla-tampa {
     border-radius: 6px 2px 2px 6px;
   }
 
-  .tecla:last-child .tecla-tampa {
+  .tecla-do-deck:last-child .tecla-tampa {
     border-radius: 2px 6px 6px 2px;
   }
 
@@ -636,8 +637,8 @@ body {
     transition: color 0.15s;
   }
 
-  .tecla:hover,
-  .tecla:focus-visible {
+  .tecla-do-deck:hover,
+  .tecla-do-deck:focus-visible {
     --fundo: 1px;
     --frente: #1b1623;
     --tampa: linear-gradient(180deg, #342d43, #252030);
@@ -646,7 +647,7 @@ body {
     --cor-do-simbolo: var(--cor-da-fita);
   }
 
-  .tecla[data-travada] {
+  .tecla-do-deck[data-travada] {
     --fundo: 6px;
     --frente: color-mix(in srgb, var(--cor-da-fita) 60%, #06050a);
     --tampa: linear-gradient(180deg, #1e1928, #191521);
@@ -657,17 +658,17 @@ body {
   }
 
   /* Enquanto o clique está apertado, a tampa vai até o fundo, rápido e sem mola. */
-  .tecla:active {
+  .tecla-do-deck:active {
     --fundo: 9px;
     --frente: color-mix(in srgb, var(--cor-da-fita) 60%, #06050a);
   }
 
-  .tecla:active .tecla-tampa {
+  .tecla-do-deck:active .tecla-tampa {
     transition-duration: 0.05s;
     transition-timing-function: ease-out;
   }
 
-  .tecla:focus-visible .tecla-tampa {
+  .tecla-do-deck:focus-visible .tecla-tampa {
     outline: 2px solid var(--color-jogo);
     outline-offset: 3px;
   }
@@ -677,7 +678,7 @@ body {
       padding-bottom: 8px;
     }
 
-    .tecla {
+    .tecla-do-deck {
       width: 112px;
     }
 
@@ -700,7 +701,7 @@ body {
   }
 
   @media (min-width: 80rem) {
-    .tecla {
+    .tecla-do-deck {
       width: 136px;
     }
 
