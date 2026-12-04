@@ -119,6 +119,14 @@ Desde 03/12/2026, a fita VHS é o objeto que guia a navegação e a busca. O des
 
 As cores das telas são Início `#FF4D3D`, Backlog `#FF5CC0`, Busca `#2FE3EE`, Quests `#46EE7E` e Perfil `#A06BFF`. São as cores das mídias mais o ametista, então a fita de cada tela combina com o resto do app.
 
+### Capa VHS
+
+Desde 04/12/2026, a capa VHS do Backlog é um estojo com a lombada na cor da mídia e a arte, iluminado como uma capa de papelão sob uma lâmpada (a opção B, escolhida pelo Renato): luz quente vindo de cima, os cantos mais escuros e nenhum reflexo. A lombada recebe a mesma luz. Não há linhas de CRT na capa.
+
+- **Movimento:** com o mouse em cima (computador) ou o dedo encostado (celular), a capa sobe 3 px e inclina um pouco, e a luz fica mais forte, como se ela chegasse perto da lâmpada. Nada sai de dentro do estojo.
+- **Computador:** uma grade de capas, com o selo da mídia no canto de cima e o título e o status embaixo.
+- **Celular:** uma lista, com o estojo de 76 px à esquerda e, à direita, o título, a mídia com o ano (com o símbolo) e o status na cor da mídia. Sem o selo, porque o símbolo já está ao lado do ano.
+
 ### Troca de tela
 
 Toda troca de tela tem o mesmo efeito curto, de cerca de 0,6 s, e tudo nele entra e sai de forma suave, sem corte seco (ajustes do Renato em 03/12/2026):
@@ -159,7 +167,7 @@ Os arquivos ficam em `src/app/fonts/` (TeX Gyre Adventor 2.501, Regular e Bold, 
 
 | Efeito | Onde usar | CSS de base |
 | --- | --- | --- |
-| Linhas de varredura | Logo, capas e cards de destaque | `repeating-linear-gradient(0deg, rgba(0,0,0,.32) 0 1px, transparent 1px 3px)` por cima |
+| Linhas de varredura | Logo e cards de destaque (as capas VHS do Backlog trocaram as linhas pela luz de estojo em 04/12/2026, veja "Capa VHS") | `repeating-linear-gradient(0deg, rgba(0,0,0,.32) 0 1px, transparent 1px 3px)` por cima |
 | Máscara RGB | Só em ilustrações, bem sutil | Listras verticais vermelha, verde e azul de 1 px, com opacidade de 4% a 5% |
 | Brilho de fósforo | Títulos e números grandes | `text-shadow` com a própria cor, sem deslocamento |
 
