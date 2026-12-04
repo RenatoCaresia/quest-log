@@ -49,6 +49,8 @@ export function criarBacklogDaBusca({ acoes, aoMudar, agendar = agendarDeVerdade
 
   return {
     adicionar(resultado: ResultadoDaBusca) {
+      // Um toque duplo: o primeiro já marcou a capa.
+      if (estado.marcas[resultado.id]) return;
       mudar({ marcas: { ...estado.marcas, [resultado.id]: "quero" }, aviso: { tipo: "adicionado", resultado } });
       const pedido = (async () => {
         // Sem conexão, a própria chamada ao servidor falha: conta como "falhou".
