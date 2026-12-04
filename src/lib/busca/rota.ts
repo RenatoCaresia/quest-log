@@ -16,5 +16,8 @@ export type RespostaDaRota = { status: number; corpo: RespostaDaBusca | { erro: 
 
 export async function responderBusca(pedido: PedidoDeBusca): Promise<RespostaDaRota> {
   if (!pedido.logado) return { status: 401, corpo: { erro: "Entre na sua conta para buscar." } };
-  return { status: 200, corpo: await buscar(pedido.termo ?? "", pedido.fontes()) };
+  const resposta = await buscar(pedido.termo ?? "", pedido.fontes());
+  if (!pedido.statusNoBacklog) return { status: 200, corpo: resposta };
+  const noBacklog = await pedido.statusNoBacklog(resposta.resultados.map((resultado) => resultado.id));
+  return { status: 200, corpo: { ...resposta, noBacklog } };
 }
