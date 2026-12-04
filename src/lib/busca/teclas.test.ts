@@ -41,4 +41,15 @@ describe("destinoNaGrade", () => {
     // Assert
     expect(destino).toBe(11);
   });
+
+  it("destinoNaGrade_SetaParaBaixoSemNadaEmbaixo_VaiParaOUltimoDaLinhaDeBaixo", () => {
+    // Arrange: 11 resultados; o foco no décimo (coluna da direita), e a última linha só tem
+    // o décimo primeiro, na coluna da esquerda
+
+    // Act
+    const destino = destinoNaGrade("ArrowDown", 9, 11, 2);
+
+    // Assert
+    expect(destino).toBe(10);
+  });
 });
