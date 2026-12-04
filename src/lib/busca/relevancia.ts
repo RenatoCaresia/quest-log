@@ -7,12 +7,14 @@ function palavras(texto: string): string[] {
 }
 
 /**
- * Se o resultado tem a ver com o termo: cada palavra buscada, de 2 letras ou mais, está em
- * algum dos textos do resultado (título, título original, título de uma edição ou autor).
+ * Se o resultado tem a ver com o termo: pelo menos uma palavra buscada, de 2 letras ou mais,
+ * está em algum dos textos do resultado (título, título original, título de uma edição ou autor).
+ * Não precisa ser cada palavra: a Open Library guarda o livro do Guimarães Rosa como "Grande
+ * sertão", e a busca "grande sertão veredas" precisa achá-lo.
  */
 export function temAVer(termo: string, textos: readonly (string | null | undefined)[]): boolean {
   const onde = textos.flatMap((texto) => palavras(texto ?? "")).join(" ");
   return palavras(termo)
     .filter((palavra) => palavra.length >= 2)
-    .every((palavra) => onde.includes(palavra));
+    .some((palavra) => onde.includes(palavra));
 }

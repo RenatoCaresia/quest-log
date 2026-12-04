@@ -61,7 +61,8 @@ describe("temAVer, tabela de decisão", () => {
     ["acento e maiúscula no termo", true, "SERTÃO", ["Grande Sertao: Veredas"]],
     ["palavra ainda sendo digitada", true, "dun", ["Duna"]],
     ["texto que a fonte não informou", true, "duna", [null, undefined, "Duna"]],
-    ["uma palavra falta", false, "duna tolkien", ["Dune", "Duna", "Frank Herbert"]],
+    ["só uma das palavras", true, "duna tolkien", ["Dune", "Duna", "Frank Herbert"]],
+    ["nenhuma das palavras", false, "hobbit tolkien", ["Dune", "Duna", "Frank Herbert"]],
   ] as const)("temAVer_%s_Aparece%s", (_caso, esperado, termo, textos) => {
     // Arrange: termo e textos da linha da tabela
 
