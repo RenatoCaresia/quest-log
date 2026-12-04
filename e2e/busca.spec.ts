@@ -206,14 +206,19 @@ for (const [tela, tamanho] of [
         [".capa-vhs", ".item-do-backlog-titulo", ".item-do-backlog-status"].map((parte) => item.locator(parte).boundingBox()),
       );
       if (!capa || !titulo || !status) throw new Error("o item do Backlog não tem capa, título ou status na tela");
+      // O símbolo da mídia num tamanho que dá para reconhecer (04/12/2026).
+      const tamanhoDoSimbolo = async (parte: string) => (await item.locator(`${parte} svg`).first().boundingBox())?.width;
       if (tela === "celular") {
         expect(capa.width).toBeLessThan(60);
         expect(titulo.x).toBeGreaterThanOrEqual(capa.x + capa.width);
         expect(status.x).toBeGreaterThanOrEqual(titulo.x + titulo.width);
+        expect(await tamanhoDoSimbolo(".item-do-backlog-meta")).toBe(18);
       } else {
         expect(capa.width).toBeGreaterThan(100);
         expect(titulo.y).toBeGreaterThanOrEqual(capa.y + capa.height);
         expect(status.y).toBeGreaterThanOrEqual(titulo.y + titulo.height);
+        expect(await tamanhoDoSimbolo(".capa-vhs-selo")).toBe(18);
+        expect(await tamanhoDoSimbolo(".item-do-backlog-status")).toBe(16);
       }
     });
 
