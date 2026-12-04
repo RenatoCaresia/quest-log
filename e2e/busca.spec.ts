@@ -198,6 +198,25 @@ for (const [tela, tamanho] of [
       await expect(lista.getByText("Duna, filme, 2021, Quero")).toBeAttached();
     });
 
+    // "O Backlog em cada tela" (docs/features/ql-03-adicionar.feature): a posição de cada parte.
+    await test.step(tela === "celular" ? "no celular, uma linha com o status à direita" : "no computador, a capa com o título e o status embaixo", async () => {
+      const item = page.getByRole("list", { name: "Seu backlog" }).getByRole("listitem").first();
+      await esperarAsCapasEntrarem(page);
+      const [capa, titulo, status] = await Promise.all(
+        [".capa-vhs", ".item-do-backlog-titulo", ".item-do-backlog-status"].map((parte) => item.locator(parte).boundingBox()),
+      );
+      if (!capa || !titulo || !status) throw new Error("o item do Backlog não tem capa, título ou status na tela");
+      if (tela === "celular") {
+        expect(capa.width).toBeLessThan(60);
+        expect(titulo.x).toBeGreaterThanOrEqual(capa.x + capa.width);
+        expect(status.x).toBeGreaterThanOrEqual(titulo.x + titulo.width);
+      } else {
+        expect(capa.width).toBeGreaterThan(100);
+        expect(titulo.y).toBeGreaterThanOrEqual(capa.y + capa.height);
+        expect(status.y).toBeGreaterThanOrEqual(titulo.y + titulo.height);
+      }
+    });
+
     await test.step("o Backlog sem problemas de acessibilidade", async () => {
       await esperarAsCapasEntrarem(page);
       const analise = await new AxeBuilder({ page }).analyze();
