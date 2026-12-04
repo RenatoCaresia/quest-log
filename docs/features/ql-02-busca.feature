@@ -125,10 +125,12 @@ Funcionalidade: Buscar filmes, séries, jogos e livros num campo só
       Então vejo 10 filmes, e não 7
 
   Regra: filmes, séries e livros têm a ver com o que busquei
-    # Cada palavra buscada, de 2 letras ou mais, está no título, no título original, no título
-    # de uma edição ou no autor. Nos jogos a regra não vale: o IGDB acha jogos pelos apelidos.
+    # Pelo menos uma palavra buscada, de 2 letras ou mais, está no título, no título original, no
+    # título de uma edição ou no autor. Começou como "cada palavra", mas assim o "Grande sertão",
+    # do Guimarães Rosa, sumia da busca "grande sertão veredas" (Renato, 04/12/2026).
+    # Nos jogos a regra não vale: o IGDB acha jogos pelos apelidos.
 
-    Esquema do Cenário: As palavras buscadas estão no resultado
+    Esquema do Cenário: Alguma palavra buscada está no resultado
       Quando busco <termo>
       Então <resultado> <aparece>
 
@@ -144,6 +146,7 @@ Funcionalidade: Buscar filmes, séries, jogos e livros num campo só
         | "herbert"         | o livro "Dune", de Frank Herbert                            | aparece     |
         | "duna herbert"    | o livro "Dune", de Frank Herbert                            | aparece     |
         | "duna"            | o livro "Born a Crime", sem "duna" no título nem no autor   | não aparece |
+        | "grande sertão veredas" | o livro "Grande sertão", do Guimarães Rosa            | aparece     |
 
     Cenário: Nos jogos, vale o que o IGDB acha
       Dado que o IGDB acha um jogo por um apelido, como "gta 5"
