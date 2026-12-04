@@ -822,23 +822,49 @@ body {
     border-color: var(--color-ametista);
   }
 
-  /* ---------- A capa de fita VHS (04/12/2026): o estojo com a arte, a lombada e o selo ---------- */
-  /* No celular, só a arte, pequena, como a da busca; a partir de 768 px, o estojo inteiro. */
+  /* ---------- A capa de fita VHS (04/12/2026): o estojo com a lombada, a arte e o selo ---------- */
+  /* A capa tem a luz de um estojo de papelão sob uma lâmpada (a opção B, escolhida pelo
+     Renato em 04/12/2026, no lugar das linhas de CRT): luz quente vindo de cima, cantos mais
+     escuros e nenhum reflexo. A lombada é iluminada do mesmo jeito. Quando a capa sobe (com
+     o mouse no computador ou o dedo no celular), ela chega mais perto da luz e clareia. */
   .capa-vhs {
     position: relative;
     display: block;
   }
 
-  .capa-vhs-fita,
-  .capa-vhs-lombada,
-  .capa-vhs-selo {
-    display: none;
-  }
-
   .capa-vhs-estojo {
     position: relative;
-    z-index: 1;
     display: flex;
+    box-sizing: border-box;
+    padding: 3px 3px 3px 0;
+    border: 2px solid #06050a;
+    border-radius: 5px;
+    background: #0b0812;
+    box-shadow:
+      0 10px 18px -12px var(--cor-da-midia),
+      0 6px 12px rgb(0 0 0 / 0.45);
+  }
+
+  .capa-vhs-lombada {
+    position: relative;
+    width: 7px;
+    flex-shrink: 0;
+    margin-right: 3px;
+    overflow: hidden;
+    border-radius: 3px 0 0 3px;
+    background: linear-gradient(180deg, var(--cor-da-midia), color-mix(in srgb, var(--cor-da-midia) 70%, transparent));
+    box-shadow: inset -1.5px 0 0 #06050a;
+  }
+
+  .capa-vhs-lombada::after {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgb(255 236 210 / 0.38), transparent 30%, transparent 65%, rgb(0 0 0 / 0.35)),
+      linear-gradient(90deg, rgb(255 255 255 / 0.16), rgb(0 0 0 / 0.22));
+    content: "";
+    opacity: 0.85;
+    transition: opacity 0.35s;
   }
 
   .capa-vhs-arte {
@@ -849,9 +875,8 @@ body {
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    border-radius: 5px;
+    border-radius: 2px;
     background: linear-gradient(165deg, var(--cor-da-midia), var(--color-superficie-2) 90%);
-    box-shadow: 0 0 0 1px #06050a;
     color: var(--color-fundo);
   }
 
@@ -861,48 +886,72 @@ body {
     object-fit: cover;
   }
 
-  /* As linhas de varredura da TV e o brilho do plástico do estojo, por cima da arte. */
-  .capa-vhs-arte::after {
+  /* A luz por cima da arte: o ::before é a luz de sempre; o ::after, a luz mais forte de
+     quando a capa sobe. */
+  .capa-vhs-arte::before {
     position: absolute;
     inset: 0;
     background:
-      repeating-linear-gradient(0deg, rgb(0 0 0 / 0.24) 0 1px, transparent 1px 3px),
-      linear-gradient(115deg, rgb(255 255 255 / 0.14) 0%, transparent 30% 64%, rgb(255 255 255 / 0.05) 80%, transparent 92%);
+      radial-gradient(95% 55% at 50% -8%, rgb(255 236 210 / 0.26), transparent 70%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 30%, transparent 60%, rgb(0 0 0 / 0.4)),
+      radial-gradient(150% 110% at 50% 45%, transparent 58%, rgb(0 0 0 / 0.38));
+    box-shadow: inset 0 1px 0 rgb(255 240 220 / 0.22);
     content: "";
     pointer-events: none;
   }
 
-  /* ---------- Backlog (QL-03): linhas no celular, capas VHS pequenas no computador ---------- */
+  .capa-vhs-arte::after {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(90% 50% at 50% -6%, rgb(255 236 210 / 0.24), transparent 72%);
+    content: "";
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+
+  /* No celular, o símbolo da mídia fica ao lado do ano, e não num selo em cima da capa. */
+  .capa-vhs-selo {
+    display: none;
+  }
+
+  /* ---------- Backlog (QL-03): lista com capas no celular, grade de capas no computador ---------- */
   .lista-do-backlog {
     display: grid;
-    gap: 6px;
     margin: 0;
     padding: 4px 0 0;
     list-style: none;
   }
 
+  /* No celular, cada item é uma linha: a capa à esquerda, e o título, a mídia, o ano e o
+     status à direita. */
   .item-do-backlog {
-    display: flex;
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: 16px;
+    row-gap: 6px;
     min-width: 0;
-    align-items: center;
-    gap: 12px;
-    padding: 6px 10px 6px 6px;
-    border: 2px solid var(--cor-da-midia);
-    border-radius: 12px;
-    background: var(--color-superficie);
+    padding: 10px 4px;
+    border-bottom: 1px solid #16121d;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .item-do-backlog:last-child {
+    border-bottom: 0;
   }
 
   .item-do-backlog .capa-vhs {
-    width: 36px;
-    flex-shrink: 0;
+    grid-row: 1 / 3;
+    align-self: center;
   }
 
   .item-do-backlog-texto {
     display: flex;
     min-width: 0;
-    flex: 1;
     flex-direction: column;
-    gap: 3px;
+    align-self: end;
+    gap: 6px;
   }
 
   .item-do-backlog-titulo {
@@ -911,7 +960,7 @@ body {
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     color: var(--color-creme);
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 700;
     line-height: 1.25;
     overflow-wrap: anywhere;
@@ -926,33 +975,26 @@ body {
   }
 
   .item-do-backlog-meta svg {
+    flex-shrink: 0;
     color: var(--cor-da-midia);
   }
 
-  /* No celular, o status é uma etiqueta à direita; em andamento, com um fundo leve. */
+  /* O status vem embaixo, na cor da mídia. No computador, com o símbolo; no celular, o
+     símbolo já está ao lado do ano. */
   .item-do-backlog-status {
-    display: inline-flex;
-    height: 28px;
-    box-sizing: border-box;
-    flex-shrink: 0;
+    display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 0 9px;
-    border: 1.5px solid var(--cor-da-midia);
-    border-radius: 7px;
-    color: var(--color-creme);
-    font-size: 11px;
+    align-self: start;
+    gap: 7px;
+    color: var(--cor-da-midia);
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 1.2px;
+    letter-spacing: 1.5px;
     text-transform: uppercase;
   }
 
   .item-do-backlog-status svg {
     display: none;
-  }
-
-  .item-do-backlog[data-em-andamento] .item-do-backlog-status {
-    background: color-mix(in srgb, var(--cor-da-midia) 22%, transparent);
   }
 
   @media (width >= 48rem) {
@@ -962,87 +1004,33 @@ body {
     }
 
     .item-do-backlog {
+      display: flex;
       flex-direction: column;
       align-items: stretch;
       gap: 10px;
       padding: 0;
       border: 0;
-      background: none;
     }
 
-    .item-do-backlog .capa-vhs {
-      width: auto;
-      padding-top: 22px;
-    }
-
-    /* A fita fica atrás do estojo e aparece saindo dele quando o mouse passa. */
-    .capa-vhs-fita {
-      position: absolute;
-      z-index: 0;
-      top: 22px;
-      right: 10%;
-      left: 16%;
-      display: block;
-      height: 58px;
-      box-sizing: border-box;
-      border: 2px solid #06050a;
-      border-radius: 4px;
-      background: #1b1722;
-    }
-
-    .capa-vhs-etiqueta {
-      position: absolute;
-      top: 4px;
-      right: 6px;
-      left: 6px;
-      height: 13px;
-      box-sizing: border-box;
-      border: 1px solid #06050a;
-      border-left: 6px solid var(--cor-da-midia);
-      border-radius: 1px;
-      background: var(--color-creme);
-    }
-
-    .capa-vhs-janela {
-      position: absolute;
-      top: 22px;
-      right: 22%;
-      left: 22%;
-      display: flex;
-      height: 18px;
-      box-sizing: border-box;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 2px;
-      border: 1.5px solid #06050a;
-      border-radius: 3px;
-      background: #0b0812;
+    /* Na grade, a capa ocupa a largura toda, e o texto fica embaixo dela, alinhado à esquerda. */
+    .item-do-backlog .capa-vhs,
+    .item-do-backlog-texto {
+      align-self: stretch;
     }
 
     .capa-vhs-estojo {
-      box-sizing: border-box;
       padding: 5px 5px 5px 0;
-      border: 2px solid #06050a;
       border-radius: 6px;
-      background: #0b0812;
       box-shadow:
         0 14px 26px -16px var(--cor-da-midia),
         0 10px 18px rgb(0 0 0 / 0.45);
     }
 
     .capa-vhs-lombada {
-      display: block;
       width: 10px;
-      flex-shrink: 0;
       margin-right: 5px;
       border-radius: 4px 0 0 4px;
-      background: linear-gradient(180deg, var(--cor-da-midia), color-mix(in srgb, var(--cor-da-midia) 70%, transparent));
       box-shadow: inset -2px 0 0 #06050a;
-    }
-
-    .capa-vhs-arte {
-      border-radius: 2px;
-      box-shadow: none;
     }
 
     /* O selo com o símbolo da mídia: maior desde 04/12/2026, porque em 12 px não dava
@@ -1064,40 +1052,44 @@ body {
       color: var(--color-fundo);
     }
 
-    .item-do-backlog-meta {
-      display: none;
+    .item-do-backlog-titulo {
+      font-size: 15px;
     }
 
-    /* No computador, o status vem embaixo do título, com o ícone, na cor da mídia. */
-    .item-do-backlog-status,
-    .item-do-backlog[data-em-andamento] .item-do-backlog-status {
-      height: auto;
-      padding: 0;
-      border: 0;
-      background: none;
-      gap: 7px;
-      color: var(--cor-da-midia);
-      font-size: 12px;
-      letter-spacing: 1.5px;
+    .item-do-backlog-meta {
+      display: none;
     }
 
     .item-do-backlog-status svg {
       display: block;
     }
+
+    .item-do-backlog:hover .capa-vhs-arte::after,
+    .item-do-backlog:hover .capa-vhs-lombada::after {
+      opacity: 1;
+    }
   }
 
-  @media (width >= 48rem) and (prefers-reduced-motion: no-preference) {
-    .capa-vhs-fita,
+  /* O dedo no celular (e o clique no computador) também acende a luz mais forte. */
+  .item-do-backlog:active .capa-vhs-arte::after,
+  .item-do-backlog:active .capa-vhs-lombada::after {
+    opacity: 1;
+  }
+
+  /* O movimento: a capa sobe um pouco e inclina, com o dedo ou com o mouse. */
+  @media (prefers-reduced-motion: no-preference) {
     .capa-vhs-estojo {
       transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
     }
 
+    .item-do-backlog:active .capa-vhs-estojo {
+      transform: translateY(-3px) rotate(-2deg);
+    }
+  }
+
+  @media (width >= 48rem) and (prefers-reduced-motion: no-preference) {
     .item-do-backlog:hover .capa-vhs-estojo {
       transform: translateY(-3px) rotate(-1.5deg);
-    }
-
-    .item-do-backlog:hover .capa-vhs-fita {
-      transform: translateY(-20px);
     }
   }
 

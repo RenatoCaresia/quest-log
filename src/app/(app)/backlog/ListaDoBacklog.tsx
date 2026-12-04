@@ -6,6 +6,7 @@ import { rotuloDoItem, type ItemDoBacklog } from "@/lib/backlog/lista";
 import { CapaVhs } from "../busca/CapaVhs";
 import { INFO_DAS_MIDIAS } from "../busca/midias";
 import { PrateleiraVazia } from "../busca/PecasDaBusca";
+import { AtivarToque } from "./AtivarToque";
 
 /**
  * A lista do Backlog (QL-03): o que a pessoa adicionou, do mais recente para o mais antigo.
@@ -29,29 +30,33 @@ export function ListaDoBacklog({ itens }: { itens: readonly ItemDoBacklog[] }) {
   }
 
   return (
-    <ul aria-label="Seu backlog" className="lista-do-backlog">
-      {itens.map((item, posicao) => {
-        const info = INFO_DAS_MIDIAS[item.midia];
-        const estilo = { "--cor-da-midia": info.cor, animationDelay: `${Math.min(posicao, 12) * 30}ms` } as CSSProperties;
-        return (
-          <li key={item.id} className="item-do-backlog" data-em-andamento={item.status === "em_andamento" || undefined} style={estilo}>
-            {/* O desenho é só visual; o leitor de tela lê o nome do item, com o status. */}
-            <span className="sr-only">{rotuloDoItem(item)}</span>
-            <CapaVhs resultado={item} />
-            <span aria-hidden="true" className="item-do-backlog-texto">
-              <span className="item-do-backlog-titulo">{item.titulo}</span>
-              <span className="item-do-backlog-meta">
-                <Icone nome={info.icone} tamanho={18} />
-                {item.ano}
+    <>
+      {/* Para a capa responder ao dedo também no iPhone. */}
+      <AtivarToque />
+      <ul aria-label="Seu backlog" className="lista-do-backlog">
+        {itens.map((item, posicao) => {
+          const info = INFO_DAS_MIDIAS[item.midia];
+          const estilo = { "--cor-da-midia": info.cor, animationDelay: `${Math.min(posicao, 12) * 30}ms` } as CSSProperties;
+          return (
+            <li key={item.id} className="item-do-backlog" data-em-andamento={item.status === "em_andamento" || undefined} style={estilo}>
+              {/* O desenho é só visual; o leitor de tela lê o nome do item, com o status. */}
+              <span className="sr-only">{rotuloDoItem(item)}</span>
+              <CapaVhs resultado={item} />
+              <span aria-hidden="true" className="item-do-backlog-texto">
+                <span className="item-do-backlog-titulo">{item.titulo}</span>
+                <span className="item-do-backlog-meta">
+                  <Icone nome={info.icone} tamanho={18} />
+                  {item.ano ? `${info.nome} · ${item.ano}` : info.nome}
+                </span>
               </span>
-            </span>
-            <span aria-hidden="true" className="item-do-backlog-status">
-              <Icone nome={info.icone} tamanho={16} />
-              {nomeDoStatus(item.status, item.midia)}
-            </span>
-          </li>
-        );
-      })}
-    </ul>
+              <span aria-hidden="true" className="item-do-backlog-status">
+                <Icone nome={info.icone} tamanho={16} />
+                {nomeDoStatus(item.status, item.midia)}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 }

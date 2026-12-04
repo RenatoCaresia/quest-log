@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useId, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
 import { statusNaTela, type AcoesDoBacklog } from "@/lib/backlog/na-busca";
 import { useBacklogDaBusca } from "@/lib/backlog/useBacklogDaBusca";
@@ -27,7 +28,12 @@ type Props = {
  */
 export function CampoDaEstante({ atual, pedir, acoes }: Props) {
   const [termo, setTermo] = useState("");
-  const [aberta, setAberta] = useState(false);
+  // O painel lembra em que página foi aberto: se o endereço muda (um link de dentro dele,
+  // como o "Ver o backlog", leva a outra página sem tirar o foco da busca), ele fecha.
+  const caminho = usePathname() ?? "";
+  const [abertaEm, setAbertaEm] = useState<string | null>(null);
+  const aberta = abertaEm !== null && abertaEm === caminho;
+  const setAberta = (abrir: boolean) => setAbertaEm(abrir ? caminho : null);
   const { estado, resposta, digitar, tentarDeNovo } = useBusca({ pedir });
   const backlog = useBacklogDaBusca(acoes);
   const campo = useRef<HTMLInputElement>(null);

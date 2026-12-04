@@ -209,9 +209,11 @@ for (const [tela, tamanho] of [
       // O símbolo da mídia num tamanho que dá para reconhecer (04/12/2026).
       const tamanhoDoSimbolo = async (parte: string) => (await item.locator(`${parte} svg`).first().boundingBox())?.width;
       if (tela === "celular") {
-        expect(capa.width).toBeLessThan(60);
+        // A capa VHS à esquerda; o título, a mídia com o ano e o status à direita, um embaixo do outro.
+        expect(capa.width).toBeGreaterThan(70);
         expect(titulo.x).toBeGreaterThanOrEqual(capa.x + capa.width);
-        expect(status.x).toBeGreaterThanOrEqual(titulo.x + titulo.width);
+        expect(status.y).toBeGreaterThanOrEqual(titulo.y + titulo.height);
+        expect(Math.abs(status.x - titulo.x)).toBeLessThanOrEqual(1);
         expect(await tamanhoDoSimbolo(".item-do-backlog-meta")).toBe(18);
       } else {
         expect(capa.width).toBeGreaterThan(100);
@@ -220,6 +222,27 @@ for (const [tela, tamanho] of [
         expect(await tamanhoDoSimbolo(".capa-vhs-selo")).toBe(18);
         expect(await tamanhoDoSimbolo(".item-do-backlog-status")).toBe(16);
       }
+    });
+
+    // "A capa responde ao toque no celular": encostar sobe e inclina a capa; soltar a devolve.
+    // No computador, o mesmo acontece com o mouse em cima. Nada sai de dentro do estojo.
+    await test.step(tela === "celular" ? "a capa sobe e inclina com o dedo" : "a capa sobe e inclina com o mouse", async () => {
+      const item = page.getByRole("list", { name: "Seu backlog" }).getByRole("listitem").first();
+      const estojo = item.locator(".capa-vhs-estojo");
+      const posicao = () =>
+        estojo.evaluate((elemento) => {
+          const matriz = new DOMMatrix(getComputedStyle(elemento).transform);
+          return { sobe: Math.round(matriz.m42), inclina: matriz.m12 < 0 };
+        });
+      const caixa = await estojo.boundingBox();
+      if (!caixa) throw new Error("a capa não apareceu");
+      await page.mouse.move(caixa.x + caixa.width / 2, caixa.y + caixa.height / 2);
+      if (tela === "celular") await page.mouse.down();
+      await expect.poll(posicao).toEqual({ sobe: -3, inclina: true });
+      await expect(item.locator(".capa-vhs-fita")).toHaveCount(0);
+      if (tela === "celular") await page.mouse.up();
+      await page.mouse.move(0, 0);
+      await expect.poll(posicao).toEqual({ sobe: 0, inclina: false });
     });
 
     await test.step("o Backlog sem problemas de acessibilidade", async () => {

@@ -78,15 +78,22 @@ Funcionalidade: Adicionar um resultado da busca ao meu backlog
       E cada um mostra a capa, o título, a mídia e o status
 
     Esquema do Cenário: O Backlog em cada tela
-      # Aprovado pelo Renato em 04/12/2026, junto com a lista compacta da busca.
+      # Aprovado pelo Renato em 04/12/2026, junto com a lista compacta da busca. No mesmo dia,
+      # o celular passou a mostrar a capa VHS à esquerda, como a do computador.
       Dado que adicionei o filme "Duna"
       Quando abro o Backlog no <aparelho>
       Então vejo <como>
 
       Exemplos:
-        | aparelho   | como                                                               |
-        | celular    | uma lista compacta, como a da busca, com o status à direita        |
-        | computador | uma grade de capas VHS pequenas, com o título e o status embaixo   |
+        | aparelho   | como                                                                                |
+        | celular    | uma lista com a capa VHS à esquerda e o título, a mídia, o ano e o status à direita |
+        | computador | uma grade de capas VHS pequenas, com o título e o status embaixo                    |
+
+    Cenário: A capa responde ao toque no celular
+      Dado que estou no Backlog, no celular
+      Quando encosto o dedo num item
+      Então a capa sobe um pouco, inclina e clareia, como com o mouse no computador
+      E volta para o lugar quando tiro o dedo
 
     Cenário: O backlog vazio convida a buscar
       Dado que ainda não adicionei nada
