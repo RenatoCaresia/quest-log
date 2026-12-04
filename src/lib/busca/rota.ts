@@ -1,4 +1,5 @@
 // A regra da rota /api/busca (QL-02): só quem entrou busca.
+import type { StatusDoItem } from "@/domain/backlog/status";
 import { buscar, type Fontes, type RespostaDaBusca } from "./buscar";
 
 export type PedidoDeBusca = {
@@ -7,6 +8,8 @@ export type PedidoDeBusca = {
   termo: string | null;
   /** Uma função, e não as fontes prontas: sem login, nem as fontes são montadas. */
   fontes: () => Fontes;
+  /** O status no backlog de quem buscou, para cada id de resultado que já está lá (QL-03). */
+  statusNoBacklog?: (ids: string[]) => Promise<Record<string, StatusDoItem>>;
 };
 
 export type RespostaDaRota = { status: number; corpo: RespostaDaBusca | { erro: string } };

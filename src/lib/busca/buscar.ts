@@ -1,4 +1,5 @@
 // A busca que junta as três fontes (QL-02, docs/features/ql-02-busca.feature).
+import type { StatusDoItem } from "@/domain/backlog/status";
 import { intercalar } from "./intercalar";
 import { tituloOriginalParaJogos } from "./jogos";
 import { POR_FONTE, type Midia, type ResultadoDaBusca } from "./resultado";
@@ -13,6 +14,8 @@ export type RespostaDaBusca = {
   resultados: ResultadoDaBusca[];
   /** As mídias cuja fonte falhou ou demorou demais, para o aviso e o filtro "fora do ar". */
   foraDoAr: Midia[];
+  /** O que já está no backlog de quem buscou, pelo id do resultado (a rota preenche; QL-03). */
+  noBacklog?: Record<string, StatusDoItem>;
 };
 
 /**

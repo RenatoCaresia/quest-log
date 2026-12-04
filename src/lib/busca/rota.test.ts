@@ -59,4 +59,19 @@ describe("responderBusca", () => {
     expect(resposta).toEqual({ status: 200, corpo: { resultados: [], foraDoAr: [] } });
     expect(fontes.filmes).not.toHaveBeenCalled();
   });
+
+  it("responderBusca_ComLogin_DizOQueJaEstaNoBacklog", async () => {
+    // Arrange: o filme "Duna" já está no backlog, sendo assistido
+    const fontes = fontesDeMentira();
+    const statusNoBacklog = vi.fn().mockResolvedValue({ "tmdb-filme-438631": "em_andamento" });
+
+    // Act
+    const resposta = await responderBusca({ logado: true, termo: "duna", fontes: () => fontes, statusNoBacklog });
+
+    // Assert
+    expect({ consultou: statusNoBacklog.mock.calls.map(([ids]) => ids), corpo: resposta.corpo }).toEqual({
+      consultou: [["tmdb-filme-438631"]],
+      corpo: { resultados: [duna], foraDoAr: [], noBacklog: { "tmdb-filme-438631": "em_andamento" } },
+    });
+  });
 });
