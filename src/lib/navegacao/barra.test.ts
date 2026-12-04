@@ -220,4 +220,23 @@ describe("teclaTravada", () => {
     // Assert
     expect(tecla).toBe("quests");
   });
+
+  // Tabela de decisão: o endereço aberto × a tecla apertada (e onde ela foi apertada).
+  it.each([
+    ["/inicio", null, "inicio"],
+    ["/backlog/duna", null, "backlog"],
+    ["/quests", null, "quests"],
+    ["/busca", null, null],
+    ["/perfil", null, null],
+    ["/inicio", { tela: "inicio", caminho: "/inicio" }, "inicio"],
+    ["/busca", { tela: "quests", caminho: "/busca" }, "quests"],
+    ["/backlog", { tela: "backlog", caminho: "/inicio" }, "backlog"],
+    ["/perfil", { tela: "backlog", caminho: "/inicio" }, null],
+  ] as const)("teclaTravada_Em%sComAperto%o_%s", (caminho, apertada, esperada) => {
+    // Act
+    const tecla = teclaTravada(caminho, apertada);
+
+    // Assert
+    expect(tecla).toBe(esperada);
+  });
 });
