@@ -2,7 +2,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(8);
+select plan(10);
 
 -- A Ana e o Bruno, duas contas do Quest Log.
 insert into auth.users (id, email) values
@@ -56,6 +56,17 @@ select lives_ok(
   $$insert into public.itens_do_backlog (id_na_fonte, midia, titulo, autoria, ano)
     values ('ol-OL893415W', 'livro', 'Duna', 'Frank Herbert', 1965)$$,
   'o livro "Duna" entra também: o mesmo título em outra mídia é outro item'
+);
+
+-- Desfazer, logo depois de adicionar.
+select lives_ok(
+  $$delete from public.itens_do_backlog where id_na_fonte = 'ol-OL893415W'$$,
+  'a Ana tira o livro do backlog dela (o "Desfazer" do aviso)'
+);
+-- Um delete barrado pelo RLS não dá erro, só não apaga: por isso, confere que saiu.
+select is_empty(
+  $$select 1 from public.itens_do_backlog where id_na_fonte = 'ol-OL893415W'$$,
+  'o livro não está mais no backlog da Ana'
 );
 reset role;
 
