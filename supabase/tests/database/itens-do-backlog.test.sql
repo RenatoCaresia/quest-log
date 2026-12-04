@@ -2,7 +2,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(15);
+select plan(18);
 
 -- A Ana e o Bruno, duas contas do Quest Log.
 insert into auth.users (id, email) values
@@ -70,6 +70,25 @@ select throws_ok(
   '23514',
   null,
   'só entram as quatro mídias: filme, série, jogo e livro'
+);
+select lives_ok(
+  $$insert into public.itens_do_backlog (id_na_fonte, midia, titulo, capa)
+    values ('igdb-2000', 'jogo', 'Dune 2000', 'https://images.igdb.com/igdb/image/upload/t_cover_big/co2abc.jpg')$$,
+  'a capa do IGDB entra'
+);
+select throws_ok(
+  $$insert into public.itens_do_backlog (id_na_fonte, midia, titulo, capa)
+    values ('igdb-2001', 'jogo', 'Dune 2001', 'https://rastreador.exemplo/pixel.gif')$$,
+  '23514',
+  null,
+  'uma capa de fora das três fontes não entra (ela vira uma imagem na tela)'
+);
+select throws_ok(
+  $$insert into public.itens_do_backlog (id_na_fonte, midia, titulo, capa)
+    values ('tmdb-filme-1', 'filme', 'Duna', 'http://image.tmdb.org/t/p/w342/duna.jpg')$$,
+  '23514',
+  null,
+  'a capa só entra com https'
 );
 
 -- Desfazer, logo depois de adicionar.
