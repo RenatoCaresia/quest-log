@@ -62,4 +62,14 @@ describe("destinoNaGrade", () => {
     // Assert: não pula para o lado, para o último
     expect(destino).toBe(10);
   });
+
+  it("destinoNaGrade_SetaParaAEsquerda_VaiParaOAnterior", () => {
+    // Arrange: o foco no quarto
+
+    // Act
+    const destino = destinoNaGrade("ArrowLeft", 3, 12, 2);
+
+    // Assert
+    expect(destino).toBe(2);
+  });
 });
