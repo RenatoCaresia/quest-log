@@ -76,8 +76,8 @@ describe("criarFontes", () => {
 
     // Assert
     expect({ filmes, series, jogos, livros }).toEqual({
-      filmes: converterFilmesDoTmdb(filmesDuna),
-      series: converterSeriesDoTmdb(seriesDuna),
+      filmes: converterFilmesDoTmdb(filmesDuna, "duna"),
+      series: converterSeriesDoTmdb(seriesDuna, "duna"),
       jogos: converterJogosDoIgdb(jogosDune),
       livros: converterLivrosDaOpenLibrary(livrosDuna),
     });

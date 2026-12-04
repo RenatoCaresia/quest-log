@@ -1,6 +1,7 @@
 // Adaptador do TMDB (filmes e séries) para o formato único da busca.
 import type { FonteDaBusca } from "../buscar";
 import { notaDoPublico } from "../nota";
+import { temAVer } from "../relevancia";
 import { POR_FONTE, type ResultadoDaBusca } from "../resultado";
 import { pedirJson, TEMPO_LIMITE } from "./pedir";
 
@@ -41,8 +42,10 @@ function eCadastroSolto(obra: ObraDoTmdb): boolean {
   return !obra.poster && !obra.avaliacoes;
 }
 
-function converterObras(obras: ObraDoTmdb[], midia: "filme" | "serie"): ResultadoDaBusca[] {
-  const aparecem = obras.filter((obra) => !eCadastroSolto(obra));
+function converterObras(obras: ObraDoTmdb[], midia: "filme" | "serie", termo: string): ResultadoDaBusca[] {
+  const aparecem = obras.filter(
+    (obra) => !eCadastroSolto(obra) && temAVer(termo, [obra.titulo, obra.tituloOriginal]),
+  );
   return aparecem.slice(0, POR_FONTE).map((obra) => ({
     id: `tmdb-${midia}-${obra.id}`,
     midia,
@@ -55,8 +58,8 @@ function converterObras(obras: ObraDoTmdb[], midia: "filme" | "serie"): Resultad
   }));
 }
 
-/** Converte a resposta de /search/movie para o formato único da busca. */
-export function converterFilmesDoTmdb(resposta: { results: FilmeDoTmdb[] }): ResultadoDaBusca[] {
+/** Converte a resposta de /search/movie para o formato único da busca, só com o que tem a ver com o termo. */
+export function converterFilmesDoTmdb(resposta: { results: FilmeDoTmdb[] }, termo: string): ResultadoDaBusca[] {
   const obras = resposta.results.filter((filme) => !filme.video).map((filme) => ({
     id: filme.id,
     titulo: filme.title,
@@ -66,7 +69,7 @@ export function converterFilmesDoTmdb(resposta: { results: FilmeDoTmdb[] }): Res
     nota: filme.vote_average,
     avaliacoes: filme.vote_count,
   }));
-  return converterObras(obras, "filme");
+  return converterObras(obras, "filme", termo);
 }
 
 export type SerieDoTmdb = {
@@ -79,8 +82,8 @@ export type SerieDoTmdb = {
   vote_count?: number;
 };
 
-/** Converte a resposta de /search/tv para o formato único da busca. */
-export function converterSeriesDoTmdb(resposta: { results: SerieDoTmdb[] }): ResultadoDaBusca[] {
+/** Converte a resposta de /search/tv para o formato único da busca, só com o que tem a ver com o termo. */
+export function converterSeriesDoTmdb(resposta: { results: SerieDoTmdb[] }, termo: string): ResultadoDaBusca[] {
   const obras = resposta.results.map((serie) => ({
     id: serie.id,
     titulo: serie.name,
@@ -90,7 +93,7 @@ export function converterSeriesDoTmdb(resposta: { results: SerieDoTmdb[] }): Res
     nota: serie.vote_average,
     avaliacoes: serie.vote_count,
   }));
-  return converterObras(obras, "serie");
+  return converterObras(obras, "serie", termo);
 }
 
 /** Pede uma busca ao TMDB, em português e sem conteúdo adulto. */
@@ -105,10 +108,10 @@ function buscarNoTmdb<T>(tipo: "movie" | "tv", termo: string, token: string, tem
 
 /** A busca de filmes do TMDB, pronta para o orquestrador. O token fica só no servidor. */
 export function fonteDeFilmesDoTmdb(token: string, tempoLimite = TEMPO_LIMITE): FonteDaBusca {
-  return async (termo) => converterFilmesDoTmdb(await buscarNoTmdb<FilmeDoTmdb>("movie", termo, token, tempoLimite));
+  return async (termo) => converterFilmesDoTmdb(await buscarNoTmdb<FilmeDoTmdb>("movie", termo, token, tempoLimite), termo);
 }
 
 /** A busca de séries do TMDB, pronta para o orquestrador. */
 export function fonteDeSeriesDoTmdb(token: string, tempoLimite = TEMPO_LIMITE): FonteDaBusca {
-  return async (termo) => converterSeriesDoTmdb(await buscarNoTmdb<SerieDoTmdb>("tv", termo, token, tempoLimite));
+  return async (termo) => converterSeriesDoTmdb(await buscarNoTmdb<SerieDoTmdb>("tv", termo, token, tempoLimite), termo);
 }

@@ -28,7 +28,7 @@ describe("converterFilmesDoTmdb", () => {
     const resposta = filmesDuna;
 
     // Act
-    const [primeiro] = converterFilmesDoTmdb(resposta);
+    const [primeiro] = converterFilmesDoTmdb(resposta, "duna");
 
     // Assert
     expect(primeiro).toEqual({
@@ -51,7 +51,7 @@ describe("converterFilmesDoTmdb", () => {
     };
 
     // Act
-    const [filme] = converterFilmesDoTmdb(resposta);
+    const [filme] = converterFilmesDoTmdb(resposta, "duna");
 
     // Assert
     expect(filme).toMatchObject({ titulo: "Duna", ano: null, capa: null, nota: null });
@@ -62,7 +62,7 @@ describe("converterFilmesDoTmdb", () => {
     const resposta = filmesDuna;
 
     // Act
-    const resultados = converterFilmesDoTmdb(resposta);
+    const resultados = converterFilmesDoTmdb(resposta, "duna");
 
     // Assert
     expect(resultados).toHaveLength(10);
@@ -123,7 +123,7 @@ describe("converterSeriesDoTmdb", () => {
     const resposta = seriesDuna;
 
     // Act
-    const [primeira] = converterSeriesDoTmdb(resposta);
+    const [primeira] = converterSeriesDoTmdb(resposta, "duna");
 
     // Assert
     expect(primeira).toEqual({
@@ -143,7 +143,7 @@ describe("converterSeriesDoTmdb", () => {
     const resposta = seriesDuna;
 
     // Act
-    const quarta = converterSeriesDoTmdb(resposta)[3];
+    const quarta = converterSeriesDoTmdb(resposta, "duna")[3];
 
     // Assert
     expect(quarta).toMatchObject({ titulo: "Duna World News", nota: null });
@@ -160,7 +160,7 @@ describe("fonteDeFilmesDoTmdb", () => {
     const resultados = await buscarFilmes("duna");
 
     // Assert
-    expect(resultados).toEqual(converterFilmesDoTmdb(filmesDuna));
+    expect(resultados).toEqual(converterFilmesDoTmdb(filmesDuna, "duna"));
   });
 
   it("fonteDeFilmesDoTmdb_QualquerBusca_PedeEmPortuguesComOToken", async () => {
@@ -221,6 +221,6 @@ describe("fonteDeSeriesDoTmdb", () => {
     const resultados = await buscarSeries("duna");
 
     // Assert
-    expect(resultados).toEqual(converterSeriesDoTmdb(seriesDuna));
+    expect(resultados).toEqual(converterSeriesDoTmdb(seriesDuna, "duna"));
   });
 });
