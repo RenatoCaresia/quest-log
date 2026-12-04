@@ -21,6 +21,16 @@ export type LinhaDoBacklog = {
 /** As colunas que a lista pede ao banco. */
 export const COLUNAS_DA_LISTA = "id_na_fonte, midia, titulo, titulo_original, ano, autoria, capa, status, adicionado_em";
 
-export function itemDaLinha(_linha: LinhaDoBacklog): ItemDoBacklog {
-  return { id: "", midia: "filme", titulo: "", tituloOriginal: null, ano: null, autoria: null, capa: null, status: "quero", adicionadoEm: "" };
+export function itemDaLinha(linha: LinhaDoBacklog): ItemDoBacklog {
+  return {
+    id: linha.id_na_fonte,
+    midia: linha.midia,
+    titulo: linha.titulo,
+    tituloOriginal: linha.titulo_original,
+    ano: linha.ano,
+    autoria: linha.autoria,
+    capa: linha.capa,
+    status: linha.status,
+    adicionadoEm: linha.adicionado_em,
+  };
 }
