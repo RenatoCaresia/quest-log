@@ -208,4 +208,16 @@ describe("teclaTravada", () => {
     // Assert
     expect(tecla).toBe("backlog");
   });
+
+  it("teclaTravada_EnderecoMudouDepoisDoAperto_SegueOEndereco", () => {
+    // Arrange: apertei o Backlog no Início, mas depois voltei para Quests pelo navegador
+    const caminho = "/quests";
+    const apertada = { tela: "backlog", caminho: "/inicio" } as const;
+
+    // Act
+    const tecla = teclaTravada(caminho, apertada);
+
+    // Assert
+    expect(tecla).toBe("quests");
+  });
 });
