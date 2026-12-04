@@ -71,4 +71,18 @@ describe("criarBacklogDaBusca", () => {
     // Assert: a marca sai, e a capa volta a mostrar "Adicionar"
     expect(ultimo()).toEqual({ marcas: {}, aviso: { tipo: "nao_adicionou", resultado: DUNA } });
   });
+
+  it("adicionar_JaEstavaEmOutraAba_MostraOStatusDeLaSemAvisarQueEntrou", async () => {
+    // Arrange: em outra aba, a pessoa já tinha adicionado e começado a ver
+    const { backlog, ultimo, avancar } = montar({
+      adicionar: vi.fn().mockResolvedValue({ resultado: "ja_estava", status: "em_andamento" }),
+    });
+
+    // Act
+    backlog.adicionar(DUNA);
+    await avancar(0);
+
+    // Assert
+    expect(ultimo()).toEqual({ marcas: { "tmdb-filme-438631": "em_andamento" }, aviso: null });
+  });
 });
