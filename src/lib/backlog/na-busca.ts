@@ -46,6 +46,10 @@ export function criarBacklogDaBusca({ acoes, aoMudar }: Opcoes) {
           const { [resultado.id]: _, ...outras } = estado.marcas;
           mudar({ marcas: outras, aviso: { tipo: "nao_adicionou", resultado } });
         }
+        if (resposta.resultado === "ja_estava") {
+          // Não entrou agora: o aviso "entrou como Quero" seria mentira, e o Desfazer apagaria o antigo.
+          mudar({ marcas: { ...estado.marcas, [resultado.id]: resposta.status ?? "quero" }, aviso: null });
+        }
       })();
     },
     desfazer() {},
