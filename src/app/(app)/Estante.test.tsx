@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Estante } from "./Estante";
@@ -7,8 +8,16 @@ const navegacao = vi.hoisted(() => ({ caminho: "/inicio" }));
 vi.mock("next/navigation", () => ({ usePathname: () => navegacao.caminho }));
 vi.mock("@/lib/backlog/acoes", () => ({ adicionarAoBacklog: vi.fn(), tirarDoBacklog: vi.fn() }));
 vi.mock("next/link", () => ({
-  default: ({ href, children, ...resto }: ComponentProps<"a"> & { href: string }) => (
-    <a href={href} {...resto}>
+  // O jsdom não troca de página: o clique chega ao onClick do Link, e a navegação para aí.
+  default: ({ href, children, onClick, ...resto }: ComponentProps<"a"> & { href: string }) => (
+    <a
+      href={href}
+      {...resto}
+      onClick={(evento) => {
+        onClick?.(evento);
+        evento.preventDefault();
+      }}
+    >
       {children}
     </a>
   ),
@@ -18,25 +27,27 @@ function desenharEstante() {
   render(<Estante perfil={<a href="/perfil">Seu perfil</a>} sair={<button type="submit">Sair</button>} />);
 }
 
-// Critérios em docs/features/s2-02-barra-do-app.feature, regra da estante no computador.
+// Critérios em docs/features/s2-02-barra-do-app.feature, regra das teclas do deck no computador.
 describe("Estante", () => {
   beforeEach(() => {
     navegacao.caminho = "/inicio";
   });
 
-  it("estante_Sempre_TemInicioBacklogEQuestsComoLombadas", () => {
+  it("estante_Sempre_TemInicioBacklogEQuestsComoTeclas", () => {
     // Arrange
     desenharEstante();
 
     // Act
-    const lombadas = screen.getByRole("navigation", { name: "Principal" });
-    const nomes = Array.from(lombadas.querySelectorAll("a")).map((link) => link.textContent);
+    const teclas = within(screen.getByRole("navigation", { name: "Principal" })).getAllByRole("link");
 
-    // Assert
-    expect(nomes).toEqual(["Início", "Backlog", "Quests"]);
+    // Assert: o nome de cada tecla aparece uma vez só, mesmo com a legenda embaixo dela
+    expect(teclas).toHaveLength(3);
+    expect(teclas[0]).toHaveAccessibleName("Início");
+    expect(teclas[1]).toHaveAccessibleName("Backlog");
+    expect(teclas[2]).toHaveAccessibleName("Quests");
   });
 
-  it("estante_NoInicio_LombadaDoInicioEhAPaginaAtual", () => {
+  it("estante_NoInicio_TeclaDoInicioTravadaEPaginaAtual", () => {
     // Arrange
     desenharEstante();
 
@@ -45,20 +56,51 @@ describe("Estante", () => {
 
     // Assert
     expect(inicio).toHaveAttribute("aria-current", "page");
+    expect(inicio).toHaveAttribute("data-travada", "true");
   });
 
-  it("estante_NaBusca_NenhumaLombadaAtualEOCampoDestacado", () => {
+  it("estante_NaBusca_NenhumaTeclaTravadaEOCampoDestacado", () => {
     // Arrange
     navegacao.caminho = "/busca";
     desenharEstante();
 
     // Act
-    const lombadas = screen.getByRole("navigation", { name: "Principal" }).querySelectorAll("[aria-current]");
+    const principal = screen.getByRole("navigation", { name: "Principal" });
     const campo = screen.getByRole("combobox", { name: "Buscar filme, série, jogo ou livro" });
 
     // Assert
-    expect(lombadas).toHaveLength(0);
+    expect(principal.querySelectorAll("[aria-current]")).toHaveLength(0);
+    expect(principal.querySelectorAll("[data-travada]")).toHaveLength(0);
     expect(campo.closest(".campo-de-busca")).toHaveAttribute("data-atual");
+  });
+
+  it("estante_ApertarOBacklogNoInicio_TravaOBacklogESoltaOInicio", async () => {
+    // Arrange: o endereço continua /inicio enquanto o Backlog carrega
+    desenharEstante();
+    const backlog = screen.getByRole("link", { name: "Backlog" });
+
+    // Act
+    await userEvent.click(backlog);
+
+    // Assert: a trava muda na hora, mas a página atual só muda com o endereço
+    expect(backlog).toHaveAttribute("data-travada", "true");
+    expect(screen.getByRole("link", { name: "Início" })).not.toHaveAttribute("data-travada");
+    expect(screen.getByRole("link", { name: "Início" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("estante_CtrlCliqueNoBacklog_NaoTrava", async () => {
+    // Arrange: com o Ctrl o Backlog abre em outra aba, e esta tela fica no Início
+    desenharEstante();
+    const usuario = userEvent.setup();
+
+    // Act
+    await usuario.keyboard("{Control>}");
+    await usuario.click(screen.getByRole("link", { name: "Backlog" }));
+    await usuario.keyboard("{/Control}");
+
+    // Assert
+    expect(screen.getByRole("link", { name: "Backlog" })).not.toHaveAttribute("data-travada");
+    expect(screen.getByRole("link", { name: "Início" })).toHaveAttribute("data-travada", "true");
   });
 
   it("estante_NoPerfil_PerfilDestacado", () => {
