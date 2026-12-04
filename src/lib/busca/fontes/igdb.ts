@@ -12,15 +12,28 @@ export type JogoDoIgdb = {
   total_rating?: number;
   total_rating_count?: number;
   involved_companies?: { company: { name: string }; developer: boolean }[];
+  /** O tipo do registro no IGDB (jogo, DLC, remake...). Ver TIPOS_QUE_APARECEM. */
+  game_type?: number;
 };
 
 const API = "https://api.igdb.com/v4/games";
 const TWITCH = "https://id.twitch.tv/oauth2/token";
 const CAPA = "https://images.igdb.com/igdb/image/upload/t_cover_big";
 
-/** Converte a resposta de /v4/games para o formato único da busca. */
+/**
+ * Os tipos do IGDB que contam como jogo no backlog: jogo (0), expansão que roda sozinha (4),
+ * remake (8), remaster (9) e versão expandida (10). DLCs, expansões que precisam do jogo base,
+ * pacotes, mods, episódios, versões para outro console e atualizações ficam de fora.
+ */
+export const TIPOS_QUE_APARECEM = [0, 4, 8, 9, 10] as const;
+
+function eJogoDoBacklog(jogo: JogoDoIgdb): boolean {
+  return jogo.game_type === undefined || (TIPOS_QUE_APARECEM as readonly number[]).includes(jogo.game_type);
+}
+
+/** Converte a resposta de /v4/games para o formato único da busca, só com o que conta como jogo. */
 export function converterJogosDoIgdb(jogos: JogoDoIgdb[]): ResultadoDaBusca[] {
-  return jogos.slice(0, POR_FONTE).map((jogo) => ({
+  return jogos.filter(eJogoDoBacklog).slice(0, POR_FONTE).map((jogo) => ({
     id: `igdb-${jogo.id}`,
     midia: "jogo",
     titulo: jogo.name,
