@@ -77,6 +77,17 @@ Funcionalidade: Adicionar um resultado da busca ao meu backlog
       Então vejo os dois, do mais recente para o mais antigo
       E cada um mostra a capa, o título, a mídia e o status
 
+    Esquema do Cenário: O Backlog em cada tela
+      # Aprovado pelo Renato em 04/12/2026, junto com a lista compacta da busca.
+      Dado que adicionei o filme "Duna"
+      Quando abro o Backlog no <aparelho>
+      Então vejo <como>
+
+      Exemplos:
+        | aparelho   | como                                                               |
+        | celular    | uma lista compacta, como a da busca, com o status à direita        |
+        | computador | uma grade de capas VHS pequenas, com o título e o status embaixo   |
+
     Cenário: O backlog vazio convida a buscar
       Dado que ainda não adicionei nada
       Quando abro o Backlog
