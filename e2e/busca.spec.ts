@@ -110,10 +110,11 @@ test("busca: no celular, a lista compacta, os filtros e o aviso", async ({ page 
     await expect(lista.getByRole("button", { name: /^Adicionar Filme/ })).toHaveCount(14);
     await esperarAsCapasEntrarem(page);
     // Conta as linhas inteiras acima da barra de fitas, que fica por cima do fim da página.
-    const naTela = await lista.getByRole("listitem").evaluateAll((linhas) => {
-      const barra = document.querySelector('nav[aria-label="Principal"]')?.getBoundingClientRect().top ?? window.innerHeight;
-      return linhas.filter((linha) => linha.getBoundingClientRect().bottom <= barra).length;
-    });
+    // (O papel acha só a barra visível: a estante do computador também se chama "Principal".)
+    const barra = await page.getByRole("navigation", { name: "Principal" }).boundingBox();
+    const naTela = await lista
+      .getByRole("listitem")
+      .evaluateAll((linhas, topoDaBarra) => linhas.filter((linha) => linha.getBoundingClientRect().bottom <= topoDaBarra).length, barra?.y ?? 0);
     expect(naTela).toBeGreaterThanOrEqual(6);
   });
 });
