@@ -44,3 +44,12 @@ alter table public.itens_do_backlog
 
 create policy "cada um tira só do próprio backlog" on public.itens_do_backlog
   for delete to authenticated using ((select auth.uid()) = usuario_id);
+
+-- A mídia combina com o id que a busca dá a cada fonte (src/lib/busca/fontes/).
+alter table public.itens_do_backlog
+  add constraint itens_do_backlog_midia_da_fonte check (
+    (midia = 'filme' and id_na_fonte ~ '^tmdb-filme-[0-9]+$')
+    or (midia = 'serie' and id_na_fonte ~ '^tmdb-serie-[0-9]+$')
+    or (midia = 'jogo' and id_na_fonte ~ '^igdb-[0-9]+$')
+    or (midia = 'livro' and id_na_fonte ~ '^ol-OL[0-9]+W$')
+  );
