@@ -1,0 +1,9 @@
+// "Buscar só com o teclado", no painel de 2 colunas do computador (docs/features/ql-02-busca.feature).
+
+/** Para onde vai o foco: o índice de um resultado, o campo de busca, ou nada (tecla sem efeito). */
+export type DestinoDaTecla = number | "campo" | null;
+
+/** O destino de uma tecla numa grade de `total` resultados, em `colunas` colunas. */
+export function destinoNaGrade(_tecla: string, _atual: number, _total: number, _colunas: number): DestinoDaTecla {
+  return null;
+}
