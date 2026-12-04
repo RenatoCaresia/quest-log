@@ -27,14 +27,15 @@ function twitchEntregaToken(token = "token-da-twitch", validadeEmSegundos = 5_00
 // As respostas reais estão em tests/fixtures/igdb (gravadas com npm run respostas:gravar).
 describe("converterJogosDoIgdb", () => {
   it("converterJogosDoIgdb_HollowKnight_ViraUmResultadoCompleto", () => {
-    // Arrange: o segundo jogo da resposta é o Hollow Knight original, da Team Cherry
+    // Arrange: o primeiro jogo que sobra é o Hollow Knight original, da Team Cherry
+    // (o "Hollow Knight" que vinha antes dele na resposta é um mod, e sai)
     const jogos = jogosHollowKnight;
 
     // Act
-    const segundo = converterJogosDoIgdb(jogos)[1];
+    const [primeiro] = converterJogosDoIgdb(jogos);
 
     // Assert
-    expect(segundo).toEqual({
+    expect(primeiro).toEqual({
       id: "igdb-14593",
       midia: "jogo",
       titulo: "Hollow Knight",
@@ -47,14 +48,14 @@ describe("converterJogosDoIgdb", () => {
   });
 
   it("converterJogosDoIgdb_SemEstudioSemNota_CamposVazios", () => {
-    // Arrange: o primeiro jogo da resposta não tem estúdio nem nota
+    // Arrange: "Hollow World: Dark Knight", da resposta real, não tem estúdio nem nota
     const jogos = jogosHollowKnight;
 
     // Act
-    const resultados = () => converterJogosDoIgdb(jogos);
+    const semEstudio = converterJogosDoIgdb(jogos).find((jogo) => jogo.id === "igdb-231055");
 
     // Assert
-    expect(resultados()[0]).toMatchObject({ titulo: "Hollow Knight", autoria: null, nota: null });
+    expect(semEstudio).toMatchObject({ titulo: "Hollow World: Dark Knight", autoria: null, nota: null });
   });
 
   it("converterJogosDoIgdb_DuneSemData_AnoVazio", () => {

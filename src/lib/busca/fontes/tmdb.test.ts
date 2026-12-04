@@ -120,7 +120,7 @@ describe("converterFilmesDoTmdb, o que não aparece", () => {
 // As respostas reais para "duna", depois da regra: o que sobra e o que sai.
 describe("converterDoTmdb, respostas reais", () => {
   it("converterFilmesDoTmdb_RespostaRealDuna_SaiOCadastroSoltoEFicamDez", () => {
-    // Arrange: o sétimo filme ("Duna", sem capa, sem data e sem avaliações) sai
+    // Arrange: o oitavo filme ("Duna", sem capa, sem data e sem avaliações) sai
     const resposta = filmesDuna;
 
     // Act
@@ -132,12 +132,12 @@ describe("converterDoTmdb, respostas reais", () => {
       "tmdb-filme-693134",
       "tmdb-filme-1170608",
       "tmdb-filme-841",
+      "tmdb-filme-881460",
       "tmdb-filme-1464568",
       "tmdb-filme-783658",
+      "tmdb-filme-191720",
       "tmdb-filme-1274770",
       "tmdb-filme-1283373",
-      "tmdb-filme-881460",
-      "tmdb-filme-1230351",
     ]);
   });
 
