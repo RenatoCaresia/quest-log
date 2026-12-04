@@ -31,4 +31,14 @@ describe("destinoNaGrade", () => {
     // Assert
     expect(destino).toBe("campo");
   });
+
+  it("destinoNaGrade_SetaParaADireitaNoUltimo_FicaNoUltimo", () => {
+    // Arrange: o foco no último dos 12
+
+    // Act
+    const destino = destinoNaGrade("ArrowRight", 11, 12, 2);
+
+    // Assert
+    expect(destino).toBe(11);
+  });
 });
