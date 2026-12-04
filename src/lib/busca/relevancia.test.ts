@@ -12,4 +12,15 @@ describe("temAVer", () => {
     // Assert
     expect(aparece).toBe(true);
   });
+
+  it("temAVer_PalavrasSeparadasPorPontuacao_Aparece", () => {
+    // Arrange: o título tem dois-pontos entre as palavras buscadas
+    const textos = ["Duna: Parte Dois", "Dune: Part Two"];
+
+    // Act
+    const aparece = temAVer("duna parte dois", textos);
+
+    // Assert
+    expect(aparece).toBe(true);
+  });
 });
