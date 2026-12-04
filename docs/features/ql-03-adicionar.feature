@@ -108,7 +108,7 @@ Funcionalidade: Adicionar um resultado da busca ao meu backlog
     Cenário: O leitor de tela sabe o que aconteceu
       Quando adiciono o filme "Duna"
       Então o leitor de tela anuncia "Duna entrou no backlog como Quero."
-      E o botão da capa passa a se chamar "Duna (filme) está no backlog: ver"
+      E o selo da capa passa a se chamar "Duna (filme), no backlog · Quero: ver o backlog"
 
   Regra: uma falha ao adicionar não passa em silêncio
 
