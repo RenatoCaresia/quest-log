@@ -36,12 +36,16 @@ Funcionalidade: Buscar filmes, séries, jogos e livros num campo só
       Quando busco "Grande Sertão: Veredas"
       Então a busca de livros ignora os dois-pontos e encontra o livro
 
-  Regra: cada resultado é uma capa de fita VHS com o que separa uma versão da outra
+  Regra: cada resultado é uma linha com o que separa uma versão da outra
+    # Até 04/12/2026, cada resultado era uma capa de fita VHS grande. O Renato achou que tinha
+    # informação demais e poucas opções antes do "Ver todas"; a capa VHS vai virar o destaque da
+    # futura página do item.
 
     Cenário: O que aparece em cada resultado
       Quando busco "duna"
-      Então cada resultado mostra a capa, o título, o tipo (filme, série, jogo ou livro) e a nota do público
-      E também o ano e o autor ou o estúdio, quando a fonte informa
+      Então cada resultado mostra a capa pequena, o título, o ícone da mídia, o ano e a nota do público
+      E o contorno da linha tem a cor da mídia
+      # O autor e o estúdio saem da linha; ficam para a futura página do item.
 
     Esquema do Cenário: A nota de todas as fontes na mesma escala de 5 estrelas
       Dado que <fonte> dá a nota <original> a um resultado
@@ -71,7 +75,7 @@ Funcionalidade: Buscar filmes, séries, jogos e livros num campo só
 
     Cenário: Autor repetido ou com o nome completo
       Dado que a Open Library informa "Itamar Vieira Junior" e "Itamar Vieira Júnior"
-      Então o resultado mostra o autor uma vez só
+      Então o resultado guarda o autor uma vez só
 
   Regra: os resultados das três fontes aparecem juntos
 
@@ -177,36 +181,25 @@ Funcionalidade: Buscar filmes, séries, jogos e livros num campo só
       Quando busco "duna"
       Então vejo o aviso de que não deu para buscar agora, com "Tentar de novo"
 
-  Regra: no celular, os resultados são uma grade de capas em 2 colunas
+  Regra: no celular, os resultados são uma lista compacta
 
-    Cenário: Tocar numa capa
+    Cenário: Mais resultados na tela
       Dado que estou no celular e busquei "duna"
-      Quando toco numa capa
-      Então a fita se destaca, com a borda neon e o "▶ PLAY"
+      Então vejo pelo menos 6 resultados sem rolar a tela
 
-    Cenário: Segurar e passar o dedo pelas capas
-      Dado que estou no celular e busquei "duna"
-      Quando seguro uma capa e passo o dedo pelas outras
-      Então a fita embaixo do dedo se destaca e as outras escurecem
-      Mas arrastar sem segurar continua rolando a tela
+  Regra: no computador, os resultados descem da barra num painel de 2 colunas
 
-  Regra: no computador, os resultados descem da barra numa prateleira
-
-    Cenário: Até 8 capas na prateleira
+    Cenário: Até 12 resultados no painel
       Dado que estou no computador
-      Quando busco algo com mais de 8 resultados
-      Então vejo as 8 primeiras capas e o botão "Ver todas"
-
-    Cenário: Passar o mouse ou o foco numa capa
-      Dado que estou no computador e busquei "duna"
-      Quando passo o mouse ou o foco do teclado por uma capa
-      Então ela sai da prateleira e as vizinhas se afastam e escurecem
+      Quando busco algo com mais de 12 resultados
+      Então vejo os 12 primeiros, em 2 colunas, e o botão "Ver todas as 14"
 
     Cenário: Buscar só com o teclado
       Dado que estou no computador e busquei "duna"
       Quando aperto a seta para baixo no campo
-      Então o foco vai para a primeira capa
-      E as setas para os lados andam entre as capas
+      Então o foco vai para o primeiro resultado
+      E as setas para os lados andam entre as colunas, e para cima e para baixo entre as linhas
+      E a seta para cima na primeira linha volta para o campo
       E o Esc fecha a busca
 
   Regra: a busca funciona com o leitor de tela
