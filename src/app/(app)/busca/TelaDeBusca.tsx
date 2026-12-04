@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { statusNaTela, type AcoesDoBacklog } from "@/lib/backlog/na-busca";
 import { useBacklogDaBusca } from "@/lib/backlog/useBacklogDaBusca";
 import type { PedirBusca } from "@/lib/busca/espera";
@@ -25,14 +25,31 @@ type Props = {
   pedir?: PedirBusca;
   /** Nos testes, um backlog de mentira; no app, as Server Actions (QL-03). */
   acoes?: AcoesDoBacklog;
+  /** O termo do endereço, que chega depois da tela (ver BuscarOTermoDoEndereco). */
+  children?: ReactNode;
 };
+
+/** Quem chega pelo endereço (?q=) entrega o termo à tela por aqui. */
+const ContextoDoTermoDoEndereco = createContext<(termo: string) => void>(() => {});
+
+/**
+ * Busca o termo do endereço (?q=, do "Ver todas") quando ele chega. A página manda a tela
+ * pronta de cara, com o campo, e só este pedaço espera o pedido: se a tela inteira esperasse,
+ * o campo de carregamento seria trocado pelo de verdade depois de a página aparecer, e o que
+ * já tivesse sido digitado se perderia.
+ */
+export function BuscarOTermoDoEndereco({ termo }: { termo: string }) {
+  const buscar = useContext(ContextoDoTermoDoEndereco);
+  useEffect(() => buscar(termo), [buscar, termo]);
+  return null;
+}
 
 /**
  * A tela de Busca (QL-02). No celular, é onde se busca: o campo, os filtros e a grade de
  * capas. No computador, o campo fica na estante lá em cima, e esta tela mostra todas as
  * fitas do "Ver todas". Critérios em docs/features/ql-02-busca.feature.
  */
-export function TelaDeBusca({ termoInicial = "", pedir, acoes }: Props) {
+export function TelaDeBusca({ termoInicial = "", pedir, acoes, children }: Props) {
   const [filtro, setFiltro] = useState<Midia | null>(null);
   const { estado, resposta, digitar, tentarDeNovo } = useBusca({ termoInicial, pedir });
   const backlog = useBacklogDaBusca(acoes);
@@ -45,6 +62,16 @@ export function TelaDeBusca({ termoInicial = "", pedir, acoes }: Props) {
     const digitado = campo.current?.value ?? "";
     if (digitado !== termoInicial) digitar(digitado);
   }, [digitar, termoInicial]);
+
+  const buscarOTermoDoEndereco = useCallback(
+    (termo: string) => {
+      if (!termo || !campo.current) return;
+      campo.current.value = termo;
+      setFiltro(null);
+      digitar(termo);
+    },
+    [digitar],
+  );
 
   const resultados = resposta?.resultados ?? [];
   const foraDoAr = resposta?.foraDoAr ?? [];
@@ -141,6 +168,8 @@ export function TelaDeBusca({ termoInicial = "", pedir, acoes }: Props) {
         aoSegurar={backlog.segurarAviso}
         aoSoltar={backlog.soltarAviso}
       />
+
+      <ContextoDoTermoDoEndereco value={buscarOTermoDoEndereco}>{children}</ContextoDoTermoDoEndereco>
     </div>
   );
 }
