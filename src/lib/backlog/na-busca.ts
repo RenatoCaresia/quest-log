@@ -61,6 +61,11 @@ export function criarBacklogDaBusca({ acoes, aoMudar, agendar = agendarDeVerdade
         }
       })();
     },
-    desfazer() {},
+    desfazer() {
+      if (estado.aviso?.tipo !== "adicionado") return;
+      const { resultado } = estado.aviso;
+      mudar({ marcas: { ...estado.marcas, [resultado.id]: null }, aviso: null });
+      void acoes.tirar(resultado.id);
+    },
   };
 }
