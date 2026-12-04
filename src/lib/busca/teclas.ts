@@ -4,6 +4,7 @@
 export type DestinoDaTecla = number | "campo" | null;
 
 /** O destino de uma tecla numa grade de `total` resultados, em `colunas` colunas. */
-export function destinoNaGrade(_tecla: string, _atual: number, _total: number, _colunas: number): DestinoDaTecla {
+export function destinoNaGrade(tecla: string, atual: number, _total: number, _colunas: number): DestinoDaTecla {
+  if (tecla === "ArrowRight") return atual + 1;
   return null;
 }
