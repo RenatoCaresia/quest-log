@@ -8,7 +8,7 @@ import type { AcoesDoBacklog } from "@/lib/backlog/na-busca";
 import type { RespostaDaBusca } from "@/lib/busca/buscar";
 import type { PedirBusca } from "@/lib/busca/espera";
 import { BUSCA_DUNA } from "./resultados-de-teste";
-import { TelaDeBusca } from "./TelaDeBusca";
+import { BuscarOTermoDoEndereco, TelaDeBusca } from "./TelaDeBusca";
 
 // As Server Actions de verdade não rodam aqui: cada teste passa um backlog de mentira.
 vi.mock("@/lib/backlog/acoes", () => ({ adicionarAoBacklog: vi.fn(), tirarDoBacklog: vi.fn() }));
@@ -150,6 +150,43 @@ describe("TelaDeBusca", () => {
       capas: 4,
       termo: "duna",
     });
+  });
+
+  it("telaDeBusca_TermoDoEnderecoChegaDepoisDaTela_PreencheOCampoEBusca", async () => {
+    // Arrange: a página manda a tela pronta e o termo do endereço chega depois, no Suspense
+    const pedir = responde(BUSCA_DUNA);
+
+    // Act
+    render(
+      <TelaDeBusca pedir={pedir} acoes={backlogDeMentira()}>
+        <BuscarOTermoDoEndereco termo="duna" />
+      </TelaDeBusca>,
+    );
+    const capas = await capasNaGrade();
+
+    // Assert
+    const campo = screen.getByRole("searchbox", { name: "Filme, série, jogo ou livro" }) as HTMLInputElement;
+    expect({ campo: campo.value, capas: capas.length, pedidos: pedir.mock.calls.map(([termo]) => termo) }).toEqual({
+      campo: "duna",
+      capas: 4,
+      pedidos: ["duna"],
+    });
+  });
+
+  it("telaDeBusca_EnderecoSemTermo_NaoBusca", async () => {
+    // Arrange
+    const pedir = responde(BUSCA_DUNA);
+
+    // Act
+    render(
+      <TelaDeBusca pedir={pedir} acoes={backlogDeMentira()}>
+        <BuscarOTermoDoEndereco termo="" />
+      </TelaDeBusca>,
+    );
+
+    // Assert
+    expect(await screen.findByText("Prateleira esperando")).toBeInTheDocument();
+    expect(pedir).not.toHaveBeenCalled();
   });
 
   it("telaDeBusca_DigitouAntesDeAPaginaCarregar_BuscaQuandoCarrega", async () => {
