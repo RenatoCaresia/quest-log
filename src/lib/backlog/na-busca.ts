@@ -99,9 +99,10 @@ export function criarBacklogDaBusca({ acoes, aoMudar, agendar = agendarDeVerdade
 
 /** O status que a capa mostra: o que mudou nesta tela vale mais que o que a busca disse. */
 export function statusNaTela(
-  _id: string,
-  _daBusca: Record<string, StatusDoItem> | undefined,
-  _marcas: EstadoDoBacklog["marcas"],
+  id: string,
+  daBusca: Record<string, StatusDoItem> | undefined,
+  marcas: EstadoDoBacklog["marcas"],
 ): StatusDoItem | null {
-  return null;
+  if (id in marcas) return marcas[id];
+  return daBusca?.[id] ?? null;
 }
