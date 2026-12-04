@@ -123,7 +123,7 @@ describe("fonteDeLivrosDaOpenLibrary", () => {
       identificacao,
     }).toEqual({
       termo: "grande sertão",
-      campos: "key,title,author_name,first_publish_year,cover_i,ratings_average,ratings_count",
+      campos: "key,title,author_name,first_publish_year,cover_i,ratings_average,ratings_count,editions",
       limite: "10",
       identificacao: "QuestLog/0.1 (contato@exemplo.test)",
     });
