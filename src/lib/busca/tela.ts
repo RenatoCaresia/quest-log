@@ -1,4 +1,5 @@
 // O que a tela da busca escreve sobre os resultados (QL-02, docs/features/ql-02-busca.feature).
+import { nomeDoStatus, type StatusDoItem } from "@/domain/backlog/status";
 import type { Midia, ResultadoDaBusca } from "./resultado";
 
 /** A nota no selo redondo da capa: "4,3", ou "sem nota" com menos de 5 avaliações. */
@@ -70,4 +71,14 @@ const TODAS_AS_MIDIAS = Object.keys(PLURAIS).length;
 /** O nome do botão "Adicionar" de uma capa. Começa pelo texto que se vê no botão. */
 export function rotuloDoAdicionar({ titulo, midia }: Pick<ResultadoDaBusca, "titulo" | "midia">): string {
   return `Adicionar ${titulo} (${SINGULARES[midia]}) ao backlog`;
+}
+
+/** O selo da capa que já está no backlog, com o status atual: "No backlog · Lendo". */
+export function seloDoBacklog(_status: StatusDoItem, _midia: Midia): string {
+  return "";
+}
+
+/** O nome do selo, que leva ao Backlog. Contém o texto do selo, como pede a WCAG 2.5.3. */
+export function rotuloDoSelo(_resultado: Pick<ResultadoDaBusca, "titulo" | "midia">, _status: StatusDoItem): string {
+  return "";
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { StatusDoItem } from "@/domain/backlog/status";
 import type { Midia, ResultadoDaBusca } from "./resultado";
 import {
   anuncioDaBusca,
@@ -12,6 +13,8 @@ import {
   rotuloDaCapa,
   rotuloDoAdicionar,
   rotuloDoFiltro,
+  rotuloDoSelo,
+  seloDoBacklog,
 } from "./tela";
 
 describe("notaNaCapa", () => {
@@ -178,5 +181,19 @@ describe("rotuloDoAdicionar", () => {
 
     // Assert
     expect(rotulo).toBe("Adicionar Duna (filme) ao backlog");
+  });
+});
+
+describe("seloDoBacklog e rotuloDoSelo", () => {
+  it.each<[StatusDoItem, Midia, string, string]>([
+    ["quero", "filme", "No backlog · Quero", "Duna (filme), no backlog · Quero: ver o backlog"],
+    ["em_andamento", "livro", "No backlog · Lendo", "Duna (livro), no backlog · Lendo: ver o backlog"],
+  ])("selo_%s_%s_Mostra '%s'", (status, midia, selo, rotulo) => {
+    // Act
+    const visivel = seloDoBacklog(status, midia);
+    const nome = rotuloDoSelo({ titulo: "Duna", midia }, status);
+
+    // Assert
+    expect({ visivel, nome }).toEqual({ visivel: selo, nome: rotulo });
   });
 });
