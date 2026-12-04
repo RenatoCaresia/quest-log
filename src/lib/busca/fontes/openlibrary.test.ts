@@ -124,7 +124,7 @@ describe("fonteDeLivrosDaOpenLibrary", () => {
     }).toEqual({
       termo: "grande sertão",
       campos: "key,title,author_name,first_publish_year,cover_i,ratings_average,ratings_count,editions",
-      limite: "10",
+      limite: "20",
       identificacao: "QuestLog/0.1 (contato@exemplo.test)",
     });
   });
