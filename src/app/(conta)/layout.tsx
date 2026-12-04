@@ -15,16 +15,16 @@ const midias: { nome: string; icone: NomeDoIcone; fundo: string }[] = [
 export default function LayoutDaConta({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <main className="flex flex-1 items-center justify-center px-6 py-12 md:px-10 md:py-16">
-      <div className="flex w-full max-w-[1160px] flex-wrap items-center gap-x-20 gap-y-12">
+      <div className="flex w-full max-w-[1160px] flex-wrap items-center gap-x-16 gap-y-12">
         <section className="flex min-w-0 flex-[1_1_460px] flex-col gap-8">
           <div className="linhas-de-varredura max-w-[520px]">
             <Image src="/logo.svg" alt="Quest Log" width={1054} height={693} priority className="h-auto w-full" />
           </div>
-          <p className="m-0 max-w-[460px] text-lg leading-[1.6] text-texto-2">
+          <p className="m-0 max-w-[460px] text-subtitulo leading-[1.6] text-texto-2">
             Filmes, séries, jogos e livros num lugar só. Cada título que você termina vale XP, você
             sobe de nível e desbloqueia conquistas.
           </p>
-          <ul className="m-0 flex list-none flex-wrap gap-2.5 p-0">
+          <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
             {midias.map((midia) => (
               <li
                 key={midia.nome}
@@ -37,7 +37,7 @@ export default function LayoutDaConta({ children }: Readonly<{ children: ReactNo
           </ul>
         </section>
 
-        <div className="box-border flex max-w-[480px] min-w-0 flex-[1_1_400px] flex-col gap-6 rounded-2xl bg-superficie p-6 md:p-9">
+        <div className="box-border flex max-w-[480px] min-w-0 flex-[1_1_400px] flex-col gap-6 rounded-2xl bg-superficie p-6 md:p-8">
           {children}
         </div>
       </div>

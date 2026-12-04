@@ -10,10 +10,10 @@ export const metadata: Metadata = { title: "Backlog · Quest Log" };
 export default function PaginaBacklog() {
   return (
     <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-4">
-      <h1 className="m-0 text-[26px] leading-[1.1] font-bold tracking-[-0.5px] md:text-[32px] md:tracking-[-1px]">
+      <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-0.5px] md:text-titulo md:tracking-[-1px]">
         Backlog
       </h1>
-      <Suspense fallback={<p className="m-0 text-sm text-texto-2">Rebobinando a fita…</p>}>
+      <Suspense fallback={<p className="m-0 text-item text-texto-2">Rebobinando a fita…</p>}>
         <BacklogDeQuemEntrou />
       </Suspense>
     </div>

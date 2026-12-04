@@ -13,9 +13,9 @@ export function FormSenhaNova() {
   const [estado, enviar, enviando] = useActionState<EstadoDaSenhaNova, FormData>(salvarSenhaNova, {});
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <Icone nome="cadeado" tamanho={40} />
-      <h1 className="m-0 text-[32px] leading-[1.1] font-bold tracking-[-1px]">Crie uma senha nova</h1>
+      <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-1px]">Crie uma senha nova</h1>
       <p className="m-0 text-base leading-[1.6] text-texto-2">
         Depois de salvar, você já entra no app. A senha antiga deixa de funcionar.
       </p>
@@ -28,7 +28,7 @@ export function FormSenhaNova() {
           .
         </AvisoDeErro>
       )}
-      <form action={enviar} noValidate className="flex flex-col gap-5">
+      <form action={enviar} noValidate className="flex flex-col gap-6">
         <Campo
           rotulo="Senha nova"
           name="senha"

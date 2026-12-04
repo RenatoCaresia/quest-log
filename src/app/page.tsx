@@ -4,7 +4,7 @@ import Link from "next/link";
 // Apresentação pública (S1-02). Quem já entrou nem vê esta página: o proxy manda para o Início.
 export default function Apresentacao() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-8 px-6 py-20 text-center">
+    <main className="flex flex-1 flex-col items-center justify-center gap-8 px-6 py-16 text-center">
       <h1 className="linhas-de-varredura w-full max-w-xl">
         <Image
           src="/logo.svg"

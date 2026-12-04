@@ -86,7 +86,7 @@ export function TelaDeBusca({ termoInicial = "", pedir, acoes, children }: Props
 
   return (
     <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-4">
-      <h1 className="m-0 text-[26px] leading-[1.1] font-bold tracking-[-0.5px] md:text-[32px] md:tracking-[-1px]">
+      <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-0.5px] md:text-titulo md:tracking-[-1px]">
         Buscar
       </h1>
 
@@ -113,7 +113,7 @@ export function TelaDeBusca({ termoInicial = "", pedir, acoes, children }: Props
           />
         </div>
         {/* Com resultados na tela, a dica sai da vista (sobra lugar para a lista), mas o leitor de tela continua lendo. */}
-        <span id={idDaDica} className={estado.fase === "curta" ? "text-[13px] text-texto-2" : "sr-only"}>
+        <span id={idDaDica} className={estado.fase === "curta" ? "text-detalhe text-texto-2" : "sr-only"}>
           A busca começa a partir de 2 letras.
         </span>
       </div>
@@ -127,7 +127,7 @@ export function TelaDeBusca({ termoInicial = "", pedir, acoes, children }: Props
 
       {estado.fase === "falhou" && <AvisoDaBusca texto={TEXTOS_DA_BUSCA.falhou} aoTentar={tentar} />}
 
-      {estado.fase === "buscando" && !resposta && <p className="m-0 text-sm text-texto-2">Rebobinando a fita…</p>}
+      {estado.fase === "buscando" && !resposta && <p className="m-0 text-item text-texto-2">Rebobinando a fita…</p>}
 
       {resposta && (estado.fase === "pronta" || estado.fase === "buscando") && (
         <div className="flex flex-col gap-3" aria-busy={estado.fase === "buscando"} data-buscando={estado.fase === "buscando" || undefined}>
@@ -139,7 +139,7 @@ export function TelaDeBusca({ termoInicial = "", pedir, acoes, children }: Props
                 filtro={filtro}
                 aoEscolher={(midia) => setFiltro(proximoFiltro(filtro, midia))}
               />
-              <span className="ml-auto text-[13px] text-texto-2">
+              <span className="ml-auto text-detalhe text-texto-2">
                 {resumoDaBusca(resultados.length, filtro, visiveis.length)}
               </span>
             </div>

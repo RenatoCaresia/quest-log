@@ -81,7 +81,7 @@ export function PainelDaBusca(props: Props) {
         if (evento.key === "Escape") aoFechar();
       }}
     >
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 px-0.5">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-0.5">
         <span className="text-xs font-bold tracking-[3px] text-texto-2 uppercase">
           {estado.fase === "curta" || !resposta
             ? "Busca"
@@ -95,8 +95,8 @@ export function PainelDaBusca(props: Props) {
             aoEscolher={(midia) => setFiltro(proximoFiltro(filtro, midia))}
           />
         )}
-        <span className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-texto-2">
-          <span aria-hidden="true" className="flex items-center gap-1.5">
+        <span className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-2 text-detalhe text-texto-2">
+          <span aria-hidden="true" className="flex items-center gap-1">
             <kbd className="tecla">↑↓←→</kbd>
             navegar
             <kbd className="tecla ml-2">Enter</kbd>
@@ -121,7 +121,7 @@ export function PainelDaBusca(props: Props) {
 
       {estado.fase === "curta" && <PrateleiraVazia {...TEXTOS_DA_BUSCA.esperando} />}
       {estado.fase === "buscando" && !resposta && (
-        <p className="m-0 py-16 text-center text-sm text-texto-2">Rebobinando a fita…</p>
+        <p className="m-0 py-16 text-center text-item text-texto-2">Rebobinando a fita…</p>
       )}
       {estado.fase !== "curta" && estado.fase !== "falhou" && resposta && !todasForaDoAr && resultados.length === 0 && (
         <PrateleiraVazia {...TEXTOS_DA_BUSCA.nada} />

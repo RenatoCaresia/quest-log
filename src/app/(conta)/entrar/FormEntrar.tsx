@@ -31,14 +31,14 @@ export function FormEntrar({ avisoDoLink }: FormEntrarProps) {
   return (
     <>
       <Abas atual="entrar" />
-      <h1 className="m-0 text-[32px] leading-[1.1] font-bold tracking-[-1px]">Que bom te ver de novo</h1>
+      <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-1px]">Que bom te ver de novo</h1>
 
       {!jaTentou && avisoDoLink}
       {estado.naoConfirmado && <AvisoNaoConfirmado email={estado.email} />}
       {estado.erro && <AvisoDeErro>{estado.erro}</AvisoDeErro>}
 
       {/* noValidate: as mensagens de erro são as nossas, ligadas ao campo, e não as do navegador. */}
-      <form action={enviarLembrandoAPagina} noValidate className="flex flex-col gap-5">
+      <form action={enviarLembrandoAPagina} noValidate className="flex flex-col gap-6">
         <Campo
           rotulo="E-mail"
           name="email"
@@ -62,7 +62,7 @@ export function FormEntrar({ avisoDoLink }: FormEntrarProps) {
 
       <Link
         href="/esqueci-a-senha"
-        className="self-center py-2.5 text-[15px] text-creme underline underline-offset-4"
+        className="self-center py-3 text-item text-creme underline underline-offset-4"
       >
         Esqueci minha senha
       </Link>
@@ -87,12 +87,12 @@ function AvisoNaoConfirmado({ email }: { email: string }) {
         <button
           type="submit"
           disabled={reenviando}
-          className="min-h-11 cursor-pointer border-0 bg-transparent p-0 text-left text-[15px] font-bold text-creme underline underline-offset-4"
+          className="min-h-11 cursor-pointer border-0 bg-transparent p-0 text-left text-item font-bold text-creme underline underline-offset-4"
         >
           {reenviando ? "Reenviando…" : "Reenviar e-mail de confirmação"}
         </button>
       </form>
-      <span role="status" className="text-sm text-texto-2">
+      <span role="status" className="text-item text-texto-2">
         {reenvio.mensagem ?? reenvio.erro}
       </span>
     </AvisoNeutro>

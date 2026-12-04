@@ -14,7 +14,7 @@ import { Estante } from "./Estante";
 export default function LayoutDoApp({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <>
-      <header className="relative z-10 hidden min-h-[92px] flex-wrap items-center gap-x-7 gap-y-4 border-b border-borda bg-[#0b0812] px-10 py-3.5 md:flex">
+      <header className="relative z-10 hidden min-h-[92px] flex-wrap items-center gap-x-8 gap-y-4 border-b border-borda bg-[#0b0812] px-10 py-4 md:flex">
         <Link
           href="/inicio"
           aria-label="Quest Log, início"

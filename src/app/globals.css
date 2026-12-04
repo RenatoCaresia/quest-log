@@ -15,6 +15,35 @@
   --color-jogo: #2fe3ee;
   --color-livro: #46ee7e;
   --color-ametista: #a06bff;
+
+  /* A escala de tamanhos de texto (docs/principios-de-design.md, "Proporção"). Use estas
+     classes (text-item, text-titulo…) no lugar de tamanhos soltos. */
+  --text-micro: 0.6875rem; /* 11 px */
+  --text-rotulo: 0.75rem; /* 12 px */
+  --text-detalhe: 0.8125rem; /* 13 px */
+  --text-item: 0.9375rem; /* 15 px */
+  --text-corpo: 1rem; /* 16 px */
+  --text-subtitulo: 1.25rem; /* 20 px */
+  --text-titulo-celular: 1.875rem; /* 30 px */
+  --text-titulo: 2.25rem; /* 36 px */
+  --text-numero: 3.5rem; /* 56 px */
+  --text-display: 4.5rem; /* 72 px */
+}
+
+/* A escala de espaçamento, de 4 em 4 px (docs/principios-de-design.md, "Espaço em branco").
+   O número é o mesmo das classes do Tailwind: --espaco-3 é 12 px, como gap-3 e p-3. */
+@layer base {
+  :root {
+    --espaco-1: 4px;
+    --espaco-2: 8px;
+    --espaco-3: 12px;
+    --espaco-4: 16px;
+    --espaco-6: 24px;
+    --espaco-8: 32px;
+    --espaco-10: 40px;
+    --espaco-12: 48px;
+    --espaco-16: 64px;
+  }
 }
 
 @theme inline {
@@ -75,14 +104,14 @@ body {
 @layer components {
   .botao {
     min-height: 48px;
-    padding: 0 22px;
+    padding: 0 var(--espaco-6);
     border-radius: 10px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
     font-weight: 700;
-    font-size: 0.8125rem;
+    font-size: var(--text-detalhe);
     letter-spacing: 3px;
     text-transform: uppercase;
     cursor: pointer;
@@ -180,7 +209,7 @@ body {
 
   .campo-rotulo {
     font-weight: 700;
-    font-size: 0.75rem;
+    font-size: var(--text-rotulo);
     letter-spacing: 3px;
     text-transform: uppercase;
     color: var(--color-texto-2);
@@ -189,13 +218,13 @@ body {
   .campo-input {
     /* 48 px de altura: acima do alvo de toque mínimo de 44 px. */
     min-height: 48px;
-    padding: 0 14px;
+    padding: 0 var(--espaco-4);
     border: 2px solid var(--color-texto-2);
     border-radius: 10px;
     background-color: var(--color-fundo);
     color: var(--color-creme);
     /* 16 px evita que o iPhone dê zoom ao tocar no campo. */
-    font-size: 1rem;
+    font-size: var(--text-corpo);
     transition: border-color 0.15s;
   }
 
@@ -217,7 +246,7 @@ body {
   .campo-dica,
   .campo-erro {
     margin: 0;
-    font-size: 0.875rem;
+    font-size: var(--text-item);
     line-height: 1.5;
   }
 
@@ -455,7 +484,7 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 5px;
+    gap: var(--espaco-1);
   }
 
   .fita-luz {
@@ -492,7 +521,7 @@ body {
       inset 0 1px 0 rgb(255 255 255 / 0.09),
       0 2px 0 #06050a;
     color: var(--color-texto-2);
-    font-size: 0.65625rem;
+    font-size: var(--text-micro);
     font-weight: 700;
     letter-spacing: 0.3px;
     transition:
@@ -523,7 +552,7 @@ body {
      menos frente aparece. A da página atual fica travada no meio do caminho, apertar leva
      até o fundo, e a que solta volta com um pulinho (a mola passa um pouco do ponto). */
   .deck {
-    padding: 8px 10px 26px;
+    padding: var(--espaco-2) var(--espaco-3) var(--espaco-6);
     border-radius: 12px;
     background: #0e0b14;
     box-shadow:
@@ -574,7 +603,7 @@ body {
       0 calc(11px - var(--fundo)) 0 #06050a;
     transform: translateY(var(--fundo));
     color: var(--cor-do-nome);
-    font-size: 0.6875rem;
+    font-size: var(--text-micro);
     font-weight: 700;
     letter-spacing: 1.5px;
     text-transform: uppercase;
@@ -625,11 +654,11 @@ body {
 
   .tecla-legenda {
     position: absolute;
-    top: calc(100% + 6px);
+    top: calc(100% + var(--espaco-2));
     left: 50%;
     transform: translateX(-50%);
     color: var(--cor-do-nome);
-    font-size: 0.625rem;
+    font-size: var(--text-micro);
     font-weight: 700;
     letter-spacing: 1px;
     text-transform: uppercase;
@@ -706,7 +735,7 @@ body {
     }
 
     .tecla-tampa {
-      font-size: 0.75rem;
+      font-size: var(--text-rotulo);
       letter-spacing: 2px;
     }
 
@@ -726,7 +755,7 @@ body {
     max-width: 460px;
     height: 54px;
     box-sizing: border-box;
-    padding: 0 14px;
+    padding: 0 var(--espaco-4);
     border: 2px solid var(--color-texto-2);
     border-radius: 10px;
     background: #0b0812;
@@ -752,7 +781,7 @@ body {
     background: transparent;
     color: var(--color-creme);
     font: inherit;
-    font-size: 1rem;
+    font-size: var(--text-corpo);
     outline: none;
   }
 
@@ -930,9 +959,9 @@ body {
     grid-template-columns: 76px minmax(0, 1fr);
     grid-template-rows: auto auto;
     column-gap: 16px;
-    row-gap: 6px;
+    row-gap: var(--espaco-2);
     min-width: 0;
-    padding: 10px 4px;
+    padding: var(--espaco-3) var(--espaco-1);
     border-bottom: 1px solid #16121d;
     -webkit-tap-highlight-color: transparent;
   }
@@ -951,7 +980,7 @@ body {
     min-width: 0;
     flex-direction: column;
     align-self: end;
-    gap: 6px;
+    gap: var(--espaco-1);
   }
 
   .item-do-backlog-titulo {
@@ -960,7 +989,7 @@ body {
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     color: var(--color-creme);
-    font-size: 16px;
+    font-size: var(--text-corpo);
     font-weight: 700;
     line-height: 1.25;
     overflow-wrap: anywhere;
@@ -969,9 +998,9 @@ body {
   .item-do-backlog-meta {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: var(--espaco-2);
     color: var(--color-texto-2);
-    font-size: 13px;
+    font-size: var(--text-detalhe);
   }
 
   .item-do-backlog-meta svg {
@@ -985,9 +1014,9 @@ body {
     display: flex;
     align-items: center;
     align-self: start;
-    gap: 7px;
+    gap: var(--espaco-2);
     color: var(--cor-da-midia);
-    font-size: 12px;
+    font-size: var(--text-rotulo);
     font-weight: 700;
     letter-spacing: 1.5px;
     text-transform: uppercase;
@@ -1000,14 +1029,14 @@ body {
   @media (width >= 48rem) {
     .lista-do-backlog {
       grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
-      gap: 30px 22px;
+      gap: var(--espaco-8) var(--espaco-6);
     }
 
     .item-do-backlog {
       display: flex;
       flex-direction: column;
       align-items: stretch;
-      gap: 10px;
+      gap: var(--espaco-3);
       padding: 0;
       border: 0;
     }
@@ -1053,7 +1082,7 @@ body {
     }
 
     .item-do-backlog-titulo {
-      font-size: 15px;
+      font-size: var(--text-item);
     }
 
     .item-do-backlog-meta {
@@ -1116,13 +1145,13 @@ body {
     max-width: 560px;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 10px;
-    padding: 6px 8px 6px 14px;
+    gap: var(--espaco-1) var(--espaco-2);
+    padding: var(--espaco-2) var(--espaco-2) var(--espaco-2) var(--espaco-4);
     border: 1px solid var(--color-borda-forte);
     border-radius: 12px;
     background: var(--color-superficie);
     color: var(--color-creme);
-    font-size: 14px;
+    font-size: var(--text-item);
     line-height: 1.4;
     box-shadow: 0 16px 32px rgb(0 0 0 / 0.55);
     pointer-events: auto;
@@ -1141,7 +1170,7 @@ body {
     background: none;
     color: var(--color-creme);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--text-detalhe);
     font-weight: 700;
     text-decoration: underline;
     text-underline-offset: 4px;
@@ -1202,12 +1231,12 @@ body {
     box-sizing: border-box;
     align-items: center;
     justify-content: center;
-    padding: 0 5px;
+    padding: 0 var(--espaco-1);
     border: 2px solid var(--color-fundo);
     border-radius: 10px;
     background: var(--cor-da-midia);
     color: var(--color-fundo);
-    font-size: 11px;
+    font-size: var(--text-micro);
     font-weight: 700;
   }
 
@@ -1215,13 +1244,13 @@ body {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 10px;
-    padding: 6px 8px 6px 12px;
+    gap: var(--espaco-2) var(--espaco-3);
+    padding: var(--espaco-2) var(--espaco-2) var(--espaco-2) var(--espaco-3);
     border: 1px solid var(--color-borda-forte);
     border-radius: 12px;
     background: var(--color-superficie);
     color: var(--color-texto-2);
-    font-size: 14px;
+    font-size: var(--text-item);
     line-height: 1.4;
   }
 
@@ -1232,7 +1261,7 @@ body {
     background: none;
     color: var(--color-creme);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--text-detalhe);
     font-weight: 700;
     text-decoration: underline;
     text-underline-offset: 4px;
@@ -1285,7 +1314,7 @@ body {
     box-sizing: border-box;
     flex-direction: column;
     gap: 12px;
-    padding: 18px 22px 22px;
+    padding: var(--espaco-4) var(--espaco-6) var(--espaco-6);
     border: 1px solid var(--color-borda);
     border-radius: 16px;
     outline: none;
@@ -1307,7 +1336,7 @@ body {
     border-radius: 4px;
     color: var(--color-creme);
     font-family: inherit;
-    font-size: 11px;
+    font-size: var(--text-micro);
   }
 
   .painel-ver-todas {
@@ -1319,7 +1348,7 @@ body {
     border-radius: 8px;
     background: var(--color-superficie);
     color: var(--color-creme);
-    font-size: 12px;
+    font-size: var(--text-rotulo);
     font-weight: 700;
     letter-spacing: 1.5px;
     text-decoration: none;
@@ -1339,7 +1368,7 @@ body {
   .lista-de-fitas,
   .painel-de-fitas {
     display: grid;
-    gap: 6px;
+    gap: var(--espaco-2);
     margin: 0;
     padding: 4px 0 0;
     list-style: none;
@@ -1347,14 +1376,14 @@ body {
 
   .painel-de-fitas {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 12px;
+    gap: var(--espaco-3);
     padding: 2px;
   }
 
   @media (width >= 48rem) {
     .lista-de-fitas {
       grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: 10px 12px;
+      gap: var(--espaco-3);
     }
   }
 
@@ -1365,7 +1394,7 @@ body {
     min-width: 0;
     align-items: center;
     gap: 12px;
-    padding: 6px;
+    padding: var(--espaco-1);
     border: 2px solid var(--cor-da-midia);
     border-radius: 12px;
     background: var(--color-superficie);
@@ -1420,7 +1449,7 @@ body {
     min-width: 0;
     flex: 1;
     flex-direction: column;
-    gap: 3px;
+    gap: var(--espaco-1);
   }
 
   .linha-da-fita-titulo {
@@ -1429,29 +1458,29 @@ body {
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     color: var(--color-creme);
-    font-size: 15px;
+    font-size: var(--text-item);
     font-weight: 700;
     line-height: 1.25;
     overflow-wrap: anywhere;
   }
 
   .painel-de-fitas .linha-da-fita-titulo {
-    font-size: 16px;
+    font-size: var(--text-corpo);
   }
 
   .linha-da-fita-meta {
     display: flex;
     min-width: 0;
     align-items: center;
-    gap: 6px;
+    gap: var(--espaco-2);
     color: var(--color-texto-2);
-    font-size: 13px;
+    font-size: var(--text-detalhe);
     white-space: nowrap;
   }
 
   /* O "·" entre o ano e a nota ou o selo; é só desenho, o leitor de tela não lê. */
   .linha-da-fita-meta > span:not(.sr-only) ~ span:not(.sr-only)::before {
-    margin-right: 6px;
+    margin-right: var(--espaco-2);
     content: "·" / "";
   }
 
@@ -1485,10 +1514,10 @@ body {
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: var(--espaco-2);
     border-radius: 10px;
     font: inherit;
-    font-size: 12px;
+    font-size: var(--text-rotulo);
     font-weight: 700;
     letter-spacing: 1.5px;
     text-decoration: none;
@@ -1504,7 +1533,7 @@ body {
   .linha-acao-com-texto {
     width: auto;
     height: 38px;
-    padding: 0 12px 0 10px;
+    padding: 0 var(--espaco-3);
   }
 
   .linha-acao-com-texto .linha-acao-texto {
@@ -1515,7 +1544,7 @@ body {
     .lista-de-fitas .linha-acao {
       width: auto;
       height: 38px;
-      padding: 0 12px 0 10px;
+      padding: 0 var(--espaco-3);
     }
 
     .lista-de-fitas .linha-acao-texto {
@@ -1604,10 +1633,10 @@ body {
     position: fixed;
     z-index: 61;
     top: 16px;
-    right: 18px;
+    right: 16px;
     pointer-events: none;
     font-family: ui-monospace, "Courier New", monospace;
-    font-size: 1.125rem;
+    font-size: var(--text-corpo);
     font-weight: 700;
     letter-spacing: 2px;
     color: var(--color-creme);
@@ -1623,7 +1652,7 @@ body {
     .osd-play {
       top: 108px;
       right: 40px;
-      font-size: 1.25rem;
+      font-size: var(--text-subtitulo);
     }
   }
 
