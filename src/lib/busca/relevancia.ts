@@ -12,5 +12,7 @@ function palavras(texto: string): string[] {
  */
 export function temAVer(termo: string, textos: readonly (string | null | undefined)[]): boolean {
   const onde = textos.flatMap((texto) => palavras(texto ?? "")).join(" ");
-  return palavras(termo).every((palavra) => onde.includes(palavra));
+  return palavras(termo)
+    .filter((palavra) => palavra.length >= 2)
+    .every((palavra) => onde.includes(palavra));
 }
