@@ -2,7 +2,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(1);
+select plan(3);
 
 -- A Ana e o Bruno, duas contas do Quest Log.
 insert into auth.users (id, email) values
@@ -23,6 +23,20 @@ end;
 $$;
 
 select has_table('public', 'itens_do_backlog', 'o backlog de cada pessoa tem uma tabela');
+
+-- Adicionar: entra como "Quero".
+select pg_temp.entrar_como('ana@teste.quest');
+select lives_ok(
+  $$insert into public.itens_do_backlog (id_na_fonte, midia, titulo, ano)
+    values ('tmdb-filme-438631', 'filme', 'Duna', 2021)$$,
+  'a Ana adiciona o filme "Duna" ao backlog dela'
+);
+select is(
+  (select status from public.itens_do_backlog where id_na_fonte = 'tmdb-filme-438631'),
+  'quero',
+  'o filme entra no backlog da Ana como "Quero"'
+);
+reset role;
 
 select * from finish();
 rollback;
