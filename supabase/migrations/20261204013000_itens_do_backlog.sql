@@ -34,3 +34,8 @@ create policy "cada um vê só o próprio backlog" on public.itens_do_backlog
 
 create policy "cada um adiciona só no próprio backlog" on public.itens_do_backlog
   for insert to authenticated with check ((select auth.uid()) = usuario_id);
+
+-- Cada título entra uma vez só no backlog de cada pessoa. O índice também serve para listar
+-- o backlog dela e para a busca saber o que já está lá.
+alter table public.itens_do_backlog
+  add constraint itens_do_backlog_um_por_titulo unique (usuario_id, id_na_fonte);
