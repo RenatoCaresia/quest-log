@@ -42,5 +42,5 @@ create policy "cada um adiciona só no próprio backlog" on public.itens_do_back
 alter table public.itens_do_backlog
   add constraint itens_do_backlog_um_por_titulo unique (usuario_id, id_na_fonte);
 
-create policy "tirar do backlog" on public.itens_do_backlog
-  for delete to authenticated using (true);
+create policy "cada um tira só do próprio backlog" on public.itens_do_backlog
+  for delete to authenticated using ((select auth.uid()) = usuario_id);
