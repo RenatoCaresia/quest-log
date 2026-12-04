@@ -3,6 +3,7 @@ import { http, HttpResponse } from "msw/http";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import buscaVazia from "../../../../tests/fixtures/openlibrary/busca-vazia.json";
+import livrosGrandeSertao from "../../../../tests/fixtures/openlibrary/livros-grande-sertao.json";
 import livrosDuna from "../../../../tests/fixtures/openlibrary/livros-duna.json";
 import { converterLivrosDaOpenLibrary, fonteDeLivrosDaOpenLibrary } from "./openlibrary";
 
@@ -83,6 +84,44 @@ describe("converterLivrosDaOpenLibrary, o que não aparece", () => {
 
     // Assert
     expect(resultados).toEqual([]);
+  });
+});
+
+// As respostas reais, com a edição que combina com a busca.
+describe("converterLivrosDaOpenLibrary, respostas reais", () => {
+  it("converterLivrosDaOpenLibrary_RespostaRealDuna_SaemOsQueNaoTemAVerEFicamDez", () => {
+    // Arrange: 20 livros; saem "Born a Crime" e os "d'una", e "Dune" fica pela edição "Duna"
+    const resposta = livrosDuna;
+
+    // Act
+    const titulos = converterLivrosDaOpenLibrary(resposta, "duna").map((livro) => livro.titulo);
+
+    // Assert
+    expect(titulos).toEqual([
+      "Sisterhood of Dune",
+      "Dune",
+      "DUNA",
+      "Casa na duna",
+      "Penny and Pup",
+      "Chapterhouse Dune",
+      "Heretics of Dune",
+      "House Atreides (Prelude to Dune)",
+      "Asīṃ dūṇa sawāi hoi",
+      "God Emperor of Dune",
+    ]);
+  });
+
+  it("converterLivrosDaOpenLibrary_RespostaRealGrandeSertaoVeredas_OLivroDoGuimaraesRosaContinua", () => {
+    // Arrange: a Open Library guarda o livro como "Grande sertão", sem o "veredas"
+    const resposta = livrosGrandeSertao;
+
+    // Act
+    const [primeiro] = converterLivrosDaOpenLibrary(resposta, "Grande Sertão Veredas");
+
+    // Assert
+    // (o autor vem da Open Library com os acentos decompostos, por isso o normalize)
+    expect(primeiro).toMatchObject({ id: "ol-OL1756937W", titulo: "Grande sertão" });
+    expect(primeiro?.autoria?.normalize("NFC")).toBe("João Guimarães Rosa");
   });
 });
 
