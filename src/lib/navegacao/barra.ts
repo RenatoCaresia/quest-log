@@ -27,3 +27,11 @@ export const LIMITE_DO_ARRASTO = 8;
 export function virouArrasto(deslocamento: number): boolean {
   return Math.abs(deslocamento) >= LIMITE_DO_ARRASTO;
 }
+
+/** A tecla que a pessoa acabou de apertar no computador, e em que endereço ela estava. */
+export type TeclaApertada = { tela: Tela; caminho: string };
+
+/** A tecla que fica travada embaixo na barra do computador. */
+export function teclaTravada(caminho: string, apertada: TeclaApertada | null): Tela | null {
+  return telaDaRota(caminho);
+}
