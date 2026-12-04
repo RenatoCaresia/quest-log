@@ -8,5 +8,8 @@ Respostas de verdade da busca do IGDB (jogos), gravadas pelo script `scripts/gra
 | `jogos-duna.json` | Busca por "duna", em português: mostra se o IGDB acha jogos pelo nome em português |
 | `jogos-dune.json` | Busca por "dune", em inglês |
 | `jogos-vazia.json` | Busca sem nenhum resultado |
+| `tipos-de-jogo.json` | Os tipos de registro do IGDB (jogo, DLC, remake...), com o número de cada um |
+
+As buscas são gravadas sem o filtro de tipos que o app usa (`game_type` e `version_parent`), para os testes conferirem que a conversão tira as DLCs, as edições e os mods.
 
 Não edite estes arquivos à mão. Se o IGDB mudar o formato das respostas, rode o script de novo.

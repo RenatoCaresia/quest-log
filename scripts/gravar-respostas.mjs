@@ -91,13 +91,26 @@ async function gravarIgdb() {
         Authorization: `Bearer ${tokenDeAcesso}`,
         accept: "application/json",
       },
+      // Sem o filtro de tipos que o app usa: as respostas gravadas guardam as DLCs, as edições
+      // e os mods, para os testes conferirem que a conversão tira cada um.
       body: [
         `search "${termo.replaceAll('"', "")}";`,
         "fields name,first_release_date,cover.image_id,total_rating,total_rating_count,",
-        "involved_companies.company.name,involved_companies.developer;",
-        "limit 10;",
+        "involved_companies.company.name,involved_companies.developer,game_type,version_parent;",
+        "limit 30;",
       ].join(" "),
     });
+
+  // Os nomes de cada tipo de jogo, para conferir os números que o app usa no filtro.
+  await salvar(
+    "igdb/tipos-de-jogo.json",
+    await buscarJson("https://api.igdb.com/v4/game_types", {
+      method: "POST",
+      headers: { "Client-ID": clientId, Authorization: `Bearer ${tokenDeAcesso}`, accept: "application/json" },
+      body: "fields id,type; sort id asc; limit 50;",
+    }),
+  );
+  await esperar(300);
 
   // O IGDB aceita 4 pedidos por segundo: uma pausa curta entre as buscas.
   await salvar("igdb/jogos-hollow-knight.json", await buscar("hollow knight"));
@@ -121,9 +134,12 @@ async function gravarOpenLibrary() {
     "ratings_average",
     "ratings_count",
     "number_of_pages_median",
+    // A edição que combina com a busca ("Duna", do "Dune" do Frank Herbert).
+    "editions",
   ].join(",");
+  // 20, como o app: alguns livros saem pela regra das palavras buscadas.
   const buscar = (termo) =>
-    buscarJson(`https://openlibrary.org/search.json?q=${encodeURIComponent(termo)}&fields=${campos}&limit=10`, {
+    buscarJson(`https://openlibrary.org/search.json?q=${encodeURIComponent(termo)}&fields=${campos}&limit=20`, {
       headers: { "User-Agent": `QuestLog/0.1 (${email})`, accept: "application/json" },
     });
 
