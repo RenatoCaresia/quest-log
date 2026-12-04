@@ -5,7 +5,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import jogosDune from "../../../../tests/fixtures/igdb/jogos-dune.json";
 import jogosHollowKnight from "../../../../tests/fixtures/igdb/jogos-hollow-knight.json";
 import jogosVazia from "../../../../tests/fixtures/igdb/jogos-vazia.json";
-import { converterJogosDoIgdb, fonteDeJogosDoIgdb } from "./igdb";
+import { converterJogosDoIgdb, fonteDeJogosDoIgdb, type JogoDoIgdb } from "./igdb";
 
 // O MSW responde no lugar da Twitch e do IGDB: nenhum teste chama a API real.
 const TWITCH = "https://id.twitch.tv/oauth2/token";
@@ -71,6 +71,25 @@ describe("converterJogosDoIgdb", () => {
   it("converterJogosDoIgdb_RespostaVazia_NenhumResultado", () => {
     // Arrange
     const jogos = jogosVazia;
+
+    // Act
+    const resultados = converterJogosDoIgdb(jogos);
+
+    // Assert
+    expect(resultados).toEqual([]);
+  });
+});
+
+// A regra "só aparece o que dá para pôr no backlog" (QL-02, 04/12/2026). Os tipos são os do
+// IGDB: 0 jogo, 1 DLC, 2 expansão, 3 pacote, 4 expansão que roda sozinha, 5 mod, 6 episódio,
+// 7 temporada, 8 remake, 9 remaster, 10 versão expandida, 11 versão para outro console,
+// 12 fork, 13 pack, 14 atualização.
+describe("converterJogosDoIgdb, o que não aparece", () => {
+  const jogo = (extra: Partial<JogoDoIgdb>): JogoDoIgdb => ({ id: 1, name: "Hollow Knight", game_type: 0, ...extra });
+
+  it("converterJogosDoIgdb_DLC_NaoAparece", () => {
+    // Arrange
+    const jogos = [jogo({ name: "Hollow Knight: Godmaster", game_type: 1 })];
 
     // Act
     const resultados = converterJogosDoIgdb(jogos);
