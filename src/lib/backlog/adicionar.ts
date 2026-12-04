@@ -17,10 +17,14 @@ export function itemParaGravar(resultado: ResultadoDaBusca): ItemParaGravar {
   return {
     id_na_fonte: resultado.id,
     midia: resultado.midia,
-    titulo: resultado.titulo,
-    titulo_original: resultado.tituloOriginal,
+    titulo: ate300(resultado.titulo),
+    titulo_original: resultado.tituloOriginal && ate300(resultado.tituloOriginal),
     ano: resultado.ano,
-    autoria: resultado.autoria,
+    autoria: resultado.autoria && ate300(resultado.autoria),
     capa: resultado.capa,
   };
 }
+
+/** O banco recusa textos com mais de 300 letras: cortar é melhor que não deixar adicionar. */
+const LIMITE_DOS_TEXTOS = 300;
+const ate300 = (texto: string) => texto.slice(0, LIMITE_DOS_TEXTOS);
