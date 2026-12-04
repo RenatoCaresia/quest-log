@@ -45,7 +45,7 @@ export function CapaVhs({ resultado }: { resultado: Pick<ResultadoDaBusca, "midi
           )}
         </span>
         <span className="capa-vhs-selo">
-          <Icone nome={info.icone} tamanho={12} />
+          <Icone nome={info.icone} tamanho={18} />
         </span>
       </span>
     </span>

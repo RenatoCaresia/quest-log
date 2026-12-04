@@ -919,7 +919,7 @@ body {
   .item-do-backlog-meta {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     color: var(--color-texto-2);
     font-size: 13px;
   }
@@ -1044,13 +1044,15 @@ body {
       box-shadow: none;
     }
 
+    /* O selo com o símbolo da mídia: maior desde 04/12/2026, porque em 12 px não dava
+       para reconhecer a claquete, a TV, o controle e o livro. */
     .capa-vhs-selo {
       position: absolute;
       top: 10px;
       right: -2px;
       display: flex;
-      width: 26px;
-      height: 22px;
+      width: 34px;
+      height: 28px;
       box-sizing: border-box;
       align-items: center;
       justify-content: center;
@@ -1072,6 +1074,7 @@ body {
       padding: 0;
       border: 0;
       background: none;
+      gap: 7px;
       color: var(--cor-da-midia);
       font-size: 12px;
       letter-spacing: 1.5px;
