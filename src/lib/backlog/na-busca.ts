@@ -26,6 +26,13 @@ export type AcoesDoBacklog = {
   tirar: (idNaFonte: string) => Promise<boolean>;
 };
 
+/** As marcas sem a de um item: a capa volta a mostrar o que a busca disse. */
+function semAMarca(marcas: EstadoDoBacklog["marcas"], id: string): EstadoDoBacklog["marcas"] {
+  const copia = { ...marcas };
+  delete copia[id];
+  return copia;
+}
+
 type Opcoes = { acoes: AcoesDoBacklog; aoMudar: (estado: EstadoDoBacklog) => void; agendar?: Agendar };
 
 export function criarBacklogDaBusca({ acoes, aoMudar, agendar = agendarDeVerdade }: Opcoes) {
@@ -56,8 +63,7 @@ export function criarBacklogDaBusca({ acoes, aoMudar, agendar = agendarDeVerdade
         // Sem conexão, a própria chamada ao servidor falha: conta como "falhou".
         const resposta = await acoes.adicionar(resultado).catch(() => ({ resultado: "falhou" as const }));
         if (resposta.resultado === "falhou") {
-          const { [resultado.id]: _, ...outras } = estado.marcas;
-          mudar({ marcas: outras, aviso: { tipo: "nao_adicionou", resultado } });
+          mudar({ marcas: semAMarca(estado.marcas, resultado.id), aviso: { tipo: "nao_adicionou", resultado } });
         }
         if (resposta.resultado === "ja_estava") {
           // Não entrou agora: o aviso "entrou como Quero" seria mentira, e o Desfazer apagaria o antigo.
