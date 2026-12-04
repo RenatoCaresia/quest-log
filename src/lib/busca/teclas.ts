@@ -7,7 +7,11 @@ export type DestinoDaTecla = number | "campo" | null;
 export function destinoNaGrade(tecla: string, atual: number, total: number, colunas: number): DestinoDaTecla {
   const ultimo = total - 1;
   if (tecla === "ArrowRight") return Math.min(ultimo, atual + 1);
-  if (tecla === "ArrowDown") return Math.min(ultimo, atual + colunas);
+  if (tecla === "ArrowDown") {
+    // Sem linha de baixo, fica onde está; com uma linha de baixo mais curta, vai para o último.
+    const naUltimaLinha = Math.floor(atual / colunas) === Math.floor(ultimo / colunas);
+    return naUltimaLinha ? atual : Math.min(ultimo, atual + colunas);
+  }
   if (tecla === "ArrowUp") return atual - colunas < 0 ? "campo" : atual - colunas;
   return null;
 }
