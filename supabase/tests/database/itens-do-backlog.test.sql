@@ -2,7 +2,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(18);
+select plan(23);
 
 -- A Ana e o Bruno, duas contas do Quest Log.
 insert into auth.users (id, email) values
@@ -89,6 +89,36 @@ select throws_ok(
   '23514',
   null,
   'a capa só entra com https'
+);
+
+-- O tamanho dos textos, no limite: título de 1 a 300 letras; autoria e título original, até 300.
+select throws_ok(
+  $$insert into public.itens_do_backlog (id_na_fonte, midia, titulo) values ('tmdb-filme-2', 'filme', '')$$,
+  '23514',
+  null,
+  'um título vazio não entra'
+);
+select lives_ok(
+  $$insert into public.itens_do_backlog (id_na_fonte, midia, titulo) values ('tmdb-filme-3', 'filme', repeat('a', 300))$$,
+  'um título de 300 letras entra'
+);
+select throws_ok(
+  $$insert into public.itens_do_backlog (id_na_fonte, midia, titulo) values ('tmdb-filme-4', 'filme', repeat('a', 301))$$,
+  '23514',
+  null,
+  'um título de 301 letras não entra'
+);
+select throws_ok(
+  $$insert into public.itens_do_backlog (id_na_fonte, midia, titulo, autoria) values ('tmdb-filme-5', 'filme', 'Duna', repeat('a', 301))$$,
+  '23514',
+  null,
+  'uma autoria de 301 letras não entra'
+);
+select throws_ok(
+  $$insert into public.itens_do_backlog (id_na_fonte, midia, titulo, titulo_original) values ('tmdb-filme-6', 'filme', 'Duna', repeat('a', 301))$$,
+  '23514',
+  null,
+  'um título original de 301 letras não entra'
 );
 
 -- Desfazer, logo depois de adicionar.
