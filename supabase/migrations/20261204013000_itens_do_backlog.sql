@@ -23,8 +23,10 @@ alter table public.itens_do_backlog alter column status set default 'quero';
 -- Permissões escritas aqui, sem depender do padrão do projeto (auto_expose_new_tables desligado).
 grant select, insert on public.itens_do_backlog to authenticated;
 
-create policy "ver o backlog" on public.itens_do_backlog
-  for select to authenticated using (true);
+-- "(select auth.uid())", e não "auth.uid()": o Postgres calcula uma vez por consulta, e não
+-- uma vez por linha (recomendação do Supabase para o RLS não pesar).
+create policy "cada um vê só o próprio backlog" on public.itens_do_backlog
+  for select to authenticated using ((select auth.uid()) = usuario_id);
 
 create policy "adicionar ao backlog" on public.itens_do_backlog
   for insert to authenticated with check (true);
