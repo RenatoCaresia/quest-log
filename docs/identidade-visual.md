@@ -1,6 +1,6 @@
 # Identidade visual
 
-Esta é a referência visual do Quest Log. Os wireframes e a interface seguem o que está aqui. A identidade foi definida pelo Renato em 2026-11-30, fechando a issue S0-09.
+Esta é a referência visual do Quest Log. Os wireframes e a interface seguem o que está aqui. A identidade foi definida pelo Renato em 2026-11-30, fechando a issue S0-09. Como organizar esses elementos numa tela (alinhamento, hierarquia, espaçamento e os outros princípios do design gráfico) fica em [`principios-de-design.md`](principios-de-design.md).
 
 Os protótipos (logo, paleta, tipografia, elementos de jogo, tela Início e card de story) estão no [canvas de design](https://claude.ai/artifact/5kyBj7eJC4b5su6QwTfKwk), que só abre para quem tiver acesso compartilhado.
 
