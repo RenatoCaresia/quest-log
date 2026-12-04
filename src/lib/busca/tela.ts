@@ -82,3 +82,8 @@ export function seloDoBacklog(status: StatusDoItem, midia: Midia): string {
 export function rotuloDoSelo({ titulo, midia }: Pick<ResultadoDaBusca, "titulo" | "midia">, status: StatusDoItem): string {
   return `${titulo} (${SINGULARES[midia]}), ${seloDoBacklog(status, midia).replace("No", "no")}: ver o backlog`;
 }
+
+/** O aviso depois de adicionar, que o leitor de tela também anuncia. */
+export function avisoDeAdicionado(_titulo: string): string {
+  return "";
+}

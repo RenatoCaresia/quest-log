@@ -3,6 +3,7 @@ import type { StatusDoItem } from "@/domain/backlog/status";
 import type { Midia, ResultadoDaBusca } from "./resultado";
 import {
   anuncioDaBusca,
+  avisoDeAdicionado,
   avisoForaDoAr,
   contarPorMidia,
   detalheDaCapa,
@@ -195,5 +196,15 @@ describe("seloDoBacklog e rotuloDoSelo", () => {
 
     // Assert
     expect({ visivel, nome }).toEqual({ visivel: selo, nome: rotulo });
+  });
+});
+
+describe("avisoDeAdicionado", () => {
+  it("avisoDeAdicionado_Duna_EntrouComoQuero", () => {
+    // Act
+    const aviso = avisoDeAdicionado("Duna");
+
+    // Assert
+    expect(aviso).toBe("Duna entrou no backlog como Quero.");
   });
 });
