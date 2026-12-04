@@ -71,7 +71,8 @@ export function criarBacklogDaBusca({ acoes, aoMudar, agendar = agendarDeVerdade
       void (async () => {
         // Tirar antes de o item entrar não apagaria nada, e ele ficaria no backlog.
         await adicionando.get(resultado.id);
-        await acoes.tirar(resultado.id);
+        const tirou = await acoes.tirar(resultado.id).catch(() => false);
+        if (!tirou) mudar({ marcas: { ...estado.marcas, [resultado.id]: "quero" }, aviso: { tipo: "nao_desfez", resultado } });
       })();
     },
   };
