@@ -21,7 +21,11 @@ create table public.itens_do_backlog (
 alter table public.itens_do_backlog alter column status set default 'quero';
 
 -- Permissões escritas aqui, sem depender do padrão do projeto (auto_expose_new_tables desligado).
-grant select, insert on public.itens_do_backlog to authenticated;
+grant select on public.itens_do_backlog to authenticated;
+-- Ao adicionar, só os dados da capa: o dono vem do token, o status começa em "Quero" e a
+-- data é a de agora. Quem tentar mandar outra coluna recebe "permission denied".
+grant insert (id_na_fonte, midia, titulo, titulo_original, ano, autoria, capa)
+  on public.itens_do_backlog to authenticated;
 
 -- "(select auth.uid())", e não "auth.uid()": o Postgres calcula uma vez por consulta, e não
 -- uma vez por linha (recomendação do Supabase para o RLS não pesar).
