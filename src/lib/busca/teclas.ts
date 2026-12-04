@@ -14,5 +14,7 @@ export function destinoNaGrade(tecla: string, atual: number, total: number, colu
     return naUltimaLinha ? atual : Math.min(ultimo, atual + colunas);
   }
   if (tecla === "ArrowUp") return atual - colunas < 0 ? "campo" : atual - colunas;
+  if (tecla === "Home") return 0;
+  if (tecla === "End") return ultimo;
   return null;
 }
