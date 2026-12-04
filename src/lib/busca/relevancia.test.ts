@@ -34,9 +34,20 @@ describe("temAVer", () => {
     // Assert
     expect(aparece).toBe(true);
   });
+
+  it("temAVer_TituloCurtoSemUmaDasPalavras_Aparece", () => {
+    // Arrange: a Open Library guarda o livro do Guimarães Rosa como "Grande sertão"
+    const textos = ["Grande sertão", "Grande sertão", "João Guimarães Rosa"];
+
+    // Act
+    const aparece = temAVer("grande sertão veredas", textos);
+
+    // Assert
+    expect(aparece).toBe(true);
+  });
 });
 
-// A tabela do Gherkin ("As palavras buscadas estão no resultado"), com os limites.
+// A tabela do Gherkin ("Alguma palavra buscada está no resultado"), com os limites.
 describe("temAVer, tabela de decisão", () => {
   it.each([
     ["título original", true, "dune", ["Duna", "Dune"]],
