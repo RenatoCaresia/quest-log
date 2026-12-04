@@ -59,4 +59,16 @@ describe("criarBacklogDaBusca", () => {
     // Assert: a resposta na tela não espera o servidor
     expect(ultimo()).toEqual({ marcas: { "tmdb-filme-438631": "quero" }, aviso: { tipo: "adicionado", resultado: DUNA } });
   });
+
+  it("adicionar_ServidorFalha_ACapaVoltaAoAdicionarEAvisa", async () => {
+    // Arrange: sem conexão na hora de adicionar
+    const { backlog, ultimo, avancar } = montar({ adicionar: vi.fn().mockResolvedValue({ resultado: "falhou" }) });
+
+    // Act
+    backlog.adicionar(DUNA);
+    await avancar(0);
+
+    // Assert: a marca sai, e a capa volta a mostrar "Adicionar"
+    expect(ultimo()).toEqual({ marcas: {}, aviso: { tipo: "nao_adicionou", resultado: DUNA } });
+  });
 });
