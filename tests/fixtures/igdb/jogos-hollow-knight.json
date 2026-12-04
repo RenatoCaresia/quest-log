@@ -6,7 +6,8 @@
       "image_id": "cocpbl"
     },
     "first_release_date": 1699833600,
-    "name": "Hollow Knight"
+    "name": "Hollow Knight",
+    "game_type": 5
   },
   {
     "id": 14593,
@@ -26,8 +27,9 @@
       }
     ],
     "name": "Hollow Knight",
-    "total_rating": 91.52270940542508,
-    "total_rating_count": 2300
+    "total_rating": 91.52242368643786,
+    "total_rating_count": 2301,
+    "game_type": 0
   },
   {
     "id": 372563,
@@ -46,7 +48,8 @@
         "developer": true
       }
     ],
-    "name": "Hollow Knight Silksong"
+    "name": "Hollow Knight Silksong",
+    "game_type": 0
   },
   {
     "id": 105420,
@@ -67,7 +70,8 @@
     ],
     "name": "Hollow Knight: Godmaster",
     "total_rating": 89.96032617912053,
-    "total_rating_count": 31
+    "total_rating_count": 31,
+    "game_type": 14
   },
   {
     "id": 115289,
@@ -87,8 +91,9 @@
       }
     ],
     "name": "Hollow Knight: Silksong",
-    "total_rating": 90.98661163210268,
-    "total_rating_count": 538
+    "total_rating": 90.98520343729069,
+    "total_rating_count": 539,
+    "game_type": 0
   },
   {
     "id": 341658,
@@ -97,7 +102,8 @@
       "image_id": "co9q8o"
     },
     "first_release_date": 1601683200,
-    "name": "Hollow Knight Gun Mod"
+    "name": "Hollow Knight Gun Mod",
+    "game_type": 5
   },
   {
     "id": 136396,
@@ -118,7 +124,8 @@
     ],
     "name": "Hollow Knight: Lifeblood",
     "total_rating": 70.81334874110301,
-    "total_rating_count": 17
+    "total_rating_count": 17,
+    "game_type": 14
   },
   {
     "id": 255660,
@@ -127,7 +134,8 @@
       "image_id": "co6pmn"
     },
     "first_release_date": 1688169600,
-    "name": "Hollow Knight: Pale Court"
+    "name": "Hollow Knight: Pale Court",
+    "game_type": 5
   },
   {
     "id": 341654,
@@ -136,6 +144,125 @@
       "image_id": "coaszk"
     },
     "first_release_date": 1641600000,
-    "name": "Hollow Knight Randomizer"
+    "name": "Hollow Knight Randomizer",
+    "game_type": 5
+  },
+  {
+    "id": 365651,
+    "cover": {
+      "id": 485689,
+      "image_id": "coaerd"
+    },
+    "first_release_date": 1615075200,
+    "name": "Hollow Knight Multiplayer",
+    "game_type": 5
+  },
+  {
+    "id": 106818,
+    "cover": {
+      "id": 141294,
+      "image_id": "co310u"
+    },
+    "first_release_date": 1501718400,
+    "involved_companies": [
+      {
+        "id": 163670,
+        "company": {
+          "id": 7263,
+          "name": "Team Cherry"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Hollow Knight: Hidden Dreams",
+    "total_rating": 81.5790890179494,
+    "total_rating_count": 26,
+    "game_type": 14
+  },
+  {
+    "id": 106817,
+    "cover": {
+      "id": 141295,
+      "image_id": "co310v"
+    },
+    "first_release_date": 1508976000,
+    "involved_companies": [
+      {
+        "id": 163672,
+        "company": {
+          "id": 7263,
+          "name": "Team Cherry"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Hollow Knight: The Grimm Troupe",
+    "total_rating": 86.99805397399788,
+    "total_rating_count": 25,
+    "game_type": 14
+  },
+  {
+    "id": 116151,
+    "cover": {
+      "id": 157542,
+      "image_id": "co3dk6"
+    },
+    "first_release_date": 1559260800,
+    "involved_companies": [
+      {
+        "id": 260546,
+        "company": {
+          "id": 7263,
+          "name": "Team Cherry"
+        },
+        "developer": true
+      },
+      {
+        "id": 260547,
+        "company": {
+          "id": 5440,
+          "name": "Fangamer"
+        },
+        "developer": false
+      }
+    ],
+    "name": "Hollow Knight: Collector's Edition",
+    "version_parent": 14593,
+    "game_type": 3
+  },
+  {
+    "id": 381684,
+    "cover": {
+      "id": 515356,
+      "image_id": "cob1ng"
+    },
+    "first_release_date": 1796947200,
+    "involved_companies": [
+      {
+        "id": 362618,
+        "company": {
+          "id": 7263,
+          "name": "Team Cherry"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Hollow Knight: Silksong - Sea of Sorrow",
+    "game_type": 14
+  },
+  {
+    "id": 375989,
+    "name": "Hollow Knight: The Glimmering Realm",
+    "game_type": 5
+  },
+  {
+    "id": 231055,
+    "cover": {
+      "id": 281388,
+      "image_id": "co614c"
+    },
+    "first_release_date": 1672876800,
+    "name": "Hollow World: Dark Knight",
+    "game_type": 0
   }
 ]

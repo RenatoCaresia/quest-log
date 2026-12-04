@@ -26,7 +26,8 @@
     ],
     "name": "Dune II: The Building of a Dynasty",
     "total_rating": 89.38610605690906,
-    "total_rating_count": 111
+    "total_rating_count": 111,
+    "game_type": 0
   },
   {
     "id": 89,
@@ -63,7 +64,8 @@
     ],
     "name": "Emperor: Battle for Dune",
     "total_rating": 75.52762740237411,
-    "total_rating_count": 22
+    "total_rating_count": 22,
+    "game_type": 0
   },
   {
     "id": 359688,
@@ -72,7 +74,8 @@
       "image_id": "coa8m3"
     },
     "first_release_date": 1749513600,
-    "name": "Dune: Awakening - Dune Film Stillsuit"
+    "name": "Dune: Awakening - Dune Film Stillsuit",
+    "game_type": 13
   },
   {
     "id": 282716,
@@ -80,7 +83,8 @@
       "id": 355955,
       "image_id": "co7mnn"
     },
-    "name": "Dune"
+    "name": "Dune",
+    "game_type": 0
   },
   {
     "id": 85,
@@ -133,7 +137,8 @@
     ],
     "name": "Dune",
     "total_rating": 79.75777153842812,
-    "total_rating_count": 67
+    "total_rating_count": 67,
+    "game_type": 0
   },
   {
     "id": 74550,
@@ -144,7 +149,8 @@
     "first_release_date": 1507680000,
     "name": "Dune!",
     "total_rating": 90,
-    "total_rating_count": 2
+    "total_rating_count": 2,
+    "game_type": 0
   },
   {
     "id": 87,
@@ -181,7 +187,8 @@
     ],
     "name": "Dune 2000",
     "total_rating": 79.7576590332838,
-    "total_rating_count": 91
+    "total_rating_count": 91,
+    "game_type": 8
   },
   {
     "id": 299377,
@@ -200,7 +207,8 @@
         "developer": true
       }
     ],
-    "name": "Dune Dasher"
+    "name": "Dune Dasher",
+    "game_type": 0
   },
   {
     "id": 386586,
@@ -219,6 +227,406 @@
         "developer": true
       }
     ],
-    "name": "Dune Rancher"
+    "name": "Dune Rancher",
+    "game_type": 0
+  },
+  {
+    "id": 263201,
+    "cover": {
+      "id": 343211,
+      "image_id": "co7ctn"
+    },
+    "first_release_date": 1710288000,
+    "involved_companies": [
+      {
+        "id": 240574,
+        "company": {
+          "id": 12932,
+          "name": "Dire Wolf Digital"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Dune: Imperium",
+    "total_rating": 78.84466852606737,
+    "total_rating_count": 6,
+    "game_type": 0
+  },
+  {
+    "id": 214394,
+    "cover": {
+      "id": 532774,
+      "image_id": "cobf3a"
+    },
+    "first_release_date": 1749513600,
+    "involved_companies": [
+      {
+        "id": 219282,
+        "company": {
+          "id": 28615,
+          "name": "NUKKLEAR"
+        },
+        "developer": false
+      },
+      {
+        "id": 219281,
+        "company": {
+          "id": 458,
+          "name": "Funcom"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Dune: Awakening",
+    "total_rating": 79.0330261677752,
+    "total_rating_count": 73,
+    "game_type": 0
+  },
+  {
+    "id": 389788,
+    "cover": {
+      "id": 537953,
+      "image_id": "cobj35"
+    },
+    "first_release_date": 1637971200,
+    "involved_companies": [
+      {
+        "id": 372260,
+        "company": {
+          "id": 37214,
+          "name": "PaulArt"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Dune Girls Attack!",
+    "game_type": 0
+  },
+  {
+    "id": 284095,
+    "cover": {
+      "id": 364496,
+      "image_id": "co7t8w"
+    },
+    "involved_companies": [
+      {
+        "id": 250279,
+        "company": {
+          "id": 36600,
+          "name": "TI"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Dune 2: Sand Emperor",
+    "game_type": 0
+  },
+  {
+    "id": 124912,
+    "cover": {
+      "id": 82986,
+      "image_id": "co1s16"
+    },
+    "first_release_date": 978220800,
+    "name": "Dune: Keep the Secret",
+    "game_type": 0
+  },
+  {
+    "id": 150594,
+    "cover": {
+      "id": 151709,
+      "image_id": "co3925"
+    },
+    "involved_companies": [
+      {
+        "id": 137129,
+        "company": {
+          "id": 234,
+          "name": "Cryo Interactive"
+        },
+        "developer": false
+      },
+      {
+        "id": 137130,
+        "company": {
+          "id": 34542,
+          "name": "Soft Brigade"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Dune: Ornithopter Assault",
+    "game_type": 0
+  },
+  {
+    "id": 287504,
+    "first_release_date": 1072828800,
+    "involved_companies": [
+      {
+        "id": 254244,
+        "company": {
+          "id": 5826,
+          "name": "Nice Code Software"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Dune War",
+    "game_type": 5
+  },
+  {
+    "id": 120414,
+    "cover": {
+      "id": 84472,
+      "image_id": "co1t6g"
+    },
+    "first_release_date": 1570665600,
+    "involved_companies": [
+      {
+        "id": 162779,
+        "company": {
+          "id": 26834,
+          "name": "Frolic Labs"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Dune Sea",
+    "game_type": 0
+  },
+  {
+    "id": 228880,
+    "cover": {
+      "id": 275060,
+      "image_id": "co5w8k"
+    },
+    "first_release_date": 725760000,
+    "name": "Dune MUD",
+    "game_type": 0
+  },
+  {
+    "id": 382682,
+    "cover": {
+      "id": 518363,
+      "image_id": "cob3yz"
+    },
+    "first_release_date": 1770076800,
+    "name": "Dune: Awakening - Raiders of the Broken Lands",
+    "game_type": 1
+  },
+  {
+    "id": 191996,
+    "cover": {
+      "id": 245772,
+      "image_id": "co59n0"
+    },
+    "first_release_date": 1637193600,
+    "name": "Base Dune",
+    "game_type": 0
+  },
+  {
+    "id": 13710,
+    "name": "Dune Rider",
+    "game_type": 0
+  },
+  {
+    "id": 376989,
+    "cover": {
+      "id": 505111,
+      "image_id": "coatqv"
+    },
+    "first_release_date": 1193702400,
+    "involved_companies": [
+      {
+        "id": 358263,
+        "company": {
+          "id": 12070,
+          "name": "IriySoft"
+        },
+        "developer": true
+      },
+      {
+        "id": 358264,
+        "company": {
+          "id": 7452,
+          "name": "Miniclip.com"
+        },
+        "developer": false
+      }
+    ],
+    "name": "Dune Buggy",
+    "game_type": 0
+  },
+  {
+    "id": 134529,
+    "first_release_date": 1347753600,
+    "involved_companies": [
+      {
+        "id": 101384,
+        "company": {
+          "id": 26204,
+          "name": "dswang"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Dune Dynasty",
+    "game_type": 5
+  },
+  {
+    "id": 377839,
+    "cover": {
+      "id": 516103,
+      "image_id": "cob287"
+    },
+    "first_release_date": 1765584000,
+    "involved_companies": [
+      {
+        "id": 358913,
+        "company": {
+          "id": 71479,
+          "name": "SomberDev"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Dune Raider",
+    "game_type": 0
+  },
+  {
+    "id": 134535,
+    "cover": {
+      "id": 586610,
+      "image_id": "cockmq"
+    },
+    "first_release_date": 1234137600,
+    "involved_companies": [
+      {
+        "id": 101443,
+        "company": {
+          "id": 26250,
+          "name": "dunkfordyce"
+        },
+        "developer": true
+      },
+      {
+        "id": 101444,
+        "company": {
+          "id": 26251,
+          "name": "dvalin"
+        },
+        "developer": true
+      },
+      {
+        "id": 101445,
+        "company": {
+          "id": 26252,
+          "name": "rgoff"
+        },
+        "developer": true
+      },
+      {
+        "id": 101446,
+        "company": {
+          "id": 26253,
+          "name": "richieq"
+        },
+        "developer": true
+      },
+      {
+        "id": 101447,
+        "company": {
+          "id": 26254,
+          "name": "shutdownrunner"
+        },
+        "developer": true
+      },
+      {
+        "id": 101448,
+        "company": {
+          "id": 26255,
+          "name": "svan058"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Dune Legacy",
+    "game_type": 0
+  },
+  {
+    "id": 327212,
+    "cover": {
+      "id": 430790,
+      "image_id": "co98ee"
+    },
+    "name": "Rise Of Dune",
+    "game_type": 0
+  },
+  {
+    "id": 203547,
+    "cover": {
+      "id": 225320,
+      "image_id": "co4tuw"
+    },
+    "first_release_date": 1655769600,
+    "involved_companies": [
+      {
+        "id": 388964,
+        "company": {
+          "id": 24361,
+          "name": "Breda University of Applied Sciences"
+        },
+        "developer": false
+      },
+      {
+        "id": 388963,
+        "company": {
+          "id": 41579,
+          "name": "Dust Bunnies"
+        },
+        "developer": false
+      }
+    ],
+    "name": "Dune Strider",
+    "game_type": 0
+  },
+  {
+    "id": 149828,
+    "cover": {
+      "id": 193665,
+      "image_id": "co45fl"
+    },
+    "name": "Lost Dunes",
+    "game_type": 0
+  },
+  {
+    "id": 185253,
+    "cover": {
+      "id": 199914,
+      "image_id": "co4a96"
+    },
+    "first_release_date": 1694649600,
+    "involved_companies": [
+      {
+        "id": 158581,
+        "company": {
+          "id": 1097,
+          "name": "Shiro Games"
+        },
+        "developer": true
+      },
+      {
+        "id": 158582,
+        "company": {
+          "id": 458,
+          "name": "Funcom"
+        },
+        "developer": false
+      }
+    ],
+    "name": "Dune: Spice Wars",
+    "total_rating": 73.48434676114394,
+    "total_rating_count": 26,
+    "game_type": 0
   }
 ]
