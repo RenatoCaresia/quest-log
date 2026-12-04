@@ -1,0 +1,36 @@
+// Adicionar pela busca, do lado da tela (QL-03, docs/features/ql-03-adicionar.feature): a capa
+// responde na hora, o servidor confirma depois, e o aviso traz o "Desfazer" por 5 segundos.
+// Sem React, para testar com um relógio de mentira.
+import type { StatusDoItem } from "@/domain/backlog/status";
+import type { ResultadoDaBusca } from "@/lib/busca/resultado";
+import type { Agendar } from "@/lib/busca/espera";
+import type { ResultadoDeAdicionar } from "./adicionar";
+
+/** Quanto tempo o aviso com o "Desfazer" fica na tela (decisão da QL-03). */
+export const TEMPO_DO_AVISO = 5000;
+
+export type AvisoDoBacklog =
+  | { tipo: "adicionado"; resultado: ResultadoDaBusca }
+  | { tipo: "nao_adicionou"; resultado: ResultadoDaBusca }
+  | { tipo: "nao_desfez"; resultado: ResultadoDaBusca };
+
+export type EstadoDoBacklog = {
+  /** O que mudou nesta tela, por id do resultado: o status novo, ou null se saiu do backlog. */
+  marcas: Record<string, StatusDoItem | null>;
+  aviso: AvisoDoBacklog | null;
+};
+
+/** As ações do servidor (no app, Server Actions; nos testes, de mentira). */
+export type AcoesDoBacklog = {
+  adicionar: (resultado: ResultadoDaBusca) => Promise<{ resultado: ResultadoDeAdicionar; status?: StatusDoItem }>;
+  tirar: (idNaFonte: string) => Promise<boolean>;
+};
+
+type Opcoes = { acoes: AcoesDoBacklog; aoMudar: (estado: EstadoDoBacklog) => void; agendar?: Agendar };
+
+export function criarBacklogDaBusca({ acoes, aoMudar }: Opcoes) {
+  return {
+    adicionar(_resultado: ResultadoDaBusca) {},
+    desfazer() {},
+  };
+}

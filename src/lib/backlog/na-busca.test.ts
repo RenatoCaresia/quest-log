@@ -1,0 +1,62 @@
+import { describe, expect, it, vi } from "vitest";
+import type { Agendar } from "@/lib/busca/espera";
+import type { ResultadoDaBusca } from "@/lib/busca/resultado";
+import { criarBacklogDaBusca, type AcoesDoBacklog, type EstadoDoBacklog } from "./na-busca";
+
+const DUNA: ResultadoDaBusca = {
+  id: "tmdb-filme-438631",
+  midia: "filme",
+  titulo: "Duna",
+  tituloOriginal: "Dune",
+  ano: 2021,
+  autoria: null,
+  capa: null,
+  nota: 3.9,
+};
+
+/** Um relógio de mentira: o teste decide quanto tempo passa. */
+function relogioDeMentira() {
+  let agora = 0;
+  let tarefas: { quando: number; acao: () => void }[] = [];
+  const agendar: Agendar = (acao, ms) => {
+    const tarefa = { quando: agora + ms, acao };
+    tarefas.push(tarefa);
+    return () => {
+      tarefas = tarefas.filter((t) => t !== tarefa);
+    };
+  };
+  const avancar = async (ms: number) => {
+    agora += ms;
+    const vencidas = tarefas.filter((t) => t.quando <= agora);
+    tarefas = tarefas.filter((t) => t.quando > agora);
+    vencidas.forEach((t) => t.acao());
+    await new Promise((pronto) => setTimeout(pronto, 0));
+  };
+  return { agendar, avancar };
+}
+
+function montar(acoes: Partial<AcoesDoBacklog> = {}) {
+  const relogio = relogioDeMentira();
+  const estados: EstadoDoBacklog[] = [];
+  const todas: AcoesDoBacklog = {
+    adicionar: vi.fn().mockResolvedValue({ resultado: "adicionado" }),
+    tirar: vi.fn().mockResolvedValue(true),
+    ...acoes,
+  };
+  const backlog = criarBacklogDaBusca({ acoes: todas, aoMudar: (estado) => estados.push(estado), agendar: relogio.agendar });
+  return { backlog, acoes: todas, estados, ultimo: () => estados.at(-1), avancar: relogio.avancar };
+}
+
+// Critérios em docs/features/ql-03-adicionar.feature.
+describe("criarBacklogDaBusca", () => {
+  it("adicionar_FilmeDuna_ACapaMarcaQueroEAvisaNaHora", () => {
+    // Arrange: o servidor ainda não respondeu
+    const { backlog, ultimo } = montar({ adicionar: vi.fn(() => new Promise(() => {})) });
+
+    // Act
+    backlog.adicionar(DUNA);
+
+    // Assert: a resposta na tela não espera o servidor
+    expect(ultimo()).toEqual({ marcas: { "tmdb-filme-438631": "quero" }, aviso: { tipo: "adicionado", resultado: DUNA } });
+  });
+});
