@@ -16,6 +16,8 @@ export const icones = {
   info: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 11v6M12 7.5v.5",
   alerta: "M12 3 2 20h20zM12 10v4M12 17v.01",
   cadeado: "M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3M12 15v2",
+  mais: "M12 5v14M5 12h14",
+  certo: "M5 12l5 5 9-10",
 } as const;
 
 export type NomeDoIcone = keyof typeof icones;

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { statusNaTela, type AcoesDoBacklog } from "@/lib/backlog/na-busca";
+import { useBacklogDaBusca } from "@/lib/backlog/useBacklogDaBusca";
 import type { PedirBusca } from "@/lib/busca/espera";
 import type { Midia } from "@/lib/busca/resultado";
 import {
@@ -11,6 +13,7 @@ import {
   resumoDaBusca,
 } from "@/lib/busca/tela";
 import { useBusca } from "@/lib/busca/useBusca";
+import { AvisoDoBacklog } from "./AvisoDoBacklog";
 import { GradeDeCapas } from "./GradeDeCapas";
 import { MIDIAS } from "./midias";
 import { AvisoDaBusca, FiltrosDeMidia, LupaComEco, PrateleiraVazia, TEXTOS_DA_BUSCA } from "./PecasDaBusca";
@@ -20,6 +23,8 @@ type Props = {
   termoInicial?: string;
   /** Nos testes, uma busca de mentira; no app, a rota /api/busca. */
   pedir?: PedirBusca;
+  /** Nos testes, um backlog de mentira; no app, as Server Actions (QL-03). */
+  acoes?: AcoesDoBacklog;
 };
 
 /**
@@ -27,9 +32,10 @@ type Props = {
  * capas. No computador, o campo fica na estante lá em cima, e esta tela mostra todas as
  * fitas do "Ver todas". Critérios em docs/features/ql-02-busca.feature.
  */
-export function TelaDeBusca({ termoInicial = "", pedir }: Props) {
+export function TelaDeBusca({ termoInicial = "", pedir, acoes }: Props) {
   const [filtro, setFiltro] = useState<Midia | null>(null);
   const { estado, resposta, digitar, tentarDeNovo } = useBusca({ termoInicial, pedir });
+  const backlog = useBacklogDaBusca(acoes);
   const idDaDica = useId();
   const campo = useRef<HTMLInputElement>(null);
 
@@ -117,11 +123,24 @@ export function TelaDeBusca({ termoInicial = "", pedir }: Props) {
               <p className="m-0 text-[13px] text-texto-2 md:hidden">
                 Toque numa fita para destacar. Segure e passe o dedo para folhear.
               </p>
-              <GradeDeCapas resultados={visiveis} />
+              <GradeDeCapas
+                resultados={visiveis}
+                statusDe={(id) => statusNaTela(id, resposta.noBacklog, backlog.estado.marcas)}
+                aoAdicionar={backlog.adicionar}
+              />
             </>
           )}
         </div>
       )}
+
+      <AvisoDoBacklog
+        aviso={backlog.estado.aviso}
+        aoDesfazer={backlog.desfazer}
+        aoTentarDeNovo={backlog.adicionar}
+        aoFechar={backlog.fecharAviso}
+        aoSegurar={backlog.segurarAviso}
+        aoSoltar={backlog.soltarAviso}
+      />
     </div>
   );
 }

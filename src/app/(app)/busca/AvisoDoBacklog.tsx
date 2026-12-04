@@ -1,0 +1,71 @@
+import Link from "next/link";
+import { Icone } from "@/components/Icone";
+import type { AvisoDoBacklog as Aviso } from "@/lib/backlog/na-busca";
+import type { ResultadoDaBusca } from "@/lib/busca/resultado";
+import { avisoDeAdicionado } from "@/lib/busca/tela";
+
+type Props = {
+  aviso: Aviso | null;
+  aoDesfazer: () => void;
+  aoTentarDeNovo: (resultado: ResultadoDaBusca) => void;
+  aoFechar: () => void;
+  /** O mouse ou o foco entraram no aviso: ele não some enquanto estiverem lá (WCAG 2.2.1). */
+  aoSegurar: () => void;
+  aoSoltar: () => void;
+};
+
+/**
+ * O aviso depois de adicionar (QL-03): "Duna entrou no backlog como Quero.", com o
+ * "Desfazer" e o atalho para o Backlog. Fica 5 s na tela; com falha, fica até fechar.
+ * A região de status existe sempre, para o leitor de tela anunciar cada aviso novo.
+ */
+export function AvisoDoBacklog({ aviso, aoDesfazer, aoTentarDeNovo, aoFechar, aoSegurar, aoSoltar }: Props) {
+  return (
+    <div
+      role="status"
+      className="aviso-do-backlog-lugar"
+      onMouseEnter={aoSegurar}
+      onMouseLeave={aoSoltar}
+      onFocus={aoSegurar}
+      onBlur={(evento) => {
+        if (!evento.currentTarget.contains(evento.relatedTarget)) aoSoltar();
+      }}
+    >
+      {aviso && (
+        <div className="aviso-do-backlog" data-tipo={aviso.tipo}>
+          <Icone nome={aviso.tipo === "adicionado" ? "certo" : "alerta"} tamanho={18} className="shrink-0" />
+          {aviso.tipo === "adicionado" && (
+            <>
+              <span className="flex-1">{avisoDeAdicionado(aviso.resultado.titulo)}</span>
+              <button type="button" className="aviso-do-backlog-botao" onClick={aoDesfazer}>
+                Desfazer
+              </button>
+              <Link href="/backlog" className="aviso-do-backlog-botao">
+                Ver o backlog
+              </Link>
+            </>
+          )}
+          {aviso.tipo === "nao_adicionou" && (
+            <>
+              <span className="flex-1">Não deu para adicionar agora.</span>
+              <button type="button" className="aviso-do-backlog-botao" onClick={() => aoTentarDeNovo(aviso.resultado)}>
+                Tentar de novo
+              </button>
+              <button type="button" className="aviso-do-backlog-botao" onClick={aoFechar}>
+                Fechar
+              </button>
+            </>
+          )}
+          {aviso.tipo === "nao_desfez" && (
+            <>
+              <span className="flex-1">Não deu para desfazer agora. {aviso.resultado.titulo} continua no backlog.</span>
+              <button type="button" className="aviso-do-backlog-botao" onClick={aoFechar}>
+                Fechar
+              </button>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

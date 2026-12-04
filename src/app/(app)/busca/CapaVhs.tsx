@@ -12,7 +12,14 @@ import { INFO_DAS_MIDIAS } from "./midias";
  * porque o texto visível dentro de um botão tem que estar, na mesma ordem, no nome dele
  * (WCAG 2.5.3), e o leitor de tela ouviria tudo duas vezes.
  */
-export function CapaVhs({ resultado }: { resultado: ResultadoDaBusca }) {
+type Props = {
+  resultado: Pick<ResultadoDaBusca, "midia" | "titulo" | "ano" | "autoria" | "capa"> & { nota?: number | null };
+  /** No Backlog, a nota do público não é guardada, então o selo da nota não aparece. */
+  mostrarNota?: boolean;
+};
+
+export function CapaVhs({ resultado, mostrarNota = true }: Props) {
+  const nota = resultado.nota ?? null;
   const info = INFO_DAS_MIDIAS[resultado.midia];
   const detalhe = detalheDaCapa(resultado);
 
@@ -39,18 +46,20 @@ export function CapaVhs({ resultado }: { resultado: ResultadoDaBusca }) {
           ) : (
             <Icone nome={info.icone} tamanho={40} className="capa-icone" />
           )}
-          <span className="capa-nota" data-sem-nota={resultado.nota === null || undefined}>
-            {resultado.nota === null ? (
-              "sem nota"
-            ) : (
-              <>
-                <svg className="capa-estrela" width="10" height="10" viewBox="0 0 24 24">
-                  <path d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18.3 5.5 22l1.7-7.4-5.7-5 7.5-.7z" />
-                </svg>
-                {notaNaCapa(resultado.nota)}
-              </>
-            )}
-          </span>
+          {mostrarNota && (
+            <span className="capa-nota" data-sem-nota={nota === null || undefined}>
+              {nota === null ? (
+                "sem nota"
+              ) : (
+                <>
+                  <svg className="capa-estrela" width="10" height="10" viewBox="0 0 24 24">
+                    <path d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18.3 5.5 22l1.7-7.4-5.7-5 7.5-.7z" />
+                  </svg>
+                  {notaNaCapa(nota)}
+                </>
+              )}
+            </span>
+          )}
           <span className="capa-osd">▶ PLAY</span>
           <span className="capa-rastro" />
         </span>

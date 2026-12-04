@@ -1,12 +1,31 @@
 import type { Metadata } from "next";
-import { EmConstrucao } from "../EmConstrucao";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { listarBacklog } from "@/lib/backlog/servidor";
+import { criarClienteDoServidor } from "@/lib/supabase/servidor";
+import { ListaDoBacklog } from "./ListaDoBacklog";
 
 export const metadata: Metadata = { title: "Backlog · Quest Log" };
 
 export default function PaginaBacklog() {
   return (
-    <EmConstrucao titulo="Backlog">
-      Tudo o que você quer ver, ler e jogar, com filtros por mídia e por status.
-    </EmConstrucao>
+    <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-4">
+      <h1 className="m-0 text-[26px] leading-[1.1] font-bold tracking-[-0.5px] md:text-[32px] md:tracking-[-1px]">
+        Backlog
+      </h1>
+      <Suspense fallback={<p className="m-0 text-sm text-texto-2">Rebobinando a fita…</p>}>
+        <BacklogDeQuemEntrou />
+      </Suspense>
+    </div>
   );
+}
+
+/** O backlog vem do banco, com a sessão de quem entrou: só na hora do pedido. */
+async function BacklogDeQuemEntrou() {
+  await connection();
+  const itens = await listarBacklog(await criarClienteDoServidor());
+  if (itens === null) {
+    return <p role="alert" className="aviso-da-busca m-0">Não deu para abrir o backlog agora. Recarregue a página.</p>;
+  }
+  return <ListaDoBacklog itens={itens} />;
 }
