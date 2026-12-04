@@ -2,7 +2,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(6);
+select plan(7);
 
 -- A Ana e o Bruno, duas contas do Quest Log.
 insert into auth.users (id, email) values
@@ -42,6 +42,15 @@ select throws_ok(
   '42501',
   null,
   'ao adicionar, não dá para escolher o status: ele sempre começa em "Quero"'
+);
+
+-- Cada título entra uma vez só, mesmo com um toque duplo ou duas abas.
+select throws_ok(
+  $$insert into public.itens_do_backlog (id_na_fonte, midia, titulo, ano)
+    values ('tmdb-filme-438631', 'filme', 'Duna', 2021)$$,
+  '23505',
+  null,
+  'o filme "Duna" não entra duas vezes no backlog da Ana'
 );
 reset role;
 
