@@ -142,4 +142,18 @@ describe("criarBacklogDaBusca", () => {
     // Assert: tirar antes de entrar não apagaria nada, e o filme ficaria no backlog
     expect(ordem).toEqual(["entrou", "saiu"]);
   });
+
+  it("desfazer_ServidorFalha_ACapaVoltaAoBacklogEAvisa", async () => {
+    // Arrange
+    const { backlog, ultimo, avancar } = montar({ tirar: vi.fn<AcoesDoBacklog["tirar"]>().mockResolvedValue(false) });
+    backlog.adicionar(DUNA);
+    await avancar(0);
+
+    // Act
+    backlog.desfazer();
+    await avancar(0);
+
+    // Assert: o filme continua no backlog, e a tela não pode dizer o contrário
+    expect(ultimo()).toEqual({ marcas: { "tmdb-filme-438631": "quero" }, aviso: { tipo: "nao_desfez", resultado: DUNA } });
+  });
 });
