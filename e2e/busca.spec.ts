@@ -59,6 +59,17 @@ test("busca: sem login, a rota não chama as APIs", async ({ request }) => {
   expect(resposta.status()).toBe(401);
 });
 
+// O campo de busca chega uma vez só na página. O fallback do Suspense trazia um segundo campo,
+// e o React troca um pelo outro um pouco depois de a página aparecer: o que já tinha sido
+// digitado no primeiro se perdia, e a busca nunca saía (o teste do celular que às vezes falhava).
+test("busca: o campo chega uma vez só, e o que foi digitado não se perde", async ({ page }) => {
+  await criarContaConfirmada(page);
+
+  const html = await (await page.request.get("/busca")).text();
+
+  expect(html.match(/id="campo-da-tela-de-busca"/g) ?? []).toHaveLength(1);
+});
+
 test("busca: no celular, a grade de capas, os filtros e o aviso", async ({ page }) => {
   await page.setViewportSize(CELULAR);
   await criarContaConfirmada(page);
