@@ -74,4 +74,16 @@ describe("responderBusca", () => {
       corpo: { resultados: [duna], foraDoAr: [], noBacklog: { "tmdb-filme-438631": "em_andamento" } },
     });
   });
+
+  it("responderBusca_ConsultaDoBacklogFalha_BuscaContinuaSemOsSelos", async () => {
+    // Arrange: o banco não responde, mas as APIs sim
+    const fontes = fontesDeMentira();
+    const statusNoBacklog = vi.fn().mockRejectedValue(new Error("o banco não respondeu"));
+
+    // Act
+    const resposta = await responderBusca({ logado: true, termo: "duna", fontes: () => fontes, statusNoBacklog });
+
+    // Assert: buscar é mais importante que o selo; sem ele, a capa mostra "Adicionar"
+    expect(resposta).toEqual({ status: 200, corpo: { resultados: [duna], foraDoAr: [], noBacklog: {} } });
+  });
 });
