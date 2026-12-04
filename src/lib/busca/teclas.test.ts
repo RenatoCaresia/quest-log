@@ -83,3 +83,29 @@ describe("destinoNaGrade", () => {
     expect(destino).toBe(11);
   });
 });
+
+// A tabela de decisão do teclado no painel: 11 resultados em 2 colunas (a última linha é curta).
+describe("destinoNaGrade, tabela de decisão", () => {
+  it.each([
+    ["ArrowLeft", 0, 0],
+    ["ArrowLeft", 5, 4],
+    ["ArrowRight", 9, 10],
+    ["ArrowRight", 10, 10],
+    ["ArrowUp", 0, "campo"],
+    ["ArrowUp", 2, 0],
+    ["ArrowUp", 10, 8],
+    ["ArrowDown", 8, 10],
+    ["ArrowDown", 9, 10],
+    ["ArrowDown", 10, 10],
+    ["Home", 7, 0],
+    ["End", 3, 10],
+    ["Enter", 3, null],
+    ["a", 3, null],
+  ] as const)("destinoNaGrade_%s_De%i_Vai%s", (tecla, atual, esperado) => {
+    // Act
+    const destino = destinoNaGrade(tecla, atual, 11, 2);
+
+    // Assert
+    expect(destino).toBe(esperado);
+  });
+});
