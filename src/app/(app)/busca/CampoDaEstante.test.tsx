@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -8,6 +8,8 @@ import type { PedirBusca } from "@/lib/busca/espera";
 import { CampoDaEstante } from "./CampoDaEstante";
 import { BUSCA_COM_14, BUSCA_DUNA } from "./resultados-de-teste";
 
+const navegacao = vi.hoisted(() => ({ caminho: "/inicio" }));
+vi.mock("next/navigation", () => ({ usePathname: () => navegacao.caminho }));
 vi.mock("@/lib/backlog/acoes", () => ({ adicionarAoBacklog: vi.fn(), tirarDoBacklog: vi.fn() }));
 vi.mock("next/link", () => ({
   default: ({ href, children, ...resto }: ComponentProps<"a"> & { href: string }) => (
@@ -25,12 +27,19 @@ function backlogDeMentira(): AcoesDoBacklog {
 }
 
 async function buscar(resposta: RespostaDaBusca, acoes: AcoesDoBacklog = backlogDeMentira()) {
-  render(<CampoDaEstante atual={false} pedir={vi.fn<PedirBusca>().mockResolvedValue(resposta)} acoes={acoes} />);
+  navegacao.caminho = "/inicio";
+  const pedir = vi.fn<PedirBusca>().mockResolvedValue(resposta);
+  const tela = render(<CampoDaEstante atual={false} pedir={pedir} acoes={acoes} />);
   const campo = screen.getByRole("combobox", { name: "Buscar filme, série, jogo ou livro" });
   await userEvent.type(campo, "duna");
   const painel = screen.getByRole("dialog", { name: "Resultados da busca" });
   await within(painel).findByRole("list", { name: "Fitas encontradas" });
-  return { campo, painel };
+  /** Troca o endereço, como um link do app faz, e desenha a barra de novo. */
+  function irPara(caminho: string) {
+    navegacao.caminho = caminho;
+    act(() => tela.rerender(<CampoDaEstante atual={false} pedir={pedir} acoes={acoes} />));
+  }
+  return { campo, painel, irPara };
 }
 
 // Critérios em docs/features/ql-02-busca.feature ("no computador, os resultados descem da barra").
@@ -94,5 +103,17 @@ describe("CampoDaEstante", () => {
     // Assert
     expect(acoes.adicionar).toHaveBeenCalledWith(BUSCA_DUNA.resultados[0]);
     expect(await screen.findByText("Duna entrou no backlog como Quero.")).toBeInTheDocument();
+  });
+
+  it("campoDaEstante_FuiParaOBacklogPeloAviso_FechaOPainel", async () => {
+    // Arrange: bug de 04/12/2026; o "Ver o backlog" fica dentro da busca, então o foco não
+    // sai dela, e o painel continuava aberto por cima do Backlog
+    const { irPara } = await buscar(BUSCA_DUNA);
+
+    // Act
+    irPara("/backlog");
+
+    // Assert
+    expect(screen.queryByRole("dialog", { name: "Resultados da busca" })).not.toBeInTheDocument();
   });
 });
