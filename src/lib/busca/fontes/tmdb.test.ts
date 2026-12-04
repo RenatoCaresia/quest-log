@@ -5,7 +5,13 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import filmesDuna from "../../../../tests/fixtures/tmdb/filmes-duna.json";
 import filmesVazia from "../../../../tests/fixtures/tmdb/filmes-vazia.json";
 import seriesDuna from "../../../../tests/fixtures/tmdb/series-duna.json";
-import { converterFilmesDoTmdb, converterSeriesDoTmdb, fonteDeFilmesDoTmdb, fonteDeSeriesDoTmdb } from "./tmdb";
+import {
+  converterFilmesDoTmdb,
+  converterSeriesDoTmdb,
+  fonteDeFilmesDoTmdb,
+  fonteDeSeriesDoTmdb,
+  type FilmeDoTmdb,
+} from "./tmdb";
 
 // O MSW responde no lugar do TMDB, com as respostas gravadas: nenhum teste chama a API real.
 const API = "https://api.themoviedb.org/3";
@@ -57,6 +63,32 @@ describe("converterFilmesDoTmdb", () => {
 
     // Assert
     expect(resultados).toHaveLength(10);
+  });
+});
+
+// A regra "só aparece o que dá para pôr no backlog" (QL-02, 04/12/2026).
+describe("converterFilmesDoTmdb, o que não aparece", () => {
+  const filme = (extra: Partial<FilmeDoTmdb>): FilmeDoTmdb => ({
+    id: 1,
+    title: "Duna",
+    original_title: "Dune",
+    release_date: "2021-09-15",
+    poster_path: "/capa.jpg",
+    vote_average: 8,
+    vote_count: 100,
+    video: false,
+    ...extra,
+  });
+
+  it("converterFilmesDoTmdb_SemCapaESemAvaliacoes_NaoAparece", () => {
+    // Arrange: o cadastro solto, como o trailer que o Renato achou buscando
+    const resposta = { results: [filme({ poster_path: null, vote_count: 0 })] };
+
+    // Act
+    const resultados = converterFilmesDoTmdb(resposta, "duna");
+
+    // Assert
+    expect(resultados).toEqual([]);
   });
 });
 
