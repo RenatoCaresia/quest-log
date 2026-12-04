@@ -185,4 +185,15 @@ describe("teclaTravada", () => {
     // Assert
     expect(tecla).toBe("inicio");
   });
+
+  it("teclaTravada_NaBusca_NenhumaTeclaTrava", () => {
+    // Arrange: a Busca é o campo, e não uma tecla
+    const caminho = "/busca";
+
+    // Act
+    const tecla = teclaTravada(caminho, null);
+
+    // Assert
+    expect(tecla).toBeNull();
+  });
 });
