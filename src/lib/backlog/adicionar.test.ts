@@ -29,4 +29,18 @@ describe("itemParaGravar", () => {
       capa: "https://covers.openlibrary.org/b/id/12345-M.jpg",
     });
   });
+
+  it.each([
+    [300, 300],
+    [301, 300],
+  ])("itemParaGravar_TituloDe%iLetras_GravaAte%i", (tamanho, gravado) => {
+    // Arrange: o banco recusa textos com mais de 300 letras; cortar é melhor que não adicionar
+    const resultado = { ...DUNA_LIVRO, titulo: "a".repeat(tamanho), autoria: "b".repeat(tamanho), tituloOriginal: "c".repeat(tamanho) };
+
+    // Act
+    const item = itemParaGravar(resultado);
+
+    // Assert
+    expect([item.titulo.length, item.autoria?.length, item.titulo_original?.length]).toEqual([gravado, gravado, gravado]);
+  });
 });
