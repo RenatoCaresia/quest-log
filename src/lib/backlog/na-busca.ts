@@ -39,7 +39,14 @@ export function criarBacklogDaBusca({ acoes, aoMudar }: Opcoes) {
   return {
     adicionar(resultado: ResultadoDaBusca) {
       mudar({ marcas: { ...estado.marcas, [resultado.id]: "quero" }, aviso: { tipo: "adicionado", resultado } });
-      void acoes.adicionar(resultado);
+      void (async () => {
+        // Sem conexão, a própria chamada ao servidor falha: conta como "falhou".
+        const resposta = await acoes.adicionar(resultado).catch(() => ({ resultado: "falhou" as const }));
+        if (resposta.resultado === "falhou") {
+          const { [resultado.id]: _, ...outras } = estado.marcas;
+          mudar({ marcas: outras, aviso: { tipo: "nao_adicionou", resultado } });
+        }
+      })();
     },
     desfazer() {},
   };
