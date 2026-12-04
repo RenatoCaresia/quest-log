@@ -27,6 +27,11 @@ Funcionalidade: Buscar filmes, séries, jogos e livros num campo só
       Quando digito "duna" uma letra depois da outra, sem pausa
       Então a busca acontece uma vez só, 300 ms depois da última letra
 
+    Cenário: Digitar enquanto a página ainda está abrindo
+      # O teste do celular que às vezes falhava: o texto digitado sumia do campo (04/12/2026).
+      Quando digito "duna" logo que o campo de busca aparece, antes de a página terminar de abrir
+      Então a busca acontece com "duna"
+
     Cenário: Pontuação no que eu digito não atrapalha
       Quando busco "Grande Sertão: Veredas"
       Então a busca de livros ignora os dois-pontos e encontra o livro
