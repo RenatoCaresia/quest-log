@@ -52,6 +52,11 @@ export function rotuloDaCapa(resultado: ResultadoDaBusca): string {
 
 const SINGULARES: Record<Midia, string> = { filme: "filme", serie: "série", jogo: "jogo", livro: "livro" };
 
+/** A mídia em minúsculas, no singular: "filme", "série", "jogo", "livro". */
+export function nomeDaMidia(midia: Midia): string {
+  return SINGULARES[midia];
+}
+
 /** O nome de um filtro para o leitor de tela, já que o número fica num selo só visual. */
 export function rotuloDoFiltro(midia: Midia, quantos: number, foraDoAr: boolean): string {
   const nome = PLURAIS[midia].charAt(0).toUpperCase() + PLURAIS[midia].slice(1);

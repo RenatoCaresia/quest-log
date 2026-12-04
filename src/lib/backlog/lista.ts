@@ -1,6 +1,7 @@
 // A lista do Backlog (QL-03; os filtros e a mudança de status vêm na QL-04).
 import { nomeDoStatus, type StatusDoItem } from "@/domain/backlog/status";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
+import { detalheDaCapa, nomeDaMidia } from "@/lib/busca/tela";
 
 /** Um item do backlog como o app usa. */
 export type ItemDoBacklog = Omit<ResultadoDaBusca, "nota"> & { status: StatusDoItem; adicionadoEm: string };
@@ -36,6 +37,8 @@ export function itemDaLinha(linha: LinhaDoBacklog): ItemDoBacklog {
 }
 
 /** O nome de um item da lista para o leitor de tela: título, mídia, detalhe e status. */
-export function rotuloDoItem(_item: ItemDoBacklog): string {
-  return "";
+export function rotuloDoItem(item: ItemDoBacklog): string {
+  return [item.titulo, nomeDaMidia(item.midia), detalheDaCapa(item), nomeDoStatus(item.status, item.midia)]
+    .filter(Boolean)
+    .join(", ");
 }
