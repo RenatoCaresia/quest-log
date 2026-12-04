@@ -2,6 +2,7 @@
 import { autoresSemRepeticao } from "../autores";
 import type { FonteDaBusca } from "../buscar";
 import { notaDoPublico } from "../nota";
+import { temAVer } from "../relevancia";
 import { POR_FONTE, type ResultadoDaBusca } from "../resultado";
 import { pedirJson, TEMPO_LIMITE } from "./pedir";
 
@@ -13,6 +14,8 @@ export type LivroDaOpenLibrary = {
   cover_i?: number | null;
   ratings_average?: number | null;
   ratings_count?: number | null;
+  /** A edição que combina com a busca ("Duna", do "Dune" do Frank Herbert). */
+  editions?: { docs: { key: string; title: string }[] };
 };
 
 const API = "https://openlibrary.org/search.json";
@@ -20,9 +23,19 @@ const API = "https://openlibrary.org/search.json";
 const CAMPOS = "key,title,author_name,first_publish_year,cover_i,ratings_average,ratings_count";
 const CAPA = "https://covers.openlibrary.org/b/id";
 
-/** Converte a resposta de search.json para o formato único da busca. */
-export function converterLivrosDaOpenLibrary(resposta: { docs: LivroDaOpenLibrary[] }): ResultadoDaBusca[] {
-  return resposta.docs.slice(0, POR_FONTE).map((livro) => ({
+/** Se o título, a edição que combina com a busca ou um autor tem alguma palavra buscada. */
+function temAVerComOLivro(livro: LivroDaOpenLibrary, termo: string): boolean {
+  const edicoes = livro.editions?.docs.map((edicao) => edicao.title) ?? [];
+  return temAVer(termo, [livro.title, ...edicoes, ...(livro.author_name ?? [])]);
+}
+
+/** Converte a resposta de search.json para o formato único da busca, só com o que tem a ver com o termo. */
+export function converterLivrosDaOpenLibrary(
+  resposta: { docs: LivroDaOpenLibrary[] },
+  termo: string,
+): ResultadoDaBusca[] {
+  const aparecem = resposta.docs.filter((livro) => temAVerComOLivro(livro, termo));
+  return aparecem.slice(0, POR_FONTE).map((livro) => ({
     // A chave vem como "/works/OL893414W"; o id fica só com a parte final.
     id: `ol-${livro.key.split("/").pop()}`,
     midia: "livro",
@@ -43,6 +56,6 @@ export function fonteDeLivrosDaOpenLibrary(email: string, tempoLimite = TEMPO_LI
     const resposta = await pedirJson<{ docs: LivroDaOpenLibrary[] }>(`${API}?${parametros}`, {
       headers: { "User-Agent": `QuestLog/0.1 (${email})`, accept: "application/json" },
     }, tempoLimite);
-    return converterLivrosDaOpenLibrary(resposta);
+    return converterLivrosDaOpenLibrary(resposta, termo);
   };
 }

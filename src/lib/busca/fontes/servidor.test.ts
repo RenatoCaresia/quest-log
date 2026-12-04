@@ -79,7 +79,7 @@ describe("criarFontes", () => {
       filmes: converterFilmesDoTmdb(filmesDuna, "duna"),
       series: converterSeriesDoTmdb(seriesDuna, "duna"),
       jogos: converterJogosDoIgdb(jogosDune),
-      livros: converterLivrosDaOpenLibrary(livrosDuna),
+      livros: converterLivrosDaOpenLibrary(livrosDuna, "duna"),
     });
   });
 });

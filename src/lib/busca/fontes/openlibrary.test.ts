@@ -21,7 +21,7 @@ describe("converterLivrosDaOpenLibrary", () => {
     const resposta = livrosDuna;
 
     // Act
-    const segundo = converterLivrosDaOpenLibrary(resposta)[1];
+    const segundo = converterLivrosDaOpenLibrary(resposta, "duna")[1];
 
     // Assert
     expect(segundo).toEqual({
@@ -37,14 +37,15 @@ describe("converterLivrosDaOpenLibrary", () => {
   });
 
   // Livros da resposta real com campos faltando ou com poucas avaliações.
+  // Pelo id, e não pela posição: a posição muda quando um livro da resposta sai pela regra das palavras.
   it.each([
-    [0, { autoria: "Brian Herbert", nota: 3.8 }],
-    [3, { titulo: "DUNA", nota: null }],
-    [8, { nota: null }],
-    [9, { capa: null, nota: null }],
-  ])("converterLivrosDaOpenLibrary_Livro%i_%j", (posicao, esperado) => {
+    ["OL16450971W", { autoria: "Brian Herbert", nota: 3.8 }],
+    ["OL25310926W", { titulo: "DUNA", nota: null }],
+    ["OL14961043W", { nota: null }],
+    ["OL303170W", { capa: null, nota: null }],
+  ])("converterLivrosDaOpenLibrary_Livro%s_%j", (id, esperado) => {
     // Act
-    const livro = converterLivrosDaOpenLibrary(livrosDuna)[posicao];
+    const livro = converterLivrosDaOpenLibrary(livrosDuna, "duna").find((resultado) => resultado.id === `ol-${id}`);
 
     // Assert
     expect(livro).toMatchObject(esperado);
@@ -55,7 +56,7 @@ describe("converterLivrosDaOpenLibrary", () => {
     const resposta = buscaVazia;
 
     // Act
-    const resultados = converterLivrosDaOpenLibrary(resposta);
+    const resultados = converterLivrosDaOpenLibrary(resposta, "duna");
 
     // Assert
     expect(resultados).toEqual([]);
@@ -95,7 +96,7 @@ describe("fonteDeLivrosDaOpenLibrary", () => {
     const resultados = await buscarLivros("duna");
 
     // Assert
-    expect(resultados).toEqual(converterLivrosDaOpenLibrary(livrosDuna));
+    expect(resultados).toEqual(converterLivrosDaOpenLibrary(livrosDuna, "duna"));
   });
 
   it("fonteDeLivrosDaOpenLibrary_QualquerBusca_PedidoIdentificadoComOsCampos", async () => {
