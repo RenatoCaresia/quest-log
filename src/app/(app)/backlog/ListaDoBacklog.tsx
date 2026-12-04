@@ -41,12 +41,12 @@ export function ListaDoBacklog({ itens }: { itens: readonly ItemDoBacklog[] }) {
             <span aria-hidden="true" className="item-do-backlog-texto">
               <span className="item-do-backlog-titulo">{item.titulo}</span>
               <span className="item-do-backlog-meta">
-                <Icone nome={info.icone} tamanho={14} />
+                <Icone nome={info.icone} tamanho={18} />
                 {item.ano}
               </span>
             </span>
             <span aria-hidden="true" className="item-do-backlog-status">
-              <Icone nome={info.icone} tamanho={13} />
+              <Icone nome={info.icone} tamanho={16} />
               {nomeDoStatus(item.status, item.midia)}
             </span>
           </li>
