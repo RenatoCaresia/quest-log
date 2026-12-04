@@ -64,8 +64,14 @@ export function criarBacklogDaBusca({ acoes, aoMudar, agendar = agendarDeVerdade
       })();
       adicionando.set(resultado.id, pedido);
     },
-    segurarAviso() {},
-    soltarAviso() {},
+    /** O mouse ou o foco entraram no aviso: ele não some enquanto estiverem lá (WCAG 2.2.1). */
+    segurarAviso() {
+      cancelarRelogio();
+    },
+    /** Saíram: o aviso ganha de novo os 5 segundos inteiros. */
+    soltarAviso() {
+      reiniciarRelogio();
+    },
     desfazer() {
       if (estado.aviso?.tipo !== "adicionado") return;
       const { resultado } = estado.aviso;
