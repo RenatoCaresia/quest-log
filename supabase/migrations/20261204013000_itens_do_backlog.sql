@@ -26,6 +26,8 @@ grant select on public.itens_do_backlog to authenticated;
 -- data é a de agora. Quem tentar mandar outra coluna recebe "permission denied".
 grant insert (id_na_fonte, midia, titulo, titulo_original, ano, autoria, capa)
   on public.itens_do_backlog to authenticated;
+-- Tirar do backlog: o "Desfazer" do aviso. Mudar o status (update) é da QL-04.
+grant delete on public.itens_do_backlog to authenticated;
 
 -- "(select auth.uid())", e não "auth.uid()": o Postgres calcula uma vez por consulta, e não
 -- uma vez por linha (recomendação do Supabase para o RLS não pesar).
@@ -39,3 +41,6 @@ create policy "cada um adiciona só no próprio backlog" on public.itens_do_back
 -- o backlog dela e para a busca saber o que já está lá.
 alter table public.itens_do_backlog
   add constraint itens_do_backlog_um_por_titulo unique (usuario_id, id_na_fonte);
+
+create policy "tirar do backlog" on public.itens_do_backlog
+  for delete to authenticated using (true);
