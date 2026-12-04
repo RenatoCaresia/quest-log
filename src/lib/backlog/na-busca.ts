@@ -3,7 +3,7 @@
 // Sem React, para testar com um relógio de mentira.
 import type { StatusDoItem } from "@/domain/backlog/status";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
-import type { Agendar } from "@/lib/busca/espera";
+import { agendarDeVerdade, type Agendar } from "@/lib/busca/espera";
 import type { ResultadoDeAdicionar } from "./adicionar";
 
 /** Quanto tempo o aviso com o "Desfazer" fica na tela (decisão da QL-03). */
@@ -28,12 +28,21 @@ export type AcoesDoBacklog = {
 
 type Opcoes = { acoes: AcoesDoBacklog; aoMudar: (estado: EstadoDoBacklog) => void; agendar?: Agendar };
 
-export function criarBacklogDaBusca({ acoes, aoMudar }: Opcoes) {
+export function criarBacklogDaBusca({ acoes, aoMudar, agendar = agendarDeVerdade }: Opcoes) {
   let estado: EstadoDoBacklog = { marcas: {}, aviso: null };
+  let cancelarRelogio = () => {};
 
   function mudar(novo: Partial<EstadoDoBacklog>) {
     estado = { ...estado, ...novo };
     aoMudar(estado);
+    if ("aviso" in novo) reiniciarRelogio();
+  }
+
+  /** O aviso de que entrou some sozinho; o de falha fica até a próxima ação. */
+  function reiniciarRelogio() {
+    cancelarRelogio();
+    if (estado.aviso?.tipo !== "adicionado") return;
+    cancelarRelogio = agendar(() => mudar({ aviso: null }), TEMPO_DO_AVISO);
   }
 
   return {
