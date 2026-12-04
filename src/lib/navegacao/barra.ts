@@ -1,6 +1,6 @@
 // Regras da barra do app, em docs/features/s2-02-barra-do-app.feature.
 
-/** As telas que têm lugar na barra: uma fita no celular, uma lombada ou o campo no computador. */
+/** As telas que têm lugar na barra: uma fita no celular, uma tecla ou o campo no computador. */
 export type Tela = "inicio" | "backlog" | "busca" | "quests" | "perfil";
 
 /** As telas na ordem das fitas do celular, da esquerda para a direita. */
@@ -34,7 +34,11 @@ export const TECLAS: readonly Tela[] = ["inicio", "backlog", "quests"];
 /** A tecla que a pessoa acabou de apertar no computador, e em que endereço ela estava. */
 export type TeclaApertada = { tela: Tela; caminho: string };
 
-/** A tecla que fica travada embaixo na barra do computador. */
+/**
+ * A tecla que fica travada embaixo na barra do computador. A que acabou de ser apertada
+ * trava na hora, sem esperar a tela nova carregar; assim que o endereço muda (pelo aperto
+ * ou pelo Voltar do navegador), quem manda é o endereço.
+ */
 export function teclaTravada(caminho: string, apertada: TeclaApertada | null): Tela | null {
   if (apertada && apertada.caminho === caminho) return apertada.tela;
   const tela = telaDaRota(caminho);
