@@ -51,7 +51,7 @@ function montar(acoes: Partial<AcoesDoBacklog> = {}) {
 describe("criarBacklogDaBusca", () => {
   it("adicionar_FilmeDuna_ACapaMarcaQueroEAvisaNaHora", () => {
     // Arrange: o servidor ainda não respondeu
-    const { backlog, ultimo } = montar({ adicionar: vi.fn(() => new Promise(() => {})) });
+    const { backlog, ultimo } = montar({ adicionar: vi.fn<AcoesDoBacklog["adicionar"]>(() => new Promise(() => {})) });
 
     // Act
     backlog.adicionar(DUNA);
