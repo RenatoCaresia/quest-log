@@ -10,6 +10,7 @@ import {
   proximoFiltro,
   resumoDaBusca,
   rotuloDaCapa,
+  rotuloDoAdicionar,
   rotuloDoFiltro,
 } from "./tela";
 
@@ -166,5 +167,16 @@ describe("avisoForaDoAr", () => {
 
     // Assert
     expect(aviso).toBe(esperado);
+  });
+});
+
+// Os nomes do adicionar (docs/features/ql-03-adicionar.feature, "O leitor de tela sabe o que aconteceu").
+describe("rotuloDoAdicionar", () => {
+  it("rotuloDoAdicionar_FilmeDuna_AdicionarDunaFilmeAoBacklog", () => {
+    // Act
+    const rotulo = rotuloDoAdicionar({ titulo: "Duna", midia: "filme" });
+
+    // Assert
+    expect(rotulo).toBe("Adicionar Duna (filme) ao backlog");
   });
 });

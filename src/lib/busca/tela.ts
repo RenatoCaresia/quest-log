@@ -66,3 +66,8 @@ export function avisoForaDoAr(foraDoAr: readonly Midia[]): string | null {
 }
 
 const TODAS_AS_MIDIAS = Object.keys(PLURAIS).length;
+
+/** O nome do botão "Adicionar" de uma capa. Começa pelo texto que se vê no botão. */
+export function rotuloDoAdicionar(_resultado: Pick<ResultadoDaBusca, "titulo" | "midia">): string {
+  return "";
+}
