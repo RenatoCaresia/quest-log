@@ -31,6 +31,8 @@ type Opcoes = { acoes: AcoesDoBacklog; aoMudar: (estado: EstadoDoBacklog) => voi
 export function criarBacklogDaBusca({ acoes, aoMudar, agendar = agendarDeVerdade }: Opcoes) {
   let estado: EstadoDoBacklog = { marcas: {}, aviso: null };
   let cancelarRelogio = () => {};
+  // O pedido de adicionar de cada item, para o Desfazer esperar ele terminar.
+  const adicionando = new Map<string, Promise<unknown>>();
 
   function mudar(novo: Partial<EstadoDoBacklog>) {
     estado = { ...estado, ...novo };
@@ -48,7 +50,7 @@ export function criarBacklogDaBusca({ acoes, aoMudar, agendar = agendarDeVerdade
   return {
     adicionar(resultado: ResultadoDaBusca) {
       mudar({ marcas: { ...estado.marcas, [resultado.id]: "quero" }, aviso: { tipo: "adicionado", resultado } });
-      void (async () => {
+      const pedido = (async () => {
         // Sem conexão, a própria chamada ao servidor falha: conta como "falhou".
         const resposta = await acoes.adicionar(resultado).catch(() => ({ resultado: "falhou" as const }));
         if (resposta.resultado === "falhou") {
@@ -60,12 +62,17 @@ export function criarBacklogDaBusca({ acoes, aoMudar, agendar = agendarDeVerdade
           mudar({ marcas: { ...estado.marcas, [resultado.id]: resposta.status ?? "quero" }, aviso: null });
         }
       })();
+      adicionando.set(resultado.id, pedido);
     },
     desfazer() {
       if (estado.aviso?.tipo !== "adicionado") return;
       const { resultado } = estado.aviso;
       mudar({ marcas: { ...estado.marcas, [resultado.id]: null }, aviso: null });
-      void acoes.tirar(resultado.id);
+      void (async () => {
+        // Tirar antes de o item entrar não apagaria nada, e ele ficaria no backlog.
+        await adicionando.get(resultado.id);
+        await acoes.tirar(resultado.id);
+      })();
     },
   };
 }
