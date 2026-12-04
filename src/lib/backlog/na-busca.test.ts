@@ -120,4 +120,26 @@ describe("criarBacklogDaBusca", () => {
       estado: { marcas: { "tmdb-filme-438631": null }, aviso: null },
     });
   });
+
+  it("desfazer_AntesDoServidorConfirmar_TiraSoDepoisQueEntrou", async () => {
+    // Arrange: o servidor demora para confirmar que entrou
+    let confirmar: () => void = () => {};
+    const ordem: string[] = [];
+    const { backlog, avancar } = montar({
+      adicionar: vi.fn<AcoesDoBacklog["adicionar"]>(
+        () => new Promise((pronto) => (confirmar = () => (ordem.push("entrou"), pronto({ resultado: "adicionado" })))),
+      ),
+      tirar: vi.fn<AcoesDoBacklog["tirar"]>(async () => (ordem.push("saiu"), true)),
+    });
+    backlog.adicionar(DUNA);
+
+    // Act: a pessoa desfaz na hora, antes da confirmação
+    backlog.desfazer();
+    await avancar(0);
+    confirmar();
+    await avancar(0);
+
+    // Assert: tirar antes de entrar não apagaria nada, e o filme ficaria no backlog
+    expect(ordem).toEqual(["entrou", "saiu"]);
+  });
 });
