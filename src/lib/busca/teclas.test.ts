@@ -72,4 +72,14 @@ describe("destinoNaGrade", () => {
     // Assert
     expect(destino).toBe(2);
   });
+
+  it("destinoNaGrade_End_VaiParaOUltimo", () => {
+    // Arrange
+
+    // Act
+    const destino = destinoNaGrade("End", 0, 12, 2);
+
+    // Assert
+    expect(destino).toBe(11);
+  });
 });
