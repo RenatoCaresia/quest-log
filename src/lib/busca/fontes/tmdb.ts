@@ -12,6 +12,8 @@ export type FilmeDoTmdb = {
   poster_path: string | null;
   vote_average?: number;
   vote_count?: number;
+  /** O TMDB marca assim o que não é filme de verdade: shows, compilações, stand-up. */
+  video?: boolean;
 };
 
 const API = "https://api.themoviedb.org/3";
@@ -55,7 +57,7 @@ function converterObras(obras: ObraDoTmdb[], midia: "filme" | "serie"): Resultad
 
 /** Converte a resposta de /search/movie para o formato único da busca. */
 export function converterFilmesDoTmdb(resposta: { results: FilmeDoTmdb[] }): ResultadoDaBusca[] {
-  const obras = resposta.results.map((filme) => ({
+  const obras = resposta.results.filter((filme) => !filme.video).map((filme) => ({
     id: filme.id,
     titulo: filme.title,
     tituloOriginal: filme.original_title,
