@@ -2,7 +2,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(15);
 
 -- A Ana e o Bruno, duas contas do Quest Log.
 insert into auth.users (id, email) values
@@ -56,6 +56,20 @@ select lives_ok(
   $$insert into public.itens_do_backlog (id_na_fonte, midia, titulo, autoria, ano)
     values ('ol-OL893415W', 'livro', 'Duna', 'Frank Herbert', 1965)$$,
   'o livro "Duna" entra também: o mesmo título em outra mídia é outro item'
+);
+
+-- Só entram dados no formato da busca.
+select throws_ok(
+  $$insert into public.itens_do_backlog (id_na_fonte, midia, titulo) values ('igdb-1942', 'filme', 'Dune')$$,
+  '23514',
+  null,
+  'a mídia tem que combinar com a fonte: um id do IGDB é sempre de jogo'
+);
+select throws_ok(
+  $$insert into public.itens_do_backlog (id_na_fonte, midia, titulo) values ('tmdb-podcast-1', 'podcast', 'Duna')$$,
+  '23514',
+  null,
+  'só entram as quatro mídias: filme, série, jogo e livro'
 );
 
 -- Desfazer, logo depois de adicionar.
