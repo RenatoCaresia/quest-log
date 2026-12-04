@@ -86,4 +86,16 @@ describe("responderBusca", () => {
     // Assert: buscar é mais importante que o selo; sem ele, a capa mostra "Adicionar"
     expect(resposta).toEqual({ status: 200, corpo: { resultados: [duna], foraDoAr: [], noBacklog: {} } });
   });
+
+  it("responderBusca_SemResultados_NaoConsultaOBacklog", async () => {
+    // Arrange
+    const fontes: Fontes = { filmes: vi.fn().mockResolvedValue([]), series: vi.fn().mockResolvedValue([]), jogos: vi.fn().mockResolvedValue([]), livros: vi.fn().mockResolvedValue([]) };
+    const statusNoBacklog = vi.fn().mockResolvedValue({});
+
+    // Act
+    await responderBusca({ logado: true, termo: "xyzxyz", fontes: () => fontes, statusNoBacklog });
+
+    // Assert: uma ida ao banco a menos a cada busca sem resultado
+    expect(statusNoBacklog).not.toHaveBeenCalled();
+  });
 });
