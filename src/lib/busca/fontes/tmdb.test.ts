@@ -104,6 +104,17 @@ describe("converterFilmesDoTmdb, o que não aparece", () => {
     // Assert
     expect(resultados).toEqual([]);
   });
+
+  it("converterFilmesDoTmdb_SemAsPalavrasBuscadas_NaoAparece", () => {
+    // Arrange: o TMDB acha "D'una matinada" buscando "duna"
+    const resposta = { results: [filme({ title: "D'una matinada", original_title: "D'una matinada" })] };
+
+    // Act
+    const resultados = converterFilmesDoTmdb(resposta, "duna");
+
+    // Assert
+    expect(resultados).toEqual([]);
+  });
 });
 
 describe("converterSeriesDoTmdb", () => {
