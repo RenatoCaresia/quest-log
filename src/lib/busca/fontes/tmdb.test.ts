@@ -45,7 +45,7 @@ describe("converterFilmesDoTmdb", () => {
 
   it("converterFilmesDoTmdb_SemCapaSemDataComUmaAvaliacao_CamposVazios", () => {
     // Arrange: sem capa e sem data, mas com 1 avaliação: aparece, com os campos vazios.
-    // (O sétimo filme da resposta real, sem nenhuma avaliação, deixou de aparecer.)
+    // (O "Duna" sem capa da resposta real, sem nenhuma avaliação, deixou de aparecer.)
     const resposta = {
       results: [{ id: 7, title: "Duna", release_date: "", poster_path: null, vote_average: 10, vote_count: 1 }],
     };

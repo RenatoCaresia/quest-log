@@ -5,7 +5,8 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import jogosDune from "../../../../tests/fixtures/igdb/jogos-dune.json";
 import jogosHollowKnight from "../../../../tests/fixtures/igdb/jogos-hollow-knight.json";
 import jogosVazia from "../../../../tests/fixtures/igdb/jogos-vazia.json";
-import { converterJogosDoIgdb, fonteDeJogosDoIgdb, type JogoDoIgdb } from "./igdb";
+import tiposDeJogo from "../../../../tests/fixtures/igdb/tipos-de-jogo.json";
+import { converterJogosDoIgdb, fonteDeJogosDoIgdb, TIPOS_QUE_APARECEM, type JogoDoIgdb } from "./igdb";
 
 // O MSW responde no lugar da Twitch e do IGDB: nenhum teste chama a API real.
 const TWITCH = "https://id.twitch.tv/oauth2/token";
@@ -143,6 +144,53 @@ describe("converterJogosDoIgdb, tabela de decisão", () => {
 
     // Assert
     expect(resultados.length === 1).toBe(aparece);
+  });
+});
+
+// As respostas reais, gravadas sem o filtro de tipos.
+describe("converterJogosDoIgdb, respostas reais", () => {
+  it("TIPOS_QUE_APARECEM_ListaDoIgdb_SaoJogoExpansaoSozinhaRemakeRemasterEVersaoExpandida", () => {
+    // Arrange: a lista de tipos gravada do próprio IGDB
+    const nomes = new Map(tiposDeJogo.map((tipo) => [tipo.id, tipo.type]));
+
+    // Act
+    const quaisAparecem = TIPOS_QUE_APARECEM.map((id) => nomes.get(id));
+
+    // Assert
+    expect(quaisAparecem).toEqual(["Main Game", "Standalone Expansion", "Remake", "Remaster", "Expanded Game"]);
+  });
+
+  it("converterJogosDoIgdb_RespostaRealHollowKnight_SaemModsAtualizacoesEAEdicaoDeColecionador", () => {
+    // Arrange: a resposta tem 16 registros; o "Hollow Knight" repetido é um mod
+    const jogos = jogosHollowKnight;
+
+    // Act
+    const titulos = converterJogosDoIgdb(jogos).map((jogo) => jogo.titulo);
+
+    // Assert
+    expect(titulos).toEqual(["Hollow Knight", "Hollow Knight Silksong", "Hollow Knight: Silksong", "Hollow World: Dark Knight"]);
+  });
+
+  it("converterJogosDoIgdb_RespostaRealDune_SaiOPacoteEFicaORemake", () => {
+    // Arrange: o terceiro registro é um pacote do Dune: Awakening; Dune 2000 é um remake
+    const jogos = jogosDune;
+
+    // Act
+    const titulos = converterJogosDoIgdb(jogos).map((jogo) => jogo.titulo);
+
+    // Assert
+    expect(titulos).toEqual([
+      "Dune II: The Building of a Dynasty",
+      "Emperor: Battle for Dune",
+      "Dune",
+      "Dune",
+      "Dune!",
+      "Dune 2000",
+      "Dune Dasher",
+      "Dune Rancher",
+      "Dune: Imperium",
+      "Dune: Awakening",
+    ]);
   });
 });
 
