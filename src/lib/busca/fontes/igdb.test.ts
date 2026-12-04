@@ -97,6 +97,20 @@ describe("converterJogosDoIgdb, o que não aparece", () => {
     // Assert
     expect(resultados).toEqual([]);
   });
+
+  it("converterJogosDoIgdb_EdicaoDeUmJogo_SoOOriginalAparece", () => {
+    // Arrange: a edição tem o tipo "jogo", mas aponta para o jogo original
+    const jogos = [
+      jogo({ id: 14593, name: "Hollow Knight" }),
+      jogo({ id: 2, name: "Hollow Knight: Voidheart Edition", version_parent: 14593 }),
+    ];
+
+    // Act
+    const ids = converterJogosDoIgdb(jogos).map((resultado) => resultado.id);
+
+    // Assert
+    expect(ids).toEqual(["igdb-14593"]);
+  });
 });
 
 describe("fonteDeJogosDoIgdb", () => {
