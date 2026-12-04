@@ -7,5 +7,6 @@ export type DestinoDaTecla = number | "campo" | null;
 export function destinoNaGrade(tecla: string, atual: number, _total: number, colunas: number): DestinoDaTecla {
   if (tecla === "ArrowRight") return atual + 1;
   if (tecla === "ArrowDown") return atual + colunas;
+  if (tecla === "ArrowUp") return atual - colunas < 0 ? "campo" : atual - colunas;
   return null;
 }
