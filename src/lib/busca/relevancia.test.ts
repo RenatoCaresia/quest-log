@@ -35,3 +35,29 @@ describe("temAVer", () => {
     expect(aparece).toBe(true);
   });
 });
+
+// A tabela do Gherkin ("As palavras buscadas estão no resultado"), com os limites.
+describe("temAVer, tabela de decisão", () => {
+  it.each([
+    ["título original", true, "dune", ["Duna", "Dune"]],
+    ["apóstrofo no meio", false, "duna", ["D'una matinada", "D'una matinada"]],
+    ["palavra no meio do título", true, "duna", ["Casa na duna"]],
+    ["título de uma edição", true, "duna", ["Dune", "Duna", "Frank Herbert"]],
+    ["autor", true, "herbert", ["Dune", "Frank Herbert"]],
+    ["título e autor juntos", true, "duna herbert", ["Dune", "Duna", "Frank Herbert"]],
+    ["só em outro dado", false, "duna", ["Born a Crime", "Prohibit néixer", "Trevor Noah"]],
+    ["acento no título", true, "sertao", ["Grande Sertão: Veredas"]],
+    ["acento e maiúscula no termo", true, "SERTÃO", ["Grande Sertao: Veredas"]],
+    ["palavra ainda sendo digitada", true, "dun", ["Duna"]],
+    ["texto que a fonte não informou", true, "duna", [null, undefined, "Duna"]],
+    ["uma palavra falta", false, "duna tolkien", ["Dune", "Duna", "Frank Herbert"]],
+  ] as const)("temAVer_%s_Aparece%s", (_caso, esperado, termo, textos) => {
+    // Arrange: termo e textos da linha da tabela
+
+    // Act
+    const aparece = temAVer(termo, textos);
+
+    // Assert
+    expect(aparece).toBe(esperado);
+  });
+});
