@@ -21,4 +21,14 @@ Closes #
 - [ ] Bug corrigido tem um teste de regressão
 - [ ] Lint, tipos e suíte inteira passando localmente
 
+## Design
+
+Para mudanças visuais, conforme o checklist de [`docs/principios-de-design.md`](../docs/principios-de-design.md):
+
+- [ ] Alinhamento na margem invisível ou no grid, texto à esquerda
+- [ ] Um ponto focal e uma ação principal, com a hierarquia clara mesmo em tons de cinza
+- [ ] Espaçamentos e tamanhos de texto da escala, com menos espaço dentro dos grupos que entre eles
+- [ ] Contraste AA, cor nunca sozinha, alvos de toque de 44 px
+- [ ] Animações curtas, com motivo, e respeitando o reduzir movimento
+
 ## Prints ou vídeo
