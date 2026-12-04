@@ -80,6 +80,7 @@ export function criarBacklogDaBusca({ acoes, aoMudar, agendar = agendarDeVerdade
     soltarAviso() {
       reiniciarRelogio();
     },
+    fecharAviso() {},
     desfazer() {
       if (estado.aviso?.tipo !== "adicionado") return;
       const { resultado } = estado.aviso;

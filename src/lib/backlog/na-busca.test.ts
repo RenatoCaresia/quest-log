@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Agendar } from "@/lib/busca/espera";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
-import { criarBacklogDaBusca, type AcoesDoBacklog, type EstadoDoBacklog } from "./na-busca";
+import { criarBacklogDaBusca, TEMPO_DO_AVISO, type AcoesDoBacklog, type EstadoDoBacklog } from "./na-busca";
 
 const DUNA: ResultadoDaBusca = {
   id: "tmdb-filme-438631",
@@ -191,5 +191,22 @@ describe("criarBacklogDaBusca", () => {
 
     // Assert: o banco também barraria, mas não precisa nem pedir
     expect(vi.mocked(acoes.adicionar).mock.calls.length).toBe(1);
+  });
+
+  it("fecharAviso_AvisoDeFalha_SomeEACapaFicaComoEstava", async () => {
+    // Arrange: o aviso de falha não some sozinho, para dar tempo de ler e tentar de novo
+    const { backlog, ultimo, avancar } = montar({ adicionar: vi.fn().mockResolvedValue({ resultado: "falhou" }) });
+    backlog.adicionar(DUNA);
+    await avancar(TEMPO_DO_AVISO);
+    const continuaDepoisDe5s = ultimo()?.aviso?.tipo;
+
+    // Act
+    backlog.fecharAviso();
+
+    // Assert
+    expect({ continuaDepoisDe5s, estado: ultimo() }).toEqual({
+      continuaDepoisDe5s: "nao_adicionou",
+      estado: { marcas: {}, aviso: null },
+    });
   });
 });
