@@ -13,8 +13,9 @@ function palavras(texto: string): string[] {
  * sertão", e a busca "grande sertão veredas" precisa achá-lo.
  */
 export function temAVer(termo: string, textos: readonly (string | null | undefined)[]): boolean {
+  const buscadas = palavras(termo).filter((palavra) => palavra.length >= 2);
+  // Sem nenhuma palavra para conferir ("a 2"), fica o que a fonte achou.
+  if (buscadas.length === 0) return true;
   const onde = textos.flatMap((texto) => palavras(texto ?? "")).join(" ");
-  return palavras(termo)
-    .filter((palavra) => palavra.length >= 2)
-    .some((palavra) => onde.includes(palavra));
+  return buscadas.some((palavra) => onde.includes(palavra));
 }
