@@ -1,0 +1,281 @@
+import { http, HttpResponse } from "msw/http";
+import { setupServer } from "msw/node";
+import { delay } from "msw";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import jogosDune from "../../../../tests/fixtures/igdb/jogos-dune.json";
+import jogosHollowKnight from "../../../../tests/fixtures/igdb/jogos-hollow-knight.json";
+import jogosVazia from "../../../../tests/fixtures/igdb/jogos-vazia.json";
+import { converterJogosDoIgdb, fonteDeJogosDoIgdb } from "./igdb";
+
+// O MSW responde no lugar da Twitch e do IGDB: nenhum teste chama a API real.
+const TWITCH = "https://id.twitch.tv/oauth2/token";
+const IGDB = "https://api.igdb.com/v4/games";
+const CHAVES = { clientId: "id-de-teste", clientSecret: "segredo-de-teste" };
+const servidor = setupServer();
+
+beforeAll(() => servidor.listen({ onUnhandledFrame: "error" }));
+afterEach(() => servidor.resetHandlers());
+afterAll(() => servidor.close());
+
+/** A Twitch de mentira: entrega um token que vale pelo tempo pedido (o de verdade vale uns 60 dias). */
+function twitchEntregaToken(token = "token-da-twitch", validadeEmSegundos = 5_000_000) {
+  return http.post(TWITCH, () =>
+    HttpResponse.json({ access_token: token, expires_in: validadeEmSegundos, token_type: "bearer" }),
+  );
+}
+
+// As respostas reais estão em tests/fixtures/igdb (gravadas com npm run respostas:gravar).
+describe("converterJogosDoIgdb", () => {
+  it("converterJogosDoIgdb_HollowKnight_ViraUmResultadoCompleto", () => {
+    // Arrange: o segundo jogo da resposta é o Hollow Knight original, da Team Cherry
+    const jogos = jogosHollowKnight;
+
+    // Act
+    const segundo = converterJogosDoIgdb(jogos)[1];
+
+    // Assert
+    expect(segundo).toEqual({
+      id: "igdb-14593",
+      midia: "jogo",
+      titulo: "Hollow Knight",
+      tituloOriginal: null,
+      ano: 2017,
+      autoria: "Team Cherry",
+      capa: "https://images.igdb.com/igdb/image/upload/t_cover_big/cobfzp.jpg",
+      nota: 4.6,
+    });
+  });
+
+  it("converterJogosDoIgdb_SemEstudioSemNota_CamposVazios", () => {
+    // Arrange: o primeiro jogo da resposta não tem estúdio nem nota
+    const jogos = jogosHollowKnight;
+
+    // Act
+    const resultados = () => converterJogosDoIgdb(jogos);
+
+    // Assert
+    expect(resultados()[0]).toMatchObject({ titulo: "Hollow Knight", autoria: null, nota: null });
+  });
+
+  it("converterJogosDoIgdb_DuneSemData_AnoVazio", () => {
+    // Arrange: um dos jogos "Dune" da resposta real não tem data de lançamento
+    const jogos = jogosDune;
+
+    // Act
+    const semData = converterJogosDoIgdb(jogos).find((jogo) => jogo.id === "igdb-282716");
+
+    // Assert
+    expect(semData).toMatchObject({ titulo: "Dune", ano: null });
+  });
+
+  it("converterJogosDoIgdb_RespostaVazia_NenhumResultado", () => {
+    // Arrange
+    const jogos = jogosVazia;
+
+    // Act
+    const resultados = converterJogosDoIgdb(jogos);
+
+    // Assert
+    expect(resultados).toEqual([]);
+  });
+});
+
+describe("fonteDeJogosDoIgdb", () => {
+  it("fonteDeJogosDoIgdb_BuscaHollowKnight_ResultadosConvertidos", async () => {
+    // Arrange
+    servidor.use(twitchEntregaToken(), http.post(IGDB, () => HttpResponse.json(jogosHollowKnight)));
+    const buscarJogos = fonteDeJogosDoIgdb(CHAVES);
+
+    // Act
+    const resultados = await buscarJogos("hollow knight");
+
+    // Assert
+    expect(resultados).toEqual(converterJogosDoIgdb(jogosHollowKnight));
+  });
+
+  it("fonteDeJogosDoIgdb_QualquerBusca_EntraComOTokenDaTwitch", async () => {
+    // Arrange: guarda o que chegou à Twitch e ao IGDB
+    let pedidoDoToken = "";
+    let clientId: string | null = null;
+    let autorizacao: string | null = null;
+    let consulta = "";
+    servidor.use(
+      http.post(TWITCH, async ({ request }) => {
+        pedidoDoToken = await request.text();
+        return HttpResponse.json({ access_token: "token-da-twitch", expires_in: 5_000_000, token_type: "bearer" });
+      }),
+      http.post(IGDB, async ({ request }) => {
+        clientId = request.headers.get("client-id");
+        autorizacao = request.headers.get("authorization");
+        consulta = await request.text();
+        return HttpResponse.json(jogosVazia);
+      }),
+    );
+
+    // Act
+    await fonteDeJogosDoIgdb(CHAVES)("hollow knight");
+
+    // Assert
+    const token = new URLSearchParams(pedidoDoToken);
+    expect({
+      appDoToken: token.get("client_id"),
+      segredo: token.get("client_secret"),
+      tipo: token.get("grant_type"),
+      clientId,
+      autorizacao,
+      busca: consulta.match(/search "[^"]*";/)?.[0],
+      limite: consulta.includes("limit 10;"),
+    }).toEqual({
+      appDoToken: "id-de-teste",
+      segredo: "segredo-de-teste",
+      tipo: "client_credentials",
+      clientId: "id-de-teste",
+      autorizacao: "Bearer token-da-twitch",
+      busca: 'search "hollow knight";',
+      limite: true,
+    });
+  });
+
+  it("fonteDeJogosDoIgdb_TermoComAspas_ConsultaSemAspas", async () => {
+    // Arrange: aspas no termo fechariam a busca no meio
+    let consulta = "";
+    servidor.use(
+      twitchEntregaToken(),
+      http.post(IGDB, async ({ request }) => {
+        consulta = await request.text();
+        return HttpResponse.json(jogosVazia);
+      }),
+    );
+
+    // Act
+    await fonteDeJogosDoIgdb(CHAVES)('o "duna"');
+
+    // Assert
+    expect(consulta.match(/search ".*?";/)?.[0]).toBe('search "o duna";');
+  });
+
+  it("fonteDeJogosDoIgdb_DuasBuscasAoMesmoTempo_PedeUmTokenSo", async () => {
+    // Arrange: conta quantas vezes a Twitch foi chamada
+    let tokensPedidos = 0;
+    servidor.use(
+      http.post(TWITCH, () => {
+        tokensPedidos++;
+        return HttpResponse.json({ access_token: "token-da-twitch", expires_in: 5_000_000, token_type: "bearer" });
+      }),
+      http.post(IGDB, () => HttpResponse.json(jogosVazia)),
+    );
+    const buscarJogos = fonteDeJogosDoIgdb(CHAVES);
+
+    // Act: o orquestrador busca pelo termo e pelo título original ao mesmo tempo
+    await Promise.all([buscarJogos("duna"), buscarJogos("Dune")]);
+    await buscarJogos("hollow knight");
+
+    // Assert: o token vale semanas; pedir um por busca gastaria o limite da Twitch
+    expect(tokensPedidos).toBe(1);
+  });
+
+  it("fonteDeJogosDoIgdb_TokenPertoDeVencer_PedeOutro", async () => {
+    // Arrange: a Twitch entrega tokens que vencem em 30 s
+    const tokensUsados: (string | null)[] = [];
+    let tokensPedidos = 0;
+    servidor.use(
+      http.post(TWITCH, () => {
+        tokensPedidos++;
+        return HttpResponse.json({ access_token: `token-${tokensPedidos}`, expires_in: 30, token_type: "bearer" });
+      }),
+      http.post(IGDB, ({ request }) => {
+        tokensUsados.push(request.headers.get("authorization"));
+        return HttpResponse.json(jogosVazia);
+      }),
+    );
+    const buscarJogos = fonteDeJogosDoIgdb(CHAVES);
+
+    // Act
+    await buscarJogos("duna");
+    await buscarJogos("dune");
+
+    // Assert: com menos de 1 minuto de validade, o token já é trocado
+    expect(tokensUsados).toEqual(["Bearer token-1", "Bearer token-2"]);
+  });
+
+  it("fonteDeJogosDoIgdb_TwitchFalhaUmaVez_ProximaBuscaPedeDeNovo", async () => {
+    // Arrange: a Twitch falha no primeiro pedido e volta no segundo
+    let tokensPedidos = 0;
+    servidor.use(
+      http.post(TWITCH, () => {
+        tokensPedidos++;
+        if (tokensPedidos === 1) return HttpResponse.json({}, { status: 503 });
+        return HttpResponse.json({ access_token: "token-da-twitch", expires_in: 5_000_000, token_type: "bearer" });
+      }),
+      http.post(IGDB, () => HttpResponse.json(jogosHollowKnight)),
+    );
+    const buscarJogos = fonteDeJogosDoIgdb(CHAVES);
+    await expect(buscarJogos("hollow knight")).rejects.toThrow("id.twitch.tv respondeu HTTP 503");
+
+    // Act: a pessoa busca de novo
+    const resultados = await buscarJogos("hollow knight");
+
+    // Assert: a falha não fica guardada no lugar do token
+    expect(resultados).toEqual(converterJogosDoIgdb(jogosHollowKnight));
+  });
+
+  it("fonteDeJogosDoIgdb_TokenRecusado401_ProximaBuscaPedeOutro", async () => {
+    // Arrange: o IGDB recusa o primeiro token (a Twitch pode revogá-lo antes de vencer)
+    let tokensPedidos = 0;
+    servidor.use(
+      http.post(TWITCH, () => {
+        tokensPedidos++;
+        return HttpResponse.json({ access_token: `token-${tokensPedidos}`, expires_in: 5_000_000, token_type: "bearer" });
+      }),
+      http.post(IGDB, ({ request }) =>
+        request.headers.get("authorization") === "Bearer token-1"
+          ? HttpResponse.json({ message: "token inválido" }, { status: 401 })
+          : HttpResponse.json(jogosHollowKnight),
+      ),
+    );
+    const buscarJogos = fonteDeJogosDoIgdb(CHAVES);
+    await expect(buscarJogos("hollow knight")).rejects.toThrow("api.igdb.com respondeu HTTP 401");
+
+    // Act
+    const resultados = await buscarJogos("hollow knight");
+
+    // Assert: sem isso, o token recusado ficaria guardado por semanas
+    expect(resultados).toEqual(converterJogosDoIgdb(jogosHollowKnight));
+  });
+
+  it("fonteDeJogosDoIgdb_IgdbPassaDoTempoLimite_Falha", async () => {
+    // Arrange: a Twitch responde, o IGDB nunca
+    servidor.use(twitchEntregaToken(), http.post(IGDB, () => delay("infinite").then(() => HttpResponse.json([]))));
+
+    // Act: 50 ms no teste, no lugar dos 5 s de verdade
+    const busca = fonteDeJogosDoIgdb(CHAVES, 50)("duna");
+
+    // Assert
+    await expect(busca).rejects.toThrow("api.igdb.com demorou mais de 50 ms");
+  });
+
+  it("fonteDeJogosDoIgdb_TwitchPassaDoTempoLimite_Falha", async () => {
+    // Arrange: a Twitch nunca entrega o token
+    servidor.use(
+      http.post(TWITCH, () => delay("infinite").then(() => HttpResponse.json({}))),
+      http.post(IGDB, () => HttpResponse.json(jogosVazia)),
+    );
+
+    // Act
+    const busca = fonteDeJogosDoIgdb(CHAVES, 50)("duna");
+
+    // Assert
+    await expect(busca).rejects.toThrow("id.twitch.tv demorou mais de 50 ms");
+  });
+
+  it("fonteDeJogosDoIgdb_Resposta500_Falha", async () => {
+    // Arrange
+    servidor.use(twitchEntregaToken(), http.post(IGDB, () => HttpResponse.json({}, { status: 500 })));
+
+    // Act
+    const busca = fonteDeJogosDoIgdb(CHAVES)("duna");
+
+    // Assert: o orquestrador transforma a falha em aviso de fora do ar
+    await expect(busca).rejects.toThrow("api.igdb.com respondeu HTTP 500");
+  });
+});

@@ -1,0 +1,150 @@
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import type { RespostaDaBusca } from "@/lib/busca/buscar";
+import type { PedirBusca } from "@/lib/busca/espera";
+import { BUSCA_DUNA } from "./resultados-de-teste";
+import { TelaDeBusca } from "./TelaDeBusca";
+
+function desenhar(pedir: PedirBusca, termoInicial?: string) {
+  render(<TelaDeBusca pedir={pedir} termoInicial={termoInicial} />);
+  return screen.getByRole("searchbox", { name: "Filme, série, jogo ou livro" });
+}
+
+const responde = (resposta: RespostaDaBusca) => vi.fn<PedirBusca>().mockResolvedValue(resposta);
+
+/** Os nomes das capas na ordem da grade, como o leitor de tela lê. */
+async function capasNaGrade() {
+  const grade = await screen.findByRole("list", { name: "Fitas encontradas" });
+  return within(grade)
+    .getAllByRole("button")
+    .map((capa) => capa.getAttribute("aria-label"));
+}
+
+// Critérios em docs/features/ql-02-busca.feature.
+describe("TelaDeBusca", () => {
+  it("telaDeBusca_DigitaDuna_MostraAsCapasEAnunciaQuantas", async () => {
+    // Arrange
+    const campo = desenhar(responde(BUSCA_DUNA));
+
+    // Act
+    await userEvent.type(campo, "duna");
+    const capas = await capasNaGrade();
+
+    // Assert
+    expect(capas).toEqual([
+      "Duna, filme, 2021, nota 3,9 de 5",
+      "Duna: A Profecia, série, 2024, sem nota",
+      "Duna, livro, Frank Herbert · 1965, nota 4,3 de 5",
+      "O Messias de Duna, livro, Frank Herbert · 1969, nota 3,9 de 5",
+    ]);
+    expect(screen.getByRole("status")).toHaveTextContent("4 fitas encontradas");
+  });
+
+  it("telaDeBusca_UmaLetra_PrateleiraEsperandoSemBuscar", async () => {
+    // Arrange
+    const pedir = responde(BUSCA_DUNA);
+    const campo = desenhar(pedir);
+
+    // Act
+    await userEvent.type(campo, "d");
+    await new Promise((pronto) => setTimeout(pronto, 400));
+
+    // Assert
+    expect(screen.getByText("Prateleira esperando")).toBeInTheDocument();
+    expect(pedir).not.toHaveBeenCalled();
+  });
+
+  it("telaDeBusca_FiltroDeLivros_SoLivrosEDeNovoVoltaTudo", async () => {
+    // Arrange
+    const campo = desenhar(responde(BUSCA_DUNA));
+    await userEvent.type(campo, "duna");
+    await capasNaGrade();
+    const livros = screen.getByRole("button", { name: "Livros: 2 resultados" });
+
+    // Act
+    await userEvent.click(livros);
+    const soLivros = await capasNaGrade();
+    await userEvent.click(livros);
+    const tudo = await capasNaGrade();
+
+    // Assert
+    expect({ soLivros: soLivros.length, tudo: tudo.length }).toEqual({ soLivros: 2, tudo: 4 });
+  });
+
+  it("telaDeBusca_JogosForaDoAr_AvisoFiltroTracejadoETentarDeNovo", async () => {
+    // Arrange
+    const pedir = responde({ ...BUSCA_DUNA, foraDoAr: ["jogo"] });
+    const campo = desenhar(pedir);
+    await userEvent.type(campo, "duna");
+    await capasNaGrade();
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+
+    // Assert
+    expect(screen.getByText("Não conseguimos buscar jogos agora. Mostrando o resto.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Jogos: fora do ar agora" })).toBeDisabled();
+    expect(pedir).toHaveBeenCalledTimes(2);
+  });
+
+  it("telaDeBusca_NenhumResultado_NenhumaFitaNessaPrateleira", async () => {
+    // Arrange
+    const campo = desenhar(responde({ resultados: [], foraDoAr: [] }));
+
+    // Act
+    await userEvent.type(campo, "xyzxyz");
+
+    // Assert
+    expect(await screen.findByText("Nenhuma fita nessa prateleira")).toBeInTheDocument();
+    expect(screen.getByText("Tente outro nome, ou confira a grafia.")).toBeInTheDocument();
+  });
+
+  it("telaDeBusca_ABuscaFalha_AvisoComTentarDeNovo", async () => {
+    // Arrange: sem internet, nem a nossa rota responde
+    const campo = desenhar(vi.fn<PedirBusca>().mockRejectedValue(new TypeError("Failed to fetch")));
+
+    // Act
+    await userEvent.type(campo, "duna");
+
+    // Assert
+    expect(await screen.findByText("Não deu para buscar agora. Confira a sua conexão.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeInTheDocument();
+  });
+
+  it("telaDeBusca_ChegaPeloVerTodas_BuscaOTermoDoEndereco", async () => {
+    // Arrange
+    const pedir = responde(BUSCA_DUNA);
+
+    // Act
+    const campo = desenhar(pedir, "duna");
+    const capas = await capasNaGrade();
+
+    // Assert
+    expect({ campo: (campo as HTMLInputElement).value, capas: capas.length, termo: pedir.mock.calls[0][0] }).toEqual({
+      campo: "duna",
+      capas: 4,
+      termo: "duna",
+    });
+  });
+
+  it("telaDeBusca_DigitouAntesDeAPaginaCarregar_BuscaQuandoCarrega", async () => {
+    // Arrange: a tela chega pronta do servidor, mas o JavaScript ainda não carregou
+    const pedir = responde(BUSCA_DUNA);
+    const pagina = document.createElement("div");
+    pagina.innerHTML = renderToString(<TelaDeBusca pedir={pedir} />);
+    document.body.append(pagina);
+    // A pessoa já digitou, e o React ainda não estava ouvindo o campo.
+    pagina.querySelector("input")!.value = "duna";
+
+    // Act: o JavaScript carrega
+    const raiz = await act(async () => hydrateRoot(pagina, <TelaDeBusca pedir={pedir} />));
+
+    // Assert: a busca sai com o que já estava no campo
+    expect(await capasNaGrade()).toHaveLength(4);
+    act(() => raiz.unmount());
+    pagina.remove();
+  });
+});

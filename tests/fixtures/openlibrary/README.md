@@ -9,6 +9,8 @@ Os testes do adaptador da Open Library (QL-02) usam estas respostas como mocks: 
 | `busca-completa.json` | Dom Casmurro: livro encontrado com capa (`cover_i`) e número de páginas (`number_of_pages_median`) |
 | `busca-incompleta.json` | Grande Sertão em quadrinhos: um falso positivo, sem capa e sem número de páginas |
 | `busca-vazia.json` | Busca sem nenhum resultado (`docs` vazio) |
+| `livros-duna.json` | Busca por "duna" com até 10 resultados e a nota do público (`ratings_average`), gravada por `npm run respostas:gravar` para a QL-02 |
+| `livros-grande-sertao.json` | Busca por "Grande Sertão Veredas", sem os dois-pontos, gravada pelo mesmo script |
 
 Capturadas em 01/12/2026. O resultado completo do spike está em [`docs/spikes/s0-08-open-library.md`](../../docs/spikes/s0-08-open-library.md).
 

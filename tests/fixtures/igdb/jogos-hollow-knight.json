@@ -1,0 +1,141 @@
+[
+  {
+    "id": 365702,
+    "cover": {
+      "id": 592689,
+      "image_id": "cocpbl"
+    },
+    "first_release_date": 1699833600,
+    "name": "Hollow Knight"
+  },
+  {
+    "id": 14593,
+    "cover": {
+      "id": 533941,
+      "image_id": "cobfzp"
+    },
+    "first_release_date": 1487894400,
+    "involved_companies": [
+      {
+        "id": 228860,
+        "company": {
+          "id": 7263,
+          "name": "Team Cherry"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Hollow Knight",
+    "total_rating": 91.52270940542508,
+    "total_rating_count": 2300
+  },
+  {
+    "id": 372563,
+    "cover": {
+      "id": 498069,
+      "image_id": "coaob9"
+    },
+    "first_release_date": 1627430400,
+    "involved_companies": [
+      {
+        "id": 352674,
+        "company": {
+          "id": 53411,
+          "name": "Elvies"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Hollow Knight Silksong"
+  },
+  {
+    "id": 105420,
+    "cover": {
+      "id": 209090,
+      "image_id": "co4hc2"
+    },
+    "first_release_date": 1534982400,
+    "involved_companies": [
+      {
+        "id": 163673,
+        "company": {
+          "id": 7263,
+          "name": "Team Cherry"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Hollow Knight: Godmaster",
+    "total_rating": 89.96032617912053,
+    "total_rating_count": 31
+  },
+  {
+    "id": 115289,
+    "cover": {
+      "id": 531786,
+      "image_id": "cobebu"
+    },
+    "first_release_date": 1756944000,
+    "involved_companies": [
+      {
+        "id": 341345,
+        "company": {
+          "id": 7263,
+          "name": "Team Cherry"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Hollow Knight: Silksong",
+    "total_rating": 90.98661163210268,
+    "total_rating_count": 538
+  },
+  {
+    "id": 341658,
+    "cover": {
+      "id": 453912,
+      "image_id": "co9q8o"
+    },
+    "first_release_date": 1601683200,
+    "name": "Hollow Knight Gun Mod"
+  },
+  {
+    "id": 136396,
+    "cover": {
+      "id": 163581,
+      "image_id": "co3i7x"
+    },
+    "first_release_date": 1524182400,
+    "involved_companies": [
+      {
+        "id": 163671,
+        "company": {
+          "id": 7263,
+          "name": "Team Cherry"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Hollow Knight: Lifeblood",
+    "total_rating": 70.81334874110301,
+    "total_rating_count": 17
+  },
+  {
+    "id": 255660,
+    "cover": {
+      "id": 313151,
+      "image_id": "co6pmn"
+    },
+    "first_release_date": 1688169600,
+    "name": "Hollow Knight: Pale Court"
+  },
+  {
+    "id": 341654,
+    "cover": {
+      "id": 504128,
+      "image_id": "coaszk"
+    },
+    "first_release_date": 1641600000,
+    "name": "Hollow Knight Randomizer"
+  }
+]

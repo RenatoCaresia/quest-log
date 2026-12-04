@@ -1,0 +1,169 @@
+import { http, HttpResponse } from "msw/http";
+import { setupServer } from "msw/node";
+import { delay } from "msw";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import filmesDuna from "../../../../tests/fixtures/tmdb/filmes-duna.json";
+import filmesVazia from "../../../../tests/fixtures/tmdb/filmes-vazia.json";
+import seriesDuna from "../../../../tests/fixtures/tmdb/series-duna.json";
+import { converterFilmesDoTmdb, converterSeriesDoTmdb, fonteDeFilmesDoTmdb, fonteDeSeriesDoTmdb } from "./tmdb";
+
+// O MSW responde no lugar do TMDB, com as respostas gravadas: nenhum teste chama a API real.
+const API = "https://api.themoviedb.org/3";
+const servidor = setupServer();
+
+beforeAll(() => servidor.listen({ onUnhandledFrame: "error" }));
+afterEach(() => servidor.resetHandlers());
+afterAll(() => servidor.close());
+
+// As respostas reais estão em tests/fixtures/tmdb (gravadas com npm run respostas:gravar).
+describe("converterFilmesDoTmdb", () => {
+  it("converterFilmesDoTmdb_Duna2021_ViraUmResultadoCompleto", () => {
+    // Arrange
+    const resposta = filmesDuna;
+
+    // Act
+    const [primeiro] = converterFilmesDoTmdb(resposta);
+
+    // Assert
+    expect(primeiro).toEqual({
+      id: "tmdb-filme-438631",
+      midia: "filme",
+      titulo: "Duna",
+      tituloOriginal: "Dune",
+      ano: 2021,
+      autoria: null,
+      capa: "https://image.tmdb.org/t/p/w342/uzERcfV2rSHNhW5eViQiO9hNiA7.jpg",
+      nota: 3.9,
+    });
+  });
+
+  it("converterFilmesDoTmdb_SemCapaSemDataSemAvaliacoes_CamposVazios", () => {
+    // Arrange: o sétimo filme da resposta real não tem capa, nem data, nem avaliações
+    const resposta = filmesDuna;
+
+    // Act
+    const setimo = converterFilmesDoTmdb(resposta)[6];
+
+    // Assert
+    expect(setimo).toMatchObject({ titulo: "Duna", ano: null, capa: null, nota: null });
+  });
+
+  it("converterFilmesDoTmdb_VinteFilmes_FicaComDez", () => {
+    // Arrange: o TMDB manda 20 por página; a busca mostra até 10 por fonte
+    const resposta = filmesDuna;
+
+    // Act
+    const resultados = converterFilmesDoTmdb(resposta);
+
+    // Assert
+    expect(resultados).toHaveLength(10);
+  });
+});
+
+describe("converterSeriesDoTmdb", () => {
+  it("converterSeriesDoTmdb_DunaAProfecia_ViraUmResultadoCompleto", () => {
+    // Arrange
+    const resposta = seriesDuna;
+
+    // Act
+    const [primeira] = converterSeriesDoTmdb(resposta);
+
+    // Assert
+    expect(primeira).toEqual({
+      id: "tmdb-serie-90228",
+      midia: "serie",
+      titulo: "Duna: A Profecia",
+      tituloOriginal: "Dune: Prophecy",
+      ano: 2024,
+      autoria: null,
+      capa: "https://image.tmdb.org/t/p/w342/9kyqa103Ih22hT955ZaZdipAOAD.jpg",
+      nota: 3.6,
+    });
+  });
+
+  it("converterSeriesDoTmdb_NotaDezComUmaAvaliacao_SemNota", () => {
+    // Arrange: "Duna World News", o caso que motivou o mínimo de 5 avaliações
+    const resposta = seriesDuna;
+
+    // Act
+    const quarta = converterSeriesDoTmdb(resposta)[3];
+
+    // Assert
+    expect(quarta).toMatchObject({ titulo: "Duna World News", nota: null });
+  });
+});
+
+describe("fonteDeFilmesDoTmdb", () => {
+  it("fonteDeFilmesDoTmdb_BuscaDuna_ResultadosConvertidos", async () => {
+    // Arrange
+    servidor.use(http.get(`${API}/search/movie`, () => HttpResponse.json(filmesDuna)));
+    const buscarFilmes = fonteDeFilmesDoTmdb("token-de-teste");
+
+    // Act
+    const resultados = await buscarFilmes("duna");
+
+    // Assert
+    expect(resultados).toEqual(converterFilmesDoTmdb(filmesDuna));
+  });
+
+  it("fonteDeFilmesDoTmdb_QualquerBusca_PedeEmPortuguesComOToken", async () => {
+    // Arrange: guarda o pedido que chegou ao "TMDB"
+    let enderecoPedido = "";
+    let autorizacao: string | null = null;
+    servidor.use(
+      http.get(`${API}/search/movie`, ({ request }) => {
+        enderecoPedido = request.url;
+        autorizacao = request.headers.get("authorization");
+        return HttpResponse.json(filmesVazia);
+      }),
+    );
+
+    // Act
+    await fonteDeFilmesDoTmdb("token-de-teste")("duna: messias");
+
+    // Assert
+    const parametros = new URL(enderecoPedido).searchParams;
+    expect({
+      termo: parametros.get("query"),
+      idioma: parametros.get("language"),
+      adulto: parametros.get("include_adult"),
+      autorizacao,
+    }).toEqual({ termo: "duna: messias", idioma: "pt-BR", adulto: "false", autorizacao: "Bearer token-de-teste" });
+  });
+
+  it("fonteDeFilmesDoTmdb_PassaDoTempoLimite_Falha", async () => {
+    // Arrange: o TMDB nunca responde
+    servidor.use(http.get(`${API}/search/movie`, () => delay("infinite").then(() => HttpResponse.json(filmesVazia))));
+
+    // Act: 50 ms no teste, no lugar dos 5 s de verdade
+    const busca = fonteDeFilmesDoTmdb("token-de-teste", 50)("duna");
+
+    // Assert
+    await expect(busca).rejects.toThrow("api.themoviedb.org demorou mais de 50 ms");
+  });
+
+  it("fonteDeFilmesDoTmdb_Resposta500_Falha", async () => {
+    // Arrange
+    servidor.use(http.get(`${API}/search/movie`, () => HttpResponse.json({}, { status: 500 })));
+
+    // Act
+    const busca = fonteDeFilmesDoTmdb("token-de-teste")("duna");
+
+    // Assert: quem chama (o orquestrador) transforma a falha em aviso de fora do ar
+    await expect(busca).rejects.toThrow("api.themoviedb.org respondeu HTTP 500");
+  });
+});
+
+describe("fonteDeSeriesDoTmdb", () => {
+  it("fonteDeSeriesDoTmdb_BuscaDuna_ResultadosConvertidos", async () => {
+    // Arrange
+    servidor.use(http.get(`${API}/search/tv`, () => HttpResponse.json(seriesDuna)));
+    const buscarSeries = fonteDeSeriesDoTmdb("token-de-teste");
+
+    // Act
+    const resultados = await buscarSeries("duna");
+
+    // Assert
+    expect(resultados).toEqual(converterSeriesDoTmdb(seriesDuna));
+  });
+});

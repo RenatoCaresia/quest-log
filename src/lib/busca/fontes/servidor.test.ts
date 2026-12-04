@@ -1,0 +1,102 @@
+import { http, HttpResponse } from "msw/http";
+import { setupServer } from "msw/node";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import jogosDune from "../../../../tests/fixtures/igdb/jogos-dune.json";
+import livrosDuna from "../../../../tests/fixtures/openlibrary/livros-duna.json";
+import filmesDuna from "../../../../tests/fixtures/tmdb/filmes-duna.json";
+import seriesDuna from "../../../../tests/fixtures/tmdb/series-duna.json";
+import type { Fontes } from "../buscar";
+import { converterJogosDoIgdb } from "./igdb";
+import { converterLivrosDaOpenLibrary } from "./openlibrary";
+import { criarFontes, registrarFalhas } from "./servidor";
+import { converterFilmesDoTmdb, converterSeriesDoTmdb } from "./tmdb";
+
+// O MSW responde no lugar das quatro APIs: nenhum teste chama a API real.
+const servidor = setupServer();
+
+beforeAll(() => servidor.listen({ onUnhandledFrame: "error" }));
+afterEach(() => servidor.resetHandlers());
+afterAll(() => servidor.close());
+
+// Sem a chave de uma fonte (num preview sem as variáveis, por exemplo), só ela fica
+// fora do ar, e o recado no log diz qual variável falta.
+describe("criarFontes", () => {
+  it.each<[keyof Fontes, string]>([
+    ["filmes", "TMDB_READ_ACCESS_TOKEN"],
+    ["series", "TMDB_READ_ACCESS_TOKEN"],
+    ["jogos", "TWITCH_CLIENT_ID e TWITCH_CLIENT_SECRET"],
+    ["livros", "OPEN_LIBRARY_CONTACT_EMAIL"],
+  ])("criarFontes_SemChaves_%sFalhaDizendoQueFalta %s", async (fonte, variaveis) => {
+    // Arrange
+    const fontes = criarFontes({});
+
+    // Act
+    const busca = fontes[fonte]("duna");
+
+    // Assert
+    await expect(busca).rejects.toThrow(`Falta ${variaveis}`);
+  });
+
+  it("criarFontes_SoOSegredoDaTwitchFalta_JogosDizemSoEle", async () => {
+    // Arrange
+    const fontes = criarFontes({ TWITCH_CLIENT_ID: "id-de-teste" });
+
+    // Act
+    const busca = fontes.jogos("duna");
+
+    // Assert
+    await expect(busca).rejects.toThrow("Falta TWITCH_CLIENT_SECRET.");
+  });
+
+  it("criarFontes_ComTodasAsChaves_CadaFonteBuscaNaSuaApi", async () => {
+    // Arrange
+    servidor.use(
+      http.get("https://api.themoviedb.org/3/search/movie", () => HttpResponse.json(filmesDuna)),
+      http.get("https://api.themoviedb.org/3/search/tv", () => HttpResponse.json(seriesDuna)),
+      http.post("https://id.twitch.tv/oauth2/token", () =>
+        HttpResponse.json({ access_token: "token-da-twitch", expires_in: 5_000_000, token_type: "bearer" }),
+      ),
+      http.post("https://api.igdb.com/v4/games", () => HttpResponse.json(jogosDune)),
+      http.get("https://openlibrary.org/search.json", () => HttpResponse.json(livrosDuna)),
+    );
+    const fontes = criarFontes({
+      TMDB_READ_ACCESS_TOKEN: "token-do-tmdb",
+      TWITCH_CLIENT_ID: "id-de-teste",
+      TWITCH_CLIENT_SECRET: "segredo-de-teste",
+      OPEN_LIBRARY_CONTACT_EMAIL: "contato@exemplo.test",
+    });
+
+    // Act
+    const [filmes, series, jogos, livros] = await Promise.all([
+      fontes.filmes("duna"),
+      fontes.series("duna"),
+      fontes.jogos("dune"),
+      fontes.livros("duna"),
+    ]);
+
+    // Assert
+    expect({ filmes, series, jogos, livros }).toEqual({
+      filmes: converterFilmesDoTmdb(filmesDuna),
+      series: converterSeriesDoTmdb(seriesDuna),
+      jogos: converterJogosDoIgdb(jogosDune),
+      livros: converterLivrosDaOpenLibrary(livrosDuna),
+    });
+  });
+});
+
+describe("registrarFalhas", () => {
+  it("registrarFalhas_FonteFalha_RegistraOMotivoEContinuaFalhando", async () => {
+    // Arrange
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const erro = new Error("api.igdb.com respondeu HTTP 500");
+    const fontes = registrarFalhas({ ...criarFontes({}), jogos: vi.fn().mockRejectedValue(erro) });
+
+    // Act
+    const busca = fontes.jogos("duna");
+
+    // Assert: o orquestrador ainda precisa ver a falha para avisar "fora do ar"
+    await expect(busca).rejects.toThrow("api.igdb.com respondeu HTTP 500");
+    expect(log).toHaveBeenCalledWith("[Busca] jogos fora do ar", { mensagem: "api.igdb.com respondeu HTTP 500" });
+    log.mockRestore();
+  });
+});

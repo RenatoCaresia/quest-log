@@ -1,0 +1,105 @@
+// Adaptador do IGDB (jogos) para o formato único da busca.
+import type { FonteDaBusca } from "../buscar";
+import { notaDoPublico } from "../nota";
+import { POR_FONTE, type ResultadoDaBusca } from "../resultado";
+import { pedirJson, RespostaComErro, TEMPO_LIMITE } from "./pedir";
+
+export type JogoDoIgdb = {
+  id: number;
+  name: string;
+  first_release_date?: number;
+  cover?: { image_id: string };
+  total_rating?: number;
+  total_rating_count?: number;
+  involved_companies?: { company: { name: string }; developer: boolean }[];
+};
+
+const API = "https://api.igdb.com/v4/games";
+const TWITCH = "https://id.twitch.tv/oauth2/token";
+const CAPA = "https://images.igdb.com/igdb/image/upload/t_cover_big";
+
+/** Converte a resposta de /v4/games para o formato único da busca. */
+export function converterJogosDoIgdb(jogos: JogoDoIgdb[]): ResultadoDaBusca[] {
+  return jogos.slice(0, POR_FONTE).map((jogo) => ({
+    id: `igdb-${jogo.id}`,
+    midia: "jogo",
+    titulo: jogo.name,
+    tituloOriginal: null,
+    // O IGDB manda a data em segundos desde 1970, e não em milissegundos.
+    ano: jogo.first_release_date ? new Date(jogo.first_release_date * 1000).getUTCFullYear() : null,
+    autoria: jogo.involved_companies?.find((envolvida) => envolvida.developer)?.company.name ?? null,
+    capa: jogo.cover ? `${CAPA}/${jogo.cover.image_id}.jpg` : null,
+    nota: notaDoPublico(jogo.total_rating, jogo.total_rating_count, 100),
+  }));
+}
+
+/** O IGDB entra com o login de app da Twitch. As chaves ficam só no servidor. */
+export type ChavesDaTwitch = { clientId: string; clientSecret: string };
+
+/** Com menos que isso de validade, o token é trocado antes de usar. */
+const MARGEM_EM_SEGUNDOS = 60;
+
+type Token = { valor: string; venceEm: number };
+
+/**
+ * O token de app da Twitch vale semanas, então fica guardado entre as buscas. Guarda o
+ * pedido, e não só o token: duas buscas ao mesmo tempo esperam o mesmo pedido.
+ */
+function guardarTokenDaTwitch(chaves: ChavesDaTwitch, tempoLimite: number) {
+  let token: Promise<Token> | null = null;
+
+  const pedirToken = async (): Promise<Token> => {
+    const resposta = await pedirJson<{ access_token: string; expires_in: number }>(TWITCH, {
+      method: "POST",
+      body: new URLSearchParams({
+        client_id: chaves.clientId,
+        client_secret: chaves.clientSecret,
+        grant_type: "client_credentials",
+      }),
+    }, tempoLimite);
+    return {
+      valor: resposta.access_token,
+      venceEm: Date.now() + (resposta.expires_in - MARGEM_EM_SEGUNDOS) * 1000,
+    };
+  };
+
+  const esquecer = () => {
+    token = null;
+  };
+
+  const valido = async (): Promise<string> => {
+    // Um pedido que falhou não fica guardado: vira null, e a busca pede um token novo.
+    const guardado = token ? await token.catch(() => null) : null;
+    // Um token recém-pedido serve para a busca que o pediu; a validade conta quando ele é reaproveitado.
+    if (guardado && guardado.venceEm > Date.now()) return guardado.valor;
+    const novo = pedirToken();
+    token = novo;
+    return (await novo).valor;
+  };
+
+  return { valido, esquecer };
+}
+
+/** A busca de jogos do IGDB, pronta para o orquestrador. */
+export function fonteDeJogosDoIgdb(chaves: ChavesDaTwitch, tempoLimite = TEMPO_LIMITE): FonteDaBusca {
+  const token = guardarTokenDaTwitch(chaves, tempoLimite);
+  return async (termo) => {
+    try {
+      const jogos = await pedirJson<JogoDoIgdb[]>(API, {
+        method: "POST",
+        headers: { "Client-ID": chaves.clientId, Authorization: `Bearer ${await token.valido()}`, accept: "application/json" },
+        body: [
+          `search "${termo.replaceAll('"', "")}";`,
+          "fields name,first_release_date,cover.image_id,total_rating,total_rating_count,",
+          "involved_companies.company.name,involved_companies.developer;",
+          `limit ${POR_FONTE};`,
+        ].join(" "),
+      }, tempoLimite);
+      return converterJogosDoIgdb(jogos);
+    } catch (erro) {
+      // 401: o token foi recusado antes de vencer. Esquecido, a próxima busca pede outro.
+      if (erro instanceof RespostaComErro && erro.status === 401) token.esquecer();
+      throw erro;
+    }
+  };
+}

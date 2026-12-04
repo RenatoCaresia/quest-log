@@ -1,0 +1,17 @@
+// A regra da rota /api/busca (QL-02): só quem entrou busca.
+import { buscar, type Fontes, type RespostaDaBusca } from "./buscar";
+
+export type PedidoDeBusca = {
+  logado: boolean;
+  /** O ?q= do endereço, ou null quando não veio. */
+  termo: string | null;
+  /** Uma função, e não as fontes prontas: sem login, nem as fontes são montadas. */
+  fontes: () => Fontes;
+};
+
+export type RespostaDaRota = { status: number; corpo: RespostaDaBusca | { erro: string } };
+
+export async function responderBusca(pedido: PedidoDeBusca): Promise<RespostaDaRota> {
+  if (!pedido.logado) return { status: 401, corpo: { erro: "Entre na sua conta para buscar." } };
+  return { status: 200, corpo: await buscar(pedido.termo ?? "", pedido.fontes()) };
+}

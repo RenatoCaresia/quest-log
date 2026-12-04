@@ -1,0 +1,440 @@
+{
+  "page": 1,
+  "results": [
+    {
+      "adult": false,
+      "backdrop_path": "/lBoHzOgft2QfpjkVVvZCqeM4ttT.jpg",
+      "genre_ids": [
+        10765,
+        18,
+        10759
+      ],
+      "id": 90228,
+      "origin_country": [
+        "US"
+      ],
+      "original_language": "en",
+      "original_name": "Dune: Prophecy",
+      "overview": "Dez mil anos antes da ascensão de Paul Atreides, as irmãs Valya e Tula Harkonnen estabeleceram a lendária seita e ordem feminina que se tornaria conhecida como Bene Gesserit para controlar o futuro da humanidade.",
+      "popularity": 24.048,
+      "poster_path": "/9kyqa103Ih22hT955ZaZdipAOAD.jpg",
+      "first_air_date": "2024-11-17",
+      "softcore": false,
+      "name": "Duna: A Profecia",
+      "vote_average": 7.217,
+      "vote_count": 696
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/rAJmWCqmEeRwlV5CxzbeQ3lSN5N.jpg",
+      "genre_ids": [
+        10765,
+        10759,
+        18
+      ],
+      "id": 19566,
+      "origin_country": [
+        "US"
+      ],
+      "original_language": "en",
+      "original_name": "Frank Herbert's Dune",
+      "overview": "Em 10.191 d.C., a substância mais cobiçada do universo é a Especiaria, encontrada somente no planeta desértico Arrakis, conhecido como Duna. Depois que seu pai é assassinado pelo cruel Barão Harkonnen, o jovem Paul Atreides descobre que seu destino está ligado à Duna, onde terá início uma batalha monumental que irá redefinir o cosmos.",
+      "popularity": 8.2763,
+      "poster_path": "/iIf5XeuuBKPtG6H7MfWLirbJGrQ.jpg",
+      "first_air_date": "2000-12-03",
+      "softcore": false,
+      "name": "Duna",
+      "vote_average": 6.774,
+      "vote_count": 402
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/8tko4lM3VE6Rpye7IbilDpdHsWh.jpg",
+      "genre_ids": [
+        10765,
+        10759
+      ],
+      "id": 9156,
+      "origin_country": [
+        "US"
+      ],
+      "original_language": "en",
+      "original_name": "Frank Herbert's Children of Dune",
+      "overview": "Filhos de Duna é uma saga visionária, na qual Maud’dib viu os planetas serem colonizados um a um. Guiados pela anarquia, a casa de Atreides emerge como uma superpotência do planeta Arrakis. Mas essa regra não é seguida por todos e existem inúmeros adversários corruptos, entre eles o Barão Harkonnen, que tenta por todos os meios a reconquista do antigo império. Maud’dib acredita que a única salvação são os filhos gêmeos recém-nascidos.",
+      "popularity": 7.7513,
+      "poster_path": "/uc6chbSyIupfeHQ7yeSHo9QZTj8.jpg",
+      "first_air_date": "2003-03-16",
+      "softcore": false,
+      "name": "Filhos de Duna - O Império Arrakis",
+      "vote_average": 6.912,
+      "vote_count": 261
+    },
+    {
+      "adult": false,
+      "backdrop_path": null,
+      "genre_ids": [
+        10763
+      ],
+      "id": 63849,
+      "origin_country": [
+        "HU"
+      ],
+      "original_language": "en",
+      "original_name": "Duna World News",
+      "overview": "",
+      "popularity": 0.0151,
+      "poster_path": null,
+      "first_air_date": "2013-12-12",
+      "softcore": false,
+      "name": "Duna World News",
+      "vote_average": 10,
+      "vote_count": 1
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/a9rfCCSSUXKinKQqOjHwn9EhwIW.jpg",
+      "genre_ids": [
+        99
+      ],
+      "id": 337344,
+      "origin_country": [
+        "ES"
+      ],
+      "original_language": "ca",
+      "original_name": "Justo Molinero: el poder d'una veu",
+      "overview": "",
+      "popularity": 1.277,
+      "poster_path": "/9hvomdpYozSWjjM0AsJw4uEJ3xa.jpg",
+      "first_air_date": "2026-10-27",
+      "softcore": false,
+      "name": "Justo Molinero: el poder d'una veu",
+      "vote_average": 0,
+      "vote_count": 0
+    },
+    {
+      "adult": false,
+      "backdrop_path": null,
+      "genre_ids": [
+        99
+      ],
+      "id": 224766,
+      "origin_country": [
+        "HU"
+      ],
+      "original_language": "hu",
+      "original_name": "A Duna - Árral szemben",
+      "overview": "",
+      "popularity": 0.0285,
+      "poster_path": "/pFH7Ugy4zzlmQ0kUfDIypjyAkFW.jpg",
+      "first_air_date": "",
+      "softcore": false,
+      "name": "A Duna - Árral szemben",
+      "vote_average": 0,
+      "vote_count": 0
+    },
+    {
+      "adult": false,
+      "backdrop_path": null,
+      "genre_ids": [
+        99
+      ],
+      "id": 245783,
+      "origin_country": [
+        "HU"
+      ],
+      "original_language": "hu",
+      "original_name": "Európa kék szalagja a Duna",
+      "overview": "",
+      "popularity": 0.5263,
+      "poster_path": "/ing3ZfogxuveviaevBpC2SQOXXS.jpg",
+      "first_air_date": "2001-12-02",
+      "softcore": false,
+      "name": "Európa kék szalagja a Duna",
+      "vote_average": 0,
+      "vote_count": 0
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/jOweYy6FWmYm3r93PBF4qsMHTUO.jpg",
+      "genre_ids": [
+        18
+      ],
+      "id": 217650,
+      "origin_country": [
+        "SK"
+      ],
+      "original_language": "sk",
+      "original_name": "Dunaj, k vašim službám",
+      "overview": "",
+      "popularity": 26.3424,
+      "poster_path": "/dHt0ehVLaHTgN4eulK5T1h0GcmT.jpg",
+      "first_air_date": "2023-01-10",
+      "softcore": false,
+      "name": "Dunaj, k vašim službám",
+      "vote_average": 7,
+      "vote_count": 3
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/9kvoD2eJiXxPcK4UfLKFKH4pieA.jpg",
+      "genre_ids": [
+        16,
+        18,
+        35
+      ],
+      "id": 223515,
+      "origin_country": [
+        "CN"
+      ],
+      "original_language": "zh",
+      "original_name": "爱上她的理由",
+      "overview": "Como calouro, Yuan Juntang se inscreveu na Universidade Minsong para ficar mais perto de sua veterana Zhu Zhu, por quem ele secretamente nutria um amor. Os dois acabaram se tornando amigos e se aproximaram de Zhu Zhu depois de, sem querer, encontrarem Li Shiya, a ex-ídolo e irmã veterana que havia deixado a escola. Eles se unem como um trio de amigos. A admiração de Yuan Juntang por ela era evidente para Zhu Zhu, mas ela não tinha coragem para aceitar e evitava qualquer interação pouco clara com ele, enquanto se mantinha distante de seus amigos.",
+      "popularity": 5.7457,
+      "poster_path": "/zO9KFsMJLHTJq26tupRv4M4DDdH.jpg",
+      "first_air_date": "2023-04-20",
+      "softcore": false,
+      "name": "A Garota do Andar de Baixo",
+      "vote_average": 6.7,
+      "vote_count": 28
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/1aBYcDp9CVbwU4h6mOYkkUgMPEl.jpg",
+      "genre_ids": [
+        18
+      ],
+      "id": 194797,
+      "origin_country": [
+        "KR"
+      ],
+      "original_language": "ko",
+      "original_name": "이두나!",
+      "overview": "Enquanto lida com os altos e baixos da vida universitária, um jovem precisa se acostumar com a nova colega de república: uma linda ex-estrela do K-pop.",
+      "popularity": 6.0376,
+      "poster_path": "/ukSHjdKVDZXckRq3J6TjRV4hDza.jpg",
+      "first_air_date": "2023-10-20",
+      "softcore": false,
+      "name": "Doona!",
+      "vote_average": 7.701,
+      "vote_count": 231
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/vrDEHAMscsHH0hQ9aRpimo3bfQB.jpg",
+      "genre_ids": [
+        18
+      ],
+      "id": 210009,
+      "origin_country": [
+        "DK"
+      ],
+      "original_language": "da",
+      "original_name": "Drømmeren - Karen Blixen bliver til",
+      "overview": "Após 17 anos no Quênia, Karen Blixen perdeu tudo. Agora, ela enfrenta uma vida completamente dependente de sua família. Em busca de liberdade, ela decide retomar os sonhos de escrita de sua juventude.",
+      "popularity": 2.8841,
+      "poster_path": "/bsFn6vYbP3F6p2wJ8NzxDqYpNi8.jpg",
+      "first_air_date": "2022-09-18",
+      "softcore": false,
+      "name": "The Dreamer: Memórias de Uma Escritora",
+      "vote_average": 6.1,
+      "vote_count": 6
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/ksYJJ6aXawYz4Qw3jAJ6hPVS3du.jpg",
+      "genre_ids": [
+        18,
+        35
+      ],
+      "id": 129155,
+      "origin_country": [
+        "IN"
+      ],
+      "original_language": "hi",
+      "original_name": "Dunali",
+      "overview": "",
+      "popularity": 3.3915,
+      "poster_path": "/vpWxLTvREEaZaQccWZUoDRBDca2.jpg",
+      "first_air_date": "2021-07-13",
+      "softcore": false,
+      "name": "Dunali",
+      "vote_average": 0,
+      "vote_count": 0
+    },
+    {
+      "adult": false,
+      "backdrop_path": null,
+      "genre_ids": [
+        18
+      ],
+      "id": 63572,
+      "origin_country": [
+        "DE"
+      ],
+      "original_language": "de",
+      "original_name": "Donauprinzessin",
+      "overview": "",
+      "popularity": 1.6961,
+      "poster_path": null,
+      "first_air_date": "1993-01-02",
+      "softcore": false,
+      "name": "Donauprinzessin",
+      "vote_average": 8,
+      "vote_count": 1
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/w7XXQCys593YxsHkxZ3ZS4edglh.jpg",
+      "genre_ids": [
+        99
+      ],
+      "id": 341703,
+      "origin_country": [
+        "ES"
+      ],
+      "original_language": "ca",
+      "original_name": "Diari d'un actor",
+      "overview": "",
+      "popularity": 0.6841,
+      "poster_path": "/3aEUILBO0SEJt7MgTbCHd8RxepI.jpg",
+      "first_air_date": "2026-11-10",
+      "softcore": false,
+      "name": "Diari d'un actor",
+      "vote_average": 0,
+      "vote_count": 0
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/ofQmycBU9V8M83YlFjiVzlXkSia.jpg",
+      "genre_ids": [
+        99
+      ],
+      "id": 291218,
+      "origin_country": [
+        "GB"
+      ],
+      "original_language": "en",
+      "original_name": "Joanna Lumley's Danube",
+      "overview": "",
+      "popularity": 0.9829,
+      "poster_path": "/n7fPL4nR3aehDwZ9oypM8Kcs87v.jpg",
+      "first_air_date": "2025-05-23",
+      "softcore": false,
+      "name": "Joanna Lumley's Danube",
+      "vote_average": 2.5,
+      "vote_count": 2
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/3eYVQAxTljwltIdnJI9lIF6Syt9.jpg",
+      "genre_ids": [
+        99,
+        10768,
+        18
+      ],
+      "id": 117869,
+      "origin_country": [
+        "FR"
+      ],
+      "original_language": "fr",
+      "original_name": "Irak, destruction d'une nation",
+      "overview": "",
+      "popularity": 0.2668,
+      "poster_path": "/ztuyioRBiNZJL1n2ZcJqIlO4wcr.jpg",
+      "first_air_date": "2021-01-31",
+      "softcore": false,
+      "name": "Irak, destruction d'une nation",
+      "vote_average": 8.8,
+      "vote_count": 5
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/lOTYz1OQaT5R7izcJQBQLAVCVev.jpg",
+      "genre_ids": [
+        99
+      ],
+      "id": 263095,
+      "origin_country": [
+        "US"
+      ],
+      "original_language": "en",
+      "original_name": "The Danube",
+      "overview": "",
+      "popularity": 0.2418,
+      "poster_path": "/ex6CXQs437FlpvOlEF0ib9xAH2J.jpg",
+      "first_air_date": "2020-01-01",
+      "softcore": false,
+      "name": "The Danube",
+      "vote_average": 0,
+      "vote_count": 1
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/gWnWwbl0ecS9t64O4Y2k5agtO5n.jpg",
+      "genre_ids": [
+        99
+      ],
+      "id": 64814,
+      "origin_country": [
+        "FR",
+        "AT"
+      ],
+      "original_language": "en",
+      "original_name": "Danube: Europe's Amazon",
+      "overview": "",
+      "popularity": 0.5951,
+      "poster_path": "/oqp5fV99nPd3vWSYZsvdMchr1V9.jpg",
+      "first_air_date": "2012-06-05",
+      "softcore": false,
+      "name": "Danube: Europe's Amazon",
+      "vote_average": 7.5,
+      "vote_count": 2
+    },
+    {
+      "adult": false,
+      "backdrop_path": null,
+      "genre_ids": [
+        10762,
+        10751
+      ],
+      "id": 212413,
+      "origin_country": [
+        "XC"
+      ],
+      "original_language": "sk",
+      "original_name": "Dunajské rozprávky",
+      "overview": "",
+      "popularity": 0.8073,
+      "poster_path": null,
+      "first_air_date": "1988-01-01",
+      "softcore": false,
+      "name": "Dunajské rozprávky",
+      "vote_average": 0,
+      "vote_count": 0
+    },
+    {
+      "adult": false,
+      "backdrop_path": null,
+      "genre_ids": [
+        10759,
+        35
+      ],
+      "id": 88392,
+      "origin_country": [
+        "SK"
+      ],
+      "original_language": "sk",
+      "original_name": "Vo štvorici po Slovensku od Tatier k Dunaju",
+      "overview": "",
+      "popularity": 0.7077,
+      "poster_path": "/dKQWl44ZRJMXAjre49odVr7yBZ5.jpg",
+      "first_air_date": "2016-07-11",
+      "softcore": false,
+      "name": "Vo štvorici po Slovensku od Tatier k Dunaju",
+      "vote_average": 0,
+      "vote_count": 0
+    }
+  ],
+  "total_pages": 2,
+  "total_results": 27
+}

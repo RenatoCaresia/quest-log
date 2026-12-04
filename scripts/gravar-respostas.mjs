@@ -1,0 +1,154 @@
+// Grava respostas reais das APIs para os testes da busca (QL-02).
+//
+// Roda à mão, no seu computador:  npm run respostas:gravar
+// Lê as chaves do .env.local, faz algumas buscas em cada API e salva as respostas em
+// tests/fixtures/. Os testes usam esses arquivos como mocks: nunca chamam a API real,
+// mas recebem dados com o formato real, campos faltando incluídos.
+//
+// As chaves e o token da Twitch nunca são impressos nem salvos: só as respostas das buscas.
+import { mkdir, writeFile } from "node:fs/promises";
+import process from "node:process";
+
+const TEMPO_LIMITE_MS = 10_000;
+const PASTA = new URL("../tests/fixtures/", import.meta.url);
+// Termo que não existe em nenhuma das APIs, para gravar a busca sem resultados.
+const SEM_RESULTADOS = "xyzxyzqq";
+
+function exigir(nome) {
+  const valor = process.env[nome];
+  if (!valor) {
+    throw new Error(`falta a variável ${nome} no .env.local`);
+  }
+  return valor;
+}
+
+async function buscarJson(url, opcoes = {}) {
+  const resposta = await fetch(url, {
+    ...opcoes,
+    signal: AbortSignal.timeout(TEMPO_LIMITE_MS),
+  });
+  if (!resposta.ok) {
+    throw new Error(`a API respondeu HTTP ${resposta.status}`);
+  }
+  return resposta.json();
+}
+
+async function salvar(caminho, dados) {
+  const destino = new URL(caminho, PASTA);
+  await mkdir(new URL(".", destino), { recursive: true });
+  await writeFile(destino, `${JSON.stringify(dados, null, 2)}\n`);
+  console.log(`[salvo]  tests/fixtures/${caminho}`);
+}
+
+const esperar = (ms) => new Promise((pronto) => setTimeout(pronto, ms));
+
+async function gravarTmdb() {
+  const token = exigir("TMDB_READ_ACCESS_TOKEN");
+  const cabecalhos = { Authorization: `Bearer ${token}`, accept: "application/json" };
+  const buscar = (tipo, termo) =>
+    buscarJson(
+      `https://api.themoviedb.org/3/search/${tipo}?query=${encodeURIComponent(termo)}&language=pt-BR&include_adult=false&page=1`,
+      { headers: cabecalhos },
+    );
+
+  const filmes = await buscar("movie", "duna");
+  await salvar("tmdb/filmes-duna.json", filmes);
+  await salvar("tmdb/series-duna.json", await buscar("tv", "duna"));
+  await salvar("tmdb/filmes-vazia.json", await buscar("movie", SEM_RESULTADOS));
+
+  // A busca do TMDB não traz o diretor. Os créditos do primeiro filme mostram se vale a
+  // pena um pedido a mais por filme para exibir o diretor na capa.
+  const primeiro = filmes.results?.[0]?.id;
+  if (primeiro) {
+    await salvar(
+      "tmdb/creditos-do-primeiro-filme.json",
+      await buscarJson(`https://api.themoviedb.org/3/movie/${primeiro}/credits?language=pt-BR`, {
+        headers: cabecalhos,
+      }),
+    );
+  }
+}
+
+async function gravarIgdb() {
+  const clientId = exigir("TWITCH_CLIENT_ID");
+  const clientSecret = exigir("TWITCH_CLIENT_SECRET");
+
+  // O IGDB usa o login da Twitch: o Client ID e o Client Secret viram um token de acesso.
+  const { access_token: tokenDeAcesso } = await buscarJson("https://id.twitch.tv/oauth2/token", {
+    method: "POST",
+    body: new URLSearchParams({
+      client_id: clientId,
+      client_secret: clientSecret,
+      grant_type: "client_credentials",
+    }),
+  });
+
+  const buscar = (termo) =>
+    buscarJson("https://api.igdb.com/v4/games", {
+      method: "POST",
+      headers: {
+        "Client-ID": clientId,
+        Authorization: `Bearer ${tokenDeAcesso}`,
+        accept: "application/json",
+      },
+      body: [
+        `search "${termo.replaceAll('"', "")}";`,
+        "fields name,first_release_date,cover.image_id,total_rating,total_rating_count,",
+        "involved_companies.company.name,involved_companies.developer;",
+        "limit 10;",
+      ].join(" "),
+    });
+
+  // O IGDB aceita 4 pedidos por segundo: uma pausa curta entre as buscas.
+  await salvar("igdb/jogos-hollow-knight.json", await buscar("hollow knight"));
+  await esperar(300);
+  // "duna" em português e "dune" em inglês: o IGDB guarda os nomes em inglês.
+  await salvar("igdb/jogos-duna.json", await buscar("duna"));
+  await esperar(300);
+  await salvar("igdb/jogos-dune.json", await buscar("dune"));
+  await esperar(300);
+  await salvar("igdb/jogos-vazia.json", await buscar(SEM_RESULTADOS));
+}
+
+async function gravarOpenLibrary() {
+  const email = exigir("OPEN_LIBRARY_CONTACT_EMAIL");
+  const campos = [
+    "key",
+    "title",
+    "author_name",
+    "first_publish_year",
+    "cover_i",
+    "ratings_average",
+    "ratings_count",
+    "number_of_pages_median",
+  ].join(",");
+  const buscar = (termo) =>
+    buscarJson(`https://openlibrary.org/search.json?q=${encodeURIComponent(termo)}&fields=${campos}&limit=10`, {
+      headers: { "User-Agent": `QuestLog/0.1 (${email})`, accept: "application/json" },
+    });
+
+  // A Open Library libera 3 pedidos por segundo para apps identificados.
+  await salvar("openlibrary/livros-duna.json", await buscar("duna"));
+  await esperar(400);
+  await salvar("openlibrary/livros-grande-sertao.json", await buscar("Grande Sertão Veredas"));
+}
+
+const fontes = [
+  ["TMDB (filmes e séries)", gravarTmdb],
+  ["IGDB (jogos)", gravarIgdb],
+  ["Open Library (livros)", gravarOpenLibrary],
+];
+
+let falhas = 0;
+for (const [nome, gravar] of fontes) {
+  try {
+    await gravar();
+    console.log(`[ok]     ${nome}`);
+  } catch (erro) {
+    falhas++;
+    const motivo = erro.name === "TimeoutError" ? `tempo esgotado (${TEMPO_LIMITE_MS / 1000} s)` : erro.message;
+    console.log(`[falhou] ${nome}: ${motivo}`);
+  }
+}
+
+process.exitCode = falhas > 0 ? 1 : 0;

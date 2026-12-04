@@ -1,0 +1,127 @@
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+import type { PedirBusca } from "@/lib/busca/espera";
+import type { Midia } from "@/lib/busca/resultado";
+import {
+  anuncioDaBusca,
+  avisoForaDoAr,
+  contarPorMidia,
+  proximoFiltro,
+  resumoDaBusca,
+} from "@/lib/busca/tela";
+import { useBusca } from "@/lib/busca/useBusca";
+import { GradeDeCapas } from "./GradeDeCapas";
+import { MIDIAS } from "./midias";
+import { AvisoDaBusca, FiltrosDeMidia, LupaComEco, PrateleiraVazia, TEXTOS_DA_BUSCA } from "./PecasDaBusca";
+
+type Props = {
+  /** O termo do ?q=, quando a pessoa chega pelo "Ver todas" da prateleira do computador. */
+  termoInicial?: string;
+  /** Nos testes, uma busca de mentira; no app, a rota /api/busca. */
+  pedir?: PedirBusca;
+};
+
+/**
+ * A tela de Busca (QL-02). No celular, é onde se busca: o campo, os filtros e a grade de
+ * capas. No computador, o campo fica na estante lá em cima, e esta tela mostra todas as
+ * fitas do "Ver todas". Critérios em docs/features/ql-02-busca.feature.
+ */
+export function TelaDeBusca({ termoInicial = "", pedir }: Props) {
+  const [filtro, setFiltro] = useState<Midia | null>(null);
+  const { estado, resposta, digitar, tentarDeNovo } = useBusca({ termoInicial, pedir });
+  const idDaDica = useId();
+  const campo = useRef<HTMLInputElement>(null);
+
+  // Num celular mais lento, dá para digitar antes de o JavaScript carregar: o texto fica no
+  // campo, mas ninguém ouviu. Quando a tela carrega, ela busca o que já estiver lá.
+  useEffect(() => {
+    const digitado = campo.current?.value ?? "";
+    if (digitado !== termoInicial) digitar(digitado);
+  }, [digitar, termoInicial]);
+
+  const resultados = resposta?.resultados ?? [];
+  const foraDoAr = resposta?.foraDoAr ?? [];
+  const visiveis = filtro ? resultados.filter((resultado) => resultado.midia === filtro) : resultados;
+  const aviso = avisoForaDoAr(foraDoAr);
+  const todasForaDoAr = foraDoAr.length === MIDIAS.length;
+
+  function tentar() {
+    setFiltro(null);
+    tentarDeNovo();
+  }
+
+  return (
+    <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-4">
+      <h1 className="m-0 text-[26px] leading-[1.1] font-bold tracking-[-0.5px] md:text-[32px] md:tracking-[-1px]">
+        Buscar
+      </h1>
+
+      {/* No computador, quem busca é o campo da estante, lá em cima. */}
+      <div className="flex flex-col gap-2 md:hidden">
+        <label htmlFor="campo-da-tela-de-busca" className="text-xs font-bold tracking-[3px] text-texto-2 uppercase">
+          Filme, série, jogo ou livro
+        </label>
+        <div className="campo-de-busca campo-de-busca-largo">
+          <LupaComEco />
+          {/* Sem value controlado: assim o React não apaga o que foi digitado antes de carregar. */}
+          <input
+            ref={campo}
+            id="campo-da-tela-de-busca"
+            type="search"
+            enterKeyHint="search"
+            autoComplete="off"
+            defaultValue={termoInicial}
+            aria-describedby={idDaDica}
+            onChange={(evento) => {
+              setFiltro(null);
+              digitar(evento.target.value);
+            }}
+          />
+        </div>
+        <span id={idDaDica} className="text-[13px] text-texto-2">
+          A busca começa a partir de 2 letras.
+        </span>
+      </div>
+
+      {/* O leitor de tela anuncia quantas fitas vieram, cada vez que uma busca termina. */}
+      <span role="status" className="sr-only">
+        {estado.fase === "pronta" ? anuncioDaBusca(estado.resposta.resultados.length) : ""}
+      </span>
+
+      {estado.fase === "curta" && <PrateleiraVazia {...TEXTOS_DA_BUSCA.esperando} />}
+
+      {estado.fase === "falhou" && <AvisoDaBusca texto={TEXTOS_DA_BUSCA.falhou} aoTentar={tentar} />}
+
+      {estado.fase === "buscando" && !resposta && <p className="m-0 text-sm text-texto-2">Rebobinando a fita…</p>}
+
+      {resposta && (estado.fase === "pronta" || estado.fase === "buscando") && (
+        <div className="flex flex-col gap-3" aria-busy={estado.fase === "buscando"} data-buscando={estado.fase === "buscando" || undefined}>
+          {resultados.length > 0 && (
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <FiltrosDeMidia
+                contagem={contarPorMidia(resultados)}
+                foraDoAr={foraDoAr}
+                filtro={filtro}
+                aoEscolher={(midia) => setFiltro(proximoFiltro(filtro, midia))}
+              />
+              <span className="ml-auto text-[13px] text-texto-2">
+                {resumoDaBusca(resultados.length, filtro, visiveis.length)}
+              </span>
+            </div>
+          )}
+          {aviso && <AvisoDaBusca texto={aviso} aoTentar={tentar} />}
+          {!todasForaDoAr && resultados.length === 0 && <PrateleiraVazia {...TEXTOS_DA_BUSCA.nada} />}
+          {visiveis.length > 0 && (
+            <>
+              <p className="m-0 text-[13px] text-texto-2 md:hidden">
+                Toque numa fita para destacar. Segure e passe o dedo para folhear.
+              </p>
+              <GradeDeCapas resultados={visiveis} />
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
