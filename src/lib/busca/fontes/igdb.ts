@@ -108,6 +108,7 @@ export function fonteDeJogosDoIgdb(chaves: ChavesDaTwitch, tempoLimite = TEMPO_L
           `search "${termo.replaceAll('"', "")}";`,
           "fields name,first_release_date,cover.image_id,total_rating,total_rating_count,",
           "involved_companies.company.name,involved_companies.developer;",
+          `where version_parent = null & game_type = (${TIPOS_QUE_APARECEM.join(",")});`,
           `limit ${POR_FONTE};`,
         ].join(" "),
       }, tempoLimite);
