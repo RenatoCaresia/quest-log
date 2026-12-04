@@ -5,6 +5,7 @@ import { Estante } from "./Estante";
 
 const navegacao = vi.hoisted(() => ({ caminho: "/inicio" }));
 vi.mock("next/navigation", () => ({ usePathname: () => navegacao.caminho }));
+vi.mock("@/lib/backlog/acoes", () => ({ adicionarAoBacklog: vi.fn(), tirarDoBacklog: vi.fn() }));
 vi.mock("next/link", () => ({
   default: ({ href, children, ...resto }: ComponentProps<"a"> & { href: string }) => (
     <a href={href} {...resto}>
