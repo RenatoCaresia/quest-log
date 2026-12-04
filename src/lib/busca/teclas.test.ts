@@ -52,4 +52,14 @@ describe("destinoNaGrade", () => {
     // Assert
     expect(destino).toBe(10);
   });
+
+  it("destinoNaGrade_SetaParaBaixoNaUltimaLinha_FicaOndeEsta", () => {
+    // Arrange: 12 resultados; o foco no décimo primeiro, já na última linha
+
+    // Act
+    const destino = destinoNaGrade("ArrowDown", 10, 12, 2);
+
+    // Assert: não pula para o lado, para o último
+    expect(destino).toBe(10);
+  });
 });
