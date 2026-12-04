@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fitaEmbaixoDoDedo, telaDaRota, virouArrasto } from "./barra";
+import { fitaEmbaixoDoDedo, teclaTravada, telaDaRota, virouArrasto } from "./barra";
 
 describe("telaDaRota", () => {
   it("telaDaRota_Inicio_FitaDoInicio", () => {
@@ -170,5 +170,19 @@ describe("virouArrasto", () => {
 
     // Assert
     expect(arrasto).toBe(esperado);
+  });
+});
+
+// Gherkin: "O que fica apertado em cada tela" e "Apertar outra tecla" (teclas do computador).
+describe("teclaTravada", () => {
+  it("teclaTravada_NoInicioSemApertarNada_TravaATeclaDoInicio", () => {
+    // Arrange
+    const caminho = "/inicio";
+
+    // Act
+    const tecla = teclaTravada(caminho, null);
+
+    // Assert
+    expect(tecla).toBe("inicio");
   });
 });
