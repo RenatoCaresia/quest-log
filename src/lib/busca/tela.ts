@@ -74,11 +74,11 @@ export function rotuloDoAdicionar({ titulo, midia }: Pick<ResultadoDaBusca, "tit
 }
 
 /** O selo da capa que já está no backlog, com o status atual: "No backlog · Lendo". */
-export function seloDoBacklog(_status: StatusDoItem, _midia: Midia): string {
-  return "";
+export function seloDoBacklog(status: StatusDoItem, midia: Midia): string {
+  return `No backlog · ${nomeDoStatus(status, midia)}`;
 }
 
 /** O nome do selo, que leva ao Backlog. Contém o texto do selo, como pede a WCAG 2.5.3. */
-export function rotuloDoSelo(_resultado: Pick<ResultadoDaBusca, "titulo" | "midia">, _status: StatusDoItem): string {
-  return "";
+export function rotuloDoSelo({ titulo, midia }: Pick<ResultadoDaBusca, "titulo" | "midia">, status: StatusDoItem): string {
+  return `${titulo} (${SINGULARES[midia]}), ${seloDoBacklog(status, midia).replace("No", "no")}: ver o backlog`;
 }
