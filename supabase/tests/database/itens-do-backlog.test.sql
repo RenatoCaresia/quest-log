@@ -2,7 +2,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(23);
+select plan(25);
 
 -- A Ana e o Bruno, duas contas do Quest Log.
 insert into auth.users (id, email) values
@@ -153,6 +153,19 @@ select isnt(
   (select count(*) from public.itens_do_backlog where id_na_fonte = 'tmdb-filme-438631'),
   0::bigint,
   'o Bruno não tira nada do backlog da Ana'
+);
+
+-- O status é sempre um dos cinco de docs/regras-do-jogo.md (mudar o status é da QL-04).
+select throws_ok(
+  $$update public.itens_do_backlog set status = 'zerado'$$,
+  '23514',
+  null,
+  'só existem os status Quero, Em andamento, Pausado, Concluído e Abandonado'
+);
+select is(
+  (select relrowsecurity from pg_class where oid = 'public.itens_do_backlog'::regclass),
+  true,
+  'o backlog tem o RLS ligado'
 );
 
 -- Quem não entrou (o papel "anon", da chave pública do app) não lê nem grava nada.
