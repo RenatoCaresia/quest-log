@@ -65,3 +65,9 @@ alter table public.itens_do_backlog
   add constraint itens_do_backlog_titulo_tamanho check (char_length(titulo) between 1 and 300),
   add constraint itens_do_backlog_titulo_original_tamanho check (char_length(titulo_original) <= 300),
   add constraint itens_do_backlog_autoria_tamanho check (char_length(autoria) <= 300);
+
+-- Os cinco status de docs/regras-do-jogo.md. "Em andamento" aparece como Lendo, Assistindo ou Jogando.
+alter table public.itens_do_backlog
+  add constraint itens_do_backlog_status_das_regras check (
+    status in ('quero', 'em_andamento', 'pausado', 'concluido', 'abandonado')
+  );
