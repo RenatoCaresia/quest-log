@@ -30,8 +30,8 @@ function Cadastro({ aoUsarOutroEmail }: { aoUsarOutroEmail: () => void }) {
     <>
       <Abas atual="criar-conta" />
       {/* noValidate: as mensagens de erro são as nossas, ligadas ao campo, e não as do navegador. */}
-      <form action={enviar} noValidate className="flex flex-col gap-5">
-        <h1 className="m-0 text-[32px] leading-[1.1] font-bold tracking-[-1px]">Crie sua conta</h1>
+      <form action={enviar} noValidate className="flex flex-col gap-6">
+        <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-1px]">Crie sua conta</h1>
 
         {estado.jaTemConta && (
           <AvisoNeutro icone="info">
@@ -76,14 +76,14 @@ function ConfirmeOEmail({ email, aoUsarOutroEmail }: { email: string; aoUsarOutr
   );
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <Icone nome="envelope" tamanho={40} />
-      <h1 className="m-0 text-[32px] leading-[1.1] font-bold tracking-[-1px]">Confirme seu e-mail</h1>
+      <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-1px]">Confirme seu e-mail</h1>
       <p className="m-0 text-base leading-[1.6]">
         Enviamos um link para <strong>{email}</strong>. Abra o e-mail e toque no link: você já entra
         no Quest Log, sem digitar a senha de novo.
       </p>
-      <p className="m-0 text-sm leading-normal text-texto-2">
+      <p className="m-0 text-item leading-normal text-texto-2">
         Não chegou em alguns minutos? Olhe a pasta de spam ou peça outro.
       </p>
       <form action={reenviar} className="flex flex-col gap-3">
@@ -91,14 +91,14 @@ function ConfirmeOEmail({ email, aoUsarOutroEmail }: { email: string; aoUsarOutr
         <Botao type="submit" variante="secundario" disabled={reenviando}>
           {reenviando ? "Reenviando…" : "Reenviar e-mail"}
         </Botao>
-        <p role="status" className="m-0 min-h-6 text-sm text-texto-2">
+        <p role="status" className="m-0 min-h-6 text-item text-texto-2">
           {reenvio.mensagem ?? reenvio.erro}
         </p>
       </form>
       <button
         type="button"
         onClick={aoUsarOutroEmail}
-        className="min-h-11 cursor-pointer self-center border-0 bg-transparent px-2 text-[15px] text-creme underline underline-offset-4"
+        className="min-h-11 cursor-pointer self-center border-0 bg-transparent px-2 text-item text-creme underline underline-offset-4"
       >
         Usar outro e-mail
       </button>

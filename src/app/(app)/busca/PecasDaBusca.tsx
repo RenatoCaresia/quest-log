@@ -16,7 +16,7 @@ type PropsDosFiltros = {
 /** Um botão por mídia, com o número de resultados num selo; a mídia fora do ar fica tracejada. */
 export function FiltrosDeMidia({ contagem, foraDoAr, filtro, aoEscolher }: PropsDosFiltros) {
   return (
-    <div role="group" aria-label="Filtrar por mídia" className="flex gap-2.5">
+    <div role="group" aria-label="Filtrar por mídia" className="flex gap-2">
       {MIDIAS.map((midia) => {
         const info = INFO_DAS_MIDIAS[midia];
         const fora = foraDoAr.includes(midia);
@@ -61,7 +61,7 @@ export function AvisoDaBusca({ texto, aoTentar }: { texto: string; aoTentar: () 
 export function PrateleiraVazia({ titulo, texto }: { titulo: string; texto: string }) {
   return (
     <div className="prateleira-vazia">
-      <span aria-hidden="true" className="flex gap-2.5">
+      <span aria-hidden="true" className="flex gap-3">
         {MIDIAS.map((midia) => (
           <span
             key={midia}
@@ -72,7 +72,7 @@ export function PrateleiraVazia({ titulo, texto }: { titulo: string; texto: stri
           </span>
         ))}
       </span>
-      <span className="text-[17px] font-bold">{titulo}</span>
+      <span className="text-subtitulo font-bold">{titulo}</span>
       <p className="m-0 max-w-[300px] text-base leading-[1.5] text-texto-2">{texto}</p>
     </div>
   );

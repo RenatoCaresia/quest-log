@@ -29,16 +29,16 @@ export async function ChipDoPerfil() {
       className={`flex h-12 items-center gap-3 rounded-[10px] text-creme no-underline ${foco}`}
     >
       <span className="sr-only">Seu perfil: </span>
-      <span className="flex flex-col items-end gap-0.5">
+      <span className="flex flex-col items-end gap-1">
         <span className="text-xs font-bold tracking-[3px] text-texto-2">
           NÍVEL<span className="sr-only"> {nivel},</span>
         </span>
-        <span className="text-[15px] font-bold">{xpFormatado} XP</span>
+        <span className="text-item font-bold">{xpFormatado} XP</span>
       </span>
-      <span aria-hidden="true" className="mb-2 flex size-10 items-center justify-center rounded-[10px] border-2 border-creme bg-superficie text-[17px] font-bold shadow-[0_2px_0_var(--color-filme),0_4px_0_var(--color-serie),0_6px_0_var(--color-jogo),0_8px_0_var(--color-livro)]">
+      <span aria-hidden="true" className="mb-2 flex size-10 items-center justify-center rounded-[10px] border-2 border-creme bg-superficie text-corpo font-bold shadow-[0_2px_0_var(--color-filme),0_4px_0_var(--color-serie),0_6px_0_var(--color-jogo),0_8px_0_var(--color-livro)]">
         {nivel}
       </span>
-      <span aria-hidden="true" className="flex size-10 items-center justify-center rounded-full border-2 border-borda-forte bg-superficie-2 text-[15px] font-bold">
+      <span aria-hidden="true" className="flex size-10 items-center justify-center rounded-full border-2 border-borda-forte bg-superficie-2 text-item font-bold">
         {email.charAt(0).toUpperCase() || "?"}
       </span>
     </Link>

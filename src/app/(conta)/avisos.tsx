@@ -9,7 +9,7 @@ export function AvisoNeutro({ icone, children }: { icone: NomeDoIcone; children:
   return (
     <div
       role="alert"
-      className="flex items-start gap-2.5 rounded-[10px] border-2 border-borda-forte bg-superficie-2 px-3.5 py-3 text-[15px] leading-normal"
+      className="flex items-start gap-3 rounded-[10px] border-2 border-borda-forte bg-superficie-2 px-4 py-3 text-item leading-normal"
     >
       <Icone nome={icone} className="mt-0.5 shrink-0" />
       <div className="flex flex-col items-start">{children}</div>
@@ -21,7 +21,7 @@ export function AvisoDeErro({ children }: { children: ReactNode }) {
   return (
     <div
       role="alert"
-      className="flex items-start gap-2.5 rounded-[10px] border-2 border-filme bg-[#1f0e10] px-3.5 py-3 text-[15px] leading-normal"
+      className="flex items-start gap-3 rounded-[10px] border-2 border-filme bg-[#1f0e10] px-4 py-3 text-item leading-normal"
     >
       <Icone nome="alerta" className="mt-0.5 shrink-0 text-filme" />
       <span>{children}</span>

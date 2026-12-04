@@ -52,14 +52,17 @@ A cor passa emoção e identidade; a teoria das cores diz quais combinam, e a ps
 
 O espaço vazio entre e em volta dos elementos dá respiro e organiza. Krusser: vazios mal usados sugerem desorganização; o vazio precisa ser organizado.
 
-- **Regra:** todo espaçamento sai da escala de 4 em 4 px: **4, 8, 12, 16, 24, 32, 48, 64**. O espaço de dentro de um grupo é sempre menor que o espaço entre grupos (veja Proximidade). Nas telas cheias de informação, os passos pequenos (8 a 16); nas telas de destaque, os grandes (32 a 64).
-- **Como conferir:** cada `gap`, `padding` e `margin` do CSS é um valor da escala.
+- **Regra:** todo espaçamento sai da escala de 4 em 4 px: **4, 8, 12, 16, 24, 32, 40, 48, 64**. O espaço de dentro de um grupo é sempre menor que o espaço entre grupos (veja Proximidade). Nas telas cheias de informação, os passos pequenos (8 a 16); nas telas de destaque, os grandes (32 a 64); 40 é a margem das páginas no computador.
+- **No código:** no CSS, `var(--espaco-1)` a `var(--espaco-16)`; nos componentes, as classes do Tailwind com o mesmo número (`gap-3` e `var(--espaco-3)` são 12 px). Valem os números 1, 2, 3, 4, 6, 8, 10, 12 e 16.
+- **Exceção:** o desenho dos objetos do app (a fita, a tecla do deck, o estojo da capa, a sombra do eco, um ajuste óptico de 2 px para alinhar um ícone ao texto) usa os pixels que o desenho pede. A escala vale para o espaço entre e em volta das coisas, não para os detalhes de dentro de um objeto.
+- **Como conferir:** cada `gap`, `padding` e `margin` do CSS é um valor da escala, ou faz parte do desenho de um objeto.
 
 ### 7. Proporção
 
 O tamanho e o peso de cada elemento em relação aos outros. O maior parece mais importante.
 
-- **Regra:** os tamanhos de texto saem de uma escala só: **11, 12, 13, 15, 16, 20, 30, 36, 56 e 72 px** (30 e 36 são os títulos de tela no celular e no computador; 56 e 72, números e display, como na identidade visual). O símbolo ao lado de um texto tem de 1,2 a 1,4 vez o tamanho desse texto (status de 12 px com símbolo de 16 px). Alvos de toque têm pelo menos 44 por 44 px. Capas VHS mantêm a proporção de 2 por 3.
+- **Regra:** os tamanhos de texto saem de uma escala só: **11, 12, 13, 15, 16, 20, 30, 36, 56 e 72 px** (30 e 36 são os títulos de tela no celular e no computador; 56 e 72, números e display, como na identidade visual).
+- **No código:** as classes `text-micro` (11), `text-rotulo` (12), `text-detalhe` (13), `text-item` (15), `text-corpo` (16), `text-subtitulo` (20), `text-titulo-celular` (30), `text-titulo` (36), `text-numero` (56) e `text-display` (72), e no CSS `var(--text-…)` com os mesmos nomes. O `text-xs` (12) e o `text-base` (16) do Tailwind também estão na escala; o `text-sm` (14), o `text-lg` (18) e os tamanhos entre colchetes não. O símbolo ao lado de um texto tem de 1,2 a 1,4 vez o tamanho desse texto (status de 12 px com símbolo de 16 px). Alvos de toque têm pelo menos 44 por 44 px. Capas VHS mantêm a proporção de 2 por 3.
 - **Como conferir:** cada `font-size` do CSS e cada `text-[…]` do Tailwind é um valor da escala.
 
 ### 8. Repetição
@@ -109,7 +112,7 @@ Todos os princípios juntos, para a tela parecer uma peça só. Na Bauhaus, "a f
 - [ ] Tudo encosta na margem invisível ou numa coluna do grid; texto alinhado à esquerda
 - [ ] Um ponto focal e uma ação principal
 - [ ] No máximo três níveis de texto por bloco, com a hierarquia clara mesmo em tons de cinza
-- [ ] Espaçamentos da escala (4, 8, 12, 16, 24, 32, 48, 64) e tamanhos de texto da escala
+- [ ] Espaçamentos da escala (4, 8, 12, 16, 24, 32, 40, 48, 64) e tamanhos de texto da escala
 - [ ] O espaço dentro dos grupos é menor que o espaço entre eles
 - [ ] Contraste de pelo menos 4,5:1 no texto e 3:1 nos ícones (axe sem violações)
 - [ ] A cor nunca é a única pista: sempre com símbolo ou texto
@@ -119,9 +122,7 @@ Todos os princípios juntos, para a tela parecer uma peça só. Na Bauhaus, "a f
 
 ## Onde o app ainda não segue (04/12/2026)
 
-Um levantamento rápido do `globals.css` e dos componentes mostrou dois pontos fora dos princípios de Proporção, Repetição e Espaço em branco:
+Um levantamento rápido do `globals.css` e dos componentes mostrou dois pontos fora dos princípios de Proporção, Repetição e Espaço em branco. Os dois foram corrigidos no mesmo dia, no PR das escalas, que criou os tokens e trocou os valores soltos:
 
 - **Espaçamentos:** o CSS usa 16 valores diferentes de `gap`, `padding` e `margin` (2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 14, 16, 18, 22, 30 e 40 px). Vários estão fora da escala de 4 em 4.
 - **Tamanhos de texto:** entre o CSS e as classes do Tailwind há 13 tamanhos diferentes só na interface (10, 10,5, 11, 12, 13, 14, 15, 16, 17, 18, 20, 26 e 32 px). Vários não estão na escala acima (10, 10,5, 14, 17, 18, 26 e 32).
-
-O próximo passo é um PR de refatoração que cria os tokens da escala (`--espaco-1` a `--espaco-8` e os tamanhos de texto) no tema do Tailwind e troca os valores soltos, tela por tela, com prints de antes e depois para o Renato aprovar.
