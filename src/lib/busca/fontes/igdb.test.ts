@@ -219,6 +219,24 @@ describe("fonteDeJogosDoIgdb", () => {
     expect(consulta.match(/search ".*?";/)?.[0]).toBe('search "o duna";');
   });
 
+  it("fonteDeJogosDoIgdb_QualquerBusca_PedeSoOsTiposQueContamESemEdicoes", async () => {
+    // Arrange: com o filtro na consulta, os 10 que voltam já são 10 jogos de verdade
+    let consulta = "";
+    servidor.use(
+      twitchEntregaToken(),
+      http.post(IGDB, async ({ request }) => {
+        consulta = await request.text();
+        return HttpResponse.json(jogosVazia);
+      }),
+    );
+
+    // Act
+    await fonteDeJogosDoIgdb(CHAVES)("hollow knight");
+
+    // Assert
+    expect(consulta).toContain("where version_parent = null & game_type = (0,4,8,9,10);");
+  });
+
   it("fonteDeJogosDoIgdb_DuasBuscasAoMesmoTempo_PedeUmTokenSo", async () => {
     // Arrange: conta quantas vezes a Twitch foi chamada
     let tokensPedidos = 0;
