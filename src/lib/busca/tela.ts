@@ -84,6 +84,6 @@ export function rotuloDoSelo({ titulo, midia }: Pick<ResultadoDaBusca, "titulo" 
 }
 
 /** O aviso depois de adicionar, que o leitor de tela também anuncia. */
-export function avisoDeAdicionado(_titulo: string): string {
-  return "";
+export function avisoDeAdicionado(titulo: string): string {
+  return `${titulo} entrou no backlog como Quero.`;
 }
