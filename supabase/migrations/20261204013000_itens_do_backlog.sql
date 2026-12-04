@@ -28,5 +28,5 @@ grant select, insert on public.itens_do_backlog to authenticated;
 create policy "cada um vê só o próprio backlog" on public.itens_do_backlog
   for select to authenticated using ((select auth.uid()) = usuario_id);
 
-create policy "adicionar ao backlog" on public.itens_do_backlog
-  for insert to authenticated with check (true);
+create policy "cada um adiciona só no próprio backlog" on public.itens_do_backlog
+  for insert to authenticated with check ((select auth.uid()) = usuario_id);
