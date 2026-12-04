@@ -2,7 +2,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(11);
+select plan(13);
 
 -- A Ana e o Bruno, duas contas do Quest Log.
 insert into auth.users (id, email) values
@@ -91,6 +91,22 @@ select isnt(
   0::bigint,
   'o Bruno não tira nada do backlog da Ana'
 );
+
+-- Quem não entrou (o papel "anon", da chave pública do app) não lê nem grava nada.
+set local role anon;
+select throws_ok(
+  $$select 1 from public.itens_do_backlog$$,
+  '42501',
+  null,
+  'sem entrar, ninguém lê backlog nenhum'
+);
+select throws_ok(
+  $$insert into public.itens_do_backlog (id_na_fonte, midia, titulo) values ('igdb-1', 'jogo', 'Dune')$$,
+  '42501',
+  null,
+  'sem entrar, ninguém grava no backlog'
+);
+reset role;
 
 select * from finish();
 rollback;
