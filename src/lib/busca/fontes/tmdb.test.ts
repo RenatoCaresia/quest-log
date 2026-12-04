@@ -117,6 +117,73 @@ describe("converterFilmesDoTmdb, o que não aparece", () => {
   });
 });
 
+// As respostas reais para "duna", depois da regra: o que sobra e o que sai.
+describe("converterDoTmdb, respostas reais", () => {
+  it("converterFilmesDoTmdb_RespostaRealDuna_SaiOCadastroSoltoEFicamDez", () => {
+    // Arrange: o sétimo filme ("Duna", sem capa, sem data e sem avaliações) sai
+    const resposta = filmesDuna;
+
+    // Act
+    const ids = converterFilmesDoTmdb(resposta, "duna").map((filme) => filme.id);
+
+    // Assert
+    expect(ids).toEqual([
+      "tmdb-filme-438631",
+      "tmdb-filme-693134",
+      "tmdb-filme-1170608",
+      "tmdb-filme-841",
+      "tmdb-filme-1464568",
+      "tmdb-filme-783658",
+      "tmdb-filme-1274770",
+      "tmdb-filme-1283373",
+      "tmdb-filme-881460",
+      "tmdb-filme-1230351",
+    ]);
+  });
+
+  it("converterSeriesDoTmdb_RespostaRealDuna_SaemAsQueNaoTemAVer", () => {
+    // Arrange: saem "el poder d'una veu", "Doona!", as séries sobre o Danúbio sem "duna"
+    // no nome e as séries sem capa e sem avaliação
+    const resposta = seriesDuna;
+
+    // Act
+    const titulos = converterSeriesDoTmdb(resposta, "duna").map((serie) => serie.titulo);
+
+    // Assert
+    expect(titulos).toEqual([
+      "Duna: A Profecia",
+      "Duna",
+      "Filhos de Duna - O Império Arrakis",
+      "Duna World News",
+      "A Duna - Árral szemben",
+      "Európa kék szalagja a Duna",
+      "Dunaj, k vašim službám",
+      "Dunali",
+      "Vo štvorici po Slovensku od Tatier k Dunaju",
+    ]);
+  });
+
+  it("converterFilmesDoTmdb_VinteFilmesETresSaem_AindaVemDez", () => {
+    // Arrange: 20 filmes; o 2º, o 5º e o 8º são cadastros soltos
+    const soltos = new Set([2, 5, 8]);
+    const resposta = {
+      results: Array.from({ length: 20 }, (_, i) => ({
+        id: i + 1,
+        title: `Duna ${i + 1}`,
+        poster_path: soltos.has(i + 1) ? null : "/capa.jpg",
+        vote_count: soltos.has(i + 1) ? 0 : 10,
+      })),
+    };
+
+    // Act
+    const resultados = converterFilmesDoTmdb(resposta, "duna");
+
+    // Assert
+    expect(resultados).toHaveLength(10);
+    expect(resultados.map((filme) => filme.titulo)).not.toContain("Duna 5");
+  });
+});
+
 describe("converterSeriesDoTmdb", () => {
   it("converterSeriesDoTmdb_DunaAProfecia_ViraUmResultadoCompleto", () => {
     // Arrange
