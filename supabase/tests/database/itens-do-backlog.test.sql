@@ -2,7 +2,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(10);
+select plan(11);
 
 -- A Ana e o Bruno, duas contas do Quest Log.
 insert into auth.users (id, email) values
@@ -83,7 +83,14 @@ select throws_ok(
   null,
   'o Bruno não grava nada no backlog da Ana'
 );
+-- Sem "where": aí o Postgres só confere a política de apagar, e não a de ver.
+delete from public.itens_do_backlog;
 reset role;
+select isnt(
+  (select count(*) from public.itens_do_backlog where id_na_fonte = 'tmdb-filme-438631'),
+  0::bigint,
+  'o Bruno não tira nada do backlog da Ana'
+);
 
 select * from finish();
 rollback;
