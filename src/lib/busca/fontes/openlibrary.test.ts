@@ -62,6 +62,29 @@ describe("converterLivrosDaOpenLibrary", () => {
   });
 });
 
+// A regra "filmes, séries e livros têm a ver com o que busquei" (QL-02, 04/12/2026).
+describe("converterLivrosDaOpenLibrary, o que não aparece", () => {
+  it("converterLivrosDaOpenLibrary_SemAPalavraNoTituloNaEdicaoNemNoAutor_NaoAparece", () => {
+    // Arrange: a Open Library acha "Born a Crime" buscando "duna" por outro dado de uma edição
+    const resposta = {
+      docs: [
+        {
+          key: "/works/OL17824318W",
+          title: "Born a Crime",
+          author_name: ["Trevor Noah"],
+          editions: { docs: [{ key: "/books/OL32019433M", title: "Prohibit néixer" }] },
+        },
+      ],
+    };
+
+    // Act
+    const resultados = converterLivrosDaOpenLibrary(resposta, "duna");
+
+    // Assert
+    expect(resultados).toEqual([]);
+  });
+});
+
 describe("fonteDeLivrosDaOpenLibrary", () => {
   it("fonteDeLivrosDaOpenLibrary_BuscaDuna_ResultadosConvertidos", async () => {
     // Arrange
