@@ -64,6 +64,8 @@ export function criarBacklogDaBusca({ acoes, aoMudar, agendar = agendarDeVerdade
       })();
       adicionando.set(resultado.id, pedido);
     },
+    segurarAviso() {},
+    soltarAviso() {},
     desfazer() {
       if (estado.aviso?.tipo !== "adicionado") return;
       const { resultado } = estado.aviso;

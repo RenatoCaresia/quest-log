@@ -156,4 +156,27 @@ describe("criarBacklogDaBusca", () => {
     // Assert: o filme continua no backlog, e a tela não pode dizer o contrário
     expect(ultimo()).toEqual({ marcas: { "tmdb-filme-438631": "quero" }, aviso: { tipo: "nao_desfez", resultado: DUNA } });
   });
+
+  it("segurarAviso_MouseOuFocoNoAviso_ORelogioParaEDepoisRecomeca", async () => {
+    // Arrange: quem lê devagar ou usa o teclado precisa de mais que 5 s (WCAG 2.2.1)
+    const { backlog, ultimo, avancar } = montar();
+    backlog.adicionar(DUNA);
+    await avancar(3000);
+
+    // Act: o mouse ou o foco ficam no aviso por 10 s, e depois saem
+    backlog.segurarAviso();
+    await avancar(10_000);
+    const segurando = ultimo()?.aviso !== null;
+    backlog.soltarAviso();
+    await avancar(4999);
+    const quaseSumindo = ultimo()?.aviso !== null;
+    await avancar(1);
+
+    // Assert: soltar dá de novo os 5 s inteiros
+    expect({ segurando, quaseSumindo, sumiu: ultimo()?.aviso === null }).toEqual({
+      segurando: true,
+      quaseSumindo: true,
+      sumiu: true,
+    });
+  });
 });
