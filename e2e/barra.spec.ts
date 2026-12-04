@@ -65,6 +65,74 @@ test("barra: no celular, tocar e arrastar trocam de tela", async ({ page }) => {
   });
 });
 
+test("barra: no computador, as teclas do deck travam, afundam e mudam com a largura", async ({ page }) => {
+  test.skip(test.info().project.name === "celular", "As teclas são da barra do computador.");
+  // Sem animação, a posição de cada tampa pode ser lida na hora.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await criarContaConfirmada(page);
+  const deck = page.getByRole("navigation", { name: "Principal" });
+  const inicio = deck.getByRole("link", { name: "Início" });
+  const backlog = deck.getByRole("link", { name: "Backlog" });
+  const descida = (tecla: typeof inicio) =>
+    tecla.locator(".tecla-tampa").evaluate((tampa) => new DOMMatrix(getComputedStyle(tampa).transform).m42);
+
+  await test.step("no Início, a tecla do Início fica travada embaixo", async () => {
+    await expect(inicio).toHaveAttribute("aria-current", "page");
+    await expect(inicio).toHaveAttribute("data-travada", "true");
+    expect(await descida(inicio)).toBe(6);
+    expect(await descida(backlog)).toBe(0);
+  });
+
+  await test.step("com o mouse em cima, o Backlog cede um pouco", async () => {
+    await backlog.hover();
+    expect(await descida(backlog)).toBe(1);
+  });
+
+  await test.step("segurando o clique, o Backlog vai até o fundo", async () => {
+    await page.mouse.down();
+    expect(await descida(backlog)).toBe(9);
+  });
+
+  await test.step("ao soltar, o Backlog trava e abre, e o Início sobe", async () => {
+    await page.mouse.up();
+    await expect(page).toHaveURL(/\/backlog$/);
+    await expect(backlog).toHaveAttribute("aria-current", "page");
+    await expect(backlog).toHaveAttribute("data-travada", "true");
+    await expect(inicio).not.toHaveAttribute("data-travada");
+    expect(await descida(inicio)).toBe(0);
+  });
+
+  // Valores-limite das larguras: um abaixo e o limite de cada faixa.
+  for (const [largura, nomeNaTecla] of [
+    [1280, true],
+    [1279, true],
+    [1024, true],
+    [1023, false],
+    [768, false],
+  ] as const) {
+    await test.step(`${largura} px: o nome ${nomeNaTecla ? "na tecla" : "no painel, embaixo"}`, async () => {
+      await page.setViewportSize({ width: largura, height: 800 });
+      await expect(backlog.locator(".tecla-legenda")).toBeVisible({ visible: !nomeNaTecla });
+      // Fora da tecla, o nome fica num quadradinho de 1 px, recortado: só o leitor de tela o acha.
+      const nome = await backlog.locator(".tecla-nome").boundingBox();
+      if (nomeNaTecla) expect(nome?.width).toBeGreaterThan(20);
+      else expect(nome?.width).toBeLessThanOrEqual(1);
+      // O leitor de tela ouve o nome uma vez só, em qualquer largura.
+      await expect(backlog).toHaveAccessibleName("Backlog");
+    });
+  }
+
+  await test.step("em 900 px, a barra passa no axe", async () => {
+    await page.setViewportSize({ width: 900, height: 800 });
+    await expect(page.getByRole("link", { name: /Seu perfil/ })).toBeVisible();
+    const resultado = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(resultado.violations.map((violacao) => violacao.id)).toEqual([]);
+  });
+});
+
 test("barra: quem pede menos movimento troca de tela sem o efeito", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize(CELULAR);

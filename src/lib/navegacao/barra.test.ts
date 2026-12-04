@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fitaEmbaixoDoDedo, telaDaRota, virouArrasto } from "./barra";
+import { fitaEmbaixoDoDedo, teclaTravada, telaDaRota, virouArrasto } from "./barra";
 
 describe("telaDaRota", () => {
   it("telaDaRota_Inicio_FitaDoInicio", () => {
@@ -170,5 +170,73 @@ describe("virouArrasto", () => {
 
     // Assert
     expect(arrasto).toBe(esperado);
+  });
+});
+
+// Gherkin: "O que fica apertado em cada tela" e "Apertar outra tecla" (teclas do computador).
+describe("teclaTravada", () => {
+  it("teclaTravada_NoInicioSemApertarNada_TravaATeclaDoInicio", () => {
+    // Arrange
+    const caminho = "/inicio";
+
+    // Act
+    const tecla = teclaTravada(caminho, null);
+
+    // Assert
+    expect(tecla).toBe("inicio");
+  });
+
+  it("teclaTravada_NaBusca_NenhumaTeclaTrava", () => {
+    // Arrange: a Busca é o campo, e não uma tecla
+    const caminho = "/busca";
+
+    // Act
+    const tecla = teclaTravada(caminho, null);
+
+    // Assert
+    expect(tecla).toBeNull();
+  });
+
+  it("teclaTravada_AcabeiDeApertarOBacklogNoInicio_TravaOBacklogNaHora", () => {
+    // Arrange: soltei o clique, e o endereço ainda é o do Início enquanto o Backlog carrega
+    const caminho = "/inicio";
+    const apertada = { tela: "backlog", caminho: "/inicio" } as const;
+
+    // Act
+    const tecla = teclaTravada(caminho, apertada);
+
+    // Assert
+    expect(tecla).toBe("backlog");
+  });
+
+  it("teclaTravada_EnderecoMudouDepoisDoAperto_SegueOEndereco", () => {
+    // Arrange: apertei o Backlog no Início, mas depois voltei para Quests pelo navegador
+    const caminho = "/quests";
+    const apertada = { tela: "backlog", caminho: "/inicio" } as const;
+
+    // Act
+    const tecla = teclaTravada(caminho, apertada);
+
+    // Assert
+    expect(tecla).toBe("quests");
+  });
+
+  // Tabela de decisão: o endereço aberto × a tecla apertada (e onde ela foi apertada).
+  it.each([
+    ["/inicio", null, "inicio"],
+    ["/backlog/duna", null, "backlog"],
+    ["/quests", null, "quests"],
+    ["/busca", null, null],
+    ["/perfil", null, null],
+    ["/inicio", { tela: "inicio", caminho: "/inicio" }, "inicio"],
+    ["/busca", { tela: "quests", caminho: "/busca" }, "quests"],
+    ["/backlog", { tela: "backlog", caminho: "/inicio" }, "backlog"],
+    ["/perfil", { tela: "backlog", caminho: "/inicio" }, null],
+  ] as const)("teclaTravada_Em%sComAperto%o_%s", (caminho, apertada, esperada) => {
+    // Act
+    const tecla = teclaTravada(caminho, apertada);
+
+    // Assert
+    expect(tecla).toBe(esperada);
   });
 });

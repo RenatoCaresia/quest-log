@@ -231,7 +231,7 @@ body {
 }
 
 /*
- * Barra do app (S2-02): fitas VHS embaixo no celular e estante de locadora em cima no
+ * Barra do app (S2-02): fitas VHS embaixo no celular e teclas de deck de fita em cima no
  * computador, com o efeito de troca de tela. Regras em docs/identidade-visual.md, "Fitas VHS".
  * Cada fita recebe a cor da sua tela em --cor-da-fita; a página recebe a dela em --cor-da-tela.
  */
@@ -243,13 +243,17 @@ body {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     height: 112px;
-    border: 1px solid var(--color-borda);
+    border: 1px solid var(--color-superficie-2);
     border-radius: 20px;
     overflow: hidden;
+    /* Fundo mais escuro atrás das fitas (04/12/2026), como o painel das teclas no computador:
+       as fitas ganham destaque. */
     background:
-      repeating-linear-gradient(0deg, rgb(0 0 0 / 0.25) 0 1px, transparent 1px 3px),
-      #100d17;
-    box-shadow: 0 10px 24px rgb(0 0 0 / 0.55);
+      repeating-linear-gradient(0deg, rgb(0 0 0 / 0.28) 0 1px, transparent 1px 3px),
+      #0b0911;
+    box-shadow:
+      inset 0 3px 8px rgb(0 0 0 / 0.7),
+      0 10px 24px rgb(0 0 0 / 0.6);
     /* O dedo arrasta pela barra sem rolar a página nem selecionar texto. */
     touch-action: none;
     user-select: none;
@@ -264,12 +268,12 @@ body {
     pointer-events: none;
     /* Metal escovado escuro, como a frente de um videocassete. */
     background:
-      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.018) 0 1px, transparent 1px 3px),
-      linear-gradient(180deg, #221d2e, #15121c 60%, #110e19);
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.015) 0 1px, transparent 1px 3px),
+      linear-gradient(180deg, #17131f, #0e0b14 55%, #0b0912);
     box-shadow:
       inset 0 3px 0 #06050a,
-      inset 0 4px 0 var(--color-borda),
-      inset 0 -1px 0 rgb(255 255 255 / 0.04);
+      inset 0 4px 0 var(--color-superficie-2),
+      inset 0 -1px 0 rgb(255 255 255 / 0.03);
   }
 
   .fita-link {
@@ -512,142 +516,206 @@ body {
     color: var(--color-creme);
   }
 
-  /* ---------- Computador: a estante de lombadas ---------- */
-  .estante {
-    display: flex;
-    gap: 8px;
-    padding: 10px 12px 12px;
+  /* ---------- Computador: as teclas do deck de fita (04/12/2026) ---------- */
+  /* Início, Backlog e Quests são teclas encostadas num bloco, como as de um deck de fita.
+     Cada tecla tem a tampa e, embaixo dela, a frente: quanto mais a tampa desce (--fundo),
+     menos frente aparece. A da página atual fica travada no meio do caminho, apertar leva
+     até o fundo, e a que solta volta com um pulinho (a mola passa um pouco do ponto). */
+  .deck {
+    padding: 8px 10px 26px;
     border-radius: 12px;
     background: #0e0b14;
     box-shadow:
-      inset 0 -6px 0 var(--color-superficie-2),
-      inset 0 -7px 0 var(--color-borda);
+      inset 0 2px 6px rgb(0 0 0 / 0.85),
+      0 1px 0 rgb(255 255 255 / 0.04);
   }
 
-  .lombada {
+  .deck-bloco {
+    display: flex;
+    gap: 2px;
+    padding: 4px 4px 2px;
+    border-radius: 9px;
+    background: #06050a;
+  }
+
+  .tecla {
+    --fundo: 0px;
+    --frente: #16121d;
+    --tampa: linear-gradient(180deg, #2d2739, #221d2c);
+    --faixa: color-mix(in srgb, var(--cor-da-fita) 40%, transparent);
+    --faixa-brilho: none;
+    --cor-do-nome: var(--color-texto-2);
+    --cor-do-simbolo: var(--color-texto-2);
+    --mola-do-deck: cubic-bezier(0.3, 1.8, 0.45, 1);
+    position: relative;
+    display: block;
+    width: 66px;
+    text-decoration: none;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tecla-tampa {
     position: relative;
     display: flex;
-    align-items: stretch;
-    width: 192px;
-    height: 42px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 36px;
+    margin-bottom: 11px;
     box-sizing: border-box;
     overflow: hidden;
-    border: 2px solid #06050a;
-    border-radius: 4px;
-    background:
-      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.04) 0 1px, transparent 1px 3px),
-      #1b1722;
-    box-shadow: 0 3px 0 #06050a;
-    text-decoration: none;
-    transition:
-      transform 0.3s cubic-bezier(0.3, 1.45, 0.5, 1),
-      box-shadow 0.2s,
-      border-color 0.15s;
-  }
-
-  .lombada:focus-visible {
-    outline: 2px solid var(--color-jogo);
-    outline-offset: 4px;
-  }
-
-  .lombada-bloco {
-    width: 20px;
-    flex-shrink: 0;
-    background: color-mix(in srgb, var(--cor-da-fita) 55%, transparent);
-  }
-
-  .lombada-listra {
-    width: 6px;
-    flex-shrink: 0;
-    border-right: 2px solid #06050a;
-    background: #6f687c;
-  }
-
-  .lombada-etiqueta {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 5px 6px 5px 7px;
-    padding: 0 9px;
     border-radius: 2px;
-    background: #9a92a8;
-    color: var(--color-fundo);
-    font-size: 0.8125rem;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-  }
-
-  .lombada-ponta {
-    width: 22px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-left: 2px solid #06050a;
-  }
-
-  .lombada-led {
-    width: 11px;
-    height: 14px;
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid var(--color-borda-forte);
-    border-radius: 2px;
-    background: #0b0812;
-    color: var(--color-borda);
-  }
-
-  .lombada[aria-current="page"] {
-    border-color: var(--cor-da-fita);
+    background: var(--tampa);
     box-shadow:
-      0 0 18px color-mix(in srgb, var(--cor-da-fita) 40%, transparent),
-      0 4px 0 #06050a;
-    transform: translateY(-2px);
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      0 calc(10px - var(--fundo)) 0 var(--frente),
+      0 calc(11px - var(--fundo)) 0 #06050a;
+    transform: translateY(var(--fundo));
+    color: var(--cor-do-nome);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    text-shadow: 0 1px 0 rgb(0 0 0 / 0.6);
+    cursor: pointer;
+    user-select: none;
+    transition:
+      transform 0.34s var(--mola-do-deck),
+      box-shadow 0.34s var(--mola-do-deck),
+      color 0.15s;
   }
 
-  .lombada[aria-current="page"] .lombada-etiqueta {
-    box-shadow: 0 0 12px color-mix(in srgb, var(--cor-da-fita) 55%, transparent);
+  .tecla:first-child .tecla-tampa {
+    border-radius: 6px 2px 2px 6px;
   }
 
-  .lombada[aria-current="page"] .lombada-led {
-    color: var(--color-creme);
+  .tecla:last-child .tecla-tampa {
+    border-radius: 2px 6px 6px 2px;
   }
 
-  .lombada[aria-current="page"] .lombada-bloco,
-  .lombada:hover .lombada-bloco,
-  .lombada:focus-visible .lombada-bloco {
-    background: var(--cor-da-fita);
+  .tecla-faixa {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: var(--faixa);
+    box-shadow: var(--faixa-brilho);
+    transition: background 0.15s;
   }
 
-  .lombada[aria-current="page"] .lombada-listra,
-  .lombada[aria-current="page"] .lombada-etiqueta,
-  .lombada:hover .lombada-listra,
-  .lombada:hover .lombada-etiqueta,
-  .lombada:focus-visible .lombada-listra,
-  .lombada:focus-visible .lombada-etiqueta {
-    background: var(--color-creme);
+  .tecla-simbolo {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    color: var(--cor-do-simbolo);
+    transition: color 0.15s;
   }
 
-  /* A fita sai um pouco da estante com o mouse em cima ou com o foco do teclado. */
-  @media (prefers-reduced-motion: no-preference) {
-    .lombada:hover,
-    .lombada:focus-visible {
-      transform: translateY(-7px);
+  /* De 768 a 1023 px a tecla só tem o símbolo, e o nome fica escrito no painel, embaixo
+     dela. O nome de dentro da tecla continua lá para o leitor de tela. */
+  .tecla-nome {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .tecla-legenda {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--cor-do-nome);
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: color 0.15s;
+  }
+
+  .tecla:hover,
+  .tecla:focus-visible {
+    --fundo: 1px;
+    --frente: #1b1623;
+    --tampa: linear-gradient(180deg, #342d43, #252030);
+    --faixa: color-mix(in srgb, var(--cor-da-fita) 80%, transparent);
+    --cor-do-nome: var(--color-creme);
+    --cor-do-simbolo: var(--cor-da-fita);
+  }
+
+  .tecla[data-travada] {
+    --fundo: 6px;
+    --frente: color-mix(in srgb, var(--cor-da-fita) 60%, #06050a);
+    --tampa: linear-gradient(180deg, #1e1928, #191521);
+    --faixa: var(--cor-da-fita);
+    --faixa-brilho: 0 0 8px var(--cor-da-fita);
+    --cor-do-nome: var(--color-creme);
+    --cor-do-simbolo: var(--cor-da-fita);
+  }
+
+  /* Enquanto o clique está apertado, a tampa vai até o fundo, rápido e sem mola. */
+  .tecla:active {
+    --fundo: 9px;
+    --frente: color-mix(in srgb, var(--cor-da-fita) 60%, #06050a);
+  }
+
+  .tecla:active .tecla-tampa {
+    transition-duration: 0.05s;
+    transition-timing-function: ease-out;
+  }
+
+  .tecla:focus-visible .tecla-tampa {
+    outline: 2px solid var(--color-jogo);
+    outline-offset: 3px;
+  }
+
+  @media (min-width: 64rem) {
+    .deck {
+      padding-bottom: 8px;
     }
 
-    .lombada:not([aria-current="page"]):hover,
-    .lombada:not([aria-current="page"]):focus-visible {
-      border-color: color-mix(in srgb, var(--cor-da-fita) 80%, transparent);
-      box-shadow: 0 12px 16px rgb(0 0 0 / 0.55);
+    .tecla {
+      width: 112px;
+    }
+
+    .tecla-simbolo {
+      width: 14px;
+      height: 14px;
+    }
+
+    .tecla-nome {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+    }
+
+    .tecla-legenda {
+      display: none;
     }
   }
 
-  /* ---------- O campo de busca com a lupa com eco (estante e tela de Busca) ---------- */
+  @media (min-width: 80rem) {
+    .tecla {
+      width: 136px;
+    }
+
+    .tecla-tampa {
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+    }
+
+    .tecla-simbolo {
+      width: 15px;
+      height: 15px;
+    }
+  }
+
+  /* ---------- O campo de busca com a lupa com eco (barra do computador e tela de Busca) ---------- */
   .campo-de-busca {
     display: flex;
     flex: 1 1 280px;
@@ -741,7 +809,7 @@ body {
     }
   }
 
-  /* O perfil fica destacado na tela do Perfil, já que ele não é uma lombada. */
+  /* O perfil fica destacado na tela do Perfil, já que ele não é uma tecla. */
   .destaque-do-perfil {
     padding: 2px 8px;
     border: 2px solid transparent;
@@ -1580,7 +1648,7 @@ body {
     .fita,
     .fita-etiqueta,
     .fita-tecla,
-    .lombada {
+    .tecla-tampa {
       transition: none;
     }
 

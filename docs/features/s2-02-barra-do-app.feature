@@ -1,5 +1,5 @@
 # language: pt
-# Critérios da S2-02, escritos com o Renato em 03/12/2026.
+# Critérios da S2-02, escritos com o Renato em 03/12/2026. As teclas do computador, em 04/12/2026.
 
 Funcionalidade: Barra do app no celular e no computador
   Como pessoa que usa o Quest Log no celular e no computador
@@ -72,26 +72,49 @@ Funcionalidade: Barra do app no celular e no computador
       Quando arrasto o dedo pela barra
       Então o celular vibra de leve a cada fita que o dedo atravessa
 
-  Regra: no computador, Início, Backlog e Quests são lombadas numa estante
+  # Desde 04/12/2026: as lombadas viraram as teclas de um deck de fita (opção B, escolhida pelo Renato).
+  Regra: no computador, Início, Backlog e Quests são teclas de um deck de fita
 
-    Esquema do Cenário: O que fica destacado em cada tela
+    Esquema do Cenário: O que fica apertado em cada tela
       Dado que estou no computador
       Quando abro <página>
       Então <destaque>
 
       Exemplos:
-        | página    | destaque                                                                |
-        | o Início  | a lombada do Início fica puxada e marcada como a página atual          |
-        | o Backlog | a lombada do Backlog fica puxada e marcada como a página atual         |
-        | Quests    | a lombada de Quests fica puxada e marcada como a página atual          |
-        | a Busca   | nenhuma lombada fica puxada, e o campo de busca fica destacado         |
-        | o Perfil  | nenhuma lombada fica puxada, e o perfil fica destacado                 |
+        | página    | destaque                                                              |
+        | o Início  | a tecla do Início fica travada embaixo e marcada como a página atual  |
+        | o Backlog | a tecla do Backlog fica travada embaixo e marcada como a página atual |
+        | Quests    | a tecla de Quests fica travada embaixo e marcada como a página atual  |
+        | a Busca   | nenhuma tecla fica travada, e o campo de busca fica destacado         |
+        | o Perfil  | nenhuma tecla fica travada, e o perfil fica destacado                 |
 
-    Cenário: Passar o mouse ou o foco numa lombada
+    Cenário: Apertar outra tecla
       Dado que estou no Início, no computador
-      Quando passo o mouse ou o foco do teclado pela lombada do Backlog
-      Então ela sai um pouco da estante
-      E volta para o lugar quando o mouse ou o foco sai
+      Quando aperto a tecla do Backlog
+      Então ela desce até o fundo enquanto seguro o clique
+      E ao soltar ela trava embaixo e o Backlog abre
+      E a tecla do Início sobe de volta, com um pulinho
+
+    Cenário: Passar o mouse ou o foco numa tecla
+      Dado que estou no Início, no computador
+      Quando passo o mouse ou o foco do teclado pela tecla do Backlog
+      Então ela cede um pouco e a faixa de cor dela fica mais forte
+      E volta como estava quando o mouse ou o foco sai
+
+    Esquema do Cenário: As teclas em cada largura do computador
+      Dado que a tela tem <largura>
+      Então as teclas mostram <conteúdo>
+
+      Exemplos:
+        | largura         | conteúdo                                                        |
+        | 1280 px ou mais | o símbolo e o nome dentro da tecla                              |
+        | 1024 a 1279 px  | o símbolo e o nome dentro de uma tecla mais estreita            |
+        | 768 a 1023 px   | só o símbolo na tecla, e o nome escrito no painel embaixo dela  |
+
+    Cenário: O nome continua para o leitor de tela nas telas menores
+      Dado que a tela tem entre 768 e 1023 px
+      Quando ando pelas teclas com o leitor de tela
+      Então cada tecla é anunciada com o nome da sua tela
 
   Regra: o Sair fica junto do perfil
 
@@ -124,12 +147,13 @@ Funcionalidade: Barra do app no celular e no computador
       Quando vou para outra tela pela barra
       Então a tela troca sem faixa, sem tremor e sem "▶ PLAY"
       E as fitas trocam de lugar sem animação
+      E as teclas trocam sem o pulinho
 
   Regra: a barra funciona com o teclado e com o leitor de tela
 
     Cenário: Andar pela barra com o teclado
       Quando ando pela barra com o Tab
-      Então cada fita ou lombada tem o nome da sua tela
+      Então cada fita ou tecla tem o nome da sua tela
       E a da tela atual é anunciada como a página atual
       E consigo abrir cada tela com o Enter
 
