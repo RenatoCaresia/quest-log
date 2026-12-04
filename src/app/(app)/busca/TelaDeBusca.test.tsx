@@ -35,32 +35,34 @@ function desenhar(pedir: PedirBusca, termoInicial?: string, acoes: AcoesDoBacklo
 
 const responde = (resposta: RespostaDaBusca) => vi.fn<PedirBusca>().mockResolvedValue(resposta);
 
-/** Os nomes das capas na ordem da grade, como o leitor de tela lê. */
-async function capasNaGrade() {
-  const grade = await screen.findByRole("list", { name: "Fitas encontradas" });
-  // Só os botões de destaque (os que têm aria-pressed): cada capa também tem o "Adicionar".
-  return within(grade)
-    .getAllByRole("button")
-    .filter((botao) => botao.hasAttribute("aria-pressed"))
-    .map((capa) => capa.getAttribute("aria-label"));
+/** Cada linha da lista, na ordem: o título e as partes da linha de baixo, como o leitor de tela lê. */
+async function fitasNaLista() {
+  const lista = await screen.findByRole("list", { name: "Fitas encontradas" });
+  return within(lista)
+    .getAllByRole("listitem")
+    .map((linha) => {
+      const titulo = linha.querySelector(".linha-da-fita-titulo")?.textContent ?? "";
+      const partes = Array.from(linha.querySelectorAll(".linha-da-fita-meta > span"), (parte) => parte.textContent);
+      return [titulo, ...partes].join(" | ");
+    });
 }
 
 // Critérios em docs/features/ql-02-busca.feature.
 describe("TelaDeBusca", () => {
-  it("telaDeBusca_DigitaDuna_MostraAsCapasEAnunciaQuantas", async () => {
+  it("telaDeBusca_DigitaDuna_MostraAsLinhasEAnunciaQuantas", async () => {
     // Arrange
     const campo = desenhar(responde(BUSCA_DUNA));
 
     // Act
     await userEvent.type(campo, "duna");
-    const capas = await capasNaGrade();
+    const linhas = await fitasNaLista();
 
-    // Assert
-    expect(capas).toEqual([
-      "Duna, filme, 2021, nota 3,9 de 5",
-      "Duna: A Profecia, série, 2024, sem nota",
-      "Duna, livro, Frank Herbert · 1965, nota 4,3 de 5",
-      "O Messias de Duna, livro, Frank Herbert · 1969, nota 3,9 de 5",
+    // Assert: o título, a mídia, o ano e a nota; o autor fica para a página do item
+    expect(linhas).toEqual([
+      "Duna | filme | 2021 | nota 3,9",
+      "Duna: A Profecia | série | 2024 | sem nota",
+      "Duna | livro | 1965 | nota 4,3",
+      "O Messias de Duna | livro | 1969 | nota 3,9",
     ]);
     expect(screen.getByText("4 fitas encontradas")).toBeInTheDocument();
   });
@@ -83,14 +85,14 @@ describe("TelaDeBusca", () => {
     // Arrange
     const campo = desenhar(responde(BUSCA_DUNA));
     await userEvent.type(campo, "duna");
-    await capasNaGrade();
+    await fitasNaLista();
     const livros = screen.getByRole("button", { name: "Livros: 2 resultados" });
 
     // Act
     await userEvent.click(livros);
-    const soLivros = await capasNaGrade();
+    const soLivros = await fitasNaLista();
     await userEvent.click(livros);
-    const tudo = await capasNaGrade();
+    const tudo = await fitasNaLista();
 
     // Assert
     expect({ soLivros: soLivros.length, tudo: tudo.length }).toEqual({ soLivros: 2, tudo: 4 });
@@ -101,7 +103,7 @@ describe("TelaDeBusca", () => {
     const pedir = responde({ ...BUSCA_DUNA, foraDoAr: ["jogo"] });
     const campo = desenhar(pedir);
     await userEvent.type(campo, "duna");
-    await capasNaGrade();
+    await fitasNaLista();
 
     // Act
     await userEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
@@ -142,7 +144,7 @@ describe("TelaDeBusca", () => {
 
     // Act
     const campo = desenhar(pedir, "duna");
-    const capas = await capasNaGrade();
+    const capas = await fitasNaLista();
 
     // Assert
     expect({ campo: (campo as HTMLInputElement).value, capas: capas.length, termo: pedir.mock.calls[0][0] }).toEqual({
@@ -162,7 +164,7 @@ describe("TelaDeBusca", () => {
         <BuscarOTermoDoEndereco termo="duna" />
       </TelaDeBusca>,
     );
-    const capas = await capasNaGrade();
+    const capas = await fitasNaLista();
 
     // Assert
     const campo = screen.getByRole("searchbox", { name: "Filme, série, jogo ou livro" }) as HTMLInputElement;
@@ -203,18 +205,18 @@ describe("TelaDeBusca", () => {
     const raiz = await act(async () => hydrateRoot(pagina, <TelaDeBusca pedir={pedir} acoes={acoes} />));
 
     // Assert: a busca sai com o que já estava no campo
-    expect(await capasNaGrade()).toHaveLength(4);
+    expect(await fitasNaLista()).toHaveLength(4);
     act(() => raiz.unmount());
     pagina.remove();
   });
 
-  // QL-03: adicionar pela capa (docs/features/ql-03-adicionar.feature).
+  // QL-03: adicionar pela lista (docs/features/ql-03-adicionar.feature).
   it("telaDeBusca_AdicionaODuna_SeloNoBacklogEAvisoComDesfazer", async () => {
     // Arrange
     const acoes = backlogDeMentira();
     const campo = desenhar(responde(BUSCA_DUNA), undefined, acoes);
     await userEvent.type(campo, "duna");
-    await capasNaGrade();
+    await fitasNaLista();
 
     // Act
     await userEvent.click(screen.getByRole("button", { name: "Adicionar Duna (filme) ao backlog" }));
@@ -225,12 +227,12 @@ describe("TelaDeBusca", () => {
     expect(acoes.adicionar).toHaveBeenCalledWith(BUSCA_DUNA.resultados[0]);
   });
 
-  it("telaDeBusca_DesfazLogoDepois_ACapaVoltaAoAdicionar", async () => {
+  it("telaDeBusca_DesfazLogoDepois_ALinhaVoltaAoAdicionar", async () => {
     // Arrange
     const acoes = backlogDeMentira();
     const campo = desenhar(responde(BUSCA_DUNA), undefined, acoes);
     await userEvent.type(campo, "duna");
-    await capasNaGrade();
+    await fitasNaLista();
     await userEvent.click(screen.getByRole("button", { name: "Adicionar Duna (filme) ao backlog" }));
 
     // Act
@@ -247,7 +249,7 @@ describe("TelaDeBusca", () => {
 
     // Act
     await userEvent.type(campo, "duna");
-    await capasNaGrade();
+    await fitasNaLista();
 
     // Assert
     expect(screen.getByRole("link", { name: "Duna (livro), no backlog · Lendo: ver o backlog" })).toHaveAttribute("href", "/backlog");
@@ -259,12 +261,12 @@ describe("TelaDeBusca", () => {
     const acoes = backlogDeMentira({ adicionar: vi.fn<AcoesDoBacklog["adicionar"]>().mockResolvedValue({ resultado: "falhou" }) });
     const campo = desenhar(responde(BUSCA_DUNA), undefined, acoes);
     await userEvent.type(campo, "duna");
-    await capasNaGrade();
+    await fitasNaLista();
 
     // Act
     await userEvent.click(screen.getByRole("button", { name: "Adicionar Duna (filme) ao backlog" }));
 
-    // Assert: a capa volta ao "Adicionar", e o aviso oferece tentar de novo
+    // Assert: a linha volta ao "Adicionar", e o aviso oferece tentar de novo
     expect(await screen.findByText("Não deu para adicionar agora.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Adicionar Duna (filme) ao backlog" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeInTheDocument();

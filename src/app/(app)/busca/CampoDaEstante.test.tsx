@@ -6,7 +6,7 @@ import type { RespostaDaBusca } from "@/lib/busca/buscar";
 import type { AcoesDoBacklog } from "@/lib/backlog/na-busca";
 import type { PedirBusca } from "@/lib/busca/espera";
 import { CampoDaEstante } from "./CampoDaEstante";
-import { BUSCA_COM_12, BUSCA_DUNA } from "./resultados-de-teste";
+import { BUSCA_COM_14, BUSCA_DUNA } from "./resultados-de-teste";
 
 vi.mock("@/lib/backlog/acoes", () => ({ adicionarAoBacklog: vi.fn(), tirarDoBacklog: vi.fn() }));
 vi.mock("next/link", () => ({
@@ -28,48 +28,49 @@ async function buscar(resposta: RespostaDaBusca, acoes: AcoesDoBacklog = backlog
   render(<CampoDaEstante atual={false} pedir={vi.fn<PedirBusca>().mockResolvedValue(resposta)} acoes={acoes} />);
   const campo = screen.getByRole("combobox", { name: "Buscar filme, série, jogo ou livro" });
   await userEvent.type(campo, "duna");
-  const prateleira = screen.getByRole("dialog", { name: "Resultados da busca" });
-  await within(prateleira).findByRole("list", { name: "Fitas encontradas" });
-  return { campo, prateleira };
+  const painel = screen.getByRole("dialog", { name: "Resultados da busca" });
+  await within(painel).findByRole("list", { name: "Fitas encontradas" });
+  return { campo, painel };
 }
 
 // Critérios em docs/features/ql-02-busca.feature ("no computador, os resultados descem da barra").
 describe("CampoDaEstante", () => {
-  it("campoDaEstante_MaisDe8Resultados_8CapasEVerTodas", async () => {
+  it("campoDaEstante_MaisDe12Resultados_12NoPainelEVerTodas", async () => {
     // Arrange e Act
-    const { prateleira } = await buscar(BUSCA_COM_12);
+    const { painel } = await buscar(BUSCA_COM_14);
 
     // Assert
-    const capas = within(prateleira).getAllByRole("button", { name: /^Adicionar Filme \d+/ });
-    const verTodas = within(prateleira).getByRole("link", { name: "Ver todas as 12 →" });
-    expect({ capas: capas.length, verTodas: verTodas.getAttribute("href") }).toEqual({
-      capas: 8,
+    const linhas = within(painel).getAllByRole("button", { name: /^Adicionar Filme \d+/ });
+    const verTodas = within(painel).getByRole("link", { name: "Ver todas as 14 →" });
+    expect({ linhas: linhas.length, verTodas: verTodas.getAttribute("href") }).toEqual({
+      linhas: 12,
       verTodas: "/busca?q=duna",
     });
   });
 
-  it("campoDaEstante_SoComOTeclado_SetasAndamEEscFecha", async () => {
-    // Arrange
+  it("campoDaEstante_SoComOTeclado_SetasAndamNaGradeEEscFecha", async () => {
+    // Arrange: 4 resultados em 2 colunas
     const { campo } = await buscar(BUSCA_DUNA);
+    const emFoco = () => document.activeElement?.getAttribute("aria-label");
 
     // Act
     await userEvent.keyboard("{ArrowDown}");
-    const primeira = document.activeElement?.getAttribute("aria-label");
+    const primeiro = emFoco();
     await userEvent.keyboard("{ArrowRight}");
-    const segunda = document.activeElement?.getAttribute("aria-label");
+    const doLado = emFoco();
+    await userEvent.keyboard("{ArrowDown}");
+    const embaixo = emFoco();
+    await userEvent.keyboard("{ArrowUp}{ArrowUp}");
+    const voltouAoCampo = document.activeElement === campo;
     await userEvent.keyboard("{Escape}");
 
     // Assert
-    expect({
-      primeira,
-      segunda,
-      fechou: screen.queryByRole("dialog") === null,
-      focoNoCampo: document.activeElement === campo,
-    }).toEqual({
-      primeira: "Adicionar Duna (filme) ao backlog",
-      segunda: "Adicionar Duna: A Profecia (série) ao backlog",
+    expect({ primeiro, doLado, embaixo, voltouAoCampo, fechou: screen.queryByRole("dialog") === null }).toEqual({
+      primeiro: "Adicionar Duna (filme) ao backlog",
+      doLado: "Adicionar Duna: A Profecia (série) ao backlog",
+      embaixo: "Adicionar O Messias de Duna (livro) ao backlog",
+      voltouAoCampo: true,
       fechou: true,
-      focoNoCampo: true,
     });
   });
 
@@ -81,7 +82,7 @@ describe("CampoDaEstante", () => {
     expect(campo).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("campoDaEstante_EnterNaCapaEmFoco_Adiciona", async () => {
+  it("campoDaEstante_EnterNoAdicionarEmFoco_Adiciona", async () => {
     // Arrange
     const acoes = backlogDeMentira();
     await buscar(BUSCA_DUNA, acoes);
