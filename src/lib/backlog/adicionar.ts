@@ -13,6 +13,14 @@ export type ItemParaGravar = {
 };
 
 /** A cópia da capa que vai para o backlog. */
-export function itemParaGravar(_resultado: ResultadoDaBusca): ItemParaGravar {
-  return { id_na_fonte: "", midia: "filme", titulo: "", titulo_original: null, ano: null, autoria: null, capa: null };
+export function itemParaGravar(resultado: ResultadoDaBusca): ItemParaGravar {
+  return {
+    id_na_fonte: resultado.id,
+    midia: resultado.midia,
+    titulo: resultado.titulo,
+    titulo_original: resultado.tituloOriginal,
+    ano: resultado.ano,
+    autoria: resultado.autoria,
+    capa: resultado.capa,
+  };
 }
