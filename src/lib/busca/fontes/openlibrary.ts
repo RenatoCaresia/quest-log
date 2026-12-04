@@ -25,6 +25,8 @@ const API = "https://openlibrary.org/search.json";
  */
 const CAMPOS = "key,title,author_name,first_publish_year,cover_i,ratings_average,ratings_count,editions";
 const CAPA = "https://covers.openlibrary.org/b/id";
+/** Pede o dobro dos que mostra: alguns livros saem pela regra das palavras buscadas. */
+const PEDIDOS = POR_FONTE * 2;
 
 /** Se o título, a edição que combina com a busca ou um autor tem alguma palavra buscada. */
 function temAVerComOLivro(livro: LivroDaOpenLibrary, termo: string): boolean {
@@ -55,7 +57,7 @@ export function converterLivrosDaOpenLibrary(
 /** A busca de livros da Open Library, pronta para o orquestrador. */
 export function fonteDeLivrosDaOpenLibrary(email: string, tempoLimite = TEMPO_LIMITE): FonteDaBusca {
   return async (termo) => {
-    const parametros = new URLSearchParams({ q: termo, fields: CAMPOS, limit: String(POR_FONTE) });
+    const parametros = new URLSearchParams({ q: termo, fields: CAMPOS, limit: String(PEDIDOS) });
     const resposta = await pedirJson<{ docs: LivroDaOpenLibrary[] }>(`${API}?${parametros}`, {
       headers: { "User-Agent": `QuestLog/0.1 (${email})`, accept: "application/json" },
     }, tempoLimite);
