@@ -21,4 +21,14 @@ describe("destinoNaGrade", () => {
     // Assert
     expect(destino).toBe(2);
   });
+
+  it("destinoNaGrade_SetaParaCimaNaPrimeiraLinha_VoltaParaOCampo", () => {
+    // Arrange: o foco no segundo resultado, ainda na primeira linha
+
+    // Act
+    const destino = destinoNaGrade("ArrowUp", 1, 12, 2);
+
+    // Assert
+    expect(destino).toBe("campo");
+  });
 });
