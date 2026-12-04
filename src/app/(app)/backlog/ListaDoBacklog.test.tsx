@@ -39,4 +39,25 @@ describe("ListaDoBacklog", () => {
     expect(screen.getByText("Prateleira vazia")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ir para a Busca" })).toHaveAttribute("href", "/busca");
   });
+
+  it("listaDoBacklog_ComESemAno_MostraAMidiaEOAnoAoLadoDoSimbolo", () => {
+    // Arrange: um item sem ano mostra só a mídia, sem o "·" sobrando
+    const semAno = { ...ITENS[1], id: "tmdb-filme-1", ano: null };
+
+    // Act
+    render(<ListaDoBacklog itens={[ITENS[0], semAno]} />);
+
+    // Assert
+    const metas = Array.from(document.querySelectorAll(".item-do-backlog-meta")).map((meta) => meta.textContent);
+    expect(metas).toEqual(["Livro · 1965", "Filme"]);
+  });
+
+  it("listaDoBacklog_Capa_SemAFitaSaindoPorCima", () => {
+    // Act
+    render(<ListaDoBacklog itens={ITENS} />);
+
+    // Assert: desde 04/12/2026 a capa só se mexe; nada sai do estojo
+    expect(document.querySelectorAll(".capa-vhs-estojo")).toHaveLength(2);
+    expect(document.querySelector(".capa-vhs-fita")).toBeNull();
+  });
 });
