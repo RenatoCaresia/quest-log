@@ -17,7 +17,7 @@ export type RespostaDaRota = { status: number; corpo: RespostaDaBusca | { erro: 
 export async function responderBusca(pedido: PedidoDeBusca): Promise<RespostaDaRota> {
   if (!pedido.logado) return { status: 401, corpo: { erro: "Entre na sua conta para buscar." } };
   const resposta = await buscar(pedido.termo ?? "", pedido.fontes());
-  if (!pedido.statusNoBacklog) return { status: 200, corpo: resposta };
+  if (!pedido.statusNoBacklog || resposta.resultados.length === 0) return { status: 200, corpo: resposta };
   // Buscar vale mais que o selo: se o banco falhar, as capas só mostram "Adicionar". E, se
   // alguém adicionar o que já estava lá, a regra do banco avisa (ResultadoDeAdicionar "ja_estava").
   const noBacklog = await pedido
