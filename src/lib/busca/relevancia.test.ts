@@ -45,6 +45,17 @@ describe("temAVer", () => {
     // Assert
     expect(aparece).toBe(true);
   });
+
+  it("temAVer_TermoSoComPalavrasDeUmaLetra_Aparece", () => {
+    // Arrange: "a 2" passa do mínimo de 2 letras da busca, mas não tem palavra para conferir
+    const textos = ["Duna: Parte Dois"];
+
+    // Act
+    const aparece = temAVer("a 2", textos);
+
+    // Assert
+    expect(aparece).toBe(true);
+  });
 });
 
 // A tabela do Gherkin ("Alguma palavra buscada está no resultado"), com os limites.
