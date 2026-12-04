@@ -29,8 +29,18 @@ export type AcoesDoBacklog = {
 type Opcoes = { acoes: AcoesDoBacklog; aoMudar: (estado: EstadoDoBacklog) => void; agendar?: Agendar };
 
 export function criarBacklogDaBusca({ acoes, aoMudar }: Opcoes) {
+  let estado: EstadoDoBacklog = { marcas: {}, aviso: null };
+
+  function mudar(novo: Partial<EstadoDoBacklog>) {
+    estado = { ...estado, ...novo };
+    aoMudar(estado);
+  }
+
   return {
-    adicionar(_resultado: ResultadoDaBusca) {},
+    adicionar(resultado: ResultadoDaBusca) {
+      mudar({ marcas: { ...estado.marcas, [resultado.id]: "quero" }, aviso: { tipo: "adicionado", resultado } });
+      void acoes.adicionar(resultado);
+    },
     desfazer() {},
   };
 }
