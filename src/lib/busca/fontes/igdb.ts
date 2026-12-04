@@ -14,6 +14,8 @@ export type JogoDoIgdb = {
   involved_companies?: { company: { name: string }; developer: boolean }[];
   /** O tipo do registro no IGDB (jogo, DLC, remake...). Ver TIPOS_QUE_APARECEM. */
   game_type?: number;
+  /** Numa edição (GOTY, Deluxe), o id do jogo original. */
+  version_parent?: number;
 };
 
 const API = "https://api.igdb.com/v4/games";
@@ -28,6 +30,7 @@ const CAPA = "https://images.igdb.com/igdb/image/upload/t_cover_big";
 export const TIPOS_QUE_APARECEM = [0, 4, 8, 9, 10] as const;
 
 function eJogoDoBacklog(jogo: JogoDoIgdb): boolean {
+  if (jogo.version_parent !== undefined) return false;
   return jogo.game_type === undefined || (TIPOS_QUE_APARECEM as readonly number[]).includes(jogo.game_type);
 }
 
