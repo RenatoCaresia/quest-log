@@ -40,7 +40,7 @@ export function Estante({ perfil, sair }: { perfil: ReactNode; sair: ReactNode }
                 aria-current={tela === atual ? "page" : undefined}
                 data-travada={tela === travada || undefined}
                 onClick={(evento) => apertar(tela, evento)}
-                className="tecla"
+                className="tecla-do-deck"
                 style={{ "--cor-da-fita": info.cor } as CSSProperties}
               >
                 <span className="tecla-tampa">
