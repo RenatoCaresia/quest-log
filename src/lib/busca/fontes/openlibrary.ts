@@ -19,8 +19,11 @@ export type LivroDaOpenLibrary = {
 };
 
 const API = "https://openlibrary.org/search.json";
-/** Só os campos que a busca mostra: a resposta completa da Open Library é bem maior. */
-const CAMPOS = "key,title,author_name,first_publish_year,cover_i,ratings_average,ratings_count";
+/**
+ * Só os campos que a busca usa: a resposta completa da Open Library é bem maior. A edição
+ * ("editions") é a que combina com a busca, para a regra das palavras buscadas.
+ */
+const CAMPOS = "key,title,author_name,first_publish_year,cover_i,ratings_average,ratings_count,editions";
 const CAPA = "https://covers.openlibrary.org/b/id";
 
 /** Se o título, a edição que combina com a busca ou um autor tem alguma palavra buscada. */
