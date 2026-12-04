@@ -196,4 +196,16 @@ describe("teclaTravada", () => {
     // Assert
     expect(tecla).toBeNull();
   });
+
+  it("teclaTravada_AcabeiDeApertarOBacklogNoInicio_TravaOBacklogNaHora", () => {
+    // Arrange: soltei o clique, e o endereço ainda é o do Início enquanto o Backlog carrega
+    const caminho = "/inicio";
+    const apertada = { tela: "backlog", caminho: "/inicio" } as const;
+
+    // Act
+    const tecla = teclaTravada(caminho, apertada);
+
+    // Assert
+    expect(tecla).toBe("backlog");
+  });
 });
