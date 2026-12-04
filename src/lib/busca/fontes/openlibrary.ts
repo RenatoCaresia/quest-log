@@ -2,6 +2,7 @@
 import { autoresSemRepeticao } from "../autores";
 import type { FonteDaBusca } from "../buscar";
 import { notaDoPublico } from "../nota";
+import { temAVer } from "../relevancia";
 import { POR_FONTE, type ResultadoDaBusca } from "../resultado";
 import { pedirJson, TEMPO_LIMITE } from "./pedir";
 
@@ -13,16 +14,33 @@ export type LivroDaOpenLibrary = {
   cover_i?: number | null;
   ratings_average?: number | null;
   ratings_count?: number | null;
+  /** A edição que combina com a busca ("Duna", do "Dune" do Frank Herbert). */
+  editions?: { docs: { key: string; title: string }[] };
 };
 
 const API = "https://openlibrary.org/search.json";
-/** Só os campos que a busca mostra: a resposta completa da Open Library é bem maior. */
-const CAMPOS = "key,title,author_name,first_publish_year,cover_i,ratings_average,ratings_count";
+/**
+ * Só os campos que a busca usa: a resposta completa da Open Library é bem maior. A edição
+ * ("editions") é a que combina com a busca, para a regra das palavras buscadas.
+ */
+const CAMPOS = "key,title,author_name,first_publish_year,cover_i,ratings_average,ratings_count,editions";
 const CAPA = "https://covers.openlibrary.org/b/id";
+/** Pede o dobro dos que mostra: alguns livros saem pela regra das palavras buscadas. */
+const PEDIDOS = POR_FONTE * 2;
 
-/** Converte a resposta de search.json para o formato único da busca. */
-export function converterLivrosDaOpenLibrary(resposta: { docs: LivroDaOpenLibrary[] }): ResultadoDaBusca[] {
-  return resposta.docs.slice(0, POR_FONTE).map((livro) => ({
+/** Se o título, a edição que combina com a busca ou um autor tem alguma palavra buscada. */
+function temAVerComOLivro(livro: LivroDaOpenLibrary, termo: string): boolean {
+  const edicoes = livro.editions?.docs.map((edicao) => edicao.title) ?? [];
+  return temAVer(termo, [livro.title, ...edicoes, ...(livro.author_name ?? [])]);
+}
+
+/** Converte a resposta de search.json para o formato único da busca, só com o que tem a ver com o termo. */
+export function converterLivrosDaOpenLibrary(
+  resposta: { docs: LivroDaOpenLibrary[] },
+  termo: string,
+): ResultadoDaBusca[] {
+  const aparecem = resposta.docs.filter((livro) => temAVerComOLivro(livro, termo));
+  return aparecem.slice(0, POR_FONTE).map((livro) => ({
     // A chave vem como "/works/OL893414W"; o id fica só com a parte final.
     id: `ol-${livro.key.split("/").pop()}`,
     midia: "livro",
@@ -39,10 +57,10 @@ export function converterLivrosDaOpenLibrary(resposta: { docs: LivroDaOpenLibrar
 /** A busca de livros da Open Library, pronta para o orquestrador. */
 export function fonteDeLivrosDaOpenLibrary(email: string, tempoLimite = TEMPO_LIMITE): FonteDaBusca {
   return async (termo) => {
-    const parametros = new URLSearchParams({ q: termo, fields: CAMPOS, limit: String(POR_FONTE) });
+    const parametros = new URLSearchParams({ q: termo, fields: CAMPOS, limit: String(PEDIDOS) });
     const resposta = await pedirJson<{ docs: LivroDaOpenLibrary[] }>(`${API}?${parametros}`, {
       headers: { "User-Agent": `QuestLog/0.1 (${email})`, accept: "application/json" },
     }, tempoLimite);
-    return converterLivrosDaOpenLibrary(resposta);
+    return converterLivrosDaOpenLibrary(resposta, termo);
   };
 }

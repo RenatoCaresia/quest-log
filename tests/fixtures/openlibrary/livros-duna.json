@@ -18,7 +18,19 @@
       "number_of_pages_median": 568,
       "title": "Sisterhood of Dune",
       "ratings_average": 3.7777777,
-      "ratings_count": 9
+      "ratings_count": 9,
+      "editions": {
+        "numFound": 2,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL59974984M",
+            "title": "Irmandade de Duna",
+            "cover_i": 15117942
+          }
+        ]
+      }
     },
     {
       "author_name": [
@@ -30,7 +42,19 @@
       "number_of_pages_median": 605,
       "title": "Dune",
       "ratings_average": 4.315565,
-      "ratings_count": 469
+      "ratings_count": 469,
+      "editions": {
+        "numFound": 155,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL62085090M",
+            "title": "Duna",
+            "cover_i": 15228531
+          }
+        ]
+      }
     },
     {
       "author_name": [
@@ -42,7 +66,19 @@
       "number_of_pages_median": 304,
       "title": "Born a Crime",
       "ratings_average": 4.5571427,
-      "ratings_count": 70
+      "ratings_count": 70,
+      "editions": {
+        "numFound": 27,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL32019433M",
+            "title": "Prohibit néixer",
+            "cover_i": 10685747
+          }
+        ]
+      }
     },
     {
       "author_name": [
@@ -52,7 +88,19 @@
       "first_publish_year": 2015,
       "key": "/works/OL25310926W",
       "number_of_pages_median": 180,
-      "title": "DUNA"
+      "title": "DUNA",
+      "editions": {
+        "numFound": 2,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL33897308M",
+            "title": "DUNA",
+            "cover_i": 12008209
+          }
+        ]
+      }
     },
     {
       "author_name": [
@@ -62,7 +110,19 @@
       "first_publish_year": 1964,
       "key": "/works/OL3658593W",
       "number_of_pages_median": 178,
-      "title": "Casa na duna"
+      "title": "Casa na duna",
+      "editions": {
+        "numFound": 8,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL35606766M",
+            "title": "Casa na duna",
+            "cover_i": 12313385
+          }
+        ]
+      }
     },
     {
       "author_name": [
@@ -72,7 +132,19 @@
       "first_publish_year": 1997,
       "key": "/works/OL802646W",
       "number_of_pages_median": 30,
-      "title": "Penny and Pup"
+      "title": "Penny and Pup",
+      "editions": {
+        "numFound": 12,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL13323415M",
+            "title": "Duna y Dan",
+            "cover_i": 5274092
+          }
+        ]
+      }
     },
     {
       "author_name": [
@@ -84,7 +156,19 @@
       "number_of_pages_median": 495,
       "title": "Chapterhouse Dune",
       "ratings_average": 3.9047618,
-      "ratings_count": 21
+      "ratings_count": 21,
+      "editions": {
+        "numFound": 43,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL59974732M",
+            "title": "Herdeiras de Duna",
+            "cover_i": 15117940
+          }
+        ]
+      }
     },
     {
       "author_name": [
@@ -96,7 +180,19 @@
       "number_of_pages_median": 512,
       "title": "Heretics of Dune",
       "ratings_average": 3.8448277,
-      "ratings_count": 58
+      "ratings_count": 58,
+      "editions": {
+        "numFound": 48,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL59974704M",
+            "title": "Hereges de Duna",
+            "cover_i": 15117938
+          }
+        ]
+      }
     },
     {
       "author_name": [
@@ -109,7 +205,19 @@
       "number_of_pages_median": 624,
       "title": "House Atreides (Prelude to Dune)",
       "ratings_average": 2,
-      "ratings_count": 1
+      "ratings_count": 1,
+      "editions": {
+        "numFound": 3,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL59975148M",
+            "title": "Duna",
+            "cover_i": 15117943
+          }
+        ]
+      }
     },
     {
       "author_name": [
@@ -120,7 +228,225 @@
       "number_of_pages_median": 106,
       "title": "Asīṃ dūṇa sawāi hoi",
       "ratings_average": 0,
-      "ratings_count": 0
+      "ratings_count": 0,
+      "editions": {
+        "numFound": 2,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL45118296M",
+            "title": "Asīṃ dūṇa sawāi hoi"
+          }
+        ]
+      }
+    },
+    {
+      "author_name": [
+        "Enrico Castelnuovo"
+      ],
+      "first_publish_year": 2012,
+      "key": "/works/OL26678068W",
+      "number_of_pages_median": 176,
+      "title": "Fallo d'una Donna Onesta",
+      "editions": {
+        "numFound": 9,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL54310269M",
+            "title": "Fallo d'una Donna Onesta"
+          }
+        ]
+      }
+    },
+    {
+      "author_name": [
+        "Frank Herbert"
+      ],
+      "cover_i": 6711531,
+      "first_publish_year": 1981,
+      "key": "/works/OL893515W",
+      "number_of_pages_median": 475,
+      "title": "God Emperor of Dune",
+      "ratings_average": 3.9135802,
+      "ratings_count": 81,
+      "editions": {
+        "numFound": 47,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL28285129M",
+            "title": "Imperador Deus de Duna",
+            "cover_i": 10210554
+          }
+        ]
+      }
+    },
+    {
+      "author_name": [
+        "Anaïs Nin"
+      ],
+      "cover_i": 8016121,
+      "first_publish_year": 1944,
+      "key": "/works/OL2742655W",
+      "number_of_pages_median": 106,
+      "title": "Under a glass bell",
+      "editions": {
+        "numFound": 19,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL47465707M",
+            "title": "Dins d'una campana de vidre",
+            "cover_i": 14071827
+          }
+        ]
+      }
+    },
+    {
+      "cover_i": 13767023,
+      "key": "/works/OL34942932W",
+      "title": "O Messias de Duna",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL47302405M",
+            "title": "O Messias de Duna",
+            "cover_i": 13767023
+          }
+        ]
+      }
+    },
+    {
+      "author_name": [
+        "Miquel Català"
+      ],
+      "first_publish_year": 2021,
+      "key": "/works/OL35253654W",
+      "number_of_pages_median": 102,
+      "title": "Duna",
+      "editions": {
+        "numFound": 3,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL47658005M",
+            "title": "Duna"
+          }
+        ]
+      }
+    },
+    {
+      "author_name": [
+        "Duná Ṭālib"
+      ],
+      "first_publish_year": 2000,
+      "key": "/works/OL12707161W",
+      "number_of_pages_median": 295,
+      "title": "al- Nuqṭah al-abʻad",
+      "editions": {
+        "numFound": 3,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL61855047M",
+            "title": "al-Nuqṭah al-abʻad"
+          }
+        ]
+      }
+    },
+    {
+      "author_name": [
+        "Frank Herbert"
+      ],
+      "cover_i": 10210554,
+      "key": "/works/OL20884176W",
+      "title": "Imperador Deus de Duna",
+      "ratings_average": 5,
+      "ratings_count": 1,
+      "editions": {
+        "numFound": 0,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": []
+      }
+    },
+    {
+      "author_name": [
+        "Mary Higgins Clark",
+        "Rosa Maria Borràs Montané"
+      ],
+      "cover_i": 11112249,
+      "first_publish_year": 2010,
+      "key": "/works/OL24493664W",
+      "number_of_pages_median": 368,
+      "title": "Records d'una altra vida",
+      "editions": {
+        "numFound": 2,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL32453793M",
+            "title": "Records d'una altra vida",
+            "cover_i": 11112249
+          }
+        ]
+      }
+    },
+    {
+      "author_name": [
+        "Anna Vertua Gentile"
+      ],
+      "first_publish_year": 2012,
+      "key": "/works/OL36062618W",
+      "number_of_pages_median": 95,
+      "title": "Romanzo d'una Signorina per Bene",
+      "editions": {
+        "numFound": 6,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL48719768M",
+            "title": "Romanzo d'una Signorina per Bene"
+          }
+        ]
+      }
+    },
+    {
+      "author_name": [
+        "Sinéad O'Connor",
+        "Maria Rossich"
+      ],
+      "cover_i": 11124431,
+      "first_publish_year": 2021,
+      "key": "/works/OL24502120W",
+      "number_of_pages_median": 256,
+      "title": "Rememberings",
+      "ratings_average": 5,
+      "ratings_count": 1,
+      "editions": {
+        "numFound": 11,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL47274905M",
+            "title": "Remembrances",
+            "cover_i": 13730406
+          }
+        ]
+      }
     }
   ]
 }

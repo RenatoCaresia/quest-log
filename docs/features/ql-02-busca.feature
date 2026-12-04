@@ -95,6 +95,68 @@ Funcionalidade: Buscar filmes, séries, jogos e livros num campo só
       Quando busco "xyzxyz"
       Então vejo "Nenhuma fita nessa prateleira" e a dica de conferir a grafia
 
+  Regra: só aparece o que dá para pôr no backlog
+    # Escrita com o Renato em 04/12/2026, depois de ver DLCs, edições repetidas e um trailer na busca.
+
+    Esquema do Cenário: Que tipo de jogo aparece
+      Dado que o IGDB tem <registro> com o nome que busquei
+      Então <resultado>
+
+      Exemplos:
+        | registro                                                                          | resultado                  |
+        | um jogo                                                                           | ele aparece                |
+        | um remake ou um remaster                                                          | ele aparece                |
+        | uma expansão que roda sem o jogo base                                             | ela aparece                |
+        | uma versão expandida, como Persona 5 Royal                                        | ela aparece                |
+        | uma edição de um jogo (GOTY, Deluxe, de colecionador)                             | só o jogo original aparece |
+        | uma DLC ou uma expansão que precisa do jogo base                                  | ela não aparece            |
+        | um pacote, um mod, uma versão para outro console, um episódio ou uma atualização | ele não aparece            |
+
+    Esquema do Cenário: Filmes e séries que não são o que parecem
+      Dado que o TMDB tem <registro>
+      Então <resultado>
+
+      Exemplos:
+        | registro                                                   | resultado       |
+        | um filme com capa e com avaliações                         | ele aparece     |
+        | um filme com capa e sem avaliações, que ainda vai estrear  | ele aparece     |
+        | um filme sem capa e com 1 avaliação                        | ele aparece     |
+        | um filme sem capa e sem nenhuma avaliação, como um trailer | ele não aparece |
+        | um show, uma compilação ou um stand-up, marcado como vídeo | ele não aparece |
+        | uma série sem capa e sem nenhuma avaliação                 | ela não aparece |
+
+    Cenário: Cada fonte continua trazendo até 10 resultados
+      Dado que o TMDB devolve 20 filmes e 3 deles não aparecem
+      Então vejo 10 filmes, e não 7
+
+  Regra: filmes, séries e livros têm a ver com o que busquei
+    # Pelo menos uma palavra buscada, de 2 letras ou mais, está no título, no título original, no
+    # título de uma edição ou no autor. Começou como "cada palavra", mas assim o "Grande sertão",
+    # do Guimarães Rosa, sumia da busca "grande sertão veredas" (Renato, 04/12/2026).
+    # Nos jogos a regra não vale: o IGDB acha jogos pelos apelidos.
+
+    Esquema do Cenário: Alguma palavra buscada está no resultado
+      Quando busco <termo>
+      Então <resultado> <aparece>
+
+      Exemplos:
+        | termo             | resultado                                                   | aparece     |
+        | "duna"            | o filme "Duna"                                              | aparece     |
+        | "dune"            | o filme "Duna", de título original "Dune"                   | aparece     |
+        | "duna parte dois" | o filme "Duna: Parte Dois"                                  | aparece     |
+        | "duna 2"          | o filme "Duna: Parte Dois", porque o "2" tem 1 letra só     | aparece     |
+        | "duna"            | o filme "D'una matinada"                                    | não aparece |
+        | "duna"            | o livro "Casa na duna"                                      | aparece     |
+        | "duna"            | o livro "Dune", que tem uma edição chamada "Duna"           | aparece     |
+        | "herbert"         | o livro "Dune", de Frank Herbert                            | aparece     |
+        | "duna herbert"    | o livro "Dune", de Frank Herbert                            | aparece     |
+        | "duna"            | o livro "Born a Crime", sem "duna" no título nem no autor   | não aparece |
+        | "grande sertão veredas" | o livro "Grande sertão", do Guimarães Rosa            | aparece     |
+
+    Cenário: Nos jogos, vale o que o IGDB acha
+      Dado que o IGDB acha um jogo por um apelido, como "gta 5"
+      Então o jogo aparece, mesmo sem as palavras buscadas no nome
+
   Regra: se uma fonte falhar, as outras continuam
 
     Esquema do Cenário: Uma fonte fora do ar ou demorando
