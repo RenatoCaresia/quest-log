@@ -2,7 +2,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(7);
+select plan(8);
 
 -- A Ana e o Bruno, duas contas do Quest Log.
 insert into auth.users (id, email) values
@@ -51,6 +51,11 @@ select throws_ok(
   '23505',
   null,
   'o filme "Duna" não entra duas vezes no backlog da Ana'
+);
+select lives_ok(
+  $$insert into public.itens_do_backlog (id_na_fonte, midia, titulo, autoria, ano)
+    values ('ol-OL893415W', 'livro', 'Duna', 'Frank Herbert', 1965)$$,
+  'o livro "Duna" entra também: o mesmo título em outra mídia é outro item'
 );
 reset role;
 
