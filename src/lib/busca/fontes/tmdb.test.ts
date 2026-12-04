@@ -43,15 +43,18 @@ describe("converterFilmesDoTmdb", () => {
     });
   });
 
-  it("converterFilmesDoTmdb_SemCapaSemDataSemAvaliacoes_CamposVazios", () => {
-    // Arrange: o sétimo filme da resposta real não tem capa, nem data, nem avaliações
-    const resposta = filmesDuna;
+  it("converterFilmesDoTmdb_SemCapaSemDataComUmaAvaliacao_CamposVazios", () => {
+    // Arrange: sem capa e sem data, mas com 1 avaliação: aparece, com os campos vazios.
+    // (O sétimo filme da resposta real, sem nenhuma avaliação, deixou de aparecer.)
+    const resposta = {
+      results: [{ id: 7, title: "Duna", release_date: "", poster_path: null, vote_average: 10, vote_count: 1 }],
+    };
 
     // Act
-    const setimo = converterFilmesDoTmdb(resposta)[6];
+    const [filme] = converterFilmesDoTmdb(resposta);
 
     // Assert
-    expect(setimo).toMatchObject({ titulo: "Duna", ano: null, capa: null, nota: null });
+    expect(filme).toMatchObject({ titulo: "Duna", ano: null, capa: null, nota: null });
   });
 
   it("converterFilmesDoTmdb_VinteFilmes_FicaComDez", () => {

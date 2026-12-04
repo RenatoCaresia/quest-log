@@ -34,8 +34,14 @@ type ObraDoTmdb = {
   avaliacoes?: number;
 };
 
+/** Sem capa e sem nenhuma avaliação é um cadastro solto (um trailer, por exemplo), e não uma obra. */
+function eCadastroSolto(obra: ObraDoTmdb): boolean {
+  return !obra.poster && !obra.avaliacoes;
+}
+
 function converterObras(obras: ObraDoTmdb[], midia: "filme" | "serie"): ResultadoDaBusca[] {
-  return obras.slice(0, POR_FONTE).map((obra) => ({
+  const aparecem = obras.filter((obra) => !eCadastroSolto(obra));
+  return aparecem.slice(0, POR_FONTE).map((obra) => ({
     id: `tmdb-${midia}-${obra.id}`,
     midia,
     titulo: obra.titulo,
