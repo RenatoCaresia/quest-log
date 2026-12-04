@@ -53,3 +53,9 @@ alter table public.itens_do_backlog
     or (midia = 'jogo' and id_na_fonte ~ '^igdb-[0-9]+$')
     or (midia = 'livro' and id_na_fonte ~ '^ol-OL[0-9]+W$')
   );
+
+-- A capa vira uma imagem na tela: só entram os endereços de capa das três fontes, com https.
+alter table public.itens_do_backlog
+  add constraint itens_do_backlog_capa_das_fontes check (
+    capa ~ '^https://(image\.tmdb\.org|images\.igdb\.com|covers\.openlibrary\.org)/'
+  );
