@@ -113,6 +113,38 @@ describe("converterJogosDoIgdb, o que não aparece", () => {
   });
 });
 
+// A tabela do Gherkin ("Que tipo de jogo aparece"), com cada tipo do IGDB.
+describe("converterJogosDoIgdb, tabela de decisão", () => {
+  it.each<[string, number | undefined, boolean]>([
+    ["jogo", 0, true],
+    ["DLC", 1, false],
+    ["expansão que precisa do jogo base", 2, false],
+    ["pacote", 3, false],
+    ["expansão que roda sozinha", 4, true],
+    ["mod", 5, false],
+    ["episódio", 6, false],
+    ["temporada", 7, false],
+    ["remake", 8, true],
+    ["remaster", 9, true],
+    ["versão expandida", 10, true],
+    ["versão para outro console", 11, false],
+    ["fork", 12, false],
+    ["pack", 13, false],
+    ["atualização", 14, false],
+    // Quando o IGDB não diz o tipo, o jogo aparece: esconder o que não sabemos o que é seria pior.
+    ["sem tipo informado", undefined, true],
+  ])("converterJogosDoIgdb_%s_Aparece%s", (_caso, tipo, aparece) => {
+    // Arrange
+    const jogos: JogoDoIgdb[] = [{ id: 1, name: "Hollow Knight", game_type: tipo }];
+
+    // Act
+    const resultados = converterJogosDoIgdb(jogos);
+
+    // Assert
+    expect(resultados.length === 1).toBe(aparece);
+  });
+});
+
 describe("fonteDeJogosDoIgdb", () => {
   it("fonteDeJogosDoIgdb_BuscaHollowKnight_ResultadosConvertidos", async () => {
     // Arrange
