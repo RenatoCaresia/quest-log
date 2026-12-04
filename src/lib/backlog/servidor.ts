@@ -1,0 +1,55 @@
+// O backlog no banco (QL-03). Só roda no servidor: usa a sessão dos cookies, e o RLS do
+// banco garante que cada pessoa só mexe no próprio backlog (supabase/tests/database/).
+import type { StatusDoItem } from "@/domain/backlog/status";
+import type { ResultadoDaBusca } from "@/lib/busca/resultado";
+import type { criarClienteDoServidor } from "@/lib/supabase/servidor";
+import { itemParaGravar, resultadoDeAdicionar, type ResultadoDeAdicionar } from "./adicionar";
+import { COLUNAS_DA_LISTA, itemDaLinha, type ItemDoBacklog, type LinhaDoBacklog } from "./lista";
+
+type Cliente = Awaited<ReturnType<typeof criarClienteDoServidor>>;
+
+const TABELA = "itens_do_backlog";
+
+/** Adiciona como "Quero". Se já estava lá (um toque duplo, outra aba), devolve o status de lá. */
+export async function adicionar(
+  supabase: Cliente,
+  resultado: ResultadoDaBusca,
+): Promise<{ resultado: ResultadoDeAdicionar; status?: StatusDoItem }> {
+  const { error } = await supabase.from(TABELA).insert(itemParaGravar(resultado));
+  const desfecho = resultadoDeAdicionar(error);
+  if (desfecho === "falhou") {
+    // Só o código do erro: nem o título nem quem adicionou vão para o log.
+    console.error("[Backlog] não deu para adicionar", { codigo: error?.code });
+    return { resultado: "falhou" };
+  }
+  if (desfecho === "ja_estava") {
+    const { data } = await supabase.from(TABELA).select("status").eq("id_na_fonte", resultado.id).maybeSingle();
+    return { resultado: "ja_estava", status: (data as { status: StatusDoItem } | null)?.status };
+  }
+  return { resultado: "adicionado" };
+}
+
+/** Tira do backlog (o "Desfazer"). Devolve se deu certo. */
+export async function tirar(supabase: Cliente, idNaFonte: string): Promise<boolean> {
+  const { error } = await supabase.from(TABELA).delete().eq("id_na_fonte", idNaFonte);
+  if (error) console.error("[Backlog] não deu para tirar", { codigo: error.code });
+  return !error;
+}
+
+/** O status de cada resultado da busca que já está no backlog de quem buscou. */
+export async function statusNoBacklog(supabase: Cliente, ids: string[]): Promise<Record<string, StatusDoItem>> {
+  const { data, error } = await supabase.from(TABELA).select("id_na_fonte, status").in("id_na_fonte", ids);
+  if (error) throw new Error(`o backlog não respondeu (${error.code})`);
+  const linhas = (data ?? []) as Pick<LinhaDoBacklog, "id_na_fonte" | "status">[];
+  return Object.fromEntries(linhas.map((linha) => [linha.id_na_fonte, linha.status]));
+}
+
+/** O backlog de quem entrou, do mais recente para o mais antigo; null se o banco não respondeu. */
+export async function listarBacklog(supabase: Cliente): Promise<ItemDoBacklog[] | null> {
+  const { data, error } = await supabase.from(TABELA).select(COLUNAS_DA_LISTA).order("adicionado_em", { ascending: false });
+  if (error) {
+    console.error("[Backlog] não deu para listar", { codigo: error.code });
+    return null;
+  }
+  return ((data ?? []) as LinhaDoBacklog[]).map(itemDaLinha);
+}

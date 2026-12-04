@@ -1,0 +1,44 @@
+// A lista do Backlog (QL-03; os filtros e a mudança de status vêm na QL-04).
+import { nomeDoStatus, type StatusDoItem } from "@/domain/backlog/status";
+import type { ResultadoDaBusca } from "@/lib/busca/resultado";
+import { detalheDaCapa, nomeDaMidia } from "@/lib/busca/tela";
+
+/** Um item do backlog como o app usa. */
+export type ItemDoBacklog = Omit<ResultadoDaBusca, "nota"> & { status: StatusDoItem; adicionadoEm: string };
+
+/** A linha como o banco devolve (o cliente do Supabase não tem os tipos do banco). */
+export type LinhaDoBacklog = {
+  id_na_fonte: string;
+  midia: ResultadoDaBusca["midia"];
+  titulo: string;
+  titulo_original: string | null;
+  ano: number | null;
+  autoria: string | null;
+  capa: string | null;
+  status: StatusDoItem;
+  adicionado_em: string;
+};
+
+/** As colunas que a lista pede ao banco. */
+export const COLUNAS_DA_LISTA = "id_na_fonte, midia, titulo, titulo_original, ano, autoria, capa, status, adicionado_em";
+
+export function itemDaLinha(linha: LinhaDoBacklog): ItemDoBacklog {
+  return {
+    id: linha.id_na_fonte,
+    midia: linha.midia,
+    titulo: linha.titulo,
+    tituloOriginal: linha.titulo_original,
+    ano: linha.ano,
+    autoria: linha.autoria,
+    capa: linha.capa,
+    status: linha.status,
+    adicionadoEm: linha.adicionado_em,
+  };
+}
+
+/** O nome de um item da lista para o leitor de tela: título, mídia, detalhe e status. */
+export function rotuloDoItem(item: ItemDoBacklog): string {
+  return [item.titulo, nomeDaMidia(item.midia), detalheDaCapa(item), nomeDoStatus(item.status, item.midia)]
+    .filter(Boolean)
+    .join(", ");
+}

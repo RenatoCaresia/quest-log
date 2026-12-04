@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useState, type FocusEvent, type KeyboardEvent } from "react";
 import type { EstadoDaBusca } from "@/lib/busca/espera";
+import type { StatusDoItem } from "@/domain/backlog/status";
 import type { RespostaDaBusca } from "@/lib/busca/buscar";
-import type { Midia } from "@/lib/busca/resultado";
-import { anuncioDaBusca, avisoForaDoAr, contarPorMidia, proximoFiltro, rotuloDaCapa } from "@/lib/busca/tela";
+import type { Midia, ResultadoDaBusca } from "@/lib/busca/resultado";
+import { anuncioDaBusca, avisoForaDoAr, contarPorMidia, proximoFiltro } from "@/lib/busca/tela";
+import { AcaoDaCapa } from "./AcaoDaCapa";
 import { CapaVhs } from "./CapaVhs";
 import { MIDIAS } from "./midias";
 import { AvisoDaBusca, FiltrosDeMidia, PrateleiraVazia, TEXTOS_DA_BUSCA } from "./PecasDaBusca";
@@ -23,6 +25,9 @@ type Props = {
   aoFechar: () => void;
   /** O "Ver todas" leva para a página de Busca, então só fecha. */
   aoVerTodas: () => void;
+  /** O status de cada resultado no backlog, ou null (QL-03). */
+  statusDe: (id: string) => StatusDoItem | null;
+  aoAdicionar: (resultado: ResultadoDaBusca) => void;
 };
 
 /** As setas, o Home e o End andam entre as capas; devolve a capa que deve receber o foco. */
@@ -39,7 +44,8 @@ function capaDaTecla(tecla: string, capas: HTMLElement[], atual: number): HTMLEl
  * encostada na outra. A capa com o mouse ou o foco sai da prateleira, e as vizinhas se
  * afastam e escurecem. Critérios em docs/features/ql-02-busca.feature.
  */
-export function PrateleiraDeCapas({ id, termo, estado, resposta, aoTentarDeNovo, aoFechar, aoVerTodas }: Props) {
+export function PrateleiraDeCapas(props: Props) {
+  const { id, termo, estado, resposta, aoTentarDeNovo, aoFechar, aoVerTodas, statusDe, aoAdicionar } = props;
   const [filtro, setFiltro] = useState<Midia | null>(null);
   const [emDestaque, setEmDestaque] = useState(-1);
   // O filtro vale para uma busca só: quando chega outra resposta, volta a mostrar tudo.
@@ -103,6 +109,8 @@ export function PrateleiraDeCapas({ id, termo, estado, resposta, aoTentarDeNovo,
             <kbd className="tecla">←</kbd>
             <kbd className="tecla">→</kbd>
             navegar
+            <kbd className="tecla ml-2">Enter</kbd>
+            adiciona
             <kbd className="tecla ml-2">Esc</kbd>
             fecha
           </span>
@@ -151,10 +159,18 @@ export function PrateleiraDeCapas({ id, termo, estado, resposta, aoTentarDeNovo,
                 data-lado={emDestaque < 0 || posicao === emDestaque ? undefined : posicao < emDestaque ? "antes" : "depois"}
                 style={{ zIndex: posicao === emDestaque ? 50 : posicao + 1, animationDelay: `${posicao * 45}ms` }}
                 onMouseEnter={() => setEmDestaque(posicao)}
-                onFocus={() => setEmDestaque(posicao)}
               >
-                <CapaVhs resultado={resultado} />
-                <button type="button" data-capa className="capa-botao" aria-label={rotuloDaCapa(resultado)} />
+                <span className="capa-desenho">
+                  <CapaVhs resultado={resultado} />
+                </span>
+                {/* Na prateleira, o foco das setas vai direto para a ação: Enter adiciona. */}
+                <AcaoDaCapa
+                  resultado={resultado}
+                  status={statusDe(resultado.id)}
+                  aoAdicionar={aoAdicionar}
+                  naPrateleira
+                  onFocus={() => setEmDestaque(posicao)}
+                />
               </li>
             ))}
           </ul>

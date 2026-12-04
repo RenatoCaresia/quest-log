@@ -1,4 +1,5 @@
 // O que a tela da busca escreve sobre os resultados (QL-02, docs/features/ql-02-busca.feature).
+import { nomeDoStatus, type StatusDoItem } from "@/domain/backlog/status";
 import type { Midia, ResultadoDaBusca } from "./resultado";
 
 /** A nota no selo redondo da capa: "4,3", ou "sem nota" com menos de 5 avaliações. */
@@ -51,6 +52,11 @@ export function rotuloDaCapa(resultado: ResultadoDaBusca): string {
 
 const SINGULARES: Record<Midia, string> = { filme: "filme", serie: "série", jogo: "jogo", livro: "livro" };
 
+/** A mídia em minúsculas, no singular: "filme", "série", "jogo", "livro". */
+export function nomeDaMidia(midia: Midia): string {
+  return SINGULARES[midia];
+}
+
 /** O nome de um filtro para o leitor de tela, já que o número fica num selo só visual. */
 export function rotuloDoFiltro(midia: Midia, quantos: number, foraDoAr: boolean): string {
   const nome = PLURAIS[midia].charAt(0).toUpperCase() + PLURAIS[midia].slice(1);
@@ -66,3 +72,23 @@ export function avisoForaDoAr(foraDoAr: readonly Midia[]): string | null {
 }
 
 const TODAS_AS_MIDIAS = Object.keys(PLURAIS).length;
+
+/** O nome do botão "Adicionar" de uma capa. Começa pelo texto que se vê no botão. */
+export function rotuloDoAdicionar({ titulo, midia }: Pick<ResultadoDaBusca, "titulo" | "midia">): string {
+  return `Adicionar ${titulo} (${SINGULARES[midia]}) ao backlog`;
+}
+
+/** O selo da capa que já está no backlog, com o status atual: "No backlog · Lendo". */
+export function seloDoBacklog(status: StatusDoItem, midia: Midia): string {
+  return `No backlog · ${nomeDoStatus(status, midia)}`;
+}
+
+/** O nome do selo, que leva ao Backlog. Contém o texto do selo, como pede a WCAG 2.5.3. */
+export function rotuloDoSelo({ titulo, midia }: Pick<ResultadoDaBusca, "titulo" | "midia">, status: StatusDoItem): string {
+  return `${titulo} (${SINGULARES[midia]}), ${seloDoBacklog(status, midia).replace("No", "no")}: ver o backlog`;
+}
+
+/** O aviso depois de adicionar, que o leitor de tela também anuncia. */
+export function avisoDeAdicionado(titulo: string): string {
+  return `${titulo} entrou no backlog como Quero.`;
+}

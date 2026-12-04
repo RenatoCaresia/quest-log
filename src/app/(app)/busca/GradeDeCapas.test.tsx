@@ -1,7 +1,16 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GradeDeCapas } from "./GradeDeCapas";
+
+vi.mock("next/link", () => ({
+  default: ({ href, children, ...resto }: ComponentProps<"a"> & { href: string }) => (
+    <a href={href} {...resto}>
+      {children}
+    </a>
+  ),
+}));
 import { BUSCA_DUNA } from "./resultados-de-teste";
 
 const toque = { pointerType: "touch", pointerId: 1 };
@@ -29,7 +38,7 @@ describe("GradeDeCapas", () => {
 
   it("gradeDeCapas_TocaNumaCapa_SoElaFicaEmDestaque", async () => {
     // Arrange
-    render(<GradeDeCapas resultados={BUSCA_DUNA.resultados} />);
+    render(<GradeDeCapas resultados={BUSCA_DUNA.resultados} statusDe={() => null} aoAdicionar={vi.fn()} />);
 
     // Act
     await userEvent.click(screen.getByRole("button", { name: /^Duna: A Profecia/ }));
@@ -40,7 +49,7 @@ describe("GradeDeCapas", () => {
 
   it("gradeDeCapas_SeguraEPassaODedo_DestacaACapaEmbaixoDoDedo", async () => {
     // Arrange
-    render(<GradeDeCapas resultados={BUSCA_DUNA.resultados} />);
+    render(<GradeDeCapas resultados={BUSCA_DUNA.resultados} statusDe={() => null} aoAdicionar={vi.fn()} />);
     capasEmFaixasDe100px();
     const grade = screen.getByRole("list");
 
@@ -62,7 +71,7 @@ describe("GradeDeCapas", () => {
 
   it("gradeDeCapas_ArrastaSemSegurar_NaoFolheia", async () => {
     // Arrange
-    render(<GradeDeCapas resultados={BUSCA_DUNA.resultados} />);
+    render(<GradeDeCapas resultados={BUSCA_DUNA.resultados} statusDe={() => null} aoAdicionar={vi.fn()} />);
     capasEmFaixasDe100px();
     const grade = screen.getByRole("list");
 

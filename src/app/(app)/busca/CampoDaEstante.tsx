@@ -1,8 +1,11 @@
 "use client";
 
 import { useId, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
+import { statusNaTela, type AcoesDoBacklog } from "@/lib/backlog/na-busca";
+import { useBacklogDaBusca } from "@/lib/backlog/useBacklogDaBusca";
 import type { PedirBusca } from "@/lib/busca/espera";
 import { useBusca } from "@/lib/busca/useBusca";
+import { AvisoDoBacklog } from "./AvisoDoBacklog";
 import { LupaComEco } from "./PecasDaBusca";
 import { PrateleiraDeCapas } from "./PrateleiraDeCapas";
 
@@ -13,6 +16,8 @@ type Props = {
   atual: boolean;
   /** Nos testes, uma busca de mentira; no app, a rota /api/busca. */
   pedir?: PedirBusca;
+  /** Nos testes, um backlog de mentira; no app, as Server Actions (QL-03). */
+  acoes?: AcoesDoBacklog;
 };
 
 /**
@@ -20,10 +25,11 @@ type Props = {
  * embaixo da barra; a seta para baixo leva o foco para a primeira capa, e o Esc fecha.
  * Sair do campo e da prateleira (com o Tab ou clicando fora) também fecha.
  */
-export function CampoDaEstante({ atual, pedir }: Props) {
+export function CampoDaEstante({ atual, pedir, acoes }: Props) {
   const [termo, setTermo] = useState("");
   const [aberta, setAberta] = useState(false);
   const { estado, resposta, digitar, tentarDeNovo } = useBusca({ pedir });
+  const backlog = useBacklogDaBusca(acoes);
   const campo = useRef<HTMLInputElement>(null);
   const idDaPrateleira = useId();
 
@@ -91,9 +97,20 @@ export function CampoDaEstante({ atual, pedir }: Props) {
             aoTentarDeNovo={tentarDeNovo}
             aoFechar={fechar}
             aoVerTodas={() => setAberta(false)}
+            statusDe={(id) => statusNaTela(id, resposta?.noBacklog, backlog.estado.marcas)}
+            aoAdicionar={backlog.adicionar}
           />
         </>
       )}
+      {/* Fora da prateleira: o aviso continua na tela se a prateleira fechar. */}
+      <AvisoDoBacklog
+        aviso={backlog.estado.aviso}
+        aoDesfazer={backlog.desfazer}
+        aoTentarDeNovo={backlog.adicionar}
+        aoFechar={backlog.fecharAviso}
+        aoSegurar={backlog.segurarAviso}
+        aoSoltar={backlog.soltarAviso}
+      />
     </div>
   );
 }

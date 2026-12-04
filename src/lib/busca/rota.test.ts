@@ -59,4 +59,43 @@ describe("responderBusca", () => {
     expect(resposta).toEqual({ status: 200, corpo: { resultados: [], foraDoAr: [] } });
     expect(fontes.filmes).not.toHaveBeenCalled();
   });
+
+  it("responderBusca_ComLogin_DizOQueJaEstaNoBacklog", async () => {
+    // Arrange: o filme "Duna" já está no backlog, sendo assistido
+    const fontes = fontesDeMentira();
+    const statusNoBacklog = vi.fn().mockResolvedValue({ "tmdb-filme-438631": "em_andamento" });
+
+    // Act
+    const resposta = await responderBusca({ logado: true, termo: "duna", fontes: () => fontes, statusNoBacklog });
+
+    // Assert
+    expect({ consultou: statusNoBacklog.mock.calls.map(([ids]) => ids), corpo: resposta.corpo }).toEqual({
+      consultou: [["tmdb-filme-438631"]],
+      corpo: { resultados: [duna], foraDoAr: [], noBacklog: { "tmdb-filme-438631": "em_andamento" } },
+    });
+  });
+
+  it("responderBusca_ConsultaDoBacklogFalha_BuscaContinuaSemOsSelos", async () => {
+    // Arrange: o banco não responde, mas as APIs sim
+    const fontes = fontesDeMentira();
+    const statusNoBacklog = vi.fn().mockRejectedValue(new Error("o banco não respondeu"));
+
+    // Act
+    const resposta = await responderBusca({ logado: true, termo: "duna", fontes: () => fontes, statusNoBacklog });
+
+    // Assert: buscar é mais importante que o selo; sem ele, a capa mostra "Adicionar"
+    expect(resposta).toEqual({ status: 200, corpo: { resultados: [duna], foraDoAr: [], noBacklog: {} } });
+  });
+
+  it("responderBusca_SemResultados_NaoConsultaOBacklog", async () => {
+    // Arrange
+    const fontes: Fontes = { filmes: vi.fn().mockResolvedValue([]), series: vi.fn().mockResolvedValue([]), jogos: vi.fn().mockResolvedValue([]), livros: vi.fn().mockResolvedValue([]) };
+    const statusNoBacklog = vi.fn().mockResolvedValue({});
+
+    // Act
+    await responderBusca({ logado: true, termo: "xyzxyz", fontes: () => fontes, statusNoBacklog });
+
+    // Assert: uma ida ao banco a menos a cada busca sem resultado
+    expect(statusNoBacklog).not.toHaveBeenCalled();
+  });
 });

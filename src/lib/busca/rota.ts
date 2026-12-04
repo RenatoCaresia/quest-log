@@ -1,4 +1,5 @@
 // A regra da rota /api/busca (QL-02): só quem entrou busca.
+import type { StatusDoItem } from "@/domain/backlog/status";
 import { buscar, type Fontes, type RespostaDaBusca } from "./buscar";
 
 export type PedidoDeBusca = {
@@ -7,11 +8,20 @@ export type PedidoDeBusca = {
   termo: string | null;
   /** Uma função, e não as fontes prontas: sem login, nem as fontes são montadas. */
   fontes: () => Fontes;
+  /** O status no backlog de quem buscou, para cada id de resultado que já está lá (QL-03). */
+  statusNoBacklog?: (ids: string[]) => Promise<Record<string, StatusDoItem>>;
 };
 
 export type RespostaDaRota = { status: number; corpo: RespostaDaBusca | { erro: string } };
 
 export async function responderBusca(pedido: PedidoDeBusca): Promise<RespostaDaRota> {
   if (!pedido.logado) return { status: 401, corpo: { erro: "Entre na sua conta para buscar." } };
-  return { status: 200, corpo: await buscar(pedido.termo ?? "", pedido.fontes()) };
+  const resposta = await buscar(pedido.termo ?? "", pedido.fontes());
+  if (!pedido.statusNoBacklog || resposta.resultados.length === 0) return { status: 200, corpo: resposta };
+  // Buscar vale mais que o selo: se o banco falhar, as capas só mostram "Adicionar". E, se
+  // alguém adicionar o que já estava lá, a regra do banco avisa (ResultadoDeAdicionar "ja_estava").
+  const noBacklog = await pedido
+    .statusNoBacklog(resposta.resultados.map((resultado) => resultado.id))
+    .catch(() => ({}));
+  return { status: 200, corpo: { ...resposta, noBacklog } };
 }

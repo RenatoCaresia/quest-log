@@ -1,0 +1,42 @@
+import { render, screen, within } from "@testing-library/react";
+import type { ComponentProps } from "react";
+import { describe, expect, it, vi } from "vitest";
+import type { ItemDoBacklog } from "@/lib/backlog/lista";
+import { ListaDoBacklog } from "./ListaDoBacklog";
+
+vi.mock("next/link", () => ({
+  default: ({ href, children, ...resto }: ComponentProps<"a"> & { href: string }) => (
+    <a href={href} {...resto}>
+      {children}
+    </a>
+  ),
+}));
+
+const ITENS: ItemDoBacklog[] = [
+  { id: "ol-OL893415W", midia: "livro", titulo: "Duna", tituloOriginal: "Dune", ano: 1965, autoria: "Frank Herbert", capa: null, status: "em_andamento", adicionadoEm: "2026-12-04T02:00:00Z" },
+  { id: "tmdb-filme-438631", midia: "filme", titulo: "Duna", tituloOriginal: "Dune", ano: 2021, autoria: null, capa: null, status: "quero", adicionadoEm: "2026-12-04T01:00:00Z" },
+];
+
+// Critérios em docs/features/ql-03-adicionar.feature ("o que eu adicionei aparece na minha lista").
+describe("ListaDoBacklog", () => {
+  it("listaDoBacklog_DoisItens_CadaUmComMidiaEStatusNaOrdemQueChegaram", () => {
+    // Act
+    render(<ListaDoBacklog itens={ITENS} />);
+
+    // Assert: a ordem vem do banco, do mais recente para o mais antigo
+    const itens = within(screen.getByRole("list", { name: "Seu backlog" })).getAllByRole("listitem");
+    expect(itens.map((item) => item.querySelector(".sr-only")?.textContent)).toEqual([
+      "Duna, livro, Frank Herbert · 1965, Lendo",
+      "Duna, filme, 2021, Quero",
+    ]);
+  });
+
+  it("listaDoBacklog_Vazia_ConvidaABuscar", () => {
+    // Act
+    render(<ListaDoBacklog itens={[]} />);
+
+    // Assert
+    expect(screen.getByText("Prateleira vazia")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ir para a Busca" })).toHaveAttribute("href", "/busca");
+  });
+});

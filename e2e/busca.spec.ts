@@ -15,11 +15,12 @@ function resultado(id: string, midia: string, titulo: string, extra: Partial<Res
   return { id, midia, titulo, tituloOriginal: null, ano: null, autoria: null, capa: null, nota: null, ...extra };
 }
 
+// Os ids no formato que a busca dá a cada fonte: o banco só aceita esses (QL-03).
 const DUNA = [
-  resultado("f1", "filme", "Duna", { ano: 2021, nota: 3.9 }),
-  resultado("s1", "serie", "Duna: A Profecia", { ano: 2024 }),
-  resultado("l1", "livro", "Duna", { autoria: "Frank Herbert", ano: 1965, nota: 4.3 }),
-  resultado("l2", "livro", "O Messias de Duna", { autoria: "Frank Herbert", ano: 1969, nota: 3.9 }),
+  resultado("tmdb-filme-438631", "filme", "Duna", { ano: 2021, nota: 3.9 }),
+  resultado("tmdb-serie-90228", "serie", "Duna: A Profecia", { ano: 2024 }),
+  resultado("ol-OL893415W", "livro", "Duna", { autoria: "Frank Herbert", ano: 1965, nota: 4.3 }),
+  resultado("ol-OL893526W", "livro", "O Messias de Duna", { autoria: "Frank Herbert", ano: 1969, nota: 3.9 }),
 ];
 
 /** Responde no lugar de /api/busca: "duna" com os jogos fora do ar, "filmes" com 12 filmes. */
@@ -30,7 +31,7 @@ async function simularABusca(page: Page) {
     termos.push(termo);
     const resultados =
       termo === "filmes"
-        ? Array.from({ length: 12 }, (_, i) => resultado(`f${i + 1}`, "filme", `Filme ${i + 1}`))
+        ? Array.from({ length: 12 }, (_, i) => resultado(`tmdb-filme-${i + 1}`, "filme", `Filme ${i + 1}`))
         : DUNA;
     await rota.fulfill({ json: { resultados, foraDoAr: termo === "duna" ? ["jogo"] : [] } });
   });
@@ -67,7 +68,7 @@ test("busca: no celular, a grade de capas, os filtros e o aviso", async ({ page 
 
   await test.step("digitar duna busca uma vez só e mostra as capas", async () => {
     await page.getByRole("searchbox", { name: "Filme, série, jogo ou livro" }).pressSequentially("duna", { delay: 60 });
-    await expect(grade.getByRole("button")).toHaveCount(4);
+    await expect(grade.getByRole("button", { name: /^Adicionar/ })).toHaveCount(4);
     expect(termos).toEqual(["duna"]);
     await expect(page.getByRole("status").filter({ hasText: "4 fitas encontradas" })).toBeAttached();
   });
@@ -85,7 +86,7 @@ test("busca: no celular, a grade de capas, os filtros e o aviso", async ({ page 
 
   await test.step("o filtro de livros mostra só os livros", async () => {
     await page.getByRole("button", { name: "Livros: 2 resultados" }).click();
-    await expect(grade.getByRole("button")).toHaveCount(2);
+    await expect(grade.getByRole("button", { name: /^Adicionar/ })).toHaveCount(2);
   });
 
   await test.step("sem problemas de acessibilidade", async () => {
@@ -109,7 +110,7 @@ test("busca: no computador, a prateleira desce da estante", async ({ page }) => 
 
   await test.step("digitar abre a prateleira com até 8 capas e o Ver todas", async () => {
     await campo.fill("filmes");
-    await expect(prateleira.getByRole("button", { name: /^Filme \d+/ })).toHaveCount(8);
+    await expect(prateleira.getByRole("button", { name: /^Adicionar Filme \d+/ })).toHaveCount(8);
     await expect(prateleira.getByRole("link", { name: "Ver todas as 12 →" })).toBeVisible();
   });
 
@@ -121,9 +122,9 @@ test("busca: no computador, a prateleira desce da estante", async ({ page }) => 
 
   await test.step("a seta para baixo leva à primeira capa, e o Esc fecha", async () => {
     await campo.press("ArrowDown");
-    await expect(prateleira.getByRole("button", { name: /^Filme 1,/ })).toBeFocused();
+    await expect(prateleira.getByRole("button", { name: "Adicionar Filme 1 (filme) ao backlog" })).toBeFocused();
     await page.keyboard.press("ArrowRight");
-    await expect(prateleira.getByRole("button", { name: /^Filme 2,/ })).toBeFocused();
+    await expect(prateleira.getByRole("button", { name: "Adicionar Filme 2 (filme) ao backlog" })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(prateleira).toBeHidden();
     await expect(campo).toBeFocused();
@@ -133,6 +134,51 @@ test("busca: no computador, a prateleira desce da estante", async ({ page }) => 
     await campo.click();
     await prateleira.getByRole("link", { name: "Ver todas as 12 →" }).click();
     await expect(page).toHaveURL(/\/busca\?q=filmes$/);
-    await expect(page.getByRole("list", { name: "Fitas encontradas" }).getByRole("button")).toHaveCount(12);
+    await expect(page.getByRole("list", { name: "Fitas encontradas" }).getByRole("button", { name: /^Adicionar/ })).toHaveCount(12);
   });
 });
+
+// O fluxo da Sprint 2: buscar, adicionar e ver no Backlog. A busca é simulada, mas o
+// adicionar grava de verdade no Supabase local, passando pelo RLS (QL-03).
+for (const [tela, tamanho] of [
+  ["celular", CELULAR],
+  ["computador", COMPUTADOR],
+] as const) {
+  test(`buscar, adicionar e ver no Backlog, no ${tela}`, async ({ page }) => {
+    await page.setViewportSize(tamanho);
+    await criarContaConfirmada(page);
+    await simularABusca(page);
+
+    await test.step("o Backlog começa vazio", async () => {
+      await page.goto("/backlog");
+      await expect(page.getByText("Prateleira vazia")).toBeVisible();
+    });
+
+    await test.step("buscar e adicionar o filme Duna", async () => {
+      await page.goto("/busca");
+      if (tela === "celular") {
+        await page.getByRole("searchbox", { name: "Filme, série, jogo ou livro" }).fill("duna");
+        await page.getByRole("list", { name: "Fitas encontradas" }).getByRole("button", { name: "Adicionar Duna (filme) ao backlog" }).click();
+      } else {
+        await page.getByRole("combobox", { name: "Buscar filme, série, jogo ou livro" }).fill("duna");
+        await page.getByRole("dialog", { name: "Resultados da busca" }).getByRole("button", { name: "Adicionar Duna (filme) ao backlog" }).click();
+      }
+      await expect(page.getByText("Duna entrou no backlog como Quero.").first()).toBeVisible();
+      await expect(page.getByRole("link", { name: "Duna (filme), no backlog · Quero: ver o backlog" }).first()).toBeVisible();
+    });
+
+    await test.step("o filme aparece no Backlog como Quero", async () => {
+      await page.getByRole("link", { name: "Ver o backlog" }).first().click();
+      await expect(page).toHaveURL(/\/backlog$/);
+      const lista = page.getByRole("list", { name: "Seu backlog" });
+      await expect(lista.getByRole("listitem")).toHaveCount(1);
+      await expect(lista.getByText("Duna, filme, 2021, Quero")).toBeAttached();
+    });
+
+    await test.step("o Backlog sem problemas de acessibilidade", async () => {
+      await esperarAsCapasEntrarem(page);
+      const analise = await new AxeBuilder({ page }).analyze();
+      expect(analise.violations).toEqual([]);
+    });
+  });
+}

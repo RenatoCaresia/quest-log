@@ -10,6 +10,7 @@ Combinada em 2026-11-26 e válida para todo o desenvolvimento do Quest Log.
 | Playwright | Testes de ponta a ponta | Usa navegadores reais e espera os elementos sozinho, o que reduz testes instáveis |
 | @axe-core/playwright | Acessibilidade | Roda as regras do axe dentro dos fluxos de ponta a ponta |
 | MSW (Mock Service Worker) | Simular as APIs externas | Intercepta as requisições no nível da rede, sem mudar o código do app |
+| pgTAP | Testes do banco | Testa o RLS, as permissões e as regras das tabelas dentro do próprio Postgres, como o Supabase recomenda |
 | Stryker | Teste de mutação | Altera o código de propósito para ver se os testes percebem |
 
 ## A pirâmide
@@ -17,7 +18,7 @@ Combinada em 2026-11-26 e válida para todo o desenvolvimento do Quest Log.
 | Nível | Quantidade | O que cobre |
 | --- | --- | --- |
 | Unidade | Muitos | Regras de `src/domain/`: XP, níveis, conquistas, quests, metas, transições de status, adaptadores das APIs |
-| Integração | Alguns | Ações do servidor com banco real (Supabase local): gravar eventos de XP, RLS bloqueando outro usuário |
+| Integração | Alguns | O banco de verdade (Supabase local): o RLS bloqueando outro usuário, as permissões e as regras de cada tabela, em pgTAP |
 | Ponta a ponta | Poucos (3 a 5) | Fluxos principais no navegador, com verificação de acessibilidade |
 
 ## TDD nas regras de negócio
@@ -128,10 +129,19 @@ Como funciona (desde a S1-03):
 - Quando um teste falha no CI, o relatório, o vídeo e o rastro (cada passo com a página daquele momento) ficam para baixar na execução, em **Artifacts**.
 - No seu computador: Supabase local ligado (`npx supabase start`) e `npm run test:e2e`. Se o `npm run dev` já estiver rodando, o Playwright usa ele.
 
+## Testes do banco (pgTAP)
+
+Desde a QL-03, cada tabela nasce com testes em SQL, em `supabase/tests/database/` (`*.test.sql`). Eles rodam dentro do Postgres do Supabase local, entrando como cada pessoa (o papel `authenticated` e o `sub` do token, que o `auth.uid()` lê), e conferem o que cada uma consegue ver, gravar e apagar.
+
+- Cada arquivo abre uma transação e termina com `rollback`: nada fica no banco.
+- Toda tabela nova testa, no mínimo: quem é dono vê e grava; outra pessoa não vê, não grava e não apaga; quem não entrou (o papel `anon`) não faz nada.
+- Um `delete` barrado pelo RLS não dá erro, só não apaga: o teste confere que a linha continua lá.
+- No seu computador: Supabase local ligado (`npx supabase start`) e `npx supabase test db`.
+
 ## Integração contínua
 
 - O GitHub Actions roda lint, tipos, testes e build a cada push e a cada Pull Request.
-- Em paralelo, um segundo job sobe o Supabase local e roda os testes de ponta a ponta (Playwright e axe).
+- Em paralelo, um segundo job sobe o Supabase local, roda os testes do banco (pgTAP) e depois os de ponta a ponta (Playwright e axe).
 - A `main` é protegida: teste falhando bloqueia o merge (quality gate). As duas verificações obrigatórias da regra "Proteger main" são "Lint, tipos, testes e build" e "Testes de ponta a ponta (Playwright e axe)".
 - O selo de status dos testes fica no topo do README.
 

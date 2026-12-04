@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
+import type { StatusDoItem } from "@/domain/backlog/status";
 import type { Midia, ResultadoDaBusca } from "./resultado";
 import {
   anuncioDaBusca,
+  avisoDeAdicionado,
   avisoForaDoAr,
   contarPorMidia,
   detalheDaCapa,
@@ -10,7 +12,10 @@ import {
   proximoFiltro,
   resumoDaBusca,
   rotuloDaCapa,
+  rotuloDoAdicionar,
   rotuloDoFiltro,
+  rotuloDoSelo,
+  seloDoBacklog,
 } from "./tela";
 
 describe("notaNaCapa", () => {
@@ -166,5 +171,40 @@ describe("avisoForaDoAr", () => {
 
     // Assert
     expect(aviso).toBe(esperado);
+  });
+});
+
+// Os nomes do adicionar (docs/features/ql-03-adicionar.feature, "O leitor de tela sabe o que aconteceu").
+describe("rotuloDoAdicionar", () => {
+  it("rotuloDoAdicionar_FilmeDuna_AdicionarDunaFilmeAoBacklog", () => {
+    // Act
+    const rotulo = rotuloDoAdicionar({ titulo: "Duna", midia: "filme" });
+
+    // Assert
+    expect(rotulo).toBe("Adicionar Duna (filme) ao backlog");
+  });
+});
+
+describe("seloDoBacklog e rotuloDoSelo", () => {
+  it.each<[StatusDoItem, Midia, string, string]>([
+    ["quero", "filme", "No backlog · Quero", "Duna (filme), no backlog · Quero: ver o backlog"],
+    ["em_andamento", "livro", "No backlog · Lendo", "Duna (livro), no backlog · Lendo: ver o backlog"],
+  ])("selo_%s_%s_Mostra '%s'", (status, midia, selo, rotulo) => {
+    // Act
+    const visivel = seloDoBacklog(status, midia);
+    const nome = rotuloDoSelo({ titulo: "Duna", midia }, status);
+
+    // Assert
+    expect({ visivel, nome }).toEqual({ visivel: selo, nome: rotulo });
+  });
+});
+
+describe("avisoDeAdicionado", () => {
+  it("avisoDeAdicionado_Duna_EntrouComoQuero", () => {
+    // Act
+    const aviso = avisoDeAdicionado("Duna");
+
+    // Assert
+    expect(aviso).toBe("Duna entrou no backlog como Quero.");
   });
 });

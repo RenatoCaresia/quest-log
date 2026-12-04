@@ -18,7 +18,7 @@ export type PedirBusca = (termo: string, sinal: AbortSignal) => Promise<Resposta
 /** Agenda uma ação e devolve como cancelá-la (no app, setTimeout; nos testes, um relógio de mentira). */
 export type Agendar = (acao: () => void, ms: number) => () => void;
 
-const agendarDeVerdade: Agendar = (acao, ms) => {
+export const agendarDeVerdade: Agendar = (acao, ms) => {
   const relogio = setTimeout(acao, ms);
   return () => clearTimeout(relogio);
 };

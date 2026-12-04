@@ -2,14 +2,34 @@ import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
+import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
+import type { AcoesDoBacklog } from "@/lib/backlog/na-busca";
 import type { RespostaDaBusca } from "@/lib/busca/buscar";
 import type { PedirBusca } from "@/lib/busca/espera";
 import { BUSCA_DUNA } from "./resultados-de-teste";
 import { TelaDeBusca } from "./TelaDeBusca";
 
-function desenhar(pedir: PedirBusca, termoInicial?: string) {
-  render(<TelaDeBusca pedir={pedir} termoInicial={termoInicial} />);
+// As Server Actions de verdade não rodam aqui: cada teste passa um backlog de mentira.
+vi.mock("@/lib/backlog/acoes", () => ({ adicionarAoBacklog: vi.fn(), tirarDoBacklog: vi.fn() }));
+vi.mock("next/link", () => ({
+  default: ({ href, children, ...resto }: ComponentProps<"a"> & { href: string }) => (
+    <a href={href} {...resto}>
+      {children}
+    </a>
+  ),
+}));
+
+function backlogDeMentira(acoes: Partial<AcoesDoBacklog> = {}): AcoesDoBacklog {
+  return {
+    adicionar: vi.fn<AcoesDoBacklog["adicionar"]>().mockResolvedValue({ resultado: "adicionado" }),
+    tirar: vi.fn<AcoesDoBacklog["tirar"]>().mockResolvedValue(true),
+    ...acoes,
+  };
+}
+
+function desenhar(pedir: PedirBusca, termoInicial?: string, acoes: AcoesDoBacklog = backlogDeMentira()) {
+  render(<TelaDeBusca pedir={pedir} termoInicial={termoInicial} acoes={acoes} />);
   return screen.getByRole("searchbox", { name: "Filme, série, jogo ou livro" });
 }
 
@@ -18,8 +38,10 @@ const responde = (resposta: RespostaDaBusca) => vi.fn<PedirBusca>().mockResolved
 /** Os nomes das capas na ordem da grade, como o leitor de tela lê. */
 async function capasNaGrade() {
   const grade = await screen.findByRole("list", { name: "Fitas encontradas" });
+  // Só os botões de destaque (os que têm aria-pressed): cada capa também tem o "Adicionar".
   return within(grade)
     .getAllByRole("button")
+    .filter((botao) => botao.hasAttribute("aria-pressed"))
     .map((capa) => capa.getAttribute("aria-label"));
 }
 
@@ -40,7 +62,7 @@ describe("TelaDeBusca", () => {
       "Duna, livro, Frank Herbert · 1965, nota 4,3 de 5",
       "O Messias de Duna, livro, Frank Herbert · 1969, nota 3,9 de 5",
     ]);
-    expect(screen.getByRole("status")).toHaveTextContent("4 fitas encontradas");
+    expect(screen.getByText("4 fitas encontradas")).toBeInTheDocument();
   });
 
   it("telaDeBusca_UmaLetra_PrateleiraEsperandoSemBuscar", async () => {
@@ -134,17 +156,80 @@ describe("TelaDeBusca", () => {
     // Arrange: a tela chega pronta do servidor, mas o JavaScript ainda não carregou
     const pedir = responde(BUSCA_DUNA);
     const pagina = document.createElement("div");
-    pagina.innerHTML = renderToString(<TelaDeBusca pedir={pedir} />);
+    const acoes = backlogDeMentira();
+    pagina.innerHTML = renderToString(<TelaDeBusca pedir={pedir} acoes={acoes} />);
     document.body.append(pagina);
     // A pessoa já digitou, e o React ainda não estava ouvindo o campo.
     pagina.querySelector("input")!.value = "duna";
 
     // Act: o JavaScript carrega
-    const raiz = await act(async () => hydrateRoot(pagina, <TelaDeBusca pedir={pedir} />));
+    const raiz = await act(async () => hydrateRoot(pagina, <TelaDeBusca pedir={pedir} acoes={acoes} />));
 
     // Assert: a busca sai com o que já estava no campo
     expect(await capasNaGrade()).toHaveLength(4);
     act(() => raiz.unmount());
     pagina.remove();
+  });
+
+  // QL-03: adicionar pela capa (docs/features/ql-03-adicionar.feature).
+  it("telaDeBusca_AdicionaODuna_SeloNoBacklogEAvisoComDesfazer", async () => {
+    // Arrange
+    const acoes = backlogDeMentira();
+    const campo = desenhar(responde(BUSCA_DUNA), undefined, acoes);
+    await userEvent.type(campo, "duna");
+    await capasNaGrade();
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Adicionar Duna (filme) ao backlog" }));
+
+    // Assert
+    expect(screen.getByRole("link", { name: "Duna (filme), no backlog · Quero: ver o backlog" })).toBeInTheDocument();
+    expect(screen.getByText("Duna entrou no backlog como Quero.")).toBeInTheDocument();
+    expect(acoes.adicionar).toHaveBeenCalledWith(BUSCA_DUNA.resultados[0]);
+  });
+
+  it("telaDeBusca_DesfazLogoDepois_ACapaVoltaAoAdicionar", async () => {
+    // Arrange
+    const acoes = backlogDeMentira();
+    const campo = desenhar(responde(BUSCA_DUNA), undefined, acoes);
+    await userEvent.type(campo, "duna");
+    await capasNaGrade();
+    await userEvent.click(screen.getByRole("button", { name: "Adicionar Duna (filme) ao backlog" }));
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Desfazer" }));
+
+    // Assert
+    expect(await screen.findByRole("button", { name: "Adicionar Duna (filme) ao backlog" })).toBeInTheDocument();
+    expect(acoes.tirar).toHaveBeenCalledWith("tmdb-filme-438631");
+  });
+
+  it("telaDeBusca_JaEstaNoBacklog_OSeloMostraOStatusAtual", async () => {
+    // Arrange: o livro "Duna" já está sendo lido
+    const campo = desenhar(responde({ ...BUSCA_DUNA, noBacklog: { "ol-OL893415W": "em_andamento" } }));
+
+    // Act
+    await userEvent.type(campo, "duna");
+    await capasNaGrade();
+
+    // Assert
+    expect(screen.getByRole("link", { name: "Duna (livro), no backlog · Lendo: ver o backlog" })).toHaveAttribute("href", "/backlog");
+    expect(screen.queryByRole("button", { name: "Adicionar Duna (livro) ao backlog" })).not.toBeInTheDocument();
+  });
+
+  it("telaDeBusca_SemConexaoAoAdicionar_AvisoETentarDeNovo", async () => {
+    // Arrange
+    const acoes = backlogDeMentira({ adicionar: vi.fn<AcoesDoBacklog["adicionar"]>().mockResolvedValue({ resultado: "falhou" }) });
+    const campo = desenhar(responde(BUSCA_DUNA), undefined, acoes);
+    await userEvent.type(campo, "duna");
+    await capasNaGrade();
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Adicionar Duna (filme) ao backlog" }));
+
+    // Assert: a capa volta ao "Adicionar", e o aviso oferece tentar de novo
+    expect(await screen.findByText("Não deu para adicionar agora.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Adicionar Duna (filme) ao backlog" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeInTheDocument();
   });
 });
