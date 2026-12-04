@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
-import { itemParaGravar } from "./adicionar";
+import { itemParaGravar, resultadoDeAdicionar, type ResultadoDeAdicionar } from "./adicionar";
 
 const DUNA_LIVRO: ResultadoDaBusca = {
   id: "ol-OL893415W",
@@ -42,5 +42,21 @@ describe("itemParaGravar", () => {
 
     // Assert
     expect([item.titulo.length, item.autoria?.length, item.titulo_original?.length]).toEqual([gravado, gravado, gravado]);
+  });
+});
+
+describe("resultadoDeAdicionar", () => {
+  it.each<[{ code?: string } | null, ResultadoDeAdicionar]>([
+    [null, "adicionado"],
+    [{ code: "23505" }, "ja_estava"],
+    [{ code: "23514" }, "falhou"],
+    [{ code: "42501" }, "falhou"],
+    [{}, "falhou"],
+  ])("resultadoDeAdicionar_%j_%s", (erro, esperado) => {
+    // Act
+    const resultado = resultadoDeAdicionar(erro);
+
+    // Assert
+    expect(resultado).toBe(esperado);
   });
 });

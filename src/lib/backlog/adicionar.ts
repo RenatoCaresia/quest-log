@@ -28,3 +28,11 @@ export function itemParaGravar(resultado: ResultadoDaBusca): ItemParaGravar {
 /** O banco recusa textos com mais de 300 letras: cortar é melhor que não deixar adicionar. */
 const LIMITE_DOS_TEXTOS = 300;
 const ate300 = (texto: string) => texto.slice(0, LIMITE_DOS_TEXTOS);
+
+/** O que aconteceu ao adicionar, para a tela responder. */
+export type ResultadoDeAdicionar = "adicionado" | "ja_estava" | "falhou";
+
+/** Lê a resposta do banco: sem erro, entrou; com o erro de repetido (23505), já estava lá. */
+export function resultadoDeAdicionar(_erro: { code?: string } | null): ResultadoDeAdicionar {
+  return "adicionado";
+}
