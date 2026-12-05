@@ -121,7 +121,7 @@ As cores das telas são Início `#FF4D3D`, Backlog `#FF5CC0`, Busca `#2FE3EE`, Q
 
 ### Assinatura da Astralyze
 
-O Quest Log é um projeto da Astralyze, a empresa do Renato. Desde 04/12/2026, a logo da Astralyze é o selo redondo "ASTRALYZE · SINCE 2026", com a estrela cadente e o rastro em vermelho, laranja, amarelo e verde-água (a fonte de verdade é o brand book "Astralyze — Brand book", no canvas). No app, ela aparece como assinatura: o selo de 40 px (`public/astralyze.png`) e "Um projeto **Astralyze**", no fim da apresentação, das telas de conta e de toda página de quem entrou. O selo é decorativo para o leitor de tela, porque o nome já está no texto.
+O Quest Log é um projeto da Astralyze, a empresa do Renato. Desde 04/12/2026, a logo da Astralyze é o selo redondo "ASTRALYZE · SINCE 2026", com a estrela cadente e o rastro em vermelho, laranja, amarelo e verde-água (a fonte de verdade é o brand book "Astralyze — Brand book", no canvas). No app, ela aparece como assinatura, só na página de entrar (desde 05/12/2026): a versão simplificada do selo, sem o anel e com "ASTRALYZE" pequeno embaixo, que fica mais reconhecível em 40 px (`public/astralyze.png`), e "Um projeto **Astralyze**" ao lado. O selo é decorativo para o leitor de tela, porque o nome já está no texto.
 
 ### Capa VHS
 

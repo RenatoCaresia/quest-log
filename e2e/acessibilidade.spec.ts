@@ -19,8 +19,8 @@ async function violacoes(page: Page) {
 for (const caminho of ["/", "/entrar", "/criar-conta", "/esqueci-a-senha"]) {
   test(`acessibilidade: ${caminho} sem violações`, async ({ page }) => {
     await page.goto(caminho);
-    // A assinatura da Astralyze aparece nas telas abertas (logo de 04/12/2026).
-    await expect(page.locator("p", { hasText: "Um projeto Astralyze" })).toBeVisible();
+    // "Um projeto Astralyze" só na página de entrar (05/12/2026).
+    await expect(page.locator("p", { hasText: "Um projeto Astralyze" })).toHaveCount(caminho === "/entrar" ? 1 : 0);
     expect(await violacoes(page)).toEqual([]);
   });
 }
