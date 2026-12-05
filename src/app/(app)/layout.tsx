@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
+import { AssinaturaAstralyze } from "@/components/AssinaturaAstralyze";
 import { Icone } from "@/components/Icone";
 import { sair } from "./acoes";
 import { BarraDeFitas } from "./BarraDeFitas";
@@ -44,7 +45,13 @@ export default function LayoutDoApp({ children }: Readonly<{ children: ReactNode
       </header>
       <EfeitoDeTroca>
         {/* Embaixo, no celular, sobra espaço para a barra de fitas não cobrir o fim da página. */}
-        <main className="flex flex-1 flex-col px-6 pt-12 pb-[172px] md:px-10 md:pb-12">{children}</main>
+        <main className="flex flex-1 flex-col px-6 pt-12 pb-[172px] md:px-10 md:pb-12">
+          {children}
+          {/* No fim de toda página, a empresa por trás do app. */}
+          <footer className="mt-auto pt-16">
+            <AssinaturaAstralyze />
+          </footer>
+        </main>
       </EfeitoDeTroca>
       <BarraDeFitas />
     </>
