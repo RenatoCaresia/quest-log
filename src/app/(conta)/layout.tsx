@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { AssinaturaAstralyze } from "@/components/AssinaturaAstralyze";
 import { Icone } from "@/components/Icone";
 import type { NomeDoIcone } from "@/lib/icones";
 
@@ -35,6 +36,7 @@ export default function LayoutDaConta({ children }: Readonly<{ children: ReactNo
               </li>
             ))}
           </ul>
+          <AssinaturaAstralyze />
         </section>
 
         <div className="box-border flex max-w-[480px] min-w-0 flex-[1_1_400px] flex-col gap-6 rounded-2xl bg-superficie p-6 md:p-8">

@@ -119,6 +119,10 @@ Desde 03/12/2026, a fita VHS é o objeto que guia a navegação e a busca. O des
 
 As cores das telas são Início `#FF4D3D`, Backlog `#FF5CC0`, Busca `#2FE3EE`, Quests `#46EE7E` e Perfil `#A06BFF`. São as cores das mídias mais o ametista, então a fita de cada tela combina com o resto do app.
 
+### Assinatura da Astralyze
+
+O Quest Log é um projeto da Astralyze, a empresa do Renato. Desde 04/12/2026, a logo da Astralyze é o selo redondo "ASTRALYZE · SINCE 2026", com a estrela cadente e o rastro em vermelho, laranja, amarelo e verde-água (a fonte de verdade é o brand book "Astralyze — Brand book", no canvas). No app, ela aparece como assinatura: o selo de 40 px (`public/astralyze.png`) e "Um projeto **Astralyze**", no fim da apresentação, das telas de conta e de toda página de quem entrou. O selo é decorativo para o leitor de tela, porque o nome já está no texto.
+
 ### Capa VHS
 
 Desde 04/12/2026, a capa VHS do Backlog é um estojo com a lombada na cor da mídia e a arte, iluminado como uma capa de papelão sob uma lâmpada (a opção B, escolhida pelo Renato): luz quente vindo de cima, os cantos mais escuros e nenhum reflexo. A lombada recebe a mesma luz. Não há linhas de CRT na capa.
