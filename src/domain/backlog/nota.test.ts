@@ -48,4 +48,15 @@ describe("textoDaNota", () => {
     // Assert
     expect(texto).toBe("5 estrelas");
   });
+
+  it("textoDaNota_Com9_QuatroEstrelasEMeia", () => {
+    // Arrange
+    const nota = 9;
+
+    // Act
+    const texto = textoDaNota(nota);
+
+    // Assert
+    expect(texto).toBe("4 estrelas e meia");
+  });
 });
