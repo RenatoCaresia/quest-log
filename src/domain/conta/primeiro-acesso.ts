@@ -8,7 +8,7 @@ export const ITENS_DO_PRIMEIRO_ACESSO = 3;
 
 /** true quando a ida ao Início deve mostrar o primeiro acesso. */
 export function precisaDoPrimeiroAcesso(situacao: SituacaoDaConta): boolean {
-  return !situacao.pulou && situacao.itens < ITENS_DO_PRIMEIRO_ACESSO;
+  return !situacao.pulou && faltamNoPrimeiroAcesso(situacao.itens) > 0;
 }
 
 /** Quantos itens ainda faltam para completar o primeiro acesso. */
