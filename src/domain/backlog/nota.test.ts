@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { notaValida } from "./nota";
+import { notaValida, textoDaNota } from "./nota";
 
 describe("notaValida", () => {
   // Os valores-limite do Gherkin ("Valores-limite da nota"), guardada de 1 a 10, e o que não
@@ -23,5 +23,18 @@ describe("notaValida", () => {
 
     // Assert
     expect(valida).toBe(esperado);
+  });
+});
+
+describe("textoDaNota", () => {
+  it("textoDaNota_Com2_UmaEstrela", () => {
+    // Arrange
+    const nota = 2;
+
+    // Act
+    const texto = textoDaNota(nota);
+
+    // Assert
+    expect(texto).toBe("1 estrela");
   });
 });

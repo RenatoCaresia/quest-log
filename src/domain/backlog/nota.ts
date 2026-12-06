@@ -9,3 +9,8 @@ export const NOTA_MAXIMA = 10;
 export function notaValida(nota: number): boolean {
   return Number.isInteger(nota) && nota >= NOTA_MINIMA && nota <= NOTA_MAXIMA;
 }
+
+/** A nota em palavras, para o card e o leitor de tela: "4 estrelas e meia". */
+export function textoDaNota(_nota: number): string {
+  return "";
+}
