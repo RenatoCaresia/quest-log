@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { AssinaturaAstralyze } from "@/components/AssinaturaAstralyze";
 
 // Apresentação pública (S1-02). Quem já entrou nem vê esta página: o proxy manda para o Início.
 export default function Apresentacao() {
@@ -27,7 +26,6 @@ export default function Apresentacao() {
           Entrar
         </Link>
       </div>
-      <AssinaturaAstralyze className="mt-8" />
     </main>
   );
 }
