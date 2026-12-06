@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filtrarBacklog, SEM_FILTROS, type ItemFiltravel } from "./filtros";
+import { anosDeConclusao, filtrarBacklog, SEM_FILTROS, type ItemFiltravel } from "./filtros";
 
 const SAO_PAULO = "America/Sao_Paulo";
 
@@ -95,5 +95,23 @@ describe("filtrarBacklog", () => {
 
     // Assert
     expect(ids(visiveis)).toEqual([]);
+  });
+});
+
+describe("anosDeConclusao", () => {
+  it("anosDeConclusao_ConcluidosEmVariosAnos_DevolveCadaAnoUmaVezDoMaisNovoAoMaisAntigo", () => {
+    // Arrange: o Hobbit foi concluído às 23h de 31/12/2025 em São Paulo (já 2026 em UTC)
+    const itens = [
+      item("duna", { status: "concluido", statusDesde: "2026-03-10T15:00:00Z" }),
+      item("hobbit", { status: "concluido", statusDesde: "2026-01-01T02:00:00Z" }),
+      item("hades", { status: "quero", statusDesde: "2024-05-01T15:00:00Z" }),
+      item("arcane", { status: "concluido", statusDesde: "2026-11-20T15:00:00Z" }),
+    ];
+
+    // Act
+    const anos = anosDeConclusao(itens, SAO_PAULO);
+
+    // Assert
+    expect(anos).toEqual([2026, 2025]);
   });
 });

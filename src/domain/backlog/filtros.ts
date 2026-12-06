@@ -39,3 +39,8 @@ export function filtrarBacklog<T extends ItemFiltravel>(itens: readonly T[], fil
 function anoNoFuso(instante: string, fuso: string): number {
   return Number(new Intl.DateTimeFormat("en-US", { timeZone: fuso, year: "numeric" }).format(new Date(instante)));
 }
+
+/** Os anos de "Concluídos em": os que têm alguma conclusão, sem repetir, do mais novo ao mais antigo. */
+export function anosDeConclusao(_itens: readonly ItemFiltravel[], _fuso: string): number[] {
+  return [];
+}
