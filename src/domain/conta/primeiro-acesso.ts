@@ -5,5 +5,5 @@ export type SituacaoDaConta = { itens: number; pulou: boolean };
 
 /** true quando a ida ao Início deve mostrar o primeiro acesso. */
 export function precisaDoPrimeiroAcesso(_situacao: SituacaoDaConta): boolean {
-  return false;
+  return true;
 }
