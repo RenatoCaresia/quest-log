@@ -50,4 +50,17 @@ describe("acoesQueAnotam", () => {
     // Assert
     expect(anotacoes.aoEntrar).not.toHaveBeenCalled();
   });
+
+  it("tirar_DesfezNoServidor_AnotaQueSaiuEDevolveARespostaDoServidor", async () => {
+    // Arrange
+    const anotacoes = anotacoesDeMentira();
+    const acoes = acoesQueAnotam(acoesQueRespondem({ tirar: true }), anotacoes);
+
+    // Act
+    const desfez = await acoes.tirar(DUNA.id);
+
+    // Assert
+    expect(anotacoes.aoSair).toHaveBeenCalledWith(DUNA.id);
+    expect(desfez).toBe(true);
+  });
 });
