@@ -63,6 +63,7 @@ export function rotuloDoItem(item: ItemDoBacklog, statusComData?: string): strin
     detalheDaCapa(item),
     statusComData ?? nomeDoStatus(item.status, item.midia),
     item.nota !== null ? `nota ${textoDaNota(item.nota)}` : "",
+    item.favorito ? "favorito" : "",
   ]
     .filter(Boolean)
     .join(", ");

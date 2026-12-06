@@ -42,7 +42,7 @@ describe("itemDaLinha", () => {
 describe("rotuloDoItem", () => {
   it("rotuloDoItem_LivroDunaLendo_DizTudoComOStatusDaMidia", () => {
     // Act
-    const rotulo = rotuloDoItem(itemDaLinha(LINHA));
+    const rotulo = rotuloDoItem({ ...itemDaLinha(LINHA), favorito: false });
 
     // Assert
     expect(rotulo).toBe("Duna, livro, Frank Herbert · 1965, Lendo");
@@ -55,7 +55,7 @@ describe("rotuloDoItem, com a data", () => {
     const status = "Lendo · desde 12 de novembro";
 
     // Act
-    const rotulo = rotuloDoItem(itemDaLinha(LINHA), status);
+    const rotulo = rotuloDoItem({ ...itemDaLinha(LINHA), favorito: false }, status);
 
     // Assert
     expect(rotulo).toBe("Duna, livro, Frank Herbert · 1965, Lendo · desde 12 de novembro");
