@@ -22,58 +22,88 @@ describe("nomeDoStatus", () => {
   });
 });
 
-// A tabela de transições de docs/regras-do-jogo.md: cada célula vira um teste (QL-04).
+// A tabela de transições de docs/regras-do-jogo.md (decidida em 01/12/2026): cada célula
+// vira um teste, como pede a QL-04. Linhas: de; colunas: para.
+//
+//   De \ Para     | Quero | Em andamento  | Pausado | Concluído | Abandonado
+//   Quero         |  —    |      ✓        |    ✗    |     ✓     |     ✓
+//   Em andamento  |  ✓    |      —        |    ✓    |     ✓     |     ✓
+//   Pausado       |  ✓    |      ✓        |    —    |     ✓     |     ✓
+//   Concluído     |  ✗    | ✓ (desmarcar) |    ✗    |     —     |     ✗
+//   Abandonado    |  ✓    |      ✓        |    ✗    |     ✓     |     —
 describe("podeMudarDeStatus", () => {
-  it("podeMudarDeStatus_DeQueroParaEmAndamento_Pode", () => {
+  const PERMITIDAS: [StatusDoItem, StatusDoItem][] = [
+    ["quero", "em_andamento"],
+    ["quero", "concluido"],
+    ["quero", "abandonado"],
+    ["em_andamento", "quero"],
+    ["em_andamento", "pausado"],
+    ["em_andamento", "concluido"],
+    ["em_andamento", "abandonado"],
+    ["pausado", "quero"],
+    ["pausado", "em_andamento"],
+    ["pausado", "concluido"],
+    ["pausado", "abandonado"],
+    ["concluido", "em_andamento"],
+    ["abandonado", "quero"],
+    ["abandonado", "em_andamento"],
+    ["abandonado", "concluido"],
+  ];
+  const PROIBIDAS: [StatusDoItem, StatusDoItem][] = [
+    ["quero", "pausado"],
+    ["concluido", "quero"],
+    ["concluido", "pausado"],
+    ["concluido", "abandonado"],
+    ["abandonado", "pausado"],
+  ];
+  const MESMO_STATUS: [StatusDoItem, StatusDoItem][] = [
+    ["quero", "quero"],
+    ["em_andamento", "em_andamento"],
+    ["pausado", "pausado"],
+    ["concluido", "concluido"],
+    ["abandonado", "abandonado"],
+  ];
+
+  it("a tabela tem as 15 permitidas e as 5 proibidas das regras do jogo", () => {
     // Arrange
-    const de = "quero";
+    const foraDaDiagonal = PERMITIDAS.length + PROIBIDAS.length;
 
     // Act
-    const pode = podeMudarDeStatus(de, "em_andamento");
+    const celulas = foraDaDiagonal + MESMO_STATUS.length;
+
+    // Assert: 5 × 5 células, sem faltar nem repetir nenhuma
+    expect([PERMITIDAS.length, PROIBIDAS.length, celulas]).toEqual([15, 5, 25]);
+    expect(new Set([...PERMITIDAS, ...PROIBIDAS, ...MESMO_STATUS].map((par) => par.join(">"))).size).toBe(25);
+  });
+
+  it.each(PERMITIDAS)("podeMudarDeStatus_De_%s_Para_%s_Pode", (de, para) => {
+    // Arrange
+    const origem = de;
+
+    // Act
+    const pode = podeMudarDeStatus(origem, para);
 
     // Assert
     expect(pode).toBe(true);
   });
 
-  it("podeMudarDeStatus_DeQueroParaPausado_NaoPode", () => {
-    // Arrange: não dá para pausar o que não começou
-    const de = "quero";
+  it.each(PROIBIDAS)("podeMudarDeStatus_De_%s_Para_%s_NaoPode", (de, para) => {
+    // Arrange
+    const origem = de;
 
     // Act
-    const pode = podeMudarDeStatus(de, "pausado");
+    const pode = podeMudarDeStatus(origem, para);
 
     // Assert
     expect(pode).toBe(false);
   });
 
-  it("podeMudarDeStatus_DeAbandonadoParaPausado_NaoPode", () => {
-    // Arrange: Pausado só vem de Em andamento
-    const de = "abandonado";
+  it.each(MESMO_STATUS)("podeMudarDeStatus_De_%s_Para_%s_NaoEMudanca", (de, para) => {
+    // Arrange
+    const origem = de;
 
     // Act
-    const pode = podeMudarDeStatus(de, "pausado");
-
-    // Assert
-    expect(pode).toBe(false);
-  });
-
-  it("podeMudarDeStatus_DeConcluidoParaQuero_NaoPode", () => {
-    // Arrange: de Concluído, só desmarcando
-    const de = "concluido";
-
-    // Act
-    const pode = podeMudarDeStatus(de, "quero");
-
-    // Assert
-    expect(pode).toBe(false);
-  });
-
-  it("podeMudarDeStatus_ParaOMesmoStatus_NaoPode", () => {
-    // Arrange: a diagonal da tabela ("—") não é uma mudança
-    const de = "quero";
-
-    // Act
-    const pode = podeMudarDeStatus(de, "quero");
+    const pode = podeMudarDeStatus(origem, para);
 
     // Assert
     expect(pode).toBe(false);
