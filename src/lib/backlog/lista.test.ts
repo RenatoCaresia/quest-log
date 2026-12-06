@@ -73,4 +73,15 @@ describe("rotuloDoItem, com nota e favorito", () => {
     // Assert
     expect(rotulo).toBe("Duna, livro, Frank Herbert · 1965, Concluído · em 28 de novembro, nota 4 estrelas e meia");
   });
+
+  it("rotuloDoItem_Favorito_DizQueEFavorito", () => {
+    // Arrange
+    const item = { ...itemDaLinha(LINHA), favorito: true };
+
+    // Act
+    const rotulo = rotuloDoItem(item, "Lendo · desde 12 de novembro");
+
+    // Assert
+    expect(rotulo).toBe("Duna, livro, Frank Herbert · 1965, Lendo · desde 12 de novembro, favorito");
+  });
 });
