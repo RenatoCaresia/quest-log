@@ -970,25 +970,21 @@ body {
     border-bottom: 0;
   }
 
-  /* O link para a página do item (QL-04) cobre o card inteiro, e o foco desenha o contorno
-     em volta do card. */
+  /* O link para a página do item (QL-04) cobre o card inteiro. Em posição absoluta, ele não
+     vira uma célula da grade do card, e tem uma caixa de verdade para o clique, o leitor de
+     tela e a lupa. O foco desenha o contorno em volta do card. */
   .item-do-backlog {
     position: relative;
   }
 
-  .item-do-backlog-link::after {
+  .item-do-backlog-link {
     position: absolute;
     z-index: 1;
     border-radius: 8px;
-    content: "";
     inset: 0;
   }
 
   .item-do-backlog-link:focus-visible {
-    outline: none;
-  }
-
-  .item-do-backlog-link:focus-visible::after {
     outline: 3px solid var(--color-creme);
     outline-offset: 4px;
   }
