@@ -19,7 +19,7 @@ export function acoesQueAnotam(acoes: AcoesDoBacklog, anotacoes: Anotacoes): Aco
     },
     async tirar(idNaFonte) {
       const desfez = await acoes.tirar(idNaFonte);
-      anotacoes.aoSair(idNaFonte);
+      if (desfez) anotacoes.aoSair(idNaFonte);
       return desfez;
     },
   };
