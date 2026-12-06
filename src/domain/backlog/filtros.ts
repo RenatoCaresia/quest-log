@@ -25,11 +25,17 @@ export type ItemFiltravel = {
 };
 
 /** Os itens que passam por todos os filtros, na ordem em que vieram. */
-export function filtrarBacklog<T extends ItemFiltravel>(itens: readonly T[], filtros: FiltrosDoBacklog, _fuso: string): T[] {
+export function filtrarBacklog<T extends ItemFiltravel>(itens: readonly T[], filtros: FiltrosDoBacklog, fuso: string): T[] {
   return itens.filter(
     (item) =>
       (filtros.midia === null || item.midia === filtros.midia) &&
       (filtros.status === null || item.status === filtros.status) &&
-      (!filtros.soFavoritos || item.favorito),
+      (!filtros.soFavoritos || item.favorito) &&
+      (filtros.ano === null || anoNoFuso(item.statusDesde, fuso) === filtros.ano),
   );
+}
+
+/** O ano de um instante no fuso de quem usa: 23h de 31/12 em São Paulo já é 1º/1 em UTC. */
+function anoNoFuso(instante: string, fuso: string): number {
+  return Number(new Intl.DateTimeFormat("en-US", { timeZone: fuso, year: "numeric" }).format(new Date(instante)));
 }
