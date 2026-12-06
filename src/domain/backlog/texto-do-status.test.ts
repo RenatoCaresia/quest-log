@@ -48,4 +48,15 @@ describe("textoDoStatus", () => {
     // Assert
     expect(texto).toBe("Concluído · em 28 de novembro");
   });
+
+  it("textoDoStatus_Abandonado_DizEmQueDiaAbandonou", () => {
+    // Arrange
+    const item = { status: "abandonado" as const, midia: "serie" as const, desde: new Date("2026-08-30T15:00:00Z") };
+
+    // Act
+    const texto = textoDoStatus(item, HOJE);
+
+    // Assert
+    expect(texto).toBe("Abandonado · em 30 de agosto");
+  });
 });
