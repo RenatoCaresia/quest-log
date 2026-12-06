@@ -83,3 +83,38 @@ Funcionalidade: Criar conta e entrar
       Quando abro o link e crio uma senha nova válida
       Então entro no app
       E a senha antiga não funciona mais
+
+  # S2-01, decidido com o Renato em 05/12/2026.
+  Regra: o primeiro acesso pede 3 itens antes do Início, e dá para pular
+
+    Esquema do Cenário: Quando o primeiro acesso aparece
+      Dado que entrei na minha conta
+      E tenho <itens> itens no backlog
+      E <pulei> o primeiro acesso
+      Quando vou para o Início
+      Então <resultado>
+
+      Exemplos:
+        | itens | pulei     | resultado                                 |
+        | 0     | não pulei | vejo o primeiro acesso, faltando 3 itens  |
+        | 2     | não pulei | vejo o primeiro acesso, faltando 1 item   |
+        | 3     | não pulei | vejo o Início                             |
+        | 4     | não pulei | vejo o Início                             |
+        | 0     | pulei     | vejo o Início, com um convite para buscar |
+
+    Cenário: Adicionar os 3 itens
+      Dado que estou no primeiro acesso, sem nenhum item
+      Quando busco e adiciono 3 títulos
+      Então o contador mostra que não falta nenhum
+      E aparece o botão "Ir para o Início"
+
+    Cenário: Pular o primeiro acesso
+      Dado que estou no primeiro acesso
+      Quando escolho "Agora não"
+      Então vou para o Início
+      E o primeiro acesso não aparece mais, nem nas próximas entradas
+
+    Cenário: Sair no meio e voltar depois
+      Dado que adicionei 2 itens no primeiro acesso e saí do app
+      Quando entro de novo
+      Então vejo o primeiro acesso, faltando 1 item
