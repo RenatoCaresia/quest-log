@@ -155,4 +155,15 @@ describe("destinoDepoisDeEntrar", () => {
     // Assert
     expect(destino).toBe(esperado);
   });
+
+  it("destinoDaRota_PaginaDoItemSemLogin_VaiParaEntrar", () => {
+    // Arrange: a página de um item do backlog (QL-04) também exige conta
+    const situacao = { caminho: "/backlog/ol-OL893415W", logado: false };
+
+    // Act
+    const destino = destinoDaRota(situacao);
+
+    // Assert
+    expect(destino).toBe("/entrar?proximo=%2Fbacklog%2Fol-OL893415W");
+  });
 });
