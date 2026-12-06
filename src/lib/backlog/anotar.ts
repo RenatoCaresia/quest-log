@@ -14,7 +14,7 @@ export function acoesQueAnotam(acoes: AcoesDoBacklog, anotacoes: Anotacoes): Aco
   return {
     async adicionar(resultado) {
       const resposta = await acoes.adicionar(resultado);
-      anotacoes.aoEntrar(resultado);
+      if (resposta.resultado === "adicionado") anotacoes.aoEntrar(resultado);
       return resposta;
     },
     tirar: acoes.tirar,
