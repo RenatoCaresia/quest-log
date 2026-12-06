@@ -37,4 +37,15 @@ describe("textoDoStatus", () => {
     // Assert
     expect(texto).toBe("Quero · desde 1º de dezembro");
   });
+
+  it("textoDoStatus_Concluido_DizEmQueDiaConcluiu", () => {
+    // Arrange: concluir é um acontecimento, não um estado que continua
+    const item = { status: "concluido" as const, midia: "filme" as const, desde: new Date("2026-11-28T15:00:00Z") };
+
+    // Act
+    const texto = textoDoStatus(item, HOJE);
+
+    // Assert
+    expect(texto).toBe("Concluído · em 28 de novembro");
+  });
 });
