@@ -17,6 +17,10 @@ export function acoesQueAnotam(acoes: AcoesDoBacklog, anotacoes: Anotacoes): Aco
       if (resposta.resultado === "adicionado") anotacoes.aoEntrar(resultado);
       return resposta;
     },
-    tirar: acoes.tirar,
+    async tirar(idNaFonte) {
+      const desfez = await acoes.tirar(idNaFonte);
+      anotacoes.aoSair(idNaFonte);
+      return desfez;
+    },
   };
 }
