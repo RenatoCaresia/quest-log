@@ -25,6 +25,6 @@ export type ItemFiltravel = {
 };
 
 /** Os itens que passam por todos os filtros, na ordem em que vieram. */
-export function filtrarBacklog<T extends ItemFiltravel>(itens: readonly T[], _filtros: FiltrosDoBacklog, _fuso: string): T[] {
-  return [...itens];
+export function filtrarBacklog<T extends ItemFiltravel>(itens: readonly T[], filtros: FiltrosDoBacklog, _fuso: string): T[] {
+  return itens.filter((item) => filtros.midia === null || item.midia === filtros.midia);
 }
