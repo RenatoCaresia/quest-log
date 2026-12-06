@@ -11,6 +11,6 @@ export function notaValida(nota: number): boolean {
 }
 
 /** A nota em palavras, para o card e o leitor de tela: "4 estrelas e meia". */
-export function textoDaNota(_nota: number): string {
-  return "";
+export function textoDaNota(nota: number): string {
+  return `${nota / 2} estrela`;
 }
