@@ -1,18 +1,18 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Icone } from "@/components/Icone";
-import { nomeDoStatus } from "@/domain/backlog/status";
-import { rotuloDoItem, type ItemDoBacklog } from "@/lib/backlog/lista";
+import type { ItemDoBacklog } from "@/lib/backlog/lista";
 import { CapaVhs } from "../busca/CapaVhs";
 import { INFO_DAS_MIDIAS } from "../busca/midias";
 import { PrateleiraVazia } from "../busca/PecasDaBusca";
 import { AtivarToque } from "./AtivarToque";
+import { RotuloComData, StatusComData } from "./StatusComData";
 
 /**
  * A lista do Backlog (QL-03): o que a pessoa adicionou, do mais recente para o mais antigo.
  * No celular, uma linha por item, como a da busca, com o status à direita; no computador, uma
  * grade de capas VHS pequenas, com o título e o status embaixo. É um desenho só, que o CSS
- * arruma em cada tela. Os filtros e a mudança de status vêm na QL-04.
+ * arruma em cada tela. Cada card abre a página do item (QL-04), onde o status muda.
  */
 export function ListaDoBacklog({ itens }: { itens: readonly ItemDoBacklog[] }) {
   if (itens.length === 0) {
@@ -39,8 +39,13 @@ export function ListaDoBacklog({ itens }: { itens: readonly ItemDoBacklog[] }) {
           const estilo = { "--cor-da-midia": info.cor, animationDelay: `${Math.min(posicao, 12) * 30}ms` } as CSSProperties;
           return (
             <li key={item.id} className="item-do-backlog" data-em-andamento={item.status === "em_andamento" || undefined} style={estilo}>
-              {/* O desenho é só visual; o leitor de tela lê o nome do item, com o status. */}
-              <span className="sr-only">{rotuloDoItem(item)}</span>
+              {/* O desenho é só visual; o link tem o nome do item, com o status, e cobre o card
+                  inteiro pelo CSS. Assim o coração (QL-04) fica por cima, sem botão dentro de link. */}
+              <Link href={`/backlog/${item.id}`} className="item-do-backlog-link">
+                <span className="sr-only">
+                  <RotuloComData item={item} />
+                </span>
+              </Link>
               <CapaVhs resultado={item} />
               <span aria-hidden="true" className="item-do-backlog-texto">
                 <span className="item-do-backlog-titulo">{item.titulo}</span>
@@ -51,7 +56,7 @@ export function ListaDoBacklog({ itens }: { itens: readonly ItemDoBacklog[] }) {
               </span>
               <span aria-hidden="true" className="item-do-backlog-status">
                 <Icone nome={info.icone} tamanho={16} />
-                {nomeDoStatus(item.status, item.midia)}
+                <StatusComData item={item} emDuasPartes />
               </span>
             </li>
           );

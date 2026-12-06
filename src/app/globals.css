@@ -970,6 +970,29 @@ body {
     border-bottom: 0;
   }
 
+  /* O link para a página do item (QL-04) cobre o card inteiro, e o foco desenha o contorno
+     em volta do card. */
+  .item-do-backlog {
+    position: relative;
+  }
+
+  .item-do-backlog-link::after {
+    position: absolute;
+    z-index: 1;
+    border-radius: 8px;
+    content: "";
+    inset: 0;
+  }
+
+  .item-do-backlog-link:focus-visible {
+    outline: none;
+  }
+
+  .item-do-backlog-link:focus-visible::after {
+    outline: 3px solid var(--color-creme);
+    outline-offset: 4px;
+  }
+
   .item-do-backlog .capa-vhs {
     grid-row: 1 / 3;
     align-self: center;
@@ -1024,6 +1047,22 @@ body {
 
   .item-do-backlog-status svg {
     display: none;
+  }
+
+  /* Embaixo do rótulo, desde quando (QL-04), em texto normal: em maiúsculas ficaria
+     comprido demais na grade do computador. */
+  .item-do-backlog-status {
+    flex-wrap: wrap;
+    row-gap: var(--espaco-1);
+  }
+
+  .item-do-backlog-status .status-com-data-data {
+    width: 100%;
+    color: var(--color-texto-2);
+    font-size: var(--text-detalhe);
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
   }
 
   @media (width >= 48rem) {
