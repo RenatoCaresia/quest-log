@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Icone } from "@/components/Icone";
 import { faltamNoPrimeiroAcesso, ITENS_DO_PRIMEIRO_ACESSO } from "@/domain/conta/primeiro-acesso";
@@ -68,9 +67,12 @@ export function PrimeiroAcesso({ itensIniciais, pular, pedir, acoes = ACOES_DO_S
           {textoDoContador(itens.length)}
         </p>
         {completo ? (
-          <Link href="/inicio" className="botao botao-principal no-underline">
+          // Um <a> comum, e não o Link: o Início é pedido de novo ao servidor, que conta os itens
+          // agora. Com o Link, o navegador reaproveitava o /inicio que, na entrada, tinha desviado
+          // para cá, e voltava para o primeiro acesso (o teste de ponta a ponta pegou).
+          <a href="/inicio" className="botao botao-principal no-underline">
             Ir para o Início
-          </Link>
+          </a>
         ) : (
           <form action={acaoDePular}>
             <button type="submit" className="botao botao-secundario" disabled={pulando}>
