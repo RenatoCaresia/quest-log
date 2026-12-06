@@ -41,6 +41,8 @@ export function statusPossiveis(de: StatusDoItem): StatusDoItem[] {
 }
 
 /** O nome de cada opção na lista de status da página do item. */
-export function rotuloDaMudanca(_de: StatusDoItem, para: StatusDoItem, midia: Midia): string {
+export function rotuloDaMudanca(de: StatusDoItem, para: StatusDoItem, midia: Midia): string {
+  // Sair de Concluído é desmarcar a conclusão: o item volta para Em andamento.
+  if (de === "concluido") return "Desmarcar conclusão";
   return nomeDoStatus(para, midia);
 }
