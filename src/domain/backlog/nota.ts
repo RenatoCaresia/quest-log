@@ -22,6 +22,7 @@ export function textoDaNota(nota: number): string {
 export type Estrela = "cheia" | "meia" | "vazia";
 
 /** As cinco estrelas que desenham a nota. */
-export function estrelasDaNota(_nota: number): Estrela[] {
-  return [];
+export function estrelasDaNota(nota: number): Estrela[] {
+  // A estrela n (de 1 a 5) é cheia a partir da nota 2n, e meia na nota 2n − 1.
+  return [1, 2, 3, 4, 5].map((n) => (nota >= 2 * n ? "cheia" : nota === 2 * n - 1 ? "meia" : "vazia"));
 }
