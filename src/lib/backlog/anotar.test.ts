@@ -38,4 +38,16 @@ describe("acoesQueAnotam", () => {
     expect(anotacoes.aoEntrar).toHaveBeenCalledWith(DUNA);
     expect(resposta).toEqual({ resultado: "adicionado" });
   });
+
+  it("adicionar_JaEstavaNoBacklog_NaoAnotaDeNovo", async () => {
+    // Arrange: quem já estava no backlog já foi contado quando a tela abriu
+    const anotacoes = anotacoesDeMentira();
+    const acoes = acoesQueAnotam(acoesQueRespondem({ adicionar: { resultado: "ja_estava", status: "quero" } }), anotacoes);
+
+    // Act
+    await acoes.adicionar(DUNA);
+
+    // Assert
+    expect(anotacoes.aoEntrar).not.toHaveBeenCalled();
+  });
 });
