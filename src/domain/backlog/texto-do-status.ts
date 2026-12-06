@@ -7,6 +7,13 @@ export type StatusComData = { status: StatusDoItem; midia: Midia; desde: Date };
 export type Relogio = { agora: Date; fuso: string };
 
 export function textoDoStatus(item: StatusComData, relogio: Relogio): string {
-  const data = new Intl.DateTimeFormat("pt-BR", { timeZone: relogio.fuso, day: "numeric", month: "long" }).format(item.desde);
+  const ano = (quando: Date) => new Intl.DateTimeFormat("pt-BR", { timeZone: relogio.fuso, year: "numeric" }).format(quando);
+  const outroAno = ano(item.desde) !== ano(relogio.agora);
+  const data = new Intl.DateTimeFormat("pt-BR", {
+    timeZone: relogio.fuso,
+    day: "numeric",
+    month: "long",
+    ...(outroAno ? { year: "numeric" } : {}),
+  }).format(item.desde);
   return `${nomeDoStatus(item.status, item.midia)} · desde ${data}`;
 }
