@@ -3,7 +3,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(29);
+select plan(30);
 
 insert into auth.users (id, email) values
   ('a0a0a0a0-0000-4000-8000-00000000000a', 'ana@teste.quest'),
