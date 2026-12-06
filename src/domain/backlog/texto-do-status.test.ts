@@ -15,4 +15,15 @@ describe("textoDoStatus", () => {
     // Assert
     expect(texto).toBe("Lendo · desde 12 de novembro");
   });
+
+  it("textoDoStatus_DesdeOutroAno_MostraOAno", () => {
+    // Arrange
+    const item = { status: "pausado" as const, midia: "jogo" as const, desde: new Date("2025-09-02T15:00:00Z") };
+
+    // Act
+    const texto = textoDoStatus(item, HOJE);
+
+    // Assert
+    expect(texto).toBe("Pausado · desde 2 de setembro de 2025");
+  });
 });
