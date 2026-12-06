@@ -13,5 +13,5 @@ export function precisaDoPrimeiroAcesso(situacao: SituacaoDaConta): boolean {
 
 /** Quantos itens ainda faltam para completar o primeiro acesso. */
 export function faltamNoPrimeiroAcesso(_itens: number): number {
-  return 0;
+  return ITENS_DO_PRIMEIRO_ACESSO;
 }
