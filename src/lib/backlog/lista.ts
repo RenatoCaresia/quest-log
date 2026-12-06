@@ -1,4 +1,4 @@
-// A lista do Backlog (QL-03; os filtros e a mudança de status vêm na QL-04).
+// A lista do Backlog (QL-03) e os itens com status, nota e favorito (QL-04).
 import { nomeDoStatus, type StatusDoItem } from "@/domain/backlog/status";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
 import { detalheDaCapa, nomeDaMidia } from "@/lib/busca/tela";
@@ -31,7 +31,8 @@ export type LinhaDoBacklog = {
 };
 
 /** As colunas que a lista pede ao banco. */
-export const COLUNAS_DA_LISTA = "id_na_fonte, midia, titulo, titulo_original, ano, autoria, capa, status, adicionado_em";
+export const COLUNAS_DA_LISTA =
+  "id_na_fonte, midia, titulo, titulo_original, ano, autoria, capa, status, adicionado_em, status_desde, nota, favorito";
 
 export function itemDaLinha(linha: LinhaDoBacklog): ItemDoBacklog {
   return {
@@ -44,6 +45,9 @@ export function itemDaLinha(linha: LinhaDoBacklog): ItemDoBacklog {
     capa: linha.capa,
     status: linha.status,
     adicionadoEm: linha.adicionado_em,
+    statusDesde: linha.status_desde,
+    nota: linha.nota,
+    favorito: linha.favorito,
   };
 }
 
