@@ -47,6 +47,8 @@ export function anosDeConclusao(itens: readonly ItemFiltravel[], fuso: string): 
 }
 
 /** Quantos itens há em cada status e no total, para os números da folha "Mostrar". */
-export function contarPorStatus(_itens: readonly ItemFiltravel[]): Record<StatusDoItem | "todos", number> {
-  return { todos: 0, quero: 0, em_andamento: 0, pausado: 0, concluido: 0, abandonado: 0 };
+export function contarPorStatus(itens: readonly ItemFiltravel[]): Record<StatusDoItem | "todos", number> {
+  const contagem = { todos: itens.length, quero: 0, em_andamento: 0, pausado: 0, concluido: 0, abandonado: 0 };
+  for (const { status } of itens) contagem[status]++;
+  return contagem;
 }
