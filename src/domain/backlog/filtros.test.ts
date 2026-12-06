@@ -54,4 +54,24 @@ describe("filtrarBacklog", () => {
     // Assert
     expect(ids(visiveis)).toEqual(["duna", "arcane"]);
   });
+
+  // O Esquema "Ano de conclusão, no fuso de quem usa", com o limite da virada do ano em São
+  // Paulo (UTC-3): um segundo antes, o valor exato e um segundo depois, contra os dois anos.
+  it.each([
+    ["31/12/2026 23:59:59", "2027-01-01T02:59:59Z", 2026, true],
+    ["31/12/2026 23:59:59", "2027-01-01T02:59:59Z", 2027, false],
+    ["01/01/2027 00:00:00", "2027-01-01T03:00:00Z", 2026, false],
+    ["01/01/2027 00:00:00", "2027-01-01T03:00:00Z", 2027, true],
+    ["01/01/2027 00:00:01", "2027-01-01T03:00:01Z", 2026, false],
+    ["01/01/2027 00:00:01", "2027-01-01T03:00:01Z", 2027, true],
+  ])("filtrarBacklog_ConcluidoEm %s EmSaoPaulo_ConcluidosEm %i_Aparece %s", (_quando, instante, ano, aparece) => {
+    // Arrange
+    const itens = [item("hobbit", { status: "concluido", statusDesde: instante })];
+
+    // Act
+    const visiveis = filtrarBacklog(itens, { ...SEM_FILTROS, ano }, SAO_PAULO);
+
+    // Assert
+    expect(ids(visiveis)).toEqual(aparece ? ["hobbit"] : []);
+  });
 });
