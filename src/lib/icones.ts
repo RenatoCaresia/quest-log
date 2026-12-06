@@ -24,6 +24,10 @@ export const icones = {
   cadeado: "M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3M12 15v2",
   mais: "M12 5v14M5 12h14",
   certo: "M5 12l5 5 9-10",
+  // O mesmo coração do favorito (QL-04), para o filtro "Só favoritos".
+  coracao: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z",
+  // A seta para baixo dos botões que abrem uma lista.
+  abrir: "M6 9l6 6 6-6",
 } as const;
 
 export type NomeDoIcone = keyof typeof icones;

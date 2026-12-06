@@ -51,11 +51,19 @@ export function nomeDaMidia(midia: Midia): string {
   return SINGULARES[midia];
 }
 
+/** O que o número do selo conta: resultados na Busca, itens no Backlog. */
+export type UnidadeDoFiltro = readonly [singular: string, plural: string];
+
 /** O nome de um filtro para o leitor de tela, já que o número fica num selo só visual. */
-export function rotuloDoFiltro(midia: Midia, quantos: number, foraDoAr: boolean): string {
+export function rotuloDoFiltro(
+  midia: Midia,
+  quantos: number,
+  foraDoAr: boolean,
+  [singular, plural]: UnidadeDoFiltro = ["resultado", "resultados"],
+): string {
   const nome = PLURAIS[midia].charAt(0).toUpperCase() + PLURAIS[midia].slice(1);
   if (foraDoAr) return `${nome}: fora do ar agora`;
-  return `${nome}: ${quantos} ${quantos === 1 ? "resultado" : "resultados"}`;
+  return `${nome}: ${quantos} ${quantos === 1 ? singular : plural}`;
 }
 
 /** O aviso discreto quando uma fonte cai, ou null quando todas responderam. */
