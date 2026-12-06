@@ -34,4 +34,15 @@ describe("notaValida", () => {
     // Assert
     expect(valida).toBe(false);
   });
+
+  it("notaValida_ComUmQuebrado_ERecusada", () => {
+    // Arrange: de meia em meia estrela, então a nota guardada é sempre inteira
+    const nota = 2.5;
+
+    // Act
+    const valida = notaValida(nota);
+
+    // Assert
+    expect(valida).toBe(false);
+  });
 });
