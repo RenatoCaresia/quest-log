@@ -26,6 +26,7 @@ const EM_ANDAMENTO: Record<Midia, string> = {
 
 /** Se o item pode ir de um status para outro (tabela de docs/regras-do-jogo.md, decidida em 01/12/2026). */
 export function podeMudarDeStatus(de: StatusDoItem, para: StatusDoItem): boolean {
+  if (de === para) return false;
   // Sair de Concluído só desmarcando a conclusão, e o item volta para Em andamento.
   if (de === "concluido") return para === "em_andamento";
   // Pausado só vem de Em andamento: não dá para pausar o que não começou.
