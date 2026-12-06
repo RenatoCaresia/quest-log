@@ -85,4 +85,15 @@ describe("filtrarBacklog", () => {
     // Assert
     expect(ids(visiveis)).toEqual(["hobbit"]);
   });
+
+  it("filtrarBacklog_ConclusaoDesmarcadaEm2026_NaoApareceEmConcluidosEm2026", () => {
+    // Arrange: desmarcar a conclusão volta para Em andamento, desde o dia em que desmarcou
+    const itens = [item("hobbit", { status: "em_andamento", statusDesde: "2026-12-20T15:00:00Z" })];
+
+    // Act
+    const visiveis = filtrarBacklog(itens, { ...SEM_FILTROS, ano: 2026 }, SAO_PAULO);
+
+    // Assert
+    expect(ids(visiveis)).toEqual([]);
+  });
 });
