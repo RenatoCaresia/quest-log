@@ -60,3 +60,52 @@ describe("textoDoStatus", () => {
     expect(texto).toBe("Abandonado · em 30 de agosto");
   });
 });
+
+describe("textoDoStatus, Esquema do Gherkin e o fuso", () => {
+  // "Em andamento aparece com o nome da mídia" (docs/features/ql-04-backlog.feature).
+  it.each([
+    ["livro", "Lendo"],
+    ["filme", "Assistindo"],
+    ["serie", "Assistindo"],
+    ["jogo", "Jogando"],
+  ] as const)("textoDoStatus_%sEmAndamento_%sDesde12DeNovembro", (midia, nome) => {
+    // Arrange
+    const item = { status: "em_andamento" as const, midia, desde: new Date("2026-11-12T15:00:00Z") };
+
+    // Act
+    const texto = textoDoStatus(item, HOJE);
+
+    // Assert
+    expect(texto).toBe(`${nome} · desde 12 de novembro`);
+  });
+
+  // Valores-limite do fuso: a data é a de quem usa, e não a do servidor (que fica em UTC).
+  it.each([
+    ["2026-11-12T02:59:00Z", SAO_PAULO, "Lendo · desde 11 de novembro"],
+    ["2026-11-12T03:00:00Z", SAO_PAULO, "Lendo · desde 12 de novembro"],
+    ["2026-11-12T02:59:00Z", "UTC", "Lendo · desde 12 de novembro"],
+  ])("textoDoStatus_Em%sNoFuso%s_%s", (instante, fuso, esperado) => {
+    // Arrange
+    const item = { status: "em_andamento" as const, midia: "livro" as const, desde: new Date(instante) };
+
+    // Act
+    const texto = textoDoStatus(item, { agora: HOJE.agora, fuso });
+
+    // Assert
+    expect(texto).toBe(esperado);
+  });
+
+  it.each([
+    ["2027-01-01T02:59:00Z", "Concluído · em 31 de dezembro"],
+    ["2027-01-01T03:00:00Z", "Concluído · em 1º de janeiro de 2027"],
+  ])("textoDoStatus_ConcluidoEm%sNaViradaDoAno_%s", (instante, esperado) => {
+    // Arrange: "agora" é 31/12/2026 à noite em São Paulo, mas já 2027 em UTC
+    const item = { status: "concluido" as const, midia: "livro" as const, desde: new Date(instante) };
+
+    // Act
+    const texto = textoDoStatus(item, { agora: new Date("2027-01-01T02:30:00Z"), fuso: SAO_PAULO });
+
+    // Assert
+    expect(texto).toBe(esperado);
+  });
+});
