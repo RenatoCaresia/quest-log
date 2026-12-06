@@ -45,3 +45,8 @@ export function anosDeConclusao(itens: readonly ItemFiltravel[], fuso: string): 
   const anos = new Set(itens.filter((item) => item.status === "concluido").map((item) => anoNoFuso(item.statusDesde, fuso)));
   return [...anos].sort((a, b) => b - a);
 }
+
+/** Quantos itens há em cada status e no total, para os números da folha "Mostrar". */
+export function contarPorStatus(_itens: readonly ItemFiltravel[]): Record<StatusDoItem | "todos", number> {
+  return { todos: 0, quero: 0, em_andamento: 0, pausado: 0, concluido: 0, abandonado: 0 };
+}

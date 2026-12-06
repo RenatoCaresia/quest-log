@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { anosDeConclusao, filtrarBacklog, SEM_FILTROS, type ItemFiltravel } from "./filtros";
+import { anosDeConclusao, contarPorStatus, filtrarBacklog, SEM_FILTROS, type ItemFiltravel } from "./filtros";
 
 const SAO_PAULO = "America/Sao_Paulo";
 
@@ -113,5 +113,24 @@ describe("anosDeConclusao", () => {
 
     // Assert
     expect(anos).toEqual([2026, 2025]);
+  });
+});
+
+describe("contarPorStatus", () => {
+  it("contarPorStatus_BacklogMisturado_ContaCadaStatusEOTotal", () => {
+    // Arrange
+    const itens = [
+      item("duna", { status: "em_andamento" }),
+      item("hades"),
+      item("arcane", { status: "pausado" }),
+      item("hobbit", { status: "concluido" }),
+      item("interestelar", { status: "concluido" }),
+    ];
+
+    // Act
+    const contagem = contarPorStatus(itens);
+
+    // Assert
+    expect(contagem).toEqual({ todos: 5, quero: 1, em_andamento: 1, pausado: 1, concluido: 2, abandonado: 0 });
   });
 });
