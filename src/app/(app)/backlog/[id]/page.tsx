@@ -1,0 +1,62 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense, type CSSProperties } from "react";
+import { buscarItem } from "@/lib/backlog/servidor";
+import { detalheDaCapa } from "@/lib/busca/tela";
+import { criarClienteDoServidor } from "@/lib/supabase/servidor";
+import { CapaVhs } from "../../busca/CapaVhs";
+import { INFO_DAS_MIDIAS } from "../../busca/midias";
+import { StatusComData } from "../StatusComData";
+import { MudarStatus } from "./MudarStatus";
+
+export const metadata: Metadata = { title: "Item · Quest Log" };
+
+/** A página de um item do backlog (QL-04): onde o status muda. */
+export default function PaginaDoItem({ params }: PageProps<"/backlog/[id]">) {
+  return (
+    <div className="mx-auto flex w-full max-w-[760px] flex-col gap-6">
+      <Link href="/backlog" className="voltar-ao-backlog">
+        <span aria-hidden="true">←</span> Backlog
+      </Link>
+      <Suspense fallback={<p className="m-0 text-item text-texto-2">Rebobinando a fita…</p>}>
+        <ItemDeQuemEntrou params={params} />
+      </Suspense>
+    </div>
+  );
+}
+
+/** O item vem do banco, com a sessão de quem entrou: o de outra pessoa nem aparece (RLS). */
+async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "params">) {
+  await connection();
+  const { id } = await params;
+  const item = await buscarItem(await criarClienteDoServidor(), id);
+  if (item === "falhou") {
+    return <p role="alert" className="aviso-da-busca m-0">Não deu para abrir o item agora. Recarregue a página.</p>;
+  }
+  if (!item) notFound();
+
+  const info = INFO_DAS_MIDIAS[item.midia];
+  const detalhe = detalheDaCapa(item);
+  return (
+    <article className="pagina-do-item" style={{ "--cor-da-midia": info.cor } as CSSProperties}>
+      <div className="pagina-do-item-capa">
+        <CapaVhs resultado={item} />
+      </div>
+      <div className="flex min-w-0 flex-col gap-3">
+        <p className="m-0 text-rotulo font-bold tracking-[3px] uppercase" style={{ color: info.cor }}>
+          {info.nome}
+        </p>
+        <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-0.5px] [overflow-wrap:anywhere] md:text-titulo md:tracking-[-1px]">
+          {item.titulo}
+        </h1>
+        {detalhe && <p className="m-0 text-corpo text-texto-2">{detalhe}</p>}
+        <p className="m-0 text-item font-bold">
+          <StatusComData item={item} />
+        </p>
+        <MudarStatus item={item} />
+      </div>
+    </article>
+  );
+}

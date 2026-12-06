@@ -1161,6 +1161,73 @@ body {
     }
   }
 
+  /* ---------- Página do item (QL-04): a capa ao lado do título, e o status embaixo ---------- */
+  .voltar-ao-backlog {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    align-self: flex-start;
+    gap: var(--espaco-2);
+    color: var(--color-texto-2);
+    font-size: var(--text-detalhe);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .voltar-ao-backlog:hover {
+    color: var(--color-creme);
+  }
+
+  .pagina-do-item {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--espaco-6);
+  }
+
+  @media (width >= 48rem) {
+    .pagina-do-item {
+      grid-template-columns: 200px minmax(0, 1fr);
+      gap: var(--espaco-10);
+    }
+  }
+
+  .opcoes-de-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .opcao-de-status {
+    min-height: 44px;
+    padding: 0 var(--espaco-4);
+    border: 2px solid var(--color-borda-forte);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--color-creme);
+    font: inherit;
+    font-size: var(--text-detalhe);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .opcao-de-status:hover {
+    border-color: var(--cor-da-midia);
+  }
+
+  .opcao-de-status:focus-visible {
+    outline: 3px solid var(--color-creme);
+    outline-offset: 2px;
+  }
+
+  .opcao-de-status:disabled {
+    cursor: wait;
+    opacity: 0.6;
+  }
+
   /* O aviso depois de adicionar: embaixo, acima da barra de fitas no celular. */
   .aviso-do-backlog-lugar {
     position: fixed;
