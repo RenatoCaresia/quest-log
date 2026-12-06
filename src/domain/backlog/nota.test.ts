@@ -63,3 +63,21 @@ describe("estrelasDaNota", () => {
     expect(estrelas).toEqual(["cheia", "cheia", "cheia", "cheia", "meia"]);
   });
 });
+
+describe("estrelasDaNota, nos limites", () => {
+  it.each<[number, string[]]>([
+    [1, ["meia", "vazia", "vazia", "vazia", "vazia"]],
+    [2, ["cheia", "vazia", "vazia", "vazia", "vazia"]],
+    [5, ["cheia", "cheia", "meia", "vazia", "vazia"]],
+    [10, ["cheia", "cheia", "cheia", "cheia", "cheia"]],
+  ])("estrelasDaNota_Com%i_%j", (nota, esperado) => {
+    // Arrange
+    const gravada = nota;
+
+    // Act
+    const estrelas = estrelasDaNota(gravada);
+
+    // Assert
+    expect(estrelas).toEqual(esperado);
+  });
+});
