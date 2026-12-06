@@ -8,7 +8,9 @@ import { detalheDaCapa } from "@/lib/busca/tela";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { CapaVhs } from "../../busca/CapaVhs";
 import { INFO_DAS_MIDIAS } from "../../busca/midias";
+import { Coracao } from "../Coracao";
 import { StatusComData } from "../StatusComData";
+import { DarNota } from "./DarNota";
 import { MudarStatus } from "./MudarStatus";
 
 export const metadata: Metadata = { title: "Item · Quest Log" };
@@ -19,7 +21,7 @@ export const metadata: Metadata = { title: "Item · Quest Log" };
 // telas num Suspense. Ver https://nextjs.org/docs/messages/blocking-prerender-client-hook
 export const instant = false;
 
-/** A página de um item do backlog (QL-04): onde o status muda. */
+/** A página de um item do backlog (QL-04): onde o status muda, a nota é dada e o coração marca. */
 export default function PaginaDoItem({ params }: PageProps<"/backlog/[id]">) {
   return (
     <div className="mx-auto flex w-full max-w-[760px] flex-col gap-6">
@@ -54,13 +56,18 @@ async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "pa
         <p className="m-0 text-rotulo font-bold tracking-[3px] uppercase" style={{ color: info.cor }}>
           {info.nome}
         </p>
-        <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-0.5px] [overflow-wrap:anywhere] md:text-titulo md:tracking-[-1px]">
-          {item.titulo}
-        </h1>
+        <div className="flex items-start justify-between gap-2">
+          <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-0.5px] [overflow-wrap:anywhere] md:text-titulo md:tracking-[-1px]">
+            {item.titulo}
+          </h1>
+          <Coracao idNaFonte={item.id} titulo={item.titulo} favorito={item.favorito} />
+        </div>
         {detalhe && <p className="m-0 text-corpo text-texto-2">{detalhe}</p>}
         <p className="m-0 text-item font-bold">
           <StatusComData item={item} />
         </p>
+        {/* Só item concluído tem nota (docs/features/ql-04-backlog.feature). */}
+        {item.status === "concluido" && <DarNota idNaFonte={item.id} nota={item.nota} />}
         <MudarStatus item={item} />
       </div>
     </article>

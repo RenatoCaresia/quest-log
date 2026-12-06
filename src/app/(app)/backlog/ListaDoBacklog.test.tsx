@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
 import { ListaDoBacklog } from "./ListaDoBacklog";
 
+vi.mock("@/lib/backlog/acoes", () => ({ marcarFavoritoDoItem: vi.fn() }));
 vi.mock("next/link", () => ({
   default: ({ href, children, ...resto }: ComponentProps<"a"> & { href: string }) => (
     <a href={href} {...resto}>
@@ -68,5 +69,25 @@ describe("ListaDoBacklog", () => {
     // Assert: desde 04/12/2026 a capa só se mexe; nada sai do estojo
     expect(document.querySelectorAll(".capa-vhs-estojo")).toHaveLength(2);
     expect(document.querySelector(".capa-vhs-fita")).toBeNull();
+  });
+
+  it("listaDoBacklog_ConcluidoComNotaEFavorito_EstrelasECoracaoAceso", () => {
+    // Arrange
+    const hades: ItemDoBacklog = { ...ITENS[1], id: "igdb-1", midia: "jogo", titulo: "Hades", status: "concluido", nota: 9, favorito: true };
+
+    // Act
+    render(<ListaDoBacklog itens={[hades]} />);
+
+    // Assert: 4 estrelas cheias e uma meia, e o coração por fora do link do card
+    expect(Array.from(document.querySelectorAll(".estrela")).map((estrela) => estrela.getAttribute("data-estrela"))).toEqual([
+      "cheia",
+      "cheia",
+      "cheia",
+      "cheia",
+      "meia",
+    ]);
+    expect(screen.getByRole("button", { name: "Favorito: Hades" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Favorito: Hades" }).closest("a")).toBeNull();
+    expect(screen.getByRole("link", { name: /nota 4 estrelas e meia, favorito$/ })).toBeInTheDocument();
   });
 });

@@ -1,25 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { contaComDuna, mudarStatusPara as mudarPara } from "./apoio/backlog";
 import { criarContaConfirmada } from "./apoio/conta";
 
 // Gerenciar o backlog, parte do status (QL-04): docs/features/ql-04-backlog.feature.
 // A busca é simulada, como em busca.spec.ts; o resto passa pelo Supabase local de verdade.
-
-const DUNA = { id: "ol-OL893415W", midia: "livro", titulo: "Duna", tituloOriginal: null, ano: 1965, autoria: "Frank Herbert", capa: null, nota: null };
-
-/** Uma conta nova, com o livro "Duna" adicionado pelo primeiro acesso. */
-async function contaComDuna(page: Page) {
-  await criarContaConfirmada(page, undefined, { primeiroAcesso: "ficar" });
-  await page.route("**/api/busca?**", (rota) => rota.fulfill({ json: { resultados: [DUNA], foraDoAr: [] } }));
-  await page.getByRole("searchbox", { name: "Filme, série, jogo ou livro" }).fill("duna");
-  await page.getByRole("list", { name: "Fitas encontradas" }).getByRole("button", { name: "Adicionar Duna (livro) ao backlog" }).click();
-  await expect(page.getByText("1 de 3 · faltam 2")).toBeVisible();
-}
-
-async function mudarPara(page: Page, opcao: string) {
-  await page.getByRole("button", { name: "Mudar status" }).click();
-  await page.getByRole("list", { name: "Mudar para" }).getByRole("button", { name: opcao }).click();
-}
 
 const status = (page: Page, texto: RegExp) => page.getByRole("article").getByText(texto);
 

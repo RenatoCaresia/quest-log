@@ -6,6 +6,8 @@ import { CapaVhs } from "../busca/CapaVhs";
 import { INFO_DAS_MIDIAS } from "../busca/midias";
 import { PrateleiraVazia } from "../busca/PecasDaBusca";
 import { AtivarToque } from "./AtivarToque";
+import { Coracao } from "./Coracao";
+import { Estrelas } from "./Estrelas";
 import { RotuloComData, StatusComData } from "./StatusComData";
 
 /**
@@ -58,6 +60,12 @@ export function ListaDoBacklog({ itens }: { itens: readonly ItemDoBacklog[] }) {
                 <Icone nome={info.icone} tamanho={16} />
                 <StatusComData item={item} emDuasPartes />
               </span>
+              {item.nota !== null && (
+                <span className="item-do-backlog-estrelas">
+                  <Estrelas nota={item.nota} tamanho={14} />
+                </span>
+              )}
+              <Coracao idNaFonte={item.id} titulo={item.titulo} favorito={item.favorito} className="item-do-backlog-coracao" />
             </li>
           );
         })}

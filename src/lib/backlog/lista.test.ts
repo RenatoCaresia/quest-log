@@ -42,7 +42,7 @@ describe("itemDaLinha", () => {
 describe("rotuloDoItem", () => {
   it("rotuloDoItem_LivroDunaLendo_DizTudoComOStatusDaMidia", () => {
     // Act
-    const rotulo = rotuloDoItem(itemDaLinha(LINHA));
+    const rotulo = rotuloDoItem({ ...itemDaLinha(LINHA), favorito: false });
 
     // Assert
     expect(rotulo).toBe("Duna, livro, Frank Herbert · 1965, Lendo");
@@ -55,9 +55,33 @@ describe("rotuloDoItem, com a data", () => {
     const status = "Lendo · desde 12 de novembro";
 
     // Act
-    const rotulo = rotuloDoItem(itemDaLinha(LINHA), status);
+    const rotulo = rotuloDoItem({ ...itemDaLinha(LINHA), favorito: false }, status);
 
     // Assert
     expect(rotulo).toBe("Duna, livro, Frank Herbert · 1965, Lendo · desde 12 de novembro");
+  });
+});
+
+describe("rotuloDoItem, com nota e favorito", () => {
+  it("rotuloDoItem_ConcluidoComNota9_DizANota", () => {
+    // Arrange: a nota aparece no card, então o leitor de tela também lê (QL-04)
+    const item = { ...itemDaLinha(LINHA), status: "concluido" as const, nota: 9, favorito: false };
+
+    // Act
+    const rotulo = rotuloDoItem(item, "Concluído · em 28 de novembro");
+
+    // Assert
+    expect(rotulo).toBe("Duna, livro, Frank Herbert · 1965, Concluído · em 28 de novembro, nota 4 estrelas e meia");
+  });
+
+  it("rotuloDoItem_Favorito_DizQueEFavorito", () => {
+    // Arrange
+    const item = { ...itemDaLinha(LINHA), favorito: true };
+
+    // Act
+    const rotulo = rotuloDoItem(item, "Lendo · desde 12 de novembro");
+
+    // Assert
+    expect(rotulo).toBe("Duna, livro, Frank Herbert · 1965, Lendo · desde 12 de novembro, favorito");
   });
 });

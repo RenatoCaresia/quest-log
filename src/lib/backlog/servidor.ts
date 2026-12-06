@@ -74,13 +74,33 @@ export async function buscarItem(supabase: Cliente, idNaFonte: string): Promise<
   return data ? itemDaLinha(data as LinhaDoBacklog) : null;
 }
 
+/** Grava o que mudou num item de quem entrou. Devolve se deu certo. */
+async function atualizar(
+  supabase: Cliente,
+  idNaFonte: string,
+  campos: { status: StatusDoItem } | { nota: number } | { favorito: boolean },
+  oQue: string,
+): Promise<boolean> {
+  const { data, error } = await supabase.from(TABELA).update(campos).eq("id_na_fonte", idNaFonte).select("id_na_fonte");
+  if (error) console.error(`[Backlog] não deu para mudar ${oQue}`, { codigo: error.code });
+  // Sem erro e sem linha: o item não é de quem pediu (o RLS não deixa nem achar).
+  return !error && (data ?? []).length === 1;
+}
+
 /**
  * Muda o status (QL-04). O banco confere a tabela de transições, grava desde quando e apaga a
  * nota ao desmarcar a conclusão. Devolve se deu certo.
  */
 export async function mudarStatus(supabase: Cliente, idNaFonte: string, para: StatusDoItem): Promise<boolean> {
-  const { data, error } = await supabase.from(TABELA).update({ status: para }).eq("id_na_fonte", idNaFonte).select("id_na_fonte");
-  if (error) console.error("[Backlog] não deu para mudar o status", { codigo: error.code });
-  // Sem erro e sem linha: o item não é de quem pediu (o RLS não deixa nem achar).
-  return !error && (data ?? []).length === 1;
+  return atualizar(supabase, idNaFonte, { status: para }, "o status");
+}
+
+/** Dá ou troca a nota (QL-04). O banco aceita só de 1 a 10, e só em item concluído. */
+export async function darNota(supabase: Cliente, idNaFonte: string, nota: number): Promise<boolean> {
+  return atualizar(supabase, idNaFonte, { nota }, "a nota");
+}
+
+/** Marca ou desmarca o favorito (QL-04), em qualquer status. */
+export async function marcarFavorito(supabase: Cliente, idNaFonte: string, favorito: boolean): Promise<boolean> {
+  return atualizar(supabase, idNaFonte, { favorito }, "o favorito");
 }

@@ -1224,6 +1224,190 @@ body {
     opacity: 0.6;
   }
 
+  /* ---------- Favorito e nota (QL-04), como em docs/identidade-visual.md ---------- */
+  /* O coração: só o contorno em Texto 2; favorito, recheio ametista, contorno lilás quase
+     branco e um brilho de neon. Ao favoritar, acende piscando como um letreiro. */
+  .coracao {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .coracao svg {
+    fill: none;
+    stroke: var(--color-texto-2);
+    stroke-width: 2;
+  }
+
+  .coracao[aria-pressed="true"] svg {
+    fill: var(--color-ametista);
+    stroke: #e4d6ff;
+    stroke-width: 1.4;
+    filter: drop-shadow(0 0 2px rgb(160 107 255 / 1)) drop-shadow(0 0 7px rgb(160 107 255 / 0.75))
+      drop-shadow(0 0 14px rgb(160 107 255 / 0.4));
+  }
+
+  .coracao:hover svg {
+    stroke: var(--color-creme);
+  }
+
+  .coracao:focus-visible {
+    outline: 3px solid var(--color-creme);
+    outline-offset: 2px;
+  }
+
+  @keyframes coracao-acende {
+    0% { opacity: 0.35; transform: scale(0.7); }
+    12% { opacity: 1; }
+    20% { opacity: 0.45; }
+    32% { opacity: 1; transform: scale(1.2); }
+    40% { opacity: 0.7; }
+    52%, 100% { opacity: 1; transform: none; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .coracao[data-acendendo] svg {
+      animation: coracao-acende 0.6s linear;
+    }
+  }
+
+  /* As estrelas: amarelas, com o mesmo brilho de neon; a meia brilha mais fraco e a vazia não
+     brilha. */
+  .estrelas {
+    display: inline-flex;
+    gap: 2px;
+  }
+
+  .estrela {
+    overflow: visible;
+  }
+
+  .estrela-fundo {
+    fill: var(--color-borda);
+  }
+
+  .estrela-acesa {
+    fill: var(--color-estrela);
+    stroke: #fff3c2;
+    stroke-linejoin: round;
+    stroke-width: 1.3;
+  }
+
+  .estrela[data-estrela="cheia"] {
+    filter: drop-shadow(0 0 1.5px rgb(255 203 46 / 1)) drop-shadow(0 0 5px rgb(255 203 46 / 0.6));
+  }
+
+  .estrela[data-estrela="meia"] {
+    filter: drop-shadow(0 0 4px rgb(255 203 46 / 0.45));
+  }
+
+  .estrela[data-estrela="meia"] .estrela-acesa {
+    clip-path: inset(0 50% 0 0);
+  }
+
+  /* Dar a nota: as dez metades de estrela são rádios por cima das estrelas desenhadas. */
+  .dar-nota {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .dar-nota-titulo {
+    padding: 0;
+    color: var(--color-texto-2);
+    font-size: var(--text-rotulo);
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .dar-nota-estrelas {
+    position: relative;
+    display: inline-flex;
+    align-self: flex-start;
+  }
+
+  .dar-nota .estrelas {
+    gap: 0;
+  }
+
+  .dar-nota-opcoes {
+    position: absolute;
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    inset: 0;
+  }
+
+  /* Cada metade de estrela é um rádio de verdade, transparente, cobrindo a metade inteira:
+     o clique, o toque e o teclado caem direto nele. (Escondido com sr-only, ele ficava 1 px
+     para fora, em cima da metade vizinha.) */
+  .dar-nota-opcao {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .dar-nota-radio {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+    inset: 0;
+    opacity: 0;
+  }
+
+  .dar-nota-opcao:has(input:focus-visible) {
+    border-radius: 4px;
+    outline: 3px solid var(--color-creme);
+    outline-offset: 2px;
+  }
+
+  /* No card do Backlog: o coração fica por cima do link do card, e as estrelas embaixo do
+     status. No celular, o coração fica à direita da linha; no computador, no canto da capa. */
+  .item-do-backlog-coracao {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+  }
+
+  .item-do-backlog-texto,
+  .item-do-backlog-status {
+    padding-right: 44px;
+  }
+
+  .item-do-backlog-estrelas {
+    grid-column: 2;
+  }
+
+  @media (width >= 48rem) {
+    .item-do-backlog-coracao {
+      top: 6px;
+      right: auto;
+      left: 4px;
+      border-radius: 50%;
+      background: rgb(8 6 13 / 0.7);
+      transform: none;
+    }
+
+    .item-do-backlog-texto,
+    .item-do-backlog-status {
+      padding-right: 0;
+    }
+  }
+
   /* O aviso depois de adicionar: embaixo, acima da barra de fitas no celular. */
   .aviso-do-backlog-lugar {
     position: fixed;
