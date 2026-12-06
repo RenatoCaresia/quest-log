@@ -45,4 +45,15 @@ describe("faltamNoPrimeiroAcesso", () => {
     // Assert
     expect(faltam).toBe(3);
   });
+
+  it("faltamNoPrimeiroAcesso_Com2Itens_Falta1", () => {
+    // Arrange
+    const itens = 2;
+
+    // Act
+    const faltam = faltamNoPrimeiroAcesso(itens);
+
+    // Assert
+    expect(faltam).toBe(1);
+  });
 });
