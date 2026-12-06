@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Midia } from "@/lib/busca/resultado";
-import { nomeDoStatus, type StatusDoItem } from "./status";
+import { nomeDoStatus, podeMudarDeStatus, type StatusDoItem } from "./status";
 
 // Tabela do Esquema "O que já está no backlog mostra o status atual" (docs/features/ql-03-adicionar.feature).
 describe("nomeDoStatus", () => {
@@ -19,5 +19,19 @@ describe("nomeDoStatus", () => {
 
     // Assert
     expect(nome).toBe(esperado);
+  });
+});
+
+// A tabela de transições de docs/regras-do-jogo.md: cada célula vira um teste (QL-04).
+describe("podeMudarDeStatus", () => {
+  it("podeMudarDeStatus_DeQueroParaEmAndamento_Pode", () => {
+    // Arrange
+    const de = "quero";
+
+    // Act
+    const pode = podeMudarDeStatus(de, "em_andamento");
+
+    // Assert
+    expect(pode).toBe(true);
   });
 });
