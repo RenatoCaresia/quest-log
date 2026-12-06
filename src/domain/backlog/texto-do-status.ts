@@ -17,5 +17,6 @@ export function textoDoStatus(item: StatusComData, relogio: Relogio): string {
   })
     .format(item.desde)
     .replace(/^1 de/, "1º de");
-  return `${nomeDoStatus(item.status, item.midia)} · desde ${data}`;
+  const preposicao = item.status === "concluido" ? "em" : "desde";
+  return `${nomeDoStatus(item.status, item.midia)} · ${preposicao} ${data}`;
 }
