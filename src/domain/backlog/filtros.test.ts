@@ -43,4 +43,15 @@ describe("filtrarBacklog", () => {
     // Assert
     expect(ids(visiveis)).toEqual(["hobbit"]);
   });
+
+  it("filtrarBacklog_SoFavoritos_DevolveSoOsComCoracao", () => {
+    // Arrange
+    const itens = [item("duna", { favorito: true }), item("hades"), item("arcane", { favorito: true, status: "abandonado" })];
+
+    // Act
+    const visiveis = filtrarBacklog(itens, { ...SEM_FILTROS, soFavoritos: true }, SAO_PAULO);
+
+    // Assert
+    expect(ids(visiveis)).toEqual(["duna", "arcane"]);
+  });
 });
