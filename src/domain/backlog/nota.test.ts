@@ -27,47 +27,26 @@ describe("notaValida", () => {
 });
 
 describe("textoDaNota", () => {
-  it("textoDaNota_Com2_UmaEstrela", () => {
+  // A escala inteira, de meia em meia estrela (o Gherkin usa 1, 2, 9 e 10).
+  it.each([
+    [1, "meia estrela"],
+    [2, "1 estrela"],
+    [3, "1 estrela e meia"],
+    [4, "2 estrelas"],
+    [5, "2 estrelas e meia"],
+    [6, "3 estrelas"],
+    [7, "3 estrelas e meia"],
+    [8, "4 estrelas"],
+    [9, "4 estrelas e meia"],
+    [10, "5 estrelas"],
+  ])("textoDaNota_Com%i_%s", (nota, esperado) => {
     // Arrange
-    const nota = 2;
+    const gravada = nota;
 
     // Act
-    const texto = textoDaNota(nota);
+    const texto = textoDaNota(gravada);
 
     // Assert
-    expect(texto).toBe("1 estrela");
-  });
-
-  it("textoDaNota_Com10_CincoEstrelas", () => {
-    // Arrange
-    const nota = 10;
-
-    // Act
-    const texto = textoDaNota(nota);
-
-    // Assert
-    expect(texto).toBe("5 estrelas");
-  });
-
-  it("textoDaNota_Com9_QuatroEstrelasEMeia", () => {
-    // Arrange
-    const nota = 9;
-
-    // Act
-    const texto = textoDaNota(nota);
-
-    // Assert
-    expect(texto).toBe("4 estrelas e meia");
-  });
-
-  it("textoDaNota_Com1_MeiaEstrela", () => {
-    // Arrange: sem nenhuma inteira, não é "0 estrelas e meia"
-    const nota = 1;
-
-    // Act
-    const texto = textoDaNota(nota);
-
-    // Assert
-    expect(texto).toBe("meia estrela");
+    expect(texto).toBe(esperado);
   });
 });
