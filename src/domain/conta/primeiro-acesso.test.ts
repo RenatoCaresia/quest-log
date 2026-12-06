@@ -2,25 +2,22 @@ import { describe, expect, it } from "vitest";
 import { precisaDoPrimeiroAcesso } from "./primeiro-acesso";
 
 describe("precisaDoPrimeiroAcesso", () => {
-  it("precisaDoPrimeiroAcesso_SemItensESemTerPulado_MostraOPrimeiroAcesso", () => {
+  // Cada linha é um exemplo do Esquema do Cenário "Quando o primeiro acesso aparece",
+  // de docs/features/ql-01-conta.feature, para quem não pulou: [itens, resultado].
+  // Valores-limite: nenhum item (0), um abaixo do pedido (2), o pedido (3) e um acima (4).
+  it.each([
+    [0, "MostraOPrimeiroAcesso"],
+    [2, "MostraOPrimeiroAcesso"],
+    [3, "VaiParaOInicio"],
+    [4, "VaiParaOInicio"],
+  ])("precisaDoPrimeiroAcesso_Com%iItensESemTerPulado_%s", (itens, resultado) => {
     // Arrange
-    const situacao = { itens: 0, pulou: false };
+    const situacao = { itens, pulou: false };
 
     // Act
     const precisa = precisaDoPrimeiroAcesso(situacao);
 
     // Assert
-    expect(precisa).toBe(true);
-  });
-
-  it("precisaDoPrimeiroAcesso_Com3ItensESemTerPulado_VaiParaOInicio", () => {
-    // Arrange
-    const situacao = { itens: 3, pulou: false };
-
-    // Act
-    const precisa = precisaDoPrimeiroAcesso(situacao);
-
-    // Assert
-    expect(precisa).toBe(false);
+    expect(precisa).toBe(resultado === "MostraOPrimeiroAcesso");
   });
 });
