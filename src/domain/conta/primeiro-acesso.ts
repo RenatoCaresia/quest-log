@@ -10,3 +10,8 @@ export const ITENS_DO_PRIMEIRO_ACESSO = 3;
 export function precisaDoPrimeiroAcesso(situacao: SituacaoDaConta): boolean {
   return !situacao.pulou && situacao.itens < ITENS_DO_PRIMEIRO_ACESSO;
 }
+
+/** Quantos itens ainda faltam para completar o primeiro acesso. */
+export function faltamNoPrimeiroAcesso(_itens: number): number {
+  return 0;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { precisaDoPrimeiroAcesso } from "./primeiro-acesso";
+import { faltamNoPrimeiroAcesso, precisaDoPrimeiroAcesso } from "./primeiro-acesso";
 
 describe("precisaDoPrimeiroAcesso", () => {
   // Cada linha é um exemplo do Esquema do Cenário "Quando o primeiro acesso aparece",
@@ -31,5 +31,18 @@ describe("precisaDoPrimeiroAcesso", () => {
 
     // Assert
     expect(precisa).toBe(false);
+  });
+});
+
+describe("faltamNoPrimeiroAcesso", () => {
+  it("faltamNoPrimeiroAcesso_SemItens_Faltam3", () => {
+    // Arrange
+    const itens = 0;
+
+    // Act
+    const faltam = faltamNoPrimeiroAcesso(itens);
+
+    // Assert
+    expect(faltam).toBe(3);
   });
 });
