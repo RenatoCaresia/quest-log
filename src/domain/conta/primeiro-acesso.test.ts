@@ -56,4 +56,16 @@ describe("faltamNoPrimeiroAcesso", () => {
     // Assert
     expect(faltam).toBe(1);
   });
+
+  // Quem já tinha itens (ou adicionou mais de 3) não vê um número negativo.
+  it("faltamNoPrimeiroAcesso_Com4Itens_NaoFaltaNenhum", () => {
+    // Arrange
+    const itens = 4;
+
+    // Act
+    const faltam = faltamNoPrimeiroAcesso(itens);
+
+    // Assert
+    expect(faltam).toBe(0);
+  });
 });
