@@ -111,14 +111,21 @@ describe("podeMudarDeStatus", () => {
 });
 
 describe("statusPossiveis", () => {
-  it("statusPossiveis_DeQuero_EmAndamentoConcluidoEAbandonado", () => {
+  // As opções da página do item, linha por linha da tabela, na ordem dos status.
+  it.each<[StatusDoItem, StatusDoItem[]]>([
+    ["quero", ["em_andamento", "concluido", "abandonado"]],
+    ["em_andamento", ["quero", "pausado", "concluido", "abandonado"]],
+    ["pausado", ["quero", "em_andamento", "concluido", "abandonado"]],
+    ["concluido", ["em_andamento"]],
+    ["abandonado", ["quero", "em_andamento", "concluido"]],
+  ])("statusPossiveis_De_%s_Mostra_%j", (de, esperado) => {
     // Arrange
-    const de = "quero";
+    const origem = de;
 
     // Act
-    const opcoes = statusPossiveis(de);
+    const opcoes = statusPossiveis(origem);
 
-    // Assert: na ordem dos status, sem o próprio Quero e sem Pausado
-    expect(opcoes).toEqual(["em_andamento", "concluido", "abandonado"]);
+    // Assert
+    expect(opcoes).toEqual(esperado);
   });
 });
