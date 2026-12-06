@@ -13,6 +13,12 @@ import { MudarStatus } from "./MudarStatus";
 
 export const metadata: Metadata = { title: "Item · Quest Log" };
 
+// Uma rota com parâmetro não sabe o endereço na hora do build, e a barra do app lê o endereço
+// (usePathname) para acender a fita. Esta página depende inteira dos dados de quem entrou, sem
+// um esqueleto estático útil, então ela espera o servidor, em vez de pôr a barra de todas as
+// telas num Suspense. Ver https://nextjs.org/docs/messages/blocking-prerender-client-hook
+export const instant = false;
+
 /** A página de um item do backlog (QL-04): onde o status muda. */
 export default function PaginaDoItem({ params }: PageProps<"/backlog/[id]">) {
   return (
