@@ -51,9 +51,12 @@ export function itemDaLinha(linha: LinhaDoBacklog): ItemDoBacklog {
   };
 }
 
-/** O nome de um item da lista para o leitor de tela: título, mídia, detalhe e status. */
-export function rotuloDoItem(item: ItemDoBacklog): string {
-  return [item.titulo, nomeDaMidia(item.midia), detalheDaCapa(item), nomeDoStatus(item.status, item.midia)]
+/**
+ * O nome de um item da lista para o leitor de tela: título, mídia, detalhe e status. Com o
+ * texto do status que o card mostra ("Lendo · desde 12 de novembro"), lê o mesmo que se vê.
+ */
+export function rotuloDoItem(item: ItemDoBacklog, statusComData?: string): string {
+  return [item.titulo, nomeDaMidia(item.midia), detalheDaCapa(item), statusComData ?? nomeDoStatus(item.status, item.midia)]
     .filter(Boolean)
     .join(", ");
 }
