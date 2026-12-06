@@ -134,3 +134,44 @@ describe("contarPorStatus", () => {
     expect(contagem).toEqual({ todos: 5, quero: 1, em_andamento: 1, pausado: 1, concluido: 2, abandonado: 0 });
   });
 });
+
+// Tabela de decisão da regra "os filtros de mídia, status, favoritos e ano se combinam": os
+// quatro filtros ligados ou desligados, uma linha por combinação, sobre o mesmo backlog.
+describe("filtrarBacklog combinando os filtros", () => {
+  const BACKLOG = [
+    item("duna", { midia: "livro", status: "concluido", favorito: true, statusDesde: "2026-03-10T15:00:00Z" }),
+    // Concluído em 2026, desmarcado e concluído de novo em 2027: o ano é o da conclusão atual.
+    item("hobbit", { midia: "livro", status: "concluido", favorito: false, statusDesde: "2027-02-01T15:00:00Z" }),
+    item("torto", { midia: "livro", status: "quero", favorito: true }),
+    item("hades", { midia: "jogo", status: "concluido", favorito: true, statusDesde: "2026-08-01T15:00:00Z" }),
+    item("elden", { midia: "jogo", status: "pausado", favorito: false }),
+  ];
+
+  it.each([
+    // mídia, status, favoritos, ano, visíveis
+    [null, null, false, null, ["duna", "hobbit", "torto", "hades", "elden"]],
+    [null, null, false, 2026, ["duna", "hades"]],
+    [null, null, true, null, ["duna", "torto", "hades"]],
+    [null, null, true, 2026, ["duna", "hades"]],
+    [null, "concluido", false, null, ["duna", "hobbit", "hades"]],
+    [null, "concluido", false, 2026, ["duna", "hades"]],
+    [null, "concluido", true, null, ["duna", "hades"]],
+    [null, "concluido", true, 2026, ["duna", "hades"]],
+    ["livro", null, false, null, ["duna", "hobbit", "torto"]],
+    ["livro", null, false, 2026, ["duna"]],
+    ["livro", null, true, null, ["duna", "torto"]],
+    ["livro", null, true, 2026, ["duna"]],
+    ["livro", "concluido", false, null, ["duna", "hobbit"]],
+    ["livro", "concluido", false, 2026, ["duna"]],
+    ["livro", "concluido", true, null, ["duna"]],
+    ["livro", "concluido", true, 2026, ["duna"]],
+    // Os filtros se somam: escolher o ano não muda o status (decisão de 06/12/2026).
+    [null, "quero", false, 2026, []],
+  ] as const)("filtrarBacklog_Midia %s_Status %s_SoFavoritos %s_Ano %s_Mostra %j", (midia, status, soFavoritos, ano, esperados) => {
+    // Act
+    const visiveis = filtrarBacklog(BACKLOG, { midia, status, soFavoritos, ano }, SAO_PAULO);
+
+    // Assert
+    expect(ids(visiveis)).toEqual(esperados);
+  });
+});
