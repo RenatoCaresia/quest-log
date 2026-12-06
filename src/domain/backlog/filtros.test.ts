@@ -21,4 +21,15 @@ describe("filtrarBacklog", () => {
     // Assert
     expect(ids(visiveis)).toEqual(["duna", "hades", "arcane"]);
   });
+
+  it("filtrarBacklog_ComMidiaLivro_DevolveSoOsLivros", () => {
+    // Arrange
+    const itens = [item("duna"), item("hades", { midia: "jogo" }), item("hobbit")];
+
+    // Act
+    const visiveis = filtrarBacklog(itens, { ...SEM_FILTROS, midia: "livro" }, SAO_PAULO);
+
+    // Assert
+    expect(ids(visiveis)).toEqual(["duna", "hobbit"]);
+  });
 });
