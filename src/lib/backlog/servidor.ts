@@ -63,3 +63,24 @@ export async function contarBacklog(supabase: Cliente): Promise<number | null> {
   }
   return count ?? 0;
 }
+
+/** Um item do backlog de quem entrou, pelo id da fonte; null se não existe (ou é de outra pessoa). */
+export async function buscarItem(supabase: Cliente, idNaFonte: string): Promise<ItemDoBacklog | null | "falhou"> {
+  const { data, error } = await supabase.from(TABELA).select(COLUNAS_DA_LISTA).eq("id_na_fonte", idNaFonte).maybeSingle();
+  if (error) {
+    console.error("[Backlog] não deu para abrir o item", { codigo: error.code });
+    return "falhou";
+  }
+  return data ? itemDaLinha(data as LinhaDoBacklog) : null;
+}
+
+/**
+ * Muda o status (QL-04). O banco confere a tabela de transições, grava desde quando e apaga a
+ * nota ao desmarcar a conclusão. Devolve se deu certo.
+ */
+export async function mudarStatus(supabase: Cliente, idNaFonte: string, para: StatusDoItem): Promise<boolean> {
+  const { data, error } = await supabase.from(TABELA).update({ status: para }).eq("id_na_fonte", idNaFonte).select("id_na_fonte");
+  if (error) console.error("[Backlog] não deu para mudar o status", { codigo: error.code });
+  // Sem erro e sem linha: o item não é de quem pediu (o RLS não deixa nem achar).
+  return !error && (data ?? []).length === 1;
+}

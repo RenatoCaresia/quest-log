@@ -970,6 +970,25 @@ body {
     border-bottom: 0;
   }
 
+  /* O link para a página do item (QL-04) cobre o card inteiro. Em posição absoluta, ele não
+     vira uma célula da grade do card, e tem uma caixa de verdade para o clique, o leitor de
+     tela e a lupa. O foco desenha o contorno em volta do card. */
+  .item-do-backlog {
+    position: relative;
+  }
+
+  .item-do-backlog-link {
+    position: absolute;
+    z-index: 1;
+    border-radius: 8px;
+    inset: 0;
+  }
+
+  .item-do-backlog-link:focus-visible {
+    outline: 3px solid var(--color-creme);
+    outline-offset: 4px;
+  }
+
   .item-do-backlog .capa-vhs {
     grid-row: 1 / 3;
     align-self: center;
@@ -1024,6 +1043,22 @@ body {
 
   .item-do-backlog-status svg {
     display: none;
+  }
+
+  /* Embaixo do rótulo, desde quando (QL-04), em texto normal: em maiúsculas ficaria
+     comprido demais na grade do computador. */
+  .item-do-backlog-status {
+    flex-wrap: wrap;
+    row-gap: var(--espaco-1);
+  }
+
+  .item-do-backlog-status .status-com-data-data {
+    width: 100%;
+    color: var(--color-texto-2);
+    font-size: var(--text-detalhe);
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
   }
 
   @media (width >= 48rem) {
@@ -1120,6 +1155,73 @@ body {
     .item-do-backlog:hover .capa-vhs-estojo {
       transform: translateY(-3px) rotate(-1.5deg);
     }
+  }
+
+  /* ---------- Página do item (QL-04): a capa ao lado do título, e o status embaixo ---------- */
+  .voltar-ao-backlog {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    align-self: flex-start;
+    gap: var(--espaco-2);
+    color: var(--color-texto-2);
+    font-size: var(--text-detalhe);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .voltar-ao-backlog:hover {
+    color: var(--color-creme);
+  }
+
+  .pagina-do-item {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--espaco-6);
+  }
+
+  @media (width >= 48rem) {
+    .pagina-do-item {
+      grid-template-columns: 200px minmax(0, 1fr);
+      gap: var(--espaco-10);
+    }
+  }
+
+  .opcoes-de-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .opcao-de-status {
+    min-height: 44px;
+    padding: 0 var(--espaco-4);
+    border: 2px solid var(--color-borda-forte);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--color-creme);
+    font: inherit;
+    font-size: var(--text-detalhe);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .opcao-de-status:hover {
+    border-color: var(--cor-da-midia);
+  }
+
+  .opcao-de-status:focus-visible {
+    outline: 3px solid var(--color-creme);
+    outline-offset: 2px;
+  }
+
+  .opcao-de-status:disabled {
+    cursor: wait;
+    opacity: 0.6;
   }
 
   /* O aviso depois de adicionar: embaixo, acima da barra de fitas no celular. */

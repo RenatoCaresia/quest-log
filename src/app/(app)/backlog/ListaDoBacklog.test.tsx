@@ -13,8 +13,8 @@ vi.mock("next/link", () => ({
 }));
 
 const ITENS: ItemDoBacklog[] = [
-  { id: "ol-OL893415W", midia: "livro", titulo: "Duna", tituloOriginal: "Dune", ano: 1965, autoria: "Frank Herbert", capa: null, status: "em_andamento", adicionadoEm: "2026-12-04T02:00:00Z" },
-  { id: "tmdb-filme-438631", midia: "filme", titulo: "Duna", tituloOriginal: "Dune", ano: 2021, autoria: null, capa: null, status: "quero", adicionadoEm: "2026-12-04T01:00:00Z" },
+  { id: "ol-OL893415W", midia: "livro", titulo: "Duna", tituloOriginal: "Dune", ano: 1965, autoria: "Frank Herbert", capa: null, status: "em_andamento", adicionadoEm: "2026-12-04T02:00:00Z", statusDesde: "2026-12-04T15:00:00Z", nota: null, favorito: false },
+  { id: "tmdb-filme-438631", midia: "filme", titulo: "Duna", tituloOriginal: "Dune", ano: 2021, autoria: null, capa: null, status: "quero", adicionadoEm: "2026-12-04T01:00:00Z", statusDesde: "2026-12-04T15:00:00Z", nota: null, favorito: false },
 ];
 
 // Critérios em docs/features/ql-03-adicionar.feature ("o que eu adicionei aparece na minha lista").
@@ -25,10 +25,19 @@ describe("ListaDoBacklog", () => {
 
     // Assert: a ordem vem do banco, do mais recente para o mais antigo
     const itens = within(screen.getByRole("list", { name: "Seu backlog" })).getAllByRole("listitem");
-    expect(itens.map((item) => item.querySelector(".sr-only")?.textContent)).toEqual([
-      "Duna, livro, Frank Herbert · 1965, Lendo",
-      "Duna, filme, 2021, Quero",
-    ]);
+    // O ano só aparece se não for o de agora, então a data é conferida até o mês.
+    const rotulos = itens.map((item) => item.querySelector(".sr-only")?.textContent);
+    expect(rotulos[0]).toMatch(/^Duna, livro, Frank Herbert · 1965, Lendo · desde 4 de dezembro/);
+    expect(rotulos[1]).toMatch(/^Duna, filme, 2021, Quero · desde 4 de dezembro/);
+  });
+
+  it("listaDoBacklog_Card_AbreAPaginaDoItem", () => {
+    // Act
+    render(<ListaDoBacklog itens={ITENS} />);
+
+    // Assert: o link tem o nome do item e leva à página dele (QL-04)
+    const link = screen.getByRole("link", { name: /^Duna, livro, Frank Herbert · 1965, Lendo/ });
+    expect(link).toHaveAttribute("href", "/backlog/ol-OL893415W");
   });
 
   it("listaDoBacklog_Vazia_ConvidaABuscar", () => {

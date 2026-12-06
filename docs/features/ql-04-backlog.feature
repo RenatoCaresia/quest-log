@@ -1,0 +1,150 @@
+# language: pt
+Funcionalidade: Gerenciar o backlog
+  Como usuário do Quest Log
+  Quero mudar o status dos meus itens, dar nota, marcar favoritos e filtrar a lista
+  Para acompanhar o que estou vendo, lendo e jogando
+
+  # Decidido com o Renato em 06/12/2026: desmarcar a conclusão apaga a nota; depois da
+  # primeira nota dá para trocar, mas não tirar; o card tem o coração e abre a página do
+  # item, onde ficam o status e a nota; o filtro de ano usa a conclusão atual.
+  # O XP de concluir e de dar nota chega com a QL-05.
+
+  Regra: cada item tem a sua página, e só o dono vê
+
+    Cenário: Abrir a página do item pelo Backlog
+      Dado que tenho "Duna" (livro) no backlog
+      Quando toco no card dele
+      Então vejo a página do item, com a capa, o título, a mídia, o status e o coração
+
+    Cenário: A página do item de outra pessoa não abre
+      Dado o endereço de um item do backlog de outra pessoa
+      Quando abro esse endereço
+      Então vejo "Item não encontrado"
+
+  Regra: o status só muda pelas transições da tabela das regras do jogo
+
+    Esquema do Cenário: Mudar o status na página do item
+      Dado um item com o status <de>
+      Quando abro a lista de status da página do item
+      Então <para> <aparece>
+
+      Exemplos: Permitidas (15)
+        | de           | para         | aparece                            |
+        | Quero        | Em andamento | aparece                            |
+        | Quero        | Concluído    | aparece                            |
+        | Quero        | Abandonado   | aparece                            |
+        | Em andamento | Quero        | aparece                            |
+        | Em andamento | Pausado      | aparece                            |
+        | Em andamento | Concluído    | aparece                            |
+        | Em andamento | Abandonado   | aparece                            |
+        | Pausado      | Quero        | aparece                            |
+        | Pausado      | Em andamento | aparece                            |
+        | Pausado      | Concluído    | aparece                            |
+        | Pausado      | Abandonado   | aparece                            |
+        | Concluído    | Em andamento | aparece como "Desmarcar conclusão" |
+        | Abandonado   | Quero        | aparece                            |
+        | Abandonado   | Em andamento | aparece                            |
+        | Abandonado   | Concluído    | aparece                            |
+
+      Exemplos: Proibidas (5)
+        | de         | para       | aparece     |
+        | Quero      | Pausado    | não aparece |
+        | Concluído  | Quero      | não aparece |
+        | Concluído  | Pausado    | não aparece |
+        | Concluído  | Abandonado | não aparece |
+        | Abandonado | Pausado    | não aparece |
+
+    Cenário: O banco recusa uma transição proibida, mesmo fora da tela
+      Dado um item "Quero"
+      Quando alguém tenta gravar "Pausado" direto no banco
+      Então a mudança é recusada e o item continua "Quero"
+
+    Esquema do Cenário: Em andamento aparece com o nome da mídia
+      Dado um <midia> em andamento desde 12 de novembro
+      Quando vejo o card
+      Então o status aparece como "<nome> · desde 12 de novembro"
+
+      Exemplos:
+        | midia | nome       |
+        | livro | Lendo      |
+        | filme | Assistindo |
+        | série | Assistindo |
+        | jogo  | Jogando    |
+
+    Cenário: Pausar um jogo longo
+      Dado um jogo em andamento
+      Quando marco como Pausado
+      Então ele sai de "Em andamento" e aparece em "Pausado", e não em "Abandonado"
+
+    Cenário: Desmarcar a conclusão
+      Dado um item concluído com nota 4 estrelas e meia
+      Quando escolho "Desmarcar conclusão"
+      Então ele volta para Em andamento
+      E fica sem nota
+
+  Regra: a nota vai de meia a 5 estrelas, de meia em meia, só em itens concluídos
+
+    # Guardada de 1 a 10: cada ponto é meia estrela.
+    Esquema do Cenário: Valores-limite da nota
+      Dado um item concluído
+      Quando a nota <nota> é gravada
+      Então <resultado>
+
+      Exemplos:
+        | nota | resultado                       |
+        | 0    | é recusada                      |
+        | 1    | o card mostra meia estrela      |
+        | 2    | o card mostra 1 estrela         |
+        | 9    | o card mostra 4 estrelas e meia |
+        | 10   | o card mostra 5 estrelas        |
+        | 11   | é recusada                      |
+
+    Cenário: Item que não está concluído não tem nota
+      Dado um item em andamento
+      Quando abro a página dele
+      Então não aparecem as estrelas para dar nota
+
+    Cenário: Trocar a nota, sem voltar a "sem nota"
+      Dado um item concluído com nota 3 estrelas
+      Quando escolho 4 estrelas
+      Então a nota fica 4 estrelas
+      E não existe opção para tirar a nota
+
+  Regra: o coração marca e desmarca favoritos, em qualquer status
+
+    Cenário: Favoritar e desfavoritar pelo card
+      Dado um item que não é favorito
+      Quando toco no coração do card
+      Então ele entra nos meus favoritos
+      E quando toco de novo, ele sai
+
+  Regra: os filtros de mídia, status, favoritos e ano se combinam
+
+    Cenário: Filtrar por mídia e status
+      Dado um backlog com livros e jogos em vários status
+      Quando escolho "Livros" e "Concluído"
+      Então vejo só os livros concluídos
+
+    Cenário: Só favoritos
+      Quando ligo o filtro de favoritos
+      Então vejo só os itens com o coração marcado
+
+    Esquema do Cenário: Ano de conclusão, no fuso de quem usa
+      Dado um item concluído em <quando>
+      Quando escolho "Concluídos em <ano>"
+      Então o item <aparece>
+
+      Exemplos:
+        | quando              | ano  | aparece     |
+        | 31/12/2026 às 23:59 | 2026 | aparece     |
+        | 01/01/2027 às 00:00 | 2026 | não aparece |
+        | 01/01/2027 às 00:00 | 2027 | aparece     |
+
+    Cenário: O ano é o da conclusão atual
+      Dado um item concluído em 2026, desmarcado e concluído de novo em 2027
+      Quando escolho "Concluídos em 2026"
+      Então ele não aparece
+
+    Cenário: Nenhum item com esses filtros
+      Quando a combinação de filtros não tem nenhum item
+      Então vejo "Nada por aqui com esses filtros."
