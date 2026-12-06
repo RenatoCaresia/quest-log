@@ -26,4 +26,15 @@ describe("textoDoStatus", () => {
     // Assert
     expect(texto).toBe("Pausado · desde 2 de setembro de 2025");
   });
+
+  it("textoDoStatus_NoPrimeiroDiaDoMes_UsaOOrdinal", () => {
+    // Arrange: como se escreve no Brasil, "1º de dezembro"
+    const item = { status: "quero" as const, midia: "filme" as const, desde: new Date("2026-12-01T15:00:00Z") };
+
+    // Act
+    const texto = textoDoStatus(item, HOJE);
+
+    // Assert
+    expect(texto).toBe("Quero · desde 1º de dezembro");
+  });
 });
