@@ -18,3 +18,10 @@ export function textoDaNota(nota: number): string {
   const texto = `${inteiras} ${inteiras === 1 ? "estrela" : "estrelas"}`;
   return temMeia ? `${texto} e meia` : texto;
 }
+
+export type Estrela = "cheia" | "meia" | "vazia";
+
+/** As cinco estrelas que desenham a nota. */
+export function estrelasDaNota(_nota: number): Estrela[] {
+  return [];
+}

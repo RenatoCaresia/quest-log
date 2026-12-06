@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { notaValida, textoDaNota } from "./nota";
+import { estrelasDaNota, notaValida, textoDaNota } from "./nota";
 
 describe("notaValida", () => {
   // Os valores-limite do Gherkin ("Valores-limite da nota"), guardada de 1 a 10, e o que não
@@ -48,5 +48,18 @@ describe("textoDaNota", () => {
 
     // Assert
     expect(texto).toBe(esperado);
+  });
+});
+
+describe("estrelasDaNota", () => {
+  it("estrelasDaNota_Com9_QuatroCheiasEUmaMeia", () => {
+    // Arrange
+    const nota = 9;
+
+    // Act
+    const estrelas = estrelasDaNota(nota);
+
+    // Assert
+    expect(estrelas).toEqual(["cheia", "cheia", "cheia", "cheia", "meia"]);
   });
 });
