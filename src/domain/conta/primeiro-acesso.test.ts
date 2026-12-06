@@ -20,4 +20,16 @@ describe("precisaDoPrimeiroAcesso", () => {
     // Assert
     expect(precisa).toBe(resultado === "MostraOPrimeiroAcesso");
   });
+
+  // Última linha dos Exemplos: quem pulou não vê mais o pedido, mesmo sem nenhum item.
+  it("precisaDoPrimeiroAcesso_SemItensMasPulou_VaiParaOInicio", () => {
+    // Arrange
+    const situacao = { itens: 0, pulou: true };
+
+    // Act
+    const precisa = precisaDoPrimeiroAcesso(situacao);
+
+    // Assert
+    expect(precisa).toBe(false);
+  });
 });
