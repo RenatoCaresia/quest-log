@@ -49,7 +49,7 @@ export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
                 type="radio"
                 name={nome}
                 value={opcao}
-                className="sr-only"
+                className="dar-nota-radio"
                 checked={mostrada === opcao}
                 onChange={() => escolher(opcao)}
               />
