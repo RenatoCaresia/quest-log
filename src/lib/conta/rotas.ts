@@ -3,7 +3,7 @@ export type SituacaoDaRota = { caminho: string; logado: boolean };
 // Regras em docs/features/s1-02-paginas-protegidas.feature.
 
 /** Páginas de quem entrou: sem login, a pessoa vai para a tela de entrar. */
-const PAGINAS_DO_APP = ["/inicio", "/backlog", "/quests", "/busca", "/perfil"];
+const PAGINAS_DO_APP = ["/inicio", "/primeiro-acesso", "/backlog", "/quests", "/busca", "/perfil"];
 
 /** Páginas para quem ainda não entrou: com login, a pessoa vai direto para o Início. */
 const PAGINAS_DE_FORA = ["/", "/entrar", "/criar-conta"];
