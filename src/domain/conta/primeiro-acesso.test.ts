@@ -35,37 +35,21 @@ describe("precisaDoPrimeiroAcesso", () => {
 });
 
 describe("faltamNoPrimeiroAcesso", () => {
-  it("faltamNoPrimeiroAcesso_SemItens_Faltam3", () => {
+  // O contador da tela: "faltando 3 itens", "faltando 1 item" e "não falta nenhum".
+  // Valores-limite: 0, um abaixo do pedido (2), o pedido (3) e um acima (4), que não fica negativo.
+  it.each([
+    [0, 3],
+    [2, 1],
+    [3, 0],
+    [4, 0],
+  ])("faltamNoPrimeiroAcesso_Com%iItens_Faltam%i", (itens, esperado) => {
     // Arrange
-    const itens = 0;
+    const noBacklog = itens;
 
     // Act
-    const faltam = faltamNoPrimeiroAcesso(itens);
+    const faltam = faltamNoPrimeiroAcesso(noBacklog);
 
     // Assert
-    expect(faltam).toBe(3);
-  });
-
-  it("faltamNoPrimeiroAcesso_Com2Itens_Falta1", () => {
-    // Arrange
-    const itens = 2;
-
-    // Act
-    const faltam = faltamNoPrimeiroAcesso(itens);
-
-    // Assert
-    expect(faltam).toBe(1);
-  });
-
-  // Quem já tinha itens (ou adicionou mais de 3) não vê um número negativo.
-  it("faltamNoPrimeiroAcesso_Com4Itens_NaoFaltaNenhum", () => {
-    // Arrange
-    const itens = 4;
-
-    // Act
-    const faltam = faltamNoPrimeiroAcesso(itens);
-
-    // Assert
-    expect(faltam).toBe(0);
+    expect(faltam).toBe(esperado);
   });
 });
