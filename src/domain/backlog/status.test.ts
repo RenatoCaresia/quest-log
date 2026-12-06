@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Midia } from "@/lib/busca/resultado";
-import { nomeDoStatus, podeMudarDeStatus, type StatusDoItem } from "./status";
+import { nomeDoStatus, podeMudarDeStatus, statusPossiveis, type StatusDoItem } from "./status";
 
 // Tabela do Esquema "O que já está no backlog mostra o status atual" (docs/features/ql-03-adicionar.feature).
 describe("nomeDoStatus", () => {
@@ -107,5 +107,18 @@ describe("podeMudarDeStatus", () => {
 
     // Assert
     expect(pode).toBe(false);
+  });
+});
+
+describe("statusPossiveis", () => {
+  it("statusPossiveis_DeQuero_EmAndamentoConcluidoEAbandonado", () => {
+    // Arrange
+    const de = "quero";
+
+    // Act
+    const opcoes = statusPossiveis(de);
+
+    // Assert: na ordem dos status, sem o próprio Quero e sem Pausado
+    expect(opcoes).toEqual(["em_andamento", "concluido", "abandonado"]);
   });
 });

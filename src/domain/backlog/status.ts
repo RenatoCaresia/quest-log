@@ -33,3 +33,8 @@ export function podeMudarDeStatus(de: StatusDoItem, para: StatusDoItem): boolean
   if (para === "pausado") return de === "em_andamento";
   return true;
 }
+
+/** Para onde o item pode ir, na ordem em que a página do item mostra. */
+export function statusPossiveis(_de: StatusDoItem): StatusDoItem[] {
+  return [];
+}
