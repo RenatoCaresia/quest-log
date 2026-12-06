@@ -64,7 +64,7 @@ describe("filtrarBacklog", () => {
     ["01/01/2027 00:00:00", "2027-01-01T03:00:00Z", 2027, true],
     ["01/01/2027 00:00:01", "2027-01-01T03:00:01Z", 2026, false],
     ["01/01/2027 00:00:01", "2027-01-01T03:00:01Z", 2027, true],
-  ])("filtrarBacklog_ConcluidoEm %s EmSaoPaulo_ConcluidosEm %i_Aparece %s", (_quando, instante, ano, aparece) => {
+  ])("filtrarBacklog_ConcluidoEm %s EmSaoPaulo (%s)_ConcluidosEm %i_Aparece %s", (_quando, instante, ano, aparece) => {
     // Arrange
     const itens = [item("hobbit", { status: "concluido", statusDesde: instante })];
 
