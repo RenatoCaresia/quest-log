@@ -28,6 +28,8 @@ export type ItemFiltravel = {
 export function filtrarBacklog<T extends ItemFiltravel>(itens: readonly T[], filtros: FiltrosDoBacklog, _fuso: string): T[] {
   return itens.filter(
     (item) =>
-      (filtros.midia === null || item.midia === filtros.midia) && (filtros.status === null || item.status === filtros.status),
+      (filtros.midia === null || item.midia === filtros.midia) &&
+      (filtros.status === null || item.status === filtros.status) &&
+      (!filtros.soFavoritos || item.favorito),
   );
 }
