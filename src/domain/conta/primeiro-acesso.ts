@@ -3,7 +3,10 @@
 /** O que decide se o Início desvia para o primeiro acesso. */
 export type SituacaoDaConta = { itens: number; pulou: boolean };
 
+/** Quantos itens o primeiro acesso pede antes do Início (decisão de 05/12/2026). */
+export const ITENS_DO_PRIMEIRO_ACESSO = 3;
+
 /** true quando a ida ao Início deve mostrar o primeiro acesso. */
-export function precisaDoPrimeiroAcesso(_situacao: SituacaoDaConta): boolean {
-  return true;
+export function precisaDoPrimeiroAcesso(situacao: SituacaoDaConta): boolean {
+  return situacao.itens < ITENS_DO_PRIMEIRO_ACESSO;
 }
