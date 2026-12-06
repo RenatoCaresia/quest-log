@@ -131,14 +131,25 @@ describe("statusPossiveis", () => {
 });
 
 describe("rotuloDaMudanca", () => {
-  it("rotuloDaMudanca_DeConcluidoParaEmAndamento_DesmarcarConclusao", () => {
-    // Arrange: sair de Concluído é desmarcar a conclusão (docs/features/ql-04-backlog.feature)
-    const de = "concluido";
+  // As opções da página do item: o nome do status, com Em andamento no nome da mídia, e
+  // "Desmarcar conclusão" para sair de Concluído.
+  it.each<[StatusDoItem, StatusDoItem, Midia, string]>([
+    ["concluido", "em_andamento", "livro", "Desmarcar conclusão"],
+    ["concluido", "em_andamento", "jogo", "Desmarcar conclusão"],
+    ["quero", "em_andamento", "livro", "Lendo"],
+    ["quero", "em_andamento", "serie", "Assistindo"],
+    ["pausado", "em_andamento", "jogo", "Jogando"],
+    ["em_andamento", "pausado", "jogo", "Pausado"],
+    ["abandonado", "concluido", "filme", "Concluído"],
+    ["em_andamento", "quero", "livro", "Quero"],
+  ])("rotuloDaMudanca_De_%s_Para_%s_%s_%s", (de, para, midia, esperado) => {
+    // Arrange
+    const origem = de;
 
     // Act
-    const rotulo = rotuloDaMudanca(de, "em_andamento", "livro");
+    const rotulo = rotuloDaMudanca(origem, para, midia);
 
     // Assert
-    expect(rotulo).toBe("Desmarcar conclusão");
+    expect(rotulo).toBe(esperado);
   });
 });
