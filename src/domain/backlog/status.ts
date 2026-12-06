@@ -39,3 +39,8 @@ export function podeMudarDeStatus(de: StatusDoItem, para: StatusDoItem): boolean
 export function statusPossiveis(de: StatusDoItem): StatusDoItem[] {
   return STATUS.filter((para) => podeMudarDeStatus(de, para));
 }
+
+/** O nome de cada opção na lista de status da página do item. */
+export function rotuloDaMudanca(_de: StatusDoItem, para: StatusDoItem, midia: Midia): string {
+  return nomeDoStatus(para, midia);
+}

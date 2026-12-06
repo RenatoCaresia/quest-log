@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Midia } from "@/lib/busca/resultado";
-import { nomeDoStatus, podeMudarDeStatus, statusPossiveis, type StatusDoItem } from "./status";
+import { nomeDoStatus, podeMudarDeStatus, rotuloDaMudanca, statusPossiveis, type StatusDoItem } from "./status";
 
 // Tabela do Esquema "O que já está no backlog mostra o status atual" (docs/features/ql-03-adicionar.feature).
 describe("nomeDoStatus", () => {
@@ -127,5 +127,18 @@ describe("statusPossiveis", () => {
 
     // Assert
     expect(opcoes).toEqual(esperado);
+  });
+});
+
+describe("rotuloDaMudanca", () => {
+  it("rotuloDaMudanca_DeConcluidoParaEmAndamento_DesmarcarConclusao", () => {
+    // Arrange: sair de Concluído é desmarcar a conclusão (docs/features/ql-04-backlog.feature)
+    const de = "concluido";
+
+    // Act
+    const rotulo = rotuloDaMudanca(de, "em_andamento", "livro");
+
+    // Assert
+    expect(rotulo).toBe("Desmarcar conclusão");
   });
 });
