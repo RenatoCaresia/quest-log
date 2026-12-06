@@ -4,7 +4,15 @@ import type { ResultadoDaBusca } from "@/lib/busca/resultado";
 import { detalheDaCapa, nomeDaMidia } from "@/lib/busca/tela";
 
 /** Um item do backlog como o app usa. */
-export type ItemDoBacklog = Omit<ResultadoDaBusca, "nota"> & { status: StatusDoItem; adicionadoEm: string };
+export type ItemDoBacklog = Omit<ResultadoDaBusca, "nota"> & {
+  status: StatusDoItem;
+  adicionadoEm: string;
+  /** Desde quando está no status atual; para Concluído, a data da conclusão (QL-04). */
+  statusDesde: string;
+  /** A nota de quem usa, de 1 a 10 (cada ponto é meia estrela); só em item concluído. */
+  nota: number | null;
+  favorito: boolean;
+};
 
 /** A linha como o banco devolve (o cliente do Supabase não tem os tipos do banco). */
 export type LinhaDoBacklog = {
@@ -17,6 +25,9 @@ export type LinhaDoBacklog = {
   capa: string | null;
   status: StatusDoItem;
   adicionado_em: string;
+  status_desde: string;
+  nota: number | null;
+  favorito: boolean;
 };
 
 /** As colunas que a lista pede ao banco. */

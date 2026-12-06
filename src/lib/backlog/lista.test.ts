@@ -11,10 +11,13 @@ const LINHA: LinhaDoBacklog = {
   capa: "https://covers.openlibrary.org/b/id/12345-M.jpg",
   status: "em_andamento",
   adicionado_em: "2026-12-04T01:30:00+00:00",
+  status_desde: "2026-12-05T13:00:00+00:00",
+  nota: null,
+  favorito: true,
 };
 
 describe("itemDaLinha", () => {
-  it("itemDaLinha_LivroDuna_ViraItemDoApp", () => {
+  it("itemDaLinha_LivroDunaFavoritoLendo_ViraItemDoAppComDesdeQuandoNotaEFavorito", () => {
     // Act
     const item = itemDaLinha(LINHA);
 
@@ -29,6 +32,9 @@ describe("itemDaLinha", () => {
       capa: "https://covers.openlibrary.org/b/id/12345-M.jpg",
       status: "em_andamento",
       adicionadoEm: "2026-12-04T01:30:00+00:00",
+      statusDesde: "2026-12-05T13:00:00+00:00",
+      nota: null,
+      favorito: true,
     });
   });
 });
