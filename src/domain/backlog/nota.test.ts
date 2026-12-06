@@ -59,4 +59,15 @@ describe("textoDaNota", () => {
     // Assert
     expect(texto).toBe("4 estrelas e meia");
   });
+
+  it("textoDaNota_Com1_MeiaEstrela", () => {
+    // Arrange: sem nenhuma inteira, não é "0 estrelas e meia"
+    const nota = 1;
+
+    // Act
+    const texto = textoDaNota(nota);
+
+    // Assert
+    expect(texto).toBe("meia estrela");
+  });
 });
