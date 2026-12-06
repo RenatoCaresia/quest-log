@@ -3,11 +3,12 @@
 // As Server Actions do backlog, que a tela chama. Cada uma é um endpoint público do app:
 // a sessão vem dos cookies, e o banco recusa o que não for da própria pessoa.
 import { revalidatePath } from "next/cache";
+import { notaValida } from "@/domain/backlog/nota";
 import { STATUS, type StatusDoItem } from "@/domain/backlog/status";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import type { ResultadoDeAdicionar } from "./adicionar";
-import { adicionar, mudarStatus, tirar } from "./servidor";
+import { adicionar, darNota, marcarFavorito, mudarStatus, tirar } from "./servidor";
 
 export async function adicionarAoBacklog(
   resultado: ResultadoDaBusca,
@@ -29,4 +30,24 @@ export async function mudarStatusDoItem(idNaFonte: string, para: StatusDoItem): 
   return {};
 }
 
+/** Dá ou troca a nota pela página do item (QL-04). */
+export async function darNotaAoItem(idNaFonte: string, nota: number): Promise<{ erro?: string }> {
+  if (!notaValida(nota)) return { erro: ERRO_DA_NOTA };
+  const deu = await darNota(await criarClienteDoServidor(), idNaFonte, nota);
+  if (!deu) return { erro: ERRO_DA_NOTA };
+  revalidatePath("/backlog", "layout");
+  return {};
+}
+
+/** Marca ou desmarca o favorito, no card ou na página do item (QL-04). */
+export async function marcarFavoritoDoItem(idNaFonte: string, favorito: boolean): Promise<{ erro?: string }> {
+  if (typeof favorito !== "boolean") return { erro: ERRO_DO_FAVORITO };
+  const deu = await marcarFavorito(await criarClienteDoServidor(), idNaFonte, favorito);
+  if (!deu) return { erro: ERRO_DO_FAVORITO };
+  revalidatePath("/backlog", "layout");
+  return {};
+}
+
 const ERRO_DE_STATUS = "Não deu para mudar o status agora. Tente de novo.";
+const ERRO_DA_NOTA = "Não deu para salvar a nota agora. Tente de novo.";
+const ERRO_DO_FAVORITO = "Não deu para mudar o favorito agora. Tente de novo.";
