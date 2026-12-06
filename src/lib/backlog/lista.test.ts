@@ -48,3 +48,16 @@ describe("rotuloDoItem", () => {
     expect(rotulo).toBe("Duna, livro, Frank Herbert · 1965, Lendo");
   });
 });
+
+describe("rotuloDoItem, com a data", () => {
+  it("rotuloDoItem_ComOStatusEAData_LeOMesmoQueOCardMostra", () => {
+    // Arrange: o texto que o card mostra, já no fuso de quem usa (QL-04)
+    const status = "Lendo · desde 12 de novembro";
+
+    // Act
+    const rotulo = rotuloDoItem(itemDaLinha(LINHA), status);
+
+    // Assert
+    expect(rotulo).toBe("Duna, livro, Frank Herbert · 1965, Lendo · desde 12 de novembro");
+  });
+});
