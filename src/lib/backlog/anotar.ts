@@ -10,6 +10,13 @@ export type Anotacoes = {
   aoSair: (idNaFonte: string) => void;
 };
 
-export function acoesQueAnotam(acoes: AcoesDoBacklog, _anotacoes: Anotacoes): AcoesDoBacklog {
-  return acoes;
+export function acoesQueAnotam(acoes: AcoesDoBacklog, anotacoes: Anotacoes): AcoesDoBacklog {
+  return {
+    async adicionar(resultado) {
+      const resposta = await acoes.adicionar(resultado);
+      anotacoes.aoEntrar(resultado);
+      return resposta;
+    },
+    tirar: acoes.tirar,
+  };
 }
