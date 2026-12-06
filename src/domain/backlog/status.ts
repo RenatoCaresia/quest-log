@@ -26,5 +26,5 @@ const EM_ANDAMENTO: Record<Midia, string> = {
 
 /** Se o item pode ir de um status para outro (tabela de docs/regras-do-jogo.md, decidida em 01/12/2026). */
 export function podeMudarDeStatus(_de: StatusDoItem, _para: StatusDoItem): boolean {
-  return false;
+  return true;
 }
