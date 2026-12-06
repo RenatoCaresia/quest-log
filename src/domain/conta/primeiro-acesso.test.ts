@@ -12,4 +12,15 @@ describe("precisaDoPrimeiroAcesso", () => {
     // Assert
     expect(precisa).toBe(true);
   });
+
+  it("precisaDoPrimeiroAcesso_Com3ItensESemTerPulado_VaiParaOInicio", () => {
+    // Arrange
+    const situacao = { itens: 3, pulou: false };
+
+    // Act
+    const precisa = precisaDoPrimeiroAcesso(situacao);
+
+    // Assert
+    expect(precisa).toBe(false);
+  });
 });
