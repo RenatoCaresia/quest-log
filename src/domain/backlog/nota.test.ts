@@ -12,4 +12,15 @@ describe("notaValida", () => {
     // Assert
     expect(valida).toBe(true);
   });
+
+  it("notaValida_Com0_ERecusada", () => {
+    // Arrange: abaixo de meia estrela
+    const nota = 0;
+
+    // Act
+    const valida = notaValida(nota);
+
+    // Assert
+    expect(valida).toBe(false);
+  });
 });
