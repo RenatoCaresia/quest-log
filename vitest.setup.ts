@@ -7,3 +7,16 @@ import { afterEach } from "vitest";
 afterEach(() => {
   cleanup();
 });
+
+// O jsdom ainda não abre um <dialog> como modal (a folha "Mostrar" do Backlog, QL-04). Aqui ele
+// só abre e fecha, avisando "close" como o navegador; o foco preso fica para o Playwright.
+if (typeof HTMLDialogElement !== "undefined" && !HTMLDialogElement.prototype.showModal) {
+  HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+    if (!this.open) return;
+    this.open = false;
+    this.dispatchEvent(new Event("close"));
+  };
+}

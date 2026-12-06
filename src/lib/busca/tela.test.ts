@@ -137,6 +137,18 @@ describe("rotuloDoFiltro", () => {
     // Assert
     expect(rotulo).toBe(esperado);
   });
+
+  // No Backlog (QL-04), o selo conta itens, e não resultados.
+  it.each<[number, string]>([
+    [1, "Livros: 1 item"],
+    [3, "Livros: 3 itens"],
+  ])("rotuloDoFiltro_NoBacklogCom %i_Diz '%s'", (quantos, esperado) => {
+    // Act
+    const rotulo = rotuloDoFiltro("livro", quantos, false, ["item", "itens"]);
+
+    // Assert
+    expect(rotulo).toBe(esperado);
+  });
 });
 
 // Tabela do Esquema "Uma fonte fora do ar ou demorando", mais os casos de nenhuma e de todas.
