@@ -41,6 +41,7 @@ function anoNoFuso(instante: string, fuso: string): number {
 }
 
 /** Os anos de "Concluídos em": os que têm alguma conclusão, sem repetir, do mais novo ao mais antigo. */
-export function anosDeConclusao(_itens: readonly ItemFiltravel[], _fuso: string): number[] {
-  return [];
+export function anosDeConclusao(itens: readonly ItemFiltravel[], fuso: string): number[] {
+  const anos = new Set(itens.filter((item) => item.status === "concluido").map((item) => anoNoFuso(item.statusDesde, fuso)));
+  return [...anos].sort((a, b) => b - a);
 }
