@@ -1,4 +1,5 @@
 // A lista do Backlog (QL-03) e os itens com status, nota e favorito (QL-04).
+import { textoDaNota } from "@/domain/backlog/nota";
 import { nomeDoStatus, type StatusDoItem } from "@/domain/backlog/status";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
 import { detalheDaCapa, nomeDaMidia } from "@/lib/busca/tela";
@@ -56,7 +57,13 @@ export function itemDaLinha(linha: LinhaDoBacklog): ItemDoBacklog {
  * texto do status que o card mostra ("Lendo · desde 12 de novembro"), lê o mesmo que se vê.
  */
 export function rotuloDoItem(item: ItemDoBacklog, statusComData?: string): string {
-  return [item.titulo, nomeDaMidia(item.midia), detalheDaCapa(item), statusComData ?? nomeDoStatus(item.status, item.midia)]
+  return [
+    item.titulo,
+    nomeDaMidia(item.midia),
+    detalheDaCapa(item),
+    statusComData ?? nomeDoStatus(item.status, item.midia),
+    item.nota !== null ? `nota ${textoDaNota(item.nota)}` : "",
+  ]
     .filter(Boolean)
     .join(", ");
 }
