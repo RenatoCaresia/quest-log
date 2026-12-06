@@ -26,13 +26,25 @@ export async function sair(page: Page) {
   await page.getByRole("button", { name: "Sair" }).click();
 }
 
-/** Cria uma conta pela tela e confirma pelo link do e-mail. Termina logado, no Início. */
-export async function criarContaConfirmada(page: Page, email = emailNovo()) {
+/**
+ * Cria uma conta pela tela e confirma pelo link do e-mail. A conta nova passa pelo primeiro
+ * acesso (S2-01): por padrão o teste escolhe "Agora não" e termina logado, no Início; com
+ * { primeiroAcesso: "ficar" }, termina no primeiro acesso, sem nada no backlog.
+ */
+export async function criarContaConfirmada(
+  page: Page,
+  email = emailNovo(),
+  { primeiroAcesso = "pular" }: { primeiroAcesso?: "pular" | "ficar" } = {},
+) {
   await page.goto("/criar-conta");
   await preencherEEnviar(page, email, "Criar conta");
   await expect(page.getByRole("heading", { name: "Confirme seu e-mail" })).toBeVisible();
 
   await page.goto(await linkDoEmail(email));
-  await expect(page).toHaveURL(/\/inicio$/);
+  await expect(page).toHaveURL(/\/primeiro-acesso$/);
+  if (primeiroAcesso === "pular") {
+    await page.getByRole("button", { name: "Agora não" }).click();
+    await expect(page).toHaveURL(/\/inicio$/);
+  }
   return email;
 }

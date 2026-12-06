@@ -27,6 +27,11 @@ type Props = {
   acoes?: AcoesDoBacklog;
   /** O termo do endereço, que chega depois da tela (ver BuscarOTermoDoEndereco). */
   children?: ReactNode;
+  /**
+   * Dentro de outra tela (o primeiro acesso, S2-01): sem o título "Buscar", porque a página
+   * já tem o dela, e com o campo também no computador, onde não há a estante lá em cima.
+   */
+  dentroDeOutraTela?: boolean;
 };
 
 /** Quem chega pelo endereço (?q=) entrega o termo à tela por aqui. */
@@ -49,7 +54,7 @@ export function BuscarOTermoDoEndereco({ termo }: { termo: string }) {
  * fitas. No computador, o campo fica na estante lá em cima, e esta tela mostra todas as
  * fitas do "Ver todas". Critérios em docs/features/ql-02-busca.feature.
  */
-export function TelaDeBusca({ termoInicial = "", pedir, acoes, children }: Props) {
+export function TelaDeBusca({ termoInicial = "", pedir, acoes, children, dentroDeOutraTela = false }: Props) {
   const [filtro, setFiltro] = useState<Midia | null>(null);
   const { estado, resposta, digitar, tentarDeNovo } = useBusca({ termoInicial, pedir });
   const backlog = useBacklogDaBusca(acoes);
@@ -86,12 +91,14 @@ export function TelaDeBusca({ termoInicial = "", pedir, acoes, children }: Props
 
   return (
     <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-4">
-      <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-0.5px] md:text-titulo md:tracking-[-1px]">
-        Buscar
-      </h1>
+      {!dentroDeOutraTela && (
+        <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-0.5px] md:text-titulo md:tracking-[-1px]">
+          Buscar
+        </h1>
+      )}
 
-      {/* No computador, quem busca é o campo da estante, lá em cima. */}
-      <div className="flex flex-col gap-2 md:hidden">
+      {/* No computador, quem busca é o campo da estante, lá em cima (menos dentro de outra tela). */}
+      <div className={`flex flex-col gap-2 ${dentroDeOutraTela ? "" : "md:hidden"}`}>
         <label htmlFor="campo-da-tela-de-busca" className="text-xs font-bold tracking-[3px] text-texto-2 uppercase">
           Filme, série, jogo ou livro
         </label>

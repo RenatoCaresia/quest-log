@@ -1139,6 +1139,11 @@ body {
     }
   }
 
+  /* No primeiro acesso não há barra de fitas: o aviso fica logo acima do contador (S2-01). */
+  .primeiro-acesso .aviso-do-backlog-lugar {
+    bottom: 112px;
+  }
+
   .aviso-do-backlog {
     display: flex;
     width: 100%;
