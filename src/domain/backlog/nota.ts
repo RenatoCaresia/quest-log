@@ -7,5 +7,5 @@ export const NOTA_MAXIMA = 10;
 
 /** Se a nota pode ser gravada. */
 export function notaValida(nota: number): boolean {
-  return nota >= NOTA_MINIMA && nota <= NOTA_MAXIMA;
+  return Number.isInteger(nota) && nota >= NOTA_MINIMA && nota <= NOTA_MAXIMA;
 }
