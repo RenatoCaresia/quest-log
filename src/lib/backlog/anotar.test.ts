@@ -63,4 +63,16 @@ describe("acoesQueAnotam", () => {
     expect(anotacoes.aoSair).toHaveBeenCalledWith(DUNA.id);
     expect(desfez).toBe(true);
   });
+
+  it("tirar_ServidorNaoDesfez_ContinuaContando", async () => {
+    // Arrange: o item continua no backlog, então continua nas vagas e no contador
+    const anotacoes = anotacoesDeMentira();
+    const acoes = acoesQueAnotam(acoesQueRespondem({ tirar: false }), anotacoes);
+
+    // Act
+    await acoes.tirar(DUNA.id);
+
+    // Assert
+    expect(anotacoes.aoSair).not.toHaveBeenCalled();
+  });
 });
