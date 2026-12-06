@@ -56,4 +56,15 @@ describe("podeMudarDeStatus", () => {
     // Assert
     expect(pode).toBe(false);
   });
+
+  it("podeMudarDeStatus_DeConcluidoParaQuero_NaoPode", () => {
+    // Arrange: de Concluído, só desmarcando
+    const de = "concluido";
+
+    // Act
+    const pode = podeMudarDeStatus(de, "quero");
+
+    // Assert
+    expect(pode).toBe(false);
+  });
 });
