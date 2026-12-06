@@ -1,0 +1,15 @@
+// Quem precisa saber o que entrou no backlog por uma tela (o contador do primeiro acesso,
+// S2-01) envolve as ações do backlog com estas: o resto da busca continua igual.
+import type { ResultadoDaBusca } from "@/lib/busca/resultado";
+import type { AcoesDoBacklog } from "./na-busca";
+
+export type Anotacoes = {
+  /** Um item entrou no backlog agora. */
+  aoEntrar: (resultado: ResultadoDaBusca) => void;
+  /** Um item saiu do backlog (o Desfazer). */
+  aoSair: (idNaFonte: string) => void;
+};
+
+export function acoesQueAnotam(acoes: AcoesDoBacklog, _anotacoes: Anotacoes): AcoesDoBacklog {
+  return acoes;
+}
