@@ -32,4 +32,15 @@ describe("filtrarBacklog", () => {
     // Assert
     expect(ids(visiveis)).toEqual(["duna", "hobbit"]);
   });
+
+  it("filtrarBacklog_ComStatusConcluido_DevolveSoOsConcluidos", () => {
+    // Arrange
+    const itens = [item("duna", { status: "em_andamento" }), item("hobbit", { status: "concluido" }), item("hades")];
+
+    // Act
+    const visiveis = filtrarBacklog(itens, { ...SEM_FILTROS, status: "concluido" }, SAO_PAULO);
+
+    // Assert
+    expect(ids(visiveis)).toEqual(["hobbit"]);
+  });
 });
