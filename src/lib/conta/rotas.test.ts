@@ -24,6 +24,17 @@ describe("destinoDaRota", () => {
     expect(destino).toBe("/entrar?proximo=%2Fbusca");
   });
 
+  it("destinoDaRota_PrimeiroAcessoSemLogin_VaiParaEntrar", () => {
+    // Arrange: o primeiro acesso (S2-01) adiciona ao backlog, então exige conta
+    const situacao = { caminho: "/primeiro-acesso", logado: false };
+
+    // Act
+    const destino = destinoDaRota(situacao);
+
+    // Assert
+    expect(destino).toBe("/entrar?proximo=%2Fprimeiro-acesso");
+  });
+
   it("destinoDaRota_ApresentacaoSemLogin_Segue", () => {
     // Arrange: a página / é pública (decisão da S1-02)
     const situacao = { caminho: "/", logado: false };
