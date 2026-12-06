@@ -2,47 +2,26 @@ import { describe, expect, it } from "vitest";
 import { notaValida } from "./nota";
 
 describe("notaValida", () => {
-  it("notaValida_Com1_MeiaEstrelaEValida", () => {
+  // Os valores-limite do Gherkin ("Valores-limite da nota"), guardada de 1 a 10, e o que não
+  // é número inteiro (quem chamar a ação por fora pode mandar qualquer coisa).
+  it.each([
+    [0, false],
+    [1, true],
+    [2, true],
+    [9, true],
+    [10, true],
+    [11, false],
+    [-1, false],
+    [2.5, false],
+    [Number.NaN, false],
+  ])("notaValida_Com%s_%s", (nota, esperado) => {
     // Arrange
-    const nota = 1;
+    const gravada = nota;
 
     // Act
-    const valida = notaValida(nota);
+    const valida = notaValida(gravada);
 
     // Assert
-    expect(valida).toBe(true);
-  });
-
-  it("notaValida_Com0_ERecusada", () => {
-    // Arrange: abaixo de meia estrela
-    const nota = 0;
-
-    // Act
-    const valida = notaValida(nota);
-
-    // Assert
-    expect(valida).toBe(false);
-  });
-
-  it("notaValida_Com11_ERecusada", () => {
-    // Arrange: acima de 5 estrelas
-    const nota = 11;
-
-    // Act
-    const valida = notaValida(nota);
-
-    // Assert
-    expect(valida).toBe(false);
-  });
-
-  it("notaValida_ComUmQuebrado_ERecusada", () => {
-    // Arrange: de meia em meia estrela, então a nota guardada é sempre inteira
-    const nota = 2.5;
-
-    // Act
-    const valida = notaValida(nota);
-
-    // Assert
-    expect(valida).toBe(false);
+    expect(valida).toBe(esperado);
   });
 });
