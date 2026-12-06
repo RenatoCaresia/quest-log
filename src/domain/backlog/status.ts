@@ -1,8 +1,9 @@
 // Os status de um item do backlog (docs/regras-do-jogo.md, "Status de um item").
 import type { Midia } from "@/lib/busca/resultado";
 
-/** Os cinco status, como o banco guarda (supabase/migrations/…_itens_do_backlog.sql). */
-export type StatusDoItem = "quero" | "em_andamento" | "pausado" | "concluido" | "abandonado";
+/** Os cinco status, como o banco guarda (supabase/migrations/…_itens_do_backlog.sql), na ordem da tabela. */
+export const STATUS = ["quero", "em_andamento", "pausado", "concluido", "abandonado"] as const;
+export type StatusDoItem = (typeof STATUS)[number];
 
 /** O nome do status na tela. Em andamento aparece com o nome da mídia: Lendo, Assistindo ou Jogando. */
 export function nomeDoStatus(status: StatusDoItem, midia: Midia): string {
@@ -35,6 +36,6 @@ export function podeMudarDeStatus(de: StatusDoItem, para: StatusDoItem): boolean
 }
 
 /** Para onde o item pode ir, na ordem em que a página do item mostra. */
-export function statusPossiveis(_de: StatusDoItem): StatusDoItem[] {
-  return [];
+export function statusPossiveis(de: StatusDoItem): StatusDoItem[] {
+  return STATUS.filter((para) => podeMudarDeStatus(de, para));
 }
