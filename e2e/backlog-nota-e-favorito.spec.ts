@@ -1,0 +1,69 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { contaComDuna, mudarStatusPara } from "./apoio/backlog";
+
+// Gerenciar o backlog, parte da nota e do favorito (QL-04): docs/features/ql-04-backlog.feature.
+
+test("backlog: o coração marca e desmarca o favorito, e fica gravado", async ({ page }) => {
+  await contaComDuna(page);
+  await page.goto("/backlog");
+  const coracao = page.getByRole("button", { name: "Favorito: Duna" });
+
+  await test.step("tocar no coração do card favorita", async () => {
+    await expect(coracao).toHaveAttribute("aria-pressed", "false");
+    await coracao.click();
+    await expect(coracao).toHaveAttribute("aria-pressed", "true");
+    await page.reload();
+    await expect(coracao).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("link", { name: /^Duna, .*, favorito$/ })).toBeVisible();
+  });
+
+  await test.step("tocar de novo desfavorita", async () => {
+    await coracao.click();
+    await expect(coracao).toHaveAttribute("aria-pressed", "false");
+    await page.reload();
+    await expect(coracao).toHaveAttribute("aria-pressed", "false");
+  });
+});
+
+test("backlog: a nota só existe em item concluído, troca sem voltar a sem nota, e some ao desmarcar", async ({ page }) => {
+  await contaComDuna(page);
+  await page.goto("/backlog/ol-OL893415W");
+  const nota = page.getByRole("group", { name: "Sua nota" });
+
+  await test.step("um item que não está concluído não tem nota", async () => {
+    await expect(page.getByRole("heading", { name: "Duna", level: 1 })).toBeVisible();
+    await expect(nota).toHaveCount(0);
+  });
+
+  await test.step("ao concluir, aparecem as estrelas, sem nenhuma marcada", async () => {
+    await mudarStatusPara(page, "Concluído");
+    await expect(nota).toBeVisible();
+    await expect(nota.getByRole("radio")).toHaveCount(10);
+    await expect(nota.getByRole("radio", { checked: true })).toHaveCount(0);
+  });
+
+  await test.step("dar 4 estrelas e meia: fica gravada e aparece no card", async () => {
+    await nota.getByRole("radio", { name: "4 estrelas e meia" }).check();
+    await page.reload();
+    await expect(nota.getByRole("radio", { name: "4 estrelas e meia" })).toBeChecked();
+    const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+    expect(axe.violations.map((violacao) => violacao.id)).toEqual([]);
+    await page.goto("/backlog");
+    await expect(page.getByRole("link", { name: /^Duna, .*Concluído · em .*, nota 4 estrelas e meia$/ })).toBeVisible();
+  });
+
+  await test.step("trocar para 3 estrelas", async () => {
+    await page.goto("/backlog/ol-OL893415W");
+    await nota.getByRole("radio", { name: "3 estrelas", exact: true }).check();
+    await page.reload();
+    await expect(nota.getByRole("radio", { name: "3 estrelas", exact: true })).toBeChecked();
+  });
+
+  await test.step("desmarcar a conclusão apaga a nota", async () => {
+    await mudarStatusPara(page, "Desmarcar conclusão");
+    await expect(nota).toHaveCount(0);
+    await page.goto("/backlog");
+    await expect(page.getByRole("link", { name: /^Duna, .*Lendo · desde [^,]*$/ })).toBeVisible();
+  });
+});
