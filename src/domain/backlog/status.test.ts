@@ -45,4 +45,15 @@ describe("podeMudarDeStatus", () => {
     // Assert
     expect(pode).toBe(false);
   });
+
+  it("podeMudarDeStatus_DeAbandonadoParaPausado_NaoPode", () => {
+    // Arrange: Pausado só vem de Em andamento
+    const de = "abandonado";
+
+    // Act
+    const pode = podeMudarDeStatus(de, "pausado");
+
+    // Assert
+    expect(pode).toBe(false);
+  });
 });
