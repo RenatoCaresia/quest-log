@@ -1,0 +1,124 @@
+@AGENTS.md
+
+# Quest Log: como trabalhamos
+
+O Quest Log é um backlog gamificado de filmes, séries, jogos e livros: o projeto de portfólio do Renato Caresia, pela Astralyze, a empresa dele. Escreva tudo em português do Brasil: conversa, código, testes, commits e docs. O Renato prefere que o Claude execute, e não que explique como fazer.
+
+Este arquivo resume os acordos feitos com o Renato desde a Sprint 0. Quando um acordo novo aparecer, ele entra aqui no mesmo PR.
+
+## Estratégia atual (desde 05/12/2026)
+
+Terminar o MVP funcional primeiro e cuidar do design aos poucos, em rodadas de acabamento.
+
+- Telas novas usam os componentes, os tokens e o checklist de design que já existem, sem explorações de visual.
+- Ideias de design viram uma lista para as rodadas de acabamento.
+- O que estiver quebrado se corrige na hora.
+
+## Antes de codar: o Gherkin
+
+- Toda funcionalidade começa por um Gherkin em português, escrito **com o Renato** e aprovado por ele antes de qualquer código (`docs/features/`, modelo em `docs/features/_modelo.feature`).
+- Uma decisão de regra que não estiver escrita em lugar nenhum é perguntada antes de escrever o Gherkin, com a opção recomendada primeiro.
+- As decisões do Renato vão para a história em `docs/backlog/<id>.md`, com a data.
+
+## Regras do jogo
+
+`docs/regras-do-jogo.md` é a fonte da verdade da gamificação: XP, níveis, status, conquistas, quests e metas.
+
+**Não invente regras de gamificação.** Se um valor ou um comportamento não estiver definido lá, pergunte ao Renato e registre a resposta no arquivo antes do TDD.
+
+## TDD e testes
+
+A estratégia completa está em `docs/testes.md`. O essencial:
+
+- **Regras de negócio** (`src/domain/`, funções puras) nascem de TDD:
+  - **Red:** UM teste falhando pelo motivo certo (a asserção, e não um erro de import ou de compilação).
+  - **Green:** o mínimo para passar.
+  - **Refactor:** só com tudo verde.
+  - Cada fase é um commit (`red:`, `green:`, `refactor:`). **Mostre ao Renato a saída do teste no Red e no Green.**
+- **Componentes de tela** entram como commits `feat:` seguidos de `test:`.
+- **Todo bug vira primeiro um teste que falha**, e a correção é um `fix:`.
+- **Nome dos testes:** `metodo_Cenario_ResultadoEsperado`, com comentários Arrange / Act / Assert.
+- **Cobertura dos limites:** valores-limite (o valor exato, um abaixo e um acima) e tabelas de decisão com uma linha por célula (`it.each`).
+- **Ferramentas:**
+  - APIs externas simuladas com MSW.
+  - Ponta a ponta com Playwright e axe, nos projetos `chromium` e `celular`.
+  - Banco com pgTAP em `supabase/tests/database/`.
+- **Teste instável é problema a corrigir.** Nunca rode de novo até passar.
+
+Comandos (os mesmos do CI):
+
+```
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npx supabase start          # Supabase local, precisa do Docker
+npx supabase test db        # testes do banco
+npm run test:e2e            # ponta a ponta, com o app apontando para o Supabase local
+```
+
+Rode o que a mudança toca antes de subir. O CI confere tudo de novo em cada PR.
+
+## Commits, PRs e prévias
+
+- **Prefixos dos commits:** `red:`, `green:`, `refactor:`, `test:`, `feat:`, `fix:`, `docs:`, `ci:`, `chore:`.
+- **Um branch por fatia** (`feat/…`, `fix/…`, `docs/…`), nunca direto no `main`, e um PR por fatia. Nada de force push.
+- **Corpo do PR** segundo o modelo (`.github/pull_request_template.md`): o que muda, testes, checklist de design e um "Para testar na prévia" com passos numerados.
+- **Prévia:** a Vercel gera uma prévia por PR, em `https://quest-log-git-<branch>-caresia-labs.vercel.app`. O Renato testa todas as mudanças na prévia antes de aprovar.
+- **Juntar:** só junte um PR quando o Renato mandar juntar. Depois de juntado, lembre ele de rodar `git switch main`, `git pull` e `git branch -d <branch>`.
+- **Fim de etapa:** uma etapa grande termina com um parágrafo "📘 Conceito aplicado", explicando o conceito usado.
+
+## Banco (Supabase)
+
+- **Migrations:** cada uma em `supabase/migrations/`, com o teste pgTAP antes, em `supabase/tests/database/`. O banco garante as regras (RLS, permissões por coluna, gatilhos), e não só a tela: uma Server Action é um endpoint público.
+- **Ambientes:** a prévia usa o projeto **quest-log-staging** (`fibqzdsbnmxihfzvqhil`), e a produção usa o outro projeto.
+- **Antes de testar a prévia de um PR com migration:** o Renato aplica no staging, no próprio terminal, **com o branch do PR baixado** (`git fetch` e `git switch <branch>`):
+  ```
+  npx supabase link --project-ref fibqzdsbnmxihfzvqhil
+  npx supabase migration list --remote
+  npx supabase db push --remote
+  ```
+  Na CLI v3, `db push` sem `--remote` vai para o Supabase local.
+- **Antes de juntar um PR com migration:** a mesma coisa na produção, porque a Vercel publica o `main` assim que o PR é juntado. Depois, o terminal volta a ser ligado ao staging.
+- **A senha do banco** é digitada só pelo Renato, no terminal dele.
+
+## Next.js 16 (leia `node_modules/next/dist/docs/` antes de mexer)
+
+- **`cacheComponents` ligado:** dado de quem entrou fica dentro de `<Suspense>`, com `await connection()`.
+- **Rotas com parâmetro:** a barra do app lê o endereço (`usePathname`). Uma página toda dinâmica usa `export const instant = false`, como em `src/app/(app)/backlog/[id]/page.tsx`.
+- **`redirect()` dentro de `Suspense`:** funciona. Mas um `Link` para uma página que já desviou pode reaproveitar o desvio guardado no navegador. Veja o `<a>` do "Ir para o Início" no primeiro acesso.
+
+## Design
+
+- **Referências:** princípios em `docs/principios-de-design.md`, com o checklist no modelo de PR, e identidade visual em `docs/identidade-visual.md` (cores, fitas VHS, coração ametista, estrelas).
+- **Escalas:** espaço 4, 8, 12, 16, 24, 32, 40, 48 e 64 (`var(--espaco-N)` e as classes do Tailwind); texto pelos tokens `text-micro` a `text-display`.
+- **Alvos de toque:** pelo menos 44 px.
+- **Acessibilidade:** a cor nunca vai sozinha, o foco é sempre visível, e o leitor de tela lê o mesmo que se vê.
+- **Wireframes:** no canvas de design (links em `docs/wireframes.md`).
+
+## Segurança
+
+- Nunca mande chaves nem senhas no chat; cubra as chaves nos prints.
+- Segredos só no `.env.local` e nas variáveis de ambiente da Vercel. As chaves de API ficam na máquina do Renato.
+- O Claude nunca digita senhas nem códigos de verificação.
+- Pergunte antes de comentar em PRs ou de fechar PRs no repositório.
+- O arquivo da fonte Star Avenue nunca entra no repositório.
+- Não rode `npm audit fix --force`.
+- Mudanças de configuração (Vercel, Supabase, GitHub, CI) precisam do OK explícito do Renato.
+- Downloads precisam de permissão explícita.
+
+## Onde paramos (atualize ao fechar cada história)
+
+- **Sprints 0 a 2:** concluídas.
+- **Sprint 3, em andamento:**
+  - **QL-04 (gerenciar o backlog):**
+    - Juntadas as partes 1 (status e página do item, #93) e 2 (nota e favorito, #94).
+    - **Falta a parte 3, os filtros** de mídia, status, favoritos e "Concluídos em", no fuso de quem usa. O Gherkin já está aprovado em `docs/features/ql-04-backlog.feature`, na regra "os filtros de mídia, status, favoritos e ano se combinam". Os wireframes são o W-05 e o celular 05.
+  - **Depois:** QL-05 (XP e níveis), QL-10 (progresso dentro do item) e QL-11 (em alta na busca).
+- **Sprint 4:** QL-06 (conquistas) e QL-07 (side quests e metas).
+- **Sprint 5:** QL-08 (Início e Perfil) e QL-09 (stories).
+- **Depois do MVP:** as ideias das issues #54 a #67.
+- **Pendências antigas:**
+  - testar a barra (S2-02) num celular de verdade;
+  - as ações da retrospectiva;
+  - atualizar a CLI do Supabase (v3.5).
