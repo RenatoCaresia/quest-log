@@ -67,4 +67,15 @@ describe("podeMudarDeStatus", () => {
     // Assert
     expect(pode).toBe(false);
   });
+
+  it("podeMudarDeStatus_ParaOMesmoStatus_NaoPode", () => {
+    // Arrange: a diagonal da tabela ("—") não é uma mudança
+    const de = "quero";
+
+    // Act
+    const pode = podeMudarDeStatus(de, "quero");
+
+    // Assert
+    expect(pode).toBe(false);
+  });
 });
