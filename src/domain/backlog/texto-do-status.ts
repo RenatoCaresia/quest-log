@@ -14,6 +14,8 @@ export function textoDoStatus(item: StatusComData, relogio: Relogio): string {
     day: "numeric",
     month: "long",
     ...(outroAno ? { year: "numeric" } : {}),
-  }).format(item.desde);
+  })
+    .format(item.desde)
+    .replace(/^1 de/, "1º de");
   return `${nomeDoStatus(item.status, item.midia)} · desde ${data}`;
 }
