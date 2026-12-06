@@ -1349,7 +1349,10 @@ body {
     inset: 0;
   }
 
+  /* Cada rádio (escondido, só para o leitor de tela) fica dentro da sua própria metade de
+     estrela, e não no canto do grupo, em cima de outra metade. */
   .dar-nota-opcao {
+    position: relative;
     cursor: pointer;
   }
 
