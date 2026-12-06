@@ -3,5 +3,5 @@
 
 /** Se a nota pode ser gravada. */
 export function notaValida(_nota: number): boolean {
-  return false;
+  return true;
 }
