@@ -37,4 +37,15 @@ describe("textoDaNota", () => {
     // Assert
     expect(texto).toBe("1 estrela");
   });
+
+  it("textoDaNota_Com10_CincoEstrelas", () => {
+    // Arrange
+    const nota = 10;
+
+    // Act
+    const texto = textoDaNota(nota);
+
+    // Assert
+    expect(texto).toBe("5 estrelas");
+  });
 });
