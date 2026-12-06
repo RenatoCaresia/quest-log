@@ -74,4 +74,15 @@ describe("filtrarBacklog", () => {
     // Assert
     expect(ids(visiveis)).toEqual(aparece ? ["hobbit"] : []);
   });
+
+  it("filtrarBacklog_MesmoInstanteEmUtc_JaEstaNoAnoSeguinte", () => {
+    // Arrange: 23h59 de 31/12/2026 em São Paulo são 2h59 de 1º/1/2027 em UTC
+    const itens = [item("hobbit", { status: "concluido", statusDesde: "2027-01-01T02:59:59Z" })];
+
+    // Act
+    const visiveis = filtrarBacklog(itens, { ...SEM_FILTROS, ano: 2027 }, "UTC");
+
+    // Assert
+    expect(ids(visiveis)).toEqual(["hobbit"]);
+  });
 });
