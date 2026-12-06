@@ -34,4 +34,15 @@ describe("podeMudarDeStatus", () => {
     // Assert
     expect(pode).toBe(true);
   });
+
+  it("podeMudarDeStatus_DeQueroParaPausado_NaoPode", () => {
+    // Arrange: não dá para pausar o que não começou
+    const de = "quero";
+
+    // Act
+    const pode = podeMudarDeStatus(de, "pausado");
+
+    // Assert
+    expect(pode).toBe(false);
+  });
 });
