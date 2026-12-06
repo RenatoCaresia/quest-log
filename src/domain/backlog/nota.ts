@@ -12,6 +12,7 @@ export function notaValida(nota: number): boolean {
 
 /** A nota em palavras, para o card e o leitor de tela: "4 estrelas e meia". */
 export function textoDaNota(nota: number): string {
+  if (nota === 1) return "meia estrela";
   const inteiras = Math.floor(nota / 2);
   const temMeia = nota % 2 === 1;
   const texto = `${inteiras} ${inteiras === 1 ? "estrela" : "estrelas"}`;
