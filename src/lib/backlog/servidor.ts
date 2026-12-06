@@ -53,3 +53,13 @@ export async function listarBacklog(supabase: Cliente): Promise<ItemDoBacklog[] 
   }
   return ((data ?? []) as LinhaDoBacklog[]).map(itemDaLinha);
 }
+
+/** Quantos itens há no backlog de quem entrou, sem trazer os itens; null se o banco não respondeu. */
+export async function contarBacklog(supabase: Cliente): Promise<number | null> {
+  const { count, error } = await supabase.from(TABELA).select("id_na_fonte", { count: "exact", head: true });
+  if (error) {
+    console.error("[Backlog] não deu para contar", { codigo: error.code });
+    return null;
+  }
+  return count ?? 0;
+}
