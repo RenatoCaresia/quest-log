@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense, type CSSProperties } from "react";
@@ -12,6 +11,7 @@ import { Coracao } from "../Coracao";
 import { StatusComData } from "../StatusComData";
 import { DarNota } from "./DarNota";
 import { MudarStatus } from "./MudarStatus";
+import { LinkDoBacklog, VoltarAoBacklog } from "./VoltarAoBacklog";
 
 export const metadata: Metadata = { title: "Item · Quest Log" };
 
@@ -25,9 +25,10 @@ export const instant = false;
 export default function PaginaDoItem({ params }: PageProps<"/backlog/[id]">) {
   return (
     <div className="mx-auto flex w-full max-w-[760px] flex-col gap-6">
-      <Link href="/backlog" className="voltar-ao-backlog">
-        <span aria-hidden="true">←</span> Backlog
-      </Link>
+      {/* Sem os filtros enquanto o endereço não é lido, e com eles logo depois. */}
+      <Suspense fallback={<LinkDoBacklog />}>
+        <VoltarAoBacklog />
+      </Suspense>
       <Suspense fallback={<p className="m-0 text-item text-texto-2">Rebobinando a fita…</p>}>
         <ItemDeQuemEntrou params={params} />
       </Suspense>

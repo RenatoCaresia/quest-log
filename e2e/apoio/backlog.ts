@@ -16,6 +16,24 @@ export async function contaComDuna(page: Page) {
   await expect(page.getByText("1 de 3 · faltam 2")).toBeVisible();
 }
 
+const HADES = { id: "igdb-113112", midia: "jogo", titulo: "Hades", tituloOriginal: null, ano: 2020, autoria: "Supergiant Games", capa: null, nota: null };
+
+/**
+ * Uma conta nova com "Duna" (livro) e "Hades" (jogo) no backlog, para os filtros (QL-04).
+ * Uma busca só traz os dois, como em primeiro-acesso.spec.ts: buscar de novo no meio não
+ * reabre a lista no computador. O adicionar grava de verdade no Supabase local.
+ */
+export async function contaComDunaEHades(page: Page) {
+  await criarContaConfirmada(page, undefined, { primeiroAcesso: "ficar" });
+  await page.route("**/api/busca?**", (rota) => rota.fulfill({ json: { resultados: [DUNA, HADES], foraDoAr: [] } }));
+  await page.getByRole("searchbox", { name: "Filme, série, jogo ou livro" }).fill("duna");
+  const fitas = page.getByRole("list", { name: "Fitas encontradas" });
+  await fitas.getByRole("button", { name: "Adicionar Duna (livro) ao backlog" }).click();
+  await expect(page.getByText("1 de 3 · faltam 2")).toBeVisible();
+  await fitas.getByRole("button", { name: "Adicionar Hades (jogo) ao backlog" }).click();
+  await expect(page.getByText("2 de 3 · falta 1")).toBeVisible();
+}
+
 /** Abre a lista de status da página do item e escolhe uma opção. */
 export async function mudarStatusPara(page: Page, opcao: string) {
   await page.getByRole("button", { name: "Mudar status" }).click();

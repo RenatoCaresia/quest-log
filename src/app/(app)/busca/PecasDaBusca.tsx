@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { Icone } from "@/components/Icone";
 import type { Midia } from "@/lib/busca/resultado";
-import { rotuloDoFiltro } from "@/lib/busca/tela";
+import { rotuloDoFiltro, type UnidadeDoFiltro } from "@/lib/busca/tela";
 import { INFO_DAS_MIDIAS, MIDIAS } from "./midias";
 
 // Peças que a tela de busca do celular e a prateleira do computador usam igual.
@@ -11,24 +11,30 @@ type PropsDosFiltros = {
   foraDoAr: readonly Midia[];
   filtro: Midia | null;
   aoEscolher: (midia: Midia) => void;
+  /** O que o selo conta, para o leitor de tela: "Livros: 3 resultados" ou "Livros: 3 itens". */
+  unidade?: UnidadeDoFiltro;
 };
 
-/** Um botão por mídia, com o número de resultados num selo; a mídia fora do ar fica tracejada. */
-export function FiltrosDeMidia({ contagem, foraDoAr, filtro, aoEscolher }: PropsDosFiltros) {
+/**
+ * Um botão por mídia, com o número num selo; a mídia fora do ar fica tracejada. A mídia sem
+ * nenhum item fica desligada, menos a escolhida, que sempre dá para desmarcar.
+ */
+export function FiltrosDeMidia({ contagem, foraDoAr, filtro, aoEscolher, unidade }: PropsDosFiltros) {
   return (
     <div role="group" aria-label="Filtrar por mídia" className="flex gap-2">
       {MIDIAS.map((midia) => {
         const info = INFO_DAS_MIDIAS[midia];
         const fora = foraDoAr.includes(midia);
         const quantos = contagem[midia];
+        const escolhida = filtro === midia;
         return (
           <button
             key={midia}
             type="button"
             className="filtro-de-midia"
-            aria-pressed={filtro === midia}
-            aria-label={rotuloDoFiltro(midia, quantos, fora)}
-            disabled={fora || quantos === 0}
+            aria-pressed={escolhida}
+            aria-label={rotuloDoFiltro(midia, quantos, fora, unidade)}
+            disabled={fora || (quantos === 0 && !escolhida)}
             data-fora-do-ar={fora || undefined}
             style={{ "--cor-da-midia": info.cor } as CSSProperties}
             onClick={() => aoEscolher(midia)}
