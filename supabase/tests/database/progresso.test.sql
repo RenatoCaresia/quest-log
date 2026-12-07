@@ -5,7 +5,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(99);
+select plan(103);
 
 insert into auth.users (id, email) values
   ('a0a0a0a0-0000-4000-8000-00000000000a', 'ana@teste.quest'),
@@ -399,6 +399,35 @@ select is(
   'tirar em 2027 um livro lido em 2026 não desconta as 50 páginas de outro livro'
 );
 select is(pg_temp.ano_da_ana(2026), '120 páginas e 0 episódios', 'e 2026 continua com 120');
+
+-- Voltar num livro também não desconta de outro: o A, que estava na 100 no fim de 2026, vai à
+-- 120 e volta à 90 em 2027, enquanto o B tem 50 páginas lidas.
+select pg_temp.livro_da_ana('em_andamento', null, 352);
+select pg_temp.como_a_ana($$update public.itens_do_backlog set pagina = 100$$);
+select pg_temp.datar_os_eventos_de_agora('2026-12-15 12:00:00-03');
+select pg_temp.como_a_ana($$update public.itens_do_backlog set pagina = 120 where id_na_fonte = 'ol-OL1W'$$);
+select pg_temp.como_a_ana($$update public.itens_do_backlog set pagina = 90 where id_na_fonte = 'ol-OL1W'$$);
+select pg_temp.como_a_ana($$insert into public.itens_do_backlog (id_na_fonte, midia, titulo) values ('ol-OL2W', 'livro', 'Outro livro')$$);
+select pg_temp.como_a_ana($$update public.itens_do_backlog set status = 'em_andamento', pagina = 50 where id_na_fonte = 'ol-OL2W'$$);
+select pg_temp.datar_os_eventos_de_agora('2027-01-10 12:00:00-03');
+select is(pg_temp.ano_da_ana(2027), '50 páginas e 0 episódios', 'voltar um livro em 2027 não desconta as 50 páginas de outro');
+select is(pg_temp.ano_da_ana(2026), '100 páginas e 0 episódios', 'e 2026 continua com 100');
+
+-- O mesmo com episódios: a série 1 estava em T2 · E5 no fim de 2026 e volta a T1 · E1 em 2027,
+-- enquanto a série 2 chega a T1 · E3.
+select pg_temp.serie_da_ana('em_andamento', null, null, '{10,8}');
+select pg_temp.como_a_ana($$update public.itens_do_backlog set temporada = 2, episodio = 5$$);
+select pg_temp.datar_os_eventos_de_agora('2026-12-15 12:00:00-03');
+select pg_temp.como_a_ana($$update public.itens_do_backlog set temporada = 1, episodio = 1 where id_na_fonte = 'tmdb-serie-1'$$);
+select pg_temp.como_a_ana($$insert into public.itens_do_backlog (id_na_fonte, midia, titulo) values ('tmdb-serie-2', 'serie', 'Outra série')$$);
+select pg_temp.como_a_ana(
+  $$update public.itens_do_backlog
+       set status = 'em_andamento', episodios_por_temporada = '{10}', temporada = 1, episodio = 3
+     where id_na_fonte = 'tmdb-serie-2'$$
+);
+select pg_temp.datar_os_eventos_de_agora('2027-01-10 12:00:00-03');
+select is(pg_temp.ano_da_ana(2027), '0 páginas e 3 episódios', 'voltar uma série em 2027 não desconta os 3 episódios de outra');
+select is(pg_temp.ano_da_ana(2026), '0 páginas e 15 episódios', 'e 2026 continua com 15');
 
 -- O ano é o do fuso de quem usa: 1h de 1º de janeiro em UTC ainda é 31 de dezembro em São Paulo.
 select pg_temp.livro_da_ana('em_andamento', null, 352);
