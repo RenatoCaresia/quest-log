@@ -3,6 +3,9 @@ import { defineConfig, devices } from "@playwright/test";
 // Testes de ponta a ponta (S1-03): o app de verdade, num navegador de verdade,
 // conversando com o Supabase local. Rodam com `npm run test:e2e`.
 const noCi = Boolean(process.env.CI);
+// O app roda do build (`npm run start`) no CI e no `npm run e2e:local`, que já fez o build.
+// Fora deles, usa o `npm run dev`, que compila cada página na primeira visita e é mais lento.
+const doBuild = noCi || Boolean(process.env.E2E_BUILD);
 
 export default defineConfig({
   testDir: "./e2e",
@@ -27,10 +30,10 @@ export default defineConfig({
     { name: "celular", use: { ...devices["Pixel 7"] } },
   ],
   webServer: {
-    // No CI, o build já foi feito antes; no seu computador, usa o `npm run dev` se ele já estiver rodando.
-    command: noCi ? "npm run start" : "npm run dev",
+    // Com o build, sobe o `npm run start`; sem ele, usa o `npm run dev` se já estiver rodando.
+    command: doBuild ? "npm run start" : "npm run dev",
     url: "http://localhost:3000",
-    reuseExistingServer: !noCi,
+    reuseExistingServer: !doBuild,
     timeout: 120_000,
   },
 });
