@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import type { StatusDoItem } from "@/domain/backlog/status";
 import type { ProgressoDoItem } from "@/domain/progresso/progresso";
-import { textoDaBarra, textoDoProgresso } from "./tela";
+import { progressoDoCard, textoDaBarra, textoDoProgresso } from "./tela";
 
 const livro = (pagina: number | null, totalDePaginas: number | null): ProgressoDoItem => ({ midia: "livro", pagina, totalDePaginas });
 const serie = (onde: { temporada: number; episodio: number } | null): ProgressoDoItem => ({ midia: "serie", onde, episodios: [10, 8] });
@@ -30,5 +31,27 @@ describe("textoDaBarra", () => {
 
     // Assert
     expect(texto).toBe("34%");
+  });
+});
+
+// Critérios em docs/features/ql-10-progresso.feature ("o card da lista do Backlog mostra o progresso").
+describe("progressoDoCard", () => {
+  it.each<[string, StatusDoItem, ProgressoDoItem | null, boolean]>([
+    ["LivroLendo_Mostra", "em_andamento", livro(120, 352), true],
+    ["LivroLendoSemOTotal_Mostra", "em_andamento", livro(40, null), true],
+    ["SerieAssistindo_Mostra", "em_andamento", serie({ temporada: 2, episodio: 5 }), true],
+    ["LivroPausado_Mostra", "pausado", livro(120, 352), true],
+    ["LivroAbandonado_Mostra", "abandonado", livro(120, 352), true],
+    ["LivroEmQuero_NaoMostra", "quero", livro(120, 352), false],
+    ["LivroConcluido_NaoMostra", "concluido", livro(352, 352), false],
+    ["LivroSemNenhumaPagina_NaoMostra", "em_andamento", livro(null, 352), false],
+    ["SerieSemNenhumEpisodio_NaoMostra", "em_andamento", serie(null), false],
+    ["FilmeOuJogo_NaoMostra", "em_andamento", null, false],
+  ])("progressoDoCard_%s", (_cenario, status, progresso, mostra) => {
+    // Act
+    const doCard = progressoDoCard({ status, progresso });
+
+    // Assert
+    expect(doCard).toBe(mostra ? progresso : null);
   });
 });
