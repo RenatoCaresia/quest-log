@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Midia } from "@/lib/busca/resultado";
-import { xpDeConcluir } from "./xp";
+import { xpDeConcluir, xpDoItem } from "./xp";
 
 // Critérios em docs/features/ql-05-xp-e-niveis.feature.
 describe("xpDeConcluir", () => {
@@ -24,5 +24,15 @@ describe("xpDeConcluir", () => {
 
     // Assert
     expect(xp).toBe(esperado);
+  });
+});
+
+describe("xpDoItem", () => {
+  it("xpDoItem_FilmeConcluidoSemNota_500", () => {
+    // Act
+    const xp = xpDoItem({ midia: "filme", status: "concluido", nota: null });
+
+    // Assert
+    expect(xp).toBe(500);
   });
 });
