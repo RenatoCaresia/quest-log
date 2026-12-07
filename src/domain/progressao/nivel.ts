@@ -31,6 +31,13 @@ export function calcularNivel(xp: number): number {
 /** O nível mudou com uma mudança de XP: subiu ou voltou, e para qual. */
 export type MudancaDeNivel = { tipo: "subiu" | "voltou"; nivel: number };
 
+/**
+ * Se o nível mudou de um XP para outro, para o aviso de concluir e de desmarcar
+ * ("Você chegou ao nível 2", "Você voltou ao nível 1"). null quando o nível é o mesmo.
+ */
 export function mudancaDeNivel(xpAntes: number, xpDepois: number): MudancaDeNivel | null {
-  return { tipo: "subiu", nivel: calcularNivel(xpDepois) };
+  const antes = calcularNivel(xpAntes);
+  const depois = calcularNivel(xpDepois);
+  if (depois === antes) return null;
+  return { tipo: depois > antes ? "subiu" : "voltou", nivel: depois };
 }
