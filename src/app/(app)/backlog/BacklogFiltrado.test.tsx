@@ -141,7 +141,7 @@ describe("BacklogFiltrado", () => {
     const folha = screen.getByRole("dialog", { name: "Mostrar" });
 
     // Act: os números já dizem quantos itens cada opção mostra
-    fireEvent.click(within(folha).getByRole("button", { name: "Concluído: 2 itens" }));
+    fireEvent.click(within(folha).getByRole("button", { name: "Concluído 2 itens" }));
     rerender(<BacklogFiltrado itens={ITENS} />);
 
     // Assert

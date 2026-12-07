@@ -122,18 +122,22 @@ export function FiltrosDoBacklog({ filtros, contagemPorMidia, contagemPorStatus,
               const rotulo = status ? ROTULOS[status] : "Todos os itens";
               return (
                 <li key={status ?? "todos"}>
+                  {/* O nome é o que se vê, "Quero 3", mais o "itens" só para o leitor de tela
+                      (WCAG 2.5.3): um aria-label diferente do texto quebraria o comando de voz. */}
                   <button
                     type="button"
                     className="opcao-da-folha"
                     aria-pressed={escolhido}
-                    aria-label={`${rotulo}: ${quantos} ${quantos === 1 ? "item" : "itens"}`}
                     onClick={() => {
                       mudar({ status });
                       fecharFolha();
                     }}
                   >
-                    <span className="flex-1 text-left font-bold">{rotulo}</span>
-                    <span className="text-detalhe text-texto-2">{quantos}</span>
+                    <span className="flex-1 text-left font-bold">{rotulo}</span>{" "}
+                    <span className="text-detalhe text-texto-2">
+                      {quantos}{" "}
+                      <span className="sr-only">{quantos === 1 ? "item" : "itens"}</span>
+                    </span>
                     <Icone nome="certo" tamanho={20} className={escolhido ? "text-jogo" : "invisible"} />
                   </button>
                 </li>
