@@ -15,7 +15,7 @@ async function escolherStatus(page: Page, status: string, quantos: number) {
   if (noCelular()) {
     await page.getByRole("button", { name: /^Mostrar: / }).click();
     const folha = page.getByRole("dialog", { name: "Mostrar" });
-    await folha.getByRole("button", { name: `${status}: ${quantos} ${quantos === 1 ? "item" : "itens"}` }).click();
+    await folha.getByRole("button", { name: `${status} ${quantos} ${quantos === 1 ? "item" : "itens"}` }).click();
     await expect(folha).toBeHidden();
   } else {
     await page.getByRole("group", { name: "Filtrar por status" }).getByRole("button", { name: status, exact: true }).click();
@@ -45,7 +45,7 @@ test("backlog: os filtros de mídia, status, favoritos e ano se combinam e volta
     await page.goto("/backlog");
     await page.getByRole("button", { name: "Favorito: Hades" }).click();
     await expect(page.getByRole("button", { name: "Favorito: Hades" })).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByText("2 itens", { exact: true })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: /^2 itens$/ })).toBeVisible();
   });
 
   await test.step("Livros e Concluído mostram só os livros concluídos", async () => {
@@ -60,7 +60,8 @@ test("backlog: os filtros de mídia, status, favoritos e ano se combinam e volta
   await test.step("a volta da página do item encontra os filtros ligados", async () => {
     await page.getByRole("link", { name: /^Duna, livro/ }).click();
     await expect(page.getByRole("heading", { name: "Duna", level: 1 })).toBeVisible();
-    await page.getByRole("link", { name: "Backlog", exact: true }).click();
+    // O "← Backlog" da página, e não o da barra do app, que leva ao Backlog sem filtros.
+    await page.getByRole("main").getByRole("link", { name: "Backlog", exact: true }).click();
     await expect(page).toHaveURL(/\/backlog\?midia=livro&status=concluido$/);
     await expect(page.getByRole("button", { name: "Livros: 1 item" })).toHaveAttribute("aria-pressed", "true");
     await expect(cards(page)).toHaveCount(1);
