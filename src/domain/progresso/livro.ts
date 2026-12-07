@@ -11,6 +11,6 @@ export function paginaValida(pagina: number, total: number | null): boolean {
 }
 
 /** O total vai de 1 a 10.000 e não fica menor que a página em que a pessoa está. */
-export function totalValido(_total: number, _pagina: number | null): boolean {
-  return false;
+export function totalValido(total: number, pagina: number | null): boolean {
+  return paginaValida(total, null) && total >= (pagina ?? 1);
 }
