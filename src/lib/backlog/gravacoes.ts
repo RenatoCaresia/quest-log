@@ -9,6 +9,7 @@ export function criarGravacoes() {
       void pedido.then(sair, sair);
       return pedido;
     },
+    async esperar(): Promise<void> {},
     pendente(): boolean {
       return pendentes.size > 0;
     },

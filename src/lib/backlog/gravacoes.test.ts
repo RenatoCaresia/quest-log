@@ -50,4 +50,28 @@ describe("criarGravacoes", () => {
     // Assert
     expect(gravacoes.pendente()).toBe(false);
   });
+
+  it("esperar_ComDuasGravacoes_SoTerminaDepoisDaUltima", async () => {
+    // Arrange
+    const gravacoes = criarGravacoes();
+    const adicionar = respostaDoServidor();
+    const tirar = respostaDoServidor();
+    gravacoes.acompanhar(adicionar.pedido);
+    gravacoes.acompanhar(tirar.pedido);
+    let terminou = false;
+
+    // Act
+    const espera = gravacoes.esperar().then(() => {
+      terminou = true;
+    });
+    adicionar.responder();
+    await adicionar.pedido;
+    await Promise.resolve();
+    const depoisDaPrimeira = terminou;
+    tirar.responder();
+    await espera;
+
+    // Assert
+    expect({ depoisDaPrimeira, depoisDaUltima: terminou }).toEqual({ depoisDaPrimeira: false, depoisDaUltima: true });
+  });
 });
