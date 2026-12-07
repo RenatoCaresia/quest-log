@@ -27,13 +27,13 @@ begin
   alter table public.itens_do_backlog disable trigger user;
   update public.itens_do_backlog
      set status = status_inicial, nota = nota_inicial, status_desde = '2026-11-12 12:00:00+00'
-   where id_na_fonte = 'ol-OL893415W';
+   where id_na_fonte = 'ol-OL893415W' and usuario_id = 'a0a0a0a0-0000-4000-8000-00000000000a';
   alter table public.itens_do_backlog enable trigger user;
 end;
 $$;
 
 create function pg_temp.duna() returns public.itens_do_backlog language sql as $$
-  select * from public.itens_do_backlog where id_na_fonte = 'ol-OL893415W'
+  select * from public.itens_do_backlog where id_na_fonte = 'ol-OL893415W' and usuario_id = 'a0a0a0a0-0000-4000-8000-00000000000a'
 $$;
 
 select has_column('public', 'itens_do_backlog', 'status_desde', 'cada item guarda desde quando está no status');
@@ -164,11 +164,11 @@ reset role;
 select pg_temp.entrar_como('bruno@teste.quest');
 update public.itens_do_backlog set favorito = true;
 reset role;
-select is((select favorito from public.itens_do_backlog where id_na_fonte = 'tmdb-filme-438631'), true, 'o Bruno favorita o filme dele');
+select is((select favorito from public.itens_do_backlog where id_na_fonte = 'tmdb-filme-438631' and usuario_id = 'b0b0b0b0-0000-4000-8000-00000000000b'), true, 'o Bruno favorita o filme dele');
 select pg_temp.entrar_como('ana@teste.quest');
 update public.itens_do_backlog set favorito = false;
 reset role;
-select is((select favorito from public.itens_do_backlog where id_na_fonte = 'tmdb-filme-438631'), true, 'e a Ana não mexe no backlog do Bruno');
+select is((select favorito from public.itens_do_backlog where id_na_fonte = 'tmdb-filme-438631' and usuario_id = 'b0b0b0b0-0000-4000-8000-00000000000b'), true, 'e a Ana não mexe no backlog do Bruno');
 
 select * from finish();
 rollback;

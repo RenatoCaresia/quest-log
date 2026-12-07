@@ -150,7 +150,7 @@ select throws_ok(
 delete from public.itens_do_backlog;
 reset role;
 select isnt(
-  (select count(*) from public.itens_do_backlog where id_na_fonte = 'tmdb-filme-438631'),
+  (select count(*) from public.itens_do_backlog where id_na_fonte = 'tmdb-filme-438631' and usuario_id = 'a0a0a0a0-0000-4000-8000-00000000000a'),
   0::bigint,
   'o Bruno não tira nada do backlog da Ana'
 );
