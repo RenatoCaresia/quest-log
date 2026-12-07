@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Agendar } from "@/lib/busca/espera";
 import type { StatusDoItem } from "@/domain/backlog/status";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
+import { criarGravacoes } from "./gravacoes";
 import { criarBacklogDaBusca, statusNaTela, TEMPO_DO_AVISO, type AcoesDoBacklog, type EstadoDoBacklog } from "./na-busca";
 
 const DUNA: ResultadoDaBusca = {
@@ -44,8 +45,9 @@ function montar(acoes: Partial<AcoesDoBacklog> = {}) {
     tirar: vi.fn().mockResolvedValue(true),
     ...acoes,
   };
-  const backlog = criarBacklogDaBusca({ acoes: todas, aoMudar: (estado) => estados.push(estado), agendar: relogio.agendar });
-  return { backlog, acoes: todas, estados, ultimo: () => estados.at(-1), avancar: relogio.avancar };
+  const gravacoes = criarGravacoes();
+  const backlog = criarBacklogDaBusca({ acoes: todas, aoMudar: (estado) => estados.push(estado), agendar: relogio.agendar, gravacoes });
+  return { backlog, acoes: todas, estados, ultimo: () => estados.at(-1), avancar: relogio.avancar, gravacoes };
 }
 
 // Critérios em docs/features/ql-03-adicionar.feature.
@@ -142,6 +144,44 @@ describe("criarBacklogDaBusca", () => {
 
     // Assert: tirar antes de entrar não apagaria nada, e o filme ficaria no backlog
     expect(ordem).toEqual(["entrou", "saiu"]);
+  });
+
+  // Os links para o Backlog esperam essas gravações (gravacoes.ts): o item tem que estar lá.
+  it("adicionar_ServidorAindaNaoConfirmou_AGravacaoFicaPendenteAteEle", async () => {
+    // Arrange
+    let confirmar: () => void = () => {};
+    const { backlog, avancar, gravacoes } = montar({
+      adicionar: vi.fn<AcoesDoBacklog["adicionar"]>(() => new Promise((pronto) => (confirmar = () => pronto({ resultado: "adicionado" })))),
+    });
+
+    // Act
+    backlog.adicionar(DUNA);
+    const antes = gravacoes.pendente();
+    confirmar();
+    await avancar(0);
+
+    // Assert
+    expect({ antes, depois: gravacoes.pendente() }).toEqual({ antes: true, depois: false });
+  });
+
+  it("desfazer_ServidorAindaNaoTirou_AGravacaoFicaPendenteAteEle", async () => {
+    // Arrange
+    let tirou: () => void = () => {};
+    const { backlog, avancar, gravacoes } = montar({
+      tirar: vi.fn<AcoesDoBacklog["tirar"]>(() => new Promise((pronto) => (tirou = () => pronto(true)))),
+    });
+    backlog.adicionar(DUNA);
+    await avancar(0);
+
+    // Act
+    backlog.desfazer();
+    await avancar(0);
+    const antes = gravacoes.pendente();
+    tirou();
+    await avancar(0);
+
+    // Assert
+    expect({ antes, depois: gravacoes.pendente() }).toEqual({ antes: true, depois: false });
   });
 
   it("desfazer_ServidorFalha_ACapaVoltaAoBacklogEAvisa", async () => {
