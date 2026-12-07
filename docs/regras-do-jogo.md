@@ -21,6 +21,9 @@ Esta é a fonte da verdade das regras de gamificação. Os valores abaixo foram 
 - Desmarcar a conclusão gera eventos negativos que estornam o XP da conclusão e o da nota daquele item. Concluir e avaliar de novo devolve os dois, então no total cada um conta uma vez. Decidido em 2026-12-01.
 - Registrar o progresso dentro de um item (página do livro, episódio da série) não dá XP: o XP vem da conclusão. Decidido em 2026-12-02 (QL-10).
 - Adicionar um item ao backlog não dá XP, para adicionar à vontade não inflar o nível. Decidido em 2026-12-03 (QL-03).
+- O XP vale também para o que já estava concluído e avaliado antes de ele existir: ao entrar, a QL-05 dá a cada pessoa o XP das conclusões e das notas que ela já tem. Decidido em 2026-12-07.
+- Tirar um item do backlog estorna o XP que ele ainda vale (o da conclusão e o da nota), como desmarcar a conclusão. Assim, adicionar, concluir e tirar várias vezes não acumula XP. Decidido em 2026-12-07.
+- Com tudo isso, o XP de cada item é sempre o do estado atual dele: o XP da mídia, se está concluído, mais 200, se tem nota.
 
 ## Status de um item
 
@@ -116,7 +119,7 @@ Cada conquista é desbloqueada uma única vez, com data. As regras dependem de c
 
 Nenhuma no momento. Toda regra nova que aparecer sem valor definido entra aqui e é decidida antes do TDD da funcionalidade.
 
-Histórico: as decisões de 2026-11-27 (nível máximo e XP negativo) e de 2026-12-01 (transições de status, Maratonista, fuso dos prazos, estorno de quest, troca de nota, concluir de novo, metas no meio do ano, quests de qualquer mídia) estão registradas nas seções acima.
+Histórico: as decisões de 2026-11-27 (nível máximo e XP negativo) e de 2026-12-01 (transições de status, Maratonista, fuso dos prazos, estorno de quest, troca de nota, concluir de novo, metas no meio do ano, quests de qualquer mídia) e de 2026-12-07 (XP retroativo e tirar do backlog) estão registradas nas seções acima.
 
 ## Para revisar depois
 

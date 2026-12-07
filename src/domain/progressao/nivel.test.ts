@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcularNivel } from "./nivel";
+import { calcularNivel, mudancaDeNivel, type MudancaDeNivel } from "./nivel";
 
 describe("calcularNivel", () => {
   // Cada linha é um exemplo do Esquema do Cenário de
@@ -44,5 +44,36 @@ describe("calcularNivel", () => {
     expect(calcular).toThrow(RangeError);
     // A mensagem diz qual XP chegou, para achar a origem do erro (apontado pelo Stryker).
     expect(calcular).toThrow("XP inválido: -1");
+  });
+});
+
+describe("mudancaDeNivel", () => {
+  it("mudancaDeNivel_De500Para1000_SobeParaONivel2", () => {
+    // Act
+    const mudanca = mudancaDeNivel(500, 1000);
+
+    // Assert
+    expect(mudanca).toEqual({ tipo: "subiu", nivel: 2 });
+  });
+
+  // Esquema "Subir de nível ao concluir" e cenário "Voltar de nível ao desmarcar", com os
+  // limites dos dois lados: [XP antes, XP depois, mudança].
+  it.each<[number, number, MudancaDeNivel | null]>([
+    [499, 999, null],
+    [500, 1000, { tipo: "subiu", nivel: 2 }],
+    [501, 1001, { tipo: "subiu", nivel: 2 }],
+    [2500, 3000, { tipo: "subiu", nivel: 3 }],
+    [700, 700, null],
+    [1500, 1000, null],
+    [1001, 1000, null],
+    [1000, 999, { tipo: "voltou", nivel: 1 }],
+    [1100, 600, { tipo: "voltou", nivel: 1 }],
+    [3000, 800, { tipo: "voltou", nivel: 1 }],
+  ])("mudancaDeNivel_De%iPara%i_%j", (antes, depois, esperado) => {
+    // Act
+    const mudanca = mudancaDeNivel(antes, depois);
+
+    // Assert
+    expect(mudanca).toEqual(esperado);
   });
 });
