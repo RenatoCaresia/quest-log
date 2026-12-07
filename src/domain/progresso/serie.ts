@@ -13,8 +13,9 @@ export type EpisodiosPorTemporada = readonly number[];
 
 /** O episódio existe na série: a temporada vai de 1 à última, e o episódio, de 1 ao último dela. */
 export function episodioValido({ temporada, episodio }: Episodio, episodios: EpisodiosPorTemporada): boolean {
-  if (!Number.isInteger(temporada) || temporada < 1 || temporada > episodios.length) return false;
-  return Number.isInteger(episodio) && episodio >= 1 && episodio <= episodios[temporada - 1];
+  // Uma temporada que a série não tem (a 0, a 3 numa série de 2, a 1,5) não tem episódios.
+  const quantos: number | undefined = episodios[temporada - 1];
+  return Number.isInteger(episodio) && episodio >= 1 && episodio <= (quantos ?? 0);
 }
 
 /**

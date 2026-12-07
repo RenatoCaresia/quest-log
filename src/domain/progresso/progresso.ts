@@ -24,7 +24,8 @@ export function barraDoProgresso(progresso: ProgressoDoItem): number | null {
  */
 export function chegouAoFim(progresso: ProgressoDoItem): boolean {
   if (progresso.midia === "livro") return progresso.pagina !== null && progresso.pagina === progresso.totalDePaginas;
-  return progresso.onde !== null && maisUmEpisodio(progresso.onde, progresso.episodios) === null;
+  // Sem progresso, o próximo é o T1 · E1: só no último episódio não há o próximo.
+  return maisUmEpisodio(progresso.onde, progresso.episodios) === null;
 }
 
 /**
