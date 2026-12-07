@@ -9,7 +9,10 @@ export function criarGravacoes() {
       void pedido.then(sair, sair);
       return pedido;
     },
-    async esperar(): Promise<void> {},
+    async esperar(): Promise<void> {
+      // Uma gravação pode começar enquanto outra termina (o Desfazer espera o adicionar).
+      while (pendentes.size > 0) await Promise.allSettled([...pendentes]);
+    },
     pendente(): boolean {
       return pendentes.size > 0;
     },
