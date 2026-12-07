@@ -38,6 +38,8 @@ export function chegouAoFim(progresso: ProgressoDoItem): boolean {
  * O que o progresso faz em cada status: em andamento, muda; pausado ou abandonado, só mostra
  * onde parou; em Quero e em Concluído, não aparece (decidido em 07/12/2026).
  */
-export function progressoNoStatus(_status: StatusDoItem): "muda" | "so_mostra" | "escondido" {
+export function progressoNoStatus(status: StatusDoItem): "muda" | "so_mostra" | "escondido" {
+  if (status === "em_andamento") return "muda";
+  if (status === "pausado" || status === "abandonado") return "so_mostra";
   return "escondido";
 }
