@@ -91,3 +91,26 @@ describe("rotuloDoItem, com nota e favorito", () => {
     expect(rotulo).toBe("Duna, livro, Frank Herbert · 1965, Lendo · desde 12 de novembro, favorito");
   });
 });
+
+// O progresso de cada mídia (QL-10): só livros e séries têm progresso.
+describe("itemDaLinha, o progresso", () => {
+  const SEM_PROGRESSO = { pagina: null, total_de_paginas: null, temporada: null, episodio: null, episodios_por_temporada: null };
+
+  it.each<[string, Partial<LinhaDoBacklog>, ReturnType<typeof itemDaLinha>["progresso"]]>([
+    ["SerieEmT2E5", { midia: "serie", temporada: 2, episodio: 5, episodios_por_temporada: [10, 8] }, { midia: "serie", onde: { temporada: 2, episodio: 5 }, episodios: [10, 8] }],
+    ["SerieSemProgresso", { midia: "serie", episodios_por_temporada: [10, 8] }, { midia: "serie", onde: null, episodios: [10, 8] }],
+    ["SerieSemOsEpisodiosDoTmdb", { midia: "serie" }, { midia: "serie", onde: null, episodios: [] }],
+    ["LivroSemOTotal", { midia: "livro", pagina: 40 }, { midia: "livro", pagina: 40, totalDePaginas: null }],
+    ["Filme", { midia: "filme" }, null],
+    ["Jogo", { midia: "jogo" }, null],
+  ])("itemDaLinha_%s_OProgressoDaMidia", (_cenario, colunas, esperado) => {
+    // Arrange
+    const linha = { ...LINHA, ...SEM_PROGRESSO, ...colunas };
+
+    // Act
+    const { progresso } = itemDaLinha(linha);
+
+    // Assert
+    expect(progresso).toEqual(esperado);
+  });
+});
