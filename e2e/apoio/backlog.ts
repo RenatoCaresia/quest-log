@@ -20,23 +20,18 @@ const HADES = { id: "igdb-113112", midia: "jogo", titulo: "Hades", tituloOrigina
 
 /**
  * Uma conta nova com "Duna" (livro) e "Hades" (jogo) no backlog, para os filtros (QL-04).
- * A busca simulada responde pelo termo; o adicionar grava de verdade no Supabase local.
+ * Uma busca só traz os dois, como em primeiro-acesso.spec.ts: buscar de novo no meio não
+ * reabre a lista no computador. O adicionar grava de verdade no Supabase local.
  */
 export async function contaComDunaEHades(page: Page) {
   await criarContaConfirmada(page, undefined, { primeiroAcesso: "ficar" });
-  await page.route("**/api/busca?**", (rota) => {
-    const termo = new URL(rota.request().url()).searchParams.get("q") ?? "";
-    const resultado = termo.includes("hades") ? HADES : DUNA;
-    return rota.fulfill({ json: { resultados: [resultado], foraDoAr: [] } });
-  });
-  const campo = page.getByRole("searchbox", { name: "Filme, série, jogo ou livro" });
+  await page.route("**/api/busca?**", (rota) => rota.fulfill({ json: { resultados: [DUNA, HADES], foraDoAr: [] } }));
+  await page.getByRole("searchbox", { name: "Filme, série, jogo ou livro" }).fill("duna");
   const fitas = page.getByRole("list", { name: "Fitas encontradas" });
-  await campo.fill("duna");
   await fitas.getByRole("button", { name: "Adicionar Duna (livro) ao backlog" }).click();
   await expect(page.getByText("1 de 3 · faltam 2")).toBeVisible();
-  await campo.fill("hades");
   await fitas.getByRole("button", { name: "Adicionar Hades (jogo) ao backlog" }).click();
-  await expect(page.getByText("2 de 3 · faltam 1")).toBeVisible();
+  await expect(page.getByText("2 de 3 · falta 1")).toBeVisible();
 }
 
 /** Abre a lista de status da página do item e escolhe uma opção. */
