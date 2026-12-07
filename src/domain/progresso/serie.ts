@@ -12,6 +12,7 @@ export type Episodio = { temporada: number; episodio: number };
 export type EpisodiosPorTemporada = readonly number[];
 
 /** O episódio existe na série: a temporada vai de 1 à última, e o episódio, de 1 ao último dela. */
-export function episodioValido(_onde: Episodio, _episodios: EpisodiosPorTemporada): boolean {
-  return false;
+export function episodioValido({ temporada, episodio }: Episodio, episodios: EpisodiosPorTemporada): boolean {
+  if (!Number.isInteger(temporada) || temporada < 1 || temporada > episodios.length) return false;
+  return Number.isInteger(episodio) && episodio >= 1 && episodio <= episodios[temporada - 1];
 }
