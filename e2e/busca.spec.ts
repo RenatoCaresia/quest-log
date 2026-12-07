@@ -256,3 +256,26 @@ for (const [tela, tamanho] of [
     });
   });
 }
+
+// O aviso e o selo aparecem antes de o servidor gravar. Quem toca em "Ver o backlog" logo
+// depois encontrava o Backlog sem o item. Aqui o servidor demora de propósito, para a corrida
+// acontecer sempre: o link espera a gravação voltar antes de ir.
+test("ver o backlog logo depois de adicionar mostra o item", async ({ page }) => {
+  await page.setViewportSize(CELULAR);
+  await criarContaConfirmada(page);
+  await simularABusca(page);
+  await page.route("**/busca", async (rota) => {
+    if (rota.request().method() === "POST" && "next-action" in rota.request().headers()) {
+      await new Promise((pronto) => setTimeout(pronto, 1500));
+    }
+    await rota.fallback();
+  });
+
+  await page.goto("/busca");
+  await page.getByRole("searchbox", { name: "Filme, série, jogo ou livro" }).fill("duna");
+  await page.getByRole("list", { name: "Fitas encontradas" }).getByRole("button", { name: "Adicionar Duna (filme) ao backlog" }).click();
+  await page.getByRole("link", { name: "Ver o backlog" }).first().click();
+
+  await expect(page).toHaveURL(/\/backlog$/);
+  await expect(page.getByRole("list", { name: "Seu backlog" }).getByText("Duna, filme, 2021, Quero")).toBeAttached();
+});

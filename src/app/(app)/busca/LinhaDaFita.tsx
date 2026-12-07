@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Icone } from "@/components/Icone";
 import { nomeDoStatus, type StatusDoItem } from "@/domain/backlog/status";
+import { esperarGravarAntesDeIr } from "@/lib/backlog/gravacoes";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
 import { nomeDaMidia, notaNaCapa, rotuloDoAdicionar, rotuloDoSelo, seloDoBacklog } from "@/lib/busca/tela";
 import { INFO_DAS_MIDIAS } from "./midias";
@@ -98,6 +99,8 @@ function AcaoDaLinha({ resultado, status, aoAdicionar, noPainel }: PropsDaAcao) 
         className={`${comTexto} linha-acao-selo`}
         aria-label={rotuloDoSelo(resultado, status)}
         data-capa={noPainel || undefined}
+        // O selo aparece antes de o servidor gravar: o link espera a gravação voltar.
+        onClick={(evento) => esperarGravarAntesDeIr(evento)}
       >
         <Icone nome="certo" tamanho={noPainel ? 16 : 20} />
         <span className="linha-acao-texto">{nomeDoStatus(status, resultado.midia)}</span>

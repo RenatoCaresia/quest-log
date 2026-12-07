@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { Icone } from "@/components/Icone";
+import { esperarGravarAntesDeIr } from "@/lib/backlog/gravacoes";
 import { fitaEmbaixoDoDedo, TELAS, telaDaRota, virouArrasto, type Tela } from "@/lib/navegacao/barra";
 import { INFO_DAS_TELAS } from "./telas";
 
@@ -91,6 +92,10 @@ export function BarraDeFitas() {
       evento.preventDefault();
       return;
     }
+    // Com um item da busca ainda a caminho do servidor, o Backlog espera ele chegar; a fita
+    // vibra no clique de verdade, depois da espera.
+    if (tela === "backlog") esperarGravarAntesDeIr(evento);
+    if (evento.defaultPrevented) return;
     vibrar([8, 50, 16]);
   }
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icone } from "@/components/Icone";
+import { esperarGravarAntesDeIr } from "@/lib/backlog/gravacoes";
 import type { AvisoDoBacklog as Aviso } from "@/lib/backlog/na-busca";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
 import { avisoDeAdicionado } from "@/lib/busca/tela";
@@ -40,7 +41,8 @@ export function AvisoDoBacklog({ aviso, aoDesfazer, aoTentarDeNovo, aoFechar, ao
               <button type="button" className="aviso-do-backlog-botao" onClick={aoDesfazer}>
                 Desfazer
               </button>
-              <Link href="/backlog" className="aviso-do-backlog-botao">
+              {/* O aviso aparece antes de o servidor gravar: o link espera a gravação voltar. */}
+              <Link href="/backlog" className="aviso-do-backlog-botao" onClick={(evento) => esperarGravarAntesDeIr(evento)}>
                 Ver o backlog
               </Link>
             </>
