@@ -71,6 +71,7 @@ Rode o que a mudança toca antes de subir. O CI confere tudo de novo em cada PR.
 ## Commits, PRs e prévias
 
 - **Prefixos dos commits:** `red:`, `green:`, `refactor:`, `test:`, `feat:`, `fix:`, `docs:`, `ci:`, `chore:`.
+- **Autoria:** os commits saem só com o nome do Renato, sem a linha `Co-Authored-By` do Claude (decidido em 07/12/2026).
 - **Um branch por fatia** (`feat/…`, `fix/…`, `docs/…`), nunca direto no `main`, e um PR por fatia. Nada de force push.
 - **Corpo do PR** segundo o modelo (`.github/pull_request_template.md`): o que muda, testes, checklist de design e um "Para testar na prévia" com passos numerados.
 - **Prévia:** a Vercel gera uma prévia por PR, em `https://quest-log-git-<branch>-caresia-labs.vercel.app`. O Renato testa todas as mudanças na prévia antes de aprovar.
