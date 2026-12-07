@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Midia } from "@/lib/busca/resultado";
-import { eventosDeXp, xpDeConcluir, xpDoItem, type EstadoDoItem } from "./xp";
+import type { StatusDoItem } from "@/domain/backlog/status";
+import { eventosDeXp, xpDeConcluir, xpDoItem, type EstadoDoItem, type EventoDeXp } from "./xp";
 
 // Critérios em docs/features/ql-05-xp-e-niveis.feature.
 describe("xpDeConcluir", () => {
@@ -68,5 +69,46 @@ describe("eventosDeXp", () => {
 
     // Assert
     expect(eventos).toEqual([{ motivo: "conclusao", xp: 500 }]);
+  });
+});
+
+/** Um item no status dado; filme e sem nota, se nada for dito. */
+function um(status: StatusDoItem, nota: number | null = null, midia: Midia = "filme"): EstadoDoItem {
+  return { midia, status, nota };
+}
+
+// Tabela de decisão dos eventos de uma mudança (docs/features/ql-05-xp-e-niveis.feature):
+// [caso, antes, depois, eventos]. null é fora do backlog.
+describe("eventosDeXp, por mudança", () => {
+  it.each<[string, EstadoDoItem | null, EstadoDoItem | null, EventoDeXp[]]>([
+    ["adicionar ao backlog", null, um("quero"), []],
+    ["concluir vindo de Quero", um("quero"), um("concluido"), [{ motivo: "conclusao", xp: 500 }]],
+    ["concluir vindo de Pausado", um("pausado"), um("concluido"), [{ motivo: "conclusao", xp: 500 }]],
+    ["concluir vindo de Abandonado", um("abandonado"), um("concluido"), [{ motivo: "conclusao", xp: 500 }]],
+    ["concluir uma série", um("em_andamento", null, "serie"), um("concluido", null, "serie"), [{ motivo: "conclusao", xp: 1500 }]],
+    ["a primeira nota", um("concluido"), um("concluido", 8), [{ motivo: "nota", xp: 200 }]],
+    ["trocar a nota", um("concluido", 6), um("concluido", 8), []],
+    ["concluir já com nota", um("em_andamento"), um("concluido", 8), [{ motivo: "conclusao", xp: 500 }, { motivo: "nota", xp: 200 }]],
+    ["desmarcar sem nota", um("concluido"), um("em_andamento"), [{ motivo: "conclusao", xp: -500 }]],
+    ["desmarcar com nota", um("concluido", 8), um("em_andamento"), [{ motivo: "conclusao", xp: -500 }, { motivo: "nota", xp: -200 }]],
+    ["tirar um jogo concluído com nota", um("concluido", 10, "jogo"), null, [{ motivo: "conclusao", xp: -2000 }, { motivo: "nota", xp: -200 }]],
+    ["tirar um item em Quero", um("quero"), null, []],
+    ["retroativo: um jogo concluído com nota", null, um("concluido", 10, "jogo"), [{ motivo: "conclusao", xp: 2000 }, { motivo: "nota", xp: 200 }]],
+    ["Quero para Em andamento", um("quero"), um("em_andamento"), []],
+    ["Quero para Abandonado", um("quero"), um("abandonado"), []],
+    ["Em andamento para Quero", um("em_andamento"), um("quero"), []],
+    ["Em andamento para Pausado", um("em_andamento"), um("pausado"), []],
+    ["Em andamento para Abandonado", um("em_andamento"), um("abandonado"), []],
+    ["Pausado para Quero", um("pausado"), um("quero"), []],
+    ["Pausado para Em andamento", um("pausado"), um("em_andamento"), []],
+    ["Pausado para Abandonado", um("pausado"), um("abandonado"), []],
+    ["Abandonado para Quero", um("abandonado"), um("quero"), []],
+    ["Abandonado para Em andamento", um("abandonado"), um("em_andamento"), []],
+  ])("eventosDeXp_%s", (_caso, antes, depois, esperado) => {
+    // Act
+    const eventos = eventosDeXp(antes, depois);
+
+    // Assert
+    expect(eventos).toEqual(esperado);
   });
 });
