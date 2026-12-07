@@ -9,3 +9,8 @@ export const PAGINAS_NO_MAXIMO = 10_000;
 export function paginaValida(pagina: number, total: number | null): boolean {
   return Number.isInteger(pagina) && pagina >= 1 && pagina <= (total ?? PAGINAS_NO_MAXIMO);
 }
+
+/** O total vai de 1 a 10.000 e não fica menor que a página em que a pessoa está. */
+export function totalValido(_total: number, _pagina: number | null): boolean {
+  return false;
+}

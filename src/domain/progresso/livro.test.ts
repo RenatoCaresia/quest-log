@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { paginaValida } from "./livro";
+import { paginaValida, totalValido } from "./livro";
 
 // Critérios em docs/features/ql-10-progresso.feature ("a página do livro vai de 1 ao total").
 describe("paginaValida", () => {
@@ -24,5 +24,29 @@ describe("paginaValida", () => {
 
     // Assert
     expect(valida).toBe(esperado);
+  });
+});
+
+// Critérios em docs/features/ql-10-progresso.feature ("o total de páginas vem da Open Library").
+describe("totalValido", () => {
+  it.each([
+    // Os valores-limite do Gherkin, com a pessoa na página 120
+    [119, 120, false],
+    [120, 120, true],
+    [121, 120, true],
+    [10_000, 120, true],
+    [10_001, 120, false],
+    // Antes de registrar a página
+    [0, null, false],
+    [1, null, true],
+    [10_000, null, true],
+    [10_001, null, false],
+    [352.5, null, false],
+  ])("totalValido_Total%iNaPagina%s_%s", (total, pagina, esperado) => {
+    // Act
+    const valido = totalValido(total, pagina);
+
+    // Assert
+    expect(valido).toBe(esperado);
   });
 });
