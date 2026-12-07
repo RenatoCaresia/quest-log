@@ -14,6 +14,11 @@ const LINHA: LinhaDoBacklog = {
   status_desde: "2026-12-05T13:00:00+00:00",
   nota: null,
   favorito: true,
+  pagina: 120,
+  total_de_paginas: 352,
+  temporada: null,
+  episodio: null,
+  episodios_por_temporada: null,
 };
 
 describe("itemDaLinha", () => {
@@ -35,6 +40,7 @@ describe("itemDaLinha", () => {
       statusDesde: "2026-12-05T13:00:00+00:00",
       nota: null,
       favorito: true,
+      progresso: { midia: "livro", pagina: 120, totalDePaginas: 352 },
     });
   });
 });

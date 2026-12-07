@@ -1,6 +1,7 @@
 // A lista do Backlog (QL-03) e os itens com status, nota e favorito (QL-04).
 import { textoDaNota } from "@/domain/backlog/nota";
 import { nomeDoStatus, type StatusDoItem } from "@/domain/backlog/status";
+import type { ProgressoDoItem } from "@/domain/progresso/progresso";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
 import { detalheDaCapa, nomeDaMidia } from "@/lib/busca/tela";
 
@@ -13,6 +14,8 @@ export type ItemDoBacklog = Omit<ResultadoDaBusca, "nota"> & {
   /** A nota de quem usa, de 1 a 10 (cada ponto é meia estrela); só em item concluído. */
   nota: number | null;
   favorito: boolean;
+  /** A página do livro ou o episódio da série (QL-10); null em filme e jogo, que não têm progresso. */
+  progresso: ProgressoDoItem | null;
 };
 
 /** A linha como o banco devolve (o cliente do Supabase não tem os tipos do banco). */
@@ -29,11 +32,16 @@ export type LinhaDoBacklog = {
   status_desde: string;
   nota: number | null;
   favorito: boolean;
+  pagina: number | null;
+  total_de_paginas: number | null;
+  temporada: number | null;
+  episodio: number | null;
+  episodios_por_temporada: number[] | null;
 };
 
 /** As colunas que a lista pede ao banco. */
 export const COLUNAS_DA_LISTA =
-  "id_na_fonte, midia, titulo, titulo_original, ano, autoria, capa, status, adicionado_em, status_desde, nota, favorito";
+  "id_na_fonte, midia, titulo, titulo_original, ano, autoria, capa, status, adicionado_em, status_desde, nota, favorito, pagina, total_de_paginas, temporada, episodio, episodios_por_temporada";
 
 export function itemDaLinha(linha: LinhaDoBacklog): ItemDoBacklog {
   return {
@@ -49,7 +57,17 @@ export function itemDaLinha(linha: LinhaDoBacklog): ItemDoBacklog {
     statusDesde: linha.status_desde,
     nota: linha.nota,
     favorito: linha.favorito,
+    progresso: progressoDaLinha(linha),
   };
+}
+
+/** O progresso do livro ou da série. A série sem os episódios do TMDB fica com a lista vazia. */
+function progressoDaLinha(linha: LinhaDoBacklog): ProgressoDoItem | null {
+  if (linha.midia === "livro") return { midia: "livro", pagina: linha.pagina, totalDePaginas: linha.total_de_paginas };
+  if (linha.midia !== "serie") return null;
+  const onde =
+    linha.temporada !== null && linha.episodio !== null ? { temporada: linha.temporada, episodio: linha.episodio } : null;
+  return { midia: "serie", onde, episodios: linha.episodios_por_temporada ?? [] };
 }
 
 /**

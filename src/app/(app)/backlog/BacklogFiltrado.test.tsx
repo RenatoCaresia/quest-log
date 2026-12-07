@@ -30,6 +30,7 @@ function item(id: string, titulo: string, extra: Partial<ItemDoBacklog>): ItemDo
     statusDesde: "2026-11-01T15:00:00Z",
     nota: null,
     favorito: false,
+    progresso: null,
     ...extra,
   };
 }

@@ -14,8 +14,8 @@ vi.mock("next/link", () => ({
 }));
 
 const ITENS: ItemDoBacklog[] = [
-  { id: "ol-OL893415W", midia: "livro", titulo: "Duna", tituloOriginal: "Dune", ano: 1965, autoria: "Frank Herbert", capa: null, status: "em_andamento", adicionadoEm: "2026-12-04T02:00:00Z", statusDesde: "2026-12-04T15:00:00Z", nota: null, favorito: false },
-  { id: "tmdb-filme-438631", midia: "filme", titulo: "Duna", tituloOriginal: "Dune", ano: 2021, autoria: null, capa: null, status: "quero", adicionadoEm: "2026-12-04T01:00:00Z", statusDesde: "2026-12-04T15:00:00Z", nota: null, favorito: false },
+  { id: "ol-OL893415W", midia: "livro", titulo: "Duna", tituloOriginal: "Dune", ano: 1965, autoria: "Frank Herbert", capa: null, status: "em_andamento", adicionadoEm: "2026-12-04T02:00:00Z", statusDesde: "2026-12-04T15:00:00Z", nota: null, favorito: false, progresso: { midia: "livro", pagina: 120, totalDePaginas: 352 } },
+  { id: "tmdb-filme-438631", midia: "filme", titulo: "Duna", tituloOriginal: "Dune", ano: 2021, autoria: null, capa: null, status: "quero", adicionadoEm: "2026-12-04T01:00:00Z", statusDesde: "2026-12-04T15:00:00Z", nota: null, favorito: false, progresso: null },
 ];
 
 // Critérios em docs/features/ql-03-adicionar.feature ("o que eu adicionei aparece na minha lista").
