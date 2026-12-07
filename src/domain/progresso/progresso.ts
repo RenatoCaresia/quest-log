@@ -1,7 +1,7 @@
 // O progresso de um item do backlog (QL-10, docs/features/ql-10-progresso.feature): só livros
 // (página) e séries (temporada e episódio) têm. O progresso não dá XP (docs/regras-do-jogo.md).
 import type { StatusDoItem } from "@/domain/backlog/status";
-import { episodiosVistos, maisUmEpisodio, type Episodio, type EpisodiosPorTemporada } from "./serie";
+import { episodiosVistos, maisUmEpisodio, totalDeEpisodios, type Episodio, type EpisodiosPorTemporada } from "./serie";
 
 /** O progresso de um livro ou de uma série, como o banco guarda. */
 export type ProgressoDoItem =
@@ -13,16 +13,9 @@ export type ProgressoDoItem =
  * null quando não há barra, num livro sem o total.
  */
 export function barraDoProgresso(progresso: ProgressoDoItem): number | null {
-  if (progresso.midia === "livro") {
-    if (progresso.totalDePaginas === null) return null;
-    return porcentagem(progresso.pagina ?? 0, progresso.totalDePaginas);
-  }
-  const todos = progresso.episodios.reduce((soma, quantos) => soma + quantos, 0);
-  return porcentagem(episodiosVistos(progresso.onde, progresso.episodios), todos);
-}
-
-function porcentagem(feito: number, total: number): number {
-  return Math.floor((feito * 100) / total);
+  const total = progresso.midia === "livro" ? progresso.totalDePaginas : totalDeEpisodios(progresso.episodios);
+  if (total === null) return null;
+  return Math.floor((feito(progresso) * 100) / total);
 }
 
 /**
