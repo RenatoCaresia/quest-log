@@ -7,6 +7,15 @@ const noCi = Boolean(process.env.CI);
 // Fora deles, usa o `npm run dev`, que compila cada página na primeira visita e é mais lento.
 const doBuild = noCi || Boolean(process.env.E2E_BUILD);
 
+// O app busca os números do progresso (QL-10) nas fontes falsas, e não no TMDB nem na Open
+// Library: o token e o e-mail são de mentira, e as variáveis do ambiente ganham das do .env.local.
+const FONTES_FALSAS = {
+  TMDB_API_URL: "http://localhost:4010/tmdb",
+  OPEN_LIBRARY_URL: "http://localhost:4010/openlibrary",
+  TMDB_READ_ACCESS_TOKEN: "token-das-fontes-falsas",
+  OPEN_LIBRARY_CONTACT_EMAIL: "e2e@quest.log",
+};
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
@@ -29,11 +38,22 @@ export default defineConfig({
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "celular", use: { ...devices["Pixel 7"] } },
   ],
-  webServer: {
-    // Com o build, sobe o `npm run start`; sem ele, usa o `npm run dev` se já estiver rodando.
-    command: doBuild ? "npm run start" : "npm run dev",
-    url: "http://localhost:3000",
-    reuseExistingServer: !doBuild,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      // O TMDB e a Open Library de mentira, com as respostas gravadas (e2e/apoio/fontes-falsas.mjs).
+      command: "node e2e/apoio/fontes-falsas.mjs",
+      url: "http://localhost:4010/saude",
+      reuseExistingServer: true,
+    },
+    {
+      // Com o build, sobe o `npm run start`; sem ele, usa o `npm run dev` se já estiver rodando.
+      // Um `npm run dev` que já estava rodando não recebe estas variáveis: pare-o antes, para o
+      // progresso buscar os números nas fontes falsas.
+      command: doBuild ? "npm run start" : "npm run dev",
+      url: "http://localhost:3000",
+      reuseExistingServer: !doBuild,
+      timeout: 120_000,
+      env: FONTES_FALSAS,
+    },
+  ],
 });

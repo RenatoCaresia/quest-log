@@ -14,8 +14,8 @@ vi.mock("next/link", () => ({
 }));
 
 const ITENS: ItemDoBacklog[] = [
-  { id: "ol-OL893415W", midia: "livro", titulo: "Duna", tituloOriginal: "Dune", ano: 1965, autoria: "Frank Herbert", capa: null, status: "em_andamento", adicionadoEm: "2026-12-04T02:00:00Z", statusDesde: "2026-12-04T15:00:00Z", nota: null, favorito: false },
-  { id: "tmdb-filme-438631", midia: "filme", titulo: "Duna", tituloOriginal: "Dune", ano: 2021, autoria: null, capa: null, status: "quero", adicionadoEm: "2026-12-04T01:00:00Z", statusDesde: "2026-12-04T15:00:00Z", nota: null, favorito: false },
+  { id: "ol-OL893415W", midia: "livro", titulo: "Duna", tituloOriginal: "Dune", ano: 1965, autoria: "Frank Herbert", capa: null, status: "em_andamento", adicionadoEm: "2026-12-04T02:00:00Z", statusDesde: "2026-12-04T15:00:00Z", nota: null, favorito: false, progresso: { midia: "livro", pagina: 120, totalDePaginas: 352 } },
+  { id: "tmdb-filme-438631", midia: "filme", titulo: "Duna", tituloOriginal: "Dune", ano: 2021, autoria: null, capa: null, status: "quero", adicionadoEm: "2026-12-04T01:00:00Z", statusDesde: "2026-12-04T15:00:00Z", nota: null, favorito: false, progresso: null },
 ];
 
 // Critérios em docs/features/ql-03-adicionar.feature ("o que eu adicionei aparece na minha lista").
@@ -89,5 +89,58 @@ describe("ListaDoBacklog", () => {
     expect(screen.getByRole("button", { name: "Favorito: Hades" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "Favorito: Hades" }).closest("a")).toBeNull();
     expect(screen.getByRole("link", { name: /nota 4 estrelas e meia, favorito$/ })).toBeInTheDocument();
+  });
+});
+
+// Critérios em docs/features/ql-10-progresso.feature ("o card da lista do Backlog mostra o progresso").
+describe("ListaDoBacklog, o progresso no card", () => {
+  const comProgresso = (status: ItemDoBacklog["status"], progresso: ItemDoBacklog["progresso"]): ItemDoBacklog => ({
+    ...ITENS[0],
+    midia: progresso?.midia ?? "livro",
+    status,
+    progresso,
+  });
+  const card = () => within(screen.getByRole("list", { name: "Seu backlog" })).getByRole("listitem");
+
+  it.each<[string, ItemDoBacklog, string, string | null]>([
+    ["LivroLendo_TextoEBarraEm34", comProgresso("em_andamento", { midia: "livro", pagina: 120, totalDePaginas: 352 }), "página 120 de 352", "34%"],
+    ["LivroSemOTotal_SoOTexto", comProgresso("em_andamento", { midia: "livro", pagina: 40, totalDePaginas: null }), "página 40", null],
+    [
+      "SerieAssistindo_TextoEBarraEm83",
+      comProgresso("em_andamento", { midia: "serie", onde: { temporada: 2, episodio: 5 }, episodios: [10, 8] }),
+      "T2 · E5",
+      "83%",
+    ],
+    ["LivroPausado_TextoEBarra", comProgresso("pausado", { midia: "livro", pagina: 120, totalDePaginas: 352 }), "página 120 de 352", "34%"],
+  ])("listaDoBacklog_%s", (_cenario, item, texto, barra) => {
+    // Act
+    render(<ListaDoBacklog itens={[item]} />);
+
+    // Assert
+    expect(within(card()).getByText(texto, { exact: true })).toBeInTheDocument();
+    const cheia = card().querySelector<HTMLElement>(".progresso-barra-cheia");
+    expect(cheia?.style.width ?? null).toBe(barra);
+  });
+
+  it.each<[string, ItemDoBacklog]>([
+    ["LivroEmQuero", comProgresso("quero", { midia: "livro", pagina: 120, totalDePaginas: 352 })],
+    ["LivroConcluido", comProgresso("concluido", { midia: "livro", pagina: 352, totalDePaginas: 352 })],
+    ["LivroSemNenhumaPagina", comProgresso("em_andamento", { midia: "livro", pagina: null, totalDePaginas: 352 })],
+  ])("listaDoBacklog_%s_SemOProgresso", (_cenario, item) => {
+    // Act
+    render(<ListaDoBacklog itens={[item]} />);
+
+    // Assert
+    expect(card().querySelector(".item-do-backlog-progresso")).toBeNull();
+    expect(screen.getByRole("link").textContent).not.toMatch(/página/);
+  });
+
+  it("listaDoBacklog_LivroLendo_OLeitorDeTelaOuveOProgressoDepoisDoStatus", () => {
+    // Act
+    render(<ListaDoBacklog itens={[ITENS[0]]} />);
+
+    // Assert: o desenho do progresso é escondido, e o nome do link diz o mesmo
+    expect(screen.getByRole("link")).toHaveAccessibleName(/, Lendo · desde 4 de dezembro.*, página 120 de 352$/);
+    expect(card().querySelector(".item-do-backlog-progresso")).toHaveAttribute("aria-hidden", "true");
   });
 });

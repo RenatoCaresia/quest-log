@@ -1188,6 +1188,29 @@ body {
     }
   }
 
+  /* O progresso do livro ou da série (QL-10). A barra usa a cor da mídia, e o número vai ao lado. */
+  .progresso {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+  }
+
+  .progresso-barra {
+    flex: 1;
+    height: 8px;
+    overflow: hidden;
+    border: 1px solid var(--color-borda-forte);
+    border-radius: 999px;
+    background-color: var(--color-superficie-2);
+  }
+
+  .progresso-barra-cheia {
+    /* No card, a barra é feita de <span>, que é de linha: sem o block, a largura não vale. */
+    display: block;
+    height: 100%;
+    background-color: var(--cor-da-midia, var(--color-creme));
+  }
+
   .opcoes-de-status {
     display: flex;
     flex-wrap: wrap;
@@ -1612,6 +1635,23 @@ body {
     grid-column: 2;
   }
 
+  /* O progresso no card (QL-10): o texto e uma barra fina, embaixo do status. */
+  .item-do-backlog-progresso {
+    display: flex;
+    grid-column: 2;
+    flex-direction: column;
+    gap: var(--espaco-1);
+    padding-right: 44px;
+    color: var(--color-texto-2);
+    font-size: var(--text-detalhe);
+  }
+
+  .progresso-barra-fina {
+    flex: none;
+    height: 4px;
+    border: 0;
+  }
+
   @media (width >= 48rem) {
     .item-do-backlog-coracao {
       top: 6px;
@@ -1623,7 +1663,8 @@ body {
     }
 
     .item-do-backlog-texto,
-    .item-do-backlog-status {
+    .item-do-backlog-status,
+    .item-do-backlog-progresso {
       padding-right: 0;
     }
   }

@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Icone } from "@/components/Icone";
+import { barraDoProgresso } from "@/domain/progresso/progresso";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
+import { progressoDoCard, textoDoProgresso } from "@/lib/progresso/tela";
 import { CapaVhs } from "../busca/CapaVhs";
 import { INFO_DAS_MIDIAS } from "../busca/midias";
 import { PrateleiraVazia } from "../busca/PecasDaBusca";
@@ -61,6 +63,7 @@ export function ListaDoBacklog({ itens, consulta = "" }: { itens: readonly ItemD
                 <Icone nome={info.icone} tamanho={16} />
                 <StatusComData item={item} emDuasPartes />
               </span>
+              <ProgressoNoCard item={item} />
               {item.nota !== null && (
                 <span className="item-do-backlog-estrelas">
                   <Estrelas nota={item.nota} tamanho={14} />
@@ -72,5 +75,26 @@ export function ListaDoBacklog({ itens, consulta = "" }: { itens: readonly ItemD
         })}
       </ul>
     </>
+  );
+}
+
+/**
+ * O progresso no card (QL-10): "página 120 de 352" ou "T2 · E5", com uma barra fina, nos
+ * mesmos status da página do item e só depois do primeiro registro. É só visual: o nome do
+ * link do card já diz o progresso ao leitor de tela.
+ */
+function ProgressoNoCard({ item }: { item: ItemDoBacklog }) {
+  const progresso = progressoDoCard(item);
+  if (progresso === null) return null;
+  const barra = barraDoProgresso(progresso);
+  return (
+    <span aria-hidden="true" className="item-do-backlog-progresso">
+      <span>{textoDoProgresso(progresso)}</span>
+      {barra !== null && (
+        <span className="progresso-barra progresso-barra-fina">
+          <span className="progresso-barra-cheia" style={{ width: `${barra}%` }} />
+        </span>
+      )}
+    </span>
   );
 }

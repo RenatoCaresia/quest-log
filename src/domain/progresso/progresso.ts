@@ -14,7 +14,8 @@ export type ProgressoDoItem =
  */
 export function barraDoProgresso(progresso: ProgressoDoItem): number | null {
   const total = progresso.midia === "livro" ? progresso.totalDePaginas : totalDeEpisodios(progresso.episodios);
-  if (total === null) return null;
+  // Sem o total (o livro sem o número de páginas, a série sem os episódios), não há barra.
+  if (!total) return null;
   return Math.floor((feito(progresso) * 100) / total);
 }
 

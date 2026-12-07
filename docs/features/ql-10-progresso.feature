@@ -29,6 +29,31 @@ Funcionalidade: Acompanhar o progresso dentro do item
         | filme | não há progresso, só o status                   |
         | jogo  | não há progresso, só o status                   |
 
+  Regra: o card da lista do Backlog mostra o progresso, como a página do item
+
+    # Decidido com o Renato em 07/12/2026, no PR #104.
+
+    Esquema do Cenário: O progresso no card
+      Dado um <midia> em "<status>", <progresso>
+      Quando abro o Backlog
+      Então o card <resultado>
+
+      Exemplos:
+        | midia | status     | progresso                                         | resultado                                   |
+        | livro | Lendo      | na página 120 de 352                              | mostra "página 120 de 352" e a barra em 34% |
+        | livro | Lendo      | na página 40, sem o total                         | mostra "página 40", sem a barra             |
+        | série | Assistindo | em T2 · E5, com 2 temporadas, de 10 e 8 episódios | mostra "T2 · E5" e a barra em 83%           |
+        | livro | Pausado    | na página 120 de 352                              | mostra "página 120 de 352" e a barra em 34% |
+        | livro | Abandonado | na página 120 de 352                              | mostra "página 120 de 352" e a barra em 34% |
+        | livro | Quero      | na página 120 de 352                              | não mostra o progresso                      |
+        | livro | Concluído  | na página 352 de 352                              | não mostra o progresso                      |
+        | livro | Lendo      | sem nenhuma página registrada                     | não mostra o progresso                      |
+
+    Cenário: O leitor de tela ouve o progresso no card
+      Dado um livro em "Lendo", na página 120 de 352
+      Quando o leitor de tela chega ao card
+      Então ele ouve "página 120 de 352" junto com o status
+
   Regra: o progresso se registra com o item em andamento
 
     Esquema do Cenário: Onde o progresso aparece e onde ele muda

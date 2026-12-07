@@ -12,6 +12,7 @@ import { StatusComData } from "../StatusComData";
 import { AvisoDeXpDaPagina } from "./AvisoDeXp";
 import { DarNota } from "./DarNota";
 import { MudarStatus } from "./MudarStatus";
+import { Progresso } from "./Progresso";
 import { LinkDoBacklog, VoltarAoBacklog } from "./VoltarAoBacklog";
 
 export const metadata: Metadata = { title: "Item · Quest Log" };
@@ -22,7 +23,10 @@ export const metadata: Metadata = { title: "Item · Quest Log" };
 // telas num Suspense. Ver https://nextjs.org/docs/messages/blocking-prerender-client-hook
 export const instant = false;
 
-/** A página de um item do backlog (QL-04): onde o status muda, a nota é dada e o coração marca. */
+/**
+ * A página de um item do backlog (QL-04): onde o status muda, a nota é dada e o coração marca.
+ * Livros e séries têm também o progresso (QL-10).
+ */
 export default function PaginaDoItem({ params }: PageProps<"/backlog/[id]">) {
   return (
     <div className="mx-auto flex w-full max-w-[760px] flex-col gap-6">
@@ -70,6 +74,8 @@ async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "pa
         </p>
         {/* A nota e o status mostram o XP que deram ou tiraram no mesmo aviso (QL-05). */}
         <AvisoDeXpDaPagina>
+          {/* A página do livro ou o episódio da série; a sugestão de concluir mostra o XP (QL-10). */}
+          <Progresso item={item} />
           {/* Só item concluído tem nota (docs/features/ql-04-backlog.feature). */}
           {item.status === "concluido" && <DarNota idNaFonte={item.id} nota={item.nota} />}
           <MudarStatus item={item} />
