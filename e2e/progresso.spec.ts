@@ -100,6 +100,12 @@ test("progresso: o livro sem o número na fonte registra só a página, e o tota
     await page.reload();
     await expect(progresso(page).getByText("página 40 de 300", { exact: true })).toBeVisible();
   });
+
+  await test.step("no Backlog, o card mostra a página", async () => {
+    await page.goto("/backlog");
+    const card = page.getByRole("list", { name: "Seu backlog" }).getByRole("listitem");
+    await expect(card.getByText("página 40 de 300", { exact: true })).toBeVisible();
+  });
 });
 
 test("progresso: a série marca mais um episódio, passa de temporada e, pausada, só mostra onde parou", async ({ page }) => {
@@ -144,6 +150,17 @@ test("progresso: a série marca mais um episódio, passa de temporada e, pausada
     await expect(progresso(page).getByText("T2 · E8", { exact: true })).toBeVisible();
     await expect(progresso(page).getByRole("button")).toHaveCount(0);
     await expect(progresso(page).getByRole("spinbutton")).toHaveCount(0);
+    await semViolacoes(page);
+  });
+
+  await test.step("no Backlog, o card mostra onde a série parou, e o leitor de tela ouve", async () => {
+    await page.goto("/backlog");
+    const card = page.getByRole("list", { name: "Seu backlog" }).getByRole("listitem");
+    await expect(card.getByText("T2 · E8", { exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: /^Duna: A Profecia, série, .*Pausado.*, T2 · E8/ })).toBeVisible();
+    // No último episódio, a parte cheia da barra fina ocupa o trilho inteiro.
+    const [cheia, trilho] = await Promise.all([card.locator(".progresso-barra-cheia").boundingBox(), card.locator(".progresso-barra").boundingBox()]);
+    expect((cheia?.width ?? 0) / (trilho?.width ?? 1)).toBeGreaterThan(0.95);
     await semViolacoes(page);
   });
 });
