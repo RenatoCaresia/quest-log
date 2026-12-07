@@ -122,7 +122,8 @@ Rode o que a mudança toca antes de subir. O CI confere tudo de novo em cada PR.
 - **Sprints 0 a 2:** concluídas.
 - **Sprint 3, em andamento:**
   - **QL-04 (gerenciar o backlog):** concluída em 07/12/2026, em três PRs: status e página do item (#93), nota e favorito (#94) e os filtros (#96).
-  - **A seguir:** QL-05 (XP e níveis), QL-10 (progresso dentro do item) e QL-11 (em alta na busca).
+  - **QL-05 (XP e níveis):** concluída em 07/12/2026, em dois PRs: o domínio e o banco (#101) e a tela (#102).
+  - **A seguir:** QL-10 (progresso dentro do item) e QL-11 (em alta na busca).
 - **Sprint 4:** QL-06 (conquistas) e QL-07 (side quests e metas).
 - **Sprint 5:** QL-08 (Início e Perfil) e QL-09 (stories).
 - **Depois do MVP:** as ideias das issues #54 a #67.
