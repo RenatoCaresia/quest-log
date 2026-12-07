@@ -293,8 +293,8 @@ function FormularioDeDoisCampos({
     <form noValidate onSubmit={aoEnviar} className="flex flex-col gap-2">
       <div className="flex flex-wrap items-end gap-3">
         {(["primeiro", "segundo"] as const).map((campo, posicao) => (
-          <div key={campo} className="campo w-32">
-            <label htmlFor={ids[campo]} className="campo-rotulo">
+          <div key={campo} className="campo w-40">
+            <label htmlFor={ids[campo]} className="campo-rotulo whitespace-nowrap">
               {rotulos[posicao]}
             </label>
             <input
