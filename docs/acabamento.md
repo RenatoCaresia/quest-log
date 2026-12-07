@@ -24,6 +24,8 @@ No MVP, o progresso usa os campos e os botões que já existem e uma barra simpl
 - a barra com a cara das fitas VHS (um contador de fita, por exemplo), sem perder o número ao lado;
 - escolher a temporada e o episódio com listas, em vez de dois números, quando a série tem os episódios do TMDB;
 - um jeito mais rápido de avançar algumas páginas no celular;
+- no celular, o progresso na largura toda, embaixo da capa, em vez de espremido na coluna ao lado dela;
+- o aviso de um número recusado logo embaixo do campo, e não embaixo do botão, quando os campos ficam um embaixo do outro;
 - o foco depois de aceitar "Terminou? Marcar como concluído": o progresso some da tela, e o foco hoje fica no corpo da página.
 
 Para desenhar e prototipar no celular antes de codar.
