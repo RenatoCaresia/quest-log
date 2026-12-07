@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { avisoDeXp } from "./tela";
+import type { EstadoDoItem } from "@/domain/progressao/xp";
+import { avisoDeXp, perguntaDeDesmarcar } from "./tela";
 
 // Critérios em docs/features/ql-05-xp-e-niveis.feature ("Subir de nível ao concluir" e
 // "Voltar de nível ao desmarcar"). O sinal de menos é o U+2212, e não o hífen.
@@ -28,5 +29,23 @@ describe("avisoDeXp", () => {
 
     // Assert
     expect(aviso).toBeNull();
+  });
+});
+
+// Critérios em docs/features/ql-05-xp-e-niveis.feature ("A confirmação diz quanto XP sai").
+// A nota é guardada de 1 a 10: 8 são 4 estrelas.
+describe("perguntaDeDesmarcar", () => {
+  it.each<[EstadoDoItem["midia"], number | null, string]>([
+    ["filme", null, "Desmarcar a conclusão tira 500 XP."],
+    ["filme", 8, "Desmarcar a conclusão tira 700 XP."],
+    ["serie", null, "Desmarcar a conclusão tira 1.500 XP."],
+    ["livro", 1, "Desmarcar a conclusão tira 1.700 XP."],
+    ["jogo", 10, "Desmarcar a conclusão tira 2.200 XP."],
+  ])("perguntaDeDesmarcar_%sComNota%s_%s", (midia, nota, esperada) => {
+    // Act
+    const pergunta = perguntaDeDesmarcar({ midia, status: "concluido", nota });
+
+    // Assert
+    expect(pergunta).toBe(esperada);
   });
 });
