@@ -3,7 +3,7 @@ import paginasDune from "../../../tests/fixtures/openlibrary/paginas-dune.json";
 import paginasSemNumero from "../../../tests/fixtures/openlibrary/paginas-sem-numero.json";
 import serieBreakingBad from "../../../tests/fixtures/tmdb/serie-breaking-bad.json";
 import serieDunaAProfecia from "../../../tests/fixtures/tmdb/serie-duna-a-profecia.json";
-import { episodiosDoTmdb, paginasDaOpenLibrary } from "./fontes";
+import { episodiosDoTmdb, paginasDaOpenLibrary, type PaginasDaOpenLibrary } from "./fontes";
 
 // As respostas reais estão em tests/fixtures (gravadas com npm run respostas:gravar -- progresso).
 // Critérios em docs/features/ql-10-progresso.feature: os especiais (a temporada 0) ficam de fora.
@@ -72,7 +72,7 @@ describe("paginasDaOpenLibrary", () => {
     expect(paginas).toBe(605);
   });
 
-  it.each<[string, { docs: { number_of_pages_median?: number | null }[] }]>([
+  it.each<[string, PaginasDaOpenLibrary]>([
     ["SemONumeroNaFonte", paginasSemNumero],
     ["SemNenhumLivro", { docs: [] }],
     ["NumeroNulo", { docs: [{ number_of_pages_median: null }] }],
