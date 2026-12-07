@@ -36,7 +36,9 @@ create function pg_temp.mudanca(
   midia text, status_antes text, nota_antes smallint, status_depois text, nota_depois smallint
 ) returns text language plpgsql as $$
 declare
-  item text := 'teste-' || midia;
+  -- Um id que combina com a mídia, como o banco exige.
+  item text := case midia when 'filme' then 'tmdb-filme-1000' when 'serie' then 'tmdb-serie-1000'
+    when 'jogo' then 'igdb-1000' else 'ol-OL1000W' end;
 begin
   alter table public.itens_do_backlog disable trigger user;
   delete from public.itens_do_backlog where usuario_id = 'a0a0a0a0-0000-4000-8000-00000000000a';
@@ -85,10 +87,10 @@ select is(pg_temp.mudanca('filme', 'concluido', 8::smallint, 'concluido', 8::sma
 select is(pg_temp.mudanca('jogo', 'em_andamento', null, 'concluido', 10::smallint), 'conclusao:2000 nota:200', 'concluir um jogo já com nota');
 select pg_temp.entrar_como('ana@teste.quest');
 insert into public.itens_do_backlog (id_na_fonte, midia, titulo) values ('ol-OL893415W', 'livro', 'Duna');
-delete from public.itens_do_backlog where id_na_fonte = 'teste-jogo';
+delete from public.itens_do_backlog where id_na_fonte = 'igdb-1000';
 reset role;
 select is(pg_temp.eventos_da_ana('ol-OL893415W'), '', 'adicionar ao backlog não dá XP');
-select is(pg_temp.eventos_da_ana('teste-jogo'), 'conclusao:2000 nota:200 conclusao:-2000 nota:-200', 'tirar um jogo concluído com nota estorna os 2.200 XP');
+select is(pg_temp.eventos_da_ana('igdb-1000'), 'conclusao:2000 nota:200 conclusao:-2000 nota:-200', 'tirar um jogo concluído com nota estorna os 2.200 XP');
 
 -- Adicionar, concluir e tirar várias vezes não acumula XP.
 select pg_temp.entrar_como('ana@teste.quest');
@@ -131,7 +133,7 @@ alter table public.itens_do_backlog disable trigger user;
 insert into public.itens_do_backlog (usuario_id, id_na_fonte, midia, titulo, status, nota) values
   ('c0c0c0c0-0000-4000-8000-00000000000c', 'igdb-1', 'jogo', 'Jogo', 'concluido', 10),
   ('c0c0c0c0-0000-4000-8000-00000000000c', 'tmdb-filme-2', 'filme', 'Filme', 'concluido', null),
-  ('c0c0c0c0-0000-4000-8000-00000000000c', 'ol-1', 'livro', 'Livro', 'em_andamento', null);
+  ('c0c0c0c0-0000-4000-8000-00000000000c', 'ol-OL1W', 'livro', 'Livro', 'em_andamento', null);
 alter table public.itens_do_backlog enable trigger user;
 create temp table eventos_da_ana_antes as
   select count(*) as quantos from public.eventos_de_xp where usuario_id = 'a0a0a0a0-0000-4000-8000-00000000000a';
