@@ -51,3 +51,7 @@ next-env.d.ts
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# O que o Stryker gera (npm run test:mutacao)
+.stryker-tmp/
+reports/

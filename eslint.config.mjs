@@ -15,6 +15,9 @@ const eslintConfig = defineConfig([
     // O que o Playwright gera ao rodar os testes de ponta a ponta (fora do git também).
     "playwright-report/**",
     "test-results/**",
+    // O que o Stryker gera (npm run test:mutacao).
+    ".stryker-tmp/**",
+    "reports/**",
   ]),
 ]);
 
