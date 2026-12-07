@@ -18,3 +18,19 @@ export function criarGravacoes() {
     },
   };
 }
+
+type Gravacoes = ReturnType<typeof criarGravacoes>;
+
+/** O que o clique num link precisa ter; o MouseEvent do React tem tudo isso. */
+export type CliqueNoLink = {
+  button: number;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  shiftKey: boolean;
+  altKey: boolean;
+  defaultPrevented: boolean;
+  preventDefault: () => void;
+  currentTarget: { click: () => void };
+};
+
+export function esperarGravarAntesDeIr(evento: CliqueNoLink, gravacoes: Gravacoes): void {}
