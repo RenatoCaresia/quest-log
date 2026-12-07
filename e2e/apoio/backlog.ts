@@ -34,6 +34,36 @@ export async function contaComDunaEHades(page: Page) {
   await expect(page.getByText("2 de 3 · falta 1")).toBeVisible();
 }
 
+/** Um resultado da busca simulada. */
+export type ItemDaBuscaFalsa = {
+  id: string;
+  midia: "filme" | "serie" | "jogo" | "livro";
+  titulo: string;
+  tituloOriginal: string | null;
+  ano: number | null;
+  autoria: string | null;
+  capa: null;
+  nota: null;
+};
+
+const CONTADOR = ["1 de 3 · faltam 2", "2 de 3 · falta 1"];
+
+/**
+ * Uma conta nova com um ou dois itens no backlog, adicionados pelo primeiro acesso, como em
+ * contaComDunaEHades. A busca é simulada; o adicionar grava de verdade no Supabase local.
+ */
+export async function contaComOsItens(page: Page, itens: ItemDaBuscaFalsa[]) {
+  await criarContaConfirmada(page, undefined, { primeiroAcesso: "ficar" });
+  await page.route("**/api/busca?**", (rota) => rota.fulfill({ json: { resultados: itens, foraDoAr: [] } }));
+  await page.getByRole("searchbox", { name: "Filme, série, jogo ou livro" }).fill("duna");
+  const fitas = page.getByRole("list", { name: "Fitas encontradas" });
+  for (const [posicao, item] of itens.entries()) {
+    const midia = { livro: "livro", serie: "série", jogo: "jogo", filme: "filme" }[item.midia];
+    await esperarGravar(page, () => fitas.getByRole("button", { name: `Adicionar ${item.titulo} (${midia}) ao backlog` }).click());
+    await expect(page.getByText(CONTADOR[posicao])).toBeVisible();
+  }
+}
+
 /**
  * Faz uma ação que grava pelo servidor (uma Server Action) e espera a resposta dele. A tela
  * muda antes, de forma otimista: recarregar sem esperar pode trazer o que estava gravado antes.
