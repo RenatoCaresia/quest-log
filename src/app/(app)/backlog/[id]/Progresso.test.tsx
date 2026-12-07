@@ -338,3 +338,25 @@ describe("Progresso, os episódios da série", () => {
     expect(regiao().getByRole("status")).toHaveTextContent("Progresso salvo.");
   });
 });
+
+// Bug achado no ponta a ponta: quando o progresso gravado chegava do servidor, os formulários
+// eram recriados e apagavam o que a pessoa já tinha começado a digitar.
+describe("Progresso, o progresso novo chega do servidor", () => {
+  it.each<[string, ProgressoDoItem, Record<string, string>, ProgressoDoItem]>([
+    ["Livro", livro(null, null), { "Total de páginas": "39" }, livro(40, null)],
+    ["Serie", serie({ temporada: 1, episodio: 1 }), { Temporada: "1", Episódio: "6" }, serie({ temporada: 1, episodio: 2 })],
+  ])("progresso_%s_NaoApagaOQueAPessoaDigitou", async (_cenario, antes, campos, depois) => {
+    // Arrange
+    const { rerender } = render(<Progresso item={{ id: ID, status: "em_andamento", progresso: antes }} />);
+    for (const [rotulo, valor] of Object.entries(campos)) {
+      await userEvent.clear(regiao().getByLabelText(rotulo));
+      await userEvent.type(regiao().getByLabelText(rotulo), valor);
+    }
+
+    // Act: o revalidatePath da gravação anterior traz o progresso do banco
+    rerender(<Progresso item={{ id: ID, status: "em_andamento", progresso: depois }} />);
+
+    // Assert
+    for (const [rotulo, valor] of Object.entries(campos)) expect(regiao().getByLabelText(rotulo)).toHaveValue(Number(valor));
+  });
+});
