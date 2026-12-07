@@ -93,6 +93,19 @@ describe("MudarStatus", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Não deu para mudar o status agora. Tente de novo.");
     expect(screen.getByRole("list", { name: "Mudar para" })).toBeInTheDocument();
   });
+
+  it("mudarStatus_Mudou_OFocoVoltaAoBotao", async () => {
+    // Arrange
+    desenhar("quero");
+    const lista = await abrirALista();
+
+    // Act
+    await userEvent.click(lista.getByRole("button", { name: "Lendo" }));
+
+    // Assert: a opção sumiu com a lista, e o foco não se perde
+    await screen.findByText("Status mudado para Lendo.");
+    expect(screen.getByRole("button", { name: "Mudar status" })).toHaveFocus();
+  });
 });
 
 // Critérios em docs/features/ql-05-xp-e-niveis.feature ("desmarcar a conclusão pede confirmação").
