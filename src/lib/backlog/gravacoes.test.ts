@@ -37,4 +37,17 @@ describe("criarGravacoes", () => {
     // Assert
     expect(gravacoes.pendente()).toBe(false);
   });
+
+  it("pendente_DepoisQueAGravacaoFalha_DizQueNao", async () => {
+    // Arrange
+    const gravacoes = criarGravacoes();
+    const pedido = Promise.reject(new Error("sem conexão"));
+
+    // Act
+    await gravacoes.acompanhar(pedido).catch(() => {});
+    await Promise.resolve();
+
+    // Assert
+    expect(gravacoes.pendente()).toBe(false);
+  });
 });
