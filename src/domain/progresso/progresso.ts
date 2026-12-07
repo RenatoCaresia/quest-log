@@ -23,3 +23,11 @@ export function barraDoProgresso(progresso: ProgressoDoItem): number | null {
 function porcentagem(feito: number, total: number): number {
   return Math.floor((feito * 100) / total);
 }
+
+/**
+ * Chegou à última página ou ao último episódio: a tela sugere "Terminou? Marcar como
+ * concluído", e só a pessoa conclui. Um livro sem o total não tem fim conhecido.
+ */
+export function chegouAoFim(_progresso: ProgressoDoItem): boolean {
+  return false;
+}

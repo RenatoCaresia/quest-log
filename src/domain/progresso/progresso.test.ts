@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barraDoProgresso, type ProgressoDoItem } from "./progresso";
+import { barraDoProgresso, chegouAoFim, type ProgressoDoItem } from "./progresso";
 
 const livro = (pagina: number | null, totalDePaginas: number | null): ProgressoDoItem => ({ midia: "livro", pagina, totalDePaginas });
 const serie = (temporada: number | null, episodio: number, episodios: number[]): ProgressoDoItem => ({
@@ -27,5 +27,25 @@ describe("barraDoProgresso", () => {
 
     // Assert
     expect(barra).toBe(esperado);
+  });
+});
+
+// Critérios em docs/features/ql-10-progresso.feature ("chegar ao fim só sugere concluir").
+describe("chegouAoFim", () => {
+  it.each<[string, ProgressoDoItem, boolean]>([
+    ["LivroNaUltimaPagina_Sim", livro(352, 352), true],
+    ["LivroNaPenultimaPagina_Nao", livro(351, 352), false],
+    ["LivroSemProgresso_Nao", livro(null, 352), false],
+    ["LivroSemOTotal_Nao", livro(10_000, null), false],
+    ["SerieNoUltimoEpisodio_Sim", serie(2, 8, [10, 8]), true],
+    ["SerieNoPenultimoEpisodio_Nao", serie(2, 7, [10, 8]), false],
+    ["SerieNoUltimoDeOutraTemporada_Nao", serie(1, 10, [10, 8]), false],
+    ["SerieSemProgresso_Nao", serie(null, 0, [10, 8]), false],
+  ])("chegouAoFim_%s", (_cenario, progresso, esperado) => {
+    // Act
+    const chegou = chegouAoFim(progresso);
+
+    // Assert
+    expect(chegou).toBe(esperado);
   });
 });
