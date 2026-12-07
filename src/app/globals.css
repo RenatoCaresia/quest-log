@@ -1205,6 +1205,8 @@ body {
   }
 
   .progresso-barra-cheia {
+    /* No card, a barra é feita de <span>, que é de linha: sem o block, a largura não vale. */
+    display: block;
     height: 100%;
     background-color: var(--cor-da-midia, var(--color-creme));
   }
