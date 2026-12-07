@@ -45,6 +45,7 @@ A estratégia completa está em `docs/testes.md`. O essencial:
   - Banco com pgTAP em `supabase/tests/database/`.
 - **Teste instável é problema a corrigir.** Nunca rode de novo até passar.
 - **Ponta a ponta com a tela otimista:** toda ação que grava por uma Server Action e depois recarrega, navega ou confere o banco espera a gravação com `esperarGravar` (`e2e/apoio/backlog.ts`).
+- **Ponta a ponta com as fontes:** os números do progresso vêm de um TMDB e de uma Open Library de mentira (`e2e/apoio/fontes-falsas.mjs`), que o Playwright sobe. Um `npm run dev` que já estava rodando não recebe os endereços delas: pare-o antes.
 - **Teste de mutação:** ao fechar uma história que mexe em `src/domain/`, rode `npm run test:mutacao`. Cada mutante sobrevivente vira um teste, num commit `test:`.
 
 Comandos (os mesmos do CI):
@@ -124,7 +125,8 @@ Rode o que a mudança toca antes de subir. O CI confere tudo de novo em cada PR.
 - **Sprint 3, em andamento:**
   - **QL-04 (gerenciar o backlog):** concluída em 07/12/2026, em três PRs: status e página do item (#93), nota e favorito (#94) e os filtros (#96).
   - **QL-05 (XP e níveis):** concluída em 07/12/2026, em dois PRs: o domínio e o banco (#101) e a tela (#102).
-  - **A seguir:** QL-10 (progresso dentro do item) e QL-11 (em alta na busca).
+  - **QL-10 (progresso dentro do item):** concluída em 07/12/2026, em dois PRs: o domínio e o banco (#103) e a tela, com os números do TMDB e da Open Library e o progresso no card (#104).
+  - **A seguir:** QL-11 (em alta na busca).
 - **Sprint 4:** QL-06 (conquistas) e QL-07 (side quests e metas).
 - **Sprint 5:** QL-08 (Início e Perfil) e QL-09 (stories).
 - **Depois do MVP:** as ideias das issues #54 a #67.
