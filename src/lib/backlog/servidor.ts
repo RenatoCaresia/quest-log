@@ -2,6 +2,7 @@
 // banco garante que cada pessoa só mexe no próprio backlog (supabase/tests/database/).
 import type { StatusDoItem } from "@/domain/backlog/status";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
+import type { NumerosDoProgresso } from "@/lib/progresso/numeros";
 import type { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { itemParaGravar, resultadoDeAdicionar, type ResultadoDeAdicionar } from "./adicionar";
 import { COLUNAS_DA_LISTA, itemDaLinha, type ItemDoBacklog, type LinhaDoBacklog } from "./lista";
@@ -74,11 +75,20 @@ export async function buscarItem(supabase: Cliente, idNaFonte: string): Promise<
   return data ? itemDaLinha(data as LinhaDoBacklog) : null;
 }
 
+/** O progresso como vai para o banco, com os nomes das colunas (QL-10). */
+export type CamposDoProgresso = {
+  pagina?: number;
+  total_de_paginas?: number | null;
+  temporada?: number;
+  episodio?: number;
+  episodios_por_temporada?: readonly number[];
+};
+
 /** Grava o que mudou num item de quem entrou. Devolve se deu certo. */
 async function atualizar(
   supabase: Cliente,
   idNaFonte: string,
-  campos: { status: StatusDoItem } | { nota: number } | { favorito: boolean },
+  campos: ({ status: StatusDoItem } & Partial<NumerosDoProgresso>) | { nota: number } | { favorito: boolean } | CamposDoProgresso,
   oQue: string,
 ): Promise<boolean> {
   const { data, error } = await supabase.from(TABELA).update(campos).eq("id_na_fonte", idNaFonte).select("id_na_fonte");
@@ -89,10 +99,24 @@ async function atualizar(
 
 /**
  * Muda o status (QL-04). O banco confere a tabela de transições, grava desde quando e apaga a
- * nota ao desmarcar a conclusão. Devolve se deu certo.
+ * nota ao desmarcar a conclusão. Ao começar, os números do progresso que vieram da fonte vão
+ * junto (QL-10). Devolve se deu certo.
  */
-export async function mudarStatus(supabase: Cliente, idNaFonte: string, para: StatusDoItem): Promise<boolean> {
-  return atualizar(supabase, idNaFonte, { status: para }, "o status");
+export async function mudarStatus(
+  supabase: Cliente,
+  idNaFonte: string,
+  para: StatusDoItem,
+  numeros: NumerosDoProgresso | null = null,
+): Promise<boolean> {
+  return atualizar(supabase, idNaFonte, { status: para, ...numeros }, "o status");
+}
+
+/**
+ * Grava o progresso (QL-10). O banco confere os limites, a mídia e o status, e grava junto
+ * quanto o progresso avançou no ano. Devolve se deu certo.
+ */
+export async function registrarProgresso(supabase: Cliente, idNaFonte: string, campos: CamposDoProgresso): Promise<boolean> {
+  return atualizar(supabase, idNaFonte, campos, "o progresso");
 }
 
 /** Dá ou troca a nota (QL-04). O banco aceita só de 1 a 10, e só em item concluído. */
