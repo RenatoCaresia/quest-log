@@ -42,5 +42,7 @@ describe("calcularNivel", () => {
 
     // Assert
     expect(calcular).toThrow(RangeError);
+    // A mensagem diz qual XP chegou, para achar a origem do erro (apontado pelo Stryker).
+    expect(calcular).toThrow("XP inválido: -1");
   });
 });
