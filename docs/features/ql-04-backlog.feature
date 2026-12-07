@@ -76,9 +76,11 @@ Funcionalidade: Gerenciar o backlog
       Quando marco como Pausado
       Então ele sai de "Em andamento" e aparece em "Pausado", e não em "Abandonado"
 
+    # Desde a QL-05, desmarcar pede confirmação, com o XP que sai
+    # (docs/features/ql-05-xp-e-niveis.feature).
     Cenário: Desmarcar a conclusão
       Dado um item concluído com nota 4 estrelas e meia
-      Quando escolho "Desmarcar conclusão"
+      Quando escolho "Desmarcar conclusão" e confirmo
       Então ele volta para Em andamento
       E fica sem nota
 
