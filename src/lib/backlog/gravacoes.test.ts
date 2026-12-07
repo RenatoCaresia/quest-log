@@ -22,4 +22,19 @@ describe("criarGravacoes", () => {
     // Assert
     expect(gravacoes.pendente()).toBe(true);
   });
+
+  it("pendente_DepoisQueOServidorResponde_DizQueNao", async () => {
+    // Arrange
+    const gravacoes = criarGravacoes();
+    const { pedido, responder } = respostaDoServidor();
+    gravacoes.acompanhar(pedido);
+
+    // Act
+    responder();
+    await pedido;
+    await Promise.resolve();
+
+    // Assert
+    expect(gravacoes.pendente()).toBe(false);
+  });
 });
