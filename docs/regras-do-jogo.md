@@ -42,6 +42,17 @@ Um item do backlog está sempre em um destes status: Quero, Em andamento, Pausad
 - **Sair de Concluído** só é possível desmarcando a conclusão, e o item volta para Em andamento, com o estorno do XP.
 - As 15 transições permitidas e as 5 proibidas viram testes.
 
+## Progresso dentro de um item
+
+Só livros (página) e séries (temporada e episódio) têm progresso; filmes e jogos não. Decidido em 2026-12-02 (QL-10). Cenários em [`features/ql-10-progresso.feature`](features/ql-10-progresso.feature).
+
+- O progresso não dá XP: o XP vem da conclusão. Chegar à última página ou ao último episódio só sugere concluir; quem decide é a pessoa. Decidido em 2026-12-02.
+- Só se registra com o item em andamento. Em Pausado e Abandonado, o progresso aparece sem poder mudar; em Quero e em Concluído, ele não aparece. Concluir e desmarcar não mexem nele. Decidido em 2026-12-07.
+- O progresso se corrige livremente, para frente e para trás. Voltar desconta das páginas lidas ou dos episódios vistos do ano. Decidido em 2026-12-07.
+- A página vai de 1 ao total de páginas. O total vem da Open Library, e a pessoa pode corrigir, porque cada edição tem um número de páginas; sem o número na fonte, ela informa. O total vai até 10.000 e não pode ficar menor que a página atual. Sem o total, a página vai até 10.000, sem a barra e sem a sugestão de concluir. Decidido em 2026-12-07.
+- Na série, os episódios de cada temporada vêm do TMDB, sem os especiais (temporada 0). Mais um episódio depois do último da temporada leva ao primeiro da próxima.
+- As páginas lidas e os episódios vistos de um ano somam o que o progresso avançou naquele ano, no fuso de quem usa. O primeiro registro de um item conta inteiro: informar a página 120 soma 120 páginas. O total de um ano nunca fica abaixo de zero, e tirar um item do backlog desconta o progresso dele, como o XP é estornado. Decidido em 2026-12-07.
+
 ## Níveis
 
 XP total necessário para chegar ao nível *n*:
