@@ -27,6 +27,7 @@ export function MudarStatus({ item, mudar = mudarStatusDoItem }: Props) {
   const idDaLista = useId();
   const idDoTitulo = useId();
   const idDaPergunta = useId();
+  const botao = useRef<HTMLButtonElement>(null);
   const confirmacao = useRef<HTMLDialogElement>(null);
   const cancelar = useRef<HTMLButtonElement>(null);
 
@@ -39,6 +40,8 @@ export function MudarStatus({ item, mudar = mudarStatusDoItem }: Props) {
         return;
       }
       setAberta(false);
+      // A opção escolhida sai da tela com a lista: o foco volta ao botão que a abriu.
+      botao.current?.focus();
       setAviso(`Status mudado para ${nomeDoStatus(para, item.midia)}.`);
       if (resposta.xp) mostrarXp(resposta.xp);
     });
@@ -53,6 +56,7 @@ export function MudarStatus({ item, mudar = mudarStatusDoItem }: Props) {
   return (
     <div className="flex flex-col items-start gap-3">
       <button
+        ref={botao}
         type="button"
         className="botao botao-secundario"
         aria-expanded={aberta}
