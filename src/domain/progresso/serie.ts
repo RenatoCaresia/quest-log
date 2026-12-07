@@ -1,0 +1,17 @@
+// O progresso de uma série (QL-10, docs/features/ql-10-progresso.feature): a temporada e o
+// episódio em que a pessoa está. Os episódios de cada temporada vêm do TMDB, sem os
+// especiais (a temporada 0). O banco confere as mesmas regras (supabase/migrations/…_progresso.sql).
+
+/** Onde a pessoa está na série: "T2 · E5". As temporadas e os episódios começam em 1. */
+export type Episodio = { temporada: number; episodio: number };
+
+/**
+ * Quantos episódios cada temporada tem, da primeira à última: [10, 8] é uma série com a
+ * temporada 1 de 10 episódios e a temporada 2 de 8.
+ */
+export type EpisodiosPorTemporada = readonly number[];
+
+/** O episódio existe na série: a temporada vai de 1 à última, e o episódio, de 1 ao último dela. */
+export function episodioValido(_onde: Episodio, _episodios: EpisodiosPorTemporada): boolean {
+  return false;
+}

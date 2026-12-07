@@ -18,7 +18,7 @@ describe("paginaValida", () => {
     // Página quebrada ou negativa não existe
     [120.5, 352, false],
     [-1, 352, false],
-  ])("paginaValida_Pagina%iDe%s_%s", (pagina, total, esperado) => {
+  ])("paginaValida_Pagina%sDe%s_%s", (pagina, total, esperado) => {
     // Act
     const valida = paginaValida(pagina, total);
 
@@ -42,7 +42,7 @@ describe("totalValido", () => {
     [10_000, null, true],
     [10_001, null, false],
     [352.5, null, false],
-  ])("totalValido_Total%iNaPagina%s_%s", (total, pagina, esperado) => {
+  ])("totalValido_Total%sNaPagina%s_%s", (total, pagina, esperado) => {
     // Act
     const valido = totalValido(total, pagina);
 
