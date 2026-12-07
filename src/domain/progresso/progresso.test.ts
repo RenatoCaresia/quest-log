@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { barraDoProgresso, chegouAoFim, type ProgressoDoItem } from "./progresso";
+import type { StatusDoItem } from "@/domain/backlog/status";
+import { barraDoProgresso, chegouAoFim, progressoNoStatus, type ProgressoDoItem } from "./progresso";
 
 const livro = (pagina: number | null, totalDePaginas: number | null): ProgressoDoItem => ({ midia: "livro", pagina, totalDePaginas });
 const serie = (temporada: number | null, episodio: number, episodios: number[]): ProgressoDoItem => ({
@@ -47,5 +48,22 @@ describe("chegouAoFim", () => {
 
     // Assert
     expect(chegou).toBe(esperado);
+  });
+});
+
+// Critérios em docs/features/ql-10-progresso.feature ("o progresso se registra com o item em andamento").
+describe("progressoNoStatus", () => {
+  it.each<[StatusDoItem, ReturnType<typeof progressoNoStatus>]>([
+    ["em_andamento", "muda"],
+    ["pausado", "so_mostra"],
+    ["abandonado", "so_mostra"],
+    ["quero", "escondido"],
+    ["concluido", "escondido"],
+  ])("progressoNoStatus_%s_%s", (status, esperado) => {
+    // Act
+    const faz = progressoNoStatus(status);
+
+    // Assert
+    expect(faz).toBe(esperado);
   });
 });

@@ -1,5 +1,6 @@
 // O progresso de um item do backlog (QL-10, docs/features/ql-10-progresso.feature): só livros
 // (página) e séries (temporada e episódio) têm. O progresso não dá XP (docs/regras-do-jogo.md).
+import type { StatusDoItem } from "@/domain/backlog/status";
 import { episodiosVistos, maisUmEpisodio, type Episodio, type EpisodiosPorTemporada } from "./serie";
 
 /** O progresso de um livro ou de uma série, como o banco guarda. */
@@ -31,4 +32,12 @@ function porcentagem(feito: number, total: number): number {
 export function chegouAoFim(progresso: ProgressoDoItem): boolean {
   if (progresso.midia === "livro") return progresso.pagina !== null && progresso.pagina === progresso.totalDePaginas;
   return progresso.onde !== null && maisUmEpisodio(progresso.onde, progresso.episodios) === null;
+}
+
+/**
+ * O que o progresso faz em cada status: em andamento, muda; pausado ou abandonado, só mostra
+ * onde parou; em Quero e em Concluído, não aparece (decidido em 07/12/2026).
+ */
+export function progressoNoStatus(_status: StatusDoItem): "muda" | "so_mostra" | "escondido" {
+  return "escondido";
 }
