@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Midia } from "@/lib/busca/resultado";
-import { xpDeConcluir, xpDoItem } from "./xp";
+import { xpDeConcluir, xpDoItem, type EstadoDoItem } from "./xp";
 
 // Critérios em docs/features/ql-05-xp-e-niveis.feature.
 describe("xpDeConcluir", () => {
@@ -34,5 +34,25 @@ describe("xpDoItem", () => {
 
     // Assert
     expect(xp).toBe(500);
+  });
+
+  // O XP de um item é sempre o do estado atual: o XP da mídia, se está concluído, mais 200,
+  // se tem nota (docs/regras-do-jogo.md). Uma linha por célula; null é fora do backlog.
+  it.each<[string, number, EstadoDoItem | null]>([
+    ["fora do backlog", 0, null],
+    ["filme em Quero", 0, { midia: "filme", status: "quero", nota: null }],
+    ["filme em andamento", 0, { midia: "filme", status: "em_andamento", nota: null }],
+    ["filme pausado", 0, { midia: "filme", status: "pausado", nota: null }],
+    ["filme abandonado", 0, { midia: "filme", status: "abandonado", nota: null }],
+    ["filme concluído sem nota", 500, { midia: "filme", status: "concluido", nota: null }],
+    ["filme concluído com meia estrela", 700, { midia: "filme", status: "concluido", nota: 1 }],
+    ["filme concluído com 5 estrelas", 700, { midia: "filme", status: "concluido", nota: 10 }],
+    ["jogo concluído com nota", 2200, { midia: "jogo", status: "concluido", nota: 10 }],
+  ])("xpDoItem_%s_%i", (_caso, esperado, item) => {
+    // Act
+    const xp = xpDoItem(item);
+
+    // Assert
+    expect(xp).toBe(esperado);
   });
 });
