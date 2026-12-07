@@ -4,6 +4,7 @@ import { useId, useOptimistic, useState, useTransition } from "react";
 import { NOTA_MAXIMA, NOTA_MINIMA, textoDaNota } from "@/domain/backlog/nota";
 import { darNotaAoItem } from "@/lib/backlog/acoes";
 import { Estrelas } from "../Estrelas";
+import { useMostrarXp } from "./AvisoDeXp";
 
 type Props = {
   idNaFonte: string;
@@ -17,13 +18,15 @@ const NOTAS = Array.from({ length: NOTA_MAXIMA - NOTA_MINIMA + 1 }, (_, posicao)
 /**
  * A nota de um item concluído (QL-04): dez opções, de meia a 5 estrelas, de meia em meia. É
  * um grupo de rádio, então as setas do teclado também mudam a nota. Não tem a opção "sem
- * nota": depois da primeira, dá para trocar, mas não tirar (decidido em 06/12/2026).
+ * nota": depois da primeira, dá para trocar, mas não tirar (decidido em 06/12/2026). A
+ * primeira nota dá XP, e o aviso da página mostra quanto (QL-05).
  */
 export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
   const [mostrada, mostrar] = useOptimistic(nota);
   const [previa, setPrevia] = useState<number | null>(null);
   const [erro, setErro] = useState("");
   const [, iniciar] = useTransition();
+  const mostrarXp = useMostrarXp();
   const nome = useId();
 
   function escolher(nova: number) {
@@ -32,6 +35,7 @@ export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
       mostrar(nova);
       const resposta = await dar(idNaFonte, nova);
       if (resposta.erro) setErro(resposta.erro);
+      else if (resposta.xp) mostrarXp(resposta.xp);
     });
   }
 

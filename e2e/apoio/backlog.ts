@@ -49,3 +49,10 @@ export async function mudarStatusPara(page: Page, opcao: string) {
   await page.getByRole("button", { name: "Mudar status" }).click();
   await page.getByRole("list", { name: "Mudar para" }).getByRole("button", { name: opcao }).click();
 }
+
+/** Desmarca a conclusão pela página do item, confirmando na pergunta (QL-05), e espera gravar. */
+export async function desmarcarAConclusao(page: Page) {
+  await mudarStatusPara(page, "Desmarcar conclusão");
+  const pergunta = page.getByRole("dialog", { name: "Desmarcar conclusão" });
+  await esperarGravar(page, () => pergunta.getByRole("button", { name: "Desmarcar", exact: true }).click());
+}

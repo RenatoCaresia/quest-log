@@ -39,6 +39,8 @@ test("backlog: o card abre a página do item, e o status muda só pela tabela", 
     await page.getByRole("button", { name: "Mudar status" }).click();
     await expect(page.getByRole("list", { name: "Mudar para" }).getByRole("button")).toHaveText(["Desmarcar conclusão"]);
     await page.getByRole("button", { name: "Desmarcar conclusão" }).click();
+    // A pergunta com o XP que sai está em xp.spec.ts (QL-05).
+    await page.getByRole("dialog", { name: "Desmarcar conclusão" }).getByRole("button", { name: "Desmarcar", exact: true }).click();
     await expect(status(page, /^Lendo · desde \d/)).toBeVisible();
   });
 

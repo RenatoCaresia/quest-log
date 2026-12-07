@@ -2,14 +2,28 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { StatusDoItem } from "@/domain/backlog/status";
+import type { RespostaDaMudanca } from "@/lib/backlog/acoes";
+import { AvisoDeXpDaPagina } from "./AvisoDeXp";
 import { MudarStatus } from "./MudarStatus";
 
 vi.mock("@/lib/backlog/acoes", () => ({ mudarStatusDoItem: vi.fn() }));
 
-function desenhar(status: StatusDoItem, resposta: { erro?: string } = {}) {
+/** O MudarStatus de Duna, um livro, dentro do aviso de XP da página, como no app. */
+function desenhar(status: StatusDoItem, resposta: RespostaDaMudanca = {}, nota: number | null = null) {
   const mudar = vi.fn().mockResolvedValue(resposta);
-  render(<MudarStatus item={{ id: "ol-OL893415W", status, midia: "livro" }} mudar={mudar} />);
+  render(
+    <AvisoDeXpDaPagina>
+      <MudarStatus item={{ id: "ol-OL893415W", status, midia: "livro", nota }} mudar={mudar} />
+    </AvisoDeXpDaPagina>,
+  );
   return { mudar };
+}
+
+/** Escolhe "Desmarcar conclusão" e devolve a pergunta que abriu. */
+async function pedirParaDesmarcar() {
+  const lista = await abrirALista();
+  await userEvent.click(lista.getByRole("button", { name: "Desmarcar conclusão" }));
+  return screen.getByRole("dialog", { name: "Desmarcar conclusão" });
 }
 
 async function abrirALista() {
@@ -78,5 +92,107 @@ describe("MudarStatus", () => {
     // Assert
     expect(await screen.findByRole("alert")).toHaveTextContent("Não deu para mudar o status agora. Tente de novo.");
     expect(screen.getByRole("list", { name: "Mudar para" })).toBeInTheDocument();
+  });
+
+  it("mudarStatus_Mudou_OFocoVoltaAoBotao", async () => {
+    // Arrange
+    desenhar("quero");
+    const lista = await abrirALista();
+
+    // Act
+    await userEvent.click(lista.getByRole("button", { name: "Lendo" }));
+
+    // Assert: a opção sumiu com a lista, e o foco não se perde
+    await screen.findByText("Status mudado para Lendo.");
+    expect(screen.getByRole("button", { name: "Mudar status" })).toHaveFocus();
+  });
+});
+
+// Critérios em docs/features/ql-05-xp-e-niveis.feature ("desmarcar a conclusão pede confirmação").
+describe("MudarStatus, desmarcar a conclusão", () => {
+  it("mudarStatus_EscolheDesmarcar_PerguntaComOXpQueSaiENaoMudaAinda", async () => {
+    // Arrange: um livro concluído com 4 estrelas vale 1.500 + 200
+    const { mudar } = desenhar("concluido", {}, 8);
+
+    // Act
+    const pergunta = await pedirParaDesmarcar();
+
+    // Assert: começa no Cancelar, para um Enter sem querer não tirar o XP
+    expect(pergunta).toHaveAttribute("open");
+    expect(pergunta).toHaveAccessibleDescription("Desmarcar a conclusão tira 1.700 XP.");
+    expect(within(pergunta).getByRole("button", { name: "Cancelar" })).toHaveFocus();
+    expect(mudar).not.toHaveBeenCalled();
+  });
+
+  it("mudarStatus_CancelaADesmarcacao_FechaSemMudar", async () => {
+    // Arrange
+    const { mudar } = desenhar("concluido", {}, 8);
+    const pergunta = await pedirParaDesmarcar();
+
+    // Act
+    await userEvent.click(within(pergunta).getByRole("button", { name: "Cancelar" }));
+
+    // Assert
+    expect(pergunta).not.toHaveAttribute("open");
+    expect(mudar).not.toHaveBeenCalled();
+  });
+
+  it("mudarStatus_ConfirmaADesmarcacao_VoltaParaLendoEAvisaOEstorno", async () => {
+    // Arrange: 2.000 XP, no nível 2; o livro sem nota vale 1.500, e o estorno leva ao nível 1
+    const { mudar } = desenhar("concluido", { xp: { antes: 2000, depois: 500 } });
+    const pergunta = await pedirParaDesmarcar();
+
+    // Act
+    await userEvent.click(within(pergunta).getByRole("button", { name: "Desmarcar" }));
+
+    // Assert
+    expect(mudar).toHaveBeenCalledWith("ol-OL893415W", "em_andamento");
+    expect(pergunta).not.toHaveAttribute("open");
+    const aviso = await screen.findByText("−1.500 XP");
+    expect(aviso.closest("[role=status]")).toHaveTextContent("−1.500 XP, Você voltou ao nível 1");
+  });
+});
+
+// Critérios em docs/features/ql-05-xp-e-niveis.feature ("concluir um item dá o XP da mídia dele").
+describe("MudarStatus, o aviso de XP", () => {
+  it("mudarStatus_Conclui_AvisaOXpEONivelNaRegiaoDeStatus", async () => {
+    // Arrange: de 500 para 2.000 XP, do nível 1 para o 2
+    desenhar("em_andamento", { xp: { antes: 500, depois: 2000 } });
+    const lista = await abrirALista();
+
+    // Act
+    await userEvent.click(lista.getByRole("button", { name: "Concluído" }));
+
+    // Assert: o leitor de tela anuncia o mesmo que se vê
+    const aviso = await screen.findByText("+1.500 XP");
+    expect(aviso.closest("[role=status]")).toHaveTextContent("+1.500 XP, Você chegou ao nível 2");
+  });
+
+  it("mudarStatus_MudaSemMexerNoXp_ApagaOAvisoAnterior", async () => {
+    // Arrange: concluir deu XP; depois, uma mudança que não mexe no XP
+    const { mudar } = desenhar("em_andamento", { xp: { antes: 0, depois: 1500 } });
+    await userEvent.click((await abrirALista()).getByRole("button", { name: "Concluído" }));
+    await screen.findByText("+1.500 XP");
+    mudar.mockResolvedValue({ xp: { antes: 1500, depois: 1500 } });
+
+    // Act
+    await userEvent.click((await abrirALista()).getByRole("button", { name: "Pausado" }));
+
+    // Assert: o aviso mostra sempre a última mudança
+    await screen.findByText("Status mudado para Pausado.");
+    expect(screen.queryByText("+1.500 XP")).not.toBeInTheDocument();
+  });
+
+  it("mudarStatus_SemOXpNaResposta_MudaSemAviso", async () => {
+    // Arrange: o banco não respondeu o XP, mas a mudança foi gravada
+    desenhar("em_andamento", {});
+    const lista = await abrirALista();
+
+    // Act
+    await userEvent.click(lista.getByRole("button", { name: "Concluído" }));
+
+    // Assert
+    await screen.findByText("Status mudado para Concluído.");
+    expect(screen.queryByText(/XP/)).not.toBeInTheDocument();
   });
 });

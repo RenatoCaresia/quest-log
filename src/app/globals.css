@@ -1224,6 +1224,46 @@ body {
     opacity: 0.6;
   }
 
+  /* O aviso de XP da página do item (QL-05): parado, sem animação (docs/acabamento.md). */
+  .aviso-de-xp {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--espaco-1) var(--espaco-3);
+    margin: 0;
+    padding: var(--espaco-3) var(--espaco-4);
+    border: 1px solid var(--color-borda-forte);
+    border-radius: 12px;
+    background: var(--color-superficie);
+    color: var(--color-creme);
+    font-size: var(--text-item);
+    line-height: 1.4;
+  }
+
+  .aviso-de-xp[data-sinal="ganhou"] {
+    border-color: var(--color-livro);
+  }
+
+  .aviso-de-xp-numero {
+    font-size: var(--text-corpo);
+    font-weight: 700;
+  }
+
+  /* A confirmação de desmarcar usa a folha do celular; no computador, vira uma caixa no meio.
+     As duas classes juntas, para valer sobre a .folha-mostrar, que vem depois. */
+  @media (width >= 48rem) {
+    .folha-mostrar.folha-de-confirmar {
+      max-width: 480px;
+      margin: auto;
+      border: 1px solid var(--color-borda-forte);
+      border-radius: 16px;
+    }
+
+    .folha-mostrar.folha-de-confirmar .folha-mostrar-conteudo {
+      padding-bottom: var(--espaco-4);
+    }
+  }
+
   /* ---------- Filtros do Backlog (QL-04): W-05 e celular 05 ---------- */
   .filtros-do-backlog {
     display: flex;
