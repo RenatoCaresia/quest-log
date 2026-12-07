@@ -51,7 +51,7 @@ describe("rotuloDoItem", () => {
     const rotulo = rotuloDoItem({ ...itemDaLinha(LINHA), favorito: false });
 
     // Assert
-    expect(rotulo).toBe("Duna, livro, Frank Herbert · 1965, Lendo");
+    expect(rotulo).toBe("Duna, livro, Frank Herbert · 1965, Lendo, página 120 de 352");
   });
 });
 
@@ -64,7 +64,7 @@ describe("rotuloDoItem, com a data", () => {
     const rotulo = rotuloDoItem({ ...itemDaLinha(LINHA), favorito: false }, status);
 
     // Assert
-    expect(rotulo).toBe("Duna, livro, Frank Herbert · 1965, Lendo · desde 12 de novembro");
+    expect(rotulo).toBe("Duna, livro, Frank Herbert · 1965, Lendo · desde 12 de novembro, página 120 de 352");
   });
 });
 
@@ -88,7 +88,7 @@ describe("rotuloDoItem, com nota e favorito", () => {
     const rotulo = rotuloDoItem(item, "Lendo · desde 12 de novembro");
 
     // Assert
-    expect(rotulo).toBe("Duna, livro, Frank Herbert · 1965, Lendo · desde 12 de novembro, favorito");
+    expect(rotulo).toBe("Duna, livro, Frank Herbert · 1965, Lendo · desde 12 de novembro, página 120 de 352, favorito");
   });
 });
 

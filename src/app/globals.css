@@ -1633,6 +1633,23 @@ body {
     grid-column: 2;
   }
 
+  /* O progresso no card (QL-10): o texto e uma barra fina, embaixo do status. */
+  .item-do-backlog-progresso {
+    display: flex;
+    grid-column: 2;
+    flex-direction: column;
+    gap: var(--espaco-1);
+    padding-right: 44px;
+    color: var(--color-texto-2);
+    font-size: var(--text-detalhe);
+  }
+
+  .progresso-barra-fina {
+    flex: none;
+    height: 4px;
+    border: 0;
+  }
+
   @media (width >= 48rem) {
     .item-do-backlog-coracao {
       top: 6px;
@@ -1644,7 +1661,8 @@ body {
     }
 
     .item-do-backlog-texto,
-    .item-do-backlog-status {
+    .item-do-backlog-status,
+    .item-do-backlog-progresso {
       padding-right: 0;
     }
   }

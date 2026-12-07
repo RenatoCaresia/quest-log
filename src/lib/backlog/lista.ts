@@ -4,6 +4,7 @@ import { nomeDoStatus, type StatusDoItem } from "@/domain/backlog/status";
 import type { ProgressoDoItem } from "@/domain/progresso/progresso";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
 import { detalheDaCapa, nomeDaMidia } from "@/lib/busca/tela";
+import { progressoDoCard, textoDoProgresso } from "@/lib/progresso/tela";
 
 /** Um item do backlog como o app usa. */
 export type ItemDoBacklog = Omit<ResultadoDaBusca, "nota"> & {
@@ -71,8 +72,9 @@ function progressoDaLinha(linha: LinhaDoBacklog): ProgressoDoItem | null {
 }
 
 /**
- * O nome de um item da lista para o leitor de tela: título, mídia, detalhe e status. Com o
- * texto do status que o card mostra ("Lendo · desde 12 de novembro"), lê o mesmo que se vê.
+ * O nome de um item da lista para o leitor de tela: título, mídia, detalhe, status e o
+ * progresso que o card mostra (QL-10). Com o texto do status que o card mostra ("Lendo ·
+ * desde 12 de novembro"), lê o mesmo que se vê.
  */
 export function rotuloDoItem(item: ItemDoBacklog, statusComData?: string): string {
   return [
@@ -80,9 +82,16 @@ export function rotuloDoItem(item: ItemDoBacklog, statusComData?: string): strin
     nomeDaMidia(item.midia),
     detalheDaCapa(item),
     statusComData ?? nomeDoStatus(item.status, item.midia),
+    progressoNoRotulo(item),
     item.nota !== null ? `nota ${textoDaNota(item.nota)}` : "",
     item.favorito ? "favorito" : "",
   ]
     .filter(Boolean)
     .join(", ");
+}
+
+/** O progresso que o card mostra, para o leitor de tela ouvir o mesmo (QL-10). */
+function progressoNoRotulo(item: ItemDoBacklog): string {
+  const progresso = progressoDoCard(item);
+  return progresso ? textoDoProgresso(progresso) : "";
 }
