@@ -11,6 +11,15 @@ export function xpDeConcluir(midia: Midia): number {
 /** O que importa num item do backlog para o XP. */
 export type EstadoDoItem = { midia: Midia; status: StatusDoItem; nota: number | null };
 
+/** Quanto XP a primeira nota de um item concluído dá. */
+export const XP_DA_NOTA = 200;
+
+/**
+ * O XP que um item vale agora: o XP da mídia, se está concluído, mais o da nota, se tem.
+ * Concluir de novo e trocar a nota não somam, e desmarcar ou tirar do backlog estornam: o XP
+ * acaba sempre igual ao estado (docs/regras-do-jogo.md). null é um item fora do backlog.
+ */
 export function xpDoItem(item: EstadoDoItem | null): number {
-  return xpDeConcluir((item as EstadoDoItem).midia);
+  if (item === null || item.status !== "concluido") return 0;
+  return xpDeConcluir(item.midia) + (item.nota === null ? 0 : XP_DA_NOTA);
 }
