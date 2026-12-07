@@ -30,6 +30,8 @@ export function maisUmEpisodio(onde: Episodio | null, episodios: EpisodiosPorTem
 }
 
 /** Quantos episódios a pessoa já viu: os das temporadas anteriores e os da atual, até onde está. */
-export function episodiosVistos(_onde: Episodio | null, _episodios: EpisodiosPorTemporada): number {
-  return -1;
+export function episodiosVistos(onde: Episodio | null, episodios: EpisodiosPorTemporada): number {
+  if (onde === null) return 0;
+  const anteriores = episodios.slice(0, onde.temporada - 1).reduce((soma, quantos) => soma + quantos, 0);
+  return anteriores + onde.episodio;
 }
