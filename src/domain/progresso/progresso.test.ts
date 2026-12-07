@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StatusDoItem } from "@/domain/backlog/status";
-import { barraDoProgresso, chegouAoFim, progressoNoStatus, type ProgressoDoItem } from "./progresso";
+import { avancoDoProgresso, barraDoProgresso, chegouAoFim, progressoNoStatus, type ProgressoDoItem } from "./progresso";
 
 const livro = (pagina: number | null, totalDePaginas: number | null): ProgressoDoItem => ({ midia: "livro", pagina, totalDePaginas });
 const serie = (temporada: number | null, episodio: number, episodios: number[]): ProgressoDoItem => ({
@@ -65,5 +65,30 @@ describe("progressoNoStatus", () => {
 
     // Assert
     expect(faz).toBe(esperado);
+  });
+});
+
+// Critérios em docs/features/ql-10-progresso.feature ("as páginas lidas e os episódios vistos
+// no ano somam o que avancei naquele ano"). A mesma tabela está no pgTAP do gatilho.
+describe("avancoDoProgresso", () => {
+  it.each<[string, ProgressoDoItem | null, ProgressoDoItem | null, number]>([
+    ["AdicionarUmLivro_Nada", null, livro(null, null), 0],
+    ["PrimeiraPagina_ContaInteira", livro(null, 352), livro(120, 352), 120],
+    ["Avancar_ADiferenca", livro(120, 352), livro(200, 352), 80],
+    ["Voltar_Desconta", livro(200, 352), livro(150, 352), -50],
+    ["CorrigirOTotal_Nada", livro(120, 352), livro(120, 410), 0],
+    ["InformarOTotalSemPagina_Nada", livro(null, null), livro(null, 300), 0],
+    ["TirarUmLivroLido_DescontaTudo", livro(120, 352), null, -120],
+    ["TirarUmLivroSemProgresso_Nada", livro(null, 352), null, 0],
+    ["PrimeiroEpisodioEmT2E5_ContaOsQuinze", serie(null, 0, [10, 8]), serie(2, 5, [10, 8]), 15],
+    ["MaisUmEpisodio_Um", serie(2, 5, [10, 8]), serie(2, 6, [10, 8]), 1],
+    ["VoltarParaT1E3_Desconta", serie(2, 5, [10, 8]), serie(1, 3, [10, 8]), -12],
+    ["TirarUmaSerieEmT2E5_DescontaTudo", serie(2, 5, [10, 8]), null, -15],
+  ])("avancoDoProgresso_%s", (_cenario, antes, depois, esperado) => {
+    // Act
+    const avanco = avancoDoProgresso(antes, depois);
+
+    // Assert
+    expect(avanco).toBe(esperado);
   });
 });

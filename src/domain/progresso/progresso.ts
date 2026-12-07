@@ -43,3 +43,12 @@ export function progressoNoStatus(status: StatusDoItem): "muda" | "so_mostra" | 
   if (status === "pausado" || status === "abandonado") return "so_mostra";
   return "escondido";
 }
+
+/**
+ * Quanto uma mudança no item avança (ou volta) nas páginas lidas ou nos episódios vistos do
+ * ano. null é fora do backlog: tirar o item desconta tudo o que ele tinha. O banco grava o
+ * mesmo número, num gatilho (supabase/migrations/…_progresso.sql).
+ */
+export function avancoDoProgresso(_antes: ProgressoDoItem | null, _depois: ProgressoDoItem | null): number {
+  return Number.NaN;
+}
