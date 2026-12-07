@@ -1,0 +1,11 @@
+// O progresso de um livro (QL-10, docs/features/ql-10-progresso.feature): a página em que a
+// pessoa está e o total de páginas da edição dela. O banco confere as mesmas regras
+// (supabase/migrations/…_progresso.sql).
+
+/** Até quantas páginas um livro tem (decidido em 07/12/2026). */
+export const PAGINAS_NO_MAXIMO = 10_000;
+
+/** A página vai de 1 ao total; sem o total, até o máximo. */
+export function paginaValida(_pagina: number, _total: number | null): boolean {
+  return false;
+}
