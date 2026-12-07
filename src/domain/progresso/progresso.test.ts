@@ -22,6 +22,8 @@ describe("barraDoProgresso", () => {
     ["SerieEmT2E5De10E8_83", serie(2, 5, [10, 8]), 83],
     ["SerieNoUltimoEpisodio_100", serie(2, 8, [10, 8]), 100],
     ["SerieSemProgresso_0", serie(null, 0, [10, 8]), 0],
+    // Sem os episódios do TMDB, a série não tem o total: sem a barra, como o livro sem o total
+    ["SerieSemOsEpisodios_SemBarra", serie(null, 0, []), null],
   ])("barraDoProgresso_%s", (_cenario, progresso, esperado) => {
     // Act
     const barra = barraDoProgresso(progresso);
