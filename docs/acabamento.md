@@ -16,3 +16,14 @@ No MVP, concluir e dar a primeira nota mostram um aviso simples na página do it
 - com o reduzir movimento, o número e a barra já no valor novo, e a comemoração vira um aviso parado.
 
 Para desenhar e prototipar no celular antes de codar.
+
+## O progresso na página do item (QL-10)
+
+No MVP, o progresso usa os campos e os botões que já existem e uma barra simples, na cor da mídia, com o número ao lado ("34%"). Para o acabamento:
+
+- a barra com a cara das fitas VHS (um contador de fita, por exemplo), sem perder o número ao lado;
+- escolher a temporada e o episódio com listas, em vez de dois números, quando a série tem os episódios do TMDB;
+- um jeito mais rápido de avançar algumas páginas no celular;
+- o foco depois de aceitar "Terminou? Marcar como concluído": o progresso some da tela, e o foco hoje fica no corpo da página.
+
+Para desenhar e prototipar no celular antes de codar.

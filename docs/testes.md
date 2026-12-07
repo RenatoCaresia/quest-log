@@ -108,6 +108,9 @@ Antes de implementar cada funcionalidade, escrevemos juntos os cenários em `doc
 - Os testes nunca chamam as APIs reais do TMDB, do IGDB nem da Open Library.
 - Respostas reais de exemplo ficam gravadas em `tests/fixtures/<api>/`.
 - O MSW devolve essas respostas nos testes.
+- No ponta a ponta:
+  - a busca é simulada no navegador, com `page.route`;
+  - os números do progresso (QL-10), que o servidor busca, vêm de um TMDB e de uma Open Library de mentira (`e2e/apoio/fontes-falsas.mjs`), com as mesmas respostas gravadas. O `playwright.config.ts` sobe esse servidor e aponta o app para ele com `TMDB_API_URL` e `OPEN_LIBRARY_URL`. Um `npm run dev` que já estava rodando não recebe essas variáveis: pare-o antes de rodar o ponta a ponta.
 - Para cada API, cobrimos os casos ruins:
   - campo faltando (sem capa, sem autor, sem número de páginas)
   - lista vazia
