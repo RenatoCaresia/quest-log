@@ -11,7 +11,7 @@ Combinada em 2026-11-26 e válida para todo o desenvolvimento do Quest Log.
 | @axe-core/playwright | Acessibilidade | Roda as regras do axe dentro dos fluxos de ponta a ponta |
 | MSW (Mock Service Worker) | Simular as APIs externas | Intercepta as requisições no nível da rede, sem mudar o código do app |
 | pgTAP | Testes do banco | Testa o RLS, as permissões e as regras das tabelas dentro do próprio Postgres, como o Supabase recomenda |
-| Stryker | Teste de mutação | Altera o código de propósito para ver se os testes percebem |
+| Stryker | Teste de mutação (planejado, ainda não instalado) | Altera o código de propósito para ver se os testes percebem |
 
 ## A pirâmide
 
@@ -127,7 +127,20 @@ Como funciona (desde a S1-03):
 - O axe confere as regras da WCAG 2.2, níveis A e AA (`e2e/acessibilidade.spec.ts`), e a falha mostra a regra, o impacto e o elemento.
 - Sem novas tentativas automáticas: teste que às vezes falha é problema a corrigir, não a esconder.
 - Quando um teste falha no CI, o relatório, o vídeo e o rastro (cada passo com a página daquele momento) ficam para baixar na execução, em **Artifacts**.
-- No seu computador: Supabase local ligado (`npx supabase start`) e `npm run test:e2e`. Se o `npm run dev` já estiver rodando, o Playwright usa ele.
+- No seu computador: Supabase local ligado (`npx supabase start`) e `npm run test:e2e`. Se o `npm run dev` já estiver rodando, o Playwright usa ele. Um Supabase local recém-criado pode subir sem as migrations: confira com `npx supabase migration list` e aplique com `npx supabase db push` antes de rodar.
+
+### Ações que gravam no servidor
+
+A tela do Quest Log é otimista: o status, a nota e o favorito mudam na hora, antes de o servidor gravar (`useOptimistic`). O teste enxerga a mudança e segue em frente, mas a gravação pode ainda estar a caminho.
+
+**Regra:** toda ação que grava por uma Server Action e é seguida de um recarregar, de uma navegação ou de uma conferência do que ficou no banco espera a resposta do servidor, com `esperarGravar` (`e2e/apoio/backlog.ts`):
+
+```ts
+await esperarGravar(page, () => nota.getByRole("radio", { name: "4 estrelas e meia" }).check());
+await page.reload();
+```
+
+Ele espera a resposta do `POST` com o cabeçalho `next-action`, que é como o Next.js chama uma Server Action. Sem isso, o recarregar pode trazer o que estava gravado antes, e o teste falha só de vez em quando: foi o que aconteceu na nota e no favorito da QL-04 (PR #98).
 
 ## Testes do banco (pgTAP)
 
@@ -147,7 +160,7 @@ Desde a QL-03, cada tabela nasce com testes em SQL, em `supabase/tests/database/
 
 ## Teste de mutação
 
-Quando as regras de XP estiverem estáveis, rodamos o Stryker em `src/domain/`. Ele cria "mutantes", pequenas alterações no código como trocar `>` por `>=`. Mutante que sobrevive aponta um teste que está faltando.
+**Ainda não instalado.** O Stryker entra quando as regras de XP estiverem estáveis, depois da QL-05, e roda em `src/domain/`. Ele cria "mutantes", pequenas alterações no código como trocar `>` por `>=`. Mutante que sobrevive aponta um teste que está faltando.
 
 ## Bugs
 
