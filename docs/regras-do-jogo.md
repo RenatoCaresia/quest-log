@@ -52,6 +52,7 @@ Só livros (página) e séries (temporada e episódio) têm progresso; filmes e 
 - A página vai de 1 ao total de páginas. O total vem da Open Library, e a pessoa pode corrigir, porque cada edição tem um número de páginas; sem o número na fonte, ela informa. O total vai até 10.000 e não pode ficar menor que a página atual. Sem o total, a página vai até 10.000, sem a barra e sem a sugestão de concluir. Decidido em 2026-12-07.
 - Na série, os episódios de cada temporada vêm do TMDB, sem os especiais (temporada 0). Mais um episódio depois do último da temporada leva ao primeiro da próxima.
 - As páginas lidas e os episódios vistos de um ano somam o que o progresso avançou naquele ano, no fuso de quem usa. O primeiro registro de um item conta inteiro: informar a página 120 soma 120 páginas. O total de um ano nunca fica abaixo de zero, e tirar um item do backlog desconta o progresso dele, como o XP é estornado. Decidido em 2026-12-07.
+- O zero vale para cada item, dentro de cada ano: voltar ou tirar um item desconta só o que ele mesmo avançou no ano, e nunca as páginas ou os episódios de outro. Ex.: um livro lido até a página 120 em 2026 e tirado do backlog em 2027, num ano em que outro livro teve 50 páginas lidas, deixa 2027 com 50 páginas. Decidido em 2026-12-07.
 
 ## Níveis
 

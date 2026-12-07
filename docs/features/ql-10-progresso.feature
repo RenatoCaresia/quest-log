@@ -201,6 +201,13 @@ Funcionalidade: Acompanhar o progresso dentro do item
       Quando, em 2027, corrijo para a página 90
       Então 2027 tem 0 páginas lidas, e 2026 continua com 100
 
+    # Decidido em 07/12/2026, no PR #103: o zero vale para cada item, dentro de cada ano.
+    Cenário: Tirar um livro do ano passado não desconta as páginas de outro
+      Dado que li um livro até a página 120 em 2026
+      E que, em 2027, li 50 páginas de outro livro
+      Quando, em 2027, tiro o primeiro livro do backlog
+      Então 2027 tem 50 páginas lidas, e 2026 continua com 120
+
     Cenário: Episódios vistos
       Dado uma série com 2 temporadas, de 10 e 8 episódios, sem progresso
       Quando escolho a temporada 2, episódio 5
