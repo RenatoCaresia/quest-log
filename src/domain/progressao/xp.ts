@@ -12,5 +12,5 @@ export function xpDeConcluir(midia: Midia): number {
 export type EstadoDoItem = { midia: Midia; status: StatusDoItem; nota: number | null };
 
 export function xpDoItem(item: EstadoDoItem | null): number {
-  return 0;
+  return xpDeConcluir((item as EstadoDoItem).midia);
 }
