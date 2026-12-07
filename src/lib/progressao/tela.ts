@@ -1,6 +1,6 @@
 // O que a tela escreve sobre o XP (QL-05, docs/features/ql-05-xp-e-niveis.feature).
 import { mudancaDeNivel } from "@/domain/progressao/nivel";
-import type { EstadoDoItem } from "@/domain/progressao/xp";
+import { xpDoItem, type EstadoDoItem } from "@/domain/progressao/xp";
 
 /** O aviso depois de uma mudança no XP: o XP que entrou ou saiu e, se mudou, o nível. */
 export type AvisoDeXp = { xp: string; nivel: string | null };
@@ -19,6 +19,6 @@ export function avisoDeXp(antes: number, depois: number): AvisoDeXp | null {
 }
 
 /** A pergunta antes de desmarcar a conclusão, com o XP que o item deixa de valer. */
-export function perguntaDeDesmarcar(_item: EstadoDoItem): string {
-  return "";
+export function perguntaDeDesmarcar(item: EstadoDoItem): string {
+  return `Desmarcar a conclusão tira ${xpDoItem(item).toLocaleString("pt-BR")} XP.`;
 }
