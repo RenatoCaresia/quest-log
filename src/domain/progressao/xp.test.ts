@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Midia } from "@/lib/busca/resultado";
-import { xpDeConcluir, xpDoItem, type EstadoDoItem } from "./xp";
+import { eventosDeXp, xpDeConcluir, xpDoItem, type EstadoDoItem } from "./xp";
 
 // Critérios em docs/features/ql-05-xp-e-niveis.feature.
 describe("xpDeConcluir", () => {
@@ -54,5 +54,19 @@ describe("xpDoItem", () => {
 
     // Assert
     expect(xp).toBe(esperado);
+  });
+});
+
+describe("eventosDeXp", () => {
+  it("eventosDeXp_ConcluirUmFilme_GanhaOXpDaConclusao", () => {
+    // Arrange
+    const antes: EstadoDoItem = { midia: "filme", status: "em_andamento", nota: null };
+    const depois: EstadoDoItem = { midia: "filme", status: "concluido", nota: null };
+
+    // Act
+    const eventos = eventosDeXp(antes, depois);
+
+    // Assert
+    expect(eventos).toEqual([{ motivo: "conclusao", xp: 500 }]);
   });
 });

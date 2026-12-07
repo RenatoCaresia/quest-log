@@ -23,3 +23,10 @@ export function xpDoItem(item: EstadoDoItem | null): number {
   if (item === null || item.status !== "concluido") return 0;
   return xpDeConcluir(item.midia) + (item.nota === null ? 0 : XP_DA_NOTA);
 }
+
+/** Um lançamento de XP: positivo ao ganhar, negativo no estorno. */
+export type EventoDeXp = { motivo: "conclusao" | "nota"; xp: number };
+
+export function eventosDeXp(antes: EstadoDoItem | null, depois: EstadoDoItem | null): EventoDeXp[] {
+  return [];
+}
