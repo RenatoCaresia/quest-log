@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { episodiosVistos, episodioValido, maisUmEpisodio, type Episodio } from "./serie";
+import { episodiosValidos, episodiosVistos, episodioValido, maisUmEpisodio, type Episodio } from "./serie";
 
 // Uma série com 2 temporadas, de 10 e 8 episódios, como no Gherkin.
 const SERIE = [10, 8];
@@ -65,5 +65,28 @@ describe("episodiosVistos", () => {
 
     // Assert
     expect(vistos).toBe(esperado);
+  });
+});
+
+// Critérios em docs/regras-do-jogo.md (a trava da série, decidida em 07/12/2026): os números
+// do TMDB valem de 1 a 200 temporadas, cada uma de 1 a 10.000 episódios.
+describe("episodiosValidos", () => {
+  it.each<[string, number[], boolean]>([
+    ["DuasTemporadas_Valem", [10, 8], true],
+    ["UmaTemporadaDeUmEpisodio_Valem", [1], true],
+    ["SemTemporadas_NaoValem", [], false],
+    ["TemporadaSemEpisodios_NaoValem", [10, 0], false],
+    ["TemporadaDe10000Episodios_Valem", [10_000], true],
+    ["TemporadaDe10001Episodios_NaoValem", [10_001], false],
+    ["199Temporadas_Valem", Array(199).fill(1), true],
+    ["200Temporadas_Valem", Array(200).fill(1), true],
+    ["201Temporadas_NaoValem", Array(201).fill(1), false],
+    ["NumeroQuebrado_NaoValem", [10, 2.5], false],
+  ])("episodiosValidos_%s", (_cenario, episodios, esperado) => {
+    // Act
+    const validos = episodiosValidos(episodios);
+
+    // Assert
+    expect(validos).toBe(esperado);
   });
 });

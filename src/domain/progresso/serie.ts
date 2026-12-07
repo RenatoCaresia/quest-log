@@ -11,6 +11,15 @@ export type Episodio = { temporada: number; episodio: number };
  */
 export type EpisodiosPorTemporada = readonly number[];
 
+/** Até quantas temporadas e quantos episódios por temporada a série tem (decidido em 07/12/2026). */
+export const TEMPORADAS_NO_MAXIMO = 200;
+export const EPISODIOS_NO_MAXIMO = 10_000;
+
+/** Os números do TMDB valem: de 1 a 200 temporadas, cada uma de 1 a 10.000 episódios. */
+export function episodiosValidos(_episodios: EpisodiosPorTemporada): boolean {
+  return false;
+}
+
 /** O episódio existe na série: a temporada vai de 1 à última, e o episódio, de 1 ao último dela. */
 export function episodioValido({ temporada, episodio }: Episodio, episodios: EpisodiosPorTemporada): boolean {
   // Uma temporada que a série não tem (a 0, a 3 numa série de 2, a 1,5) não tem episódios.
