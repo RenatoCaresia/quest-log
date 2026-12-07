@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { contaComDuna, esperarGravar, mudarStatusPara } from "./apoio/backlog";
+import { contaComDuna, desmarcarAConclusao, esperarGravar, mudarStatusPara } from "./apoio/backlog";
 
 // Gerenciar o backlog, parte da nota e do favorito (QL-04): docs/features/ql-04-backlog.feature.
 
@@ -61,7 +61,7 @@ test("backlog: a nota só existe em item concluído, troca sem voltar a sem nota
   });
 
   await test.step("desmarcar a conclusão apaga a nota", async () => {
-    await mudarStatusPara(page, "Desmarcar conclusão");
+    await desmarcarAConclusao(page);
     await expect(nota).toHaveCount(0);
     await page.goto("/backlog");
     await expect(page.getByRole("link", { name: /^Duna, .*Lendo · desde [^,]*$/ })).toBeVisible();

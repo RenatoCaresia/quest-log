@@ -1,0 +1,85 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { contaComDuna, esperarGravar, mudarStatusPara } from "./apoio/backlog";
+
+// XP e níveis (QL-05): docs/features/ql-05-xp-e-niveis.feature. A busca é simulada; o XP é
+// gravado de verdade pelo gatilho do Supabase local, junto com cada mudança no backlog.
+
+const REGRAS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+/** O aviso de XP da página do item: a região de status que mostra "+1.500 XP". */
+const avisoDeXp = (page: Page) => page.getByRole("status").filter({ has: page.locator(".aviso-de-xp") });
+
+/** No computador, o chip do perfil diz o nível e o XP; no celular, ele não aparece. */
+async function conferirOChip(page: Page, nivel: number, xp: string) {
+  if (test.info().project.name === "celular") return;
+  // O texto do link junta "NÍVEL", o número escondido para o leitor de tela e o XP.
+  const texto = new RegExp(`NÍVEL ${nivel},\\s*${xp.replace(".", "\\.")} XP`);
+  await expect(page.getByRole("link", { name: /^Seu perfil/ })).toHaveText(texto);
+}
+
+async function semViolacoes(page: Page) {
+  const axe = await new AxeBuilder({ page }).withTags(REGRAS).analyze();
+  expect(axe.violations.map((violacao) => violacao.id)).toEqual([]);
+}
+
+test("xp: concluir e dar a primeira nota dão XP, e desmarcar pede confirmação e estorna", async ({ page }) => {
+  await contaComDuna(page);
+  await page.goto("/backlog/ol-OL893415W");
+  await expect(page.getByRole("heading", { name: "Duna", level: 1 })).toBeVisible();
+  const nota = page.getByRole("group", { name: "Sua nota" });
+
+  await test.step("uma conta nova começa com 0 XP, no nível 1", async () => {
+    await conferirOChip(page, 1, "0");
+  });
+
+  await test.step("concluir um livro dá 1.500 XP e leva ao nível 2", async () => {
+    await esperarGravar(page, () => mudarStatusPara(page, "Concluído"));
+    await expect(avisoDeXp(page)).toHaveText("+1.500 XP, Você chegou ao nível 2");
+    await conferirOChip(page, 2, "1.500");
+    await semViolacoes(page);
+  });
+
+  await test.step("a primeira nota dá 200 XP, e trocar a nota não dá mais", async () => {
+    await esperarGravar(page, () => nota.getByRole("radio", { name: "4 estrelas", exact: true }).check());
+    await expect(avisoDeXp(page)).toHaveText("+200 XP");
+    await esperarGravar(page, () => nota.getByRole("radio", { name: "3 estrelas", exact: true }).check());
+    await expect(avisoDeXp(page)).toHaveCount(0);
+    await page.reload();
+    await conferirOChip(page, 2, "1.700");
+  });
+
+  await test.step("desmarcar pergunta antes, com o XP que sai, e cancelar não muda nada", async () => {
+    await mudarStatusPara(page, "Desmarcar conclusão");
+    const pergunta = page.getByRole("dialog", { name: "Desmarcar conclusão" });
+    await expect(pergunta).toBeVisible();
+    await expect(pergunta.getByText("Desmarcar a conclusão tira 1.700 XP.")).toBeVisible();
+    await expect(pergunta.getByRole("button", { name: "Cancelar" })).toBeFocused();
+    await semViolacoes(page);
+    await pergunta.getByRole("button", { name: "Cancelar" }).click();
+    await expect(pergunta).toBeHidden();
+    // O foco volta à opção que abriu a pergunta, e a lista continua aberta.
+    await expect(page.getByRole("button", { name: "Desmarcar conclusão" })).toBeFocused();
+    await expect(page.getByRole("article").getByText(/^Concluído · em \d/)).toBeVisible();
+    await expect(nota.getByRole("radio", { name: "3 estrelas", exact: true })).toBeChecked();
+    await conferirOChip(page, 2, "1.700");
+  });
+
+  await test.step("confirmar estorna o XP da conclusão e o da nota, e volta ao nível 1", async () => {
+    await page.getByRole("button", { name: "Desmarcar conclusão" }).click();
+    const pergunta = page.getByRole("dialog", { name: "Desmarcar conclusão" });
+    await esperarGravar(page, () => pergunta.getByRole("button", { name: "Desmarcar", exact: true }).click());
+    await expect(avisoDeXp(page)).toHaveText("−1.700 XP, Você voltou ao nível 1");
+    await expect(page.getByRole("article").getByText(/^Lendo · desde \d/)).toBeVisible();
+    await expect(nota).toHaveCount(0);
+    await page.reload();
+    await conferirOChip(page, 1, "0");
+  });
+
+  await test.step("concluir de novo devolve o XP da conclusão, sem contar em dobro", async () => {
+    await esperarGravar(page, () => mudarStatusPara(page, "Concluído"));
+    await expect(avisoDeXp(page)).toHaveText("+1.500 XP, Você chegou ao nível 2");
+    await page.reload();
+    await conferirOChip(page, 2, "1.500");
+  });
+});
