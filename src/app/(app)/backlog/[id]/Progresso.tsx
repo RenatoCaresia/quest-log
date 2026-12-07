@@ -114,10 +114,10 @@ function ProgressoQueAparece({
         </div>
       )}
 
-      {/* A chave é o progresso do banco: depois de gravar, os campos mostram o que ficou. */}
+      {/* Os campos guardam o que a pessoa digitou, que é o que fica gravado. Eles não voltam ao
+          progresso do banco quando ele chega: isso apagaria o que ela já começou a digitar. */}
       {muda && progresso.midia === "livro" && mostrado.midia === "livro" && (
         <FormularioDaPagina
-          key={`${progresso.pagina}-${progresso.totalDePaginas}`}
           progresso={progresso}
           gravando={gravando}
           salvar={(pagina, totalDePaginas) =>
@@ -143,8 +143,6 @@ function ProgressoQueAparece({
             </button>
           )}
           <FormularioDoEpisodio
-            key={`${progresso.onde?.temporada}-${progresso.onde?.episodio}-${progresso.episodios.length}`}
-            onde={progresso.onde}
             episodios={progresso.episodios}
             gravando={gravando}
             salvar={(onde) => {
@@ -215,20 +213,22 @@ function problemaDaPagina(pagina: number, total: number | null, mudouOTotal: boo
   return null;
 }
 
-/** Escolher a temporada e o episódio. Sem os episódios do TMDB, quem confere é o servidor. */
+/**
+ * Escolher a temporada e o episódio, para pular ou voltar. Os campos começam vazios: com o
+ * mais um episódio, eles ficariam presos num episódio que já passou. Sem os episódios do TMDB,
+ * quem confere é o servidor.
+ */
 function FormularioDoEpisodio({
-  onde,
   episodios,
   gravando,
   salvar,
 }: {
-  onde: Episodio | null;
   episodios: EpisodiosPorTemporada;
   gravando: boolean;
   salvar: (onde: Episodio) => void;
 }) {
-  const [temporada, setTemporada] = useState(onde?.temporada.toString() ?? "");
-  const [episodio, setEpisodio] = useState(onde?.episodio.toString() ?? "");
+  const [temporada, setTemporada] = useState("");
+  const [episodio, setEpisodio] = useState("");
 
   return (
     <FormularioDeDoisCampos
