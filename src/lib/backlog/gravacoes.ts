@@ -5,7 +5,8 @@ export function criarGravacoes() {
   return {
     acompanhar<T>(pedido: Promise<T>): Promise<T> {
       pendentes.add(pedido);
-      void pedido.then(() => pendentes.delete(pedido));
+      const sair = () => pendentes.delete(pedido);
+      void pedido.then(sair, sair);
       return pedido;
     },
     pendente(): boolean {
