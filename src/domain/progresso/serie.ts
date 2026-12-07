@@ -21,6 +21,10 @@ export function episodioValido({ temporada, episodio }: Episodio, episodios: Epi
  * O episódio seguinte: sem progresso, o primeiro da série; depois do último de uma temporada,
  * o primeiro da próxima. null depois do último episódio da série, que só sugere concluir.
  */
-export function maisUmEpisodio(_onde: Episodio | null, _episodios: EpisodiosPorTemporada): Episodio | null {
+export function maisUmEpisodio(onde: Episodio | null, episodios: EpisodiosPorTemporada): Episodio | null {
+  if (onde === null) return { temporada: 1, episodio: 1 };
+  const { temporada, episodio } = onde;
+  if (episodio < episodios[temporada - 1]) return { temporada, episodio: episodio + 1 };
+  if (temporada < episodios.length) return { temporada: temporada + 1, episodio: 1 };
   return null;
 }
