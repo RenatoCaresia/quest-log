@@ -28,3 +28,8 @@ export function maisUmEpisodio(onde: Episodio | null, episodios: EpisodiosPorTem
   if (temporada < episodios.length) return { temporada: temporada + 1, episodio: 1 };
   return null;
 }
+
+/** Quantos episódios a pessoa já viu: os das temporadas anteriores e os da atual, até onde está. */
+export function episodiosVistos(_onde: Episodio | null, _episodios: EpisodiosPorTemporada): number {
+  return -1;
+}

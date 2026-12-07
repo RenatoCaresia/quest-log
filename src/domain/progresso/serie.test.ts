@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { episodioValido, maisUmEpisodio, type Episodio } from "./serie";
+import { episodiosVistos, episodioValido, maisUmEpisodio, type Episodio } from "./serie";
 
 // Uma série com 2 temporadas, de 10 e 8 episódios, como no Gherkin.
 const SERIE = [10, 8];
@@ -46,5 +46,24 @@ describe("maisUmEpisodio", () => {
 
     // Assert
     expect(seguinte).toEqual(esperado);
+  });
+});
+
+// Critérios em docs/features/ql-10-progresso.feature ("A barra da série conta os episódios" e
+// "Episódios vistos").
+describe("episodiosVistos", () => {
+  it.each<[string, Episodio | null, readonly number[], number]>([
+    ["SemProgresso_Nenhum", null, [10, 8], 0],
+    ["NoPrimeiro_Um", em(1, 1), [10, 8], 1],
+    ["NoUltimoDaPrimeiraTemporada_Dez", em(1, 10), [10, 8], 10],
+    ["EmT2E5_AsDezDaPrimeiraMaisCinco", em(2, 5), [10, 8], 15],
+    ["NoUltimoDaSerie_Todos", em(2, 8), [10, 8], 18],
+    ["EmT3E4_AsDuasPrimeirasMaisQuatro", em(3, 4), [10, 12, 6], 26],
+  ])("episodiosVistos_%s", (_cenario, onde, episodios, esperado) => {
+    // Act
+    const vistos = episodiosVistos(onde, episodios);
+
+    // Assert
+    expect(vistos).toBe(esperado);
   });
 });
