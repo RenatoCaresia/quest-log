@@ -72,6 +72,7 @@ Rode o que a mudança toca antes de subir. O CI confere tudo de novo em cada PR.
 
 - **Migrations:** cada uma em `supabase/migrations/`, com o teste pgTAP antes, em `supabase/tests/database/`. O banco garante as regras (RLS, permissões por coluna, gatilhos), e não só a tela: uma Server Action é um endpoint público.
 - **Ambientes:** a prévia usa o projeto **quest-log-staging** (`fibqzdsbnmxihfzvqhil`), e a produção usa o outro projeto.
+- **Supabase local sem tabelas:** um Supabase local recém-criado pode subir sem nenhuma migration aplicada, e aí todo teste que cria conta falha. Confira com `npx supabase migration list` e aplique com `npx supabase db push`, que na CLI v3 vai para o local, antes dos testes de ponta a ponta.
 - **Antes de testar a prévia de um PR com migration:** o Renato aplica no staging, no próprio terminal, **com o branch do PR baixado** (`git fetch` e `git switch <branch>`):
   ```
   npx supabase link --project-ref fibqzdsbnmxihfzvqhil
@@ -111,10 +112,8 @@ Rode o que a mudança toca antes de subir. O CI confere tudo de novo em cada PR.
 
 - **Sprints 0 a 2:** concluídas.
 - **Sprint 3, em andamento:**
-  - **QL-04 (gerenciar o backlog):**
-    - Juntadas as partes 1 (status e página do item, #93) e 2 (nota e favorito, #94).
-    - **Falta a parte 3, os filtros** de mídia, status, favoritos e "Concluídos em", no fuso de quem usa. O Gherkin já está aprovado em `docs/features/ql-04-backlog.feature`, na regra "os filtros de mídia, status, favoritos e ano se combinam". Os wireframes são o W-05 e o celular 05.
-  - **Depois:** QL-05 (XP e níveis), QL-10 (progresso dentro do item) e QL-11 (em alta na busca).
+  - **QL-04 (gerenciar o backlog):** concluída em 07/12/2026, em três PRs: status e página do item (#93), nota e favorito (#94) e os filtros (#96).
+  - **A seguir:** QL-05 (XP e níveis), QL-10 (progresso dentro do item) e QL-11 (em alta na busca).
 - **Sprint 4:** QL-06 (conquistas) e QL-07 (side quests e metas).
 - **Sprint 5:** QL-08 (Início e Perfil) e QL-09 (stories).
 - **Depois do MVP:** as ideias das issues #54 a #67.
