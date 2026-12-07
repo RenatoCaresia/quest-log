@@ -1,12 +1,14 @@
 // As gravações do backlog que ainda não voltaram do servidor.
 
 export function criarGravacoes() {
+  const pendentes = new Set<Promise<unknown>>();
   return {
     acompanhar<T>(pedido: Promise<T>): Promise<T> {
+      pendentes.add(pedido);
       return pedido;
     },
     pendente(): boolean {
-      return false;
+      return pendentes.size > 0;
     },
   };
 }
