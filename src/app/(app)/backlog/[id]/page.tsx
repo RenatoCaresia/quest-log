@@ -9,6 +9,7 @@ import { CapaVhs } from "../../busca/CapaVhs";
 import { INFO_DAS_MIDIAS } from "../../busca/midias";
 import { Coracao } from "../Coracao";
 import { StatusComData } from "../StatusComData";
+import { AvisoDeXpDaPagina } from "./AvisoDeXp";
 import { DarNota } from "./DarNota";
 import { MudarStatus } from "./MudarStatus";
 import { LinkDoBacklog, VoltarAoBacklog } from "./VoltarAoBacklog";
@@ -67,9 +68,12 @@ async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "pa
         <p className="m-0 text-item font-bold">
           <StatusComData item={item} />
         </p>
-        {/* Só item concluído tem nota (docs/features/ql-04-backlog.feature). */}
-        {item.status === "concluido" && <DarNota idNaFonte={item.id} nota={item.nota} />}
-        <MudarStatus item={item} />
+        {/* A nota e o status mostram o XP que deram ou tiraram no mesmo aviso (QL-05). */}
+        <AvisoDeXpDaPagina>
+          {/* Só item concluído tem nota (docs/features/ql-04-backlog.feature). */}
+          {item.status === "concluido" && <DarNota idNaFonte={item.id} nota={item.nota} />}
+          <MudarStatus item={item} />
+        </AvisoDeXpDaPagina>
       </div>
     </article>
   );

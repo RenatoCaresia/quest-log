@@ -6,9 +6,9 @@ import { MudarStatus } from "./MudarStatus";
 
 vi.mock("@/lib/backlog/acoes", () => ({ mudarStatusDoItem: vi.fn() }));
 
-function desenhar(status: StatusDoItem, resposta: { erro?: string } = {}) {
+function desenhar(status: StatusDoItem, resposta: { erro?: string } = {}, nota: number | null = null) {
   const mudar = vi.fn().mockResolvedValue(resposta);
-  render(<MudarStatus item={{ id: "ol-OL893415W", status, midia: "livro" }} mudar={mudar} />);
+  render(<MudarStatus item={{ id: "ol-OL893415W", status, midia: "livro", nota }} mudar={mudar} />);
   return { mudar };
 }
 

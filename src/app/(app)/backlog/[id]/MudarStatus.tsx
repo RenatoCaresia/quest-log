@@ -1,12 +1,14 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 import { nomeDoStatus, rotuloDaMudanca, statusPossiveis } from "@/domain/backlog/status";
 import { mudarStatusDoItem } from "@/lib/backlog/acoes";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
+import { perguntaDeDesmarcar } from "@/lib/progressao/tela";
+import { useMostrarXp } from "./AvisoDeXp";
 
 type Props = {
-  item: Pick<ItemDoBacklog, "id" | "status" | "midia">;
+  item: Pick<ItemDoBacklog, "id" | "status" | "midia" | "nota">;
   /** No app, a Server Action; nos testes, de mentira. */
   mudar?: typeof mudarStatusDoItem;
 };
@@ -14,13 +16,19 @@ type Props = {
 /**
  * A lista de status da página do item (QL-04): só as transições da tabela das regras do
  * jogo aparecem. Quem decide de verdade é o banco; a tela só não oferece o que ele recusaria.
+ * Desmarcar a conclusão pede confirmação antes, com o XP que sai (QL-05).
  */
 export function MudarStatus({ item, mudar = mudarStatusDoItem }: Props) {
   const [aberta, setAberta] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState("");
   const [mudando, iniciar] = useTransition();
+  const mostrarXp = useMostrarXp();
   const idDaLista = useId();
+  const idDoTitulo = useId();
+  const idDaPergunta = useId();
+  const confirmacao = useRef<HTMLDialogElement>(null);
+  const cancelar = useRef<HTMLButtonElement>(null);
 
   function escolher(para: (typeof item)["status"]) {
     setErro(null);
@@ -32,7 +40,14 @@ export function MudarStatus({ item, mudar = mudarStatusDoItem }: Props) {
       }
       setAberta(false);
       setAviso(`Status mudado para ${nomeDoStatus(para, item.midia)}.`);
+      if (resposta.xp) mostrarXp(resposta.xp);
     });
+  }
+
+  function perguntar() {
+    confirmacao.current?.showModal();
+    // Começa no Cancelar: um Enter sem querer não tira o XP.
+    cancelar.current?.focus();
   }
 
   return (
@@ -50,7 +65,13 @@ export function MudarStatus({ item, mudar = mudarStatusDoItem }: Props) {
         <ul id={idDaLista} aria-label="Mudar para" className="opcoes-de-status">
           {statusPossiveis(item.status).map((para) => (
             <li key={para}>
-              <button type="button" className="opcao-de-status" disabled={mudando} onClick={() => escolher(para)}>
+              <button
+                type="button"
+                className="opcao-de-status"
+                disabled={mudando}
+                // De Concluído, a única saída é desmarcar, que pergunta antes.
+                onClick={() => (item.status === "concluido" ? perguntar() : escolher(para))}
+              >
                 {rotuloDaMudanca(item.status, para, item.midia)}
               </button>
             </li>
@@ -65,6 +86,44 @@ export function MudarStatus({ item, mudar = mudarStatusDoItem }: Props) {
       <p role="status" className="sr-only">
         {aviso}
       </p>
+
+      {/* O <dialog> nativo prende o foco, fecha com Esc e devolve o foco a quem abriu.
+          Tocar fora dele também cancela. */}
+      {item.status === "concluido" && (
+        <dialog
+          ref={confirmacao}
+          className="folha-mostrar folha-de-confirmar"
+          aria-labelledby={idDoTitulo}
+          aria-describedby={idDaPergunta}
+          onClick={(evento) => {
+            if (evento.target === evento.currentTarget) confirmacao.current?.close();
+          }}
+        >
+          <div className="folha-mostrar-conteudo">
+            <h2 id={idDoTitulo} className="folha-mostrar-titulo">
+              Desmarcar conclusão
+            </h2>
+            <p id={idDaPergunta} className="m-0 px-2 text-corpo">
+              {perguntaDeDesmarcar(item)}
+            </p>
+            <div className="flex flex-wrap gap-3 px-2 pt-2">
+              <button
+                type="button"
+                className="botao botao-principal"
+                onClick={() => {
+                  confirmacao.current?.close();
+                  escolher("em_andamento");
+                }}
+              >
+                Desmarcar
+              </button>
+              <button ref={cancelar} type="button" className="botao botao-secundario" onClick={() => confirmacao.current?.close()}>
+                Cancelar
+              </button>
+            </div>
+          </div>
+        </dialog>
+      )}
     </div>
   );
 }
