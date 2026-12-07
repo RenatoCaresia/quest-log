@@ -236,10 +236,7 @@ O Quest Log é uma experiência, não só um catálogo. Cada coisa que a pessoa 
 - **A mesma estética no celular.** As comemorações usam o eco, as cores das mídias e a textura de CRT, tanto no celular quanto no computador.
 - **Reduzir movimento:** quem liga essa opção vê o número e a barra já no valor novo, sem animação, e a comemoração vira um aviso parado.
 
-Para decidir antes da QL-05:
-
-- Se o som vem ligado ou desligado, e onde fica a opção de ligar e desligar.
-- O som e a animação de cada momento: concluir, subir de nível e desbloquear uma conquista.
+Na QL-05, concluir mostra um aviso simples, sem som (decidido com o Renato em 07/12/2026). O som, a animação de cada momento (concluir, subir de nível e desbloquear uma conquista) e a opção de ligar e desligar o som estão na lista de [acabamento](acabamento.md#a-comemoração-de-concluir-ql-05).
 
 ## Tokens para o Tailwind
 
