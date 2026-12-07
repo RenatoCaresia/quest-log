@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Icone } from "@/components/Icone";
+import { esperarGravarAntesDeIr } from "@/lib/backlog/gravacoes";
 import { TECLAS, teclaTravada, telaDaRota, type TeclaApertada, type Tela } from "@/lib/navegacao/barra";
 import { CampoDaEstante } from "./busca/CampoDaEstante";
 import { INFO_DAS_TELAS } from "./telas";
@@ -25,6 +26,8 @@ export function Estante({ perfil, sair }: { perfil: ReactNode; sair: ReactNode }
     // Com Ctrl, Cmd, Shift ou Alt o link abre em outra aba ou janela, e esta tela não muda.
     if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) return;
     setApertada({ tela, caminho });
+    // Com um item da busca ainda a caminho do servidor, o Backlog espera ele chegar.
+    if (tela === "backlog") esperarGravarAntesDeIr(evento);
   }
 
   return (

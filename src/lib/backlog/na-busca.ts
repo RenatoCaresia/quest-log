@@ -5,6 +5,7 @@ import type { StatusDoItem } from "@/domain/backlog/status";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
 import { agendarDeVerdade, type Agendar } from "@/lib/busca/espera";
 import type { ResultadoDeAdicionar } from "./adicionar";
+import { gravacoesDoBacklog } from "./gravacoes";
 
 /** Quanto tempo o aviso com o "Desfazer" fica na tela (decisão da QL-03). */
 export const TEMPO_DO_AVISO = 5000;
@@ -33,9 +34,15 @@ function semAMarca(marcas: EstadoDoBacklog["marcas"], id: string): EstadoDoBackl
   return copia;
 }
 
-type Opcoes = { acoes: AcoesDoBacklog; aoMudar: (estado: EstadoDoBacklog) => void; agendar?: Agendar };
+type Opcoes = {
+  acoes: AcoesDoBacklog;
+  aoMudar: (estado: EstadoDoBacklog) => void;
+  agendar?: Agendar;
+  /** Onde os links para o Backlog veem o que ainda está a caminho do servidor. */
+  gravacoes?: typeof gravacoesDoBacklog;
+};
 
-export function criarBacklogDaBusca({ acoes, aoMudar, agendar = agendarDeVerdade }: Opcoes) {
+export function criarBacklogDaBusca({ acoes, aoMudar, agendar = agendarDeVerdade, gravacoes = gravacoesDoBacklog }: Opcoes) {
   let estado: EstadoDoBacklog = { marcas: {}, aviso: null };
   let cancelarRelogio = () => {};
   // O pedido de adicionar de cada item, para o Desfazer esperar ele terminar.
@@ -61,7 +68,7 @@ export function criarBacklogDaBusca({ acoes, aoMudar, agendar = agendarDeVerdade
       mudar({ marcas: { ...estado.marcas, [resultado.id]: "quero" }, aviso: { tipo: "adicionado", resultado } });
       const pedido = (async () => {
         // Sem conexão, a própria chamada ao servidor falha: conta como "falhou".
-        const resposta = await acoes.adicionar(resultado).catch(() => ({ resultado: "falhou" as const }));
+        const resposta = await gravacoes.acompanhar(acoes.adicionar(resultado)).catch(() => ({ resultado: "falhou" as const }));
         if (resposta.resultado === "falhou") {
           mudar({ marcas: semAMarca(estado.marcas, resultado.id), aviso: { tipo: "nao_adicionou", resultado } });
         }
@@ -90,7 +97,7 @@ export function criarBacklogDaBusca({ acoes, aoMudar, agendar = agendarDeVerdade
       void (async () => {
         // Tirar antes de o item entrar não apagaria nada, e ele ficaria no backlog.
         await adicionando.get(resultado.id);
-        const tirou = await acoes.tirar(resultado.id).catch(() => false);
+        const tirou = await gravacoes.acompanhar(acoes.tirar(resultado.id)).catch(() => false);
         if (!tirou) mudar({ marcas: { ...estado.marcas, [resultado.id]: "quero" }, aviso: { tipo: "nao_desfez", resultado } });
       })();
     },
