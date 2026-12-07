@@ -28,5 +28,5 @@ export function xpDoItem(item: EstadoDoItem | null): number {
 export type EventoDeXp = { motivo: "conclusao" | "nota"; xp: number };
 
 export function eventosDeXp(antes: EstadoDoItem | null, depois: EstadoDoItem | null): EventoDeXp[] {
-  return [];
+  return [{ motivo: "conclusao", xp: xpDoItem(depois) - xpDoItem(antes) }];
 }
