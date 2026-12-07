@@ -16,3 +16,11 @@ export function episodioValido({ temporada, episodio }: Episodio, episodios: Epi
   if (!Number.isInteger(temporada) || temporada < 1 || temporada > episodios.length) return false;
   return Number.isInteger(episodio) && episodio >= 1 && episodio <= episodios[temporada - 1];
 }
+
+/**
+ * O episódio seguinte: sem progresso, o primeiro da série; depois do último de uma temporada,
+ * o primeiro da próxima. null depois do último episódio da série, que só sugere concluir.
+ */
+export function maisUmEpisodio(_onde: Episodio | null, _episodios: EpisodiosPorTemporada): Episodio | null {
+  return null;
+}
