@@ -27,6 +27,10 @@ test("backlog: o coração marca e desmarca o favorito, e fica gravado", async (
 });
 
 test("backlog: a nota só existe em item concluído, troca sem voltar a sem nota, e some ao desmarcar", async ({ page }) => {
+  // A jornada é longa: cria a conta, grava cinco vezes esperando o servidor e recarrega quatro.
+  // Com a confirmação de desmarcar (QL-05) e o servidor dividido entre os workers, chegou ao
+  // último passo depois dos 30 s; slow dá 90 s, sem repetir.
+  test.slow();
   await contaComDuna(page);
   await page.goto("/backlog/ol-OL893415W");
   const nota = page.getByRole("group", { name: "Sua nota" });

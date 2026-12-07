@@ -24,6 +24,9 @@ async function semViolacoes(page: Page) {
 }
 
 test("xp: concluir e dar a primeira nota dão XP, e desmarcar pede confirmação e estorna", async ({ page }) => {
+  // A jornada é longa como a da nota (backlog-nota-e-favorito.spec.ts): cria a conta, grava
+  // cinco vezes esperando o servidor e recarrega três. slow dá 90 s, sem repetir.
+  test.slow();
   await contaComDuna(page);
   await page.goto("/backlog/ol-OL893415W");
   await expect(page.getByRole("heading", { name: "Duna", level: 1 })).toBeVisible();
