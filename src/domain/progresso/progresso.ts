@@ -1,6 +1,6 @@
 // O progresso de um item do backlog (QL-10, docs/features/ql-10-progresso.feature): só livros
 // (página) e séries (temporada e episódio) têm. O progresso não dá XP (docs/regras-do-jogo.md).
-import { episodiosVistos, type Episodio, type EpisodiosPorTemporada } from "./serie";
+import { episodiosVistos, maisUmEpisodio, type Episodio, type EpisodiosPorTemporada } from "./serie";
 
 /** O progresso de um livro ou de uma série, como o banco guarda. */
 export type ProgressoDoItem =
@@ -28,6 +28,7 @@ function porcentagem(feito: number, total: number): number {
  * Chegou à última página ou ao último episódio: a tela sugere "Terminou? Marcar como
  * concluído", e só a pessoa conclui. Um livro sem o total não tem fim conhecido.
  */
-export function chegouAoFim(_progresso: ProgressoDoItem): boolean {
-  return false;
+export function chegouAoFim(progresso: ProgressoDoItem): boolean {
+  if (progresso.midia === "livro") return progresso.pagina !== null && progresso.pagina === progresso.totalDePaginas;
+  return progresso.onde !== null && maisUmEpisodio(progresso.onde, progresso.episodios) === null;
 }
