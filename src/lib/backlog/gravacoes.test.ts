@@ -1,0 +1,25 @@
+import { describe, expect, it } from "vitest";
+import { criarGravacoes } from "./gravacoes";
+
+/** Uma promessa que o teste resolve quando quiser, como a resposta de um servidor. */
+function respostaDoServidor() {
+  let responder: () => void = () => {};
+  const pedido = new Promise<void>((pronto) => {
+    responder = pronto;
+  });
+  return { pedido, responder };
+}
+
+describe("criarGravacoes", () => {
+  it("pendente_ComUmaGravacaoACaminho_DizQueSim", () => {
+    // Arrange
+    const gravacoes = criarGravacoes();
+    const { pedido } = respostaDoServidor();
+
+    // Act
+    gravacoes.acompanhar(pedido);
+
+    // Assert
+    expect(gravacoes.pendente()).toBe(true);
+  });
+});
