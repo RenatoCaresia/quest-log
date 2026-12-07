@@ -1,6 +1,7 @@
 // Grava respostas reais das APIs para os testes da busca (QL-02).
 //
 // Roda à mão, no seu computador:  npm run respostas:gravar
+// Só as respostas do progresso (QL-10):  npm run respostas:gravar -- progresso
 // Lê as chaves do .env.local, faz algumas buscas em cada API e salva as respostas em
 // tests/fixtures/. Os testes usam esses arquivos como mocks: nunca chamam a API real,
 // mas recebem dados com o formato real, campos faltando incluídos.
@@ -149,11 +150,40 @@ async function gravarOpenLibrary() {
   await salvar("openlibrary/livros-grande-sertao.json", await buscar("Grande Sertão Veredas"));
 }
 
-const fontes = [
-  ["TMDB (filmes e séries)", gravarTmdb],
-  ["IGDB (jogos)", gravarIgdb],
-  ["Open Library (livros)", gravarOpenLibrary],
-];
+// O progresso dentro do item (QL-10): os episódios de cada temporada de uma série e o número
+// de páginas de um livro, que o app busca quando a pessoa começa.
+async function gravarProgresso() {
+  const token = exigir("TMDB_READ_ACCESS_TOKEN");
+  const serie = (id) =>
+    buscarJson(`https://api.themoviedb.org/3/tv/${id}?language=pt-BR`, {
+      headers: { Authorization: `Bearer ${token}`, accept: "application/json" },
+    });
+  // Duna: A Profecia, a mesma das buscas gravadas, e Breaking Bad, que tem os especiais (a temporada 0).
+  await salvar("tmdb/serie-duna-a-profecia.json", await serie(90228));
+  await salvar("tmdb/serie-breaking-bad.json", await serie(1396));
+
+  const email = exigir("OPEN_LIBRARY_CONTACT_EMAIL");
+  const paginas = (obra) =>
+    buscarJson(
+      `https://openlibrary.org/search.json?q=${encodeURIComponent(`key:/works/${obra}`)}&fields=key,number_of_pages_median&limit=1`,
+      { headers: { "User-Agent": `QuestLog/0.1 (${email})`, accept: "application/json" } },
+    );
+  // Dune, com o número de páginas, e o Grande Sertão em quadrinhos, sem ele.
+  await salvar("openlibrary/paginas-dune.json", await paginas("OL893414W"));
+  await esperar(400);
+  await salvar("openlibrary/paginas-sem-numero.json", await paginas("OL28769034W"));
+}
+
+// Com "progresso" (npm run respostas:gravar -- progresso), grava só as respostas do progresso,
+// sem mexer nas da busca.
+const fontes =
+  process.argv[2] === "progresso"
+    ? [["TMDB e Open Library (progresso)", gravarProgresso]]
+    : [
+        ["TMDB (filmes e séries)", gravarTmdb],
+        ["IGDB (jogos)", gravarIgdb],
+        ["Open Library (livros)", gravarOpenLibrary],
+      ];
 
 let falhas = 0;
 for (const [nome, gravar] of fontes) {
