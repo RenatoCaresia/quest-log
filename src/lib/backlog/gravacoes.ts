@@ -33,4 +33,10 @@ export type CliqueNoLink = {
   currentTarget: { click: () => void };
 };
 
-export function esperarGravarAntesDeIr(evento: CliqueNoLink, gravacoes: Gravacoes): void {}
+export function esperarGravarAntesDeIr(evento: CliqueNoLink, gravacoes: Gravacoes): void {
+  if (!gravacoes.pendente() || evento.defaultPrevented || evento.button !== 0) return;
+  if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+  evento.preventDefault();
+  const link = evento.currentTarget;
+  void gravacoes.esperar().then(() => link.click());
+}
