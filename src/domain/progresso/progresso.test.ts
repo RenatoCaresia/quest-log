@@ -38,6 +38,7 @@ describe("chegouAoFim", () => {
     ["LivroNaPenultimaPagina_Nao", livro(351, 352), false],
     ["LivroSemProgresso_Nao", livro(null, 352), false],
     ["LivroSemOTotal_Nao", livro(10_000, null), false],
+    ["LivroSemProgressoESemOTotal_Nao", livro(null, null), false],
     ["SerieNoUltimoEpisodio_Sim", serie(2, 8, [10, 8]), true],
     ["SerieNoPenultimoEpisodio_Nao", serie(2, 7, [10, 8]), false],
     ["SerieNoUltimoDeOutraTemporada_Nao", serie(1, 10, [10, 8]), false],
