@@ -32,5 +32,5 @@ export function calcularNivel(xp: number): number {
 export type MudancaDeNivel = { tipo: "subiu" | "voltou"; nivel: number };
 
 export function mudancaDeNivel(xpAntes: number, xpDepois: number): MudancaDeNivel | null {
-  return null;
+  return { tipo: "subiu", nivel: calcularNivel(xpDepois) };
 }
