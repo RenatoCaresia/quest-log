@@ -1,0 +1,16 @@
+// O progresso de um item do backlog (QL-10, docs/features/ql-10-progresso.feature): só livros
+// (página) e séries (temporada e episódio) têm. O progresso não dá XP (docs/regras-do-jogo.md).
+import type { Episodio, EpisodiosPorTemporada } from "./serie";
+
+/** O progresso de um livro ou de uma série, como o banco guarda. */
+export type ProgressoDoItem =
+  | { midia: "livro"; pagina: number | null; totalDePaginas: number | null }
+  | { midia: "serie"; onde: Episodio | null; episodios: EpisodiosPorTemporada };
+
+/**
+ * A barra de progresso, de 0 a 100, sempre para baixo: 351 de 352 páginas ainda não é 100%.
+ * null quando não há barra, num livro sem o total.
+ */
+export function barraDoProgresso(_progresso: ProgressoDoItem): number | null {
+  return -1;
+}
