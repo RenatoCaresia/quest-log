@@ -6,6 +6,6 @@
 export const PAGINAS_NO_MAXIMO = 10_000;
 
 /** A página vai de 1 ao total; sem o total, até o máximo. */
-export function paginaValida(_pagina: number, _total: number | null): boolean {
-  return false;
+export function paginaValida(pagina: number, total: number | null): boolean {
+  return Number.isInteger(pagina) && pagina >= 1 && pagina <= (total ?? PAGINAS_NO_MAXIMO);
 }
