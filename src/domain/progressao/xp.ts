@@ -2,5 +2,5 @@
 import type { Midia } from "@/lib/busca/resultado";
 
 export function xpDeConcluir(midia: Midia): number {
-  return 0;
+  return 500;
 }
