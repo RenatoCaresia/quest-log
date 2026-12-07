@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcularNivel } from "./nivel";
+import { calcularNivel, mudancaDeNivel } from "./nivel";
 
 describe("calcularNivel", () => {
   // Cada linha é um exemplo do Esquema do Cenário de
@@ -44,5 +44,15 @@ describe("calcularNivel", () => {
     expect(calcular).toThrow(RangeError);
     // A mensagem diz qual XP chegou, para achar a origem do erro (apontado pelo Stryker).
     expect(calcular).toThrow("XP inválido: -1");
+  });
+});
+
+describe("mudancaDeNivel", () => {
+  it("mudancaDeNivel_De500Para1000_SobeParaONivel2", () => {
+    // Act
+    const mudanca = mudancaDeNivel(500, 1000);
+
+    // Assert
+    expect(mudanca).toEqual({ tipo: "subiu", nivel: 2 });
   });
 });

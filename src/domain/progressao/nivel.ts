@@ -27,3 +27,10 @@ export function calcularNivel(xp: number): number {
   }
   return nivel;
 }
+
+/** O nível mudou com uma mudança de XP: subiu ou voltou, e para qual. */
+export type MudancaDeNivel = { tipo: "subiu" | "voltou"; nivel: number };
+
+export function mudancaDeNivel(xpAntes: number, xpDepois: number): MudancaDeNivel | null {
+  return null;
+}
