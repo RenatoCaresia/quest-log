@@ -34,6 +34,16 @@ export async function contaComDunaEHades(page: Page) {
   await expect(page.getByText("2 de 3 · falta 1")).toBeVisible();
 }
 
+/**
+ * Faz uma ação que grava pelo servidor (uma Server Action) e espera a resposta dele. A tela
+ * muda antes, de forma otimista: recarregar sem esperar pode trazer o que estava gravado antes.
+ */
+export async function esperarGravar(page: Page, acao: () => Promise<void>) {
+  const resposta = page.waitForResponse((r) => r.request().method() === "POST" && "next-action" in r.request().headers());
+  await acao();
+  await resposta;
+}
+
 /** Abre a lista de status da página do item e escolhe uma opção. */
 export async function mudarStatusPara(page: Page, opcao: string) {
   await page.getByRole("button", { name: "Mudar status" }).click();

@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { contaComDuna, mudarStatusPara } from "./apoio/backlog";
+import { contaComDuna, esperarGravar, mudarStatusPara } from "./apoio/backlog";
 
 // Gerenciar o backlog, parte da nota e do favorito (QL-04): docs/features/ql-04-backlog.feature.
 
@@ -11,7 +11,7 @@ test("backlog: o coração marca e desmarca o favorito, e fica gravado", async (
 
   await test.step("tocar no coração do card favorita", async () => {
     await expect(coracao).toHaveAttribute("aria-pressed", "false");
-    await coracao.click();
+    await esperarGravar(page, () => coracao.click());
     await expect(coracao).toHaveAttribute("aria-pressed", "true");
     await page.reload();
     await expect(coracao).toHaveAttribute("aria-pressed", "true");
@@ -19,7 +19,7 @@ test("backlog: o coração marca e desmarca o favorito, e fica gravado", async (
   });
 
   await test.step("tocar de novo desfavorita", async () => {
-    await coracao.click();
+    await esperarGravar(page, () => coracao.click());
     await expect(coracao).toHaveAttribute("aria-pressed", "false");
     await page.reload();
     await expect(coracao).toHaveAttribute("aria-pressed", "false");
@@ -44,7 +44,7 @@ test("backlog: a nota só existe em item concluído, troca sem voltar a sem nota
   });
 
   await test.step("dar 4 estrelas e meia: fica gravada e aparece no card", async () => {
-    await nota.getByRole("radio", { name: "4 estrelas e meia" }).check();
+    await esperarGravar(page, () => nota.getByRole("radio", { name: "4 estrelas e meia" }).check());
     await page.reload();
     await expect(nota.getByRole("radio", { name: "4 estrelas e meia" })).toBeChecked();
     const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
@@ -55,7 +55,7 @@ test("backlog: a nota só existe em item concluído, troca sem voltar a sem nota
 
   await test.step("trocar para 3 estrelas", async () => {
     await page.goto("/backlog/ol-OL893415W");
-    await nota.getByRole("radio", { name: "3 estrelas", exact: true }).check();
+    await esperarGravar(page, () => nota.getByRole("radio", { name: "3 estrelas", exact: true }).check());
     await page.reload();
     await expect(nota.getByRole("radio", { name: "3 estrelas", exact: true })).toBeChecked();
   });
