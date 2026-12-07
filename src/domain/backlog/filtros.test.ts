@@ -114,6 +114,22 @@ describe("anosDeConclusao", () => {
     // Assert
     expect(anos).toEqual([2026, 2025]);
   });
+
+  // Apontado pelo Stryker: no teste acima os anos já chegam em ordem, e tirar a ordenação passava.
+  it("anosDeConclusao_ConcluidosForaDeOrdem_OrdenaDoMaisNovoAoMaisAntigo", () => {
+    // Arrange
+    const itens = [
+      item("duna", { status: "concluido", statusDesde: "2024-06-10T15:00:00Z" }),
+      item("hobbit", { status: "concluido", statusDesde: "2026-03-10T15:00:00Z" }),
+      item("arcane", { status: "concluido", statusDesde: "2025-08-20T15:00:00Z" }),
+    ];
+
+    // Act
+    const anos = anosDeConclusao(itens, SAO_PAULO);
+
+    // Assert
+    expect(anos).toEqual([2026, 2025, 2024]);
+  });
 });
 
 describe("contarPorStatus", () => {

@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { esperarGravar } from "./apoio/backlog";
 import { criarContaConfirmada } from "./apoio/conta";
 
 // A busca no navegador de verdade: docs/features/ql-02-busca.feature.
@@ -181,10 +182,10 @@ for (const [tela, tamanho] of [
       await page.goto("/busca");
       if (tela === "celular") {
         await page.getByRole("searchbox", { name: "Filme, série, jogo ou livro" }).fill("duna");
-        await page.getByRole("list", { name: "Fitas encontradas" }).getByRole("button", { name: "Adicionar Duna (filme) ao backlog" }).click();
+        await esperarGravar(page, () => page.getByRole("list", { name: "Fitas encontradas" }).getByRole("button", { name: "Adicionar Duna (filme) ao backlog" }).click());
       } else {
         await page.getByRole("combobox", { name: "Buscar filme, série, jogo ou livro" }).fill("duna");
-        await page.getByRole("dialog", { name: "Resultados da busca" }).getByRole("button", { name: "Adicionar Duna (filme) ao backlog" }).click();
+        await esperarGravar(page, () => page.getByRole("dialog", { name: "Resultados da busca" }).getByRole("button", { name: "Adicionar Duna (filme) ao backlog" }).click());
       }
       await expect(page.getByText("Duna entrou no backlog como Quero.").first()).toBeVisible();
       await expect(page.getByRole("link", { name: "Duna (filme), no backlog · Quero: ver o backlog" }).first()).toBeVisible();

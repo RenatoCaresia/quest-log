@@ -27,8 +27,11 @@ export function BacklogFiltrado({ itens }: { itens: readonly ItemDoBacklog[] }) 
   const contagemPorStatus = contarPorStatus(filtrarBacklog(itens, { ...filtros, status: null }, fuso));
   const consulta = consultaDosFiltros(filtros);
 
-  function mudar(novos: Filtros) {
-    window.history.replaceState(null, "", `/backlog${consultaDosFiltros(novos)}`);
+  // Junta a mudança com o endereço de agora, e não com o do último desenho: um segundo toque
+  // pode chegar antes de o endereço novo chegar à tela, e aí o primeiro filtro se perderia.
+  function mudar(mudanca: Partial<Filtros>) {
+    const atuais = filtrosDoEndereco(new URLSearchParams(window.location.search));
+    window.history.replaceState(null, "", `/backlog${consultaDosFiltros({ ...atuais, ...mudanca })}`);
   }
 
   return (

@@ -11,7 +11,7 @@ Combinada em 2026-11-26 e válida para todo o desenvolvimento do Quest Log.
 | @axe-core/playwright | Acessibilidade | Roda as regras do axe dentro dos fluxos de ponta a ponta |
 | MSW (Mock Service Worker) | Simular as APIs externas | Intercepta as requisições no nível da rede, sem mudar o código do app |
 | pgTAP | Testes do banco | Testa o RLS, as permissões e as regras das tabelas dentro do próprio Postgres, como o Supabase recomenda |
-| Stryker | Teste de mutação | Altera o código de propósito para ver se os testes percebem |
+| Stryker | Teste de mutação nas regras de `src/domain/` | Altera o código de propósito para ver se os testes percebem |
 
 ## A pirâmide
 
@@ -127,7 +127,21 @@ Como funciona (desde a S1-03):
 - O axe confere as regras da WCAG 2.2, níveis A e AA (`e2e/acessibilidade.spec.ts`), e a falha mostra a regra, o impacto e o elemento.
 - Sem novas tentativas automáticas: teste que às vezes falha é problema a corrigir, não a esconder.
 - Quando um teste falha no CI, o relatório, o vídeo e o rastro (cada passo com a página daquele momento) ficam para baixar na execução, em **Artifacts**.
-- No seu computador: Supabase local ligado (`npx supabase start`) e `npm run test:e2e`. Se o `npm run dev` já estiver rodando, o Playwright usa ele.
+- No seu computador: `npm run e2e:local`, com o Docker ligado. Ele faz o mesmo que o CI: sobe o Supabase local se estiver parado, aplica as migrations que faltam (um Supabase recém-criado pode subir sem elas), roda o pgTAP, faz o build e roda o Playwright contra o `npm run start`. Para um arquivo só: `npm run e2e:local -- e2e/backlog-filtros.spec.ts --project=chromium`. A porta 3000 precisa estar livre: o `npm run dev` deixava a criação de conta instável, porque compila cada página na primeira visita.
+- O `npm run test:e2e` continua existindo e usa o `npm run dev` se ele já estiver rodando: é mais rápido para escrever um teste, mas não serve para conferir se ele é estável.
+
+### Ações que gravam no servidor
+
+A tela do Quest Log é otimista: o status, a nota e o favorito mudam na hora, antes de o servidor gravar (`useOptimistic`). O teste enxerga a mudança e segue em frente, mas a gravação pode ainda estar a caminho.
+
+**Regra:** toda ação que grava por uma Server Action e é seguida de um recarregar, de uma navegação ou de uma conferência do que ficou no banco espera a resposta do servidor, com `esperarGravar` (`e2e/apoio/backlog.ts`):
+
+```ts
+await esperarGravar(page, () => nota.getByRole("radio", { name: "4 estrelas e meia" }).check());
+await page.reload();
+```
+
+Ele espera a resposta do `POST` com o cabeçalho `next-action`, que é como o Next.js chama uma Server Action. Sem isso, o recarregar pode trazer o que estava gravado antes, e o teste falha só de vez em quando: foi o que aconteceu na nota e no favorito da QL-04 (PR #98).
 
 ## Testes do banco (pgTAP)
 
@@ -136,7 +150,9 @@ Desde a QL-03, cada tabela nasce com testes em SQL, em `supabase/tests/database/
 - Cada arquivo abre uma transação e termina com `rollback`: nada fica no banco.
 - Toda tabela nova testa, no mínimo: quem é dono vê e grava; outra pessoa não vê, não grava e não apaga; quem não entrou (o papel `anon`) não faz nada.
 - Um `delete` barrado pelo RLS não dá erro, só não apaga: o teste confere que a linha continua lá.
-- No seu computador: Supabase local ligado (`npx supabase start`) e `npx supabase test db`.
+- Uma consulta feita fora do RLS (depois do `reset role`, como superusuário) filtra pelo `usuario_id` da conta de teste. O banco local guarda as contas que os testes de ponta a ponta criam, e um "Duna" procurado só pelo `id_na_fonte` pode ser o de outra pessoa.
+- No seu computador: Supabase local ligado (`npx supabase start`) e `npx supabase test db`, ou o `npm run e2e:local`, que roda os dois.
+- Se um teste de permissão (`42501`) falha no seu computador e passa no CI, o container do Supabase local é anterior a algum ajuste do `supabase/config.jsonc`, como o `auto_expose_new_tables: false`, que só vale para um banco criado depois dele. A saída é recriar o banco local (`npx supabase stop --no-backup` e `npx supabase start`), o que apaga os dados locais.
 
 ## Integração contínua
 
@@ -147,7 +163,13 @@ Desde a QL-03, cada tabela nasce com testes em SQL, em `supabase/tests/database/
 
 ## Teste de mutação
 
-Quando as regras de XP estiverem estáveis, rodamos o Stryker em `src/domain/`. Ele cria "mutantes", pequenas alterações no código como trocar `>` por `>=`. Mutante que sobrevive aponta um teste que está faltando.
+O Stryker roda nas regras de `src/domain/` com `npm run test:mutacao` (desde 07/12/2026). Ele cria "mutantes", pequenas alterações no código como trocar `>` por `>=`, apagar uma ordenação ou esvaziar uma mensagem, e roda os testes para cada um. Mutante que sobrevive aponta um comportamento que nenhum teste confere.
+
+- O relatório fica em `reports/mutation/index.html`, com cada sobrevivente marcado no código.
+- Roda no seu computador, e não no CI: leva uns 7 minutos. Os limites (90% e 80%) só colorem o relatório.
+- **Quando rodar:** ao fechar uma história que mexe em `src/domain/` (na QL-05, as contas de XP e de nível) e antes de mexer numa regra antiga. Para um arquivo só: `npx stryker run --mutate src/domain/progressao/nivel.ts`.
+- **Sobrevivente vira teste**, num commit `test:`, com um comentário dizendo o que o Stryker apontou. Um sobrevivente que não muda nada que alguém veja (um mutante equivalente) fica anotado no PR, e não vira teste.
+- A primeira rodada deu 98% (197 mortos, 8 por tempo esgotado e 4 sobreviventes: a ordem dos anos de "Concluídos em" e a mensagem do XP negativo). Os 4 viraram testes.
 
 ## Bugs
 

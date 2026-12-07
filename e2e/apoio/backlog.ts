@@ -12,7 +12,7 @@ export async function contaComDuna(page: Page) {
   await criarContaConfirmada(page, undefined, { primeiroAcesso: "ficar" });
   await page.route("**/api/busca?**", (rota) => rota.fulfill({ json: { resultados: [DUNA], foraDoAr: [] } }));
   await page.getByRole("searchbox", { name: "Filme, série, jogo ou livro" }).fill("duna");
-  await page.getByRole("list", { name: "Fitas encontradas" }).getByRole("button", { name: "Adicionar Duna (livro) ao backlog" }).click();
+  await esperarGravar(page, () => page.getByRole("list", { name: "Fitas encontradas" }).getByRole("button", { name: "Adicionar Duna (livro) ao backlog" }).click());
   await expect(page.getByText("1 de 3 · faltam 2")).toBeVisible();
 }
 
@@ -28,9 +28,9 @@ export async function contaComDunaEHades(page: Page) {
   await page.route("**/api/busca?**", (rota) => rota.fulfill({ json: { resultados: [DUNA, HADES], foraDoAr: [] } }));
   await page.getByRole("searchbox", { name: "Filme, série, jogo ou livro" }).fill("duna");
   const fitas = page.getByRole("list", { name: "Fitas encontradas" });
-  await fitas.getByRole("button", { name: "Adicionar Duna (livro) ao backlog" }).click();
+  await esperarGravar(page, () => fitas.getByRole("button", { name: "Adicionar Duna (livro) ao backlog" }).click());
   await expect(page.getByText("1 de 3 · faltam 2")).toBeVisible();
-  await fitas.getByRole("button", { name: "Adicionar Hades (jogo) ao backlog" }).click();
+  await esperarGravar(page, () => fitas.getByRole("button", { name: "Adicionar Hades (jogo) ao backlog" }).click());
   await expect(page.getByText("2 de 3 · falta 1")).toBeVisible();
 }
 

@@ -44,6 +44,8 @@ A estratégia completa está em `docs/testes.md`. O essencial:
   - Ponta a ponta com Playwright e axe, nos projetos `chromium` e `celular`.
   - Banco com pgTAP em `supabase/tests/database/`.
 - **Teste instável é problema a corrigir.** Nunca rode de novo até passar.
+- **Ponta a ponta com a tela otimista:** toda ação que grava por uma Server Action e depois recarrega, navega ou confere o banco espera a gravação com `esperarGravar` (`e2e/apoio/backlog.ts`).
+- **Teste de mutação:** ao fechar uma história que mexe em `src/domain/`, rode `npm run test:mutacao`. Cada mutante sobrevivente vira um teste, num commit `test:`.
 
 Comandos (os mesmos do CI):
 
@@ -55,6 +57,13 @@ npm run build
 npx supabase start          # Supabase local, precisa do Docker
 npx supabase test db        # testes do banco
 npm run test:e2e            # ponta a ponta, com o app apontando para o Supabase local
+```
+
+No seu computador, há também:
+
+```
+npm run e2e:local           # o mesmo job do CI: Supabase, migrations, pgTAP, build e Playwright
+npm run test:mutacao        # o Stryker nas regras de src/domain/ (uns 7 minutos, fora do CI)
 ```
 
 Rode o que a mudança toca antes de subir. O CI confere tudo de novo em cada PR.
@@ -72,7 +81,7 @@ Rode o que a mudança toca antes de subir. O CI confere tudo de novo em cada PR.
 
 - **Migrations:** cada uma em `supabase/migrations/`, com o teste pgTAP antes, em `supabase/tests/database/`. O banco garante as regras (RLS, permissões por coluna, gatilhos), e não só a tela: uma Server Action é um endpoint público.
 - **Ambientes:** a prévia usa o projeto **quest-log-staging** (`fibqzdsbnmxihfzvqhil`), e a produção usa o outro projeto.
-- **Supabase local sem tabelas:** um Supabase local recém-criado pode subir sem nenhuma migration aplicada, e aí todo teste que cria conta falha. Confira com `npx supabase migration list` e aplique com `npx supabase db push`, que na CLI v3 vai para o local, antes dos testes de ponta a ponta.
+- **Supabase local sem tabelas:** um Supabase local recém-criado pode subir sem nenhuma migration aplicada, e aí todo teste que cria conta falha. O `npm run e2e:local` já aplica as que faltam. À mão: confira com `npx supabase migration list` e aplique com `npx supabase migration up`, que na CLI v3 vai para o local.
 - **Antes de testar a prévia de um PR com migration:** o Renato aplica no staging, no próprio terminal, **com o branch do PR baixado** (`git fetch` e `git switch <branch>`):
   ```
   npx supabase link --project-ref fibqzdsbnmxihfzvqhil

@@ -16,7 +16,8 @@ type Props = {
   contagemPorStatus: Record<StatusDoItem | "todos", number>;
   /** Os anos de "Concluídos em", do mais novo ao mais antigo. */
   anos: readonly number[];
-  aoMudar: (filtros: Filtros) => void;
+  /** Só o que mudou: quem guarda os filtros junta com os que já estão ligados. */
+  aoMudar: (mudanca: Partial<Filtros>) => void;
 };
 
 /** O nome de cada status no filtro: Em andamento vale para todas as mídias. */
@@ -37,7 +38,7 @@ export function FiltrosDoBacklog({ filtros, contagemPorMidia, contagemPorStatus,
   const folha = useRef<HTMLDialogElement>(null);
   const [aberta, setAberta] = useState(false);
   const idDoTitulo = useId();
-  const mudar = (mudanca: Partial<Filtros>) => aoMudar({ ...filtros, ...mudanca });
+  const mudar = aoMudar;
   const statusAtual = filtros.status ? ROTULOS[filtros.status] : "Todos os itens";
 
   function abrirFolha() {

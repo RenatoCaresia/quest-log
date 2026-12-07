@@ -10,6 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "e2e:local": "node scripts/e2e-local.mjs",
+    "test:mutacao": "stryker run",
     "apis:testar": "node --env-file=.env.local scripts/testar-apis.mjs",
     "respostas:gravar": "node --env-file=.env.local scripts/gravar-respostas.mjs"
   },
@@ -26,6 +28,8 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.2",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
     "@tailwindcss/turbopack": "4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",

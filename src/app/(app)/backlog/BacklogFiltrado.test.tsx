@@ -134,6 +134,21 @@ describe("BacklogFiltrado", () => {
     expect(titulosNaTela()).toEqual(["O Hobbit"]);
   });
 
+  // Bug achado no Playwright contra o build: o segundo toque chegou antes de o endereço novo
+  // chegar à tela, e o filtro partiu do endereço antigo, perdendo a mídia.
+  it("backlogFiltrado_DoisToquesAntesDeRedesenhar_GuardaOsDoisFiltros", () => {
+    // Arrange
+    abrirEm("/backlog");
+    const abas = screen.getByRole("group", { name: "Filtrar por status" });
+
+    // Act: sem o rerender entre os toques
+    fireEvent.click(screen.getByRole("button", { name: "Livros: 2 itens" }));
+    fireEvent.click(within(abas).getByRole("button", { name: "Em andamento" }));
+
+    // Assert
+    expect(window.location.search).toBe("?midia=livro&status=em_andamento");
+  });
+
   it("backlogFiltrado_FolhaMostrarNoCelular_EscolherConcluidoFiltraEFecha", () => {
     // Arrange
     const { rerender } = abrirEm("/backlog");
