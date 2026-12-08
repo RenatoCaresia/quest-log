@@ -7,12 +7,17 @@ const noCi = Boolean(process.env.CI);
 // Fora deles, usa o `npm run dev`, que compila cada página na primeira visita e é mais lento.
 const doBuild = noCi || Boolean(process.env.E2E_BUILD);
 
-// O app busca os números do progresso (QL-10) nas fontes falsas, e não no TMDB nem na Open
-// Library: o token e o e-mail são de mentira, e as variáveis do ambiente ganham das do .env.local.
+// O app busca os números do progresso (QL-10) e a nota do público da ficha nas fontes falsas, e
+// não no TMDB, no IGDB nem na Open Library: as chaves e o e-mail são de mentira, e as variáveis do
+// ambiente ganham das do .env.local.
 const FONTES_FALSAS = {
   TMDB_API_URL: "http://localhost:4010/tmdb",
+  IGDB_API_URL: "http://localhost:4010/igdb/games",
+  TWITCH_TOKEN_URL: "http://localhost:4010/twitch/token",
   OPEN_LIBRARY_URL: "http://localhost:4010/openlibrary",
   TMDB_READ_ACCESS_TOKEN: "token-das-fontes-falsas",
+  TWITCH_CLIENT_ID: "id-das-fontes-falsas",
+  TWITCH_CLIENT_SECRET: "segredo-das-fontes-falsas",
   OPEN_LIBRARY_CONTACT_EMAIL: "e2e@quest.log",
 };
 

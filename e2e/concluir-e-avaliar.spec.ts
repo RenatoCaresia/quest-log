@@ -7,8 +7,11 @@ import { contaComOsItens, esperarGravar, esperarOTitulo, mudarStatusPara, type I
 // é simulada; o status, a nota e o XP gravam no Supabase local.
 
 const MATRIX: ItemDaBuscaFalsa = { id: "tmdb-filme-603", midia: "filme", titulo: "Matrix", tituloOriginal: null, ano: 1999, autoria: null, capa: null, nota: null };
+// Para este, as fontes falsas fazem o TMDB responder com erro (e2e/apoio/fontes-falsas.mjs).
+const MATRIX_RELOADED: ItemDaBuscaFalsa = { ...MATRIX, id: "tmdb-filme-604", titulo: "Matrix Reloaded", ano: 2003 };
 
 const nota = (page: Page) => page.getByRole("group", { name: "Sua nota" });
+const notaDoPublico = (page: Page) => page.getByRole("article").getByText(/^Nota do público:/);
 const concluido = (page: Page) => page.getByRole("article").getByText(/^Concluído · em \d/);
 
 async function semViolacoes(page: Page) {
@@ -123,6 +126,38 @@ async function contornoVisivel(alvo: Locator) {
   });
   expect(contorno).not.toBe("none");
 }
+
+test("concluir: a nota do público vem da fonte, à parte da sua, e não muda quando você dá a sua", async ({ page }) => {
+  test.slow();
+  await contaComOsItens(page, [MATRIX]);
+  await page.goto(`/backlog/${MATRIX.id}`);
+  await esperarGravar(page, () => mudarStatusPara(page, "Concluído"));
+
+  await test.step("a ficha mostra a nota do TMDB fora da Sua nota", async () => {
+    await expect(notaDoPublico(page)).toHaveText("Nota do público: 4,1 no TMDB");
+    await expect(nota(page)).not.toContainText("4,1");
+  });
+
+  await test.step("dar 4 estrelas não muda a nota do público", async () => {
+    await esperarGravar(page, () => nota(page).getByRole("radio", { name: "4 estrelas", exact: true }).check());
+    await expect(nota(page).getByRole("status")).toHaveText("Nota salva+200 XP");
+    await expect(notaDoPublico(page)).toHaveText("Nota do público: 4,1 no TMDB");
+    await semViolacoes(page);
+  });
+});
+
+test("concluir: com o TMDB fora do ar, a nota do público fica indisponível, e a sua funciona", async ({ page }) => {
+  test.slow();
+  await contaComOsItens(page, [MATRIX_RELOADED]);
+  await page.goto(`/backlog/${MATRIX_RELOADED.id}`);
+  await esperarGravar(page, () => mudarStatusPara(page, "Concluído"));
+
+  await expect(notaDoPublico(page)).toHaveText("Nota do público: indisponível agora");
+  await esperarGravar(page, () => nota(page).getByRole("radio", { name: "4 estrelas e meia" }).check());
+  await expect(nota(page).getByRole("status")).toHaveText("Nota salva+200 XP");
+  await page.reload();
+  await expect(nota(page).getByRole("radio", { name: "4 estrelas e meia" })).toBeChecked();
+});
 
 test("concluir: no computador, concluir e dar nota só com o teclado", async ({ page }) => {
   test.skip(test.info().project.name === "celular", "O teclado é o caminho do computador.");
