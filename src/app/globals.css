@@ -1760,9 +1760,29 @@ body {
      rolar para cima e para baixo, e o deslizar de lado fica com as estrelas). */
   .dar-nota-estrelas {
     position: relative;
-    display: inline-flex;
-    align-self: flex-start;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 48px;
     touch-action: pan-y;
+  }
+
+  /* As estrelas e o número lado a lado. No celular, a coluna ao lado da capa é estreita: as
+     estrelas encolhem com ela (até 48 px cada), e a faixa continua com 48 px de altura. */
+  .dar-nota-linha {
+    display: grid;
+    grid-template-columns: minmax(0, 240px) auto;
+    align-items: center;
+    column-gap: var(--espaco-3);
+  }
+
+  .dar-nota-estrelas .estrelas {
+    width: 100%;
+  }
+
+  .dar-nota-estrelas .estrela {
+    width: 20%;
+    height: auto;
   }
 
   /* O número ao lado das estrelas: "4,5". */

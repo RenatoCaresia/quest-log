@@ -91,7 +91,7 @@ export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
   return (
     <fieldset className="dar-nota">
       <legend className="dar-nota-titulo">Sua nota</legend>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="dar-nota-linha">
         <div
           className="dar-nota-estrelas"
           onMouseLeave={() => setPrevia(null)}
