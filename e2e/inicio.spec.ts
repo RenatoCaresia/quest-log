@@ -21,6 +21,11 @@ const cards = (page: Page) => continueDeOndeParou(page).getByRole("list").getByR
 const card = (page: Page, nome: string) => continueDeOndeParou(page).getByRole("listitem").filter({ has: page.getByRole("link", { name: new RegExp(`^${nome}`) }) });
 
 async function semViolacoes(page: Page) {
+  // Depois de uma troca de tela, o "▶ PLAY" do efeito de fita (EfeitoDeTroca) passa por 0,6 s
+  // por cima da página, esmaecendo: o axe olharia as letras no meio do caminho. Espera acabar.
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll(".osd-play, .faixa-de-tracking")].every((efeito) => efeito.getAnimations().every((animacao) => animacao.playState === "finished")),
+  );
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
 }
