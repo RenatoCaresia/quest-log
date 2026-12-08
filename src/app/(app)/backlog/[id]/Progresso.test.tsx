@@ -568,6 +568,25 @@ describe("Progresso, a correção aberta durante uma gravação", () => {
   });
 });
 
+// Bug achado no ponta a ponta da ficha B: depois de pausar, o aviso do último registro ainda
+// oferecia o Desfazer, que o banco recusaria.
+describe("Progresso, o Desfazer depois de pausar", () => {
+  it("progresso_MarcouEDepoisPausou_SemDesfazer", async () => {
+    // Arrange
+    const acoes = { maisUm: vi.fn().mockResolvedValue({}) };
+    const item = itemCom(serie({ temporada: 1, episodio: 3 }, [9, 10]), "em_andamento");
+    const { rerender } = render(<Progresso item={item} status={STATUS} {...acoes} />);
+    await userEvent.click(daSerie().getByRole("button", { name: "Marcar T1 E4 como visto" }));
+    await daSerie().findByRole("button", { name: "Desfazer" });
+
+    // Act: a lista de status pausa a série, e o servidor traz o item pausado
+    rerender(<Progresso item={{ ...item, status: "pausado", progresso: serie({ temporada: 1, episodio: 4 }, [9, 10]) }} status={STATUS} {...acoes} />);
+
+    // Assert
+    expect(daSerie().queryByRole("button")).not.toBeInTheDocument();
+  });
+});
+
 // Bug achado no ponta a ponta da QL-10: quando o progresso gravado chegava do servidor, os
 // formulários eram recriados e apagavam o que a pessoa já tinha começado a digitar.
 describe("Progresso, o progresso novo chega do servidor", () => {
