@@ -59,13 +59,14 @@ type Token = { valor: string; venceEm: number };
 
 /**
  * O token de app da Twitch vale semanas, então fica guardado entre as buscas. Guarda o
- * pedido, e não só o token: duas buscas ao mesmo tempo esperam o mesmo pedido.
+ * pedido, e não só o token: duas buscas ao mesmo tempo esperam o mesmo pedido. O endereço só
+ * muda no ponta a ponta, que aponta para as fontes falsas (e2e/apoio/fontes-falsas.mjs).
  */
-function guardarTokenDaTwitch(chaves: ChavesDaTwitch, tempoLimite: number) {
+export function guardarTokenDaTwitch(chaves: ChavesDaTwitch, tempoLimite: number, endereco = TWITCH) {
   let token: Promise<Token> | null = null;
 
   const pedirToken = async (): Promise<Token> => {
-    const resposta = await pedirJson<{ access_token: string; expires_in: number }>(TWITCH, {
+    const resposta = await pedirJson<{ access_token: string; expires_in: number }>(endereco, {
       method: "POST",
       body: new URLSearchParams({
         client_id: chaves.clientId,
