@@ -53,8 +53,11 @@ export function Progresso({ item, status, ...acoes }: Props) {
   return <ProgressoQueAparece item={item} progresso={item.progresso} muda={modo === "muda"} status={status} {...acoes} />;
 }
 
-/** Uma gravação: o progresso novo (quando a tela sabe qual é), a Server Action e o aviso. */
-type Gravacao = { novo: ProgressoDoItem | null; acao: () => Promise<RespostaDoProgresso>; aviso: string };
+/**
+ * Uma gravação: o progresso novo (quando a tela sabe qual é), a Server Action e o aviso. Só a
+ * que vem da correção fecha a correção: outra, terminando depois, fecharia a que acabou de abrir.
+ */
+type Gravacao = { novo: ProgressoDoItem | null; acao: () => Promise<RespostaDoProgresso>; aviso: string; daCorrecao?: boolean };
 
 /** O aviso do último registro. Com o progresso de antes, ele tem o Desfazer. */
 type Registro = { aviso: string; antes: ProgressoDoItem | null };
@@ -86,7 +89,7 @@ function ProgressoQueAparece({
   const [total, setTotal] = useState(progresso.midia === "livro" ? (progresso.totalDePaginas?.toString() ?? "") : "");
 
   /** Grava pela Server Action e guarda o progresso de antes, para o Desfazer. */
-  function gravar({ novo, acao, aviso }: Gravacao) {
+  function gravar({ novo, acao, aviso, daCorrecao = false }: Gravacao) {
     const antes = mostrado;
     setErro("");
     setPergunta(null);
@@ -98,7 +101,7 @@ function ProgressoQueAparece({
         return;
       }
       setRegistro({ aviso, antes });
-      setCorrigindo(false);
+      if (daCorrecao) setCorrigindo(false);
     });
   }
 
@@ -212,6 +215,7 @@ function ProgressoQueAparece({
                   novo,
                   acao: () => registrarPagina(item.id, novaPagina, novoTotal),
                   aviso: `${textoDoProgresso(novo)} salva.`,
+                  daCorrecao: true,
                 });
                 return null;
               }}
@@ -288,6 +292,7 @@ function ProgressoQueAparece({
                 novo: progresso.episodios.length > 0 ? { ...progresso, onde } : null,
                 acao: () => registrarEpisodio(item.id, onde.temporada, onde.episodio),
                 aviso: `Corrigido: último visto ${textoDoEpisodio(onde)}.`,
+                daCorrecao: true,
               })
             }
           />
