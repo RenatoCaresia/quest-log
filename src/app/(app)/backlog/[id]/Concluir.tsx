@@ -64,17 +64,28 @@ export function ConcluirEAvaliar({ item, concluir, dar }: Acoes & { item: Pick<I
   );
 }
 
-/** "Filme concluído" e o XP, com o foco nele: o leitor de tela lê os dois. */
+/**
+ * "Filme concluído" e o XP, com o foco nele: o leitor de tela lê os dois. A descrição é uma
+ * frase pronta, e não o texto da tela, porque cada navegador junta as partes de um jeito.
+ */
 function ResultadoDeConcluir({ midia, conclusao }: { midia: Midia; conclusao: ConclusaoDeAgora }) {
   const cabecalho = useRef<HTMLHeadingElement>(null);
   const idDoXp = useId();
   useEffect(() => cabecalho.current?.focus(), []);
+  const { aviso } = conclusao;
   return (
     <section className="resultado-de-concluir">
-      <h2 ref={cabecalho} tabIndex={-1} aria-describedby={conclusao.aviso ? idDoXp : undefined} className="m-0 text-subtitulo font-bold">
+      <h2 ref={cabecalho} tabIndex={-1} aria-describedby={aviso ? idDoXp : undefined} className="m-0 text-subtitulo font-bold">
         {textoDeConcluido(midia)}
       </h2>
-      {conclusao.aviso && <TextoDoXp id={idDoXp} aviso={conclusao.aviso} />}
+      {aviso && (
+        <>
+          <TextoDoXp aviso={aviso} />
+          <span id={idDoXp} hidden>
+            {[aviso.xp, aviso.nivel].filter(Boolean).join(", ")}
+          </span>
+        </>
+      )}
     </section>
   );
 }

@@ -61,9 +61,9 @@ export function AvisoDeXpDaPagina({ children }: { children: ReactNode }) {
 }
 
 /** "+1.500 XP" e, se o nível mudou, "Você chegou ao nível 2". */
-export function TextoDoXp({ aviso, id }: { aviso: AvisoDeXp; id?: string }) {
+export function TextoDoXp({ aviso }: { aviso: AvisoDeXp }) {
   return (
-    <p id={id} className="aviso-de-xp" data-sinal={aviso.xp.startsWith("+") ? "ganhou" : "perdeu"}>
+    <p className="aviso-de-xp" data-sinal={aviso.xp.startsWith("+") ? "ganhou" : "perdeu"}>
       <strong className="aviso-de-xp-numero">{aviso.xp}</strong>
       {/* A vírgula escondida separa as duas partes para o leitor de tela. */}
       {aviso.nivel && (
