@@ -169,6 +169,15 @@ test("concluir: no celular, deslizar o dedo pelas estrelas dá meia estrela", as
     expect(caixa.height).toBeGreaterThanOrEqual(44);
   });
 
+  await test.step("as estrelas e o número cabem na tela, na mesma linha", async () => {
+    const largura = page.viewportSize()?.width ?? 0;
+    const numero = await nota(page).locator(".dar-nota-numero").boundingBox();
+    if (!numero) throw new Error("O número da nota não apareceu.");
+    expect(caixa.x + caixa.width).toBeLessThanOrEqual(largura);
+    expect(numero.x + numero.width).toBeLessThanOrEqual(largura);
+    expect(numero.y).toBeLessThan(caixa.y + caixa.height);
+  });
+
   await test.step("deslizar até a metade da quinta estrela mostra 4,5, e soltar grava", async () => {
     // O Playwright não desliza o dedo: o protocolo do Chromium manda os toques de verdade.
     const cdp = await page.context().newCDPSession(page);
