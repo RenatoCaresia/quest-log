@@ -550,6 +550,24 @@ describe("Progresso, a ficha da série", () => {
   });
 });
 
+// Bug achado no ponta a ponta da ficha B: o fim de uma gravação fechava a correção que a pessoa
+// tinha acabado de abrir.
+describe("Progresso, a correção aberta durante uma gravação", () => {
+  it("progresso_AbrirACorrecaoEnquantoMarcaOEpisodio_ACorrecaoContinuaAberta", async () => {
+    // Arrange: o T1 E4 ainda está gravando
+    desenhar(serie({ temporada: 1, episodio: 3 }, [9, 10]), "em_andamento", { progresso: "pendente" });
+    await userEvent.click(daSerie().getByRole("button", { name: "Marcar T1 E4 como visto" }));
+    await userEvent.click(daSerie().getByRole("button", { name: "Corrigir episódio" }));
+
+    // Act: a gravação termina
+    pendentes.splice(0).forEach((terminar) => terminar());
+    await daSerie().findByText("T1 E4 marcado como visto.");
+
+    // Assert
+    expect(daSerie().getByLabelText("Temporada")).toBeInTheDocument();
+  });
+});
+
 // Bug achado no ponta a ponta da QL-10: quando o progresso gravado chegava do servidor, os
 // formulários eram recriados e apagavam o que a pessoa já tinha começado a digitar.
 describe("Progresso, o progresso novo chega do servidor", () => {
