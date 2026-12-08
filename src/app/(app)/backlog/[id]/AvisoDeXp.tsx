@@ -68,8 +68,7 @@ export function TextoDoXp({ aviso, id }: { aviso: AvisoDeXp; id?: string }) {
       {/* A vírgula escondida separa as duas partes para o leitor de tela. */}
       {aviso.nivel && (
         <span>
-          <span className="sr-only">, </span>
-          {aviso.nivel}
+          <span className="sr-only">,</span> {aviso.nivel}
         </span>
       )}
     </p>

@@ -90,7 +90,8 @@ export function Concluir({ item, concluir = mudarStatusDoItem }: { item: Pick<It
   function confirmar() {
     setErro("");
     iniciar(async () => {
-      const resposta = await concluir(item.id, "concluido");
+      // Sem rede, a Server Action lança o erro em vez de responder: para a tela, é a mesma falha.
+      const resposta = await concluir(item.id, "concluido").catch(() => ({ erro: ERRO_DE_CONCLUIR, xp: undefined }));
       if (resposta.erro) {
         setErro(ERRO_DE_CONCLUIR);
         return;
