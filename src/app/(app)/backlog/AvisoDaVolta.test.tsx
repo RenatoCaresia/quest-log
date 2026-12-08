@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { StrictMode, type ComponentProps } from "react";
+import { Activity, StrictMode, type ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AvisoDaVolta, LembrarConclusao } from "./AvisoDaVolta";
 
@@ -14,6 +14,17 @@ vi.mock("next/link", () => ({
 const CHAVE = "quest-log:concluido-agora";
 const MATRIX = { id: "tmdb-filme-603", titulo: "Matrix" };
 const guardado = () => window.sessionStorage.getItem(CHAVE);
+/** Deixa passar o resto da passada do React: duas visitas não acontecem na mesma. */
+const umInstante = () => new Promise((pronto) => setTimeout(pronto));
+
+/** A página do Backlog, que o Next esconde e mostra de novo com o Activity do React. */
+function NaPagina({ modo }: { modo: "visible" | "hidden" }) {
+  return (
+    <Activity mode={modo}>
+      <AvisoDaVolta />
+    </Activity>
+  );
+}
 
 afterEach(() => window.sessionStorage.clear());
 
@@ -93,11 +104,12 @@ describe("AvisoDaVolta", () => {
     expect(screen.getByRole("link", { name: "Ver nos concluídos" })).toHaveAttribute("href", "/backlog?status=concluido");
   });
 
-  it("AvisoDaVolta_DepoisDeMostrar_NaoApareceDeNovo", () => {
+  it("AvisoDaVolta_DepoisDeMostrar_NaoApareceDeNovo", async () => {
     // Arrange
     window.sessionStorage.setItem(CHAVE, JSON.stringify(MATRIX));
     const primeira = render(<AvisoDaVolta />);
     primeira.unmount();
+    await umInstante();
 
     // Act: recarregar a página ou abrir o Backlog de novo.
     render(<AvisoDaVolta />);
@@ -120,6 +132,34 @@ describe("AvisoDaVolta", () => {
 
     // Assert
     expect(screen.getByRole("status")).toHaveTextContent("Matrix foi para Concluídos");
+  });
+
+  it("AvisoDaVolta_PaginaEscondidaQueVolta_LeASessaoDeNovo", async () => {
+    // Arrange: o Next guarda a página escondida (Activity) e a mostra de novo, sem montar.
+    const { rerender } = render(<NaPagina modo="visible" />);
+    rerender(<NaPagina modo="hidden" />);
+    await umInstante();
+    window.sessionStorage.setItem(CHAVE, JSON.stringify(MATRIX));
+
+    // Act: a volta da ficha, depois de concluir Matrix.
+    rerender(<NaPagina modo="visible" />);
+
+    // Assert
+    expect(screen.getByRole("status")).toHaveTextContent("Matrix foi para Concluídos");
+  });
+
+  it("AvisoDaVolta_VoltaDeNovoSemNadaNovo_OAvisoSai", async () => {
+    // Arrange
+    window.sessionStorage.setItem(CHAVE, JSON.stringify(MATRIX));
+    const { rerender } = render(<NaPagina modo="visible" />);
+    rerender(<NaPagina modo="hidden" />);
+    await umInstante();
+
+    // Act: abrir o Backlog de novo, sem outra conclusão.
+    rerender(<NaPagina modo="visible" />);
+
+    // Assert
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
   it("AvisoDaVolta_SemTituloConcluido_ARegiaoFicaVazia", () => {
