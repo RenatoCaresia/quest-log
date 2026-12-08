@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcularNivel, mudancaDeNivel, tituloDoNivel, type MudancaDeNivel } from "./nivel";
+import { calcularNivel, mudancaDeNivel, progressoNoNivel, tituloDoNivel, type MudancaDeNivel } from "./nivel";
 
 describe("calcularNivel", () => {
   // Cada linha é um exemplo do Esquema do Cenário de
@@ -96,5 +96,25 @@ describe("tituloDoNivel", () => {
 
     // Assert
     expect(titulo).toBe(esperado);
+  });
+});
+
+// "5.500 / 12.000 XP até o nível 13": quanto já foi feito no nível e quanto ele custa inteiro.
+describe("progressoNoNivel", () => {
+  // Valores-limite nas viradas de nível: um abaixo, o valor exato e um acima.
+  it.each([
+    [0, 1, 0, 1000],
+    [999, 1, 999, 1000],
+    [1000, 2, 0, 2000],
+    [1001, 2, 1, 2000],
+    [65999, 11, 10999, 11000],
+    [66000, 12, 0, 12000],
+    [71500, 12, 5500, 12000],
+  ])("progressoNoNivel_Com%iXp_Nivel%iCom%iDe%i", (xp, nivel, xpNoNivel, xpDoNivel) => {
+    // Act
+    const progresso = progressoNoNivel(xp);
+
+    // Assert
+    expect(progresso).toEqual({ nivel, xpNoNivel, xpDoNivel });
   });
 });

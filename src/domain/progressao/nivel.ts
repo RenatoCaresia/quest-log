@@ -49,3 +49,10 @@ export function tituloDoNivel(nivel: number): string {
   if (nivel >= 5) return "Aventureiro";
   return "Aprendiz";
 }
+
+export type ProgressoNoNivel = { nivel: number; xpNoNivel: number; xpDoNivel: number };
+
+/** Quanto XP já foi feito dentro do nível atual e quanto o nível custa inteiro (para a barra do Início). */
+export function progressoNoNivel(_xp: number): ProgressoNoNivel {
+  return { nivel: 0, xpNoNivel: 0, xpDoNivel: 0 };
+}
