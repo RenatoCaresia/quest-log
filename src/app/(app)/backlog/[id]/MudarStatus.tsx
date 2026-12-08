@@ -30,6 +30,8 @@ export function MudarStatus({ item, mudar = mudarStatusDoItem }: Props) {
   const botao = useRef<HTMLButtonElement>(null);
   const confirmacao = useRef<HTMLDialogElement>(null);
   const cancelar = useRef<HTMLButtonElement>(null);
+  // Em andamento, concluir é pelo botão próprio, que pergunta antes (decidido em 08/12/2026).
+  const opcoes = statusPossiveis(item.status).filter((para) => !(item.status === "em_andamento" && para === "concluido"));
 
   function escolher(para: (typeof item)["status"]) {
     setErro(null);
@@ -67,7 +69,7 @@ export function MudarStatus({ item, mudar = mudarStatusDoItem }: Props) {
       </button>
       {aberta && (
         <ul id={idDaLista} aria-label="Mudar para" className="opcoes-de-status">
-          {statusPossiveis(item.status).map((para) => (
+          {opcoes.map((para) => (
             <li key={para}>
               <button
                 type="button"
