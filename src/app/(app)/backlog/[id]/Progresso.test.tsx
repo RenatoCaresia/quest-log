@@ -11,6 +11,7 @@ vi.mock("@/lib/backlog/acoes", () => ({
   registrarPaginaDoItem: vi.fn(),
   registrarEpisodioDoItem: vi.fn(),
   maisUmEpisodioDoItem: vi.fn(),
+  voltarOProgressoDoItem: vi.fn(),
   mudarStatusDoItem: vi.fn(),
 }));
 
@@ -26,6 +27,14 @@ const serie = (onde: { temporada: number; episodio: number } | null, episodios =
 // próximos testes "gravando". Cada teste solta as suas no fim.
 const pendentes: (() => void)[] = [];
 afterEach(() => pendentes.splice(0).forEach((terminar) => terminar()));
+
+const STATUS = <p>Lendo · desde 20 de novembro</p>;
+
+/** O item de mentira: um livro (Duna), uma série (Ruptura) ou, sem progresso, um filme. */
+function itemCom(progresso: ProgressoDoItem | null, status: StatusDoItem) {
+  const midia = progresso?.midia ?? "filme";
+  return { id: ID, status, progresso, midia, titulo: midia === "serie" ? "Ruptura" : "Duna" } as const;
+}
 
 /** O progresso dentro do aviso de XP da página, como no app, com as ações de mentira. */
 function desenhar(
@@ -43,43 +52,47 @@ function desenhar(
     registrarPagina: vi.fn(gravacao),
     registrarEpisodio: vi.fn(gravacao),
     maisUm: vi.fn(gravacao),
+    voltar: vi.fn(gravacao),
     concluir: vi.fn().mockResolvedValue(respostas.concluir ?? {}),
   };
   render(
     <AvisoDeXpDaPagina>
-      <Progresso item={{ id: ID, status, progresso }} {...acoes} />
+      <Progresso item={itemCom(progresso, status)} status={STATUS} {...acoes} />
     </AvisoDeXpDaPagina>,
   );
   return acoes;
 }
 
-const regiao = () => within(screen.getByRole("region", { name: "Progresso" }));
+/** A caixa do progresso: "Progresso" no livro, "Último visto" na série. */
+const regiao = (nome = "Progresso") => within(screen.getByRole("region", { name: nome }));
+const daSerie = () => regiao("Último visto");
 
 /** Troca o valor dos campos e envia o formulário. */
-async function preencher(campos: Record<string, string>, botao: string) {
+async function preencher(caixa: ReturnType<typeof within>, campos: Record<string, string>, botao: string) {
   for (const [rotulo, valor] of Object.entries(campos)) {
-    const campo = regiao().getByLabelText(rotulo);
+    const campo = caixa.getByLabelText(rotulo);
     await userEvent.clear(campo);
     if (valor) await userEvent.type(campo, valor);
   }
-  await userEvent.click(regiao().getByRole("button", { name: botao }));
+  await userEvent.click(caixa.getByRole("button", { name: botao }));
 }
 
-// Critérios em docs/features/ql-10-progresso.feature.
+// Critérios em docs/features/ql-10-progresso.feature (versão B, 08/12/2026).
 describe("Progresso, onde aparece e onde muda", () => {
   it.each<[string, ProgressoDoItem | null, StatusDoItem]>([
     ["LivroEmQuero", livro(120, 352), "quero"],
     ["LivroConcluido", livro(352, 352), "concluido"],
     ["FilmeOuJogo", null, "em_andamento"],
-  ])("progresso_%s_NaoAparece", (_cenario, progresso, status) => {
+  ])("progresso_%s_SoOStatus", (_cenario, progresso, status) => {
     // Arrange
     desenhar(progresso, status);
 
     // Act
-    const regiao = screen.queryByRole("region", { name: "Progresso" });
+    const caixa = screen.queryByRole("region");
 
     // Assert
-    expect(regiao).not.toBeInTheDocument();
+    expect(caixa).not.toBeInTheDocument();
+    expect(screen.getByText("Lendo · desde 20 de novembro")).toBeInTheDocument();
   });
 
   it.each<StatusDoItem>(["pausado", "abandonado"])("progresso_Livro_%s_SoMostraOndeParou", (status) => {
@@ -87,64 +100,92 @@ describe("Progresso, onde aparece e onde muda", () => {
     desenhar(livro(120, 352), status);
 
     // Act
-    const progresso = regiao();
+    const caixa = regiao();
 
     // Assert
-    expect(progresso.getByText("página 120 de 352")).toBeInTheDocument();
-    expect(progresso.queryByRole("button")).not.toBeInTheDocument();
-    expect(progresso.queryByRole("spinbutton")).not.toBeInTheDocument();
+    expect(screen.getByText("Página 120 de 352")).toBeInTheDocument();
+    expect(caixa.queryByRole("button")).not.toBeInTheDocument();
+    expect(caixa.queryByRole("spinbutton")).not.toBeInTheDocument();
   });
 
-  it("progresso_LivroLendo_ABarraEOsCamposComOQueEstaGravado", () => {
+  it.each<StatusDoItem>(["pausado", "abandonado"])("progresso_Serie_%s_SoMostraOndeParou", (status) => {
     // Arrange
-    desenhar(livro(120, 352));
+    desenhar(serie({ temporada: 1, episodio: 3 }), status);
 
     // Act
-    const progresso = regiao();
+    const caixa = daSerie();
 
-    // Assert: 120 de 352 é 34%, sempre para baixo
-    expect(progresso.getByText("página 120 de 352")).toBeInTheDocument();
-    expect(progresso.getByRole("progressbar", { name: "Progresso" })).toHaveAttribute("aria-valuenow", "34");
-    expect(progresso.getByLabelText("Página")).toHaveValue(120);
-    expect(progresso.getByLabelText("Total de páginas")).toHaveValue(352);
+    // Assert
+    expect(caixa.getByText("T1 E3")).toBeInTheDocument();
+    expect(caixa.queryByRole("button")).not.toBeInTheDocument();
+  });
+});
+
+describe("Progresso, a ficha do livro", () => {
+  it("progresso_LivroLendo_APaginaLogoAbaixoDoTituloEAntesDoStatus", () => {
+    // Arrange
+    desenhar(livro(120, 605));
+
+    // Act
+    const pagina = screen.getByText("Página 120 de 605");
+    const status = screen.getByText("Lendo · desde 20 de novembro");
+
+    // Assert: a página vem antes do status, e o campo já vem com ela
+    expect(pagina.compareDocumentPosition(status) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(regiao().getByLabelText("Em que página você está?")).toHaveValue(120);
+    expect(regiao().getByRole("progressbar", { name: "Páginas lidas" })).toHaveAttribute("aria-valuenow", "19");
+    expect(regiao().getByText("19% lido")).toBeInTheDocument();
   });
 
-  it("progresso_LivroSemOTotal_SemBarra", () => {
+  it("progresso_LivroComOTotal_OTotalFicaAtrasDeCorrigir", async () => {
+    // Arrange
+    desenhar(livro(120, 352));
+    expect(regiao().queryByLabelText("Total de páginas")).not.toBeInTheDocument();
+
+    // Act
+    await userEvent.click(regiao().getByRole("button", { name: "Corrigir total de páginas" }));
+
+    // Assert
+    expect(regiao().getByLabelText("Total de páginas")).toHaveValue(352);
+  });
+
+  it("progresso_LivroSemOTotal_SemBarraEComOCampoDoTotal", () => {
     // Arrange
     desenhar(livro(40, null));
 
     // Act
-    const progresso = regiao();
+    const caixa = regiao();
 
     // Assert
-    expect(progresso.getByText("página 40")).toBeInTheDocument();
-    expect(progresso.queryByRole("progressbar")).not.toBeInTheDocument();
+    expect(screen.getByText("Página 40")).toBeInTheDocument();
+    expect(caixa.queryByRole("progressbar")).not.toBeInTheDocument();
+    expect(caixa.getByLabelText("Total de páginas")).toHaveValue(null);
   });
-});
 
-describe("Progresso, a página do livro", () => {
   it("progresso_SalvarAPagina200_MostraNaHoraEnquantoGrava", async () => {
     // Arrange
     const { registrarPagina } = desenhar(livro(120, 352), "em_andamento", { progresso: "pendente" });
 
     // Act
-    await preencher({ Página: "200" }, "Salvar página");
+    await preencher(regiao(), { "Em que página você está?": "200" }, "Salvar página");
 
     // Assert
     expect(registrarPagina).toHaveBeenCalledWith(ID, 200, 352);
-    expect(regiao().getByText("página 200 de 352")).toBeInTheDocument();
+    expect(screen.getByText("Página 200 de 352")).toBeInTheDocument();
     expect(regiao().getByRole("button", { name: "Salvar página" })).toBeDisabled();
   });
 
-  it("progresso_SalvarAPagina200_AvisaQueSalvou", async () => {
+  it("progresso_SalvarAPagina200_AvisaComDesfazer", async () => {
     // Arrange
     desenhar(livro(120, 352));
 
     // Act
-    await preencher({ Página: "200" }, "Salvar página");
+    await preencher(regiao(), { "Em que página você está?": "200" }, "Salvar página");
 
     // Assert
-    expect(regiao().getByRole("status")).toHaveTextContent("Progresso salvo: página 200 de 352.");
+    const aviso = await regiao().findByText("Página 200 de 352 salva.");
+    expect(aviso.closest("[role=status]")).toBeInTheDocument();
+    expect(regiao().getByRole("button", { name: "Desfazer" })).toBeInTheDocument();
   });
 
   it("progresso_SoAPaginaSemOTotal_GravaComOTotalNulo", async () => {
@@ -152,7 +193,7 @@ describe("Progresso, a página do livro", () => {
     const { registrarPagina } = desenhar(livro(null, null));
 
     // Act
-    await preencher({ Página: "40" }, "Salvar página");
+    await preencher(regiao(), { "Em que página você está?": "40" }, "Salvar página");
 
     // Assert
     expect(registrarPagina).toHaveBeenCalledWith(ID, 40, null);
@@ -160,17 +201,18 @@ describe("Progresso, a página do livro", () => {
 
   // Valores-limite da página e do total, num livro na página 120 de 352.
   it.each<[string, Record<string, string>, string, string]>([
-    ["Pagina0", { Página: "0" }, "Página", "A página vai de 1 a 10.000."],
-    ["PaginaUmaAcimaDoTotal", { Página: "353" }, "Página", "A página vai de 1 a 352."],
-    ["PaginaVazia", { Página: "" }, "Página", "A página vai de 1 a 10.000."],
+    ["Pagina0", { "Em que página você está?": "0" }, "Em que página você está?", "A página vai de 1 a 10.000."],
+    ["PaginaUmaAcimaDoTotal", { "Em que página você está?": "353" }, "Em que página você está?", "A página vai de 1 a 352."],
+    ["PaginaVazia", { "Em que página você está?": "" }, "Em que página você está?", "A página vai de 1 a 10.000."],
     ["TotalUmAbaixoDaPagina", { "Total de páginas": "119" }, "Total de páginas", "O total não pode ser menor que a página em que você está."],
     ["Total10001", { "Total de páginas": "10001" }, "Total de páginas", "O total vai de 1 a 10.000 páginas."],
   ])("progresso_%s_RecusaNoCampoSemGravar", async (_cenario, campos, rotulo, aviso) => {
     // Arrange
     const { registrarPagina } = desenhar(livro(120, 352));
+    await userEvent.click(regiao().getByRole("button", { name: "Corrigir total de páginas" }));
 
     // Act
-    await preencher(campos, "Salvar página");
+    await preencher(regiao(), campos, "Salvar página");
 
     // Assert
     const campo = regiao().getByLabelText(rotulo);
@@ -181,14 +223,15 @@ describe("Progresso, a página do livro", () => {
   });
 
   it.each<[string, string, number]>([
-    ["Total120", "120", 120],
+    ["Total121", "121", 121],
     ["Total10000", "10000", 10_000],
   ])("progresso_%s_Grava", async (_cenario, total, esperado) => {
     // Arrange
     const { registrarPagina } = desenhar(livro(120, 352));
+    await userEvent.click(regiao().getByRole("button", { name: "Corrigir total de páginas" }));
 
     // Act
-    await preencher({ "Total de páginas": total }, "Salvar página");
+    await preencher(regiao(), { "Total de páginas": total }, "Salvar página");
 
     // Assert
     expect(registrarPagina).toHaveBeenCalledWith(ID, 120, esperado);
@@ -199,82 +242,222 @@ describe("Progresso, a página do livro", () => {
     desenhar(livro(120, 352), "em_andamento", { progresso: { erro: "Não deu para salvar a página agora. Tente de novo." } });
 
     // Act
-    await preencher({ Página: "200" }, "Salvar página");
+    await preencher(regiao(), { "Em que página você está?": "200" }, "Salvar página");
 
     // Assert
     expect(await regiao().findByRole("alert")).toHaveTextContent("Não deu para salvar a página agora. Tente de novo.");
-    expect(await regiao().findByText("página 120 de 352")).toBeInTheDocument();
+    expect(await screen.findByText("Página 120 de 352")).toBeInTheDocument();
   });
 });
 
-describe("Progresso, a sugestão de concluir", () => {
-  it.each<[string, ProgressoDoItem, boolean]>([
-    ["LivroNaUltimaPagina_Sugere", livro(352, 352), true],
-    ["LivroUmaPaginaAntes_NaoSugere", livro(351, 352), false],
-    ["LivroSemOTotal_NaoSugere", livro(352, null), false],
-    ["SerieNoUltimoEpisodio_Sugere", serie({ temporada: 2, episodio: 8 }), true],
-    ["SerieUmEpisodioAntes_NaoSugere", serie({ temporada: 2, episodio: 7 }), false],
-  ])("progresso_%s", (_cenario, progresso, sugere) => {
-    // Arrange
-    desenhar(progresso);
+describe("Progresso, o Desfazer", () => {
+  it("progresso_DesfazerAPaginaSalva_VoltaAPaginaDeAntes", async () => {
+    // Arrange: salvou a 150 por engano
+    const { voltar } = desenhar(livro(120, 605));
+    await preencher(regiao(), { "Em que página você está?": "150" }, "Salvar página");
 
     // Act
-    const botao = regiao().queryByRole("button", { name: "Marcar como concluído" });
+    await userEvent.click(await regiao().findByRole("button", { name: "Desfazer" }));
 
-    // Assert
-    expect(botao !== null).toBe(sugere);
+    // Assert: volta a página, o campo e o aviso, que não tem mais o Desfazer
+    expect(voltar).toHaveBeenCalledWith(ID, livro(120, 605));
+    expect(await regiao().findByText("Desfeito: Página 120 de 605.")).toBeInTheDocument();
+    expect(regiao().getByLabelText("Em que página você está?")).toHaveValue(120);
+    expect(regiao().queryByRole("button", { name: "Desfazer" })).not.toBeInTheDocument();
   });
 
-  it("progresso_LivroPausadoNaUltimaPagina_NaoSugere", () => {
+  it("progresso_DesfazerOEpisodioMarcado_VoltaAoDeAntes", async () => {
+    // Arrange
+    const { voltar } = desenhar(serie({ temporada: 1, episodio: 3 }, [9, 10]));
+    await userEvent.click(daSerie().getByRole("button", { name: "Marcar T1 E4 como visto" }));
+
+    // Act
+    await userEvent.click(await daSerie().findByRole("button", { name: "Desfazer" }));
+
+    // Assert
+    expect(voltar).toHaveBeenCalledWith(ID, serie({ temporada: 1, episodio: 3 }, [9, 10]));
+    expect(await daSerie().findByText("Desfeito: T1 E3.")).toBeInTheDocument();
+  });
+
+  it("progresso_DesfazerOPrimeiroEpisodio_VoltaANenhum", async () => {
+    // Arrange
+    const { voltar } = desenhar(serie(null));
+    await userEvent.click(daSerie().getByRole("button", { name: "Marcar T1 E1 como visto" }));
+
+    // Act
+    await userEvent.click(await daSerie().findByRole("button", { name: "Desfazer" }));
+
+    // Assert
+    expect(voltar).toHaveBeenCalledWith(ID, serie(null));
+    expect(await daSerie().findByText("Desfeito: Nenhum episódio marcado.")).toBeInTheDocument();
+  });
+
+  it("progresso_ONaoDeuParaDesfazer_OAviso", async () => {
+    // Arrange
+    const { voltar } = desenhar(livro(120, 605));
+    await preencher(regiao(), { "Em que página você está?": "150" }, "Salvar página");
+    voltar.mockResolvedValue({ erro: "Não deu para desfazer agora. Tente de novo." });
+
+    // Act
+    await userEvent.click(await regiao().findByRole("button", { name: "Desfazer" }));
+
+    // Assert
+    expect(await regiao().findByRole("alert")).toHaveTextContent("Não deu para desfazer agora. Tente de novo.");
+  });
+});
+
+describe("Progresso, a pergunta no fim", () => {
+  // Valores-limite: só a última página pergunta; sem o total, o fim não é conhecido.
+  it.each<[string, ProgressoDoItem, string, boolean]>([
+    ["LivroUmaPaginaAntesDoFim_Grava", livro(340, 352), "351", false],
+    ["LivroNaUltimaPagina_Pergunta", livro(340, 352), "352", true],
+    ["LivroSemOTotal_Grava", livro(340, null), "352", false],
+  ])("progresso_%s", async (_cenario, progresso, pagina, pergunta) => {
+    // Arrange
+    const { registrarPagina } = desenhar(progresso);
+
+    // Act
+    await preencher(regiao(), { "Em que página você está?": pagina }, "Salvar página");
+
+    // Assert
+    expect(screen.queryByRole("heading", { name: `Página ${pagina} é a última. Terminou?` }) !== null).toBe(pergunta);
+    expect(registrarPagina).toHaveBeenCalledTimes(pergunta ? 0 : 1);
+  });
+
+  it("progresso_LivroNaUltimaPagina_PerguntaComOFocoNaPergunta", async () => {
+    // Arrange
+    desenhar(livro(340, 352));
+
+    // Act
+    await preencher(regiao(), { "Em que página você está?": "352" }, "Salvar página");
+
+    // Assert
+    const pergunta = within(screen.getByRole("region", { name: "Página 352 é a última. Terminou?" }));
+    expect(pergunta.getByRole("heading")).toHaveFocus();
+    expect(pergunta.getByRole("button", { name: "Concluir livro · +1.500 XP" })).toBeInTheDocument();
+    expect(pergunta.getByRole("button", { name: "Só salvar a página" })).toBeInTheDocument();
+  });
+
+  it("progresso_ConcluirNaPergunta_GravaOFimEConcluiComOXp", async () => {
+    // Arrange
+    const { registrarPagina, concluir } = desenhar(livro(340, 352), "em_andamento", { concluir: { xp: { antes: 0, depois: 1_500 } } });
+    await preencher(regiao(), { "Em que página você está?": "352" }, "Salvar página");
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Concluir livro · +1.500 XP" }));
+
+    // Assert
+    expect(registrarPagina).toHaveBeenCalledWith(ID, 352, 352);
+    expect(concluir).toHaveBeenCalledWith(ID, "concluido");
+    expect(await screen.findByText("+1.500 XP")).toBeInTheDocument();
+  });
+
+  it("progresso_SoSalvarAPagina_GravaSemConcluir", async () => {
+    // Arrange
+    const { registrarPagina, concluir } = desenhar(livro(340, 352));
+    await preencher(regiao(), { "Em que página você está?": "352" }, "Salvar página");
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Só salvar a página" }));
+
+    // Assert
+    expect(registrarPagina).toHaveBeenCalledWith(ID, 352, 352);
+    expect(concluir).not.toHaveBeenCalled();
+    expect(await regiao().findByText("Página 352 de 352 salva.")).toBeInTheDocument();
+  });
+
+  it("progresso_MarcarOUltimoEpisodio_Pergunta", async () => {
+    // Arrange
+    const { maisUm } = desenhar(serie({ temporada: 2, episodio: 7 }));
+
+    // Act
+    await userEvent.click(daSerie().getByRole("button", { name: "Marcar T2 E8 como visto" }));
+
+    // Assert
+    expect(maisUm).not.toHaveBeenCalled();
+    expect(screen.getByRole("heading", { name: "T2 E8 é o último episódio. Terminou?" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Concluir série · +1.500 XP" })).toBeInTheDocument();
+  });
+
+  it("progresso_SoMarcarOEpisodio_GravaEContinua", async () => {
+    // Arrange
+    const { maisUm, concluir } = desenhar(serie({ temporada: 2, episodio: 7 }));
+    await userEvent.click(daSerie().getByRole("button", { name: "Marcar T2 E8 como visto" }));
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Só marcar o episódio" }));
+
+    // Assert
+    expect(maisUm).toHaveBeenCalledWith(ID);
+    expect(concluir).not.toHaveBeenCalled();
+    expect(await daSerie().findByText("T2 E8 marcado como visto.")).toBeInTheDocument();
+  });
+
+  it("progresso_PausadoNaUltimaPagina_NaoPergunta", () => {
     // Arrange
     desenhar(livro(352, 352), "pausado");
 
     // Act
-    const sugestao = regiao().queryByText("Terminou?");
+    const pergunta = screen.queryByText(/Terminou\?/);
 
     // Assert
-    expect(sugestao).not.toBeInTheDocument();
-  });
-
-  it("progresso_AceitarASugestao_ConcluiEMostraOXp", async () => {
-    // Arrange
-    const { concluir } = desenhar(livro(352, 352), "em_andamento", { concluir: { xp: { antes: 0, depois: 1_500 } } });
-
-    // Act
-    await userEvent.click(regiao().getByRole("button", { name: "Marcar como concluído" }));
-
-    // Assert
-    expect(concluir).toHaveBeenCalledWith(ID, "concluido");
-    expect(await screen.findByText("+1.500 XP")).toBeInTheDocument();
+    expect(pergunta).not.toBeInTheDocument();
   });
 });
 
-describe("Progresso, os episódios da série", () => {
+describe("Progresso, a ficha da série", () => {
+  it("progresso_SerieEmT1E3_OUltimoVistoEOProximo", () => {
+    // Arrange
+    desenhar(serie({ temporada: 1, episodio: 3 }, [9, 10]));
+
+    // Act
+    const caixa = daSerie();
+
+    // Assert
+    expect(caixa.getByRole("heading", { name: "Último visto" })).toBeInTheDocument();
+    expect(caixa.getByText("T1 E3")).toBeInTheDocument();
+    expect(caixa.getByText("Próximo: T1 E4")).toBeInTheDocument();
+    expect(caixa.getByRole("button", { name: "Marcar T1 E4 como visto" })).toBeInTheDocument();
+  });
+
+  it("progresso_SerieSemProgresso_NenhumEOPrimeiro", () => {
+    // Arrange
+    desenhar(serie(null));
+
+    // Act
+    const caixa = daSerie();
+
+    // Assert
+    expect(caixa.getByText("Nenhum episódio marcado")).toBeInTheDocument();
+    expect(caixa.getByRole("button", { name: "Marcar T1 E1 como visto" })).toBeInTheDocument();
+  });
+
   it.each<[string, ProgressoDoItem, string]>([
-    ["SemProgresso_T1E1", serie(null), "T1 · E1"],
-    ["NoMeioDaTemporada_OSeguinte", serie({ temporada: 1, episodio: 5 }), "T1 · E6"],
-    ["NoFimDaTemporada_OPrimeiroDaProxima", serie({ temporada: 1, episodio: 10 }), "T2 · E1"],
-  ])("progresso_MaisUmEpisodio%s", async (_cenario, progresso, esperado) => {
+    ["SemProgresso_T1E1", serie(null), "T1 E1"],
+    ["NoMeioDaTemporada_OSeguinte", serie({ temporada: 1, episodio: 5 }), "T1 E6"],
+    ["NoFimDaTemporada_OPrimeiroDaProxima", serie({ temporada: 1, episodio: 10 }), "T2 E1"],
+  ])("progresso_Marcar%s", async (_cenario, progresso, esperado) => {
     // Arrange
     const { maisUm } = desenhar(progresso, "em_andamento", { progresso: "pendente" });
 
     // Act
-    await userEvent.click(regiao().getByRole("button", { name: "Mais um episódio" }));
+    await userEvent.click(daSerie().getByRole("button", { name: `Marcar ${esperado} como visto` }));
 
     // Assert
     expect(maisUm).toHaveBeenCalledWith(ID);
-    expect(regiao().getByText(esperado)).toBeInTheDocument();
+    expect(daSerie().getByText(esperado)).toBeInTheDocument();
   });
 
-  it("progresso_SerieNoUltimoEpisodio_SemMaisUm", () => {
+  it("progresso_SerieNoUltimoEpisodio_SemMarcarEComOFim", () => {
     // Arrange
     desenhar(serie({ temporada: 2, episodio: 8 }));
 
     // Act
-    const botao = regiao().queryByRole("button", { name: "Mais um episódio" });
+    const caixa = daSerie();
 
     // Assert
-    expect(botao).not.toBeInTheDocument();
+    expect(caixa.queryByRole("button", { name: /como visto/ })).not.toBeInTheDocument();
+    expect(caixa.getByText("Você viu o último episódio")).toBeInTheDocument();
   });
 
   it("progresso_SerieT2E5_ABarraContaOsEpisodios", () => {
@@ -282,10 +465,23 @@ describe("Progresso, os episódios da série", () => {
     desenhar(serie({ temporada: 2, episodio: 5 }));
 
     // Act
-    const barra = regiao().getByRole("progressbar", { name: "Progresso" });
+    const barra = daSerie().getByRole("progressbar", { name: "Episódios vistos" });
 
     // Assert
     expect(barra).toHaveAttribute("aria-valuenow", "83");
+    expect(daSerie().getByText("15 de 18 episódios · 83%")).toBeInTheDocument();
+  });
+
+  it("progresso_CorrigirEpisodio_OsCamposComecamNoUltimoVisto", async () => {
+    // Arrange
+    desenhar(serie({ temporada: 1, episodio: 3 }));
+
+    // Act
+    await userEvent.click(daSerie().getByRole("button", { name: "Corrigir episódio" }));
+
+    // Assert
+    expect(daSerie().getByLabelText("Temporada")).toHaveValue(1);
+    expect(daSerie().getByLabelText("Episódio")).toHaveValue(3);
   });
 
   // Valores-limite do episódio, numa série de 2 temporadas, de 10 e 8 episódios.
@@ -294,69 +490,92 @@ describe("Progresso, os episódios da série", () => {
     ["Episodio0", "1", "0", "Episódio", "A temporada 1 vai do episódio 1 ao 10."],
     ["Episodio11DaTemporada1", "1", "11", "Episódio", "A temporada 1 vai do episódio 1 ao 10."],
     ["Temporada3", "3", "1", "Temporada", "A temporada vai de 1 a 2."],
-  ])("progresso_Escolher%s_RecusaNoCampoSemGravar", async (_cenario, temporada, episodio, rotulo, aviso) => {
+  ])("progresso_Corrigir%s_RecusaNoCampoSemGravar", async (_cenario, temporada, episodio, rotulo, aviso) => {
     // Arrange
-    const { registrarEpisodio } = desenhar(serie(null));
+    const { registrarEpisodio } = desenhar(serie({ temporada: 1, episodio: 3 }));
+    await userEvent.click(daSerie().getByRole("button", { name: "Corrigir episódio" }));
 
     // Act
-    await preencher({ Temporada: temporada, Episódio: episodio }, "Ir para o episódio");
+    await preencher(daSerie(), { Temporada: temporada, Episódio: episodio }, "Salvar correção");
 
     // Assert
     expect(registrarEpisodio).not.toHaveBeenCalled();
-    expect(regiao().getByLabelText(rotulo)).toHaveAccessibleDescription(aviso);
+    expect(daSerie().getByLabelText(rotulo)).toHaveAccessibleDescription(aviso);
   });
 
   it.each<[string, string, string, number, number]>([
     ["T1E1", "1", "1", 1, 1],
     ["T1E10", "1", "10", 1, 10],
-    ["T2E8", "2", "8", 2, 8],
-  ])("progresso_Escolher%s_Grava", async (_cenario, temporada, episodio, t, e) => {
+    ["T2E7", "2", "7", 2, 7],
+  ])("progresso_Corrigir%s_Grava", async (_cenario, temporada, episodio, t, e) => {
     // Arrange
-    const { registrarEpisodio } = desenhar(serie(null), "em_andamento", { progresso: "pendente" });
+    const { registrarEpisodio } = desenhar(serie({ temporada: 1, episodio: 3 }), "em_andamento", { progresso: "pendente" });
+    await userEvent.click(daSerie().getByRole("button", { name: "Corrigir episódio" }));
 
     // Act
-    await preencher({ Temporada: temporada, Episódio: episodio }, "Ir para o episódio");
+    await preencher(daSerie(), { Temporada: temporada, Episódio: episodio }, "Salvar correção");
 
     // Assert
     expect(registrarEpisodio).toHaveBeenCalledWith(ID, t, e);
-    expect(regiao().getByText(`T${t} · E${e}`)).toBeInTheDocument();
+    expect(daSerie().getByText(`T${t} E${e}`)).toBeInTheDocument();
+  });
+
+  it("progresso_CorrigirParaOUltimo_Pergunta", async () => {
+    // Arrange
+    const { registrarEpisodio } = desenhar(serie({ temporada: 1, episodio: 3 }));
+    await userEvent.click(daSerie().getByRole("button", { name: "Corrigir episódio" }));
+
+    // Act
+    await preencher(daSerie(), { Temporada: "2", Episódio: "8" }, "Salvar correção");
+
+    // Assert
+    expect(registrarEpisodio).not.toHaveBeenCalled();
+    expect(screen.getByRole("heading", { name: "T2 E8 é o último episódio. Terminou?" })).toBeInTheDocument();
   });
 
   it("progresso_SerieSemOsEpisodiosDoTmdb_QuemConfereEOServidor", async () => {
     // Arrange: o TMDB estava fora do ar quando a série começou
-    const { maisUm, registrarEpisodio } = desenhar(serie(null, []));
+    const { maisUm, registrarEpisodio } = desenhar(serie({ temporada: 1, episodio: 3 }, []));
 
     // Act
-    await userEvent.click(regiao().getByRole("button", { name: "Mais um episódio" }));
-    await waitFor(() => expect(regiao().getByRole("button", { name: "Ir para o episódio" })).toBeEnabled());
-    await preencher({ Temporada: "3", Episódio: "4" }, "Ir para o episódio");
+    await userEvent.click(daSerie().getByRole("button", { name: "Marcar o próximo episódio como visto" }));
+    await waitFor(() => expect(daSerie().getByRole("button", { name: "Corrigir episódio" })).toBeEnabled());
+    await userEvent.click(daSerie().getByRole("button", { name: "Corrigir episódio" }));
+    await preencher(daSerie(), { Temporada: "3", Episódio: "4" }, "Salvar correção");
 
     // Assert: a tela não sabe se o episódio existe, nem mostra um progresso que não conhece
     expect(maisUm).toHaveBeenCalledWith(ID);
     expect(registrarEpisodio).toHaveBeenCalledWith(ID, 3, 4);
-    expect(regiao().getByText("Nenhum episódio marcado")).toBeInTheDocument();
-    expect(regiao().getByRole("status")).toHaveTextContent("Progresso salvo.");
+    expect(daSerie().getByText("T1 E3")).toBeInTheDocument();
   });
 });
 
-// Bug achado no ponta a ponta: quando o progresso gravado chegava do servidor, os formulários
-// eram recriados e apagavam o que a pessoa já tinha começado a digitar.
+// Bug achado no ponta a ponta da QL-10: quando o progresso gravado chegava do servidor, os
+// formulários eram recriados e apagavam o que a pessoa já tinha começado a digitar.
 describe("Progresso, o progresso novo chega do servidor", () => {
-  it.each<[string, ProgressoDoItem, Record<string, string>, ProgressoDoItem]>([
-    ["Livro", livro(null, null), { "Total de páginas": "39" }, livro(40, null)],
-    ["Serie", serie({ temporada: 1, episodio: 1 }), { Temporada: "1", Episódio: "6" }, serie({ temporada: 1, episodio: 2 })],
-  ])("progresso_%s_NaoApagaOQueAPessoaDigitou", async (_cenario, antes, campos, depois) => {
+  it("progresso_Livro_NaoApagaOQueAPessoaDigitou", async () => {
     // Arrange
-    const { rerender } = render(<Progresso item={{ id: ID, status: "em_andamento", progresso: antes }} />);
-    for (const [rotulo, valor] of Object.entries(campos)) {
-      await userEvent.clear(regiao().getByLabelText(rotulo));
-      await userEvent.type(regiao().getByLabelText(rotulo), valor);
-    }
+    const { rerender } = render(<Progresso item={itemCom(livro(null, null), "em_andamento")} status={STATUS} />);
+    await userEvent.type(regiao().getByLabelText("Total de páginas"), "39");
 
     // Act: o revalidatePath da gravação anterior traz o progresso do banco
-    rerender(<Progresso item={{ id: ID, status: "em_andamento", progresso: depois }} />);
+    rerender(<Progresso item={itemCom(livro(40, null), "em_andamento")} status={STATUS} />);
 
     // Assert
-    for (const [rotulo, valor] of Object.entries(campos)) expect(regiao().getByLabelText(rotulo)).toHaveValue(Number(valor));
+    expect(regiao().getByLabelText("Total de páginas")).toHaveValue(39);
+  });
+
+  it("progresso_Serie_NaoApagaOQueAPessoaDigitou", async () => {
+    // Arrange
+    const { rerender } = render(<Progresso item={itemCom(serie({ temporada: 1, episodio: 1 }), "em_andamento")} status={STATUS} />);
+    await userEvent.click(daSerie().getByRole("button", { name: "Corrigir episódio" }));
+    await userEvent.clear(daSerie().getByLabelText("Episódio"));
+    await userEvent.type(daSerie().getByLabelText("Episódio"), "6");
+
+    // Act
+    rerender(<Progresso item={itemCom(serie({ temporada: 1, episodio: 2 }), "em_andamento")} status={STATUS} />);
+
+    // Assert
+    expect(daSerie().getByLabelText("Episódio")).toHaveValue(6);
   });
 });
