@@ -128,10 +128,11 @@ Rode o que a mudança toca antes de subir. O CI confere tudo de novo em cada PR.
   - **QL-10 (progresso dentro do item):** concluída em 07/12/2026, em dois PRs: o domínio e o banco (#103) e a tela, com os números do TMDB e da Open Library e o progresso no card (#104).
   - **Versão B do protótipo Início → ficha (decidida em 08/12/2026):** a ficha da QL-10 (#107) e a primeira fatia da QL-08, com o "Continue de onde parou" e o nível no Início (#108).
   - **Ajuste de concluir e avaliar pela ficha (decidido em 08/12/2026):** o verbo de cada mídia, o resultado no lugar do botão e a nota com o número, o "Salvando…" e o dedo (#110), e a nota do público da fonte com o aviso na volta (#111).
-  - **A seguir:** a QL-11 (em alta na busca).
+  - **A seguir:** a revisão integrada de Retomar e Concluir (`docs/revisao-integrada.md`), e depois a QL-11 (em alta na busca).
 - **Sprint 4:** QL-06 (conquistas) e QL-07 (side quests e metas).
 - **Sprint 5:** QL-08 (Início e Perfil) e QL-09 (stories).
-- **Depois do MVP:** as ideias das issues #54 a #67.
+- **Rodadas de acabamento:** as ideias de design em `docs/acabamento.md`. A revisão integrada fecha a rodada da Busca e do Backlog com a tarefa Encontrar.
+- **Depois do MVP:** as ideias das issues #54 a #67 e a #112 (escolher a edição de um livro).
 - **Pendências antigas:**
   - testar a barra (S2-02) num celular de verdade;
   - as ações da retrospectiva;
