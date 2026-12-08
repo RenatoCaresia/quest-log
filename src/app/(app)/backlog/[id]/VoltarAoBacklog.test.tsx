@@ -38,4 +38,16 @@ describe("VoltarAoBacklog", () => {
     // Assert
     expect(screen.getByRole("link", { name: "Backlog" })).toHaveAttribute("href", "/backlog?ano=2026");
   });
+
+  it("voltarAoBacklog_VindoDoInicio_VoltaAoInicio", () => {
+    // Arrange: o card do Início abre a ficha com ?de=inicio (QL-08)
+    window.history.replaceState(null, "", "/backlog/tmdb-serie-1?de=inicio");
+
+    // Act
+    render(<VoltarAoBacklog />);
+
+    // Assert
+    expect(screen.getByRole("link", { name: "Início" })).toHaveAttribute("href", "/inicio");
+    expect(screen.queryByRole("link", { name: "Backlog" })).toBeNull();
+  });
 });

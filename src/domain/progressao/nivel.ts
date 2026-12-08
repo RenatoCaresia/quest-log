@@ -41,3 +41,20 @@ export function mudancaDeNivel(xpAntes: number, xpDepois: number): MudancaDeNive
   if (depois === antes) return null;
   return { tipo: depois > antes ? "subiu" : "voltou", nivel: depois };
 }
+
+/** O título de cada nível, provisório (docs/regras-do-jogo.md, "Níveis"). */
+export function tituloDoNivel(nivel: number): string {
+  if (nivel >= 20) return "Lenda";
+  if (nivel >= 10) return "Veterano";
+  if (nivel >= 5) return "Aventureiro";
+  return "Aprendiz";
+}
+
+export type ProgressoNoNivel = { nivel: number; xpNoNivel: number; xpDoNivel: number };
+
+/** Quanto XP já foi feito dentro do nível atual e quanto o nível custa inteiro (para a barra do Início). */
+export function progressoNoNivel(xp: number): ProgressoNoNivel {
+  const nivel = calcularNivel(xp);
+  const inicio = xpParaAlcancarNivel(nivel);
+  return { nivel, xpNoNivel: xp - inicio, xpDoNivel: xpParaAlcancarNivel(nivel + 1) - inicio };
+}

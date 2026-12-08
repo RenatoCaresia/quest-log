@@ -91,7 +91,9 @@ test("primeiro acesso: adicionar 2, sair, voltar e completar os 3 até o Início
     await page.getByRole("link", { name: "Ir para o Início" }).click();
     await expect(page).toHaveURL(/\/inicio$/);
     await expect(page.getByRole("heading", { name: "Início", level: 1 })).toBeVisible();
-    await expect(page.getByRole("navigation", { name: "Principal" })).toBeVisible();
+    // As duas barras (a estante e a de fitas) estão na página, e o CSS esconde a da outra tela.
+    // toHaveCount espera o CSS chegar: antes dele, as duas aparecem.
+    await expect(page.getByRole("navigation", { name: "Principal" })).toHaveCount(1);
   });
 });
 
@@ -100,8 +102,8 @@ test("primeiro acesso: o Agora não leva ao Início com o convite, e o pedido n�
   const email = await criarContaConfirmada(page);
 
   await test.step("o Início convida a buscar o primeiro título", async () => {
-    await expect(page.getByRole("heading", { name: "Seu backlog está vazio" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Buscar o primeiro título" })).toHaveAttribute("href", "/busca");
+    await expect(page.getByRole("heading", { name: "Sua estante está vazia" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Buscar meu primeiro título" })).toHaveAttribute("href", "/busca");
     expect(await violacoes(page)).toEqual([]);
   });
 
@@ -110,6 +112,6 @@ test("primeiro acesso: o Agora não leva ao Início com o convite, e o pedido n�
     await expect(page).toHaveURL(/\/entrar$/);
     await preencherEEnviar(page, email, "Entrar");
     await expect(page).toHaveURL(/\/inicio$/);
-    await expect(page.getByRole("heading", { name: "Seu backlog está vazio" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Sua estante está vazia" })).toBeVisible();
   });
 });
