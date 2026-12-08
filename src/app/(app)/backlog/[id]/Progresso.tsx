@@ -153,7 +153,8 @@ function ProgressoQueAparece({
   const barra = barraDoProgresso(mostrado);
   const avisos = (
     <>
-      {pergunta && (
+      {/* Só em andamento: pausado ou abandonado, o banco não muda o progresso. */}
+      {muda && pergunta && (
         <PerguntaDeConcluir
           titulo={tituloDaPergunta(pergunta.novo)}
           sim={rotuloDeConfirmar(item.midia)}
@@ -174,7 +175,7 @@ function ProgressoQueAparece({
         {registro && (
           <p className="aviso-de-registro">
             <strong>{registro.aviso}</strong>
-            {registro.antes && (
+            {muda && registro.antes && (
               <button type="button" className="botao-texto" disabled={gravando} onClick={() => desfazer(registro.antes!)}>
                 Desfazer
               </button>
