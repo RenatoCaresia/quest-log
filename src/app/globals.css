@@ -1233,7 +1233,7 @@ body {
     border-radius: 16px;
   }
 
-  .pergunta-de-concluir h3:focus-visible {
+  .pergunta-de-concluir :is(h2, h3):focus-visible {
     outline: 3px solid var(--color-jogo);
     outline-offset: 4px;
   }

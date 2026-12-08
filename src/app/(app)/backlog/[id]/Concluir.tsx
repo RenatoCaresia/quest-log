@@ -117,6 +117,7 @@ export function Concluir({ item, concluir = mudarStatusDoItem }: { item: Pick<It
       )}
       {perguntando && (
         <PerguntaDeConcluir
+          nivel={2}
           titulo={perguntaDeConcluir(item.titulo, item.midia)}
           sim={rotuloDeConfirmar(item.midia)}
           nao="Cancelar"
@@ -139,9 +140,12 @@ export function Concluir({ item, concluir = mudarStatusDoItem }: { item: Pick<It
 
 /**
  * A pergunta antes de concluir, dentro da ficha: o título, o que acontece e os dois botões.
- * Quando aparece, o foco vai para o título, e o leitor de tela lê a pergunta.
+ * Quando aparece, o foco vai para o título, e o leitor de tela lê a pergunta. O título é h3
+ * dentro da caixa do progresso, que tem o seu h2, e h2 fora dela: no filme e no jogo, sem
+ * progresso, um h3 viria logo depois do h1 do título.
  */
 export function PerguntaDeConcluir({
+  nivel = 3,
   titulo,
   children,
   sim,
@@ -150,6 +154,7 @@ export function PerguntaDeConcluir({
   aoConfirmar,
   aoRecusar,
 }: {
+  nivel?: 2 | 3;
   titulo: string;
   children: ReactNode;
   sim: string;
@@ -161,12 +166,13 @@ export function PerguntaDeConcluir({
   const idDoTitulo = useId();
   const cabecalho = useRef<HTMLHeadingElement>(null);
   useEffect(() => cabecalho.current?.focus(), []);
+  const Titulo = nivel === 2 ? "h2" : "h3";
 
   return (
     <section aria-labelledby={idDoTitulo} className="pergunta-de-concluir">
-      <h3 ref={cabecalho} id={idDoTitulo} tabIndex={-1} className="m-0 text-subtitulo font-bold">
+      <Titulo ref={cabecalho} id={idDoTitulo} tabIndex={-1} className="m-0 text-subtitulo font-bold">
         {titulo}
-      </h3>
+      </Titulo>
       <p className="m-0 text-corpo text-texto-2">{children}</p>
       <div className="flex flex-wrap gap-3">
         <button type="button" className="botao botao-principal" disabled={ocupado} onClick={aoConfirmar}>
