@@ -1831,16 +1831,18 @@ body {
     font-size: var(--text-corpo);
   }
 
+  /* Texto comum, e não flex: o número fica na mesma linha de base do "no TMDB". */
   .nota-do-publico-numero {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
     color: var(--color-creme);
     font-variant-numeric: tabular-nums;
   }
 
+  /* O Tailwind põe todo svg em bloco: aqui, a estrela fica na linha do número. */
   .nota-do-publico-estrela {
+    display: inline-block;
+    margin-right: 4px;
     fill: var(--color-estrela);
+    vertical-align: -1px;
   }
 
   /* "Opcional", "Salvando…" e "Nota salva", com o XP da primeira nota. */
