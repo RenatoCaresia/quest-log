@@ -164,7 +164,7 @@ test("concluir: no celular, deslizar o dedo pelas estrelas dá meia estrela", as
   // O mouse do Playwright pode ter parado em cima das estrelas, e a prévia mostraria o número.
   await page.mouse.move(0, 0);
   const faixa = page.locator(".dar-nota-estrelas");
-  await expect(nota(page).locator(".dar-nota-numero")).toHaveCount(0);
+  await expect(nota(page).locator(".dar-nota-numero")).toHaveText("");
   const caixa = await faixa.boundingBox();
   if (!caixa) throw new Error("A faixa das estrelas não apareceu.");
 

@@ -124,12 +124,11 @@ export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
             ))}
           </div>
         </div>
-        {/* O número repete a estrela marcada: o leitor de tela já ouve o rádio. */}
-        {desenhada !== null && (
-          <span aria-hidden="true" className="dar-nota-numero">
-            {numeroDaNota(desenhada)}
-          </span>
-        )}
+        {/* O número repete a estrela marcada: o leitor de tela já ouve o rádio. O lugar dele fica
+            reservado mesmo sem nota, para as estrelas não encolherem debaixo do dedo quando ele aparece. */}
+        <span aria-hidden="true" className="dar-nota-numero">
+          {desenhada !== null && numeroDaNota(desenhada)}
+        </span>
       </div>
       <div role="status" className="dar-nota-situacao">
         {salvando ? (
