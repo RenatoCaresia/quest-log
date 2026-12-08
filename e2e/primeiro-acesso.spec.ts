@@ -100,8 +100,8 @@ test("primeiro acesso: o Agora não leva ao Início com o convite, e o pedido n�
   const email = await criarContaConfirmada(page);
 
   await test.step("o Início convida a buscar o primeiro título", async () => {
-    await expect(page.getByRole("heading", { name: "Seu backlog está vazio" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Buscar o primeiro título" })).toHaveAttribute("href", "/busca");
+    await expect(page.getByRole("heading", { name: "Sua estante está vazia" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Buscar meu primeiro título" })).toHaveAttribute("href", "/busca");
     expect(await violacoes(page)).toEqual([]);
   });
 
@@ -110,6 +110,6 @@ test("primeiro acesso: o Agora não leva ao Início com o convite, e o pedido n�
     await expect(page).toHaveURL(/\/entrar$/);
     await preencherEEnviar(page, email, "Entrar");
     await expect(page).toHaveURL(/\/inicio$/);
-    await expect(page.getByRole("heading", { name: "Seu backlog está vazio" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Sua estante está vazia" })).toBeVisible();
   });
 });

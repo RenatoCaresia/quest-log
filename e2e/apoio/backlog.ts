@@ -46,11 +46,12 @@ export type ItemDaBuscaFalsa = {
   nota: null;
 };
 
-const CONTADOR = ["1 de 3 · faltam 2", "2 de 3 · falta 1"];
+const CONTADOR = ["1 de 3 · faltam 2", "2 de 3 · falta 1", "Pronto! Não falta nenhum item."];
 
 /**
- * Uma conta nova com um ou dois itens no backlog, adicionados pelo primeiro acesso, como em
- * contaComDunaEHades. A busca é simulada; o adicionar grava de verdade no Supabase local.
+ * Uma conta nova com de um a três itens no backlog, adicionados pelo primeiro acesso, como em
+ * contaComDunaEHades. Com três, o primeiro acesso termina, e o Início abre. A busca é
+ * simulada; o adicionar grava de verdade no Supabase local.
  */
 export async function contaComOsItens(page: Page, itens: ItemDaBuscaFalsa[]) {
   await criarContaConfirmada(page, undefined, { primeiroAcesso: "ficar" });
