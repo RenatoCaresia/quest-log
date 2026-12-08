@@ -1,28 +1,53 @@
-// O TMDB e a Open Library de mentira do ponta a ponta (QL-10): respondem com as respostas
+// O TMDB, o IGDB e a Open Library de mentira do ponta a ponta: respondem com as respostas
 // gravadas em tests/fixtures, para o CI, que não tem as chaves das APIs, buscar os números do
-// progresso. O playwright.config.ts sobe este servidor e aponta o app para ele (TMDB_API_URL
-// e OPEN_LIBRARY_URL). A busca continua simulada no navegador, com page.route.
+// progresso (QL-10) e a nota do público da ficha. O playwright.config.ts sobe este servidor e
+// aponta o app para ele (TMDB_API_URL, IGDB_API_URL, TWITCH_TOKEN_URL e OPEN_LIBRARY_URL). A
+// busca continua simulada no navegador, com page.route.
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 
 const PORTA = 4010;
 const fixture = (caminho) => readFileSync(new URL(`../../tests/fixtures/${caminho}`, import.meta.url), "utf8");
+const PAGINAS = "fields=key,number_of_pages_median";
+const NOTA = "fields=key,ratings_average,ratings_count";
 
-/** As respostas que existem; qualquer outro pedido recebe 404, como uma série que não existe. */
+/**
+ * As respostas que existem; qualquer outro pedido recebe 404, como uma série que não existe. Na
+ * Open Library, a chave tem a obra e os campos: as páginas e a nota são pedidos diferentes.
+ */
 const RESPOSTAS = {
-  "/tmdb/tv/90228": () => fixture("tmdb/serie-duna-a-profecia.json"),
-  "/openlibrary/search.json?q=key:/works/OL893414W": () => fixture("openlibrary/paginas-dune.json"),
-  "/openlibrary/search.json?q=key:/works/OL28769034W": () => fixture("openlibrary/paginas-sem-numero.json"),
+  "GET /tmdb/tv/90228": () => fixture("tmdb/serie-duna-a-profecia.json"),
+  "GET /tmdb/movie/603": () => fixture("tmdb/filme-matrix.json"),
+  // Matrix Reloaded: o TMDB fora do ar, para a ficha mostrar "indisponível agora".
+  "GET /tmdb/movie/604": () => 500,
+  [`GET /openlibrary/search.json?q=key:/works/OL893414W&${PAGINAS}`]: () => fixture("openlibrary/paginas-dune.json"),
+  [`GET /openlibrary/search.json?q=key:/works/OL28769034W&${PAGINAS}`]: () => fixture("openlibrary/paginas-sem-numero.json"),
+  [`GET /openlibrary/search.json?q=key:/works/OL893414W&${NOTA}`]: () => fixture("openlibrary/nota-dune.json"),
+  [`GET /openlibrary/search.json?q=key:/works/OL28769034W&${NOTA}`]: () => fixture("openlibrary/nota-sem-avaliacoes.json"),
+  "POST /twitch/token": () => JSON.stringify({ access_token: "token-das-fontes-falsas", expires_in: 5_000_000, token_type: "bearer" }),
+  "POST /igdb/games where id = 113112;": () => fixture("igdb/nota-hades.json"),
 };
+
+/** A chave da resposta: o método e o caminho, com a obra e os campos na Open Library e o jogo no IGDB. */
+function chaveDoPedido(metodo, endereco, corpo) {
+  if (endereco.pathname === "/openlibrary/search.json") {
+    return `${metodo} ${endereco.pathname}?q=${endereco.searchParams.get("q")}&fields=${endereco.searchParams.get("fields")}`;
+  }
+  if (endereco.pathname === "/igdb/games") return `${metodo} ${endereco.pathname} ${corpo.match(/where id = \d+;/)?.[0]}`;
+  return `${metodo} ${endereco.pathname}`;
+}
 
 createServer((pedido, resposta) => {
   const endereco = new URL(pedido.url ?? "/", `http://localhost:${PORTA}`);
   if (endereco.pathname === "/saude") return resposta.end("ok");
-  const chave = endereco.pathname === "/openlibrary/search.json" ? `${endereco.pathname}?q=${endereco.searchParams.get("q")}` : endereco.pathname;
-  const corpo = RESPOSTAS[chave]?.();
-  if (!corpo) {
-    resposta.writeHead(404).end();
-    return;
-  }
-  resposta.writeHead(200, { "Content-Type": "application/json" }).end(corpo);
+  let corpo = "";
+  pedido.on("data", (parte) => (corpo += parte));
+  pedido.on("end", () => {
+    const resultado = RESPOSTAS[chaveDoPedido(pedido.method, endereco, corpo)]?.();
+    if (resultado === undefined || typeof resultado === "number") {
+      resposta.writeHead(resultado ?? 404).end();
+      return;
+    }
+    resposta.writeHead(200, { "Content-Type": "application/json" }).end(resultado);
+  });
 }).listen(PORTA, () => console.log(`Fontes falsas em http://localhost:${PORTA}`));

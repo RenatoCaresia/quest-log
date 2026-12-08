@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { listarBacklog } from "@/lib/backlog/servidor";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
+import { AvisoDaVolta } from "./AvisoDaVolta";
 import { BacklogFiltrado } from "./BacklogFiltrado";
 
 export const metadata: Metadata = { title: "Backlog · Quest Log" };
@@ -13,6 +14,8 @@ export default function PaginaBacklog() {
       <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-0.5px] md:text-titulo md:tracking-[-1px]">
         Backlog
       </h1>
+      {/* "Matrix foi para Concluídos", uma vez só, na volta da ficha. */}
+      <AvisoDaVolta />
       <Suspense fallback={<p className="m-0 text-item text-texto-2">Rebobinando a fita…</p>}>
         <BacklogDeQuemEntrou />
       </Suspense>

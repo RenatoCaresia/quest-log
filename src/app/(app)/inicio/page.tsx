@@ -9,6 +9,7 @@ import { pulouOPrimeiroAcesso } from "@/lib/conta/primeiro-acesso";
 import { EM_ANDAMENTO_NO_INICIO } from "@/lib/inicio/tela";
 import { xpTotal } from "@/lib/progressao/servidor";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
+import { AvisoDaVolta } from "../backlog/AvisoDaVolta";
 import { ContinueDeOndeParou } from "./ContinueDeOndeParou";
 import { NivelNoInicio } from "./NivelNoInicio";
 
@@ -18,6 +19,9 @@ export default function PaginaInicio() {
   return (
     <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-8">
       <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-1px] md:text-titulo">Início</h1>
+      {/* "Matrix foi para Concluídos", uma vez só, na volta da ficha: junto do "Nada em andamento",
+          se era o último. */}
+      <AvisoDaVolta />
       <Suspense fallback={<p className="m-0 text-item text-texto-2">Rebobinando a fita…</p>}>
         <InicioDeQuemEntrou />
       </Suspense>

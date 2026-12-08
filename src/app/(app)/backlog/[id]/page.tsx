@@ -6,12 +6,14 @@ import { buscarItem } from "@/lib/backlog/servidor";
 import { detalheDaCapa } from "@/lib/busca/tela";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { CapaVhs } from "../../busca/CapaVhs";
+import { LembrarConclusao } from "../AvisoDaVolta";
 import { INFO_DAS_MIDIAS } from "../../busca/midias";
 import { Coracao } from "../Coracao";
 import { StatusComData } from "../StatusComData";
 import { AvisoDeXpDaPagina } from "./AvisoDeXp";
 import { ConcluirEAvaliar } from "./Concluir";
 import { MudarStatus } from "./MudarStatus";
+import { LinhaDaNotaDoPublico, NotaDoPublico } from "./NotaDoPublico";
 import { Progresso } from "./Progresso";
 import { LinkDoBacklog, VoltarAoBacklog } from "./VoltarAoBacklog";
 
@@ -55,6 +57,8 @@ async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "pa
   const detalhe = detalheDaCapa(item);
   return (
     <article className="pagina-do-item" style={{ "--cor-da-midia": info.cor } as CSSProperties}>
+      {/* Concluído agora, por qualquer caminho: o Backlog ou o Início avisam na volta. */}
+      <LembrarConclusao id={item.id} titulo={item.titulo} status={item.status} />
       <div className="pagina-do-item-capa">
         <CapaVhs resultado={item} />
       </div>
@@ -69,6 +73,10 @@ async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "pa
           <Coracao idNaFonte={item.id} titulo={item.titulo} favorito={item.favorito} />
         </div>
         {detalhe && <p className="m-0 text-corpo text-texto-2">{detalhe}</p>}
+        {/* A nota do público vem da fonte, à parte da "Sua nota": a ficha não espera por ela. */}
+        <Suspense fallback={<LinhaDaNotaDoPublico nota="buscando" midia={item.midia} />}>
+          <NotaDoPublico id={item.id} midia={item.midia} />
+        </Suspense>
         {/* A nota, o status e concluir mostram o XP que deram ou tiraram no mesmo aviso (QL-05). */}
         <AvisoDeXpDaPagina>
           {/* A página do livro, logo abaixo do título, ou o último episódio visto da série, com o

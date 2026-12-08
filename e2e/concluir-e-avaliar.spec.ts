@@ -1,17 +1,21 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { contaComOsItens, esperarGravar, esperarOTitulo, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
+import { contaComOsItens, esperarGravar, esperarOEfeitoDaFita, esperarOTitulo, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
 
 // Concluir e avaliar pela ficha: docs/features/ql-04-concluir-e-avaliar.feature. A tarefa
 // principal: "Terminei um filme, quero dar nota 4,5 e encontrá-lo novamente na estante". A busca
 // é simulada; o status, a nota e o XP gravam no Supabase local.
 
 const MATRIX: ItemDaBuscaFalsa = { id: "tmdb-filme-603", midia: "filme", titulo: "Matrix", tituloOriginal: null, ano: 1999, autoria: null, capa: null, nota: null };
+// Para este, as fontes falsas fazem o TMDB responder com erro (e2e/apoio/fontes-falsas.mjs).
+const MATRIX_RELOADED: ItemDaBuscaFalsa = { ...MATRIX, id: "tmdb-filme-604", titulo: "Matrix Reloaded", ano: 2003 };
 
 const nota = (page: Page) => page.getByRole("group", { name: "Sua nota" });
+const notaDoPublico = (page: Page) => page.getByRole("article").getByText(/^Nota do público:/);
 const concluido = (page: Page) => page.getByRole("article").getByText(/^Concluído · em \d/);
 
 async function semViolacoes(page: Page) {
+  await esperarOEfeitoDaFita(page);
   await esperarOTitulo(page);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
@@ -123,6 +127,75 @@ async function contornoVisivel(alvo: Locator) {
   });
   expect(contorno).not.toBe("none");
 }
+
+test("concluir: na volta ao Backlog, o aviso diz para onde Matrix foi, uma vez só", async ({ page }) => {
+  test.slow();
+  await matrixAssistindo(page);
+  const aviso = page.getByRole("status").filter({ hasText: "Matrix foi para Concluídos" });
+
+  await test.step("pelo Backlog filtrado por Em andamento, a ficha conclui Matrix", async () => {
+    await page.goto("/backlog?status=em_andamento");
+    await page.getByRole("link", { name: /^Matrix, filme/ }).click();
+    await expect(page).toHaveURL(/\/backlog\/tmdb-filme-603\?status=em_andamento$/);
+    await page.getByRole("button", { name: "Marcar como assistido", exact: true }).click();
+    await esperarGravar(page, () => page.getByRole("button", { name: "Marcar como assistido · +500 XP" }).click());
+    await expect(page.getByRole("heading", { name: "Filme concluído" })).toBeVisible();
+  });
+
+  await test.step("o ← Backlog volta ao filtro, com o aviso no lugar de Matrix", async () => {
+    // O "← Backlog" da página, e não o da barra do app, que leva ao Backlog sem filtros.
+    await page.getByRole("main").getByRole("link", { name: "Backlog", exact: true }).click();
+    await expect(page).toHaveURL(/\/backlog\?status=em_andamento$/);
+    await expect(aviso).toBeVisible();
+    await expect(page.getByRole("link", { name: /^Matrix, filme/ })).toHaveCount(0);
+    await semViolacoes(page);
+  });
+
+  await test.step("Ver nos concluídos abre o Backlog filtrado por Concluído, com Matrix lá", async () => {
+    await aviso.getByRole("link", { name: "Ver nos concluídos" }).click();
+    await expect(page).toHaveURL(/\/backlog\?status=concluido$/);
+    await expect(page.getByRole("link", { name: /^Matrix, filme/ })).toBeVisible();
+    await expect(aviso).toHaveCount(0);
+  });
+
+  await test.step("ao recarregar, o aviso não aparece de novo", async () => {
+    await page.reload();
+    await expect(page.getByRole("link", { name: /^Matrix, filme/ })).toBeVisible();
+    await expect(page.getByText("Matrix foi para Concluídos")).toHaveCount(0);
+  });
+});
+
+test("concluir: a nota do público vem da fonte, à parte da sua, e não muda quando você dá a sua", async ({ page }) => {
+  test.slow();
+  await contaComOsItens(page, [MATRIX]);
+  await page.goto(`/backlog/${MATRIX.id}`);
+  await esperarGravar(page, () => mudarStatusPara(page, "Concluído"));
+
+  await test.step("a ficha mostra a nota do TMDB fora da Sua nota", async () => {
+    await expect(notaDoPublico(page)).toHaveText("Nota do público: 4,1 no TMDB");
+    await expect(nota(page)).not.toContainText("4,1");
+  });
+
+  await test.step("dar 4 estrelas não muda a nota do público", async () => {
+    await esperarGravar(page, () => nota(page).getByRole("radio", { name: "4 estrelas", exact: true }).check());
+    await expect(nota(page).getByRole("status")).toHaveText("Nota salva+200 XP");
+    await expect(notaDoPublico(page)).toHaveText("Nota do público: 4,1 no TMDB");
+    await semViolacoes(page);
+  });
+});
+
+test("concluir: com o TMDB fora do ar, a nota do público fica indisponível, e a sua funciona", async ({ page }) => {
+  test.slow();
+  await contaComOsItens(page, [MATRIX_RELOADED]);
+  await page.goto(`/backlog/${MATRIX_RELOADED.id}`);
+  await esperarGravar(page, () => mudarStatusPara(page, "Concluído"));
+
+  await expect(notaDoPublico(page)).toHaveText("Nota do público: indisponível agora");
+  await esperarGravar(page, () => nota(page).getByRole("radio", { name: "4 estrelas e meia" }).check());
+  await expect(nota(page).getByRole("status")).toHaveText("Nota salva+200 XP");
+  await page.reload();
+  await expect(nota(page).getByRole("radio", { name: "4 estrelas e meia" })).toBeChecked();
+});
 
 test("concluir: no computador, concluir e dar nota só com o teclado", async ({ page }) => {
   test.skip(test.info().project.name === "celular", "O teclado é o caminho do computador.");
