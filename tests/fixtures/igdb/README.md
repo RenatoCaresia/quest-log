@@ -9,6 +9,7 @@ Respostas de verdade da busca do IGDB (jogos), gravadas pelo script `scripts/gra
 | `jogos-dune.json` | Busca por "dune", em inglês |
 | `jogos-vazia.json` | Busca sem nenhum resultado |
 | `tipos-de-jogo.json` | Os tipos de registro do IGDB (jogo, DLC, remake...), com o número de cada um |
+| `nota-hades.json` | A nota do público de Hades (`total_rating` e `total_rating_count`, `where id = 113112`), para a ficha, gravada em 08/12/2026 com `npm run respostas:gravar -- nota` |
 
 As buscas são gravadas sem o filtro de tipos que o app usa (`game_type` e `version_parent`), para os testes conferirem que a conversão tira as DLCs, as edições e os mods.
 

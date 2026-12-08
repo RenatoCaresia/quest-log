@@ -13,6 +13,8 @@ Os testes do adaptador da Open Library (QL-02) usam estas respostas como mocks: 
 | `livros-grande-sertao.json` | Busca por "Grande Sertão Veredas", sem os dois-pontos, gravada pelo mesmo script |
 | `paginas-dune.json` | O número de páginas de Dune (`key:/works/OL893414W`), para o progresso da QL-10, gravado em 07/12/2026 com `npm run respostas:gravar -- progresso` |
 | `paginas-sem-numero.json` | O Grande Sertão em quadrinhos, que não tem o número de páginas, gravado pelo mesmo comando |
+| `nota-dune.json` | A nota do público de Dune (`ratings_average` e `ratings_count`), para a ficha, gravada em 08/12/2026 com `npm run respostas:gravar -- nota` |
+| `nota-sem-avaliacoes.json` | O Grande Sertão em quadrinhos, sem avaliações, gravado pelo mesmo comando |
 
 Capturadas em 01/12/2026. O resultado completo do spike está em [`docs/spikes/s0-08-open-library.md`](../../docs/spikes/s0-08-open-library.md).
 

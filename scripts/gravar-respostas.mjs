@@ -2,6 +2,7 @@
 //
 // Roda à mão, no seu computador:  npm run respostas:gravar
 // Só as respostas do progresso (QL-10):  npm run respostas:gravar -- progresso
+// Só as da nota do público na ficha:  npm run respostas:gravar -- nota
 // Lê as chaves do .env.local, faz algumas buscas em cada API e salva as respostas em
 // tests/fixtures/. Os testes usam esses arquivos como mocks: nunca chamam a API real,
 // mas recebem dados com o formato real, campos faltando incluídos.
@@ -174,16 +175,58 @@ async function gravarProgresso() {
   await salvar("openlibrary/paginas-sem-numero.json", await paginas("OL28769034W"));
 }
 
-// Com "progresso" (npm run respostas:gravar -- progresso), grava só as respostas do progresso,
-// sem mexer nas da busca.
-const fontes =
-  process.argv[2] === "progresso"
-    ? [["TMDB e Open Library (progresso)", gravarProgresso]]
-    : [
-        ["TMDB (filmes e séries)", gravarTmdb],
-        ["IGDB (jogos)", gravarIgdb],
-        ["Open Library (livros)", gravarOpenLibrary],
-      ];
+// A nota do público na ficha (docs/features/ql-04-concluir-e-avaliar.feature): a nota e o número
+// de avaliações de um título só, em cada fonte, que o app busca quando a ficha abre. A série usa
+// os detalhes já gravados para o progresso (tmdb/serie-duna-a-profecia.json).
+async function gravarNotaDoPublico() {
+  const token = exigir("TMDB_READ_ACCESS_TOKEN");
+  // Matrix, o filme dos cenários.
+  await salvar(
+    "tmdb/filme-matrix.json",
+    await buscarJson("https://api.themoviedb.org/3/movie/603?language=pt-BR", {
+      headers: { Authorization: `Bearer ${token}`, accept: "application/json" },
+    }),
+  );
+
+  const clientId = exigir("TWITCH_CLIENT_ID");
+  const clientSecret = exigir("TWITCH_CLIENT_SECRET");
+  const { access_token: tokenDeAcesso } = await buscarJson("https://id.twitch.tv/oauth2/token", {
+    method: "POST",
+    body: new URLSearchParams({ client_id: clientId, client_secret: clientSecret, grant_type: "client_credentials" }),
+  });
+  // Hades, o jogo dos testes de ponta a ponta.
+  await salvar(
+    "igdb/nota-hades.json",
+    await buscarJson("https://api.igdb.com/v4/games", {
+      method: "POST",
+      headers: { "Client-ID": clientId, Authorization: `Bearer ${tokenDeAcesso}`, accept: "application/json" },
+      body: "fields total_rating,total_rating_count; where id = 113112;",
+    }),
+  );
+
+  const email = exigir("OPEN_LIBRARY_CONTACT_EMAIL");
+  const nota = (obra) =>
+    buscarJson(
+      `https://openlibrary.org/search.json?q=${encodeURIComponent(`key:/works/${obra}`)}&fields=key,ratings_average,ratings_count&limit=1`,
+      { headers: { "User-Agent": `QuestLog/0.1 (${email})`, accept: "application/json" } },
+    );
+  // Dune, com muitas avaliações, e o Grande Sertão em quadrinhos, com poucas ou nenhuma.
+  await salvar("openlibrary/nota-dune.json", await nota("OL893414W"));
+  await esperar(400);
+  await salvar("openlibrary/nota-sem-avaliacoes.json", await nota("OL28769034W"));
+}
+
+// Com "progresso" ou "nota" (npm run respostas:gravar -- nota), grava só aquelas respostas, sem
+// mexer nas da busca.
+const SO_UMA = {
+  progresso: [["TMDB e Open Library (progresso)", gravarProgresso]],
+  nota: [["TMDB, IGDB e Open Library (nota do público)", gravarNotaDoPublico]],
+};
+const fontes = SO_UMA[process.argv[2]] ?? [
+  ["TMDB (filmes e séries)", gravarTmdb],
+  ["IGDB (jogos)", gravarIgdb],
+  ["Open Library (livros)", gravarOpenLibrary],
+];
 
 let falhas = 0;
 for (const [nome, gravar] of fontes) {
