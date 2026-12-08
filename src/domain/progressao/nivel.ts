@@ -43,6 +43,9 @@ export function mudancaDeNivel(xpAntes: number, xpDepois: number): MudancaDeNive
 }
 
 /** O título de cada nível, provisório (docs/regras-do-jogo.md, "Níveis"). */
-export function tituloDoNivel(_nivel: number): string {
-  return "";
+export function tituloDoNivel(nivel: number): string {
+  if (nivel >= 20) return "Lenda";
+  if (nivel >= 10) return "Veterano";
+  if (nivel >= 5) return "Aventureiro";
+  return "Aprendiz";
 }
