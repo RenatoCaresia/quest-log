@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { StatusDoItem } from "@/domain/backlog/status";
 import type { ProgressoDoItem } from "@/domain/progresso/progresso";
 import type { RespostaDaMudanca, RespostaDoProgresso } from "@/lib/backlog/acoes";
-import { AvisoDeXpDaPagina } from "./AvisoDeXp";
+import { AvisoDeXpDaPagina, useConclusao } from "./AvisoDeXp";
 import { Progresso } from "./Progresso";
 
 vi.mock("@/lib/backlog/acoes", () => ({
@@ -36,6 +36,12 @@ function itemCom(progresso: ProgressoDoItem | null, status: StatusDoItem) {
   return { id: ID, status, progresso, midia, titulo: midia === "serie" ? "Ruptura" : "Duna" } as const;
 }
 
+/** A conclusão de agora, que a ficha mostra no lugar do botão (ConcluirEAvaliar). */
+function ConclusaoDeAgora() {
+  const { conclusao } = useConclusao();
+  return conclusao ? <p data-testid="conclusao">{conclusao.aviso?.xp ?? "concluído, sem XP"}</p> : null;
+}
+
 /** O progresso dentro do aviso de XP da página, como no app, com as ações de mentira. */
 function desenhar(
   progresso: ProgressoDoItem | null,
@@ -58,6 +64,7 @@ function desenhar(
   render(
     <AvisoDeXpDaPagina>
       <Progresso item={itemCom(progresso, status)} status={STATUS} {...acoes} />
+      <ConclusaoDeAgora />
     </AvisoDeXpDaPagina>,
   );
   return acoes;
@@ -334,7 +341,7 @@ describe("Progresso, a pergunta no fim", () => {
     // Assert
     const pergunta = within(screen.getByRole("region", { name: "Página 352 é a última. Terminou?" }));
     expect(pergunta.getByRole("heading")).toHaveFocus();
-    expect(pergunta.getByRole("button", { name: "Concluir livro · +1.500 XP" })).toBeInTheDocument();
+    expect(pergunta.getByRole("button", { name: "Marcar como lido · +1.500 XP" })).toBeInTheDocument();
     expect(pergunta.getByRole("button", { name: "Só salvar a página" })).toBeInTheDocument();
   });
 
@@ -344,12 +351,13 @@ describe("Progresso, a pergunta no fim", () => {
     await preencher(regiao(), { "Em que página você está?": "352" }, "Salvar página");
 
     // Act
-    await userEvent.click(screen.getByRole("button", { name: "Concluir livro · +1.500 XP" }));
+    await userEvent.click(screen.getByRole("button", { name: "Marcar como lido · +1.500 XP" }));
 
     // Assert
     expect(registrarPagina).toHaveBeenCalledWith(ID, 352, 352);
     expect(concluir).toHaveBeenCalledWith(ID, "concluido");
-    expect(await screen.findByText("+1.500 XP")).toBeInTheDocument();
+    // O resultado aparece no lugar do botão de concluir, com o XP
+    expect(await screen.findByTestId("conclusao")).toHaveTextContent("+1.500 XP");
   });
 
   it("progresso_SoSalvarAPagina_GravaSemConcluir", async () => {
@@ -376,7 +384,7 @@ describe("Progresso, a pergunta no fim", () => {
     // Assert
     expect(maisUm).not.toHaveBeenCalled();
     expect(screen.getByRole("heading", { name: "T2 E8 é o último episódio. Terminou?" })).toHaveFocus();
-    expect(screen.getByRole("button", { name: "Concluir série · +1.500 XP" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Marcar como assistida · +1.500 XP" })).toBeInTheDocument();
   });
 
   it("progresso_SoMarcarOEpisodio_GravaEContinua", async () => {
