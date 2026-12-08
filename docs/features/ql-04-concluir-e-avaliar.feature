@@ -1,0 +1,167 @@
+# language: pt
+Funcionalidade: Concluir e avaliar pela ficha
+  Como quem guarda filmes, séries, jogos e livros
+  Quero marcar que terminei, dar a minha nota e achar o título de novo na estante
+  Para registrar o fim sem dúvida sobre o que foi salvo
+
+  # Ajuste da QL-04, decidido com o Renato em 08/12/2026. Tarefa principal: "Terminei um
+  # filme, quero dar nota 4,5 e encontrá-lo novamente na estante". O XP segue
+  # docs/regras-do-jogo.md: concluir dá o XP da mídia, só a primeira nota dá 200, e desmarcar
+  # a conclusão estorna os dois. Nenhuma regra de XP muda aqui.
+
+  Contexto:
+    Dado que estou logado
+
+  Regra: a ficha destaca o "Marcar como …" de cada mídia, que pergunta antes
+
+    Esquema do Cenário: O botão de cada mídia
+      Dado um <midia> em andamento
+      Quando abro a ficha
+      Então vejo o botão "<botao>" como <destaque>
+
+      Exemplos:
+        | midia | botao                  | destaque                                                   |
+        | filme | Marcar como assistido  | a ação principal                                           |
+        | jogo  | Marcar como jogado     | a ação principal                                           |
+        | série | Marcar como assistida  | ação secundária, abaixo do "Marcar T1 E4 como visto"      |
+        | livro | Marcar como lido       | ação secundária, abaixo da página                          |
+
+    Cenário: Confirmar antes de concluir
+      Dado o filme Matrix em andamento
+      Quando toco em "Marcar como assistido"
+      Então vejo a pergunta "Marcar Matrix como assistido?"
+      E os botões "Marcar como assistido · +500 XP" e "Cancelar"
+
+    Cenário: Cancelar não muda nada
+      Dado a pergunta "Marcar Matrix como assistido?" aberta
+      Quando toco em "Cancelar"
+      Então Matrix continua em andamento
+      E o foco volta para o botão "Marcar como assistido"
+
+    Cenário: Na última página ou no último episódio, a pergunta usa o mesmo verbo
+      Dado uma série em andamento no penúltimo episódio
+      Quando marco o último episódio como visto
+      Então a pergunta do fim oferece "Marcar como assistida · +1.500 XP" e "Só marcar o episódio"
+
+  Regra: depois de confirmar, o resultado aparece onde estava a ação
+
+    Esquema do Cenário: O que a ficha mostra ao concluir
+      Dado um <midia> em andamento, numa conta com <xp_antes> XP
+      Quando confirmo a conclusão
+      Então, no lugar do botão, vejo "<concluido>" e "+<xp> XP"<nivel>
+      E o leitor de tela ouve o mesmo
+
+      Exemplos:
+        | midia | xp_antes | concluido       | xp    | nivel                              |
+        | filme | 0        | Filme concluído | 500   |                                    |
+        | filme | 800      | Filme concluído | 500   | e "Você chegou ao nível 2"         |
+        | jogo  | 0        | Jogo concluído  | 2.000 | e "Você chegou ao nível 2"         |
+        | série | 0        | Série concluída | 1.500 | e "Você chegou ao nível 2"         |
+        | livro | 0        | Livro concluído | 1.500 | e "Você chegou ao nível 2"         |
+
+    Cenário: Se a conclusão falha, nada muda
+      Dado o filme Matrix em andamento
+      E que o servidor não consegue gravar
+      Quando confirmo "Marcar como assistido · +500 XP"
+      Então vejo "Não deu para concluir agora. Tente de novo."
+      E Matrix continua em andamento, sem XP a mais
+
+  Regra: a nota é opcional, e "Sua nota" fica separada da "Nota do público"
+
+    Cenário: A nota aparece logo depois de concluir, sem obrigar
+      Dado que acabei de concluir Matrix
+      Então vejo "Sua nota", com "Opcional · a primeira nota dá +200 XP"
+      E posso voltar à estante sem dar nota, e Matrix continua concluído
+
+    Cenário: A nota do público vem da fonte, à parte
+      Dado o filme Matrix concluído, com nota 4,1 no TMDB
+      Quando abro a ficha
+      Então vejo "Nota do público" com 4,1, separada de "Sua nota"
+      E a nota do público não muda quando dou a minha
+
+    Cenário: Fonte fora do ar
+      Dado que o TMDB não responde
+      Quando abro a ficha de Matrix
+      Então vejo "Nota do público: indisponível agora"
+      E "Sua nota" funciona normalmente
+
+  Regra: a nota mostra o número e o "Salvando…" até o servidor confirmar
+
+    Cenário: Dar 4,5 a um filme concluído
+      Dado o filme Matrix concluído, sem nota
+      Quando escolho 4 estrelas e meia
+      Então vejo as estrelas em 4,5 e o número "4,5" ao lado
+      E vejo "Salvando…" até o servidor confirmar
+      E depois vejo "Nota salva" e "+200 XP"
+      E, ao recarregar a página, a nota continua 4,5
+
+    Cenário: Trocar a nota não dá XP de novo
+      Dado o filme Matrix concluído com nota 4,5
+      Quando troco para 4 estrelas
+      Então vejo "4" ao lado das estrelas, "Salvando…" e depois "Nota salva", sem XP
+
+    Cenário: Se a nota falha, a conclusão fica
+      Dado o filme Matrix concluído, sem nota
+      E que o servidor não consegue gravar a nota
+      Quando escolho 4 estrelas e meia
+      Então vejo "Não deu para salvar a sua nota." e o botão "Tentar novamente", junto das estrelas
+      E Matrix continua concluído, com os 500 XP da conclusão
+      E, ao recarregar a página, Matrix está concluído e sem nota
+
+    Cenário: Tentar novamente grava a mesma nota
+      Dado que a nota 4,5 de Matrix não foi salva
+      Quando toco em "Tentar novamente" e o servidor responde
+      Então vejo "Nota salva" e "+200 XP"
+
+    Cenário: Desmarcar a conclusão segue as regras de sempre
+      Dado o filme Matrix concluído com nota 4,5
+      Quando escolho "Desmarcar conclusão" e confirmo
+      Então Matrix volta para Assistindo, sem nota
+      E perco os 500 XP da conclusão e os 200 da nota
+
+  Regra: no celular, a nota se dá tocando ou deslizando o dedo pelas estrelas
+
+    Cenário: Meia estrela com o dedo
+      Dado o filme Matrix concluído, no celular
+      Quando deslizo o dedo pelas estrelas e paro na metade da quinta
+      Então o número ao lado acompanha o dedo até "4,5"
+      E, ao soltar, a nota 4,5 é salva
+
+    Cenário: Um toque também vale
+      Dado o filme Matrix concluído, no celular
+      Quando toco na metade esquerda da quinta estrela
+      Então a nota 4,5 é salva
+
+    Cenário: A faixa das estrelas é fácil de acertar
+      Quando abro a ficha de um item concluído no celular
+      Então a faixa das estrelas tem pelo menos 44 px de altura e ocupa a largura das cinco estrelas
+
+  Regra: no computador, tudo funciona pelo teclado
+
+    Cenário: Concluir e dar nota só com o teclado
+      Dado o filme Matrix em andamento, no computador
+      Quando chego com Tab em "Marcar como assistido" e aperto Enter
+      Então o foco vai para a pergunta "Marcar Matrix como assistido?"
+      Quando aperto Tab até "Marcar como assistido · +500 XP" e aperto Enter
+      Então o foco vai para "Filme concluído"
+      Quando aperto Tab até as estrelas e uso as setas até 4 estrelas e meia
+      Então o número mostra "4,5" e a nota é salva
+      E o foco é visível em cada passo
+
+  Regra: na volta, fica claro para onde o título foi
+
+    Cenário: Voltar ao Backlog depois de concluir
+      Dado que concluí Matrix pela ficha, aberta pelo Backlog filtrado por "Em andamento"
+      Quando toco em "← Backlog"
+      Então vejo o aviso "Matrix foi para Concluídos" e o link "Ver nos concluídos"
+      E o link abre o Backlog filtrado por "Concluído", com Matrix lá
+
+    Cenário: Era o último em andamento
+      Dado que Matrix era o único título em andamento
+      Quando concluo Matrix e volto ao Início
+      Então vejo "Nada em andamento" e, junto, "Matrix foi para Concluídos", com "Ver nos concluídos"
+
+    Cenário: O aviso aparece uma vez só
+      Dado que vi o aviso "Matrix foi para Concluídos"
+      Quando recarrego a página ou abro o Backlog de novo
+      Então o aviso não aparece mais
