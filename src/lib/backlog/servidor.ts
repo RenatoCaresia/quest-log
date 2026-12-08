@@ -75,12 +75,12 @@ export async function buscarItem(supabase: Cliente, idNaFonte: string): Promise<
   return data ? itemDaLinha(data as LinhaDoBacklog) : null;
 }
 
-/** O progresso como vai para o banco, com os nomes das colunas (QL-10). */
+/** O progresso como vai para o banco, com os nomes das colunas (QL-10). null apaga, no Desfazer. */
 export type CamposDoProgresso = {
-  pagina?: number;
+  pagina?: number | null;
   total_de_paginas?: number | null;
-  temporada?: number;
-  episodio?: number;
+  temporada?: number | null;
+  episodio?: number | null;
   episodios_por_temporada?: readonly number[];
 };
 
