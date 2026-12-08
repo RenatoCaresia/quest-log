@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcularNivel, mudancaDeNivel, type MudancaDeNivel } from "./nivel";
+import { calcularNivel, mudancaDeNivel, tituloDoNivel, type MudancaDeNivel } from "./nivel";
 
 describe("calcularNivel", () => {
   // Cada linha é um exemplo do Esquema do Cenário de
@@ -75,5 +75,26 @@ describe("mudancaDeNivel", () => {
 
     // Assert
     expect(mudanca).toEqual(esperado);
+  });
+});
+
+// Os títulos provisórios de docs/regras-do-jogo.md ("Níveis"), para o Início (QL-08).
+describe("tituloDoNivel", () => {
+  // Valores-limite de cada faixa: o primeiro e o último nível dela.
+  it.each([
+    [1, "Aprendiz"],
+    [4, "Aprendiz"],
+    [5, "Aventureiro"],
+    [9, "Aventureiro"],
+    [10, "Veterano"],
+    [19, "Veterano"],
+    [20, "Lenda"],
+    [45, "Lenda"],
+  ])("tituloDoNivel_Nivel%i_%s", (nivel, esperado) => {
+    // Act
+    const titulo = tituloDoNivel(nivel);
+
+    // Assert
+    expect(titulo).toBe(esperado);
   });
 });

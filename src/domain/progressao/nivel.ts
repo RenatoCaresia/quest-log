@@ -41,3 +41,8 @@ export function mudancaDeNivel(xpAntes: number, xpDepois: number): MudancaDeNive
   if (depois === antes) return null;
   return { tipo: depois > antes ? "subiu" : "voltou", nivel: depois };
 }
+
+/** O título de cada nível, provisório (docs/regras-do-jogo.md, "Níveis"). */
+export function tituloDoNivel(_nivel: number): string {
+  return "";
+}
