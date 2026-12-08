@@ -8,14 +8,24 @@ import {
 } from "@/lib/backlog/nota-do-publico";
 import type { Midia } from "@/lib/busca/resultado";
 
+/** A nota que veio da fonte, ou o motivo da falha (host e status, ou a variável que falta). */
+type NotaGuardada = { nota: number | null } | { falhou: string };
+
 /**
  * A nota do público guardada por algumas horas: ela muda devagar, e a fonte não precisa de um
- * pedido a cada ficha aberta. Uma falha não fica guardada: a próxima ficha pergunta de novo.
+ * pedido a cada ficha aberta. A falha volta como valor, e não como erro, que o Next registraria
+ * sem o motivo; ela fica guardada só por um segundo, e a próxima ficha pergunta de novo.
  */
-async function notaGuardada(id: string, midia: Midia): Promise<number | null> {
+async function notaGuardada(id: string, midia: Midia): Promise<NotaGuardada> {
   "use cache";
-  cacheLife("hours");
-  return notaDoPublicoNaFonte({ id, midia }, ambienteDaNota());
+  try {
+    const nota = await notaDoPublicoNaFonte({ id, midia }, ambienteDaNota());
+    cacheLife("hours");
+    return { nota };
+  } catch (erro) {
+    cacheLife("seconds");
+    return { falhou: erro instanceof Error ? erro.message : String(erro) };
+  }
 }
 
 /** Só as variáveis que a nota do público lê. */
@@ -39,16 +49,12 @@ function ambienteDaNota(): AmbienteDaNota {
  * (docs/features/ql-04-concluir-e-avaliar.feature). Sem resposta da fonte, "indisponível agora".
  */
 export async function NotaDoPublico({ id, midia }: { id: string; midia: Midia }) {
-  let nota: NotaDoPublicoNaFicha;
-  try {
-    nota = await notaGuardada(id, midia);
-  } catch (erro) {
+  const guardada = await notaGuardada(id, midia);
+  if ("falhou" in guardada) {
     // Só o motivo (host e status, ou a variável que falta): nem o item nem chave nenhuma.
-    console.error("[Nota do público] não deu para buscar a nota", {
-      mensagem: erro instanceof Error ? erro.message : String(erro),
-    });
-    nota = "indisponivel";
+    console.error("[Nota do público] não deu para buscar a nota", { mensagem: guardada.falhou });
   }
+  const nota: NotaDoPublicoNaFicha = "falhou" in guardada ? "indisponivel" : guardada.nota;
   return <LinhaDaNotaDoPublico nota={nota} midia={midia} />;
 }
 
