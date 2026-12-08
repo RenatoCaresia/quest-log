@@ -60,6 +60,17 @@ describe("ConcluirEAvaliar, o botão de cada mídia", () => {
     expect(screen.getByRole("button", { name: /^Marcar como/ })).toHaveClass(classe);
   });
 
+  it("concluirEAvaliar_Filme_APerguntaEhH2LogoDepoisDoTitulo", async () => {
+    // Arrange: o filme não tem a caixa do progresso, com o seu h2; um h3 pularia um nível (axe)
+    desenhar("filme", "Matrix");
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Marcar como assistido" }));
+
+    // Assert
+    expect(screen.getByRole("heading", { name: "Marcar Matrix como assistido?", level: 2 })).toBeInTheDocument();
+  });
+
   it("concluirEAvaliar_Cancela_NaoConcluiEOFocoVoltaAoBotao", async () => {
     // Arrange
     const { concluir } = desenhar();
