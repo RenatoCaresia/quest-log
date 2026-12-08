@@ -11,6 +11,9 @@ Funcionalidade: Acompanhar o progresso dentro do item
   # de páginas vem da Open Library, e a pessoa pode corrigir.
   # A QL-10 grava e soma as páginas lidas e os episódios vistos de cada ano. O resumo do
   # Início, que mostra esses totais, chega com a QL-08.
+  # Decidido em 08/12/2026, com a versão B do protótipo: a ficha destaca onde parei
+  # ("Último visto" e "Próximo"), o botão principal marca o próximo episódio, cada registro
+  # pode ser desfeito, e chegar ao fim ou concluir pela ficha pede confirmação.
 
   Contexto:
     Dado que estou logado
@@ -40,11 +43,11 @@ Funcionalidade: Acompanhar o progresso dentro do item
 
       Exemplos:
         | midia | status     | progresso                                         | resultado                                   |
-        | livro | Lendo      | na página 120 de 352                              | mostra "página 120 de 352" e a barra em 34% |
-        | livro | Lendo      | na página 40, sem o total                         | mostra "página 40", sem a barra             |
-        | série | Assistindo | em T2 · E5, com 2 temporadas, de 10 e 8 episódios | mostra "T2 · E5" e a barra em 83%           |
-        | livro | Pausado    | na página 120 de 352                              | mostra "página 120 de 352" e a barra em 34% |
-        | livro | Abandonado | na página 120 de 352                              | mostra "página 120 de 352" e a barra em 34% |
+        | livro | Lendo      | na página 120 de 352                              | mostra "Página 120 de 352" e a barra em 34% |
+        | livro | Lendo      | na página 40, sem o total                         | mostra "Página 40", sem a barra             |
+        | série | Assistindo | em T2 E5, com 2 temporadas, de 10 e 8 episódios | mostra "T2 E5" e a barra em 83%           |
+        | livro | Pausado    | na página 120 de 352                              | mostra "Página 120 de 352" e a barra em 34% |
+        | livro | Abandonado | na página 120 de 352                              | mostra "Página 120 de 352" e a barra em 34% |
         | livro | Quero      | na página 120 de 352                              | não mostra o progresso                      |
         | livro | Concluído  | na página 352 de 352                              | não mostra o progresso                      |
         | livro | Lendo      | sem nenhuma página registrada                     | não mostra o progresso                      |
@@ -52,7 +55,7 @@ Funcionalidade: Acompanhar o progresso dentro do item
     Cenário: O leitor de tela ouve o progresso no card
       Dado um livro em "Lendo", na página 120 de 352
       Quando o leitor de tela chega ao card
-      Então ele ouve "página 120 de 352" junto com o status
+      Então ele ouve "Página 120 de 352" junto com o status
 
   Regra: o progresso se registra com o item em andamento
 
@@ -63,9 +66,9 @@ Funcionalidade: Acompanhar o progresso dentro do item
 
       Exemplos:
         | status     | resultado                                         |
-        | Lendo      | vejo "página 120 de 352" e posso mudar a página   |
-        | Pausado    | vejo "página 120 de 352", sem poder mudar         |
-        | Abandonado | vejo "página 120 de 352", sem poder mudar         |
+        | Lendo      | vejo "Página 120 de 352" e posso mudar a página   |
+        | Pausado    | vejo "Página 120 de 352", sem poder mudar         |
+        | Abandonado | vejo "Página 120 de 352", sem poder mudar         |
         | Quero      | não vejo o progresso                              |
         | Concluído  | não vejo o progresso                              |
 
@@ -76,10 +79,16 @@ Funcionalidade: Acompanhar o progresso dentro do item
 
   Regra: a página do livro vai de 1 ao total
 
+    Cenário: Onde parei, perto do título
+      Dado um livro em "Lendo", na página 120 de 605
+      Quando abro a página do livro
+      Então vejo "Página 120 de 605" logo abaixo do título
+      E o campo "Em que página você está?" já vem com 120
+
     Cenário: Registrar a página
       Dado um livro em "Lendo", com 352 páginas e sem progresso
       Quando informo a página 120
-      Então vejo "página 120 de 352" e a barra de progresso em 34%
+      Então vejo "Página 120 de 352" e a barra de progresso em 34%
 
     Esquema do Cenário: Valores-limite da página
       Dado um livro em "Lendo", com 352 páginas
@@ -89,9 +98,9 @@ Funcionalidade: Acompanhar o progresso dentro do item
       Exemplos:
         | pagina | resultado                                                              |
         | 0      | a página é recusada                                                    |
-        | 1      | vejo "página 1 de 352"                                                 |
-        | 351    | vejo "página 351 de 352"                                               |
-        | 352    | vejo "página 352 de 352" e a sugestão "Terminou? Marcar como concluído" |
+        | 1      | vejo "Página 1 de 352"                                                 |
+        | 351    | vejo "Página 351 de 352"                                               |
+        | 352    | a ficha pergunta se terminei                                           |
         | 353    | a página é recusada                                                    |
 
   Regra: o total de páginas vem da Open Library, e a pessoa pode corrigir
@@ -104,17 +113,17 @@ Funcionalidade: Acompanhar o progresso dentro do item
     Cenário: Livro sem o número de páginas na fonte
       Dado um livro em "Lendo", sem o número de páginas na Open Library
       Quando informo a página 40 e o total de 300
-      Então vejo "página 40 de 300"
+      Então vejo "Página 40 de 300"
 
     Cenário: Livro sem o total
       Dado um livro em "Lendo", sem o número de páginas na Open Library
       Quando informo só a página 40
-      Então vejo "página 40", sem a barra e sem a sugestão de concluir
+      Então vejo "Página 40", sem a barra e sem a pergunta se terminei
 
     Cenário: Corrigir o total, porque a minha edição é outra
       Dado um livro em "Lendo", na página 120 de 352
       Quando corrijo o total para 410
-      Então vejo "página 120 de 410"
+      Então vejo "Página 120 de 410"
       E as páginas lidas no ano não mudam
 
     Esquema do Cenário: Valores-limite do total
@@ -125,75 +134,123 @@ Funcionalidade: Acompanhar o progresso dentro do item
       Exemplos:
         | total | resultado                                                              |
         | 119   | o total é recusado, porque é menor que a página em que estou           |
-        | 120   | vejo "página 120 de 120" e a sugestão "Terminou? Marcar como concluído" |
-        | 121   | vejo "página 120 de 121"                                               |
-        | 10000 | vejo "página 120 de 10.000"                                            |
+        | 120   | a ficha pergunta se terminei                                           |
+        | 121   | vejo "Página 120 de 121"                                               |
+        | 10000 | vejo "Página 120 de 10.000"                                            |
         | 10001 | o total é recusado                                                     |
 
-  Regra: a série avança episódio a episódio, temporada a temporada
+  Regra: a ficha da série mostra o último episódio visto e marca o próximo
 
     # As temporadas e os episódios vêm do TMDB. Os especiais (a temporada 0) ficam de fora.
+    # O episódio salvo é o último visto (decidido no PR #104).
+
+    Cenário: Onde parei, em destaque
+      Dado uma série em "Assistindo", em T1 E3, com 9 episódios na temporada 1
+      Quando abro a página da série
+      Então vejo "Último visto" com "T1 E3" e "Próximo: T1 E4"
+      E o botão principal é "Marcar T1 E4 como visto"
 
     Cenário: O primeiro episódio
       Dado uma série em "Assistindo", sem progresso
-      Quando marco mais um episódio
-      Então vejo "T1 · E1"
+      Quando abro a página da série
+      Então vejo "Nenhum episódio marcado" e o botão "Marcar T1 E1 como visto"
 
-    Cenário: Mais um episódio
-      Dado uma série em "Assistindo", em T2 · E5, com 10 episódios na temporada 2
-      Quando marco mais um episódio
-      Então vejo "T2 · E6"
+    Cenário: Marcar o próximo episódio
+      Dado uma série em "Assistindo", em T2 E5, com 10 episódios na temporada 2
+      Quando toco em "Marcar T2 E6 como visto"
+      Então o último visto é "T2 E6"
+      E vejo o aviso "T2 E6 marcado como visto." com "Desfazer"
 
     Cenário: O último episódio da temporada leva à próxima
-      Dado uma série em "Assistindo", em T2 · E10, com 10 episódios na temporada 2 e 3 temporadas
-      Quando marco mais um episódio
-      Então vejo "T3 · E1"
+      Dado uma série em "Assistindo", em T2 E10, com 10 episódios na temporada 2 e 3 temporadas
+      Quando abro a página da série
+      Então o botão principal é "Marcar T3 E1 como visto"
 
-    Cenário: Escolher a temporada e o episódio
-      Dado uma série em "Assistindo", sem progresso
-      Quando escolho a temporada 3, episódio 4
-      Então vejo "T3 · E4"
+    Cenário: Corrigir o episódio
+      Dado uma série em "Assistindo", em T1 E3
+      Quando toco em "Corrigir episódio" e escolho a temporada 1, episódio 2
+      Então o último visto é "T1 E2"
 
     Esquema do Cenário: Valores-limite do episódio
       Dado uma série em "Assistindo", com 2 temporadas, de 10 e 8 episódios
-      Quando escolho a temporada <temporada>, episódio <episodio>
+      Quando corrijo para a temporada <temporada>, episódio <episodio>
       Então <resultado>
 
       Exemplos:
-        | temporada | episodio | resultado                                                    |
-        | 0         | 1        | o episódio é recusado                                        |
-        | 1         | 0        | o episódio é recusado                                        |
-        | 1         | 1        | vejo "T1 · E1"                                               |
-        | 1         | 10       | vejo "T1 · E10"                                              |
-        | 1         | 11       | o episódio é recusado                                        |
-        | 2         | 7        | vejo "T2 · E7"                                               |
-        | 2         | 8        | vejo "T2 · E8" e a sugestão "Terminou? Marcar como concluído" |
-        | 3         | 1        | o episódio é recusado                                        |
+        | temporada | episodio | resultado                    |
+        | 0         | 1        | o episódio é recusado        |
+        | 1         | 0        | o episódio é recusado        |
+        | 1         | 1        | o último visto é "T1 E1"     |
+        | 1         | 10       | o último visto é "T1 E10"    |
+        | 1         | 11       | o episódio é recusado        |
+        | 2         | 7        | o último visto é "T2 E7"     |
+        | 2         | 8        | a ficha pergunta se terminei |
+        | 3         | 1        | o episódio é recusado        |
 
     Cenário: A barra da série conta os episódios
       Dado uma série com 2 temporadas, de 10 e 8 episódios
-      Quando estou em T2 · E5
-      Então a barra de progresso está em 83%, porque vi 15 de 18 episódios
+      Quando estou em T2 E5
+      Então a barra de progresso está em 83%, e vejo "15 de 18 episódios"
 
-  Regra: chegar ao fim só sugere concluir
+  Regra: cada registro pode ser desfeito
 
-    Cenário: A sugestão de concluir
-      Dado um livro em "Lendo", na página 340 de 352
-      Quando informo a página 352
-      Então vejo a sugestão "Terminou? Marcar como concluído"
-      E o livro continua em "Lendo"
+    Cenário: Desfazer o episódio marcado
+      Dado uma série em "Assistindo", em T1 E3
+      Quando toco em "Marcar T1 E4 como visto" e depois em "Desfazer"
+      Então o último visto volta a ser "T1 E3"
+      E os episódios vistos no ano voltam ao que eram
 
-    Cenário: Aceitar a sugestão
-      Dado que vejo a sugestão "Terminou? Marcar como concluído" num livro
-      Quando toco em "Marcar como concluído"
-      Então o livro fica concluído
+    Cenário: Desfazer a página salva
+      Dado um livro em "Lendo", na página 120 de 605
+      Quando salvo a página 150 e depois toco em "Desfazer"
+      Então vejo "Página 120 de 605"
+
+  Regra: chegar ao fim pergunta se terminei, e quem decide sou eu
+
+    Cenário: A pergunta no último episódio
+      Dado uma série em "Assistindo", em T2 E7, com 2 temporadas, de 10 e 8 episódios
+      Quando toco em "Marcar T2 E8 como visto"
+      Então a ficha pergunta "T2 E8 é o último episódio. Terminou?"
+      E oferece "Concluir série · +1.500 XP" e "Só marcar o episódio"
+
+    Cenário: Concluir na pergunta
+      Dado que a ficha pergunta se terminei a série
+      Quando toco em "Concluir série · +1.500 XP"
+      Então a série fica concluída, no último episódio
       E ganho 1.500 XP, como em docs/features/ql-05-xp-e-niveis.feature
+
+    Cenário: Só marcar o episódio
+      Dado que a ficha pergunta se terminei a série
+      Quando toco em "Só marcar o episódio"
+      Então o último visto é "T2 E8"
+      E a série continua em "Assistindo"
+
+    Cenário: A pergunta na última página
+      Dado um livro em "Lendo", na página 340 de 352
+      Quando salvo a página 352
+      Então a ficha pergunta "Página 352 é a última. Terminou?"
+      E oferece "Concluir livro · +1.500 XP" e "Só salvar a página"
+
+  Regra: concluir pela ficha pede confirmação
+
+    Esquema do Cenário: Concluir antes do fim
+      Dado um <midia> em "<status>"
+      Quando toco em "<acao>"
+      Então a ficha pergunta "Concluir <titulo>?" e mostra o XP que vou ganhar
+      E o item só fica concluído se eu confirmar
+
+      Exemplos:
+        | midia | status     | acao           | titulo        |
+        | série | Assistindo | Concluir série | Ruptura       |
+        | livro | Lendo      | Concluir livro | Duna          |
+        | jogo  | Jogando    | Concluir jogo  | Hollow Knight |
+        | filme | Assistindo | Concluir filme | Duna: Parte 2 |
 
   Regra: o progresso não dá XP
 
     Cenário: Registrar páginas e episódios
       Dado que tenho 1.000 XP
-      Quando informo a página 120 de um livro e marco mais um episódio de uma série
+      Quando salvo a página 120 de um livro e marco o próximo episódio de uma série
       Então continuo com 1.000 XP
 
   Regra: as páginas lidas e os episódios vistos no ano somam o que avancei naquele ano

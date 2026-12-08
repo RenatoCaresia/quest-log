@@ -29,7 +29,7 @@ Dá para clicar pelas telas no modo de apresentação (Play): a barra navega ent
 - **A nota do público aparece em estrelas de 0 a 5,** convertida da escala de cada API.
 - **Quando uma API cai,** a busca mostra as outras mídias e um aviso discreto com "tentar de novo". O filtro da mídia que caiu aparece como indisponível.
 - **Item que já está no backlog** aparece com o status atual no lugar do botão de adicionar.
-- **Concluir direto do Início,** com o XP que o item vale no próprio botão.
+- ~~**Concluir direto do Início,** com o XP que o item vale no próprio botão.~~ Trocado em 08/12/2026 pela versão B do [protótipo Início → ficha](https://claude.ai/artifact/3LCGosVJfg9p2yDhV3WTWE): o card abre a ficha, que mostra onde parei e conclui com confirmação ([QL-08](backlog/QL-08.md)).
 - **Erro de login genérico:** "E-mail ou senha incorretos", sem dizer qual dos dois.
 - **Os dados das telas são exemplos,** escolhidos para fechar com as regras: 71.500 XP dão nível 12 (Veterano) e faltam 5.500 de 12.000 XP para o nível 13; as recompensas das quests são metade do XP dos itens pedidos.
 
