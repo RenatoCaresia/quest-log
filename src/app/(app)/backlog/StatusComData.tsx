@@ -6,7 +6,7 @@ import { useFuso } from "@/lib/fuso";
 
 type Item = Pick<ItemDoBacklog, "status" | "midia" | "statusDesde">;
 
-function useTextoDoStatus(item: Item): string {
+export function useTextoDoStatus(item: Item): string {
   const fuso = useFuso();
   return textoDoStatus({ status: item.status, midia: item.midia, desde: new Date(item.statusDesde) }, { agora: new Date(), fuso });
 }

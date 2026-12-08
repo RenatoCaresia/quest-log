@@ -4,16 +4,20 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { precisaDoPrimeiroAcesso } from "@/domain/conta/primeiro-acesso";
-import { contarBacklog } from "@/lib/backlog/servidor";
+import { contarBacklog, listarEmAndamento } from "@/lib/backlog/servidor";
 import { pulouOPrimeiroAcesso } from "@/lib/conta/primeiro-acesso";
+import { EM_ANDAMENTO_NO_INICIO } from "@/lib/inicio/tela";
+import { xpTotal } from "@/lib/progressao/servidor";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
-import { EmConstrucao } from "../EmConstrucao";
+import { ContinueDeOndeParou } from "./ContinueDeOndeParou";
+import { NivelNoInicio } from "./NivelNoInicio";
 
 export const metadata: Metadata = { title: "Início · Quest Log" };
 
 export default function PaginaInicio() {
   return (
-    <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-8">
+      <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-1px] md:text-titulo">Início</h1>
       <Suspense fallback={<p className="m-0 text-item text-texto-2">Rebobinando a fita…</p>}>
         <InicioDeQuemEntrou />
       </Suspense>
@@ -23,46 +27,65 @@ export default function PaginaInicio() {
 
 /**
  * Antes do Início, o primeiro acesso (S2-01): quem tem menos de 3 itens e não pulou vai
- * para lá. Só este caminho desvia; o Backlog e a Busca abrem direto.
+ * para lá. Só este caminho desvia; o Backlog e a Busca abrem direto. Depois, o que está em
+ * andamento e o nível (QL-08, docs/features/ql-08-inicio-e-perfil.feature).
  */
 async function InicioDeQuemEntrou() {
   await connection();
   const supabase = await criarClienteDoServidor();
   // getUser, e não getClaims: o "Agora não" muda os dados do usuário, e o token só traz os
   // dados novos quando é renovado. Ler do Supabase evita mandar a pessoa de volta.
-  const [{ data }, itens] = await Promise.all([supabase.auth.getUser(), contarBacklog(supabase)]);
+  const [{ data }, itens, emAndamento, xp] = await Promise.all([
+    supabase.auth.getUser(),
+    contarBacklog(supabase),
+    listarEmAndamento(supabase, EM_ANDAMENTO_NO_INICIO),
+    xpTotal(supabase),
+  ]);
   const pulou = pulouOPrimeiroAcesso(data.user?.user_metadata);
 
   // Se o banco não respondeu, o Início abre: melhor do que prender a pessoa num desvio.
   if (itens !== null && precisaDoPrimeiroAcesso({ itens, pulou })) redirect("/primeiro-acesso");
 
-  if (itens === 0) {
-    return (
-      <>
-        <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-1px] md:text-titulo">Início</h1>
-        <ConviteParaBuscar />
-      </>
-    );
-  }
   return (
-    <EmConstrucao titulo="Início">
-      O que você está vendo, lendo e jogando agora, as quests ativas e a meta do ano.
-    </EmConstrucao>
+    <>
+      {emAndamento === null ? (
+        <p role="alert" className="aviso-da-busca m-0">
+          Não deu para abrir o que está em andamento agora. Recarregue a página.
+        </p>
+      ) : emAndamento.length > 0 ? (
+        <ContinueDeOndeParou itens={emAndamento} />
+      ) : itens === 0 ? (
+        <Convite
+          id="estante-vazia"
+          titulo="Sua estante está vazia"
+          texto="Busque um filme, uma série, um jogo ou um livro que você quer conhecer e comece a juntar XP."
+          href="/busca"
+          botao="Buscar meu primeiro título"
+        />
+      ) : (
+        <Convite
+          id="nada-em-andamento"
+          titulo="Nada em andamento"
+          texto="Comece algo que você guardou para depois. O que você começar aparece aqui, para continuar de onde parou."
+          href="/backlog?status=quero"
+          botao="Escolher algo da minha estante"
+        />
+      )}
+      {xp !== null && <NivelNoInicio xp={xp} />}
+    </>
   );
 }
 
-/** Quem pulou o primeiro acesso e ainda não tem nada no backlog. */
-function ConviteParaBuscar() {
+/** O que fazer quando não há nada em andamento: a estante vazia, ou só com o que ainda não começou. */
+function Convite({ id, titulo, texto, href, botao }: { id: string; titulo: string; texto: string; href: string; botao: string }) {
   return (
-    <section aria-labelledby="convite-para-buscar" className="flex max-w-[560px] flex-col items-start gap-4 rounded-2xl bg-superficie p-6 md:p-8">
-      <h2 id="convite-para-buscar" className="m-0 text-subtitulo font-bold">
-        Seu backlog está vazio
+    <section aria-labelledby={id} className="flex max-w-[560px] flex-col items-start gap-4 rounded-2xl bg-superficie p-6 md:p-8">
+      <h2 id={id} className="m-0 text-subtitulo font-bold">
+        {titulo}
       </h2>
-      <p className="m-0 text-corpo leading-[1.6] text-texto-2">
-        Busque um filme, uma série, um jogo ou um livro que você quer conhecer e comece a juntar XP.
-      </p>
-      <Link href="/busca" className="botao botao-principal no-underline">
-        Buscar o primeiro título
+      <p className="m-0 text-corpo leading-[1.6] text-texto-2">{texto}</p>
+      <Link href={href} className="botao botao-principal no-underline">
+        {botao}
       </Link>
     </section>
   );

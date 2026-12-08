@@ -1279,6 +1279,119 @@ body {
     background-color: var(--cor-da-midia, var(--color-creme));
   }
 
+  /* "Continue de onde parou" no Início (QL-08, versão B de 08/12/2026): no celular, um card
+     por linha; no computador, lado a lado. Cada card tem a capa à esquerda e, em destaque,
+     onde a pessoa parou, na cor da mídia. */
+  .cards-do-inicio {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espaco-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (width >= 48rem) {
+    .cards-do-inicio {
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: var(--espaco-4);
+    }
+  }
+
+  .card-do-inicio {
+    position: relative;
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--espaco-4);
+    padding: var(--espaco-3);
+    border-radius: 16px;
+    background-color: var(--color-superficie);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .card-do-inicio-link {
+    position: absolute;
+    z-index: 1;
+    border-radius: 16px;
+    inset: 0;
+  }
+
+  .card-do-inicio-link:focus-visible {
+    outline: 3px solid var(--color-creme);
+    outline-offset: 3px;
+  }
+
+  .card-do-inicio-texto {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--espaco-1);
+  }
+
+  .card-do-inicio-titulo {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    color: var(--color-creme);
+    font-size: var(--text-corpo);
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .card-do-inicio-onde {
+    color: var(--cor-da-midia);
+    font-size: var(--text-item);
+    font-weight: 700;
+  }
+
+  .card-do-inicio-proximo {
+    color: var(--color-creme);
+    font-size: var(--text-detalhe);
+  }
+
+  .card-do-inicio .progresso-barra {
+    margin: var(--espaco-1) 0;
+  }
+
+  .card-do-inicio-status {
+    color: var(--color-texto-2);
+    font-size: var(--text-detalhe);
+  }
+
+  /* O nível no Início: o número no quadrado das fitas, como no chip da barra, e a barra até o próximo. */
+  .nivel-no-inicio {
+    display: flex;
+    max-width: 560px;
+    flex-direction: column;
+    gap: var(--espaco-4);
+    padding: var(--espaco-4);
+    border-radius: 16px;
+    background-color: var(--color-superficie);
+  }
+
+  .nivel-no-inicio-numero {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: var(--espaco-2);
+    border: 2px solid var(--color-creme);
+    border-radius: 12px;
+    background-color: var(--color-superficie-2);
+    font-size: var(--text-subtitulo);
+    font-weight: 700;
+    box-shadow:
+      0 2px 0 var(--color-filme),
+      0 4px 0 var(--color-serie),
+      0 6px 0 var(--color-jogo),
+      0 8px 0 var(--color-livro);
+  }
+
   .opcoes-de-status {
     display: flex;
     flex-wrap: wrap;

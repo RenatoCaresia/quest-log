@@ -55,6 +55,24 @@ export async function listarBacklog(supabase: Cliente): Promise<ItemDoBacklog[] 
   return ((data ?? []) as LinhaDoBacklog[]).map(itemDaLinha);
 }
 
+/**
+ * Os itens em andamento do Início (QL-08): do começado há mais tempo para o mais recente, até
+ * `limite`. null se o banco não respondeu.
+ */
+export async function listarEmAndamento(supabase: Cliente, limite: number): Promise<ItemDoBacklog[] | null> {
+  const { data, error } = await supabase
+    .from(TABELA)
+    .select(COLUNAS_DA_LISTA)
+    .eq("status", "em_andamento")
+    .order("status_desde", { ascending: true })
+    .limit(limite);
+  if (error) {
+    console.error("[Backlog] não deu para listar o que está em andamento", { codigo: error.code });
+    return null;
+  }
+  return ((data ?? []) as LinhaDoBacklog[]).map(itemDaLinha);
+}
+
 /** Quantos itens há no backlog de quem entrou, sem trazer os itens; null se o banco não respondeu. */
 export async function contarBacklog(supabase: Cliente): Promise<number | null> {
   const { count, error } = await supabase.from(TABELA).select("id_na_fonte", { count: "exact", head: true });
