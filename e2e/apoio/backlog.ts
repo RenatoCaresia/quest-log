@@ -66,13 +66,15 @@ export async function contaComOsItens(page: Page, itens: ItemDaBuscaFalsa[]) {
 }
 
 /**
- * Faz uma ação que grava pelo servidor (uma Server Action) e espera a resposta dele. A tela
- * muda antes, de forma otimista: recarregar sem esperar pode trazer o que estava gravado antes.
+ * Faz uma ação que grava pelo servidor (uma Server Action) e espera a resposta dele inteira. A
+ * tela muda antes, de forma otimista: recarregar sem esperar pode trazer o que estava gravado
+ * antes. A resposta chega aos poucos (os cabeçalhos, depois a página nova), e a tela só termina
+ * a ação, com o aviso de XP e os botões de volta, depois do fim dela.
  */
 export async function esperarGravar(page: Page, acao: () => Promise<void>) {
   const resposta = page.waitForResponse((r) => r.request().method() === "POST" && "next-action" in r.request().headers());
   await acao();
-  await resposta;
+  await (await resposta).finished();
 }
 
 /** Abre a lista de status da página do item e escolhe uma opção. */
