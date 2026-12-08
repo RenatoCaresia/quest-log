@@ -21,7 +21,7 @@ import {
 } from "@/lib/backlog/acoes";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
 import { textoDaBarra, textoDoEpisodio, textoDoProgresso } from "@/lib/progresso/tela";
-import { useMostrarXp } from "./AvisoDeXp";
+import { useConclusao } from "./AvisoDeXp";
 import { PerguntaDeConcluir, rotuloDeConfirmar } from "./Concluir";
 
 /** No app, as Server Actions; nos testes, de mentira. */
@@ -80,7 +80,7 @@ function ProgressoQueAparece({
   const [pergunta, setPergunta] = useState<Gravacao | null>(null);
   const [corrigindo, setCorrigindo] = useState(false);
   const [gravando, iniciar] = useTransition();
-  const mostrarXp = useMostrarXp();
+  const { mostrarConclusao } = useConclusao();
   const idDoTitulo = useId();
 
   // Os campos do livro guardam o que a pessoa digitou. Eles não voltam ao progresso do banco
@@ -129,7 +129,7 @@ function ProgressoQueAparece({
       const resposta = await concluir(item.id, "concluido");
       setPergunta(null);
       if (resposta.erro) setErro(resposta.erro);
-      else if (resposta.xp) mostrarXp(resposta.xp);
+      else mostrarConclusao(resposta.xp);
     });
   }
 
