@@ -157,7 +157,7 @@ describe("MudarStatus, desmarcar a conclusão", () => {
 describe("MudarStatus, o aviso de XP", () => {
   it("mudarStatus_Conclui_AvisaOXpEONivelNaRegiaoDeStatus", async () => {
     // Arrange: de 500 para 2.000 XP, do nível 1 para o 2
-    desenhar("em_andamento", { xp: { antes: 500, depois: 2000 } });
+    desenhar("quero", { xp: { antes: 500, depois: 2000 } });
     const lista = await abrirALista();
 
     // Act
@@ -170,22 +170,22 @@ describe("MudarStatus, o aviso de XP", () => {
 
   it("mudarStatus_MudaSemMexerNoXp_ApagaOAvisoAnterior", async () => {
     // Arrange: concluir deu XP; depois, uma mudança que não mexe no XP
-    const { mudar } = desenhar("em_andamento", { xp: { antes: 0, depois: 1500 } });
+    const { mudar } = desenhar("quero", { xp: { antes: 0, depois: 1500 } });
     await userEvent.click((await abrirALista()).getByRole("button", { name: "Concluído" }));
     await screen.findByText("+1.500 XP");
     mudar.mockResolvedValue({ xp: { antes: 1500, depois: 1500 } });
 
     // Act
-    await userEvent.click((await abrirALista()).getByRole("button", { name: "Pausado" }));
+    await userEvent.click((await abrirALista()).getByRole("button", { name: "Abandonado" }));
 
     // Assert: o aviso mostra sempre a última mudança
-    await screen.findByText("Status mudado para Pausado.");
+    await screen.findByText("Status mudado para Abandonado.");
     expect(screen.queryByText("+1.500 XP")).not.toBeInTheDocument();
   });
 
   it("mudarStatus_SemOXpNaResposta_MudaSemAviso", async () => {
     // Arrange: o banco não respondeu o XP, mas a mudança foi gravada
-    desenhar("em_andamento", {});
+    desenhar("quero", {});
     const lista = await abrirALista();
 
     // Act
@@ -194,5 +194,19 @@ describe("MudarStatus, o aviso de XP", () => {
     // Assert
     await screen.findByText("Status mudado para Concluído.");
     expect(screen.queryByText(/XP/)).not.toBeInTheDocument();
+  });
+});
+
+// Critérios em docs/features/ql-10-progresso.feature ("concluir pela ficha pede confirmação").
+describe("MudarStatus, em andamento", () => {
+  it("mudarStatus_LivroLendo_SemConcluidoNaLista", async () => {
+    // Arrange
+    desenhar("em_andamento");
+
+    // Act
+    const lista = await abrirALista();
+
+    // Assert: concluir é pelo botão "Concluir livro", que pergunta antes
+    expect(lista.getAllByRole("button").map((opcao) => opcao.textContent)).toEqual(["Quero", "Pausado", "Abandonado"]);
   });
 });

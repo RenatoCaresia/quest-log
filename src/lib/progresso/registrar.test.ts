@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ProgressoDoItem } from "@/domain/progresso/progresso";
-import { episodiosDaSerie, faltamOsNumeros, numerosQueCabem } from "./registrar";
+import { camposParaVoltar, episodiosDaSerie, faltamOsNumeros, numerosQueCabem } from "./registrar";
 
 const livro = (pagina: number | null, totalDePaginas: number | null): ProgressoDoItem => ({ midia: "livro", pagina, totalDePaginas });
 const serie = (episodios: number[]): ProgressoDoItem => ({ midia: "serie", onde: null, episodios });
@@ -52,5 +52,50 @@ describe("episodiosDaSerie", () => {
 
     // Assert
     expect(episodios).toEqual(esperado);
+  });
+});
+
+// O Desfazer da ficha (decidido em 08/12/2026): volta ao progresso de antes do último registro.
+// A ação é um endpoint público, então o progresso de antes é conferido como qualquer outro.
+describe("camposParaVoltar", () => {
+  const serieEm = (onde: { temporada: number; episodio: number } | null, episodios = [10, 8]): ProgressoDoItem => ({
+    midia: "serie",
+    onde,
+    episodios,
+  });
+
+  it.each<[string, ProgressoDoItem | null, ProgressoDoItem, ReturnType<typeof camposParaVoltar>]>([
+    ["LivroParaAPagina120_APaginaEOTotal", livro(150, 605), livro(120, 605), { pagina: 120, total_de_paginas: 605 }],
+    ["LivroParaNenhumaPagina_ApagaAPagina", livro(40, 605), livro(null, 605), { pagina: null, total_de_paginas: 605 }],
+    ["LivroParaOTotalDeAntes_VoltaOTotal", livro(120, 410), livro(120, 352), { pagina: 120, total_de_paginas: 352 }],
+    ["LivroSemOTotal_SoAPagina", livro(80, null), livro(40, null), { pagina: 40, total_de_paginas: null }],
+    ["SerieParaT1E3_OEpisodio", serieEm({ temporada: 1, episodio: 4 }), serieEm({ temporada: 1, episodio: 3 }), { temporada: 1, episodio: 3 }],
+    ["SerieParaNenhumEpisodio_ApagaOEpisodio", serieEm({ temporada: 1, episodio: 1 }), serieEm(null), { temporada: null, episodio: null }],
+    // Sem os episódios do TMDB, a tela não sabe se o episódio existe; o banco ainda confere.
+    ["SerieSemOsEpisodios_OEpisodio", serieEm({ temporada: 3, episodio: 4 }, []), serieEm({ temporada: 3, episodio: 3 }, []), { temporada: 3, episodio: 3 }],
+  ])("camposParaVoltar_%s", (_cenario, atual, antes, esperado) => {
+    // Act
+    const campos = camposParaVoltar(atual, antes);
+
+    // Assert
+    expect(campos).toEqual(esperado);
+  });
+
+  // Valores-limite e o que chega por fora da tela: tudo é recusado (null), sem gravar.
+  it.each<[string, ProgressoDoItem | null, ProgressoDoItem]>([
+    ["LivroPagina0", livro(120, 352), livro(0, 352)],
+    ["LivroPaginaUmaAcimaDoTotal", livro(120, 352), livro(353, 352)],
+    ["LivroTotal10001", livro(120, 352), livro(120, 10_001)],
+    ["LivroPaginaQuebrada", livro(120, 352), livro(1.5, 352)],
+    ["SerieEpisodioQueNaoExiste", serieEm({ temporada: 1, episodio: 4 }), serieEm({ temporada: 1, episodio: 11 })],
+    ["SerieTemporada0SemOsEpisodios", serieEm({ temporada: 1, episodio: 4 }, []), serieEm({ temporada: 0, episodio: 1 }, [])],
+    ["OutraMidia", livro(120, 352), serieEm({ temporada: 1, episodio: 3 })],
+    ["FilmeOuJogo", null, livro(120, 352)],
+  ])("camposParaVoltar_%s_Recusa", (_cenario, atual, antes) => {
+    // Act
+    const campos = camposParaVoltar(atual, antes);
+
+    // Assert
+    expect(campos).toBeNull();
   });
 });

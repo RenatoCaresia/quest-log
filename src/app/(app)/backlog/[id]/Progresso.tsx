@@ -1,64 +1,98 @@
 "use client";
 
-import { useId, useOptimistic, useRef, useState, useTransition, type FormEvent } from "react";
+import { useId, useOptimistic, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { PAGINAS_NO_MAXIMO, paginaValida, totalValido } from "@/domain/progresso/livro";
 import { barraDoProgresso, chegouAoFim, progressoNoStatus, type ProgressoDoItem } from "@/domain/progresso/progresso";
-import { episodioValido, maisUmEpisodio, type Episodio, type EpisodiosPorTemporada } from "@/domain/progresso/serie";
+import {
+  episodioValido,
+  episodiosVistos,
+  maisUmEpisodio,
+  totalDeEpisodios,
+  type Episodio,
+  type EpisodiosPorTemporada,
+} from "@/domain/progresso/serie";
 import {
   maisUmEpisodioDoItem,
   mudarStatusDoItem,
   registrarEpisodioDoItem,
   registrarPaginaDoItem,
+  voltarOProgressoDoItem,
   type RespostaDoProgresso,
 } from "@/lib/backlog/acoes";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
-import { textoDaBarra, textoDoProgresso } from "@/lib/progresso/tela";
+import { textoDaBarra, textoDoEpisodio, textoDoProgresso } from "@/lib/progresso/tela";
 import { useMostrarXp } from "./AvisoDeXp";
+import { PerguntaDeConcluir, rotuloDeConfirmar } from "./Concluir";
 
 /** No app, as Server Actions; nos testes, de mentira. */
 type Acoes = {
   registrarPagina?: typeof registrarPaginaDoItem;
   registrarEpisodio?: typeof registrarEpisodioDoItem;
   maisUm?: typeof maisUmEpisodioDoItem;
+  voltar?: typeof voltarOProgressoDoItem;
   concluir?: typeof mudarStatusDoItem;
 };
 
-type Props = Acoes & { item: Pick<ItemDoBacklog, "id" | "status" | "progresso"> };
+type Item = Pick<ItemDoBacklog, "id" | "status" | "progresso" | "midia" | "titulo">;
+
+type Props = Acoes & {
+  item: Item;
+  /** A linha do status, que fica logo abaixo da página do livro, ou acima do progresso da série. */
+  status: ReactNode;
+};
 
 /**
- * O progresso de um livro ou de uma série, na página do item (QL-10): a página ou o episódio,
- * a barra e, no fim, a sugestão de concluir. Muda só com o item em andamento; pausado ou
- * abandonado, só mostra onde parou; em Quero e em Concluído, não aparece. Não dá XP.
+ * O progresso de um livro ou de uma série, na ficha do item (QL-10, versão B de 08/12/2026):
+ * onde a pessoa parou, em destaque, e o próximo avanço a um toque. Muda só com o item em
+ * andamento; pausado ou abandonado, só mostra onde parou; em Quero e em Concluído, não aparece.
+ * Cada registro pode ser desfeito, e chegar ao fim pergunta antes de concluir. Não dá XP.
  */
-export function Progresso({ item, ...acoes }: Props) {
-  if (item.progresso === null) return null;
+export function Progresso({ item, status, ...acoes }: Props) {
   const modo = progressoNoStatus(item.status);
-  if (modo === "escondido") return null;
-  return <ProgressoQueAparece idNaFonte={item.id} progresso={item.progresso} muda={modo === "muda"} {...acoes} />;
+  if (item.progresso === null || modo === "escondido") return <>{status}</>;
+  return <ProgressoQueAparece item={item} progresso={item.progresso} muda={modo === "muda"} status={status} {...acoes} />;
 }
 
-type PropsQueAparecem = Acoes & { idNaFonte: string; progresso: ProgressoDoItem; muda: boolean };
+/**
+ * Uma gravação: o progresso novo (quando a tela sabe qual é), a Server Action e o aviso. Só a
+ * que vem da correção fecha a correção: outra, terminando depois, fecharia a que acabou de abrir.
+ */
+type Gravacao = { novo: ProgressoDoItem | null; acao: () => Promise<RespostaDoProgresso>; aviso: string; daCorrecao?: boolean };
+
+/** O aviso do último registro. Com o progresso de antes, ele tem o Desfazer. */
+type Registro = { aviso: string; antes: ProgressoDoItem | null };
 
 function ProgressoQueAparece({
-  idNaFonte,
+  item,
   progresso,
   muda,
+  status,
   registrarPagina = registrarPaginaDoItem,
   registrarEpisodio = registrarEpisodioDoItem,
   maisUm = maisUmEpisodioDoItem,
+  voltar = voltarOProgressoDoItem,
   concluir = mudarStatusDoItem,
-}: PropsQueAparecem) {
+}: Acoes & { item: Item; progresso: ProgressoDoItem; muda: boolean; status: ReactNode }) {
   // A tela mostra o progresso novo na hora; se o banco recusar, ele volta sozinho.
   const [mostrado, mostrar] = useOptimistic(progresso);
   const [erro, setErro] = useState("");
-  const [aviso, setAviso] = useState("");
+  const [registro, setRegistro] = useState<Registro | null>(null);
+  const [pergunta, setPergunta] = useState<Gravacao | null>(null);
+  const [corrigindo, setCorrigindo] = useState(false);
   const [gravando, iniciar] = useTransition();
   const mostrarXp = useMostrarXp();
   const idDoTitulo = useId();
 
-  /** Grava pela Server Action; o progresso novo, quando a tela sabe qual é, aparece antes. */
-  function gravar(novo: ProgressoDoItem | null, acao: () => Promise<RespostaDoProgresso>) {
+  // Os campos do livro guardam o que a pessoa digitou. Eles não voltam ao progresso do banco
+  // quando ele chega, porque isso apagaria o que ela já começou a digitar; só o Desfazer volta.
+  const [pagina, setPagina] = useState(progresso.midia === "livro" ? (progresso.pagina?.toString() ?? "") : "");
+  const [total, setTotal] = useState(progresso.midia === "livro" ? (progresso.totalDePaginas?.toString() ?? "") : "");
+
+  /** Grava pela Server Action e guarda o progresso de antes, para o Desfazer. */
+  function gravar({ novo, acao, aviso, daCorrecao = false }: Gravacao) {
+    const antes = mostrado;
     setErro("");
+    setPergunta(null);
     iniciar(async () => {
       if (novo) mostrar(novo);
       const resposta = await acao();
@@ -66,185 +100,291 @@ function ProgressoQueAparece({
         setErro(resposta.erro);
         return;
       }
-      setAviso(novo ? `Progresso salvo: ${textoDoProgresso(novo)}.` : "Progresso salvo.");
+      setRegistro({ aviso, antes });
+      if (daCorrecao) setCorrigindo(false);
     });
   }
 
-  function concluirOItem() {
+  /** Grava, ou pergunta antes, se o registro chega à última página ou ao último episódio. */
+  function registrar(gravacao: Gravacao) {
+    if (gravacao.novo && chegouAoFim(gravacao.novo)) {
+      setErro("");
+      setRegistro(null);
+      setPergunta(gravacao);
+      return;
+    }
+    gravar(gravacao);
+  }
+
+  /** Terminou: grava o fim e conclui o item, com o XP. */
+  function concluirNoFim({ novo, acao }: Gravacao) {
     setErro("");
     iniciar(async () => {
-      const resposta = await concluir(idNaFonte, "concluido");
+      if (novo) mostrar(novo);
+      const gravou = await acao();
+      if (gravou.erro) {
+        setErro(gravou.erro);
+        return;
+      }
+      const resposta = await concluir(item.id, "concluido");
+      setPergunta(null);
       if (resposta.erro) setErro(resposta.erro);
       else if (resposta.xp) mostrarXp(resposta.xp);
     });
   }
 
+  function desfazer(antes: ProgressoDoItem) {
+    setErro("");
+    iniciar(async () => {
+      mostrar(antes);
+      const resposta = await voltar(item.id, antes);
+      if (resposta.erro) {
+        setErro(resposta.erro);
+        return;
+      }
+      setRegistro({ aviso: `Desfeito: ${textoDoProgresso(antes)}.`, antes: null });
+      if (antes.midia === "livro") {
+        setPagina(antes.pagina?.toString() ?? "");
+        setTotal(antes.totalDePaginas?.toString() ?? "");
+      }
+    });
+  }
+
   const barra = barraDoProgresso(mostrado);
-  return (
-    <section aria-labelledby={idDoTitulo} className="progresso">
-      <h2 id={idDoTitulo} className="campo-rotulo m-0">
-        Progresso
-      </h2>
-      <p className="m-0 text-subtitulo font-bold">{textoDoProgresso(mostrado)}</p>
-      {barra !== null && (
-        <div className="flex items-center gap-3">
-          <div
-            role="progressbar"
-            aria-labelledby={idDoTitulo}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={barra}
-            className="progresso-barra"
-          >
-            <div className="progresso-barra-cheia" style={{ width: `${barra}%` }} />
-          </div>
-          {/* O leitor de tela lê o número na barra. */}
-          <span aria-hidden="true" className="text-detalhe text-texto-2">
-            {textoDaBarra(barra)}
-          </span>
-        </div>
+  const avisos = (
+    <>
+      {/* Só em andamento: pausado ou abandonado, o banco não muda o progresso. */}
+      {muda && pergunta && (
+        <PerguntaDeConcluir
+          titulo={tituloDaPergunta(pergunta.novo)}
+          sim={rotuloDeConfirmar(item.midia)}
+          nao={mostrado.midia === "serie" ? "Só marcar o episódio" : "Só salvar a página"}
+          ocupado={gravando}
+          aoConfirmar={() => concluirNoFim(pergunta)}
+          aoRecusar={() => gravar(pergunta)}
+        >
+          Se terminou, conclua e ganhe o XP. Se não, o progresso fica salvo, e {item.titulo} continua em andamento.
+        </PerguntaDeConcluir>
       )}
-
-      {muda && chegouAoFim(mostrado) && (
-        <div className="flex flex-wrap items-center gap-3">
-          <p className="m-0 text-corpo">Terminou?</p>
-          <button type="button" className="botao botao-principal" disabled={gravando} onClick={concluirOItem}>
-            Marcar como concluído
-          </button>
-        </div>
-      )}
-
-      {/* Os campos guardam o que a pessoa digitou, que é o que fica gravado. Eles não voltam ao
-          progresso do banco quando ele chega: isso apagaria o que ela já começou a digitar. */}
-      {muda && progresso.midia === "livro" && mostrado.midia === "livro" && (
-        <FormularioDaPagina
-          progresso={progresso}
-          gravando={gravando}
-          salvar={(pagina, totalDePaginas) =>
-            gravar({ midia: "livro", pagina, totalDePaginas }, () => registrarPagina(idNaFonte, pagina, totalDePaginas))
-          }
-        />
-      )}
-      {muda && progresso.midia === "serie" && mostrado.midia === "serie" && (
-        <>
-          {!chegouAoFim(mostrado) && (
-            <button
-              type="button"
-              className="botao botao-secundario self-start"
-              disabled={gravando}
-              onClick={() => {
-                const proximo = maisUmEpisodio(mostrado.onde, mostrado.episodios);
-                // Sem os episódios do TMDB, a tela não sabe qual é o próximo: o servidor busca.
-                const novo = mostrado.episodios.length > 0 && proximo ? { ...mostrado, onde: proximo } : null;
-                gravar(novo, () => maisUm(idNaFonte));
-              }}
-            >
-              Mais um episódio
-            </button>
-          )}
-          <FormularioDoEpisodio
-            episodios={progresso.episodios}
-            gravando={gravando}
-            salvar={(onde) => {
-              const novo = progresso.episodios.length > 0 ? { ...progresso, onde } : null;
-              gravar(novo, () => registrarEpisodio(idNaFonte, onde.temporada, onde.episodio));
-            }}
-          />
-        </>
-      )}
-
       {erro && (
         <p role="alert" className="m-0 text-detalhe text-filme">
           {erro}
         </p>
       )}
-      <p role="status" className="sr-only">
-        {aviso}
-      </p>
-    </section>
+      <div role="status">
+        {registro && (
+          <p className="aviso-de-registro">
+            <strong>{registro.aviso}</strong>
+            {muda && registro.antes && (
+              <button type="button" className="botao-texto" disabled={gravando} onClick={() => desfazer(registro.antes!)}>
+                Desfazer
+              </button>
+            )}
+          </p>
+        )}
+      </div>
+    </>
   );
-}
 
-type Problema = { campo: "primeiro" | "segundo"; texto: string };
+  if (mostrado.midia === "livro" && progresso.midia === "livro") {
+    const mostrarTotal = progresso.totalDePaginas === null || corrigindo;
+    return (
+      <>
+        <p className="progresso-onde m-0 text-subtitulo font-bold">{textoDoProgresso(mostrado)}</p>
+        {status}
+        <section aria-labelledby={idDoTitulo} className="progresso">
+          <h2 id={idDoTitulo} className="sr-only">
+            Progresso
+          </h2>
+          {barra !== null && <Barra porcento={barra} nome="Páginas lidas" texto={`${textoDaBarra(barra)} lido`} />}
+          {muda && (
+            <FormularioDeCampos
+              campos={[
+                { rotulo: "Em que página você está?", valor: pagina, mudar: setPagina, largo: true },
+                ...(mostrarTotal ? [{ rotulo: "Total de páginas", valor: total, mudar: setTotal }] : []),
+              ]}
+              botao="Salvar página"
+              principal
+              gravando={gravando}
+              enviar={() => {
+                const novaPagina = Number(pagina);
+                const novoTotal = total.trim() === "" ? null : Number(total);
+                const problema = problemaDaPagina(novaPagina, novoTotal, novoTotal !== progresso.totalDePaginas);
+                if (problema) return problema;
+                const novo: ProgressoDoItem = { midia: "livro", pagina: novaPagina, totalDePaginas: novoTotal };
+                registrar({
+                  novo,
+                  acao: () => registrarPagina(item.id, novaPagina, novoTotal),
+                  aviso: `${textoDoProgresso(novo)} salva.`,
+                  daCorrecao: true,
+                });
+                return null;
+              }}
+            />
+          )}
+          {muda && !mostrarTotal && (
+            <button type="button" className="botao-texto self-start" onClick={() => setCorrigindo(true)}>
+              Corrigir total de páginas
+            </button>
+          )}
+          {avisos}
+        </section>
+      </>
+    );
+  }
 
-/** A página e o total do livro. O total vem da Open Library, e a pessoa corrige se a edição dela é outra. */
-function FormularioDaPagina({
-  progresso,
-  gravando,
-  salvar,
-}: {
-  progresso: Extract<ProgressoDoItem, { midia: "livro" }>;
-  gravando: boolean;
-  salvar: (pagina: number, totalDePaginas: number | null) => void;
-}) {
-  const [pagina, setPagina] = useState(progresso.pagina?.toString() ?? "");
-  const [total, setTotal] = useState(progresso.totalDePaginas?.toString() ?? "");
-
+  if (mostrado.midia !== "serie" || progresso.midia !== "serie") return <>{status}</>;
+  // Sem os episódios do TMDB, a tela só sabe o próximo quando ainda não há nenhum: o servidor busca.
+  const conhece = mostrado.episodios.length > 0 || mostrado.onde === null;
+  const proximo = conhece ? maisUmEpisodio(mostrado.onde, mostrado.episodios) : undefined;
   return (
-    <FormularioDeDoisCampos
-      rotulos={["Página", "Total de páginas"]}
-      valores={[pagina, total]}
-      mudar={[setPagina, setTotal]}
-      botao="Salvar página"
-      gravando={gravando}
-      enviar={() => {
-        const novaPagina = Number(pagina);
-        const novoTotal = total.trim() === "" ? null : Number(total);
-        const problema = problemaDaPagina(novaPagina, novoTotal, novoTotal !== progresso.totalDePaginas);
-        if (problema) return problema;
-        salvar(novaPagina, novoTotal);
-        return null;
-      }}
-    />
+    <>
+      {status}
+      <section aria-labelledby={idDoTitulo} className="progresso">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+          <div className="flex flex-col gap-1">
+            <h2 id={idDoTitulo} className="campo-rotulo m-0">
+              Último visto
+            </h2>
+            <p className="progresso-onde m-0 text-titulo-celular leading-none font-bold md:text-titulo">
+              {mostrado.onde ? textoDoEpisodio(mostrado.onde) : "Nenhum episódio marcado"}
+            </p>
+          </div>
+          {proximo !== undefined && (
+            <p className="m-0 text-corpo">{proximo ? `Próximo: ${textoDoEpisodio(proximo)}` : "Você viu o último episódio"}</p>
+          )}
+        </div>
+        {barra !== null && (
+          <Barra
+            porcento={barra}
+            nome="Episódios vistos"
+            texto={`${episodiosVistos(mostrado.onde, mostrado.episodios)} de ${totalDeEpisodios(mostrado.episodios)} episódios · ${textoDaBarra(barra)}`}
+          />
+        )}
+        {muda && proximo !== null && (
+          <button
+            type="button"
+            className="botao botao-principal w-full"
+            disabled={gravando}
+            onClick={() =>
+              registrar({
+                novo: proximo ? { ...mostrado, onde: proximo } : null,
+                acao: () => maisUm(item.id),
+                aviso: proximo ? `${textoDoEpisodio(proximo)} marcado como visto.` : "Episódio marcado como visto.",
+              })
+            }
+          >
+            {proximo ? `Marcar ${textoDoEpisodio(proximo)} como visto` : "Marcar o próximo episódio como visto"}
+          </button>
+        )}
+        {muda && !corrigindo && (
+          <button type="button" className="botao botao-secundario self-start" onClick={() => setCorrigindo(true)}>
+            Corrigir episódio
+          </button>
+        )}
+        {muda && corrigindo && (
+          <FormularioDoEpisodio
+            onde={mostrado.onde}
+            episodios={progresso.episodios}
+            gravando={gravando}
+            cancelar={() => setCorrigindo(false)}
+            salvar={(onde) =>
+              registrar({
+                novo: progresso.episodios.length > 0 ? { ...progresso, onde } : null,
+                acao: () => registrarEpisodio(item.id, onde.temporada, onde.episodio),
+                aviso: `Corrigido: último visto ${textoDoEpisodio(onde)}.`,
+                daCorrecao: true,
+              })
+            }
+          />
+        )}
+        {avisos}
+      </section>
+    </>
   );
 }
 
-/** O que está errado na página e no total, no campo que a pessoa mudou. */
+/** A pergunta do fim: "T2 E8 é o último episódio. Terminou?" ou "Página 352 é a última. Terminou?" */
+function tituloDaPergunta(novo: ProgressoDoItem | null): string {
+  if (novo?.midia === "serie" && novo.onde) return `${textoDoEpisodio(novo.onde)} é o último episódio. Terminou?`;
+  if (novo?.midia === "livro" && novo.pagina !== null) return `Página ${novo.pagina.toLocaleString("pt-BR")} é a última. Terminou?`;
+  return "Terminou?";
+}
+
+/** A barra, com o número ao lado. O leitor de tela lê o número na própria barra. */
+function Barra({ porcento, nome, texto }: { porcento: number; nome: string; texto: string }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <div role="progressbar" aria-label={nome} aria-valuemin={0} aria-valuemax={100} aria-valuenow={porcento} className="progresso-barra">
+        <div className="progresso-barra-cheia" style={{ width: `${porcento}%` }} />
+      </div>
+      <span aria-hidden="true" className="text-detalhe text-texto-2">
+        {texto}
+      </span>
+    </div>
+  );
+}
+
+type Problema = { campo: number; texto: string };
+
+/** O que está errado na página e no total, no campo que a pessoa mudou (0 é a página, 1 o total). */
 function problemaDaPagina(pagina: number, total: number | null, mudouOTotal: boolean): Problema | null {
   const maximo = PAGINAS_NO_MAXIMO.toLocaleString("pt-BR");
-  if (total !== null && !totalValido(total, null)) return { campo: "segundo", texto: `O total vai de 1 a ${maximo} páginas.` };
-  if (!paginaValida(pagina, null)) return { campo: "primeiro", texto: `A página vai de 1 a ${maximo}.` };
+  if (total !== null && !totalValido(total, null)) return { campo: 1, texto: `O total vai de 1 a ${maximo} páginas.` };
+  if (!paginaValida(pagina, null)) return { campo: 0, texto: `A página vai de 1 a ${maximo}.` };
   if (total !== null && pagina > total) {
     // Quem mexeu no total recebe o aviso no total; quem mexeu só na página, na página.
     return mudouOTotal
-      ? { campo: "segundo", texto: "O total não pode ser menor que a página em que você está." }
-      : { campo: "primeiro", texto: `A página vai de 1 a ${total.toLocaleString("pt-BR")}.` };
+      ? { campo: 1, texto: "O total não pode ser menor que a página em que você está." }
+      : { campo: 0, texto: `A página vai de 1 a ${total.toLocaleString("pt-BR")}.` };
   }
   return null;
 }
 
 /**
- * Escolher a temporada e o episódio, para pular ou voltar. Os campos começam vazios: com o
- * mais um episódio, eles ficariam presos num episódio que já passou. Sem os episódios do TMDB,
- * quem confere é o servidor.
+ * Corrigir o episódio, para trás ou para a frente. Os campos começam no último visto. Sem os
+ * episódios do TMDB, quem confere é o servidor.
  */
 function FormularioDoEpisodio({
+  onde,
   episodios,
   gravando,
+  cancelar,
   salvar,
 }: {
+  onde: Episodio | null;
   episodios: EpisodiosPorTemporada;
   gravando: boolean;
+  cancelar: () => void;
   salvar: (onde: Episodio) => void;
 }) {
-  const [temporada, setTemporada] = useState("");
-  const [episodio, setEpisodio] = useState("");
+  const [temporada, setTemporada] = useState(onde?.temporada.toString() ?? "");
+  const [episodio, setEpisodio] = useState(onde?.episodio.toString() ?? "");
 
   return (
-    <FormularioDeDoisCampos
-      rotulos={["Temporada", "Episódio"]}
-      valores={[temporada, episodio]}
-      mudar={[setTemporada, setEpisodio]}
-      botao="Ir para o episódio"
-      gravando={gravando}
-      enviar={() => {
-        const novo = { temporada: Number(temporada), episodio: Number(episodio) };
-        const problema = episodios.length > 0 ? problemaDoEpisodio(novo, episodios) : null;
-        if (problema) return problema;
-        salvar(novo);
-        return null;
-      }}
-    />
+    <div className="flex flex-col gap-3">
+      <p className="m-0 text-item font-bold">Qual foi o último episódio que você viu?</p>
+      <FormularioDeCampos
+        campos={[
+          { rotulo: "Temporada", valor: temporada, mudar: setTemporada },
+          { rotulo: "Episódio", valor: episodio, mudar: setEpisodio },
+        ]}
+        botao="Salvar correção"
+        gravando={gravando}
+        depois={
+          <button type="button" className="botao-texto" onClick={cancelar}>
+            Cancelar
+          </button>
+        }
+        enviar={() => {
+          const novo = { temporada: Number(temporada), episodio: Number(episodio) };
+          const problema = episodios.length > 0 ? problemaDoEpisodio(novo, episodios) : null;
+          if (problema) return problema;
+          salvar(novo);
+          return null;
+        }}
+      />
+    </div>
   );
 }
 
@@ -252,68 +392,73 @@ function problemaDoEpisodio(onde: Episodio, episodios: EpisodiosPorTemporada): P
   if (episodioValido(onde, episodios)) return null;
   const quantos: number | undefined = episodios[onde.temporada - 1];
   if (!Number.isInteger(onde.temporada) || quantos === undefined) {
-    return { campo: "primeiro", texto: `A temporada vai de 1 a ${episodios.length}.` };
+    return { campo: 0, texto: `A temporada vai de 1 a ${episodios.length}.` };
   }
-  return { campo: "segundo", texto: `A temporada ${onde.temporada} vai do episódio 1 ao ${quantos}.` };
+  return { campo: 1, texto: `A temporada ${onde.temporada} vai do episódio 1 ao ${quantos}.` };
 }
 
+type Campo = { rotulo: string; valor: string; mudar: (valor: string) => void; largo?: boolean };
+
 /**
- * Dois números lado a lado e um botão. A tela confere antes de enviar e põe o aviso embaixo
- * do campo errado, que recebe o foco; o banco confere de novo.
+ * Números lado a lado e um botão. A tela confere antes de enviar e põe o aviso embaixo do
+ * campo errado, que recebe o foco; o banco confere de novo.
  */
-function FormularioDeDoisCampos({
-  rotulos,
-  valores,
-  mudar,
+function FormularioDeCampos({
+  campos,
   botao,
+  principal = false,
   gravando,
+  depois,
   enviar,
 }: {
-  rotulos: [string, string];
-  valores: [string, string];
-  mudar: [(valor: string) => void, (valor: string) => void];
+  campos: Campo[];
   botao: string;
+  principal?: boolean;
   gravando: boolean;
+  depois?: ReactNode;
   enviar: () => Problema | null;
 }) {
   const [problema, setProblema] = useState<Problema | null>(null);
-  const campos = { primeiro: useRef<HTMLInputElement>(null), segundo: useRef<HTMLInputElement>(null) };
-  const ids = { primeiro: useId(), segundo: useId() };
+  const entradas = useRef<(HTMLInputElement | null)[]>([]);
+  const prefixo = useId();
   const idDoProblema = useId();
 
   function aoEnviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     const novo = enviar();
     setProblema(novo);
-    if (novo) campos[novo.campo].current?.focus();
+    if (novo) entradas.current[novo.campo]?.focus();
   }
 
   return (
     // noValidate: os avisos são os da tela, em português e embaixo do campo.
     <form noValidate onSubmit={aoEnviar} className="flex flex-col gap-2">
       <div className="flex flex-wrap items-end gap-3">
-        {(["primeiro", "segundo"] as const).map((campo, posicao) => (
-          <div key={campo} className="campo w-40">
-            <label htmlFor={ids[campo]} className="campo-rotulo whitespace-nowrap">
-              {rotulos[posicao]}
+        {campos.map((campo, posicao) => (
+          <div key={campo.rotulo} className={campo.largo ? "campo min-w-48 flex-1" : "campo w-40"}>
+            <label htmlFor={`${prefixo}-${posicao}`} className="campo-rotulo">
+              {campo.rotulo}
             </label>
             <input
-              ref={campos[campo]}
-              id={ids[campo]}
+              ref={(entrada) => {
+                entradas.current[posicao] = entrada;
+              }}
+              id={`${prefixo}-${posicao}`}
               type="number"
               inputMode="numeric"
               min={1}
               className="campo-input"
-              value={valores[posicao]}
-              onChange={(evento) => mudar[posicao](evento.target.value)}
-              aria-invalid={problema?.campo === campo || undefined}
-              aria-describedby={problema?.campo === campo ? idDoProblema : undefined}
+              value={campo.valor}
+              onChange={(evento) => campo.mudar(evento.target.value)}
+              aria-invalid={problema?.campo === posicao || undefined}
+              aria-describedby={problema?.campo === posicao ? idDoProblema : undefined}
             />
           </div>
         ))}
-        <button type="submit" className="botao botao-secundario" disabled={gravando}>
+        <button type="submit" className={principal ? "botao botao-principal" : "botao botao-secundario"} disabled={gravando}>
           {botao}
         </button>
+        {depois}
       </div>
       {problema && (
         <p id={idDoProblema} className="campo-erro">

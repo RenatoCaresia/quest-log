@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { contaComDuna, esperarGravar, mudarStatusPara } from "./apoio/backlog";
+import { concluirPelaFicha, contaComDuna, esperarGravar, mudarStatusPara } from "./apoio/backlog";
 
 // XP e níveis (QL-05): docs/features/ql-05-xp-e-niveis.feature. A busca é simulada; o XP é
 // gravado de verdade pelo gatilho do Supabase local, junto com cada mudança no backlog.
@@ -80,7 +80,8 @@ test("xp: concluir e dar a primeira nota dão XP, e desmarcar pede confirmação
   });
 
   await test.step("concluir de novo devolve o XP da conclusão, sem contar em dobro", async () => {
-    await esperarGravar(page, () => mudarStatusPara(page, "Concluído"));
+    // Em andamento, concluir é pelo botão da ficha, que pergunta antes (decidido em 08/12/2026).
+    await esperarGravar(page, () => concluirPelaFicha(page, "Concluir livro"));
     await expect(avisoDeXp(page)).toHaveText("+1.500 XP, Você chegou ao nível 2");
     await page.reload();
     await conferirOChip(page, 2, "1.500");

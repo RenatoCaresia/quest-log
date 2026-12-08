@@ -1188,11 +1188,79 @@ body {
     }
   }
 
-  /* O progresso do livro ou da série (QL-10). A barra usa a cor da mídia, e o número vai ao lado. */
+  /* O progresso do livro ou da série (QL-10, versão B de 08/12/2026): uma caixa com onde a
+     pessoa parou e o próximo avanço. A barra e o ponto de retomada usam a cor da mídia. */
   .progresso {
     display: flex;
     flex-direction: column;
+    gap: var(--espaco-4);
+    padding: var(--espaco-4);
+    border-radius: 16px;
+    background-color: var(--color-superficie);
+  }
+
+  @media (min-width: 768px) {
+    .progresso {
+      padding: var(--espaco-6);
+    }
+  }
+
+  .progresso-onde {
+    color: var(--cor-da-midia, var(--color-creme));
+  }
+
+  /* O aviso do último registro, com o Desfazer ao lado. */
+  .aviso-de-registro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-2) var(--espaco-3);
+    margin: 0;
+    padding: var(--espaco-1) var(--espaco-1) var(--espaco-1) var(--espaco-4);
+    border-radius: 12px;
+    background-color: var(--color-superficie-2);
+    font-size: var(--text-item);
+  }
+
+  /* Antes de concluir, a ficha pergunta: uma caixa com a borda da cor da mídia. */
+  .pergunta-de-concluir {
+    display: flex;
+    flex-direction: column;
     gap: var(--espaco-3);
+    padding: var(--espaco-4);
+    border: 2px solid var(--cor-da-midia, var(--color-borda-forte));
+    border-radius: 16px;
+  }
+
+  .pergunta-de-concluir h3:focus-visible {
+    outline: 3px solid var(--color-jogo);
+    outline-offset: 4px;
+  }
+
+  /* Um botão com cara de link, para as ações discretas (Desfazer, Cancelar, Corrigir o total). */
+  .botao-texto {
+    min-height: 44px;
+    padding: 0 var(--espaco-3);
+    border: 0;
+    background: none;
+    color: var(--color-creme);
+    font-weight: 700;
+    font-size: var(--text-item);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+
+  .botao-texto:focus-visible {
+    outline: 3px solid var(--color-jogo);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  .botao-texto:disabled {
+    opacity: 0.5;
+    cursor: default;
   }
 
   .progresso-barra {

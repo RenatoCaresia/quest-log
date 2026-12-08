@@ -1,16 +1,22 @@
 // O que a tela escreve sobre o progresso (QL-10, docs/features/ql-10-progresso.feature).
 import type { StatusDoItem } from "@/domain/backlog/status";
 import { progressoNoStatus, type ProgressoDoItem } from "@/domain/progresso/progresso";
+import type { Episodio } from "@/domain/progresso/serie";
 
-/** Onde a pessoa está: "página 120 de 352", "página 40" (sem o total) ou "T2 · E5". */
+/** Onde a pessoa está: "Página 120 de 352", "Página 40" (sem o total) ou "T2 E5" (decidido em 08/12/2026). */
 export function textoDoProgresso(progresso: ProgressoDoItem): string {
   if (progresso.midia === "serie") {
     if (progresso.onde === null) return "Nenhum episódio marcado";
-    return `T${progresso.onde.temporada} · E${progresso.onde.episodio}`;
+    return textoDoEpisodio(progresso.onde);
   }
   if (progresso.pagina === null) return "Nenhuma página registrada";
-  const pagina = `página ${numero(progresso.pagina)}`;
+  const pagina = `Página ${numero(progresso.pagina)}`;
   return progresso.totalDePaginas === null ? pagina : `${pagina} de ${numero(progresso.totalDePaginas)}`;
+}
+
+/** O episódio da série: "T2 E5". */
+export function textoDoEpisodio({ temporada, episodio }: Episodio): string {
+  return `T${temporada} E${episodio}`;
 }
 
 /**

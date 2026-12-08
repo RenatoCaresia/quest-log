@@ -1,8 +1,8 @@
 // O que as Server Actions do progresso decidem antes de gravar (QL-10), sem o banco nem as
 // fontes: quando buscar os números na fonte e se eles cabem no progresso que o item já tem.
-import { totalValido } from "@/domain/progresso/livro";
+import { paginaValida, totalValido } from "@/domain/progresso/livro";
 import type { ProgressoDoItem } from "@/domain/progresso/progresso";
-import type { EpisodiosPorTemporada } from "@/domain/progresso/serie";
+import { EPISODIOS_NO_MAXIMO, TEMPORADAS_NO_MAXIMO, episodioValido, type EpisodiosPorTemporada } from "@/domain/progresso/serie";
 import type { NumerosDoProgresso } from "./numeros";
 
 /** O livro ainda sem o total, ou a série ainda sem os episódios: vale buscar na fonte. */
@@ -31,4 +31,36 @@ export function episodiosDaSerie(progresso: ProgressoDoItem | null, numeros: Num
   if (progresso?.midia !== "serie") return [];
   if (progresso.episodios.length > 0) return progresso.episodios;
   return numeros !== null && "episodios_por_temporada" in numeros ? numeros.episodios_por_temporada : [];
+}
+
+/** O que o Desfazer grava: a página e o total do livro, ou o episódio da série. null apaga. */
+export type CamposParaVoltar =
+  | { pagina: number | null; total_de_paginas: number | null }
+  | { temporada: number | null; episodio: number | null };
+
+/**
+ * O Desfazer da ficha (decidido em 08/12/2026): os campos que voltam o item ao progresso de
+ * antes do último registro, ou null se esse progresso não vale para o item. Voltar desconta do
+ * ano, como corrigir para trás; o banco confere de novo.
+ */
+export function camposParaVoltar(atual: ProgressoDoItem | null, antes: ProgressoDoItem): CamposParaVoltar | null {
+  if (atual === null || atual.midia !== antes.midia) return null;
+  if (antes.midia === "livro") {
+    const { pagina, totalDePaginas } = antes;
+    if (totalDePaginas !== null && !totalValido(totalDePaginas, pagina)) return null;
+    if (pagina !== null && !paginaValida(pagina, totalDePaginas)) return null;
+    return { pagina, total_de_paginas: totalDePaginas };
+  }
+  const { onde } = antes;
+  if (onde === null) return { temporada: null, episodio: null };
+  if (typeof onde !== "object") return null;
+  // Sem os episódios do TMDB, vale qualquer temporada e episódio dentro dos máximos.
+  const episodios = atual.midia === "serie" && atual.episodios.length > 0 ? atual.episodios : semOsEpisodios(onde.temporada);
+  return episodioValido(onde, episodios) ? { temporada: onde.temporada, episodio: onde.episodio } : null;
+}
+
+/** Uma série de mentira com o máximo de episódios até a temporada pedida, para conferir os limites. */
+function semOsEpisodios(temporada: number): EpisodiosPorTemporada {
+  if (!Number.isInteger(temporada) || temporada < 1 || temporada > TEMPORADAS_NO_MAXIMO) return [];
+  return Array.from({ length: temporada }, () => EPISODIOS_NO_MAXIMO);
 }

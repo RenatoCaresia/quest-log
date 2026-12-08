@@ -6,11 +6,12 @@ import { revalidatePath } from "next/cache";
 import { notaValida } from "@/domain/backlog/nota";
 import { STATUS, type StatusDoItem } from "@/domain/backlog/status";
 import { paginaValida, totalValido } from "@/domain/progresso/livro";
+import type { ProgressoDoItem } from "@/domain/progresso/progresso";
 import { episodioValido, maisUmEpisodio } from "@/domain/progresso/serie";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
 import { gravarMedindoOXp, type MudancaDeXp } from "@/lib/progressao/servidor";
 import { numerosDaFonte, type AmbienteDosNumeros, type NumerosDoProgresso } from "@/lib/progresso/numeros";
-import { episodiosDaSerie, faltamOsNumeros, numerosQueCabem } from "@/lib/progresso/registrar";
+import { camposParaVoltar, episodiosDaSerie, faltamOsNumeros, numerosQueCabem } from "@/lib/progresso/registrar";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import type { ResultadoDeAdicionar } from "./adicionar";
 import type { ItemDoBacklog } from "./lista";
@@ -106,6 +107,22 @@ export async function maisUmEpisodioDoItem(idNaFonte: string): Promise<RespostaD
   return gravarEpisodio(supabase, idNaFonte, { ...proximo, ...numeros });
 }
 
+/**
+ * O Desfazer da ficha (decidido em 08/12/2026): volta o item ao progresso de antes do último
+ * registro. Voltar desconta do ano, como corrigir para trás, e o banco confere de novo.
+ */
+export async function voltarOProgressoDoItem(idNaFonte: string, antes: ProgressoDoItem): Promise<RespostaDoProgresso> {
+  if (typeof antes !== "object" || antes === null) return { erro: ERRO_DE_DESFAZER };
+  const supabase = await criarClienteDoServidor();
+  const item = await itemDeQuemEntrou(supabase, idNaFonte);
+  const campos = camposParaVoltar(item?.progresso ?? null, antes);
+  if (campos === null) return { erro: ERRO_DE_DESFAZER };
+  const gravou = await registrarProgresso(supabase, idNaFonte, campos);
+  if (!gravou) return { erro: ERRO_DE_DESFAZER };
+  revalidatePath("/backlog", "layout");
+  return {};
+}
+
 async function gravarEpisodio(
   supabase: Cliente,
   idNaFonte: string,
@@ -147,3 +164,4 @@ const ERRO_DA_NOTA = "Não deu para salvar a nota agora. Tente de novo.";
 const ERRO_DO_FAVORITO = "Não deu para mudar o favorito agora. Tente de novo.";
 const ERRO_DA_PAGINA = "Não deu para salvar a página agora. Tente de novo.";
 const ERRO_DO_EPISODIO = "Não deu para salvar o episódio agora. Tente de novo.";
+const ERRO_DE_DESFAZER = "Não deu para desfazer agora. Tente de novo.";

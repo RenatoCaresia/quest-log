@@ -80,6 +80,16 @@ export async function mudarStatusPara(page: Page, opcao: string) {
   await page.getByRole("list", { name: "Mudar para" }).getByRole("button", { name: opcao }).click();
 }
 
+/**
+ * Conclui um item em andamento pela ficha: o botão "Concluir livro" e, na pergunta, o que
+ * confirma com o XP (decidido em 08/12/2026). Em andamento, a lista de status não conclui.
+ */
+export async function concluirPelaFicha(page: Page, botao: string) {
+  await page.getByRole("button", { name: botao, exact: true }).click();
+  const pergunta = page.getByRole("region", { name: /^Concluir .*\?$/ });
+  await pergunta.getByRole("button", { name: new RegExp(`^${botao} · \\+`) }).click();
+}
+
 /** Desmarca a conclusão pela página do item, confirmando na pergunta (QL-05), e espera gravar. */
 export async function desmarcarAConclusao(page: Page) {
   await mudarStatusPara(page, "Desmarcar conclusão");

@@ -9,11 +9,11 @@ const serie = (onde: { temporada: number; episodio: number } | null): ProgressoD
 // Critérios em docs/features/ql-10-progresso.feature.
 describe("textoDoProgresso", () => {
   it.each<[string, ProgressoDoItem, string]>([
-    ["LivroComOTotal_PaginaDeTotal", livro(120, 352), "página 120 de 352"],
-    ["LivroSemOTotal_SoAPagina", livro(40, null), "página 40"],
+    ["LivroComOTotal_PaginaDeTotal", livro(120, 352), "Página 120 de 352"],
+    ["LivroSemOTotal_SoAPagina", livro(40, null), "Página 40"],
     ["LivroSemPagina_NenhumaPagina", livro(null, 352), "Nenhuma página registrada"],
-    ["TotalComMilhar_ComPonto", livro(120, 10_000), "página 120 de 10.000"],
-    ["Serie_TemporadaEEpisodio", serie({ temporada: 2, episodio: 5 }), "T2 · E5"],
+    ["TotalComMilhar_ComPonto", livro(120, 10_000), "Página 120 de 10.000"],
+    ["Serie_TemporadaEEpisodio", serie({ temporada: 2, episodio: 5 }), "T2 E5"],
     ["SerieSemProgresso_NenhumEpisodio", serie(null), "Nenhum episódio marcado"],
   ])("textoDoProgresso_%s", (_cenario, progresso, esperado) => {
     // Act

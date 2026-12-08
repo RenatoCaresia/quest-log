@@ -5,7 +5,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(103);
+select plan(105);
 
 insert into auth.users (id, email) values
   ('a0a0a0a0-0000-4000-8000-00000000000a', 'ana@teste.quest'),
@@ -306,6 +306,9 @@ select pg_temp.livro_da_ana('em_andamento', 120, 352);
 select is(pg_temp.eventos_de($$update public.itens_do_backlog set pagina = 200$$), 'pagina:80', 'avançar conta a diferença');
 select pg_temp.livro_da_ana('em_andamento', 200, 352);
 select is(pg_temp.eventos_de($$update public.itens_do_backlog set pagina = 150$$), 'pagina:-50', 'voltar desconta');
+-- O Desfazer do primeiro registro apaga o progresso (decidido em 08/12/2026).
+select pg_temp.livro_da_ana('em_andamento', 40, 352);
+select is(pg_temp.eventos_de($$update public.itens_do_backlog set pagina = null$$), 'pagina:-40', 'apagar a página desconta tudo');
 select pg_temp.livro_da_ana('em_andamento', 120, 352);
 select is(pg_temp.eventos_de($$update public.itens_do_backlog set total_de_paginas = 410$$), '', 'corrigir o total não conta nada');
 select pg_temp.livro_da_ana('em_andamento', null, null);
@@ -324,6 +327,11 @@ select is(
 );
 select pg_temp.serie_da_ana('em_andamento', 2, 5, '{10,8}');
 select is(pg_temp.eventos_de($$update public.itens_do_backlog set episodio = 6$$), 'episodio:1', 'mais um episódio conta 1');
+select pg_temp.serie_da_ana('em_andamento', 1, 1, '{10,8}');
+select is(
+  pg_temp.eventos_de($$update public.itens_do_backlog set temporada = null, episodio = null$$), 'episodio:-1',
+  'apagar o episódio desconta tudo'
+);
 select pg_temp.serie_da_ana('em_andamento', 2, 5, '{10,8}');
 select is(
   pg_temp.eventos_de($$update public.itens_do_backlog set temporada = 1, episodio = 3$$), 'episodio:-12',
