@@ -87,6 +87,17 @@ export async function esperarOTitulo(page: Page) {
   await expect(page).toHaveTitle(/\S/);
 }
 
+/**
+ * Espera o efeito de fita da troca de tela acabar antes de passar o axe. Depois de uma troca, o
+ * "▶ PLAY" (EfeitoDeTroca) passa 0,6 s por cima da página, esmaecendo, e o axe olharia as letras
+ * no meio do caminho.
+ */
+export async function esperarOEfeitoDaFita(page: Page) {
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll(".osd-play, .faixa-de-tracking")].every((efeito) => efeito.getAnimations().every((animacao) => animacao.playState === "finished")),
+  );
+}
+
 /** Abre a lista de status da página do item e escolhe uma opção. */
 export async function mudarStatusPara(page: Page, opcao: string) {
   await page.getByRole("button", { name: "Mudar status" }).click();

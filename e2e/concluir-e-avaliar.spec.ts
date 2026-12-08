@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { contaComOsItens, esperarGravar, esperarOTitulo, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
+import { contaComOsItens, esperarGravar, esperarOEfeitoDaFita, esperarOTitulo, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
 
 // Concluir e avaliar pela ficha: docs/features/ql-04-concluir-e-avaliar.feature. A tarefa
 // principal: "Terminei um filme, quero dar nota 4,5 e encontrá-lo novamente na estante". A busca
@@ -15,6 +15,7 @@ const notaDoPublico = (page: Page) => page.getByRole("article").getByText(/^Nota
 const concluido = (page: Page) => page.getByRole("article").getByText(/^Concluído · em \d/);
 
 async function semViolacoes(page: Page) {
+  await esperarOEfeitoDaFita(page);
   await esperarOTitulo(page);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
@@ -126,6 +127,43 @@ async function contornoVisivel(alvo: Locator) {
   });
   expect(contorno).not.toBe("none");
 }
+
+test("concluir: na volta ao Backlog, o aviso diz para onde Matrix foi, uma vez só", async ({ page }) => {
+  test.slow();
+  await matrixAssistindo(page);
+  const aviso = page.getByRole("status").filter({ hasText: "Matrix foi para Concluídos" });
+
+  await test.step("pelo Backlog filtrado por Em andamento, a ficha conclui Matrix", async () => {
+    await page.goto("/backlog?status=em_andamento");
+    await page.getByRole("link", { name: /^Matrix, filme/ }).click();
+    await expect(page).toHaveURL(/\/backlog\/tmdb-filme-603\?status=em_andamento$/);
+    await page.getByRole("button", { name: "Marcar como assistido", exact: true }).click();
+    await esperarGravar(page, () => page.getByRole("button", { name: "Marcar como assistido · +500 XP" }).click());
+    await expect(page.getByRole("heading", { name: "Filme concluído" })).toBeVisible();
+  });
+
+  await test.step("o ← Backlog volta ao filtro, com o aviso no lugar de Matrix", async () => {
+    // O "← Backlog" da página, e não o da barra do app, que leva ao Backlog sem filtros.
+    await page.getByRole("main").getByRole("link", { name: "Backlog", exact: true }).click();
+    await expect(page).toHaveURL(/\/backlog\?status=em_andamento$/);
+    await expect(aviso).toBeVisible();
+    await expect(page.getByRole("link", { name: /^Matrix, filme/ })).toHaveCount(0);
+    await semViolacoes(page);
+  });
+
+  await test.step("Ver nos concluídos abre o Backlog filtrado por Concluído, com Matrix lá", async () => {
+    await aviso.getByRole("link", { name: "Ver nos concluídos" }).click();
+    await expect(page).toHaveURL(/\/backlog\?status=concluido$/);
+    await expect(page.getByRole("link", { name: /^Matrix, filme/ })).toBeVisible();
+    await expect(aviso).toHaveCount(0);
+  });
+
+  await test.step("ao recarregar, o aviso não aparece de novo", async () => {
+    await page.reload();
+    await expect(page.getByRole("link", { name: /^Matrix, filme/ })).toBeVisible();
+    await expect(page.getByText("Matrix foi para Concluídos")).toHaveCount(0);
+  });
+});
 
 test("concluir: a nota do público vem da fonte, à parte da sua, e não muda quando você dá a sua", async ({ page }) => {
   test.slow();
