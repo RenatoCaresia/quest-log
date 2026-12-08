@@ -6,6 +6,7 @@ import { buscarItem } from "@/lib/backlog/servidor";
 import { detalheDaCapa } from "@/lib/busca/tela";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { CapaVhs } from "../../busca/CapaVhs";
+import { LembrarConclusao } from "../AvisoDaVolta";
 import { INFO_DAS_MIDIAS } from "../../busca/midias";
 import { Coracao } from "../Coracao";
 import { StatusComData } from "../StatusComData";
@@ -56,6 +57,8 @@ async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "pa
   const detalhe = detalheDaCapa(item);
   return (
     <article className="pagina-do-item" style={{ "--cor-da-midia": info.cor } as CSSProperties}>
+      {/* Concluído agora, por qualquer caminho: o Backlog ou o Início avisam na volta. */}
+      <LembrarConclusao id={item.id} titulo={item.titulo} status={item.status} />
       <div className="pagina-do-item-capa">
         <CapaVhs resultado={item} />
       </div>

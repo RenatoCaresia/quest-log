@@ -1174,6 +1174,36 @@ body {
     color: var(--color-creme);
   }
 
+  /* Na volta da ficha, no Backlog e no Início: "Matrix foi para Concluídos", com o link. */
+  .aviso-da-volta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--espaco-4);
+    margin: 0;
+    padding: var(--espaco-1) var(--espaco-4);
+    border: 1px solid var(--color-borda-forte);
+    border-radius: 12px;
+    background: var(--color-superficie);
+    color: var(--color-creme);
+    font-size: var(--text-item);
+  }
+
+  .aviso-da-volta-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    color: var(--color-creme);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .aviso-da-volta-link:focus-visible {
+    outline: 3px solid var(--color-creme);
+    outline-offset: 2px;
+  }
+
   .pagina-do-item {
     display: grid;
     grid-template-columns: 120px minmax(0, 1fr);
