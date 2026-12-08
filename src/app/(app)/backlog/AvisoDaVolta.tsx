@@ -34,28 +34,67 @@ export function LembrarConclusao({ id, titulo, status }: { id: string; titulo: s
  * leitor de tela anunciar o aviso quando ele aparece.
  */
 export function AvisoDaVolta() {
-  // A sessão do navegador só existe nele: o HTML do servidor vem sem o aviso, e o navegador o
-  // põe logo depois de hidratar, sem diferença entre os dois.
-  const noNavegador = useSyncExternalStore(semMudancas, () => true, () => false);
-  return <div role="status">{noNavegador && <AvisoTirado />}</div>;
-}
-
-const semMudancas = () => () => {};
-
-function AvisoTirado() {
-  // Tirar da sessão é o que faz o aviso aparecer uma vez só. O React guarda o primeiro valor.
-  const [concluido, setConcluido] = useState<ConcluidoAgora | null>(tirarConcluido);
+  const [aviso] = useState(criarAviso);
+  // O HTML do servidor vem sem o aviso (a sessão só existe no navegador), e o navegador o põe
+  // logo depois de hidratar, sem diferença entre os dois.
+  const concluido = useSyncExternalStore(aviso.assinar, aviso.ler, semAviso);
   return (
-    <>
+    <div role="status">
       {concluido && (
         <p className="aviso-da-volta">
           <span>{textoDoAvisoDaVolta(concluido.titulo)}</span>
           {/* No Backlog, o link só troca o filtro: o aviso sai, porque já levou ao lugar. */}
-          <Link href={ENDERECO_DOS_CONCLUIDOS} className="aviso-da-volta-link" onClick={() => setConcluido(null)}>
+          <Link href={ENDERECO_DOS_CONCLUIDOS} className="aviso-da-volta-link" onClick={aviso.dispensar}>
             Ver nos concluídos
           </Link>
         </p>
       )}
-    </>
+    </div>
   );
+}
+
+const semAviso = () => null;
+
+/**
+ * O aviso de uma página. Com o cacheComponents, o Next não desmonta a página ao sair: ele a
+ * guarda escondida (o <Activity> do React) e a mostra de novo na volta, com o mesmo estado. O
+ * que roda de novo a cada volta é a assinatura, então é nela que a sessão é lida: o título
+ * concluído desde a última vez, ou nada, e o aviso da visita anterior sai.
+ */
+function criarAviso() {
+  let concluido: ConcluidoAgora | null = null;
+  let avisar = () => {};
+  return {
+    assinar(novoAvisar: () => void) {
+      avisar = novoAvisar;
+      concluido = tirarNestaPassada();
+      avisar();
+      return () => {
+        // A página saiu da tela: o aviso já foi visto.
+        concluido = null;
+        avisar = () => {};
+      };
+    },
+    ler: () => concluido,
+    dispensar() {
+      concluido = null;
+      avisar();
+    },
+  };
+}
+
+/**
+ * O que saiu da sessão nesta mesma passada do React. No modo estrito do desenvolvimento, ele
+ * assina, desfaz e assina de novo de uma vez só: a segunda assinatura precisa achar o mesmo aviso.
+ */
+let tiradoNestaPassada: ConcluidoAgora | null | undefined;
+
+function tirarNestaPassada(): ConcluidoAgora | null {
+  if (tiradoNestaPassada === undefined) {
+    tiradoNestaPassada = tirarConcluido();
+    queueMicrotask(() => {
+      tiradoNestaPassada = undefined;
+    });
+  }
+  return tiradoNestaPassada;
 }
