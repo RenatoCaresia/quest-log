@@ -161,7 +161,10 @@ test("concluir: no celular, deslizar o dedo pelas estrelas dá meia estrela", as
   await page.goto(`/backlog/${MATRIX.id}`);
   await esperarGravar(page, () => mudarStatusPara(page, "Concluído"));
 
+  // O mouse do Playwright pode ter parado em cima das estrelas, e a prévia mostraria o número.
+  await page.mouse.move(0, 0);
   const faixa = page.locator(".dar-nota-estrelas");
+  await expect(nota(page).locator(".dar-nota-numero")).toHaveCount(0);
   const caixa = await faixa.boundingBox();
   if (!caixa) throw new Error("A faixa das estrelas não apareceu.");
 
@@ -169,14 +172,6 @@ test("concluir: no celular, deslizar o dedo pelas estrelas dá meia estrela", as
     expect(caixa.height).toBeGreaterThanOrEqual(44);
   });
 
-  await test.step("as estrelas e o número cabem na tela, na mesma linha", async () => {
-    const largura = page.viewportSize()?.width ?? 0;
-    const numero = await nota(page).locator(".dar-nota-numero").boundingBox();
-    if (!numero) throw new Error("O número da nota não apareceu.");
-    expect(caixa.x + caixa.width).toBeLessThanOrEqual(largura);
-    expect(numero.x + numero.width).toBeLessThanOrEqual(largura);
-    expect(numero.y).toBeLessThan(caixa.y + caixa.height);
-  });
 
   await test.step("deslizar até a metade da quinta estrela mostra 4,5, e soltar grava", async () => {
     // O Playwright não desliza o dedo: o protocolo do Chromium manda os toques de verdade.
@@ -192,5 +187,18 @@ test("concluir: no celular, deslizar o dedo pelas estrelas dá meia estrela", as
     await expect(nota(page).getByRole("status")).toHaveText("Nota salva+200 XP");
     await page.reload();
     await expect(nota(page).getByRole("radio", { name: "4 estrelas e meia" })).toBeChecked();
+  });
+
+  await test.step("com o número, a faixa fica do mesmo tamanho, e os dois cabem na tela, na mesma linha", async () => {
+    // A faixa sem nota foi medida antes do dedo: se o número tomasse espaço ao aparecer, as
+    // estrelas encolheriam debaixo do dedo no primeiro toque.
+    const largura = page.viewportSize()?.width ?? 0;
+    const faixaComNumero = await faixa.boundingBox();
+    const numero = await nota(page).locator(".dar-nota-numero").boundingBox();
+    if (!faixaComNumero || !numero) throw new Error("A faixa ou o número da nota não apareceu.");
+    expect(faixaComNumero.width).toBeCloseTo(caixa.width, 0);
+    expect(faixaComNumero.x + faixaComNumero.width).toBeLessThanOrEqual(largura);
+    expect(numero.x + numero.width).toBeLessThanOrEqual(largura);
+    expect(numero.y).toBeLessThan(faixaComNumero.y + faixaComNumero.height);
   });
 });
