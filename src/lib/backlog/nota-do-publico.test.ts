@@ -43,7 +43,7 @@ function twitchEntregaToken(token = "token-da-twitch") {
   return http.post(TWITCH, () => HttpResponse.json({ access_token: token, expires_in: 5_000_000, token_type: "bearer" }));
 }
 
-beforeAll(() => servidor.listen({ onUnhandledRequest: "error" }));
+beforeAll(() => servidor.listen({ onUnhandledFrame: "error" }));
 afterEach(() => servidor.resetHandlers());
 afterAll(() => servidor.close());
 

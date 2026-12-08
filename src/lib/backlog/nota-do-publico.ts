@@ -51,8 +51,8 @@ export function notaDaOpenLibrary(resposta: NotaDaOpenLibrary): number | null {
   return notaDoPublico(livro?.ratings_average, livro?.ratings_count, 5);
 }
 
-/** De onde vem a nota de cada mídia, escrito como a ficha mostra. */
-export const FONTE_DA_NOTA: Record<Midia, string> = { filme: "TMDB", serie: "TMDB", jogo: "IGDB", livro: "Open Library" };
+/** De onde vem a nota de cada mídia, com a preposição, como a ficha mostra: "4,1 no TMDB". */
+export const FONTE_DA_NOTA: Record<Midia, string> = { filme: "no TMDB", serie: "no TMDB", jogo: "no IGDB", livro: "na Open Library" };
 
 /** A nota que a ficha mostra: as estrelas, null com menos de 5 avaliações, ou a fonte fora do ar. */
 export type NotaDoPublicoNaFicha = number | null | "indisponivel";

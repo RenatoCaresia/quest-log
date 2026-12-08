@@ -1794,6 +1794,25 @@ body {
     font-variant-numeric: tabular-nums;
   }
 
+  /* A nota do público, que vem da fonte, à parte da "Sua nota": "Nota do público: ★ 4,1 no TMDB". */
+  .nota-do-publico {
+    margin: 0;
+    color: var(--color-texto-2);
+    font-size: var(--text-corpo);
+  }
+
+  .nota-do-publico-numero {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--color-creme);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nota-do-publico-estrela {
+    fill: var(--color-estrela);
+  }
+
   /* "Opcional", "Salvando…" e "Nota salva", com o XP da primeira nota. */
   .dar-nota-situacao {
     display: flex;
