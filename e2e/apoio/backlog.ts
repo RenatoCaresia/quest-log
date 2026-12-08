@@ -84,12 +84,12 @@ export async function mudarStatusPara(page: Page, opcao: string) {
 }
 
 /**
- * Conclui um item em andamento pela ficha: o botão "Concluir livro" e, na pergunta, o que
+ * Conclui um item em andamento pela ficha: o botão "Marcar como lido" e, na pergunta, o que
  * confirma com o XP (decidido em 08/12/2026). Em andamento, a lista de status não conclui.
  */
 export async function concluirPelaFicha(page: Page, botao: string) {
   await page.getByRole("button", { name: botao, exact: true }).click();
-  const pergunta = page.getByRole("region", { name: /^Concluir .*\?$/ });
+  const pergunta = page.getByRole("region", { name: /^Marcar .* como .*\?$/ });
   await pergunta.getByRole("button", { name: new RegExp(`^${botao} · \\+`) }).click();
 }
 

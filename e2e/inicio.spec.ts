@@ -147,7 +147,7 @@ test("início: o card abre a ficha, e voltar mostra o progresso e o nível novos
 
   await test.step("concluir pela ficha tira a série do Início, e o nível sobe", async () => {
     await cards(page).filter({ hasText: /^Duna: A Profecia/ }).click();
-    await esperarGravar(page, () => concluirPelaFicha(page, "Concluir série"));
+    await esperarGravar(page, () => concluirPelaFicha(page, "Marcar como assistida"));
     await voltarAoInicio(page);
     await expect(page.getByRole("heading", { name: "Nada em andamento" })).toBeVisible();
     // O chip da barra também mostra o XP: a conferência fica na caixa do nível.
