@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { concluirPelaFicha, contaComOsItens, esperarGravar, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
+import { concluirPelaFicha, contaComOsItens, esperarGravar, esperarOTitulo, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
 
 // O Início (QL-08, versão B de 08/12/2026): docs/features/ql-08-inicio-e-perfil.feature. A busca
 // é simulada; os números do progresso vêm das fontes falsas (e2e/apoio/fontes-falsas.mjs), e
@@ -26,6 +26,7 @@ async function semViolacoes(page: Page) {
   await page.waitForFunction(() =>
     [...document.querySelectorAll(".osd-play, .faixa-de-tracking")].every((efeito) => efeito.getAnimations().every((animacao) => animacao.playState === "finished")),
   );
+  await esperarOTitulo(page);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
 }

@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { concluirPelaFicha, contaComDuna, esperarGravar, mudarStatusPara } from "./apoio/backlog";
+import { concluirPelaFicha, contaComDuna, esperarGravar, esperarOTitulo, mudarStatusPara } from "./apoio/backlog";
 
 // XP e níveis (QL-05): docs/features/ql-05-xp-e-niveis.feature. A busca é simulada; o XP é
 // gravado de verdade pelo gatilho do Supabase local, junto com cada mudança no backlog.
@@ -19,6 +19,7 @@ async function conferirOChip(page: Page, nivel: number, xp: string) {
 }
 
 async function semViolacoes(page: Page) {
+  await esperarOTitulo(page);
   const axe = await new AxeBuilder({ page }).withTags(REGRAS).analyze();
   expect(axe.violations.map((violacao) => violacao.id)).toEqual([]);
 }

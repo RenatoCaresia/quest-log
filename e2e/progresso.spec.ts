@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { contaComOsItens, esperarGravar, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
+import { contaComOsItens, esperarGravar, esperarOTitulo, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
 
 // O progresso dentro do item (QL-10, com a ficha da versão B de 08/12/2026):
 // docs/features/ql-10-progresso.feature. A busca é simulada; os números do progresso vêm das
@@ -30,6 +30,7 @@ async function preencher(caixa: ReturnType<typeof doLivro>, campos: Record<strin
 }
 
 async function semViolacoes(page: Page) {
+  await esperarOTitulo(page);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
 }

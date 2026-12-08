@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { contaComOsItens, esperarGravar, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
+import { contaComOsItens, esperarGravar, esperarOTitulo, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
 
 // Concluir e avaliar pela ficha: docs/features/ql-04-concluir-e-avaliar.feature. A tarefa
 // principal: "Terminei um filme, quero dar nota 4,5 e encontrá-lo novamente na estante". A busca
@@ -12,6 +12,7 @@ const nota = (page: Page) => page.getByRole("group", { name: "Sua nota" });
 const concluido = (page: Page) => page.getByRole("article").getByText(/^Concluído · em \d/);
 
 async function semViolacoes(page: Page) {
+  await esperarOTitulo(page);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
 }
