@@ -127,6 +127,7 @@ Rode o que a mudança toca antes de subir. O CI confere tudo de novo em cada PR.
   - **QL-05 (XP e níveis):** concluída em 07/12/2026, em dois PRs: o domínio e o banco (#101) e a tela (#102).
   - **QL-10 (progresso dentro do item):** concluída em 07/12/2026, em dois PRs: o domínio e o banco (#103) e a tela, com os números do TMDB e da Open Library e o progresso no card (#104).
   - **Versão B do protótipo Início → ficha (decidida em 08/12/2026):** a ficha da QL-10 (#107) e a primeira fatia da QL-08, com o "Continue de onde parou" e o nível no Início (#108).
+  - **Ajuste de concluir e avaliar pela ficha (decidido em 08/12/2026):** o verbo de cada mídia, o resultado no lugar do botão e a nota com o número, o "Salvando…" e o dedo (#110), e a nota do público da fonte com o aviso na volta (#111).
   - **A seguir:** a QL-11 (em alta na busca).
 - **Sprint 4:** QL-06 (conquistas) e QL-07 (side quests e metas).
 - **Sprint 5:** QL-08 (Início e Perfil) e QL-09 (stories).
