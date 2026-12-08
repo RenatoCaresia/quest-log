@@ -2,7 +2,7 @@
 // episódio em que a pessoa está. Os episódios de cada temporada vêm do TMDB, sem os
 // especiais (a temporada 0). O banco confere as mesmas regras (supabase/migrations/20261207190000_progresso.sql).
 
-/** Onde a pessoa está na série: "T2 · E5". As temporadas e os episódios começam em 1. */
+/** Onde a pessoa está na série: "T2 E5". As temporadas e os episódios começam em 1. */
 export type Episodio = { temporada: number; episodio: number };
 
 /**

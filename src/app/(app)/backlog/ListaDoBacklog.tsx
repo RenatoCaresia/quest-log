@@ -79,7 +79,7 @@ export function ListaDoBacklog({ itens, consulta = "" }: { itens: readonly ItemD
 }
 
 /**
- * O progresso no card (QL-10): "página 120 de 352" ou "T2 · E5", com uma barra fina, nos
+ * O progresso no card (QL-10): "Página 120 de 352" ou "T2 E5", com uma barra fina, nos
  * mesmos status da página do item e só depois do primeiro registro. É só visual: o nome do
  * link do card já diz o progresso ao leitor de tela.
  */

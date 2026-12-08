@@ -103,15 +103,15 @@ describe("ListaDoBacklog, o progresso no card", () => {
   const card = () => within(screen.getByRole("list", { name: "Seu backlog" })).getByRole("listitem");
 
   it.each<[string, ItemDoBacklog, string, string | null]>([
-    ["LivroLendo_TextoEBarraEm34", comProgresso("em_andamento", { midia: "livro", pagina: 120, totalDePaginas: 352 }), "página 120 de 352", "34%"],
-    ["LivroSemOTotal_SoOTexto", comProgresso("em_andamento", { midia: "livro", pagina: 40, totalDePaginas: null }), "página 40", null],
+    ["LivroLendo_TextoEBarraEm34", comProgresso("em_andamento", { midia: "livro", pagina: 120, totalDePaginas: 352 }), "Página 120 de 352", "34%"],
+    ["LivroSemOTotal_SoOTexto", comProgresso("em_andamento", { midia: "livro", pagina: 40, totalDePaginas: null }), "Página 40", null],
     [
       "SerieAssistindo_TextoEBarraEm83",
       comProgresso("em_andamento", { midia: "serie", onde: { temporada: 2, episodio: 5 }, episodios: [10, 8] }),
-      "T2 · E5",
+      "T2 E5",
       "83%",
     ],
-    ["LivroPausado_TextoEBarra", comProgresso("pausado", { midia: "livro", pagina: 120, totalDePaginas: 352 }), "página 120 de 352", "34%"],
+    ["LivroPausado_TextoEBarra", comProgresso("pausado", { midia: "livro", pagina: 120, totalDePaginas: 352 }), "Página 120 de 352", "34%"],
   ])("listaDoBacklog_%s", (_cenario, item, texto, barra) => {
     // Act
     render(<ListaDoBacklog itens={[item]} />);
@@ -132,7 +132,7 @@ describe("ListaDoBacklog, o progresso no card", () => {
 
     // Assert
     expect(card().querySelector(".item-do-backlog-progresso")).toBeNull();
-    expect(screen.getByRole("link").textContent).not.toMatch(/página/);
+    expect(screen.getByRole("link").textContent).not.toMatch(/página/i);
   });
 
   it("listaDoBacklog_LivroLendo_OLeitorDeTelaOuveOProgressoDepoisDoStatus", () => {
@@ -140,7 +140,7 @@ describe("ListaDoBacklog, o progresso no card", () => {
     render(<ListaDoBacklog itens={[ITENS[0]]} />);
 
     // Assert: o desenho do progresso é escondido, e o nome do link diz o mesmo
-    expect(screen.getByRole("link")).toHaveAccessibleName(/, Lendo · desde 4 de dezembro.*, página 120 de 352$/);
+    expect(screen.getByRole("link")).toHaveAccessibleName(/, Lendo · desde 4 de dezembro.*, Página 120 de 352$/);
     expect(card().querySelector(".item-do-backlog-progresso")).toHaveAttribute("aria-hidden", "true");
   });
 });
