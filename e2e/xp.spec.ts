@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { concluirPelaFicha, contaComDuna, esperarGravar, mudarStatusPara } from "./apoio/backlog";
+import { concluirPelaFicha, contaComDuna, esperarGravar, esperarOTitulo, mudarStatusPara } from "./apoio/backlog";
 
 // XP e níveis (QL-05): docs/features/ql-05-xp-e-niveis.feature. A busca é simulada; o XP é
 // gravado de verdade pelo gatilho do Supabase local, junto com cada mudança no backlog.
@@ -19,6 +19,7 @@ async function conferirOChip(page: Page, nivel: number, xp: string) {
 }
 
 async function semViolacoes(page: Page) {
+  await esperarOTitulo(page);
   const axe = await new AxeBuilder({ page }).withTags(REGRAS).analyze();
   expect(axe.violations.map((violacao) => violacao.id)).toEqual([]);
 }
@@ -44,10 +45,11 @@ test("xp: concluir e dar a primeira nota dão XP, e desmarcar pede confirmação
   });
 
   await test.step("a primeira nota dá 200 XP, e trocar a nota não dá mais", async () => {
+    // O XP da nota aparece junto dela (docs/features/ql-04-concluir-e-avaliar.feature).
     await esperarGravar(page, () => nota.getByRole("radio", { name: "4 estrelas", exact: true }).check());
-    await expect(avisoDeXp(page)).toHaveText("+200 XP");
+    await expect(nota.getByRole("status")).toHaveText("Nota salva+200 XP");
     await esperarGravar(page, () => nota.getByRole("radio", { name: "3 estrelas", exact: true }).check());
-    await expect(avisoDeXp(page)).toHaveCount(0);
+    await expect(nota.getByRole("status")).toHaveText("Nota salva");
     await page.reload();
     await conferirOChip(page, 2, "1.700");
   });
@@ -81,8 +83,11 @@ test("xp: concluir e dar a primeira nota dão XP, e desmarcar pede confirmação
 
   await test.step("concluir de novo devolve o XP da conclusão, sem contar em dobro", async () => {
     // Em andamento, concluir é pelo botão da ficha, que pergunta antes (decidido em 08/12/2026).
-    await esperarGravar(page, () => concluirPelaFicha(page, "Concluir livro"));
-    await expect(avisoDeXp(page)).toHaveText("+1.500 XP, Você chegou ao nível 2");
+    await esperarGravar(page, () => concluirPelaFicha(page, "Marcar como lido"));
+    // O resultado aparece no lugar do botão, com o foco nele, e o leitor de tela ouve o XP.
+    const resultado = page.getByRole("heading", { name: "Livro concluído" });
+    await expect(resultado).toBeFocused();
+    await expect(resultado).toHaveAccessibleDescription("+1.500 XP, Você chegou ao nível 2");
     await page.reload();
     await conferirOChip(page, 2, "1.500");
   });

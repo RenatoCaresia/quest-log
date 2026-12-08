@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { contaComOsItens, esperarGravar, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
+import { contaComOsItens, esperarGravar, esperarOTitulo, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
 
 // O progresso dentro do item (QL-10, com a ficha da versão B de 08/12/2026):
 // docs/features/ql-10-progresso.feature. A busca é simulada; os números do progresso vêm das
@@ -30,6 +30,7 @@ async function preencher(caixa: ReturnType<typeof doLivro>, campos: Record<strin
 }
 
 async function semViolacoes(page: Page) {
+  await esperarOTitulo(page);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
 }
@@ -84,7 +85,7 @@ test("progresso: o livro mostra a página perto do título, desfaz, pergunta na 
     await preencher(doLivro(page), { [PAGINA]: "605" }, "Salvar página", { grava: false });
     const pergunta = page.getByRole("region", { name: "Página 605 é a última. Terminou?" });
     await expect(pergunta.getByRole("heading")).toBeFocused();
-    await expect(pergunta.getByRole("button", { name: "Concluir livro · +1.500 XP" })).toBeVisible();
+    await expect(pergunta.getByRole("button", { name: "Marcar como lido · +1.500 XP" })).toBeVisible();
     await semViolacoes(page);
     await esperarGravar(page, () => pergunta.getByRole("button", { name: "Só salvar a página" }).click());
     await page.reload();
@@ -93,18 +94,18 @@ test("progresso: o livro mostra a página perto do título, desfaz, pergunta na 
   });
 
   await test.step("concluir pela ficha pergunta antes, dá o XP, e o progresso some", async () => {
-    await page.getByRole("button", { name: "Concluir livro", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Concluir Duna?" })).toBeFocused();
+    await page.getByRole("button", { name: "Marcar como lido", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Marcar Duna como lido?" })).toBeFocused();
     await semViolacoes(page);
     await esperarGravar(page, () => concluirPelaFichaNaPergunta(page));
-    await expect(page.getByRole("status").filter({ has: page.locator(".aviso-de-xp") })).toHaveText("+1.500 XP, Você chegou ao nível 2");
+    await expect(page.getByRole("heading", { name: "Livro concluído" })).toHaveAccessibleDescription("+1.500 XP, Você chegou ao nível 2");
     await expect(doLivro(page)).toHaveCount(0);
   });
 });
 
 /** Na pergunta que já está aberta, confirma a conclusão do livro. */
 async function concluirPelaFichaNaPergunta(page: Page) {
-  await page.getByRole("region", { name: "Concluir Duna?" }).getByRole("button", { name: "Concluir livro · +1.500 XP" }).click();
+  await page.getByRole("region", { name: "Marcar Duna como lido?" }).getByRole("button", { name: "Marcar como lido · +1.500 XP" }).click();
 }
 
 test("progresso: o livro sem o número na fonte registra só a página, e o total não fica menor que ela", async ({ page }) => {
@@ -181,7 +182,7 @@ test("progresso: a série mostra o último visto, marca o próximo, desfaz, corr
     await preencher(daSerie(page), { Temporada: "2", Episódio: "7" }, "Salvar correção");
     await daSerie(page).getByRole("button", { name: "Marcar T2 E8 como visto" }).click();
     const pergunta = page.getByRole("region", { name: "T2 E8 é o último episódio. Terminou?" });
-    await expect(pergunta.getByRole("button", { name: "Concluir série · +1.500 XP" })).toBeVisible();
+    await expect(pergunta.getByRole("button", { name: "Marcar como assistida · +1.500 XP" })).toBeVisible();
     await semViolacoes(page);
     await esperarGravar(page, () => pergunta.getByRole("button", { name: "Só marcar o episódio" }).click());
     await expect(daSerie(page).getByText("Você viu o último episódio")).toBeVisible();

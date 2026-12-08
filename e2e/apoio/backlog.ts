@@ -77,6 +77,16 @@ export async function esperarGravar(page: Page, acao: () => Promise<void>) {
   await (await resposta).finished();
 }
 
+/**
+ * Espera a página ter título antes de passar o axe. Depois de uma Server Action, o Next refaz a
+ * página e tira o <title> do <head> para pô-lo de volta. Num computador rápido, as duas coisas
+ * acontecem juntas; num lento, como o do CI, podem cair em momentos diferentes, e o axe veria a
+ * página sem título (a regra document-title).
+ */
+export async function esperarOTitulo(page: Page) {
+  await expect(page).toHaveTitle(/\S/);
+}
+
 /** Abre a lista de status da página do item e escolhe uma opção. */
 export async function mudarStatusPara(page: Page, opcao: string) {
   await page.getByRole("button", { name: "Mudar status" }).click();
@@ -84,12 +94,12 @@ export async function mudarStatusPara(page: Page, opcao: string) {
 }
 
 /**
- * Conclui um item em andamento pela ficha: o botão "Concluir livro" e, na pergunta, o que
+ * Conclui um item em andamento pela ficha: o botão "Marcar como lido" e, na pergunta, o que
  * confirma com o XP (decidido em 08/12/2026). Em andamento, a lista de status não conclui.
  */
 export async function concluirPelaFicha(page: Page, botao: string) {
   await page.getByRole("button", { name: botao, exact: true }).click();
-  const pergunta = page.getByRole("region", { name: /^Concluir .*\?$/ });
+  const pergunta = page.getByRole("region", { name: /^Marcar .* como .*\?$/ });
   await pergunta.getByRole("button", { name: new RegExp(`^${botao} · \\+`) }).click();
 }
 

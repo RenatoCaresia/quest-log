@@ -1233,7 +1233,7 @@ body {
     border-radius: 16px;
   }
 
-  .pergunta-de-concluir h3:focus-visible {
+  .pergunta-de-concluir :is(h2, h3):focus-visible {
     outline: 3px solid var(--color-jogo);
     outline-offset: 4px;
   }
@@ -1756,10 +1756,73 @@ body {
     text-transform: uppercase;
   }
 
+  /* A faixa das estrelas: no celular, o dedo toca ou desliza por ela (pan-y deixa a página
+     rolar para cima e para baixo, e o deslizar de lado fica com as estrelas). */
   .dar-nota-estrelas {
     position: relative;
-    display: inline-flex;
-    align-self: flex-start;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 48px;
+    touch-action: pan-y;
+  }
+
+  /* As estrelas e o número lado a lado. No celular, a coluna ao lado da capa é estreita: as
+     estrelas encolhem com ela (até 48 px cada), e a faixa continua com 48 px de altura. */
+  .dar-nota-linha {
+    display: grid;
+    grid-template-columns: minmax(0, 240px) auto;
+    align-items: center;
+    column-gap: var(--espaco-3);
+  }
+
+  .dar-nota-estrelas .estrelas {
+    width: 100%;
+  }
+
+  .dar-nota-estrelas .estrela {
+    width: 20%;
+    height: auto;
+  }
+
+  /* O número ao lado das estrelas: "4,5". */
+  .dar-nota-numero {
+    min-width: 3ch;
+    color: var(--color-creme);
+    font-size: var(--text-subtitulo);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* "Opcional", "Salvando…" e "Nota salva", com o XP da primeira nota. */
+  .dar-nota-situacao {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-2) var(--espaco-3);
+    min-height: 24px;
+    color: var(--color-texto-2);
+    font-size: var(--text-detalhe);
+  }
+
+  .dar-nota-situacao .aviso-de-xp {
+    padding: var(--espaco-1) var(--espaco-3);
+  }
+
+  /* "Filme concluído" e o XP, no lugar do botão de concluir. */
+  .resultado-de-concluir {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-3) var(--espaco-4);
+    padding: var(--espaco-4);
+    border: 2px solid var(--cor-da-midia, var(--color-borda-forte));
+    border-radius: 16px;
+  }
+
+  .resultado-de-concluir h2:focus-visible {
+    outline: 3px solid var(--color-jogo);
+    outline-offset: 4px;
   }
 
   .dar-nota .estrelas {

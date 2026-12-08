@@ -2,50 +2,113 @@
 
 import { useEffect, useId, useRef, useState, useTransition, type ReactNode } from "react";
 import { xpDeConcluir } from "@/domain/progressao/xp";
-import { mudarStatusDoItem } from "@/lib/backlog/acoes";
+import { darNotaAoItem, mudarStatusDoItem } from "@/lib/backlog/acoes";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
 import type { Midia } from "@/lib/busca/resultado";
-import { useMostrarXp } from "./AvisoDeXp";
+import { TextoDoXp, useConclusao, type ConclusaoDeAgora } from "./AvisoDeXp";
+import { DarNota } from "./DarNota";
 
-/** O botão de concluir de cada mídia: "Concluir série". */
+// O verbo de cada mídia (decidido em 08/12/2026, docs/features/ql-04-concluir-e-avaliar.feature).
+const PARTICIPIO: Record<Midia, string> = { filme: "assistido", serie: "assistida", livro: "lido", jogo: "jogado" };
+const CONCLUIDO: Record<Midia, string> = { filme: "Filme concluído", serie: "Série concluída", livro: "Livro concluído", jogo: "Jogo concluído" };
+
+/** O botão de concluir de cada mídia: "Marcar como assistido". */
 export function rotuloDeConcluir(midia: Midia): string {
-  return `Concluir ${NOME_DA_MIDIA[midia]}`;
+  return `Marcar como ${PARTICIPIO[midia]}`;
 }
 
-/** O botão que confirma, com o XP que o item vale: "Concluir série · +1.500 XP". */
+/** O botão que confirma, com o XP que o item vale: "Marcar como assistido · +500 XP". */
 export function rotuloDeConfirmar(midia: Midia): string {
   return `${rotuloDeConcluir(midia)} · +${xpDeConcluir(midia).toLocaleString("pt-BR")} XP`;
 }
 
-const NOME_DA_MIDIA: Record<Midia, string> = { filme: "filme", serie: "série", jogo: "jogo", livro: "livro" };
+/** A pergunta antes de concluir: "Marcar Matrix como assistido?". */
+export function perguntaDeConcluir(titulo: string, midia: Midia): string {
+  return `Marcar ${titulo} como ${PARTICIPIO[midia]}?`;
+}
 
-type Props = {
-  item: Pick<ItemDoBacklog, "id" | "midia" | "titulo">;
-  /** No app, a Server Action; nos testes, de mentira. */
+/** O que a ficha mostra depois de concluir: "Filme concluído". */
+export function textoDeConcluido(midia: Midia): string {
+  return CONCLUIDO[midia];
+}
+
+/** No filme e no jogo, que não têm progresso, concluir é a ação principal da ficha. */
+export function concluirEhOPrincipal(midia: Midia): boolean {
+  return midia === "filme" || midia === "jogo";
+}
+
+/** Quando a conclusão não grava, nada muda, e a ficha diz isso. */
+export const ERRO_DE_CONCLUIR = "Não deu para concluir agora. Tente de novo.";
+
+type Acoes = {
+  /** No app, as Server Actions; nos testes, de mentira. */
   concluir?: typeof mudarStatusDoItem;
+  dar?: typeof darNotaAoItem;
 };
 
 /**
- * Concluir pela ficha, antes do fim (decidido em 08/12/2026): uma ação secundária, que pergunta
- * antes e mostra o XP que o item vale. O Início não conclui direto.
+ * O fim do item na ficha (docs/features/ql-04-concluir-e-avaliar.feature): em andamento, o
+ * "Marcar como …", que pergunta antes; concluído, a nota, opcional. Logo depois de concluir,
+ * "Filme concluído" e o XP aparecem no lugar do botão, acima da nota. É um componente só nos
+ * dois status, para a conclusão de agora continuar na tela quando o item vira concluído.
  */
-export function Concluir({ item, concluir = mudarStatusDoItem }: Props) {
+export function ConcluirEAvaliar({ item, concluir, dar }: Acoes & { item: Pick<ItemDoBacklog, "id" | "midia" | "titulo" | "status" | "nota"> }) {
+  const { conclusao } = useConclusao();
+  if (item.status === "em_andamento") return <Concluir item={item} concluir={concluir} />;
+  if (item.status !== "concluido") return null;
+  return (
+    <div className="flex flex-col items-stretch gap-4">
+      {conclusao && <ResultadoDeConcluir midia={item.midia} conclusao={conclusao} />}
+      <DarNota idNaFonte={item.id} nota={item.nota} dar={dar} />
+    </div>
+  );
+}
+
+/**
+ * "Filme concluído" e o XP, com o foco nele: o leitor de tela lê os dois. A descrição é uma
+ * frase pronta, e não o texto da tela, porque cada navegador junta as partes de um jeito.
+ */
+function ResultadoDeConcluir({ midia, conclusao }: { midia: Midia; conclusao: ConclusaoDeAgora }) {
+  const cabecalho = useRef<HTMLHeadingElement>(null);
+  const idDoXp = useId();
+  useEffect(() => cabecalho.current?.focus(), []);
+  const { aviso } = conclusao;
+  return (
+    <section className="resultado-de-concluir">
+      <h2 ref={cabecalho} tabIndex={-1} aria-describedby={aviso ? idDoXp : undefined} className="m-0 text-subtitulo font-bold">
+        {textoDeConcluido(midia)}
+      </h2>
+      {aviso && (
+        <>
+          <TextoDoXp aviso={aviso} />
+          <span id={idDoXp} hidden>
+            {[aviso.xp, aviso.nivel].filter(Boolean).join(", ")}
+          </span>
+        </>
+      )}
+    </section>
+  );
+}
+
+/** O botão "Marcar como …" e a pergunta antes, com o XP que o item vale. */
+export function Concluir({ item, concluir = mudarStatusDoItem }: { item: Pick<ItemDoBacklog, "id" | "midia" | "titulo">; concluir?: typeof mudarStatusDoItem }) {
   const [perguntando, setPerguntando] = useState(false);
   const [erro, setErro] = useState("");
   const [concluindo, iniciar] = useTransition();
-  const mostrarXp = useMostrarXp();
+  const { mostrarConclusao } = useConclusao();
   const botao = useRef<HTMLButtonElement>(null);
 
   function confirmar() {
     setErro("");
     iniciar(async () => {
-      const resposta = await concluir(item.id, "concluido");
+      // Sem rede, a Server Action lança o erro em vez de responder: para a tela, é a mesma falha.
+      const resposta = await concluir(item.id, "concluido").catch(() => ({ erro: ERRO_DE_CONCLUIR, xp: undefined }));
       if (resposta.erro) {
-        setErro(resposta.erro);
+        setErro(ERRO_DE_CONCLUIR);
         return;
       }
       setPerguntando(false);
-      if (resposta.xp) mostrarXp(resposta.xp);
+      mostrarConclusao(resposta.xp);
     });
   }
 
@@ -55,16 +118,18 @@ export function Concluir({ item, concluir = mudarStatusDoItem }: Props) {
     requestAnimationFrame(() => botao.current?.focus());
   }
 
+  const classe = concluirEhOPrincipal(item.midia) ? "botao botao-principal" : "botao botao-secundario";
   return (
     <div className="flex flex-col items-start gap-3">
       {!perguntando && (
-        <button ref={botao} type="button" className="botao botao-secundario" onClick={() => setPerguntando(true)}>
+        <button ref={botao} type="button" className={classe} onClick={() => setPerguntando(true)}>
           {rotuloDeConcluir(item.midia)}
         </button>
       )}
       {perguntando && (
         <PerguntaDeConcluir
-          titulo={`Concluir ${item.titulo}?`}
+          nivel={2}
+          titulo={perguntaDeConcluir(item.titulo, item.midia)}
           sim={rotuloDeConfirmar(item.midia)}
           nao="Cancelar"
           ocupado={concluindo}
@@ -86,9 +151,12 @@ export function Concluir({ item, concluir = mudarStatusDoItem }: Props) {
 
 /**
  * A pergunta antes de concluir, dentro da ficha: o título, o que acontece e os dois botões.
- * Quando aparece, o foco vai para o título, e o leitor de tela lê a pergunta.
+ * Quando aparece, o foco vai para o título, e o leitor de tela lê a pergunta. O título é h3
+ * dentro da caixa do progresso, que tem o seu h2, e h2 fora dela: no filme e no jogo, sem
+ * progresso, um h3 viria logo depois do h1 do título.
  */
 export function PerguntaDeConcluir({
+  nivel = 3,
   titulo,
   children,
   sim,
@@ -97,6 +165,7 @@ export function PerguntaDeConcluir({
   aoConfirmar,
   aoRecusar,
 }: {
+  nivel?: 2 | 3;
   titulo: string;
   children: ReactNode;
   sim: string;
@@ -108,12 +177,13 @@ export function PerguntaDeConcluir({
   const idDoTitulo = useId();
   const cabecalho = useRef<HTMLHeadingElement>(null);
   useEffect(() => cabecalho.current?.focus(), []);
+  const Titulo = nivel === 2 ? "h2" : "h3";
 
   return (
     <section aria-labelledby={idDoTitulo} className="pergunta-de-concluir">
-      <h3 ref={cabecalho} id={idDoTitulo} tabIndex={-1} className="m-0 text-subtitulo font-bold">
+      <Titulo ref={cabecalho} id={idDoTitulo} tabIndex={-1} className="m-0 text-subtitulo font-bold">
         {titulo}
-      </h3>
+      </Titulo>
       <p className="m-0 text-corpo text-texto-2">{children}</p>
       <div className="flex flex-wrap gap-3">
         <button type="button" className="botao botao-principal" disabled={ocupado} onClick={aoConfirmar}>

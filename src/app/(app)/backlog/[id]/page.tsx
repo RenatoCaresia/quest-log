@@ -10,8 +10,7 @@ import { INFO_DAS_MIDIAS } from "../../busca/midias";
 import { Coracao } from "../Coracao";
 import { StatusComData } from "../StatusComData";
 import { AvisoDeXpDaPagina } from "./AvisoDeXp";
-import { Concluir } from "./Concluir";
-import { DarNota } from "./DarNota";
+import { ConcluirEAvaliar } from "./Concluir";
 import { MudarStatus } from "./MudarStatus";
 import { Progresso } from "./Progresso";
 import { LinkDoBacklog, VoltarAoBacklog } from "./VoltarAoBacklog";
@@ -82,10 +81,9 @@ async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "pa
               </p>
             }
           />
-          {/* Só item concluído tem nota (docs/features/ql-04-backlog.feature). */}
-          {item.status === "concluido" && <DarNota idNaFonte={item.id} nota={item.nota} />}
-          {/* Concluir pergunta antes, com o XP (decidido em 08/12/2026). */}
-          {item.status === "em_andamento" && <Concluir item={item} />}
+          {/* Em andamento, o "Marcar como …", que pergunta antes; concluído, a nota, opcional
+              (docs/features/ql-04-concluir-e-avaliar.feature). */}
+          <ConcluirEAvaliar item={item} />
           <MudarStatus item={item} />
         </AvisoDeXpDaPagina>
       </div>

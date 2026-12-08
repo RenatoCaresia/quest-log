@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { concluirPelaFicha, contaComOsItens, esperarGravar, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
+import { concluirPelaFicha, contaComOsItens, esperarGravar, esperarOTitulo, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
 
 // O Início (QL-08, versão B de 08/12/2026): docs/features/ql-08-inicio-e-perfil.feature. A busca
 // é simulada; os números do progresso vêm das fontes falsas (e2e/apoio/fontes-falsas.mjs), e
@@ -26,6 +26,7 @@ async function semViolacoes(page: Page) {
   await page.waitForFunction(() =>
     [...document.querySelectorAll(".osd-play, .faixa-de-tracking")].every((efeito) => efeito.getAnimations().every((animacao) => animacao.playState === "finished")),
   );
+  await esperarOTitulo(page);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
 }
@@ -147,7 +148,7 @@ test("início: o card abre a ficha, e voltar mostra o progresso e o nível novos
 
   await test.step("concluir pela ficha tira a série do Início, e o nível sobe", async () => {
     await cards(page).filter({ hasText: /^Duna: A Profecia/ }).click();
-    await esperarGravar(page, () => concluirPelaFicha(page, "Concluir série"));
+    await esperarGravar(page, () => concluirPelaFicha(page, "Marcar como assistida"));
     await voltarAoInicio(page);
     await expect(page.getByRole("heading", { name: "Nada em andamento" })).toBeVisible();
     // O chip da barra também mostra o XP: a conferência fica na caixa do nível.

@@ -1,0 +1,205 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { contaComOsItens, esperarGravar, esperarOTitulo, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
+
+// Concluir e avaliar pela ficha: docs/features/ql-04-concluir-e-avaliar.feature. A tarefa
+// principal: "Terminei um filme, quero dar nota 4,5 e encontrá-lo novamente na estante". A busca
+// é simulada; o status, a nota e o XP gravam no Supabase local.
+
+const MATRIX: ItemDaBuscaFalsa = { id: "tmdb-filme-603", midia: "filme", titulo: "Matrix", tituloOriginal: null, ano: 1999, autoria: null, capa: null, nota: null };
+
+const nota = (page: Page) => page.getByRole("group", { name: "Sua nota" });
+const concluido = (page: Page) => page.getByRole("article").getByText(/^Concluído · em \d/);
+
+async function semViolacoes(page: Page) {
+  await esperarOTitulo(page);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+}
+
+/** Uma conta nova com Matrix em Assistindo, na ficha dele. */
+async function matrixAssistindo(page: Page) {
+  await contaComOsItens(page, [MATRIX]);
+  await page.goto(`/backlog/${MATRIX.id}`);
+  await esperarGravar(page, () => mudarStatusPara(page, "Assistindo"));
+}
+
+/** As Server Actions (os POSTs com o cabeçalho next-action) passam por `acao`; o resto segue. */
+async function interceptarAsGravacoes(page: Page, acao: "atrasar" | "derrubar") {
+  await page.route("**/*", async (rota) => {
+    const pedido = rota.request();
+    if (pedido.method() !== "POST" || !("next-action" in pedido.headers())) return rota.fallback();
+    if (acao === "derrubar") return rota.abort("failed");
+    await new Promise((esperar) => setTimeout(esperar, 1_500));
+    return rota.fallback();
+  });
+}
+
+test("concluir: o filme é marcado como assistido, mostra o XP e a nota 4,5 fica salva ao recarregar", async ({ page }) => {
+  test.slow();
+  await matrixAssistindo(page);
+
+  await test.step("a ficha destaca Marcar como assistido, que pergunta antes", async () => {
+    const botao = page.getByRole("button", { name: "Marcar como assistido", exact: true });
+    await expect(botao).toHaveClass(/botao-principal/);
+    await botao.click();
+    await expect(page.getByRole("heading", { name: "Marcar Matrix como assistido?" })).toBeFocused();
+    await semViolacoes(page);
+  });
+
+  await test.step("confirmar mostra Filme concluído e +500 XP no lugar do botão", async () => {
+    await esperarGravar(page, () => page.getByRole("button", { name: "Marcar como assistido · +500 XP" }).click());
+    const resultado = page.getByRole("heading", { name: "Filme concluído" });
+    await expect(resultado).toBeFocused();
+    await expect(resultado).toHaveAccessibleDescription("+500 XP");
+    await expect(nota(page).getByRole("status")).toHaveText("Opcional · a primeira nota dá +200 XP");
+    await semViolacoes(page);
+  });
+
+  await test.step("4 estrelas e meia mostra 4,5 e Salvando… até o servidor confirmar", async () => {
+    await interceptarAsGravacoes(page, "atrasar");
+    await nota(page).getByRole("radio", { name: "4 estrelas e meia" }).check();
+    await expect(nota(page).getByText("4,5", { exact: true })).toBeVisible();
+    await expect(nota(page).getByRole("status")).toHaveText("Salvando…");
+    await expect(nota(page).getByRole("status")).toHaveText("Nota salva+200 XP", { timeout: 10_000 });
+    await page.unrouteAll({ behavior: "wait" });
+  });
+
+  await test.step("ao recarregar, Matrix está concluído com a nota 4,5", async () => {
+    await page.reload();
+    await expect(concluido(page)).toBeVisible();
+    await expect(nota(page).getByRole("radio", { name: "4 estrelas e meia" })).toBeChecked();
+    await expect(nota(page).getByText("4,5", { exact: true })).toBeVisible();
+    await semViolacoes(page);
+  });
+});
+
+test("concluir: se a nota não grava, a conclusão fica, e Tentar novamente grava a mesma nota", async ({ page }) => {
+  test.slow();
+  await matrixAssistindo(page);
+  await esperarGravar(page, () => page.getByRole("button", { name: "Marcar como assistido", exact: true }).click().then(() => page.getByRole("button", { name: "Marcar como assistido · +500 XP" }).click()));
+
+  await test.step("sem conseguir gravar, a ficha avisa junto das estrelas", async () => {
+    await interceptarAsGravacoes(page, "derrubar");
+    await nota(page).getByRole("radio", { name: "4 estrelas e meia" }).check();
+    await expect(nota(page).getByText("Não deu para salvar a sua nota.")).toBeVisible();
+    await expect(nota(page).getByRole("button", { name: "Tentar novamente" })).toBeVisible();
+    await semViolacoes(page);
+  });
+
+  await test.step("ao recarregar, Matrix continua concluído e sem nota", async () => {
+    await page.unrouteAll({ behavior: "wait" });
+    await page.reload();
+    await expect(concluido(page)).toBeVisible();
+    await expect(nota(page).getByRole("radio", { checked: true })).toHaveCount(0);
+  });
+
+  await test.step("Tentar novamente grava a mesma 4,5, com os 200 XP", async () => {
+    await interceptarAsGravacoes(page, "derrubar");
+    await nota(page).getByRole("radio", { name: "4 estrelas e meia" }).check();
+    await expect(nota(page).getByRole("button", { name: "Tentar novamente" })).toBeVisible();
+    await page.unrouteAll({ behavior: "wait" });
+    await esperarGravar(page, () => nota(page).getByRole("button", { name: "Tentar novamente" }).click());
+    await expect(nota(page).getByRole("status")).toHaveText("Nota salva+200 XP");
+    await page.reload();
+    await expect(nota(page).getByRole("radio", { name: "4 estrelas e meia" })).toBeChecked();
+  });
+});
+
+/** Aperta Tab até o foco chegar em `alvo`, como quem usa o teclado. */
+async function tabAte(page: Page, alvo: Locator) {
+  for (let vez = 0; vez < 40; vez++) {
+    await page.keyboard.press("Tab");
+    if (await alvo.evaluate((elemento) => elemento === document.activeElement)) return;
+  }
+  throw new Error("O Tab não chegou ao alvo.");
+}
+
+/** O contorno do foco aparece (no próprio elemento ou, nas estrelas, na metade em volta). */
+async function contornoVisivel(alvo: Locator) {
+  const contorno = await alvo.evaluate((elemento) => {
+    const comContorno = elemento.closest("label") ?? elemento;
+    return getComputedStyle(comContorno).outlineStyle;
+  });
+  expect(contorno).not.toBe("none");
+}
+
+test("concluir: no computador, concluir e dar nota só com o teclado", async ({ page }) => {
+  test.skip(test.info().project.name === "celular", "O teclado é o caminho do computador.");
+  test.slow();
+  await matrixAssistindo(page);
+
+  const marcar = page.getByRole("button", { name: "Marcar como assistido", exact: true });
+  await tabAte(page, marcar);
+  await contornoVisivel(marcar);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Marcar Matrix como assistido?" })).toBeFocused();
+
+  const confirmar = page.getByRole("button", { name: "Marcar como assistido · +500 XP" });
+  await tabAte(page, confirmar);
+  await contornoVisivel(confirmar);
+  await esperarGravar(page, () => page.keyboard.press("Enter"));
+  await expect(page.getByRole("heading", { name: "Filme concluído" })).toBeFocused();
+
+  // Sem nota, o Tab entra pela primeira estrela; a seta para a esquerda volta pelo fim: 5, depois 4,5.
+  const primeira = nota(page).getByRole("radio", { name: "meia estrela" });
+  await tabAte(page, primeira);
+  await contornoVisivel(primeira);
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await expect(nota(page).getByRole("radio", { name: "4 estrelas e meia" })).toBeFocused();
+  await contornoVisivel(nota(page).getByRole("radio", { name: "4 estrelas e meia" }));
+  await expect(nota(page).getByText("4,5", { exact: true })).toBeVisible();
+  await expect(nota(page).getByRole("status")).toHaveText("Nota salva");
+  await page.reload();
+  await expect(nota(page).getByRole("radio", { name: "4 estrelas e meia" })).toBeChecked();
+});
+
+test("concluir: no celular, deslizar o dedo pelas estrelas dá meia estrela", async ({ page }) => {
+  test.skip(test.info().project.name !== "celular", "O dedo é o caminho do celular.");
+  test.slow();
+  await contaComOsItens(page, [MATRIX]);
+  await page.goto(`/backlog/${MATRIX.id}`);
+  await esperarGravar(page, () => mudarStatusPara(page, "Concluído"));
+
+  // O mouse do Playwright pode ter parado em cima das estrelas, e a prévia mostraria o número.
+  await page.mouse.move(0, 0);
+  const faixa = page.locator(".dar-nota-estrelas");
+  await expect(nota(page).locator(".dar-nota-numero")).toHaveText("");
+  const caixa = await faixa.boundingBox();
+  if (!caixa) throw new Error("A faixa das estrelas não apareceu.");
+
+  await test.step("a faixa das estrelas tem pelo menos 44 px de altura", async () => {
+    expect(caixa.height).toBeGreaterThanOrEqual(44);
+  });
+
+
+  await test.step("deslizar até a metade da quinta estrela mostra 4,5, e soltar grava", async () => {
+    // O Playwright não desliza o dedo: o protocolo do Chromium manda os toques de verdade.
+    const cdp = await page.context().newCDPSession(page);
+    const y = caixa.y + caixa.height / 2;
+    const toque = (type: "touchStart" | "touchMove" | "touchEnd", x?: number) =>
+      cdp.send("Input.dispatchTouchEvent", { type, touchPoints: x === undefined ? [] : [{ x, y }] });
+    await toque("touchStart", caixa.x + 10);
+    await toque("touchMove", caixa.x + caixa.width * 0.5);
+    await toque("touchMove", caixa.x + caixa.width * 0.85);
+    await expect(nota(page).getByText("4,5", { exact: true })).toBeVisible();
+    await esperarGravar(page, () => toque("touchEnd").then(() => undefined));
+    await expect(nota(page).getByRole("status")).toHaveText("Nota salva+200 XP");
+    await page.reload();
+    await expect(nota(page).getByRole("radio", { name: "4 estrelas e meia" })).toBeChecked();
+  });
+
+  await test.step("com o número, a faixa fica do mesmo tamanho, e os dois cabem na tela, na mesma linha", async () => {
+    // A faixa sem nota foi medida antes do dedo: se o número tomasse espaço ao aparecer, as
+    // estrelas encolheriam debaixo do dedo no primeiro toque.
+    const largura = page.viewportSize()?.width ?? 0;
+    const faixaComNumero = await faixa.boundingBox();
+    const numero = await nota(page).locator(".dar-nota-numero").boundingBox();
+    if (!faixaComNumero || !numero) throw new Error("A faixa ou o número da nota não apareceu.");
+    expect(faixaComNumero.width).toBeCloseTo(caixa.width, 0);
+    expect(faixaComNumero.x + faixaComNumero.width).toBeLessThanOrEqual(largura);
+    expect(numero.x + numero.width).toBeLessThanOrEqual(largura);
+    expect(numero.y).toBeLessThan(faixaComNumero.y + faixaComNumero.height);
+  });
+});
