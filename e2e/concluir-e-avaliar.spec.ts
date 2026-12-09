@@ -295,7 +295,8 @@ test("volta: com a nota a caminho, o ← Backlog avisa que está salvando, fica 
     await voltar.click();
     await expect(salvando).toHaveAttribute("aria-busy", "true");
     await expect(page.getByRole("status").filter({ hasText: "Salvando antes de voltar…" })).toBeAttached();
-    await expect(nota(page).getByText("Não deu para salvar a sua nota.")).toBeVisible();
+    // O erro chega depois do atraso de 1,5 s das gravações, como o "Nota salva" do teste acima.
+    await expect(nota(page).getByText("Não deu para salvar a sua nota.")).toBeVisible({ timeout: 10_000 });
     await expect(voltar).toBeVisible();
     await expect(page).toHaveURL(/\/backlog\/tmdb-filme-603$/);
     await semViolacoes(page);
@@ -307,7 +308,9 @@ test("volta: com a nota a caminho, o ← Backlog avisa que está salvando, fica 
     await nota(page).getByRole("radio", { name: "4 estrelas", exact: true }).check();
     await voltar.click();
     await salvando.click();
-    await expect(page).toHaveURL(/\/backlog$/);
+    // A volta soma o atraso de 1,5 s, a gravação e a navegação, que espera a página nova do
+    // servidor: com a suíte inteira rodando, passa dos 5 s de costume.
+    await expect(page).toHaveURL(/\/backlog$/, { timeout: 15_000 });
     await expect(page.getByRole("link", { name: /^Matrix, filme/ })).toBeVisible();
   });
 
