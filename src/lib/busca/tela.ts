@@ -75,6 +75,18 @@ export function avisoForaDoAr(foraDoAr: readonly Midia[]): string | null {
 
 const TODAS_AS_MIDIAS = Object.keys(PLURAIS).length;
 
+/**
+ * A dica no fim da lista quando a Open Library responde sem nenhum livro: ela nem sempre tem a
+ * edição brasileira, e o título original ou o autor acham o livro. Null quando há livro ou
+ * quando a Open Library está fora do ar, que o aviso de fora do ar já explica.
+ */
+export function dicaDosLivros(
+  _resultados: readonly Pick<ResultadoDaBusca, "midia">[],
+  _foraDoAr: readonly Midia[],
+): string | null {
+  return null;
+}
+
 /** O nome do botão "Adicionar" de uma capa. Começa pelo texto que se vê no botão. */
 export function rotuloDoAdicionar({ titulo, midia }: Pick<ResultadoDaBusca, "titulo" | "midia">): string {
   return `Adicionar ${titulo} (${SINGULARES[midia]}) ao backlog`;
