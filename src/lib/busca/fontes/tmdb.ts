@@ -150,6 +150,14 @@ export function fonteDeSeriesDoTmdb(token: string, tempoLimite = TEMPO_LIMITE): 
 }
 
 /** Os filmes em alta da semana no TMDB, em português (QL-11). */
-export function emAltaDeFilmesDoTmdb(_token: string, _tempoLimite = TEMPO_LIMITE): FonteDoEmAlta {
-  return async () => [];
+export function emAltaDeFilmesDoTmdb(token: string, tempoLimite = TEMPO_LIMITE): FonteDoEmAlta {
+  return async () => converterFilmesEmAltaDoTmdb(await tendenciasDoTmdb<FilmeDoTmdb>("movie", token, tempoLimite));
+}
+
+function tendenciasDoTmdb<T>(tipo: "movie" | "tv", token: string, tempoLimite: number) {
+  return pedirJson<{ results: T[] }>(
+    `${API}/trending/${tipo}/week?language=pt-BR`,
+    { headers: { Authorization: `Bearer ${token}`, accept: "application/json" } },
+    tempoLimite,
+  );
 }
