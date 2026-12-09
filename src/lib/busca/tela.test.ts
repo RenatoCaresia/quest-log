@@ -8,6 +8,7 @@ import {
   avisoForaDoAr,
   blocosDoEmAlta,
   contarPorMidia,
+  nomesDaFileira,
   detalheDaCapa,
   midiasPorExtenso,
   notaNaCapa,
@@ -275,5 +276,20 @@ describe("blocosDoEmAlta", () => {
 
     // Assert
     expect(blocos.map((bloco) => (bloco.tipo === "fileira" ? bloco.midia : bloco.texto))).toEqual(esperado);
+  });
+});
+
+describe("nomesDaFileira", () => {
+  it.each<[Midia, string, string]>([
+    ["filme", "Filmes", "Filmes em alta"],
+    ["serie", "Séries", "Séries em alta"],
+    ["jogo", "Jogos", "Jogos em alta"],
+    ["livro", "Livros", "Livros em alta"],
+  ])("nomesDaFileira_%s_%s", (midia, titulo, lista) => {
+    // Act
+    const nomes = nomesDaFileira(midia);
+
+    // Assert
+    expect(nomes).toEqual({ titulo, lista });
   });
 });
