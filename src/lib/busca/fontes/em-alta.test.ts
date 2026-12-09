@@ -199,4 +199,23 @@ describe("emAltaDeJogosDoIgdb", () => {
     expect(pedidos.popularidade).toContain("where popularity_type = 2; sort value desc;");
     expect(pedidos.jogos).toContain(`where id = (${popularidadeQuerJogar.map((jogo) => jogo.game_id).join(",")});`);
   });
+
+  it("emAltaDeJogosDoIgdb_PopularidadeVazia_NaoPedeOsJogos", async () => {
+    // Arrange: nenhum jogo popular; o pedido de jogos não deveria sair
+    let pediuOsJogos = false;
+    servidor.use(
+      twitchEntregaToken,
+      http.post(`${IGDB}/popularity_primitives`, () => HttpResponse.json([])),
+      http.post(`${IGDB}/games`, () => {
+        pediuOsJogos = true;
+        return HttpResponse.json([]);
+      }),
+    );
+
+    // Act
+    const jogos = await emAltaDeJogosDoIgdb(CHAVES_DA_TWITCH)();
+
+    // Assert
+    expect({ jogos, pediuOsJogos }).toEqual({ jogos: [], pediuOsJogos: false });
+  });
 });
