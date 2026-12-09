@@ -228,4 +228,52 @@ describe("blocosDoEmAlta", () => {
       "livro",
     ]);
   });
+
+  it.each<[string, Midia[], Midia[], string[]]>([
+    [
+      "TmdbForaDoAr_UmAvisoNoLugarDeFilmesESeries",
+      ["jogo", "livro"],
+      ["filme", "serie"],
+      ["Não deu para ver o que está em alta em filmes e séries agora.", "jogo", "livro"],
+    ],
+    [
+      "IgdbForaDoAr_AvisoNoLugarDeJogos",
+      ["filme", "serie", "livro"],
+      ["jogo"],
+      ["filme", "serie", "Não deu para ver o que está em alta em jogos agora.", "livro"],
+    ],
+    [
+      "OpenLibraryForaDoAr_AvisoNoLugarDeLivros",
+      ["filme", "serie", "jogo"],
+      ["livro"],
+      ["filme", "serie", "jogo", "Não deu para ver o que está em alta em livros agora."],
+    ],
+    [
+      "SeriesELivrosForaDoAr_UmAvisoNoLugarDeCada",
+      ["filme", "jogo"],
+      ["serie", "livro"],
+      [
+        "filme",
+        "Não deu para ver o que está em alta em séries agora.",
+        "jogo",
+        "Não deu para ver o que está em alta em livros agora.",
+      ],
+    ],
+    ["OpenLibrarySemLivros_SemFileiraESemAviso", ["filme", "serie", "jogo"], [], ["filme", "serie", "jogo"]],
+    [
+      "TodasForaDoAr_UmAvisoSo",
+      [],
+      ["filme", "serie", "jogo", "livro"],
+      ["Não deu para ver o que está em alta agora."],
+    ],
+  ])("blocosDoEmAlta_%s", (_caso, comFileira, foraDoAr, esperado) => {
+    // Arrange
+    const resposta = { fileiras: comFileira.map(fileira), foraDoAr };
+
+    // Act
+    const blocos = blocosDoEmAlta(resposta);
+
+    // Assert
+    expect(blocos.map((bloco) => (bloco.tipo === "fileira" ? bloco.midia : bloco.texto))).toEqual(esperado);
+  });
 });
