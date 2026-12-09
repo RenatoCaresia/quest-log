@@ -66,3 +66,11 @@ export function esperarGravarAntesDeIr(evento: CliqueNoLink, gravacoes: Gravacoe
   const link = evento.currentTarget;
   void gravacoes.esperar().then(() => link.click());
 }
+
+/**
+ * Uma gravação da ficha (o status, o progresso, o concluir e a nota): o corpo devolve se deu
+ * certo. A volta da ficha espera por ela e, se falhar, fica (P3, ql-04-concluir-e-avaliar.feature).
+ */
+export function gravarNaFicha(corpo: () => Promise<boolean>, gravacoes: Gravacoes = gravacoesDoBacklog): Promise<boolean> {
+  return gravacoes.acompanhar(corpo(), (deuCerto) => !deuCerto);
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { criarGravacoes, esperarGravarAntesDeIr, type CliqueNoLink } from "./gravacoes";
+import { criarGravacoes, esperarGravarAntesDeIr, gravarNaFicha, type CliqueNoLink } from "./gravacoes";
 
 /** Uma promessa que o teste resolve quando quiser, como a resposta de um servidor. */
 function respostaDoServidor() {
@@ -174,5 +174,22 @@ describe("esperarGravarAntesDeIr", () => {
 
     // Assert
     expect({ antes, depois: link.click.mock.calls.length }).toEqual({ antes: 0, depois: 1 });
+  });
+});
+
+describe("gravarNaFicha", () => {
+  it.each([
+    { caso: "deu certo", deuCerto: true },
+    { caso: "falhou", deuCerto: false },
+  ])("gravarNaFicha_OCorpo$caso_AEsperaDizOMesmo", async ({ deuCerto }) => {
+    // Arrange
+    const gravacoes = criarGravacoes();
+
+    // Act
+    void gravarNaFicha(async () => deuCerto, gravacoes);
+
+    // Assert
+    expect(gravacoes.pendente()).toBe(true);
+    await expect(gravacoes.esperar()).resolves.toBe(deuCerto);
   });
 });
