@@ -5,7 +5,9 @@ import jogosQuerJogar from "../../../../tests/fixtures/igdb/em-alta-quer-jogar-j
 import popularidadeQuerJogar from "../../../../tests/fixtures/igdb/em-alta-quer-jogar-popularidade.json";
 import jogosVisitas from "../../../../tests/fixtures/igdb/em-alta-visitas-jogos.json";
 import popularidadeVisitas from "../../../../tests/fixtures/igdb/em-alta-visitas-popularidade.json";
+import livrosEmAlta from "../../../../tests/fixtures/openlibrary/em-alta-semana.json";
 import { converterJogosEmAltaDoIgdb } from "./igdb";
+import { converterLivrosEmAltaDaOpenLibrary } from "./openlibrary";
 import { converterFilmesEmAltaDoTmdb, converterSeriesEmAltaDoTmdb } from "./tmdb";
 
 // O que está em alta na busca vazia (QL-11, docs/features/ql-11-em-alta.feature), com as
@@ -91,5 +93,25 @@ describe("converterJogosEmAltaDoIgdb", () => {
       "Sedap! A Culinary Adventure",
       "CAPTCHA Hell",
     ]);
+  });
+});
+
+describe("converterLivrosEmAltaDaOpenLibrary", () => {
+  it("converterLivrosEmAltaDaOpenLibrary_RespostaRealDaSemana_OsCincoPrimeirosNaOrdem", () => {
+    // Arrange
+    const resposta = livrosEmAlta;
+
+    // Act
+    const livros = converterLivrosEmAltaDaOpenLibrary(resposta);
+
+    // Assert
+    expect(livros.map((livro) => [livro.id, livro.titulo, livro.autoria, livro.ano])).toEqual([
+      ["ol-OL17930368W", "Atomic Habits", "James Clear", 2016],
+      ["ol-OL2010879W", "Rich Dad, Poor Dad", "Robert T. Kiyosaki", 1997],
+      ["ol-OL1968368W", "The 48 Laws of Power", "Robert Greene", 1998],
+      ["ol-OL5735363W", "The Hunger Games", "Suzanne Collins", 2008],
+      ["ol-OL1063267W", "How to Win Friends and Influence People", "Dale Carnegie", 1936],
+    ]);
+    expect(livros[0].capa).toBe("https://covers.openlibrary.org/b/id/12539702-M.jpg");
   });
 });

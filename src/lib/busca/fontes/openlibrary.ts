@@ -54,6 +54,11 @@ export function converterLivrosDaOpenLibrary(
   }));
 }
 
+/** Converte os livros em alta da semana (trending/weekly.json) para o formato único (QL-11). */
+export function converterLivrosEmAltaDaOpenLibrary(_resposta: { works: LivroDaOpenLibrary[] }): ResultadoDaBusca[] {
+  return [];
+}
+
 /** A busca de livros da Open Library, pronta para o orquestrador. */
 export function fonteDeLivrosDaOpenLibrary(email: string, tempoLimite = TEMPO_LIMITE): FonteDaBusca {
   return async (termo) => {
