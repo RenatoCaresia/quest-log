@@ -9,7 +9,7 @@ import jogosVisitas from "../../../../tests/fixtures/igdb/em-alta-visitas-jogos.
 import popularidadeVisitas from "../../../../tests/fixtures/igdb/em-alta-visitas-popularidade.json";
 import livrosEmAlta from "../../../../tests/fixtures/openlibrary/em-alta-semana.json";
 import { converterJogosEmAltaDoIgdb, emAltaDeJogosDoIgdb } from "./igdb";
-import { converterLivrosEmAltaDaOpenLibrary } from "./openlibrary";
+import { converterLivrosEmAltaDaOpenLibrary, emAltaDeLivrosDaOpenLibrary } from "./openlibrary";
 import {
   converterFilmesEmAltaDoTmdb,
   converterSeriesEmAltaDoTmdb,
@@ -217,5 +217,25 @@ describe("emAltaDeJogosDoIgdb", () => {
 
     // Assert
     expect({ jogos, pediuOsJogos }).toEqual({ jogos: [], pediuOsJogos: false });
+  });
+});
+
+describe("emAltaDeLivrosDaOpenLibrary", () => {
+  it("emAltaDeLivrosDaOpenLibrary_TendenciasDaSemana_PedeComOContatoEConverte", async () => {
+    // Arrange: a Open Library pede um User-Agent com um contato
+    let agente: string | null = null;
+    servidor.use(
+      http.get("https://openlibrary.org/trending/weekly.json", ({ request }) => {
+        agente = request.headers.get("user-agent");
+        return HttpResponse.json(livrosEmAlta);
+      }),
+    );
+
+    // Act
+    const livros = await emAltaDeLivrosDaOpenLibrary("contato@exemplo.com")();
+
+    // Assert
+    expect(livros).toEqual(converterLivrosEmAltaDaOpenLibrary(livrosEmAlta));
+    expect(agente).toBe("QuestLog/0.1 (contato@exemplo.com)");
   });
 });

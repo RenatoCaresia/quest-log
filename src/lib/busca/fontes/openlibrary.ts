@@ -3,7 +3,7 @@ import { autoresSemRepeticao } from "../autores";
 import type { FonteDaBusca } from "../buscar";
 import { notaDoPublico } from "../nota";
 import { temAVer } from "../relevancia";
-import { EM_ALTA_POR_MIDIA, POR_FONTE, type ResultadoDaBusca } from "../resultado";
+import { EM_ALTA_POR_MIDIA, POR_FONTE, type FonteDoEmAlta, type ResultadoDaBusca } from "../resultado";
 import { pedirJson, TEMPO_LIMITE } from "./pedir";
 
 export type LivroDaOpenLibrary = {
@@ -72,4 +72,9 @@ export function fonteDeLivrosDaOpenLibrary(email: string, tempoLimite = TEMPO_LI
     }, tempoLimite);
     return converterLivrosDaOpenLibrary(resposta, termo);
   };
+}
+
+/** Os livros em alta da semana na Open Library (QL-11). */
+export function emAltaDeLivrosDaOpenLibrary(_email: string, _tempoLimite = TEMPO_LIMITE): FonteDoEmAlta {
+  return async () => [];
 }
