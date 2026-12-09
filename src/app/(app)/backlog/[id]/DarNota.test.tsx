@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RespostaDaMudanca } from "@/lib/backlog/acoes";
+import { gravacoesDoBacklog } from "@/lib/backlog/gravacoes";
 import { DarNota } from "./DarNota";
 
 vi.mock("@/lib/backlog/acoes", () => ({ darNotaAoItem: vi.fn() }));
@@ -136,6 +137,23 @@ describe("DarNota, salvar a nota", () => {
     // Assert
     expect(await screen.findByText("Não deu para salvar a sua nota.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Tentar novamente" })).toBeInTheDocument();
+  });
+
+  it("darNota_NotaNaoSalva_AVoltaDaFichaFica", async () => {
+    // Arrange: a nota não grava (P3, a volta espera e fica na ficha)
+    let responder: (resposta: RespostaDaMudanca) => void = () => {};
+    const dar = vi.fn(() => new Promise<RespostaDaMudanca>((pronto) => (responder = pronto)));
+    render(<DarNota idNaFonte="tmdb-filme-603" nota={null} dar={dar} />);
+
+    // Act
+    await userEvent.click(grupo().getByRole("radio", { name: "4 estrelas e meia" }));
+    const aCaminho = gravacoesDoBacklog.pendente();
+    const espera = gravacoesDoBacklog.esperar();
+    responder({ erro: "Não deu para salvar a nota agora. Tente de novo." });
+    const deuCerto = await espera;
+
+    // Assert
+    expect({ aCaminho, deuCerto }).toEqual({ aCaminho: true, deuCerto: false });
   });
 
   it("darNota_TentarNovamente_GravaAMesmaNota", async () => {

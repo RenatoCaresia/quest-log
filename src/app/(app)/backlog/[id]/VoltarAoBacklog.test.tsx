@@ -1,6 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { gravacoesDoBacklog, gravarNaFicha } from "@/lib/backlog/gravacoes";
 import { VoltarAoBacklog } from "./VoltarAoBacklog";
 
 vi.mock("next/link", () => ({
@@ -49,5 +51,120 @@ describe("VoltarAoBacklog", () => {
     // Assert
     expect(screen.getByRole("link", { name: "Início" })).toHaveAttribute("href", "/inicio");
     expect(screen.queryByRole("link", { name: "Backlog" })).toBeNull();
+  });
+});
+
+/** Uma gravação da ficha que o teste termina quando quiser, dizendo se deu certo. */
+function gravacaoACaminho() {
+  let terminar: (deuCerto: boolean) => void = () => {};
+  void gravarNaFicha(() => new Promise<boolean>((pronto) => (terminar = pronto)));
+  return {
+    terminar: (deuCerto: boolean) =>
+      act(async () => {
+        terminar(deuCerto);
+        await gravacoesDoBacklog.esperar();
+      }),
+  };
+}
+
+// Os cliques que chegam ao navegador sem ninguém segurar: as idas para outra página.
+let idas: string[] = [];
+function contarIda(evento: MouseEvent) {
+  const link = (evento.target as Element).closest("a");
+  if (!link || evento.defaultPrevented) return;
+  idas.push(link.getAttribute("href") ?? "");
+  evento.preventDefault(); // o jsdom não navega
+}
+
+// O P3 da revisão integrada: docs/features/ql-04-concluir-e-avaliar.feature, regra
+// "com uma gravação a caminho, a volta avisa que está salvando e só sai depois".
+describe("VoltarAoBacklog com uma gravação a caminho", () => {
+  beforeEach(() => {
+    idas = [];
+    document.addEventListener("click", contarIda);
+  });
+
+  afterEach(() => {
+    document.removeEventListener("click", contarIda);
+  });
+
+  it("voltarAoBacklog_NotaSalvando_AvisaEVaiQuandoSalva", async () => {
+    // Arrange
+    window.history.replaceState(null, "", "/backlog/tmdb-filme-603");
+    render(<VoltarAoBacklog />);
+    const gravacao = gravacaoACaminho();
+
+    // Act
+    await userEvent.click(screen.getByRole("link", { name: "Backlog" }));
+    const ocupado = screen.getByRole("link", { name: "Salvando antes de voltar…" }).getAttribute("aria-busy");
+    const ouvido = screen.getByRole("status").textContent;
+    const idasAntes = [...idas];
+    await gravacao.terminar(true);
+
+    // Assert
+    expect(ocupado).toBe("true");
+    expect(ouvido).toBe("Salvando antes de voltar…");
+    expect(idasAntes).toEqual([]);
+    expect(idas).toEqual(["/backlog"]);
+  });
+
+  it("voltarAoBacklog_SegundoToque_VaiUmaVezSo", async () => {
+    // Arrange
+    window.history.replaceState(null, "", "/backlog/tmdb-filme-603");
+    render(<VoltarAoBacklog />);
+    const gravacao = gravacaoACaminho();
+    await userEvent.click(screen.getByRole("link", { name: "Backlog" }));
+
+    // Act
+    await userEvent.click(screen.getByRole("link", { name: "Salvando antes de voltar…" }));
+    await gravacao.terminar(true);
+
+    // Assert
+    expect(idas).toEqual(["/backlog"]);
+  });
+
+  it("voltarAoBacklog_VindoDoInicioComGravacao_VaiAoInicioQuandoTermina", async () => {
+    // Arrange
+    window.history.replaceState(null, "", "/backlog/tmdb-filme-603?de=inicio");
+    render(<VoltarAoBacklog />);
+    const gravacao = gravacaoACaminho();
+
+    // Act
+    await userEvent.click(screen.getByRole("link", { name: "Início" }));
+    const esperando = screen.queryByRole("link", { name: "Salvando antes de voltar…" });
+    await gravacao.terminar(true);
+
+    // Assert
+    expect(esperando).toBeInTheDocument();
+    expect(idas).toEqual(["/inicio"]);
+  });
+
+  it("voltarAoBacklog_AGravacaoFalha_FicaNaFichaEOLinkVolta", async () => {
+    // Arrange
+    window.history.replaceState(null, "", "/backlog/tmdb-filme-603");
+    render(<VoltarAoBacklog />);
+    const gravacao = gravacaoACaminho();
+    await userEvent.click(screen.getByRole("link", { name: "Backlog" }));
+
+    // Act
+    await gravacao.terminar(false);
+
+    // Assert
+    expect(idas).toEqual([]);
+    expect(screen.getByRole("link", { name: "Backlog" })).not.toHaveAttribute("aria-busy");
+    expect(screen.getByRole("status")).toHaveTextContent("");
+  });
+
+  it("voltarAoBacklog_SemGravacao_VaiNaHora", async () => {
+    // Arrange
+    window.history.replaceState(null, "", "/backlog/tmdb-filme-603");
+    render(<VoltarAoBacklog />);
+
+    // Act
+    await userEvent.click(screen.getByRole("link", { name: "Backlog" }));
+
+    // Assert
+    expect(idas).toEqual(["/backlog"]);
+    expect(screen.queryByText("Salvando antes de voltar…")).not.toBeInTheDocument();
   });
 });
