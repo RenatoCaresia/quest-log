@@ -12,7 +12,7 @@ describe("precisaDoPrimeiroAcesso", () => {
     [4, "VaiParaOInicio"],
   ])("precisaDoPrimeiroAcesso_Com%iItensESemTerPulado_%s", (itens, resultado) => {
     // Arrange
-    const situacao = { itens, pulou: false };
+    const situacao = { itens, concluidos: 0, pulou: false };
 
     // Act
     const precisa = precisaDoPrimeiroAcesso(situacao);
@@ -24,7 +24,7 @@ describe("precisaDoPrimeiroAcesso", () => {
   // Última linha dos Exemplos: quem pulou não vê mais o pedido, mesmo sem nenhum item.
   it("precisaDoPrimeiroAcesso_SemItensMasPulou_VaiParaOInicio", () => {
     // Arrange
-    const situacao = { itens: 0, pulou: true };
+    const situacao = { itens: 0, concluidos: 0, pulou: true };
 
     // Act
     const precisa = precisaDoPrimeiroAcesso(situacao);
