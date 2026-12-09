@@ -18,10 +18,14 @@ export type RespostaDoEmAlta = {
 
 /** Pede as quatro mídias em paralelo; uma fonte que falha não derruba as outras. */
 export async function verEmAlta(fontes: FontesDoEmAlta): Promise<RespostaDoEmAlta> {
-  const listas = await Promise.all([fontes.filmes(), fontes.series(), fontes.jogos(), fontes.livros()]);
+  // allSettled, e não all: uma fonte que falha não pode derrubar as outras.
+  const respostas = await Promise.allSettled([fontes.filmes(), fontes.series(), fontes.jogos(), fontes.livros()]);
   return {
-    fileiras: MIDIAS.map((midia, posicao) => ({ midia, resultados: listas[posicao] })),
-    foraDoAr: [],
+    fileiras: MIDIAS.flatMap((midia, posicao) => {
+      const resposta = respostas[posicao];
+      return resposta.status === "fulfilled" ? [{ midia, resultados: resposta.value }] : [];
+    }),
+    foraDoAr: MIDIAS.filter((_, posicao) => respostas[posicao].status === "rejected"),
   };
 }
 
