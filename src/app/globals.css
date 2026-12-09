@@ -2374,6 +2374,24 @@ body {
     content: "·" / "";
   }
 
+  /* A autoria e o ano: num nome longo, só o nome corta com reticências; o ano e a nota
+     continuam à vista. */
+  .linha-da-fita-etiqueta {
+    display: flex;
+    min-width: 0;
+  }
+
+  .linha-da-fita-autoria {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .linha-da-fita-ano {
+    flex-shrink: 0;
+    white-space: pre;
+  }
+
   .linha-da-fita-icone {
     flex-shrink: 0;
     color: var(--cor-da-midia);

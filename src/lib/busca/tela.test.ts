@@ -10,6 +10,7 @@ import {
   contarPorMidia,
   nomesDaFileira,
   detalheDaCapa,
+  dicaDosLivros,
   midiasPorExtenso,
   notaNaCapa,
   proximoFiltro,
@@ -168,6 +169,29 @@ describe("avisoForaDoAr", () => {
 
     // Assert
     expect(aviso).toBe(esperado);
+  });
+});
+
+// A dica dos livros (docs/features/ql-02-busca.feature, "Quando aparece a dica dos livros").
+describe("dicaDosLivros", () => {
+  const DICA = "Não achou o livro? Busque pelo título original ou pelo nome do autor.";
+
+  it.each<[string, Midia[], Midia[], string | null]>([
+    ["FilmesSemLivro_MostraADica", ["filme", "serie"], [], DICA],
+    ["NenhumResultado_MostraADica", [], [], DICA],
+    ["UmLivro_SemDica", ["filme", "livro"], [], null],
+    ["SemLivroComAOpenLibraryForaDoAr_SemDica", ["filme"], ["livro"], null],
+    ["SemLivroComOTmdbForaDoAr_MostraADica", ["jogo"], ["filme", "serie"], DICA],
+    ["TodasAsFontesForaDoAr_SemDica", [], ["filme", "serie", "jogo", "livro"], null],
+  ])("dicaDosLivros_%s", (_caso, midias, foraDoAr, esperado) => {
+    // Arrange
+    const resultados = midias.map((midia) => ({ midia }));
+
+    // Act
+    const dica = dicaDosLivros(resultados, foraDoAr);
+
+    // Assert
+    expect(dica).toBe(esperado);
   });
 });
 

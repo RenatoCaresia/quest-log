@@ -39,8 +39,9 @@ type Props = {
 };
 
 /**
- * Um resultado da busca numa linha (QL-02): a capa pequena, o título, o ícone da mídia, o ano
- * e a nota, com o contorno na cor da mídia. A cor nunca aparece sozinha: o ícone e o nome da
+ * Um resultado da busca numa linha (QL-02): a capa pequena, o título, o ícone da mídia, a
+ * autoria e o ano, e a nota, com o contorno na cor da mídia. A autoria separa o livro da
+ * adaptação, como no Dom Casmurro (decidido em 09/12/2026, na QL-11). A cor nunca aparece sozinha: o ícone e o nome da
  * mídia (para o leitor de tela) vão junto. À direita, o "Adicionar" ou o selo do backlog (QL-03).
  */
 export function LinhaDaFita({ resultado, status, aoAdicionar, posicao, noPainel }: Props) {
@@ -55,7 +56,7 @@ export function LinhaDaFita({ resultado, status, aoAdicionar, posicao, noPainel 
         <span className="linha-da-fita-meta">
           <Icone nome={info.icone} tamanho={14} className="linha-da-fita-icone" />
           <span className="sr-only">{nomeDaMidia(resultado.midia)}</span>
-          {resultado.ano !== null && <span>{resultado.ano}</span>}
+          <Etiqueta autoria={resultado.autoria} ano={resultado.ano} />
           {status ? (
             <span className="linha-da-fita-selo">{seloDoBacklog(status, resultado.midia)}</span>
           ) : (
@@ -65,6 +66,20 @@ export function LinhaDaFita({ resultado, status, aoAdicionar, posicao, noPainel 
       </span>
       <AcaoDaLinha resultado={resultado} status={status} aoAdicionar={aoAdicionar} noPainel={noPainel} />
     </li>
+  );
+}
+
+/**
+ * A autoria e o ano: "Machado de Assis · 1899". Num nome longo, as reticências cortam só o
+ * nome, e o ano continua à vista. Sem os dois, nada aparece.
+ */
+function Etiqueta({ autoria, ano }: Pick<ResultadoDaBusca, "autoria" | "ano">) {
+  if (autoria === null && ano === null) return null;
+  return (
+    <span className="linha-da-fita-etiqueta">
+      {autoria !== null && <span className="linha-da-fita-autoria">{autoria}</span>}
+      {ano !== null && <span className="linha-da-fita-ano">{autoria !== null ? ` · ${ano}` : ano}</span>}
+    </span>
   );
 }
 

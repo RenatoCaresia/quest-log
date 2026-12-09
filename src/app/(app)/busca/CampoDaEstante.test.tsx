@@ -144,4 +144,20 @@ describe("CampoDaEstante", () => {
     // Assert: o Enter, daqui, segue o link
     expect(screen.getByRole("link", { name: "Ver o que está em alta →" })).toHaveFocus();
   });
+
+  it("campoDaEstante_NenhumLivro_DicaNoFimDoPainel", async () => {
+    // Arrange e Act: só filmes, nenhum livro
+    const { painel } = await buscar(BUSCA_COM_14);
+
+    // Assert
+    expect(within(painel).getByText("Não achou o livro? Busque pelo título original ou pelo nome do autor.")).toBeInTheDocument();
+  });
+
+  it("campoDaEstante_ComLivros_SemADica", async () => {
+    // Arrange e Act
+    const { painel } = await buscar(BUSCA_DUNA);
+
+    // Assert
+    expect(within(painel).queryByText("Não achou o livro? Busque pelo título original ou pelo nome do autor.")).not.toBeInTheDocument();
+  });
 });

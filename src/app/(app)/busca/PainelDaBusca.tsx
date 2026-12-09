@@ -6,11 +6,11 @@ import type { StatusDoItem } from "@/domain/backlog/status";
 import type { RespostaDaBusca } from "@/lib/busca/buscar";
 import type { EstadoDaBusca } from "@/lib/busca/espera";
 import type { Midia, ResultadoDaBusca } from "@/lib/busca/resultado";
-import { anuncioDaBusca, avisoForaDoAr, contarPorMidia, proximoFiltro } from "@/lib/busca/tela";
+import { anuncioDaBusca, avisoForaDoAr, contarPorMidia, dicaDosLivros, proximoFiltro } from "@/lib/busca/tela";
 import { destinoNaGrade } from "@/lib/busca/teclas";
 import { LinhaDaFita } from "./LinhaDaFita";
 import { MIDIAS } from "./midias";
-import { AvisoDaBusca, FiltrosDeMidia, PrateleiraVazia, TEXTOS_DA_BUSCA } from "./PecasDaBusca";
+import { AvisoDaBusca, DicaDosLivros, FiltrosDeMidia, PrateleiraVazia, TEXTOS_DA_BUSCA } from "./PecasDaBusca";
 
 /** Quantos resultados cabem no painel; o resto fica no "Ver todas". */
 export const RESULTADOS_NO_PAINEL = 12;
@@ -57,6 +57,7 @@ export function PainelDaBusca(props: Props) {
   const noPainel = visiveis.slice(0, RESULTADOS_NO_PAINEL);
   const aviso = avisoForaDoAr(foraDoAr);
   const todasForaDoAr = foraDoAr.length === MIDIAS.length;
+  const dica = dicaDosLivros(resultados, foraDoAr);
   const termoLimpo = termo.trim();
 
   function teclaNaLista(evento: KeyboardEvent<HTMLUListElement>) {
@@ -153,6 +154,7 @@ export function PainelDaBusca(props: Props) {
           ))}
         </ul>
       )}
+      {estado.fase !== "curta" && estado.fase !== "falhou" && resposta && dica && <DicaDosLivros texto={dica} />}
     </section>
   );
 }

@@ -43,9 +43,22 @@ Funcionalidade: Buscar filmes, séries, jogos e livros num campo só
 
     Cenário: O que aparece em cada resultado
       Quando busco "duna"
-      Então cada resultado mostra a capa pequena, o título, o ícone da mídia, o ano e a nota do público
+      Então cada resultado mostra a capa pequena, o título, o ícone da mídia, a autoria, o ano e a nota do público
       E o contorno da linha tem a cor da mídia
-      # O autor e o estúdio saem da linha; ficam para a futura página do item.
+      # Em 04/12/2026, o autor e o estúdio tinham saído da linha. Voltaram em 09/12/2026 (QL-11),
+      # para separar o livro da adaptação, como no caso do Dom Casmurro.
+
+    Esquema do Cenário: A autoria antes do ano separa o livro da adaptação
+      Dado que a busca encontra <resultado>
+      Então a linha mostra <etiqueta>
+
+      Exemplos:
+        | resultado                                         | etiqueta                   |
+        | o livro Dom Casmurro, de Machado de Assis, de 1899 | "Machado de Assis · 1899"  |
+        | o filme Dom Casmurro, de 2003                     | "2003"                     |
+        | o jogo The Witcher 3, da CD Projekt Red, de 2015  | "CD Projekt Red · 2015"    |
+        | um livro sem autor na Open Library, de 1950       | "1950"                     |
+      # O TMDB não traz o diretor nem a emissora na busca: filme e série ficam só com o ano.
 
     Esquema do Cenário: A nota de todas as fontes na mesma escala de 5 estrelas
       Dado que <fonte> dá a nota <original> a um resultado
@@ -98,6 +111,27 @@ Funcionalidade: Buscar filmes, séries, jogos e livros num campo só
     Cenário: Nenhum resultado
       Quando busco "xyzxyz"
       Então vejo "Nenhuma fita nessa prateleira" e a dica de conferir a grafia
+
+  Regra: sem nenhum livro, a busca sugere o título original ou o autor
+    # A Open Library nem sempre tem a edição brasileira: "A Memory Called Empire" só tem as
+    # edições em inglês, e "uma memória chamada império" não acha nada (decidido em 09/12/2026).
+
+    Esquema do Cenário: Quando aparece a dica dos livros
+      Dado que a Open Library <situação>
+      Quando busco <termo>
+      Então <o que vejo>
+
+      Exemplos:
+        | situação                          | termo                         | o que vejo                                                                                                      |
+        | não tem a edição brasileira       | "uma memória chamada império" | no fim da lista, "Não achou o livro? Busque pelo título original ou pelo nome do autor."                        |
+        | não acha nada, nem as outras fontes | "xyzxyz"                    | "Nenhuma fita nessa prateleira", a dica de conferir a grafia e, abaixo, a dica dos livros                       |
+        | acha livros                       | "duna"                        | os livros, sem a dica                                                                                           |
+        | está fora do ar                   | "duna"                        | o aviso de que não deu para buscar livros agora, sem a dica                                                     |
+
+    Cenário: Seguir a dica
+      Dado que busquei "uma memória chamada império" e vi a dica dos livros
+      Quando busco "Arkady Martine"
+      Então vejo o livro "A Memory Called Empire"
 
   Regra: só aparece o que dá para pôr no backlog
     # Escrita com o Renato em 04/12/2026, depois de ver DLCs, edições repetidas e um trailer na busca.

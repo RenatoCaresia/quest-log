@@ -9,6 +9,7 @@ import type { Midia } from "@/lib/busca/resultado";
 import {
   anuncioDaBusca,
   avisoForaDoAr,
+  dicaDosLivros,
   contarPorMidia,
   proximoFiltro,
   resumoDaBusca,
@@ -19,7 +20,7 @@ import { AvisoDoBacklog } from "./AvisoDoBacklog";
 import { EmAlta } from "./EmAlta";
 import { ListaDeFitas } from "./ListaDeFitas";
 import { MIDIAS } from "./midias";
-import { AvisoDaBusca, FiltrosDeMidia, LupaComEco, PrateleiraVazia, TEXTOS_DA_BUSCA } from "./PecasDaBusca";
+import { AvisoDaBusca, DicaDosLivros, FiltrosDeMidia, LupaComEco, PrateleiraVazia, TEXTOS_DA_BUSCA } from "./PecasDaBusca";
 
 type Props = {
   /** O termo do ?q=, quando a pessoa chega pelo "Ver todas" da prateleira do computador. */
@@ -104,6 +105,7 @@ export function TelaDeBusca({
   const visiveis = filtro ? resultados.filter((resultado) => resultado.midia === filtro) : resultados;
   const aviso = avisoForaDoAr(foraDoAr);
   const todasForaDoAr = foraDoAr.length === MIDIAS.length;
+  const dica = dicaDosLivros(resultados, foraDoAr);
 
   function tentar() {
     setFiltro(null);
@@ -187,6 +189,7 @@ export function TelaDeBusca({
               aoAdicionar={backlog.adicionar}
             />
           )}
+          {dica && <DicaDosLivros texto={dica} />}
         </div>
       )}
 
