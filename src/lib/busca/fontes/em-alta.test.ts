@@ -1,3 +1,4 @@
+import { delay } from "msw";
 import { http, HttpResponse } from "msw/http";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
@@ -237,5 +238,68 @@ describe("emAltaDeLivrosDaOpenLibrary", () => {
     // Assert
     expect(livros).toEqual(converterLivrosEmAltaDaOpenLibrary(livrosEmAlta));
     expect(agente).toBe("QuestLog/0.1 (contato@exemplo.com)");
+  });
+});
+
+describe("Em alta, as fontes que falham", () => {
+  it("emAltaDeFilmesDoTmdb_PassaDoTempoLimite_Falha", async () => {
+    // Arrange: o TMDB nunca responde
+    servidor.use(http.get(`${TMDB}/trending/movie/week`, () => delay("infinite").then(() => HttpResponse.json({}))));
+
+    // Act: 50 ms no teste, no lugar dos 5 s de verdade
+    const pedido = emAltaDeFilmesDoTmdb("token-de-teste", 50)();
+
+    // Assert: quem chama transforma a falha no aviso da fileira
+    await expect(pedido).rejects.toThrow("api.themoviedb.org demorou mais de 50 ms");
+  });
+
+  it("emAltaDeJogosDoIgdb_Popularidade500_Falha", async () => {
+    // Arrange
+    servidor.use(
+      twitchEntregaToken,
+      http.post(`${IGDB}/popularity_primitives`, () => HttpResponse.json({}, { status: 500 })),
+    );
+
+    // Act
+    const pedido = emAltaDeJogosDoIgdb(CHAVES_DA_TWITCH)();
+
+    // Assert
+    await expect(pedido).rejects.toThrow("api.igdb.com respondeu HTTP 500");
+  });
+
+  it("emAltaDeJogosDoIgdb_TokenRecusado_PedeOutroNaVezSeguinte", async () => {
+    // Arrange: a IGDB recusa o primeiro token, como quando a Twitch o revoga antes de vencer
+    let tokensPedidos = 0;
+    let recusou = false;
+    servidor.use(
+      http.post("https://id.twitch.tv/oauth2/token", () => {
+        tokensPedidos += 1;
+        return HttpResponse.json({ access_token: `token-${tokensPedidos}`, expires_in: 5_000_000, token_type: "bearer" });
+      }),
+      http.post(`${IGDB}/popularity_primitives`, () => {
+        if (recusou) return HttpResponse.json([]);
+        recusou = true;
+        return HttpResponse.json({}, { status: 401 });
+      }),
+    );
+    const verJogos = emAltaDeJogosDoIgdb(CHAVES_DA_TWITCH);
+    await verJogos().catch(() => null);
+
+    // Act
+    const jogos = await verJogos();
+
+    // Assert
+    expect({ jogos, tokensPedidos }).toEqual({ jogos: [], tokensPedidos: 2 });
+  });
+
+  it("emAltaDeLivrosDaOpenLibrary_Resposta500_Falha", async () => {
+    // Arrange
+    servidor.use(http.get("https://openlibrary.org/trending/weekly.json", () => HttpResponse.json({}, { status: 500 })));
+
+    // Act
+    const pedido = emAltaDeLivrosDaOpenLibrary("contato@exemplo.com")();
+
+    // Assert
+    await expect(pedido).rejects.toThrow("openlibrary.org respondeu HTTP 500");
   });
 });
