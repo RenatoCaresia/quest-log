@@ -130,7 +130,8 @@ Rode o que a mudança toca antes de subir. O CI confere tudo de novo em cada PR.
   - **Ajuste de concluir e avaliar pela ficha (decidido em 08/12/2026):** o verbo de cada mídia, o resultado no lugar do botão e a nota com o número, o "Salvando…" e o dedo (#110), e a nota do público da fonte com o aviso na volta (#111).
   - **Revisão integrada de Retomar e Concluir:** feita em 08/12/2026 (`docs/revisao-integrada.md`). O bloqueio do notebook, o aviso do primeiro acesso por cima do "Adicionar", foi corrigido em 09/12/2026.
   - **O próximo episódio no card do Backlog** ("Próximo · T1 E6", decidido em 09/12/2026): #115.
-  - **A seguir:** o Renato decide se o primeiro acesso continua para quem já concluiu algo; depois, a QL-11 (em alta na busca).
+  - **O primeiro acesso some para quem já concluiu um item** (decidido em 09/12/2026): #117.
+  - **A seguir:** a QL-11 (em alta na busca). Da revisão, ficam o "Salvando antes de voltar…" no "← Backlog" e a meia estrela no celular.
 - **Sprint 4:** QL-06 (conquistas) e QL-07 (side quests e metas).
 - **Sprint 5:** QL-08 (Início e Perfil) e QL-09 (stories).
 - **Rodadas de acabamento:** as ideias de design em `docs/acabamento.md`. A revisão integrada fecha a rodada da Busca e do Backlog com a tarefa Encontrar.

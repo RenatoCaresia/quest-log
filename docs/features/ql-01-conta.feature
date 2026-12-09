@@ -84,23 +84,39 @@ Funcionalidade: Criar conta e entrar
       Então entro no app
       E a senha antiga não funciona mais
 
-  # S2-01, decidido com o Renato em 05/12/2026.
+  # S2-01, decidido com o Renato em 05/12/2026. Quem já concluiu um item também não vê
+  # o pedido (decidido em 09/12/2026, depois da revisão integrada).
   Regra: o primeiro acesso pede 3 itens antes do Início, e dá para pular
 
     Esquema do Cenário: Quando o primeiro acesso aparece
       Dado que entrei na minha conta
-      E tenho <itens> itens no backlog
+      E tenho <itens> itens no backlog, <concluidos> deles concluídos
       E <pulei> o primeiro acesso
       Quando vou para o Início
       Então <resultado>
 
       Exemplos:
-        | itens | pulei     | resultado                                 |
-        | 0     | não pulei | vejo o primeiro acesso, faltando 3 itens  |
-        | 2     | não pulei | vejo o primeiro acesso, faltando 1 item   |
-        | 3     | não pulei | vejo o Início                             |
-        | 4     | não pulei | vejo o Início                             |
-        | 0     | pulei     | vejo o Início, com um convite para buscar |
+        | itens | concluidos | pulei     | resultado                                 |
+        | 0     | 0          | não pulei | vejo o primeiro acesso, faltando 3 itens  |
+        | 2     | 0          | não pulei | vejo o primeiro acesso, faltando 1 item   |
+        | 3     | 0          | não pulei | vejo o Início                             |
+        | 4     | 0          | não pulei | vejo o Início                             |
+        | 0     | 0          | pulei     | vejo o Início, com um convite para buscar |
+        | 1     | 1          | não pulei | vejo o Início                             |
+        | 2     | 1          | não pulei | vejo o Início                             |
+        | 2     | 2          | não pulei | vejo o Início                             |
+
+    Cenário: Concluir o primeiro item antes de completar os 3
+      Dado que tenho 2 itens no backlog, nenhum concluído, e não pulei o primeiro acesso
+      Quando concluo um deles pela ficha
+      E vou para o Início
+      Então vejo o Início, e não o primeiro acesso
+
+    Cenário: Desmarcar a única conclusão traz o pedido de volta
+      Dado que tenho 2 itens no backlog, 1 deles concluído, e não pulei o primeiro acesso
+      Quando desmarco a conclusão
+      E vou para o Início
+      Então vejo o primeiro acesso, faltando 1 item
 
     Cenário: Adicionar os 3 itens
       Dado que estou no primeiro acesso, sem nenhum item

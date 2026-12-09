@@ -12,7 +12,7 @@ describe("precisaDoPrimeiroAcesso", () => {
     [4, "VaiParaOInicio"],
   ])("precisaDoPrimeiroAcesso_Com%iItensESemTerPulado_%s", (itens, resultado) => {
     // Arrange
-    const situacao = { itens, pulou: false };
+    const situacao = { itens, concluidos: 0, pulou: false };
 
     // Act
     const precisa = precisaDoPrimeiroAcesso(situacao);
@@ -24,13 +24,32 @@ describe("precisaDoPrimeiroAcesso", () => {
   // Última linha dos Exemplos: quem pulou não vê mais o pedido, mesmo sem nenhum item.
   it("precisaDoPrimeiroAcesso_SemItensMasPulou_VaiParaOInicio", () => {
     // Arrange
-    const situacao = { itens: 0, pulou: true };
+    const situacao = { itens: 0, concluidos: 0, pulou: true };
 
     // Act
     const precisa = precisaDoPrimeiroAcesso(situacao);
 
     // Assert
     expect(precisa).toBe(false);
+  });
+
+  // Quem já concluiu um item não vê mais o pedido (decidido em 09/12/2026): as linhas novas
+  // dos Exemplos, [itens, concluídos, resultado]. Valores-limite dos concluídos: nenhum (0),
+  // o primeiro (1) e um acima (2), com menos itens que o pedido.
+  it.each([
+    [2, 0, "MostraOPrimeiroAcesso"],
+    [1, 1, "VaiParaOInicio"],
+    [2, 1, "VaiParaOInicio"],
+    [2, 2, "VaiParaOInicio"],
+  ])("precisaDoPrimeiroAcesso_Com%iItensE%iConcluidos_%s", (itens, concluidos, resultado) => {
+    // Arrange
+    const situacao = { itens, concluidos, pulou: false };
+
+    // Act
+    const precisa = precisaDoPrimeiroAcesso(situacao);
+
+    // Assert
+    expect(precisa).toBe(resultado === "MostraOPrimeiroAcesso");
   });
 });
 

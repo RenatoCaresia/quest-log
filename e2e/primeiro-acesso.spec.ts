@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { esperarGravar } from "./apoio/backlog";
+import { desmarcarAConclusao, esperarGravar, mudarStatusPara } from "./apoio/backlog";
 import { criarContaConfirmada, emailNovo, preencherEEnviar, sair } from "./apoio/conta";
 
 // O primeiro acesso (S2-01): docs/features/ql-01-conta.feature, regra "o primeiro acesso
@@ -45,6 +45,9 @@ async function violacoes(page: Page) {
 }
 
 test("primeiro acesso: adicionar 2, sair, voltar e completar os 3 até o Início", async ({ page }) => {
+  // A jornada é longa: cria a conta, adiciona 3, sai e entra de novo. No celular, com outro teste
+  // da mesma tela rodando junto, passou dos 30 s (09/12/2026); slow dá 90 s, sem repetir.
+  test.slow();
   const email = await criarContaConfirmada(page, emailNovo(), { primeiroAcesso: "ficar" });
   await simularABusca(page);
   const vagas = page.getByRole("list", { name: "Seus 3 primeiros itens" }).getByRole("listitem");
@@ -150,4 +153,36 @@ test("primeiro acesso: num notebook, o aviso de adicionado não cobre o resultad
     caixaDoAviso.y < caixaDaFita.y + caixaDaFita.height &&
     caixaDaFita.y < caixaDoAviso.y + caixaDoAviso.height;
   expect(sobrepoe, `o aviso (${JSON.stringify(caixaDoAviso)}) cobre a fita (${JSON.stringify(caixaDaFita)})`).toBe(false);
+});
+
+// Decidido em 09/12/2026, depois da revisão integrada: quem já concluiu um item não vê mais o
+// pedido, e desmarcar a única conclusão o traz de volta.
+test("primeiro acesso: concluir um item antes dos 3 libera o Início, e desmarcar traz o pedido de volta", async ({ page }) => {
+  test.slow();
+  await criarContaConfirmada(page, emailNovo(), { primeiroAcesso: "ficar" });
+  await simularABusca(page);
+  await esperarGravar(page, () => adicionar(page, "Duna (filme)"));
+  await esperarGravar(page, () => adicionar(page, "Duna (livro)"));
+  await expect(page.getByText("2 de 3 · falta 1")).toBeVisible();
+
+  await test.step("com 2 itens e nenhum concluído, o Início ainda desvia", async () => {
+    await page.goto("/inicio");
+    await expect(page).toHaveURL(/\/primeiro-acesso$/);
+  });
+
+  await test.step("depois de concluir o livro, o Início abre", async () => {
+    await page.goto("/backlog/ol-OL893415W");
+    await esperarGravar(page, () => mudarStatusPara(page, "Concluído"));
+    await page.goto("/inicio");
+    await expect(page).toHaveURL(/\/inicio$/);
+    await expect(page.getByRole("heading", { level: 1 })).not.toHaveText("O que você quer ver, jogar ou ler?");
+  });
+
+  await test.step("desmarcar a única conclusão traz o pedido de volta, faltando 1 item", async () => {
+    await page.goto("/backlog/ol-OL893415W");
+    await desmarcarAConclusao(page);
+    await page.goto("/inicio");
+    await expect(page).toHaveURL(/\/primeiro-acesso$/);
+    await expect(page.getByText("2 de 3 · falta 1")).toBeVisible();
+  });
 });
