@@ -62,7 +62,7 @@ export function rotuloDoFiltro(
   foraDoAr: boolean,
   [singular, plural]: UnidadeDoFiltro = ["resultado", "resultados"],
 ): string {
-  const nome = PLURAIS[midia].charAt(0).toUpperCase() + PLURAIS[midia].slice(1);
+  const nome = pluralComMaiuscula(midia);
   if (foraDoAr) return `${nome}: fora do ar agora`;
   return `${nome}: ${quantos} ${quantos === 1 ? singular : plural}`;
 }
