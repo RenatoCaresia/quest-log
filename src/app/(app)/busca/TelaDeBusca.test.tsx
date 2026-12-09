@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { AcoesDoBacklog } from "@/lib/backlog/na-busca";
 import type { RespostaDaBusca } from "@/lib/busca/buscar";
 import type { PedirBusca } from "@/lib/busca/espera";
+import type { PedirEmAlta } from "@/lib/busca/useEmAlta";
 import { BUSCA_DUNA } from "./resultados-de-teste";
 import { BuscarOTermoDoEndereco, TelaDeBusca } from "./TelaDeBusca";
 
@@ -28,8 +29,11 @@ function backlogDeMentira(acoes: Partial<AcoesDoBacklog> = {}): AcoesDoBacklog {
   };
 }
 
+/** Um "Em alta" sem nenhuma fileira: os testes da busca não dependem da rota /api/em-alta. */
+const semEmAlta: PedirEmAlta = async () => ({ fileiras: [], foraDoAr: [] });
+
 function desenhar(pedir: PedirBusca, termoInicial?: string, acoes: AcoesDoBacklog = backlogDeMentira()) {
-  render(<TelaDeBusca pedir={pedir} termoInicial={termoInicial} acoes={acoes} />);
+  render(<TelaDeBusca pedir={pedir} pedirEmAlta={semEmAlta} termoInicial={termoInicial} acoes={acoes} />);
   return screen.getByRole("searchbox", { name: "Filme, série, jogo ou livro" });
 }
 
@@ -67,7 +71,7 @@ describe("TelaDeBusca", () => {
     expect(screen.getByText("4 fitas encontradas")).toBeInTheDocument();
   });
 
-  it("telaDeBusca_UmaLetra_PrateleiraEsperandoSemBuscar", async () => {
+  it("telaDeBusca_UmaLetra_ADicaEOEmAltaSemBuscar", async () => {
     // Arrange
     const pedir = responde(BUSCA_DUNA);
     const campo = desenhar(pedir);
@@ -76,8 +80,9 @@ describe("TelaDeBusca", () => {
     await userEvent.type(campo, "d");
     await new Promise((pronto) => setTimeout(pronto, 400));
 
-    // Assert
-    expect(screen.getByText("Prateleira esperando")).toBeInTheDocument();
+    // Assert: com 1 letra, a dica das 2 letras e o "Em alta" (QL-11)
+    expect(screen.getByText("A busca começa a partir de 2 letras.")).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Em alta" })).toBeInTheDocument();
     expect(pedir).not.toHaveBeenCalled();
   });
 
@@ -160,7 +165,7 @@ describe("TelaDeBusca", () => {
 
     // Act
     render(
-      <TelaDeBusca pedir={pedir} acoes={backlogDeMentira()}>
+      <TelaDeBusca pedir={pedir} pedirEmAlta={semEmAlta} acoes={backlogDeMentira()}>
         <BuscarOTermoDoEndereco termo="duna" />
       </TelaDeBusca>,
     );
@@ -175,19 +180,19 @@ describe("TelaDeBusca", () => {
     });
   });
 
-  it("telaDeBusca_EnderecoSemTermo_NaoBusca", async () => {
+  it("telaDeBusca_EnderecoSemTermo_MostraOEmAltaSemBuscar", async () => {
     // Arrange
     const pedir = responde(BUSCA_DUNA);
 
     // Act
     render(
-      <TelaDeBusca pedir={pedir} acoes={backlogDeMentira()}>
+      <TelaDeBusca pedir={pedir} pedirEmAlta={semEmAlta} acoes={backlogDeMentira()}>
         <BuscarOTermoDoEndereco termo="" />
       </TelaDeBusca>,
     );
 
     // Assert
-    expect(await screen.findByText("Prateleira esperando")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Em alta" })).toBeInTheDocument();
     expect(pedir).not.toHaveBeenCalled();
   });
 
@@ -196,13 +201,13 @@ describe("TelaDeBusca", () => {
     const pedir = responde(BUSCA_DUNA);
     const pagina = document.createElement("div");
     const acoes = backlogDeMentira();
-    pagina.innerHTML = renderToString(<TelaDeBusca pedir={pedir} acoes={acoes} />);
+    pagina.innerHTML = renderToString(<TelaDeBusca pedir={pedir} pedirEmAlta={semEmAlta} acoes={acoes} />);
     document.body.append(pagina);
     // A pessoa já digitou, e o React ainda não estava ouvindo o campo.
     pagina.querySelector("input")!.value = "duna";
 
     // Act: o JavaScript carrega
-    const raiz = await act(async () => hydrateRoot(pagina, <TelaDeBusca pedir={pedir} acoes={acoes} />));
+    const raiz = await act(async () => hydrateRoot(pagina, <TelaDeBusca pedir={pedir} pedirEmAlta={semEmAlta} acoes={acoes} />));
 
     // Assert: a busca sai com o que já estava no campo
     expect(await fitasNaLista()).toHaveLength(4);
