@@ -9,7 +9,15 @@ import { emAltaDeFilmesDoTmdb, emAltaDeSeriesDoTmdb, fonteDeFilmesDoTmdb, fonteD
 /** As variáveis de ambiente que a busca lê. */
 export type AmbienteDaBusca = Partial<
   Record<
-    "TMDB_READ_ACCESS_TOKEN" | "TWITCH_CLIENT_ID" | "TWITCH_CLIENT_SECRET" | "OPEN_LIBRARY_CONTACT_EMAIL",
+    | "TMDB_READ_ACCESS_TOKEN"
+    | "TWITCH_CLIENT_ID"
+    | "TWITCH_CLIENT_SECRET"
+    | "OPEN_LIBRARY_CONTACT_EMAIL"
+    // Só no ponta a ponta: os endereços das fontes falsas (playwright.config.ts).
+    | "TMDB_API_URL"
+    | "IGDB_API_URL"
+    | "TWITCH_TOKEN_URL"
+    | "OPEN_LIBRARY_URL",
     string
   >
 >;

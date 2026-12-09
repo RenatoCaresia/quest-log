@@ -164,4 +164,39 @@ describe("criarFontesDoEmAlta", () => {
       livros: converterLivrosEmAltaDaOpenLibrary(livrosEmAlta),
     });
   });
+
+  it("criarFontesDoEmAlta_ComOsEnderecosDoAmbiente_PedeNasFontesFalsas", async () => {
+    // Arrange: os endereços que o ponta a ponta usa (playwright.config.ts)
+    const FALSAS = "http://localhost:4010";
+    servidor.use(
+      http.get(`${FALSAS}/tmdb/trending/movie/week`, () => HttpResponse.json(filmesEmAlta)),
+      http.get(`${FALSAS}/tmdb/trending/tv/week`, () => HttpResponse.json(seriesEmAlta)),
+      http.post(`${FALSAS}/twitch/token`, () =>
+        HttpResponse.json({ access_token: "token-das-fontes-falsas", expires_in: 5_000_000, token_type: "bearer" }),
+      ),
+      http.post(`${FALSAS}/igdb/popularity_primitives`, () => HttpResponse.json(popularidadeQuerJogar)),
+      http.post(`${FALSAS}/igdb/games`, () => HttpResponse.json(jogosQuerJogar)),
+      http.get(`${FALSAS}/openlibrary/trending/weekly.json`, () => HttpResponse.json(livrosEmAlta)),
+    );
+    const fontes = criarFontesDoEmAlta({
+      TMDB_READ_ACCESS_TOKEN: "token-das-fontes-falsas",
+      TWITCH_CLIENT_ID: "id-das-fontes-falsas",
+      TWITCH_CLIENT_SECRET: "segredo-das-fontes-falsas",
+      OPEN_LIBRARY_CONTACT_EMAIL: "e2e@quest.log",
+      TMDB_API_URL: `${FALSAS}/tmdb`,
+      IGDB_API_URL: `${FALSAS}/igdb/games`,
+      TWITCH_TOKEN_URL: `${FALSAS}/twitch/token`,
+      OPEN_LIBRARY_URL: `${FALSAS}/openlibrary`,
+    });
+
+    // Act
+    const [filmes, series, jogos, livros] = await Promise.all(
+      [fontes.filmes(), fontes.series(), fontes.jogos(), fontes.livros()].map((pedido) =>
+        pedido.then((resultados) => resultados.length).catch(() => "falhou"),
+      ),
+    );
+
+    // Assert
+    expect({ filmes, series, jogos, livros }).toEqual({ filmes: 5, series: 5, jogos: 5, livros: 5 });
+  });
 });
