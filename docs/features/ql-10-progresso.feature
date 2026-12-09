@@ -34,7 +34,8 @@ Funcionalidade: Acompanhar o progresso dentro do item
 
   Regra: o card da lista do Backlog mostra o progresso, como a página do item
 
-    # Decidido com o Renato em 07/12/2026, no PR #104.
+    # Decidido com o Renato em 07/12/2026, no PR #104. Na série, o card mostra o próximo
+    # episódio, como o Início (decidido em 09/12/2026, depois da revisão integrada).
 
     Esquema do Cenário: O progresso no card
       Dado um <midia> em "<status>", <progresso>
@@ -45,7 +46,9 @@ Funcionalidade: Acompanhar o progresso dentro do item
         | midia | status     | progresso                                         | resultado                                   |
         | livro | Lendo      | na página 120 de 352                              | mostra "Página 120 de 352" e a barra em 34% |
         | livro | Lendo      | na página 40, sem o total                         | mostra "Página 40", sem a barra             |
-        | série | Assistindo | em T2 E5, com 2 temporadas, de 10 e 8 episódios | mostra "T2 E5" e a barra em 83%           |
+        | série | Assistindo | em T2 E5, com 2 temporadas, de 10 e 8 episódios | mostra "Próximo · T2 E6" e a barra em 83% |
+        | série | Assistindo | em T2 E8, com 2 temporadas, de 10 e 8 episódios | mostra "Você viu o último episódio" e a barra em 100% |
+        | série | Assistindo | em T2 E5, sem os episódios da fonte               | mostra "Último visto · T2 E5", sem a barra  |
         | livro | Pausado    | na página 120 de 352                              | mostra "Página 120 de 352" e a barra em 34% |
         | livro | Abandonado | na página 120 de 352                              | mostra "Página 120 de 352" e a barra em 34% |
         | livro | Quero      | na página 120 de 352                              | não mostra o progresso                      |
@@ -56,6 +59,11 @@ Funcionalidade: Acompanhar o progresso dentro do item
       Dado um livro em "Lendo", na página 120 de 352
       Quando o leitor de tela chega ao card
       Então ele ouve "Página 120 de 352" junto com o status
+
+    Cenário: O leitor de tela ouve o próximo episódio no card
+      Dado uma série em "Assistindo", em T2 E5, com 2 temporadas, de 10 e 8 episódios
+      Quando o leitor de tela chega ao card
+      Então ele ouve "Próximo: T2 E6" junto com o status
 
   Regra: o progresso se registra com o item em andamento
 

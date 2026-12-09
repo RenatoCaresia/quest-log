@@ -106,10 +106,22 @@ describe("ListaDoBacklog, o progresso no card", () => {
     ["LivroLendo_TextoEBarraEm34", comProgresso("em_andamento", { midia: "livro", pagina: 120, totalDePaginas: 352 }), "Página 120 de 352", "34%"],
     ["LivroSemOTotal_SoOTexto", comProgresso("em_andamento", { midia: "livro", pagina: 40, totalDePaginas: null }), "Página 40", null],
     [
-      "SerieAssistindo_TextoEBarraEm83",
+      "SerieAssistindo_OProximoEABarraEm83",
       comProgresso("em_andamento", { midia: "serie", onde: { temporada: 2, episodio: 5 }, episodios: [10, 8] }),
-      "T2 E5",
+      "Próximo · T2 E6",
       "83%",
+    ],
+    [
+      "SerieNoUltimoEpisodio_ViuOUltimoEABarraEm100",
+      comProgresso("em_andamento", { midia: "serie", onde: { temporada: 2, episodio: 8 }, episodios: [10, 8] }),
+      "Você viu o último episódio",
+      "100%",
+    ],
+    [
+      "SerieSemOsEpisodiosDaFonte_OUltimoVistoSemABarra",
+      comProgresso("em_andamento", { midia: "serie", onde: { temporada: 2, episodio: 5 }, episodios: [] }),
+      "Último visto · T2 E5",
+      null,
     ],
     ["LivroPausado_TextoEBarra", comProgresso("pausado", { midia: "livro", pagina: 120, totalDePaginas: 352 }), "Página 120 de 352", "34%"],
   ])("listaDoBacklog_%s", (_cenario, item, texto, barra) => {

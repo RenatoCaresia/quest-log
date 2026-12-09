@@ -197,11 +197,11 @@ test("progresso: a série mostra o último visto, marca o próximo, desfaz, corr
     await semViolacoes(page);
   });
 
-  await test.step("no Backlog, o card mostra onde a série parou, e o leitor de tela ouve", async () => {
+  await test.step("no Backlog, o card diz que não há próximo episódio, e o leitor de tela ouve", async () => {
     await page.goto("/backlog");
     const card = page.getByRole("list", { name: "Seu backlog" }).getByRole("listitem");
-    await expect(card.getByText("T2 E8", { exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name: /^Duna: A Profecia, série, .*Pausado.*, T2 E8/ })).toBeVisible();
+    await expect(card.getByText("Você viu o último episódio", { exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: /^Duna: A Profecia, série, .*Pausado.*, Você viu o último episódio/ })).toBeVisible();
     // No último episódio, a parte cheia da barra fina ocupa o trilho inteiro.
     const [cheia, trilho] = await Promise.all([card.locator(".progresso-barra-cheia").boundingBox(), card.locator(".progresso-barra").boundingBox()]);
     expect((cheia?.width ?? 0) / (trilho?.width ?? 1)).toBeGreaterThan(0.95);
