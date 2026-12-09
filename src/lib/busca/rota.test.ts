@@ -143,4 +143,18 @@ describe("responderEmAlta", () => {
     });
     expect(statusNoBacklog).toHaveBeenCalledWith(["tmdb-filme-438631"]);
   });
+
+  it("responderEmAlta_ConsultaDoBacklogFalha_FileirasSemOsSelos", async () => {
+    // Arrange
+    const statusNoBacklog = vi.fn().mockRejectedValue(new Error("banco fora do ar"));
+
+    // Act
+    const resposta = responderEmAlta({ logado: true, fontes: fontesDoEmAltaDeMentira, statusNoBacklog });
+
+    // Assert: ver o que está em alta vale mais que o selo; as capas só mostram "Adicionar"
+    await expect(resposta).resolves.toEqual({
+      status: 200,
+      corpo: { fileiras: [{ midia: "filme", resultados: [duna] }], foraDoAr: [], noBacklog: {} },
+    });
+  });
 });
