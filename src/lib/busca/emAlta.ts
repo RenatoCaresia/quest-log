@@ -23,7 +23,8 @@ export async function verEmAlta(fontes: FontesDoEmAlta): Promise<RespostaDoEmAlt
   return {
     fileiras: MIDIAS.flatMap((midia, posicao) => {
       const resposta = respostas[posicao];
-      return resposta.status === "fulfilled" ? [{ midia, resultados: resposta.value }] : [];
+      const temTitulos = resposta.status === "fulfilled" && resposta.value.length > 0;
+      return temTitulos ? [{ midia, resultados: resposta.value }] : [];
     }),
     foraDoAr: MIDIAS.filter((_, posicao) => respostas[posicao].status === "rejected"),
   };
