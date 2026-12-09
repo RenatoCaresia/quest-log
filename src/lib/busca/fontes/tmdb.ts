@@ -155,8 +155,8 @@ export function emAltaDeFilmesDoTmdb(token: string, tempoLimite = TEMPO_LIMITE):
 }
 
 /** As séries em alta da semana no TMDB, em português (QL-11). */
-export function emAltaDeSeriesDoTmdb(_token: string, _tempoLimite = TEMPO_LIMITE): FonteDoEmAlta {
-  return async () => [];
+export function emAltaDeSeriesDoTmdb(token: string, tempoLimite = TEMPO_LIMITE): FonteDoEmAlta {
+  return async () => converterSeriesEmAltaDoTmdb(await tendenciasDoTmdb<SerieDoTmdb>("tv", token, tempoLimite));
 }
 
 function tendenciasDoTmdb<T>(tipo: "movie" | "tv", token: string, tempoLimite: number) {
