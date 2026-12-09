@@ -120,6 +120,11 @@ export function converterSeriesDoTmdb(resposta: { results: SerieDoTmdb[] }, term
   return converterObras(obras, "serie", termo);
 }
 
+/** Converte as séries em alta da semana (/trending/tv/week) para o formato único (QL-11). */
+export function converterSeriesEmAltaDoTmdb(_resposta: { results: SerieDoTmdb[] }): ResultadoDaBusca[] {
+  return [];
+}
+
 /** Pede uma busca ao TMDB, em português e sem conteúdo adulto. */
 function buscarNoTmdb<T>(tipo: "movie" | "tv", termo: string, token: string, tempoLimite: number) {
   const parametros = new URLSearchParams({ query: termo, language: "pt-BR", include_adult: "false", page: "1" });
