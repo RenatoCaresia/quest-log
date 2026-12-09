@@ -101,6 +101,19 @@ describe("criarGravacoes", () => {
     // Assert
     expect(deuCerto).toBe(false);
   });
+
+  it("esperar_OServidorRespondeuComErro_DizQueNaoDeuCerto", async () => {
+    // Arrange: a Server Action responde, mas com o erro, como a nota que não gravou
+    const gravacoes = criarGravacoes();
+    const resposta = Promise.resolve({ erro: "Não deu para salvar a sua nota." });
+    gravacoes.acompanhar(resposta, (respondeu) => Boolean(respondeu.erro));
+
+    // Act
+    const deuCerto = await gravacoes.esperar();
+
+    // Assert
+    expect(deuCerto).toBe(false);
+  });
 });
 
 /** Um clique de mentira num link, com o que mudar por cima. */
