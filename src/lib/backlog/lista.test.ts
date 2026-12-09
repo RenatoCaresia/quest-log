@@ -114,3 +114,28 @@ describe("itemDaLinha, o progresso", () => {
     expect(progresso).toEqual(esperado);
   });
 });
+
+// A série no card do Backlog mostra o que ver agora, como o Início (decidido em 09/12/2026).
+describe("rotuloDoItem, a série", () => {
+  it("rotuloDoItem_SerieEmT2E5_LeOProximoEpisodio", () => {
+    // Arrange
+    const serie: LinhaDoBacklog = {
+      ...LINHA,
+      id_na_fonte: "tmdb-serie-90228",
+      midia: "serie",
+      titulo: "Duna: A Profecia",
+      favorito: false,
+      pagina: null,
+      total_de_paginas: null,
+      temporada: 2,
+      episodio: 5,
+      episodios_por_temporada: [10, 8],
+    };
+
+    // Act
+    const rotulo = rotuloDoItem(itemDaLinha(serie));
+
+    // Assert
+    expect(rotulo).toMatch(/, Assistindo, Próximo: T2 E6$/);
+  });
+});
