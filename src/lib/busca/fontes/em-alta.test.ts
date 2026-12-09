@@ -8,7 +8,7 @@ import popularidadeQuerJogar from "../../../../tests/fixtures/igdb/em-alta-quer-
 import jogosVisitas from "../../../../tests/fixtures/igdb/em-alta-visitas-jogos.json";
 import popularidadeVisitas from "../../../../tests/fixtures/igdb/em-alta-visitas-popularidade.json";
 import livrosEmAlta from "../../../../tests/fixtures/openlibrary/em-alta-semana.json";
-import { converterJogosEmAltaDoIgdb } from "./igdb";
+import { converterJogosEmAltaDoIgdb, emAltaDeJogosDoIgdb } from "./igdb";
 import { converterLivrosEmAltaDaOpenLibrary } from "./openlibrary";
 import {
   converterFilmesEmAltaDoTmdb,
@@ -21,6 +21,13 @@ import {
 // respostas reais gravadas em tests/fixtures (npm run respostas:gravar -- em-alta).
 // O MSW responde no lugar das fontes: nenhum teste chama uma API real.
 const TMDB = "https://api.themoviedb.org/3";
+const IGDB = "https://api.igdb.com/v4";
+const CHAVES_DA_TWITCH = { clientId: "id-de-teste", clientSecret: "segredo-de-teste" };
+
+/** A Twitch de mentira: entrega um token para a IGDB. */
+const twitchEntregaToken = http.post("https://id.twitch.tv/oauth2/token", () =>
+  HttpResponse.json({ access_token: "token-da-twitch", expires_in: 5_000_000, token_type: "bearer" }),
+);
 const servidor = setupServer();
 
 beforeAll(() => servidor.listen({ onUnhandledFrame: "error" }));
@@ -165,5 +172,31 @@ describe("emAltaDeSeriesDoTmdb", () => {
 
     // Assert
     expect(series).toEqual(converterSeriesEmAltaDoTmdb(seriesEmAlta));
+  });
+});
+
+describe("emAltaDeJogosDoIgdb", () => {
+  it("emAltaDeJogosDoIgdb_QuerJogar_PedeAPopularidadeEDepoisOsJogos", async () => {
+    // Arrange: guarda o pedido de popularidade e o de jogos
+    const pedidos: Record<string, string> = {};
+    servidor.use(
+      twitchEntregaToken,
+      http.post(`${IGDB}/popularity_primitives`, async ({ request }) => {
+        pedidos.popularidade = await request.text();
+        return HttpResponse.json(popularidadeQuerJogar);
+      }),
+      http.post(`${IGDB}/games`, async ({ request }) => {
+        pedidos.jogos = await request.text();
+        return HttpResponse.json(jogosQuerJogar);
+      }),
+    );
+
+    // Act
+    const jogos = await emAltaDeJogosDoIgdb(CHAVES_DA_TWITCH)();
+
+    // Assert: o tipo 2 é o "quero jogar"; os detalhes vêm só dos jogos da lista
+    expect(jogos).toEqual(converterJogosEmAltaDoIgdb(popularidadeQuerJogar, jogosQuerJogar));
+    expect(pedidos.popularidade).toContain("where popularity_type = 2; sort value desc;");
+    expect(pedidos.jogos).toContain(`where id = (${popularidadeQuerJogar.map((jogo) => jogo.game_id).join(",")});`);
   });
 });

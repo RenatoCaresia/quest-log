@@ -1,7 +1,7 @@
 // Adaptador do IGDB (jogos) para o formato único da busca.
 import type { FonteDaBusca } from "../buscar";
 import { notaDoPublico } from "../nota";
-import { EM_ALTA_POR_MIDIA, POR_FONTE, type ResultadoDaBusca } from "../resultado";
+import { EM_ALTA_POR_MIDIA, POR_FONTE, type FonteDoEmAlta, type ResultadoDaBusca } from "../resultado";
 import { pedirJson, RespostaComErro, TEMPO_LIMITE } from "./pedir";
 
 export type JogoDoIgdb = {
@@ -146,4 +146,9 @@ export function fonteDeJogosDoIgdb(chaves: ChavesDaTwitch, tempoLimite = TEMPO_L
       throw erro;
     }
   };
+}
+
+/** Os jogos em alta: os mais marcados como "quero jogar" na IGDB (QL-11). */
+export function emAltaDeJogosDoIgdb(_chaves: ChavesDaTwitch, _tempoLimite = TEMPO_LIMITE): FonteDoEmAlta {
+  return async () => [];
 }
