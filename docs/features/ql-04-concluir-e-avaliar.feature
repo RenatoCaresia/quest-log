@@ -136,6 +136,18 @@ Funcionalidade: Concluir e avaliar pela ficha
       Quando abro a ficha de um item concluído no celular
       Então a faixa das estrelas tem pelo menos 44 px de altura e ocupa a largura das cinco estrelas
 
+    # Da revisão integrada de 08/12/2026 (P6): ao lado da capa, a meia estrela tinha 17 px.
+    # Decidido em 09/12/2026: só a "Sua nota" ocupa a largura toda, abaixo da capa.
+    Cenário: A meia estrela cabe o dedo
+      Quando abro a ficha de Matrix, concluído, num celular de 360 px
+      Então a "Sua nota" fica abaixo da capa, com a largura toda da ficha
+      E cada meia estrela tem pelo menos 24 px de largura
+      E o rótulo e o título continuam ao lado da capa
+
+    Cenário: No computador, a nota continua ao lado da capa
+      Quando abro a ficha de Matrix, concluído, no computador
+      Então a "Sua nota" fica na coluna ao lado da capa, como antes
+
   Regra: no computador, tudo funciona pelo teclado
 
     Cenário: Concluir e dar nota só com o teclado
