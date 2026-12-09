@@ -3,6 +3,8 @@ import filmesEmAlta from "../../../../tests/fixtures/tmdb/em-alta-filmes.json";
 import seriesEmAlta from "../../../../tests/fixtures/tmdb/em-alta-series.json";
 import jogosQuerJogar from "../../../../tests/fixtures/igdb/em-alta-quer-jogar-jogos.json";
 import popularidadeQuerJogar from "../../../../tests/fixtures/igdb/em-alta-quer-jogar-popularidade.json";
+import jogosVisitas from "../../../../tests/fixtures/igdb/em-alta-visitas-jogos.json";
+import popularidadeVisitas from "../../../../tests/fixtures/igdb/em-alta-visitas-popularidade.json";
 import { converterJogosEmAltaDoIgdb } from "./igdb";
 import { converterFilmesEmAltaDoTmdb, converterSeriesEmAltaDoTmdb } from "./tmdb";
 
@@ -72,6 +74,22 @@ describe("converterJogosEmAltaDoIgdb", () => {
       ["Red Dead Redemption 2", "Rockstar Games", 2018],
       ["Arena Breakout: Infinite", "Morefun Studio Group", 2025],
       ["Elden Ring", "FromSoftware", 2022],
+    ]);
+  });
+
+  it("converterJogosEmAltaDoIgdb_VisitasComJogosEroticos_NenhumAparece", () => {
+    // Arrange: da 6ª à 11ª posição das visitas, dois jogos eróticos (tema 42) e uma DLC
+    const populares = popularidadeVisitas.slice(5, 11);
+    const jogos = jogosVisitas;
+
+    // Act
+    const emAlta = converterJogosEmAltaDoIgdb(populares, jogos);
+
+    // Assert
+    expect(emAlta.map((jogo) => jogo.titulo)).toEqual([
+      "Clair Obscur: Expedition 33",
+      "Sedap! A Culinary Adventure",
+      "CAPTCHA Hell",
     ]);
   });
 });
