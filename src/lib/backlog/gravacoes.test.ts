@@ -74,6 +74,21 @@ describe("criarGravacoes", () => {
     // Assert
     expect({ depoisDaPrimeira, depoisDaUltima: terminou }).toEqual({ depoisDaPrimeira: false, depoisDaUltima: true });
   });
+
+  // A volta da ficha só sai se a gravação deu certo (P3, docs/features/ql-04-concluir-e-avaliar.feature).
+  it("esperar_AGravacaoDeuCerto_DizQueDeuCerto", async () => {
+    // Arrange
+    const gravacoes = criarGravacoes();
+    const { pedido, responder } = respostaDoServidor();
+    gravacoes.acompanhar(pedido);
+
+    // Act
+    const espera = gravacoes.esperar();
+    responder();
+
+    // Assert
+    await expect(espera).resolves.toBe(true);
+  });
 });
 
 /** Um clique de mentira num link, com o que mudar por cima. */
