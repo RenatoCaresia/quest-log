@@ -1,5 +1,6 @@
 // O que a tela da busca escreve sobre os resultados (QL-02, docs/features/ql-02-busca.feature).
 import { nomeDoStatus, type StatusDoItem } from "@/domain/backlog/status";
+import type { RespostaDoEmAlta } from "./emAlta";
 import type { Midia, ResultadoDaBusca } from "./resultado";
 
 /** A nota no selo redondo da capa: "4,3", ou "sem nota" com menos de 5 avaliações. */
@@ -93,4 +94,17 @@ export function rotuloDoSelo({ titulo, midia }: Pick<ResultadoDaBusca, "titulo" 
 /** O aviso depois de adicionar, que o leitor de tela também anuncia. */
 export function avisoDeAdicionado(titulo: string): string {
   return `${titulo} entrou no backlog como Quero.`;
+}
+
+/** Um pedaço do "Em alta" na tela: a fileira de uma mídia, ou o aviso no lugar das que falharam. */
+export type BlocoDoEmAlta =
+  | { tipo: "fileira"; midia: Midia; resultados: readonly ResultadoDaBusca[] }
+  | { tipo: "aviso"; texto: string };
+
+/**
+ * O "Em alta" na ordem filmes, séries, jogos e livros (QL-11). O aviso fica no lugar das
+ * fileiras que falharam, um só para as mídias vizinhas ("filmes e séries", quando o TMDB cai).
+ */
+export function blocosDoEmAlta(_resposta: Pick<RespostaDoEmAlta, "fileiras" | "foraDoAr">): BlocoDoEmAlta[] {
+  return [];
 }

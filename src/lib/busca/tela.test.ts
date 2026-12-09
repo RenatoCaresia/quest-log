@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { StatusDoItem } from "@/domain/backlog/status";
+import type { FileiraDoEmAlta } from "./emAlta";
 import type { Midia, ResultadoDaBusca } from "./resultado";
 import {
   anuncioDaBusca,
   avisoDeAdicionado,
   avisoForaDoAr,
+  blocosDoEmAlta,
   contarPorMidia,
   detalheDaCapa,
   midiasPorExtenso,
@@ -200,5 +202,30 @@ describe("avisoDeAdicionado", () => {
 
     // Assert
     expect(aviso).toBe("Duna entrou no backlog como Quero.");
+  });
+});
+
+// O "Em alta" na busca vazia (docs/features/ql-11-em-alta.feature).
+describe("blocosDoEmAlta", () => {
+  /** Uma fileira com um título só, que basta para a ordem. */
+  const fileira = (midia: Midia): FileiraDoEmAlta => ({
+    midia,
+    resultados: [{ id: midia, midia, titulo: midia, tituloOriginal: null, ano: null, autoria: null, capa: null, nota: null }],
+  });
+
+  it("blocosDoEmAlta_QuatroFileiras_NaOrdemDasMidias", () => {
+    // Arrange
+    const resposta = { fileiras: [fileira("filme"), fileira("serie"), fileira("jogo"), fileira("livro")], foraDoAr: [] };
+
+    // Act
+    const blocos = blocosDoEmAlta(resposta);
+
+    // Assert
+    expect(blocos.map((bloco) => (bloco.tipo === "fileira" ? bloco.midia : bloco.texto))).toEqual([
+      "filme",
+      "serie",
+      "jogo",
+      "livro",
+    ]);
   });
 });
