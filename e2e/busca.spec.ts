@@ -279,3 +279,33 @@ test("ver o backlog logo depois de adicionar mostra o item", async ({ page }) =>
   await expect(page).toHaveURL(/\/backlog$/);
   await expect(page.getByRole("list", { name: "Seu backlog" }).getByText("Duna, filme, 2021, Quero")).toBeAttached();
 });
+
+// A Open Library nem sempre tem a edição brasileira (QL-02, "sem nenhum livro, a busca sugere o
+// título original ou o autor"): "A Memory Called Empire" só tem as edições em inglês.
+test("busca: sem nenhum livro, a dica leva ao título original ou ao autor", async ({ page }) => {
+  await page.setViewportSize(CELULAR);
+  await criarContaConfirmada(page);
+  await page.route("**/api/busca?**", async (rota) => {
+    const termo = new URL(rota.request().url()).searchParams.get("q") ?? "";
+    const resultados =
+      termo === "Arkady Martine"
+        ? [resultado("ol-OL20157046W", "livro", "A Memory Called Empire", { autoria: "Arkady Martine", ano: 2019 })]
+        : [resultado("tmdb-filme-1", "filme", "Império")];
+    await rota.fulfill({ json: { resultados, foraDoAr: [] } });
+  });
+  await page.goto("/busca");
+  const campo = page.getByRole("searchbox", { name: "Filme, série, jogo ou livro" });
+  const dica = page.getByText("Não achou o livro? Busque pelo título original ou pelo nome do autor.");
+
+  await test.step("o título em português não acha o livro, e a dica aparece", async () => {
+    await campo.fill("uma memória chamada império");
+    await expect(page.getByRole("button", { name: "Adicionar Império (filme) ao backlog" })).toBeVisible();
+    await expect(dica).toBeVisible();
+  });
+
+  await test.step("o nome da autora acha o livro, e a dica some", async () => {
+    await campo.fill("Arkady Martine");
+    await expect(page.getByRole("button", { name: "Adicionar A Memory Called Empire (livro) ao backlog" })).toBeVisible();
+    await expect(dica).toHaveCount(0);
+  });
+});
