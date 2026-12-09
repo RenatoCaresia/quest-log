@@ -2,7 +2,7 @@
 import type { FonteDaBusca } from "../buscar";
 import { notaDoPublico } from "../nota";
 import { temAVer } from "../relevancia";
-import { POR_FONTE, type ResultadoDaBusca } from "../resultado";
+import { EM_ALTA_POR_MIDIA, POR_FONTE, type ResultadoDaBusca } from "../resultado";
 import { pedirJson, TEMPO_LIMITE } from "./pedir";
 
 export type FilmeDoTmdb = {
@@ -15,6 +15,8 @@ export type FilmeDoTmdb = {
   vote_count?: number;
   /** O TMDB marca assim o que não é filme de verdade: shows, compilações, stand-up. */
   video?: boolean;
+  /** Conteúdo adulto: a busca já pede sem ele; as tendências trazem o campo. */
+  adult?: boolean;
 };
 
 const API = "https://api.themoviedb.org/3";
@@ -42,11 +44,8 @@ function eCadastroSolto(obra: ObraDoTmdb): boolean {
   return !obra.poster && !obra.avaliacoes;
 }
 
-function converterObras(obras: ObraDoTmdb[], midia: "filme" | "serie", termo: string): ResultadoDaBusca[] {
-  const aparecem = obras.filter(
-    (obra) => !eCadastroSolto(obra) && temAVer(termo, [obra.titulo, obra.tituloOriginal]),
-  );
-  return aparecem.slice(0, POR_FONTE).map((obra) => ({
+function paraResultado(obra: ObraDoTmdb, midia: "filme" | "serie"): ResultadoDaBusca {
+  return {
     id: `tmdb-${midia}-${obra.id}`,
     midia,
     titulo: obra.titulo,
@@ -55,12 +54,26 @@ function converterObras(obras: ObraDoTmdb[], midia: "filme" | "serie", termo: st
     autoria: null,
     capa: obra.poster ? `${CAPA}${obra.poster}` : null,
     nota: notaDoPublico(obra.nota, obra.avaliacoes, 10),
-  }));
+  };
 }
 
-/** Converte a resposta de /search/movie para o formato único da busca, só com o que tem a ver com o termo. */
-export function converterFilmesDoTmdb(resposta: { results: FilmeDoTmdb[] }, termo: string): ResultadoDaBusca[] {
-  const obras = resposta.results.filter((filme) => !filme.video).map((filme) => ({
+function converterObras(obras: ObraDoTmdb[], midia: "filme" | "serie", termo: string): ResultadoDaBusca[] {
+  const aparecem = obras.filter(
+    (obra) => !eCadastroSolto(obra) && temAVer(termo, [obra.titulo, obra.tituloOriginal]),
+  );
+  return aparecem.slice(0, POR_FONTE).map((obra) => paraResultado(obra, midia));
+}
+
+/** O "Em alta" (QL-11): sem a regra das palavras buscadas, os primeiros da semana. */
+function converterObrasEmAlta(obras: ObraDoTmdb[], midia: "filme" | "serie"): ResultadoDaBusca[] {
+  return obras
+    .filter((obra) => !eCadastroSolto(obra))
+    .slice(0, EM_ALTA_POR_MIDIA)
+    .map((obra) => paraResultado(obra, midia));
+}
+
+function obraDoFilme(filme: FilmeDoTmdb): ObraDoTmdb {
+  return {
     id: filme.id,
     titulo: filme.title,
     tituloOriginal: filme.original_title,
@@ -68,13 +81,19 @@ export function converterFilmesDoTmdb(resposta: { results: FilmeDoTmdb[] }, term
     poster: filme.poster_path,
     nota: filme.vote_average,
     avaliacoes: filme.vote_count,
-  }));
+  };
+}
+
+/** Converte a resposta de /search/movie para o formato único da busca, só com o que tem a ver com o termo. */
+export function converterFilmesDoTmdb(resposta: { results: FilmeDoTmdb[] }, termo: string): ResultadoDaBusca[] {
+  const obras = resposta.results.filter((filme) => !filme.video).map(obraDoFilme);
   return converterObras(obras, "filme", termo);
 }
 
 /** Converte os filmes em alta da semana (/trending/movie/week) para o formato único (QL-11). */
-export function converterFilmesEmAltaDoTmdb(_resposta: { results: FilmeDoTmdb[] }): ResultadoDaBusca[] {
-  return [];
+export function converterFilmesEmAltaDoTmdb(resposta: { results: FilmeDoTmdb[] }): ResultadoDaBusca[] {
+  const obras = resposta.results.filter((filme) => !filme.video && !filme.adult).map(obraDoFilme);
+  return converterObrasEmAlta(obras, "filme");
 }
 
 export type SerieDoTmdb = {
