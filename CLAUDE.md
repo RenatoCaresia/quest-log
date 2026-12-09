@@ -131,7 +131,9 @@ Rode o que a mudança toca antes de subir. O CI confere tudo de novo em cada PR.
   - **Revisão integrada de Retomar e Concluir:** feita em 08/12/2026 (`docs/revisao-integrada.md`). O bloqueio do notebook, o aviso do primeiro acesso por cima do "Adicionar", foi corrigido em 09/12/2026.
   - **O próximo episódio no card do Backlog** ("Próximo · T1 E6", decidido em 09/12/2026): #115.
   - **O primeiro acesso some para quem já concluiu um item** (decidido em 09/12/2026): #117.
-  - **A seguir:** a QL-11 (em alta na busca). Da revisão, ficam o "Salvando antes de voltar…" no "← Backlog" e a meia estrela no celular.
+  - **QL-11 (em alta na busca vazia):** concluída em 09/12/2026, em quatro PRs: o Gherkin (#118), a autoria antes do ano (#119), as fontes e a rota `/api/em-alta` (#120) e a tela, com as fileiras, o atalho do painel no computador e o primeiro acesso (#123). Os jogos são os mais marcados como "quero jogar" na IGDB, sem os eróticos.
+  - **A dica dos livros na busca** (decidida em 09/12/2026): sem nenhum livro, a busca sugere o título original ou o autor (#122). Uma fonte de livros em português fica para a issue #121.
+  - **A seguir:** da revisão, o "Salvando antes de voltar…" no "← Backlog" e a meia estrela no celular. Depois, a Sprint 4.
 - **Sprint 4:** QL-06 (conquistas) e QL-07 (side quests e metas).
 - **Sprint 5:** QL-08 (Início e Perfil) e QL-09 (stories).
 - **Rodadas de acabamento:** as ideias de design em `docs/acabamento.md`. A revisão integrada fecha a rodada da Busca e do Backlog com a tarefa Encontrar.
@@ -139,4 +141,4 @@ Rode o que a mudança toca antes de subir. O CI confere tudo de novo em cada PR.
 - **Pendências antigas:**
   - testar a barra (S2-02) num celular de verdade;
   - as ações da retrospectiva;
-  - atualizar a CLI do Supabase (v3.5).
+  - atualizar a CLI do Supabase (v3.5). Na v3.4, o `supabase link` com o staging grava em `supabase/.temp/rest-version` uma versão do PostgREST (v17.1) que não existe como imagem, e o Supabase local não sobe: apague esse arquivo.
