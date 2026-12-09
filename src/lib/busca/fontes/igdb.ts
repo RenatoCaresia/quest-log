@@ -24,6 +24,11 @@ export type JogoDoIgdb = {
 export const TEMA_EROTICO = 42;
 
 const API = "https://api.igdb.com/v4/games";
+const POPULARIDADE = "https://api.igdb.com/v4/popularity_primitives";
+/** O tipo de popularidade "Want to Play" da IGDB (tests/fixtures/igdb/tipos-de-popularidade.json). */
+const QUERO_JOGAR = 2;
+/** Quantos jogos populares pedir: sobra espaço para os que a conversão tira. */
+const POPULARES_PEDIDOS = 20;
 const TWITCH = "https://id.twitch.tv/oauth2/token";
 const CAPA = "https://images.igdb.com/igdb/image/upload/t_cover_big";
 
@@ -149,6 +154,34 @@ export function fonteDeJogosDoIgdb(chaves: ChavesDaTwitch, tempoLimite = TEMPO_L
 }
 
 /** Os jogos em alta: os mais marcados como "quero jogar" na IGDB (QL-11). */
-export function emAltaDeJogosDoIgdb(_chaves: ChavesDaTwitch, _tempoLimite = TEMPO_LIMITE): FonteDoEmAlta {
-  return async () => [];
+export function emAltaDeJogosDoIgdb(chaves: ChavesDaTwitch, tempoLimite = TEMPO_LIMITE): FonteDoEmAlta {
+  const token = guardarTokenDaTwitch(chaves, tempoLimite);
+  return async () => {
+    try {
+      const pedir = async <T>(endereco: string, corpo: string) =>
+        pedirJson<T>(endereco, {
+          method: "POST",
+          headers: { "Client-ID": chaves.clientId, Authorization: `Bearer ${await token.valido()}`, accept: "application/json" },
+          body: corpo,
+        }, tempoLimite);
+      const populares = await pedir<PopularidadeDoIgdb[]>(
+        POPULARIDADE,
+        `fields game_id,value; where popularity_type = ${QUERO_JOGAR}; sort value desc; limit ${POPULARES_PEDIDOS};`,
+      );
+      // A popularidade só traz o id de cada jogo: o nome e a capa vêm da segunda consulta.
+      const jogos = await pedir<JogoDoIgdb[]>(
+        API,
+        [
+          "fields name,first_release_date,cover.image_id,total_rating,total_rating_count,",
+          "involved_companies.company.name,involved_companies.developer,game_type,version_parent,themes;",
+          `where id = (${populares.map((popular) => popular.game_id).join(",")}); limit ${POPULARES_PEDIDOS};`,
+        ].join(" "),
+      );
+      return converterJogosEmAltaDoIgdb(populares, jogos);
+    } catch (erro) {
+      // 401: o token foi recusado antes de vencer. Esquecido, o próximo pedido pede outro.
+      if (erro instanceof RespostaComErro && erro.status === 401) token.esquecer();
+      throw erro;
+    }
+  };
 }
