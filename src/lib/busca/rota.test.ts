@@ -124,4 +124,23 @@ describe("responderEmAlta", () => {
     expect(resposta).toEqual({ status: 401, corpo: { erro: "Entre na sua conta para ver o que está em alta." } });
     expect(montarFontes).not.toHaveBeenCalled();
   });
+
+  it("responderEmAlta_ComLogin_DizOQueJaEstaNoBacklog", async () => {
+    // Arrange: o Duna em alta já está no backlog como "Assistindo"
+    const statusNoBacklog = vi.fn().mockResolvedValue({ "tmdb-filme-438631": "em_andamento" });
+
+    // Act
+    const resposta = await responderEmAlta({ logado: true, fontes: fontesDoEmAltaDeMentira, statusNoBacklog });
+
+    // Assert
+    expect(resposta).toEqual({
+      status: 200,
+      corpo: {
+        fileiras: [{ midia: "filme", resultados: [duna] }],
+        foraDoAr: [],
+        noBacklog: { "tmdb-filme-438631": "em_andamento" },
+      },
+    });
+    expect(statusNoBacklog).toHaveBeenCalledWith(["tmdb-filme-438631"]);
+  });
 });
