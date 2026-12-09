@@ -10,7 +10,12 @@ import popularidadeVisitas from "../../../../tests/fixtures/igdb/em-alta-visitas
 import livrosEmAlta from "../../../../tests/fixtures/openlibrary/em-alta-semana.json";
 import { converterJogosEmAltaDoIgdb } from "./igdb";
 import { converterLivrosEmAltaDaOpenLibrary } from "./openlibrary";
-import { converterFilmesEmAltaDoTmdb, converterSeriesEmAltaDoTmdb, emAltaDeFilmesDoTmdb } from "./tmdb";
+import {
+  converterFilmesEmAltaDoTmdb,
+  converterSeriesEmAltaDoTmdb,
+  emAltaDeFilmesDoTmdb,
+  emAltaDeSeriesDoTmdb,
+} from "./tmdb";
 
 // O que está em alta na busca vazia (QL-11, docs/features/ql-11-em-alta.feature), com as
 // respostas reais gravadas em tests/fixtures (npm run respostas:gravar -- em-alta).
@@ -147,5 +152,18 @@ describe("emAltaDeFilmesDoTmdb", () => {
       idioma: "pt-BR",
       autorizacao: "Bearer token-de-teste",
     });
+  });
+});
+
+describe("emAltaDeSeriesDoTmdb", () => {
+  it("emAltaDeSeriesDoTmdb_TendenciasDaSemana_Converte", async () => {
+    // Arrange
+    servidor.use(http.get(`${TMDB}/trending/tv/week`, () => HttpResponse.json(seriesEmAlta)));
+
+    // Act
+    const series = await emAltaDeSeriesDoTmdb("token-de-teste")();
+
+    // Assert
+    expect(series).toEqual(converterSeriesEmAltaDoTmdb(seriesEmAlta));
   });
 });
