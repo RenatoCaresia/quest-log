@@ -41,7 +41,26 @@ O Claude descreve o que a tela mostra, mas não o que alguém entende. Ficam par
 
 ## Já dá para adiantar
 
-- **Retomar:** o card do Início mostra "T1 E3" e não diz se o E3 foi o último visto ou o próximo. Para responder "Qual episódio eu assistiria agora?", a pessoa precisa deduzir o E4. O ajuste seria "Próximo: T1 E4" ou "Parou em T1 E3"; o texto é escolha do Renato.
+- **Retomar:** o card do Backlog mostra "T1 E3" e não diz se o E3 foi o último visto ou o próximo. O Início e a ficha já dizem "Último visto · T1 E3" e "Próximo · T1 E4"; no Backlog, a pessoa precisa deduzir. O texto é escolha do Renato. (Antes da rodada, esta nota dizia que era no Início; a revisão mostrou que é no Backlog.)
+
+## Retomar e Concluir: o resultado (08/12/2026)
+
+O relatório, com as capturas, está numa página privada do Renato. Das 50 conferências nas três larguras, 35 funcionam como esperado: Retomar e Concluir dão certo do começo ao fim, a nota que falha grava de novo no "Tentar novamente" e o XP fecha certo.
+
+- **Bloqueio, no notebook:** no primeiro acesso, o aviso de adicionado cobria o "Adicionar" do resultado seguinte, e o clique não chegava ao botão. Corrigido em 09/12/2026: o aviso aparece na barra de baixo, no lugar do contador (decisão na [S2-01](backlog/S2-01.md)).
+- **Ajustes pequenos:**
+  - o card do Backlog com o "T1 E5" sem rótulo;
+  - o "← Backlog" que espera a nota gravar sem dar sinal;
+  - a meia estrela com 17 px de largura no celular.
+- **Já no [acabamento](acabamento.md):** o foco na volta à lista e o título de duas linhas na grade.
+- **Decisões do Renato:**
+  - se o primeiro acesso deixa de aparecer para quem já concluiu ou avaliou algo;
+  - o texto do card do Backlog.
+- **Depende de uma pessoa:**
+  - ler o card do Início de relance;
+  - tocar a meia estrela;
+  - a espera do "← Backlog" numa rede de verdade;
+  - o celular físico (S2-02).
 
 ## A entrega
 
