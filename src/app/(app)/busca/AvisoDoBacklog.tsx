@@ -13,6 +13,8 @@ type Props = {
   /** O mouse ou o foco entraram no aviso: ele não some enquanto estiverem lá (WCAG 2.2.1). */
   aoSegurar: () => void;
   aoSoltar: () => void;
+  /** Dentro de uma barra da página (o contador do primeiro acesso), e não por cima dela. */
+  naBarra?: boolean;
 };
 
 /**
@@ -20,11 +22,11 @@ type Props = {
  * "Desfazer" e o atalho para o Backlog. Fica 5 s na tela; com falha, fica até fechar.
  * A região de status existe sempre, para o leitor de tela anunciar cada aviso novo.
  */
-export function AvisoDoBacklog({ aviso, aoDesfazer, aoTentarDeNovo, aoFechar, aoSegurar, aoSoltar }: Props) {
+export function AvisoDoBacklog({ aviso, aoDesfazer, aoTentarDeNovo, aoFechar, aoSegurar, aoSoltar, naBarra = false }: Props) {
   return (
     <div
       role="status"
-      className="aviso-do-backlog-lugar"
+      className={naBarra ? "aviso-do-backlog-lugar aviso-do-backlog-na-barra" : "aviso-do-backlog-lugar"}
       onMouseEnter={aoSegurar}
       onMouseLeave={aoSoltar}
       onFocus={aoSegurar}
