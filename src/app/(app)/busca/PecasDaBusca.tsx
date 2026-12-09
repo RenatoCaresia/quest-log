@@ -63,6 +63,11 @@ export function AvisoDaBusca({ texto, aoTentar }: { texto: string; aoTentar: () 
   );
 }
 
+/** A dica no fim da lista quando nenhum livro veio (dicaDosLivros, em src/lib/busca/tela.ts). */
+export function DicaDosLivros({ texto }: { texto: string }) {
+  return <p className="m-0 px-0.5 text-detalhe leading-[1.5] text-texto-2">{texto}</p>;
+}
+
 /** A prateleira sem fitas: antes de digitar, ou quando a busca não acha nada. */
 export function PrateleiraVazia({ titulo, texto }: { titulo: string; texto: string }) {
   return (
