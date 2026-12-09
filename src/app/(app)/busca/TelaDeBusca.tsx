@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { statusNaTela, type AcoesDoBacklog } from "@/lib/backlog/na-busca";
 import { useBacklogDaBusca } from "@/lib/backlog/useBacklogDaBusca";
 import type { PedirBusca } from "@/lib/busca/espera";
@@ -32,6 +33,12 @@ type Props = {
    * já tem o dela, e com o campo também no computador, onde não há a estante lá em cima.
    */
   dentroDeOutraTela?: boolean;
+  /**
+   * Onde o aviso de adicionado aparece, quando a outra tela tem o lugar dela (o contador do
+   * primeiro acesso). Por cima da página, como na Busca, ele cobria o resultado seguinte num
+   * notebook (revisão integrada de 08/12/2026). Enquanto o lugar não existe, o aviso espera.
+   */
+  lugarDoAviso?: HTMLElement | null;
 };
 
 /** Quem chega pelo endereço (?q=) entrega o termo à tela por aqui. */
@@ -54,7 +61,7 @@ export function BuscarOTermoDoEndereco({ termo }: { termo: string }) {
  * fitas. No computador, o campo fica na estante lá em cima, e esta tela mostra todas as
  * fitas do "Ver todas". Critérios em docs/features/ql-02-busca.feature.
  */
-export function TelaDeBusca({ termoInicial = "", pedir, acoes, children, dentroDeOutraTela = false }: Props) {
+export function TelaDeBusca({ termoInicial = "", pedir, acoes, children, dentroDeOutraTela = false, lugarDoAviso }: Props) {
   const [filtro, setFiltro] = useState<Midia | null>(null);
   const { estado, resposta, digitar, tentarDeNovo } = useBusca({ termoInicial, pedir });
   const backlog = useBacklogDaBusca(acoes);
@@ -163,14 +170,30 @@ export function TelaDeBusca({ termoInicial = "", pedir, acoes, children, dentroD
         </div>
       )}
 
-      <AvisoDoBacklog
-        aviso={backlog.estado.aviso}
-        aoDesfazer={backlog.desfazer}
-        aoTentarDeNovo={backlog.adicionar}
-        aoFechar={backlog.fecharAviso}
-        aoSegurar={backlog.segurarAviso}
-        aoSoltar={backlog.soltarAviso}
-      />
+      {lugarDoAviso === undefined ? (
+        <AvisoDoBacklog
+          aviso={backlog.estado.aviso}
+          aoDesfazer={backlog.desfazer}
+          aoTentarDeNovo={backlog.adicionar}
+          aoFechar={backlog.fecharAviso}
+          aoSegurar={backlog.segurarAviso}
+          aoSoltar={backlog.soltarAviso}
+        />
+      ) : (
+        lugarDoAviso &&
+        createPortal(
+          <AvisoDoBacklog
+            aviso={backlog.estado.aviso}
+            aoDesfazer={backlog.desfazer}
+            aoTentarDeNovo={backlog.adicionar}
+            aoFechar={backlog.fecharAviso}
+            aoSegurar={backlog.segurarAviso}
+            aoSoltar={backlog.soltarAviso}
+            naBarra
+          />,
+          lugarDoAviso,
+        )
+      )}
 
       <ContextoDoTermoDoEndereco value={buscarOTermoDoEndereco}>{children}</ContextoDoTermoDoEndereco>
     </div>

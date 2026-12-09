@@ -43,6 +43,8 @@ export function PrimeiroAcesso({ itensIniciais, pular, pedir, acoes = ACOES_DO_S
     }),
   );
   const [estado, acaoDePular, pulando] = useActionState(pular, {});
+  // O lugar do aviso de adicionado, na barra de baixo: ele aparece no lugar do contador.
+  const [lugarDoAviso, setLugarDoAviso] = useState<HTMLElement | null>(null);
   const completo = faltamNoPrimeiroAcesso(itens.length) === 0;
 
   return (
@@ -59,13 +61,17 @@ export function PrimeiroAcesso({ itensIniciais, pular, pedir, acoes = ACOES_DO_S
 
       <Vagas itens={itens} />
 
-      <TelaDeBusca pedir={pedir} acoes={acoesQueContam} dentroDeOutraTela />
+      <TelaDeBusca pedir={pedir} acoes={acoesQueContam} dentroDeOutraTela lugarDoAviso={lugarDoAviso} />
 
-      {/* Fica sempre à vista, embaixo, enquanto a lista da busca rola. */}
-      <div className="sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-borda bg-fundo pt-4 pb-6">
-        <p role="status" className="m-0 text-corpo text-texto-2">
-          {textoDoContador(itens.length)}
-        </p>
+      {/* Fica sempre à vista, embaixo, enquanto a lista da busca rola. O aviso de adicionado
+          ocupa o lugar do contador enquanto aparece, sem cobrir a lista (revisão de 08/12/2026). */}
+      <div className="barra-do-primeiro-acesso sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-borda bg-fundo pt-4 pb-6">
+        <div className="lugar-do-contador">
+          <p role="status" className="contador-do-primeiro-acesso m-0 text-corpo text-texto-2">
+            {textoDoContador(itens.length)}
+          </p>
+          <div ref={setLugarDoAviso} />
+        </div>
         {completo ? (
           // Um <a> comum, e não o Link: o Início é pedido de novo ao servidor, que conta os itens
           // agora. Com o Link, o navegador reaproveitava o /inicio que, na entrada, tinha desviado
