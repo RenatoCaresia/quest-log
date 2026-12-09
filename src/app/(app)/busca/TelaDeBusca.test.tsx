@@ -57,12 +57,12 @@ describe("TelaDeBusca", () => {
     await userEvent.type(campo, "duna");
     const linhas = await fitasNaLista();
 
-    // Assert: o título, a mídia, o ano e a nota; o autor fica para a página do item
+    // Assert: o título, a mídia, a autoria e o ano, e a nota (a autoria voltou em 09/12/2026)
     expect(linhas).toEqual([
       "Duna | filme | 2021 | nota 3,9",
       "Duna: A Profecia | série | 2024 | sem nota",
-      "Duna | livro | 1965 | nota 4,3",
-      "O Messias de Duna | livro | 1969 | nota 3,9",
+      "Duna | livro | Frank Herbert · 1965 | nota 4,3",
+      "O Messias de Duna | livro | Frank Herbert · 1969 | nota 3,9",
     ]);
     expect(screen.getByText("4 fitas encontradas")).toBeInTheDocument();
   });
