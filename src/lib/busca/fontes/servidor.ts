@@ -2,9 +2,9 @@
 // As variáveis não têm o prefixo NEXT_PUBLIC_, então nunca chegam ao navegador.
 import type { FonteDaBusca, Fontes } from "../buscar";
 import type { FontesDoEmAlta } from "../emAlta";
-import { fonteDeJogosDoIgdb } from "./igdb";
-import { fonteDeLivrosDaOpenLibrary } from "./openlibrary";
-import { fonteDeFilmesDoTmdb, fonteDeSeriesDoTmdb } from "./tmdb";
+import { emAltaDeJogosDoIgdb, fonteDeJogosDoIgdb } from "./igdb";
+import { emAltaDeLivrosDaOpenLibrary, fonteDeLivrosDaOpenLibrary } from "./openlibrary";
+import { emAltaDeFilmesDoTmdb, emAltaDeSeriesDoTmdb, fonteDeFilmesDoTmdb, fonteDeSeriesDoTmdb } from "./tmdb";
 
 /** As variáveis de ambiente que a busca lê. */
 export type AmbienteDaBusca = Partial<
@@ -24,9 +24,7 @@ function semChave(...variaveis: string[]): () => Promise<never> {
 /** Monta as quatro fontes. Sem a chave de uma fonte, só ela fica fora do ar. */
 export function criarFontes(ambiente: AmbienteDaBusca): Fontes {
   const { TMDB_READ_ACCESS_TOKEN, TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET, OPEN_LIBRARY_CONTACT_EMAIL } = ambiente;
-  const faltaNaTwitch = Object.entries({ TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET })
-    .filter(([, valor]) => !valor)
-    .map(([nome]) => nome);
+  const faltaNaTwitch = oQueFaltaNaTwitch(ambiente);
   return {
     filmes: TMDB_READ_ACCESS_TOKEN ? fonteDeFilmesDoTmdb(TMDB_READ_ACCESS_TOKEN) : semChave("TMDB_READ_ACCESS_TOKEN"),
     series: TMDB_READ_ACCESS_TOKEN ? fonteDeSeriesDoTmdb(TMDB_READ_ACCESS_TOKEN) : semChave("TMDB_READ_ACCESS_TOKEN"),
@@ -41,13 +39,26 @@ export function criarFontes(ambiente: AmbienteDaBusca): Fontes {
 }
 
 /** Monta as quatro fontes do "Em alta" (QL-11). Sem a chave de uma fonte, só a fileira dela fica fora do ar. */
-export function criarFontesDoEmAlta(_ambiente: AmbienteDaBusca): FontesDoEmAlta {
+export function criarFontesDoEmAlta(ambiente: AmbienteDaBusca): FontesDoEmAlta {
+  const { TMDB_READ_ACCESS_TOKEN, TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET, OPEN_LIBRARY_CONTACT_EMAIL } = ambiente;
   return {
-    filmes: semChave("TMDB_READ_ACCESS_TOKEN"),
-    series: semChave("TMDB_READ_ACCESS_TOKEN"),
-    jogos: semChave("TWITCH_CLIENT_ID", "TWITCH_CLIENT_SECRET"),
-    livros: semChave("OPEN_LIBRARY_CONTACT_EMAIL"),
+    filmes: TMDB_READ_ACCESS_TOKEN ? emAltaDeFilmesDoTmdb(TMDB_READ_ACCESS_TOKEN) : semChave("TMDB_READ_ACCESS_TOKEN"),
+    series: TMDB_READ_ACCESS_TOKEN ? emAltaDeSeriesDoTmdb(TMDB_READ_ACCESS_TOKEN) : semChave("TMDB_READ_ACCESS_TOKEN"),
+    jogos:
+      TWITCH_CLIENT_ID && TWITCH_CLIENT_SECRET
+        ? emAltaDeJogosDoIgdb({ clientId: TWITCH_CLIENT_ID, clientSecret: TWITCH_CLIENT_SECRET })
+        : semChave(...oQueFaltaNaTwitch(ambiente)),
+    livros: OPEN_LIBRARY_CONTACT_EMAIL
+      ? emAltaDeLivrosDaOpenLibrary(OPEN_LIBRARY_CONTACT_EMAIL)
+      : semChave("OPEN_LIBRARY_CONTACT_EMAIL"),
   };
+}
+
+/** As chaves da Twitch que faltam no ambiente, para o recado no log. */
+function oQueFaltaNaTwitch({ TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET }: AmbienteDaBusca): string[] {
+  return Object.entries({ TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET })
+    .filter(([, valor]) => !valor)
+    .map(([nome]) => nome);
 }
 
 /** Registra no log do servidor por que uma fonte falhou; a tela só mostra "fora do ar". */
