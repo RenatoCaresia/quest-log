@@ -72,6 +72,11 @@ export function converterFilmesDoTmdb(resposta: { results: FilmeDoTmdb[] }, term
   return converterObras(obras, "filme", termo);
 }
 
+/** Converte os filmes em alta da semana (/trending/movie/week) para o formato único (QL-11). */
+export function converterFilmesEmAltaDoTmdb(_resposta: { results: FilmeDoTmdb[] }): ResultadoDaBusca[] {
+  return [];
+}
+
 export type SerieDoTmdb = {
   id: number;
   name: string;
