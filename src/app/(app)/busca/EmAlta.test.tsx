@@ -155,4 +155,20 @@ describe("EmAlta", () => {
     expect(await fileiras()).toHaveLength(4);
     expect(pedirEmAlta).toHaveBeenCalledTimes(1);
   });
+
+  it("emAlta_FocoNumCardEscondidoEmParte_ARolagemMostraOCardInteiro", async () => {
+    // Arrange
+    const rolar = vi.spyOn(Element.prototype, "scrollIntoView");
+    desenhar();
+    const livros = await screen.findByRole("list", { name: "Livros em alta" });
+    const [card] = within(livros).getAllByRole("listitem");
+
+    // Act: o Tab chega ao botão do card
+    within(card).getByRole("button", { name: "Adicionar Atomic Habits (livro) ao backlog" }).focus();
+
+    // Assert: rola o card inteiro, e não só o botão, sem pular a página
+    expect(rolar).toHaveBeenCalledWith({ block: "nearest", inline: "nearest" });
+    expect(rolar.mock.contexts.at(-1)).toBe(card);
+    rolar.mockRestore();
+  });
 });
