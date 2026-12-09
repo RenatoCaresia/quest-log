@@ -9,9 +9,12 @@ type Props = {
   aoAdicionar: (resultado: ResultadoDaBusca) => void;
 };
 
-/** Vibração curta no Android. O iPhone não deixa sites vibrarem, então lá não acontece nada. */
-function vibrar(padrao: number[]) {
-  if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate(padrao);
+/**
+ * Um toque marcante quando um item entra no backlog (QL-03): vibração curta no Android. O
+ * iPhone não deixa sites vibrarem, então lá não acontece nada.
+ */
+export function vibrarAoAdicionar() {
+  if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate([10, 40, 18]);
 }
 
 /**
@@ -28,8 +31,7 @@ export function ListaDeFitas({ resultados, statusDe, aoAdicionar }: Props) {
           status={statusDe(resultado.id)}
           posicao={posicao}
           aoAdicionar={(alvo) => {
-            // Um toque marcante: o item entrou no backlog (QL-03).
-            vibrar([10, 40, 18]);
+            vibrarAoAdicionar();
             aoAdicionar(alvo);
           }}
         />

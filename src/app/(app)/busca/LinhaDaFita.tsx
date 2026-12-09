@@ -82,15 +82,22 @@ function NotaDaLinha({ nota }: { nota: number | null }) {
   );
 }
 
-type PropsDaAcao = Pick<Props, "resultado" | "status" | "aoAdicionar" | "noPainel">;
+type PropsDaAcao = Pick<Props, "resultado" | "status" | "aoAdicionar" | "noPainel"> & {
+  /** Embaixo da capa, numa fileira do "Em alta" (QL-11): com o texto, na largura do card. */
+  naFileira?: boolean;
+};
 
 /**
  * O "Adicionar", ou o selo que leva ao Backlog. No celular, só o ícone, com o nome completo para
- * o leitor de tela; no painel do computador, com o texto, que está dentro do nome (WCAG 2.5.3).
+ * o leitor de tela; no painel do computador e nas fileiras do "Em alta", com o texto, que está
+ * dentro do nome (WCAG 2.5.3).
  */
-function AcaoDaLinha({ resultado, status, aoAdicionar, noPainel }: PropsDaAcao) {
+export function AcaoDaLinha({ resultado, status, aoAdicionar, noPainel, naFileira }: PropsDaAcao) {
   // O texto aparece no painel e, a partir de 768 px, também na lista da página de Busca.
-  const comTexto = noPainel ? "linha-acao linha-acao-com-texto" : "linha-acao";
+  const comTexto =
+    noPainel || naFileira
+      ? `linha-acao linha-acao-com-texto${naFileira ? " linha-acao-na-fileira" : ""}`
+      : "linha-acao";
 
   if (status) {
     return (

@@ -50,15 +50,20 @@ export function FiltrosDeMidia({ contagem, foraDoAr, filtro, aoEscolher, unidade
   );
 }
 
-/** O aviso discreto de que uma fonte (ou a busca toda) não respondeu, com "Tentar de novo". */
-export function AvisoDaBusca({ texto, aoTentar }: { texto: string; aoTentar: () => void }) {
+/**
+ * O aviso discreto de que uma fonte (ou a busca toda) não respondeu. Na busca, com "Tentar de
+ * novo"; no "Em alta" (QL-11), sem o botão.
+ */
+export function AvisoDaBusca({ texto, aoTentar }: { texto: string; aoTentar?: () => void }) {
   return (
     <div role="status" className="aviso-da-busca">
       <Icone nome="alerta" tamanho={18} className="shrink-0 text-jogo" />
       <span className="flex-1">{texto}</span>
-      <button type="button" className="aviso-da-busca-botao" onClick={aoTentar}>
-        Tentar de novo
-      </button>
+      {aoTentar && (
+        <button type="button" className="aviso-da-busca-botao" onClick={aoTentar}>
+          Tentar de novo
+        </button>
+      )}
     </div>
   );
 }
