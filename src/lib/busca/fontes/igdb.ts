@@ -168,6 +168,8 @@ export function emAltaDeJogosDoIgdb(chaves: ChavesDaTwitch, tempoLimite = TEMPO_
         POPULARIDADE,
         `fields game_id,value; where popularity_type = ${QUERO_JOGAR}; sort value desc; limit ${POPULARES_PEDIDOS};`,
       );
+      // Sem nenhum, a consulta "where id = ()" seria inválida: a fileira só some.
+      if (populares.length === 0) return [];
       // A popularidade só traz o id de cada jogo: o nome e a capa vêm da segunda consulta.
       const jogos = await pedir<JogoDoIgdb[]>(
         API,
