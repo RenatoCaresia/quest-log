@@ -17,6 +17,13 @@ export type RespostaDoEmAlta = {
 };
 
 /** Pede as quatro mídias em paralelo; uma fonte que falha não derruba as outras. */
-export async function verEmAlta(_fontes: FontesDoEmAlta): Promise<RespostaDoEmAlta> {
-  return { fileiras: [], foraDoAr: [] };
+export async function verEmAlta(fontes: FontesDoEmAlta): Promise<RespostaDoEmAlta> {
+  const listas = await Promise.all([fontes.filmes(), fontes.series(), fontes.jogos(), fontes.livros()]);
+  return {
+    fileiras: MIDIAS.map((midia, posicao) => ({ midia, resultados: listas[posicao] })),
+    foraDoAr: [],
+  };
 }
+
+/** Na mesma ordem dos pedidos e das fileiras: filmes, séries, jogos e livros. */
+const MIDIAS: readonly Midia[] = ["filme", "serie", "jogo", "livro"];
