@@ -4,7 +4,7 @@ import { Icone } from "@/components/Icone";
 import { nomeDoStatus, type StatusDoItem } from "@/domain/backlog/status";
 import { esperarGravarAntesDeIr } from "@/lib/backlog/gravacoes";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
-import { nomeDaMidia, notaNaCapa, rotuloDoAdicionar, rotuloDoSelo, seloDoBacklog } from "@/lib/busca/tela";
+import { detalheDaCapa, nomeDaMidia, notaNaCapa, rotuloDoAdicionar, rotuloDoSelo, seloDoBacklog } from "@/lib/busca/tela";
 import { INFO_DAS_MIDIAS } from "./midias";
 
 /**
@@ -39,12 +39,14 @@ type Props = {
 };
 
 /**
- * Um resultado da busca numa linha (QL-02): a capa pequena, o título, o ícone da mídia, o ano
- * e a nota, com o contorno na cor da mídia. A cor nunca aparece sozinha: o ícone e o nome da
+ * Um resultado da busca numa linha (QL-02): a capa pequena, o título, o ícone da mídia, a
+ * autoria e o ano, e a nota, com o contorno na cor da mídia. A autoria separa o livro da
+ * adaptação, como no Dom Casmurro (decidido em 09/12/2026, na QL-11). A cor nunca aparece sozinha: o ícone e o nome da
  * mídia (para o leitor de tela) vão junto. À direita, o "Adicionar" ou o selo do backlog (QL-03).
  */
 export function LinhaDaFita({ resultado, status, aoAdicionar, posicao, noPainel }: Props) {
   const info = INFO_DAS_MIDIAS[resultado.midia];
+  const etiqueta = detalheDaCapa(resultado);
   const estilo = { "--cor-da-midia": info.cor, animationDelay: `${Math.min(posicao, 12) * 30}ms` } as CSSProperties;
 
   return (
@@ -55,7 +57,7 @@ export function LinhaDaFita({ resultado, status, aoAdicionar, posicao, noPainel 
         <span className="linha-da-fita-meta">
           <Icone nome={info.icone} tamanho={14} className="linha-da-fita-icone" />
           <span className="sr-only">{nomeDaMidia(resultado.midia)}</span>
-          {resultado.ano !== null && <span>{resultado.ano}</span>}
+          {etiqueta && <span className="linha-da-fita-etiqueta">{etiqueta}</span>}
           {status ? (
             <span className="linha-da-fita-selo">{seloDoBacklog(status, resultado.midia)}</span>
           ) : (

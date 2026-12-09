@@ -2374,6 +2374,13 @@ body {
     content: "·" / "";
   }
 
+  /* A autoria e o ano: num nome longo, corta com reticências, e a nota continua à vista. */
+  .linha-da-fita-etiqueta {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .linha-da-fita-icone {
     flex-shrink: 0;
     color: var(--cor-da-midia);
