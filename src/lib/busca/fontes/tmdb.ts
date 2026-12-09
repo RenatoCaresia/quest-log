@@ -104,11 +104,11 @@ export type SerieDoTmdb = {
   poster_path: string | null;
   vote_average?: number;
   vote_count?: number;
+  adult?: boolean;
 };
 
-/** Converte a resposta de /search/tv para o formato único da busca, só com o que tem a ver com o termo. */
-export function converterSeriesDoTmdb(resposta: { results: SerieDoTmdb[] }, termo: string): ResultadoDaBusca[] {
-  const obras = resposta.results.map((serie) => ({
+function obraDaSerie(serie: SerieDoTmdb): ObraDoTmdb {
+  return {
     id: serie.id,
     titulo: serie.name,
     tituloOriginal: serie.original_name,
@@ -116,13 +116,17 @@ export function converterSeriesDoTmdb(resposta: { results: SerieDoTmdb[] }, term
     poster: serie.poster_path,
     nota: serie.vote_average,
     avaliacoes: serie.vote_count,
-  }));
-  return converterObras(obras, "serie", termo);
+  };
+}
+
+/** Converte a resposta de /search/tv para o formato único da busca, só com o que tem a ver com o termo. */
+export function converterSeriesDoTmdb(resposta: { results: SerieDoTmdb[] }, termo: string): ResultadoDaBusca[] {
+  return converterObras(resposta.results.map(obraDaSerie), "serie", termo);
 }
 
 /** Converte as séries em alta da semana (/trending/tv/week) para o formato único (QL-11). */
-export function converterSeriesEmAltaDoTmdb(_resposta: { results: SerieDoTmdb[] }): ResultadoDaBusca[] {
-  return [];
+export function converterSeriesEmAltaDoTmdb(resposta: { results: SerieDoTmdb[] }): ResultadoDaBusca[] {
+  return converterObrasEmAlta(resposta.results.filter((serie) => !serie.adult).map(obraDaSerie), "serie");
 }
 
 /** Pede uma busca ao TMDB, em português e sem conteúdo adulto. */
