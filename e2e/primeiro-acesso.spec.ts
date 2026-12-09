@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { esperarGravar } from "./apoio/backlog";
 import { criarContaConfirmada, emailNovo, preencherEEnviar, sair } from "./apoio/conta";
 
 // O primeiro acesso (S2-01): docs/features/ql-01-conta.feature, regra "o primeiro acesso
@@ -114,4 +115,39 @@ test("primeiro acesso: o Agora não leva ao Início com o convite, e o pedido n�
     await expect(page).toHaveURL(/\/inicio$/);
     await expect(page.getByRole("heading", { name: "Sua estante está vazia" })).toBeVisible();
   });
+});
+
+// Achado da revisão integrada de 08/12/2026: num notebook de 1366×768, o aviso de "entrou no
+// backlog" ficava por cima do resultado seguinte. Como o aviso não some com o mouse em cima
+// (WCAG 2.2.1), quem mirava o "Adicionar" parava sobre ele, e o clique nunca chegava ao botão.
+test("primeiro acesso: num notebook, o aviso de adicionado não cobre o resultado seguinte", async ({ page }) => {
+  test.skip(test.info().project.name === "celular", "a altura de um notebook só vale no computador");
+  // Arrange
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await criarContaConfirmada(page, emailNovo(), { primeiroAcesso: "ficar" });
+  const witcher = resultado("igdb-1942", "jogo", "The Witcher 3: Wild Hunt", 2015);
+  await page.route("**/api/busca?**", (rota) => {
+    const termo = new URL(rota.request().url()).searchParams.get("q") ?? "";
+    return rota.fulfill({ json: { resultados: termo.includes("witcher") ? [witcher] : [DUNA[2]], foraDoAr: [] } });
+  });
+  const campo = page.getByRole("searchbox", { name: "Filme, série, jogo ou livro" });
+  await campo.fill("duna");
+  await esperarGravar(page, () => page.getByRole("button", { name: "Adicionar Duna (livro) ao backlog" }).click());
+
+  // Act
+  await campo.fill("witcher");
+  const fita = page.getByRole("list", { name: "Fitas encontradas" }).getByRole("listitem").filter({ hasText: "The Witcher 3" });
+  await expect(fita.getByRole("button", { name: "Adicionar The Witcher 3: Wild Hunt (jogo) ao backlog" })).toBeVisible();
+
+  // Assert
+  const aviso = page.getByText("Duna entrou no backlog como Quero.");
+  await expect(aviso).toBeVisible();
+  const caixaDoAviso = (await page.locator(".aviso-do-backlog").boundingBox())!;
+  const caixaDaFita = (await fita.boundingBox())!;
+  const sobrepoe =
+    caixaDoAviso.x < caixaDaFita.x + caixaDaFita.width &&
+    caixaDaFita.x < caixaDoAviso.x + caixaDoAviso.width &&
+    caixaDoAviso.y < caixaDaFita.y + caixaDaFita.height &&
+    caixaDaFita.y < caixaDoAviso.y + caixaDoAviso.height;
+  expect(sobrepoe, `o aviso (${JSON.stringify(caixaDoAviso)}) cobre a fita (${JSON.stringify(caixaDaFita)})`).toBe(false);
 });
