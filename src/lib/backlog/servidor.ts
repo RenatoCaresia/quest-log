@@ -83,6 +83,19 @@ export async function contarBacklog(supabase: Cliente): Promise<number | null> {
   return count ?? 0;
 }
 
+/** Quantos itens de quem entrou estão concluídos agora (S2-01, decisão de 09/12/2026); null se o banco falhou. */
+export async function contarConcluidos(supabase: Cliente): Promise<number | null> {
+  const { count, error } = await supabase
+    .from(TABELA)
+    .select("id_na_fonte", { count: "exact", head: true })
+    .eq("status", "concluido");
+  if (error) {
+    console.error("[Backlog] não deu para contar os concluídos", { codigo: error.code });
+    return null;
+  }
+  return count ?? 0;
+}
+
 /** Um item do backlog de quem entrou, pelo id da fonte; null se não existe (ou é de outra pessoa). */
 export async function buscarItem(supabase: Cliente, idNaFonte: string): Promise<ItemDoBacklog | null | "falhou"> {
   const { data, error } = await supabase.from(TABELA).select(COLUNAS_DA_LISTA).eq("id_na_fonte", idNaFonte).maybeSingle();

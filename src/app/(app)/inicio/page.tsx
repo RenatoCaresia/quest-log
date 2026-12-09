@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { precisaDoPrimeiroAcesso } from "@/domain/conta/primeiro-acesso";
-import { contarBacklog, listarEmAndamento } from "@/lib/backlog/servidor";
+import { contarBacklog, contarConcluidos, listarEmAndamento } from "@/lib/backlog/servidor";
 import { pulouOPrimeiroAcesso } from "@/lib/conta/primeiro-acesso";
 import { EM_ANDAMENTO_NO_INICIO } from "@/lib/inicio/tela";
 import { xpTotal } from "@/lib/progressao/servidor";
@@ -30,8 +30,8 @@ export default function PaginaInicio() {
 }
 
 /**
- * Antes do Início, o primeiro acesso (S2-01): quem tem menos de 3 itens e não pulou vai
- * para lá. Só este caminho desvia; o Backlog e a Busca abrem direto. Depois, o que está em
+ * Antes do Início, o primeiro acesso (S2-01): quem tem menos de 3 itens, nenhum concluído, e
+ * não pulou vai para lá. Só este caminho desvia; o Backlog e a Busca abrem direto. Depois, o que está em
  * andamento e o nível (QL-08, docs/features/ql-08-inicio-e-perfil.feature).
  */
 async function InicioDeQuemEntrou() {
@@ -39,16 +39,17 @@ async function InicioDeQuemEntrou() {
   const supabase = await criarClienteDoServidor();
   // getUser, e não getClaims: o "Agora não" muda os dados do usuário, e o token só traz os
   // dados novos quando é renovado. Ler do Supabase evita mandar a pessoa de volta.
-  const [{ data }, itens, emAndamento, xp] = await Promise.all([
+  const [{ data }, itens, concluidos, emAndamento, xp] = await Promise.all([
     supabase.auth.getUser(),
     contarBacklog(supabase),
+    contarConcluidos(supabase),
     listarEmAndamento(supabase, EM_ANDAMENTO_NO_INICIO),
     xpTotal(supabase),
   ]);
   const pulou = pulouOPrimeiroAcesso(data.user?.user_metadata);
 
   // Se o banco não respondeu, o Início abre: melhor do que prender a pessoa num desvio.
-  if (itens !== null && precisaDoPrimeiroAcesso({ itens, pulou })) redirect("/primeiro-acesso");
+  if (itens !== null && concluidos !== null && precisaDoPrimeiroAcesso({ itens, concluidos, pulou })) redirect("/primeiro-acesso");
 
   return (
     <>
