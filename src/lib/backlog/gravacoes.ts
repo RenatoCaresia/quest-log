@@ -13,10 +13,11 @@ export function criarGravacoes() {
       void pedido.then(sair, sair);
       return pedido;
     },
-    /** Termina quando nenhuma gravação estiver a caminho. */
-    async esperar(): Promise<void> {
+    /** Termina quando nenhuma gravação estiver a caminho, dizendo se deu certo. */
+    async esperar(): Promise<boolean> {
       // Uma gravação pode começar enquanto outra termina (o Desfazer espera o adicionar).
       while (pendentes.size > 0) await Promise.allSettled([...pendentes]);
+      return true;
     },
     pendente(): boolean {
       return pendentes.size > 0;
