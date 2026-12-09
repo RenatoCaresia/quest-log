@@ -70,7 +70,7 @@ export function converterJogosEmAltaDoIgdb(populares: PopularidadeDoIgdb[], jogo
   return populares
     .map((popular) => porId.get(popular.game_id))
     .filter((jogo): jogo is JogoDoIgdb => jogo !== undefined)
-    .filter(eJogoDoBacklog)
+    .filter((jogo) => eJogoDoBacklog(jogo) && !jogo.themes?.includes(TEMA_EROTICO))
     .slice(0, EM_ALTA_POR_MIDIA)
     .map(paraResultado);
 }
