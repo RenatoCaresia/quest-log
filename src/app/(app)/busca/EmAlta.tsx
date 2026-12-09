@@ -59,7 +59,13 @@ function FileiraDoEmAlta({ midia, resultados, statusDe, aoAdicionar }: PropsDaFi
   return (
     <div className="flex flex-col gap-3">
       <h3 className="m-0 text-xs font-bold tracking-[3px] text-texto-2 uppercase">{nomes.titulo}</h3>
-      <ul aria-label={nomes.lista} className="fileira-em-alta">
+      <ul
+        aria-label={nomes.lista}
+        className="fileira-em-alta"
+        // O Chrome não rola até um card que já aparece em parte: o foco ficaria num botão
+        // quase todo escondido. Com o Tab, a fileira rola até o card inteiro.
+        onFocus={(evento) => evento.target.closest("li")?.scrollIntoView({ block: "nearest", inline: "nearest" })}
+      >
         {resultados.map((resultado) => (
           <CardDoEmAlta
             key={resultado.id}
