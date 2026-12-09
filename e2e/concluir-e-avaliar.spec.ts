@@ -276,3 +276,51 @@ test("concluir: no celular, deslizar o dedo pelas estrelas dá meia estrela", as
     expect(numero.y).toBeLessThan(faixaComNumero.y + faixaComNumero.height);
   });
 });
+
+// O P6 da revisão integrada: o cenário "A meia estrela cabe o dedo", em
+// docs/features/ql-04-concluir-e-avaliar.feature.
+test("concluir: no celular, a Sua nota fica abaixo da capa, e cada meia estrela cabe o dedo", async ({ page }) => {
+  test.slow();
+  await contaComOsItens(page, [MATRIX]);
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto(`/backlog/${MATRIX.id}`);
+  await esperarGravar(page, () => mudarStatusPara(page, "Concluído"));
+  const ficha = page.getByRole("article");
+  const capa = await ficha.locator(".pagina-do-item-capa").boundingBox();
+  const fichaInteira = await ficha.boundingBox();
+  const sua = await nota(page).boundingBox();
+  const titulo = await page.getByRole("heading", { level: 1, name: "Matrix" }).boundingBox();
+  if (!capa || !fichaInteira || !sua || !titulo) throw new Error("A ficha não apareceu inteira.");
+
+  await test.step("a Sua nota fica abaixo da capa, com a largura toda da ficha", async () => {
+    expect(sua.y).toBeGreaterThanOrEqual(capa.y + capa.height);
+    expect(sua.x).toBeCloseTo(fichaInteira.x, 0);
+    expect(sua.width).toBeCloseTo(fichaInteira.width, 0);
+  });
+
+  await test.step("cada meia estrela tem pelo menos 24 px de largura", async () => {
+    const larguras = await nota(page)
+      .getByRole("radio")
+      .evaluateAll((radios) => radios.map((radio) => radio.getBoundingClientRect().width));
+    expect(larguras).toHaveLength(10);
+    expect(Math.min(...larguras)).toBeGreaterThanOrEqual(24);
+  });
+
+  await test.step("o título continua ao lado da capa", async () => {
+    expect(titulo.x).toBeGreaterThanOrEqual(capa.x + capa.width);
+    expect(titulo.y).toBeLessThan(capa.y + capa.height);
+  });
+
+  await test.step("no computador, a Sua nota continua na coluna ao lado da capa", async () => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const capaNoComputador = await ficha.locator(".pagina-do-item-capa").boundingBox();
+    const suaNoComputador = await nota(page).boundingBox();
+    if (!capaNoComputador || !suaNoComputador) throw new Error("A ficha não apareceu inteira.");
+    expect(suaNoComputador.x).toBeGreaterThanOrEqual(capaNoComputador.x + capaNoComputador.width);
+  });
+
+  await test.step("sem problemas de acessibilidade", async () => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await semViolacoes(page);
+  });
+});
