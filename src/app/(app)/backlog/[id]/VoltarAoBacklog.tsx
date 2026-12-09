@@ -2,7 +2,12 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useRef, useState, type MouseEvent } from "react";
 import { consultaDosFiltros, filtrosDoEndereco } from "@/lib/backlog/filtros-no-endereco";
+import { gravacoesDoBacklog } from "@/lib/backlog/gravacoes";
+
+/** O que o link mostra enquanto espera uma gravação da ficha voltar do servidor. */
+export const SALVANDO_ANTES_DE_VOLTAR = "Salvando antes de voltar…";
 
 /**
  * O "← Backlog" da página do item. O card leva os filtros do Backlog no endereço, e a volta
@@ -11,20 +16,58 @@ import { consultaDosFiltros, filtrosDoEndereco } from "@/lib/backlog/filtros-no-
  */
 export function VoltarAoBacklog() {
   const parametros = useSearchParams();
-  if (parametros.get("de") === "inicio") {
-    return (
-      <Link href="/inicio" className="voltar-ao-backlog">
-        <span aria-hidden="true">←</span> Início
-      </Link>
-    );
-  }
+  if (parametros.get("de") === "inicio") return <LinkDeVolta href="/inicio" destino="Início" />;
   return <LinkDoBacklog consulta={consultaDosFiltros(filtrosDoEndereco(parametros))} />;
 }
 
 export function LinkDoBacklog({ consulta = "" }: { consulta?: string }) {
+  return <LinkDeVolta href={`/backlog${consulta}`} destino="Backlog" />;
+}
+
+/**
+ * Com uma gravação da ficha a caminho, a volta avisa "Salvando antes de voltar…" e só sai
+ * quando ela termina; se falhar, fica na ficha, que mostra o erro (P3 da revisão integrada,
+ * docs/features/ql-04-concluir-e-avaliar.feature). O que abre outra aba segue na hora.
+ */
+function LinkDeVolta({ href, destino }: { href: string; destino: string }) {
+  const [esperando, setEsperando] = useState(false);
+  // O segundo toque chega antes de a tela mudar: a ref já sabe que está esperando.
+  const esperandoAgora = useRef(false);
+
+  function aoClicar(evento: MouseEvent<HTMLAnchorElement>) {
+    if (esperandoAgora.current) {
+      evento.preventDefault();
+      return;
+    }
+    if (!gravacoesDoBacklog.pendente() || evento.button !== 0) return;
+    if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+    evento.preventDefault();
+    const link = evento.currentTarget;
+    esperandoAgora.current = true;
+    setEsperando(true);
+    void gravacoesDoBacklog.esperar().then((deuCerto) => {
+      esperandoAgora.current = false;
+      setEsperando(false);
+      // Já sem nada a caminho, o clique de novo navega como sempre.
+      if (deuCerto) link.click();
+    });
+  }
+
   return (
-    <Link href={`/backlog${consulta}`} className="voltar-ao-backlog">
-      <span aria-hidden="true">←</span> Backlog
-    </Link>
+    <>
+      <Link href={href} className="voltar-ao-backlog" aria-busy={esperando || undefined} onClick={aoClicar}>
+        {esperando ? (
+          SALVANDO_ANTES_DE_VOLTAR
+        ) : (
+          <>
+            <span aria-hidden="true">←</span> {destino}
+          </>
+        )}
+      </Link>
+      {/* O nome do link muda com o foco nele, e nem todo leitor de tela anuncia isso. */}
+      <span role="status" className="sr-only">
+        {esperando ? SALVANDO_ANTES_DE_VOLTAR : ""}
+      </span>
+    </>
   );
 }

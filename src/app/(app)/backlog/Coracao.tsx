@@ -2,6 +2,7 @@
 
 import { useOptimistic, useState, useTransition } from "react";
 import { marcarFavoritoDoItem } from "@/lib/backlog/acoes";
+import { gravarNaFicha } from "@/lib/backlog/gravacoes";
 
 type Props = {
   idNaFonte: string;
@@ -30,9 +31,12 @@ export function Coracao({ idNaFonte, titulo, favorito, marcar = marcarFavoritoDo
     setErro("");
     setAcabouDeAcender(quer);
     iniciar(async () => {
-      mostrar(quer);
-      const resposta = await marcar(idNaFonte, quer);
-      if (resposta.erro) setErro(resposta.erro);
+      await gravarNaFicha(async () => {
+        mostrar(quer);
+        const resposta = await marcar(idNaFonte, quer);
+        if (resposta.erro) setErro(resposta.erro);
+        return !resposta.erro;
+      });
     });
   }
 
