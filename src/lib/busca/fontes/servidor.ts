@@ -1,6 +1,7 @@
 // As fontes da busca montadas com as chaves do servidor (QL-02).
 // As variáveis não têm o prefixo NEXT_PUBLIC_, então nunca chegam ao navegador.
 import type { FonteDaBusca, Fontes } from "../buscar";
+import type { FontesDoEmAlta } from "../emAlta";
 import { fonteDeJogosDoIgdb } from "./igdb";
 import { fonteDeLivrosDaOpenLibrary } from "./openlibrary";
 import { fonteDeFilmesDoTmdb, fonteDeSeriesDoTmdb } from "./tmdb";
@@ -13,8 +14,8 @@ export type AmbienteDaBusca = Partial<
   >
 >;
 
-/** Uma fonte que sempre falha, dizendo qual variável falta no ambiente. */
-function semChave(...variaveis: string[]): FonteDaBusca {
+/** Uma fonte (da busca ou do "Em alta") que sempre falha, dizendo qual variável falta no ambiente. */
+function semChave(...variaveis: string[]): () => Promise<never> {
   return async () => {
     throw new Error(`Falta ${variaveis.join(" e ")}. Veja o .env.example.`);
   };
@@ -37,6 +38,12 @@ export function criarFontes(ambiente: AmbienteDaBusca): Fontes {
       ? fonteDeLivrosDaOpenLibrary(OPEN_LIBRARY_CONTACT_EMAIL)
       : semChave("OPEN_LIBRARY_CONTACT_EMAIL"),
   };
+}
+
+/** Monta as quatro fontes do "Em alta" (QL-11). Sem a chave de uma fonte, só a fileira dela fica fora do ar. */
+export function criarFontesDoEmAlta(_ambiente: AmbienteDaBusca): FontesDoEmAlta {
+  const nada = async () => [];
+  return { filmes: nada, series: nada, jogos: nada, livros: nada };
 }
 
 /** Registra no log do servidor por que uma fonte falhou; a tela só mostra "fora do ar". */

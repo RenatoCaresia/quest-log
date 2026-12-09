@@ -6,9 +6,10 @@ import livrosDuna from "../../../../tests/fixtures/openlibrary/livros-duna.json"
 import filmesDuna from "../../../../tests/fixtures/tmdb/filmes-duna.json";
 import seriesDuna from "../../../../tests/fixtures/tmdb/series-duna.json";
 import type { Fontes } from "../buscar";
+import type { FontesDoEmAlta } from "../emAlta";
 import { converterJogosDoIgdb } from "./igdb";
 import { converterLivrosDaOpenLibrary } from "./openlibrary";
-import { criarFontes, registrarFalhas } from "./servidor";
+import { criarFontes, criarFontesDoEmAlta, registrarFalhas } from "./servidor";
 import { converterFilmesDoTmdb, converterSeriesDoTmdb } from "./tmdb";
 
 // O MSW responde no lugar das quatro APIs: nenhum teste chama a API real.
@@ -98,5 +99,23 @@ describe("registrarFalhas", () => {
     await expect(busca).rejects.toThrow("api.igdb.com respondeu HTTP 500");
     expect(log).toHaveBeenCalledWith("[Busca] jogos fora do ar", { mensagem: "api.igdb.com respondeu HTTP 500" });
     log.mockRestore();
+  });
+});
+
+describe("criarFontesDoEmAlta", () => {
+  it.each<[keyof FontesDoEmAlta, string]>([
+    ["filmes", "TMDB_READ_ACCESS_TOKEN"],
+    ["series", "TMDB_READ_ACCESS_TOKEN"],
+    ["jogos", "TWITCH_CLIENT_ID e TWITCH_CLIENT_SECRET"],
+    ["livros", "OPEN_LIBRARY_CONTACT_EMAIL"],
+  ])("criarFontesDoEmAlta_SemChaves_%sFalhaDizendoQueFalta %s", async (fonte, variaveis) => {
+    // Arrange
+    const fontes = criarFontesDoEmAlta({});
+
+    // Act
+    const pedido = fontes[fonte]();
+
+    // Assert
+    await expect(pedido).rejects.toThrow(`Falta ${variaveis}`);
   });
 });
