@@ -40,5 +40,9 @@ export type RespostaDaRotaDoEmAlta = { status: number; corpo: RespostaDoEmAlta |
 /** A regra da rota /api/em-alta (QL-11): só quem entrou vê o que está em alta. */
 export async function responderEmAlta(pedido: PedidoDoEmAlta): Promise<RespostaDaRotaDoEmAlta> {
   if (!pedido.logado) return { status: 401, corpo: { erro: "Entre na sua conta para ver o que está em alta." } };
-  return { status: 200, corpo: await verEmAlta(pedido.fontes()) };
+  const resposta = await verEmAlta(pedido.fontes());
+  if (!pedido.statusNoBacklog) return { status: 200, corpo: resposta };
+  const ids = resposta.fileiras.flatMap((fileira) => fileira.resultados.map((resultado) => resultado.id));
+  const noBacklog = await pedido.statusNoBacklog(ids);
+  return { status: 200, corpo: { ...resposta, noBacklog } };
 }
