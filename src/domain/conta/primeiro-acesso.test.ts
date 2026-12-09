@@ -33,16 +33,23 @@ describe("precisaDoPrimeiroAcesso", () => {
     expect(precisa).toBe(false);
   });
 
-  // Quem já concluiu um item não vê mais o pedido (decidido em 09/12/2026).
-  it("precisaDoPrimeiroAcesso_Com2ItensE1Concluido_VaiParaOInicio", () => {
+  // Quem já concluiu um item não vê mais o pedido (decidido em 09/12/2026): as linhas novas
+  // dos Exemplos, [itens, concluídos, resultado]. Valores-limite dos concluídos: nenhum (0),
+  // o primeiro (1) e um acima (2), com menos itens que o pedido.
+  it.each([
+    [2, 0, "MostraOPrimeiroAcesso"],
+    [1, 1, "VaiParaOInicio"],
+    [2, 1, "VaiParaOInicio"],
+    [2, 2, "VaiParaOInicio"],
+  ])("precisaDoPrimeiroAcesso_Com%iItensE%iConcluidos_%s", (itens, concluidos, resultado) => {
     // Arrange
-    const situacao = { itens: 2, concluidos: 1, pulou: false };
+    const situacao = { itens, concluidos, pulou: false };
 
     // Act
     const precisa = precisaDoPrimeiroAcesso(situacao);
 
     // Assert
-    expect(precisa).toBe(false);
+    expect(precisa).toBe(resultado === "MostraOPrimeiroAcesso");
   });
 });
 
