@@ -4,7 +4,8 @@ import { nomeDoStatus, type StatusDoItem } from "@/domain/backlog/status";
 import type { ProgressoDoItem } from "@/domain/progresso/progresso";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
 import { detalheDaCapa, nomeDaMidia } from "@/lib/busca/tela";
-import { progressoDoCard, textoDoProgresso } from "@/lib/progresso/tela";
+import { linhaQueSeOuve, retomadaNoCard, type LinhaDoCard } from "@/lib/inicio/tela";
+import { progressoDoCard } from "@/lib/progresso/tela";
 
 /** Um item do backlog como o app usa. */
 export type ItemDoBacklog = Omit<ResultadoDaBusca, "nota"> & {
@@ -92,6 +93,17 @@ export function rotuloDoItem(item: ItemDoBacklog, statusComData?: string): strin
 
 /** O progresso que o card mostra, para o leitor de tela ouvir o mesmo (QL-10). */
 function progressoNoRotulo(item: ItemDoBacklog): string {
-  const progresso = progressoDoCard(item);
-  return progresso ? textoDoProgresso(progresso) : "";
+  const linha = linhaDoProgressoNoCard(item);
+  return linha ? linhaQueSeOuve(linha) : "";
+}
+
+/**
+ * A linha de progresso do card (QL-10), ou null quando o card não mostra o progresso. O livro
+ * diz a página; a série diz o que ver agora, como a última linha do card do Início:
+ * "Próximo · T2 E6", "Você viu o último episódio" ou, sem os episódios da fonte, "Último
+ * visto · T2 E5" (decidido em 09/12/2026).
+ */
+export function linhaDoProgressoNoCard(item: Pick<ItemDoBacklog, "status" | "progresso">): LinhaDoCard | null {
+  const linhas = retomadaNoCard(progressoDoCard(item))?.linhas;
+  return linhas ? linhas[linhas.length - 1] : null;
 }
