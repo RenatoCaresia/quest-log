@@ -105,6 +105,11 @@ export type BlocoDoEmAlta =
  * O "Em alta" na ordem filmes, séries, jogos e livros (QL-11). O aviso fica no lugar das
  * fileiras que falharam, um só para as mídias vizinhas ("filmes e séries", quando o TMDB cai).
  */
-export function blocosDoEmAlta(_resposta: Pick<RespostaDoEmAlta, "fileiras" | "foraDoAr">): BlocoDoEmAlta[] {
-  return [];
+export function blocosDoEmAlta(resposta: Pick<RespostaDoEmAlta, "fileiras" | "foraDoAr">): BlocoDoEmAlta[] {
+  return ORDEM_DAS_MIDIAS.flatMap((midia): BlocoDoEmAlta[] => {
+    const fileira = resposta.fileiras.find((candidata) => candidata.midia === midia);
+    return fileira ? [{ tipo: "fileira", midia, resultados: fileira.resultados }] : [];
+  });
 }
+
+const ORDEM_DAS_MIDIAS = Object.keys(PLURAIS) as Midia[];
