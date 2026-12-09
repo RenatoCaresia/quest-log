@@ -131,6 +131,12 @@ export function blocosDoEmAlta(resposta: Pick<RespostaDoEmAlta, "fileiras" | "fo
 const ORDEM_DAS_MIDIAS = Object.keys(PLURAIS) as Midia[];
 
 /** O título de uma fileira do "Em alta" ("Filmes") e o nome da lista para o leitor de tela. */
-export function nomesDaFileira(_midia: Midia): { titulo: string; lista: string } {
-  return { titulo: "", lista: "" };
+export function nomesDaFileira(midia: Midia): { titulo: string; lista: string } {
+  const titulo = pluralComMaiuscula(midia);
+  return { titulo, lista: `${titulo} em alta` };
+}
+
+/** "Filmes", "Séries", "Jogos", "Livros". */
+function pluralComMaiuscula(midia: Midia): string {
+  return PLURAIS[midia].charAt(0).toUpperCase() + PLURAIS[midia].slice(1);
 }
