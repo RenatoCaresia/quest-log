@@ -2460,6 +2460,77 @@ body {
     }
   }
 
+  /* ---------- Em alta (QL-11): uma fileira por mídia, que rola para o lado ---------- */
+  .fileira-em-alta {
+    display: flex;
+    gap: var(--espaco-3);
+    margin: 0;
+    /* Espaço para o contorno do foco e para a sombra do "Adicionar". */
+    padding: var(--espaco-1) var(--espaco-1) var(--espaco-3);
+    list-style: none;
+    overflow-x: auto;
+    /* O texto só para o leitor de tela (sr-only) dos cards tem posição absoluta: sem uma
+       fileira posicionada, ele escapa do corte dela e a página toda rola para o lado. */
+    position: relative;
+    /* Arrastar até o fim da fileira não volta a página nem rola o resto da tela. */
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--espaco-1);
+    scrollbar-width: thin;
+  }
+
+  .card-em-alta {
+    display: flex;
+    min-width: 0;
+    flex: 0 0 136px;
+    flex-direction: column;
+    gap: var(--espaco-2);
+    scroll-snap-align: start;
+  }
+
+  @media (width >= 48rem) {
+    .card-em-alta {
+      flex-basis: 160px;
+    }
+  }
+
+  .card-em-alta-titulo {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: var(--text-item);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .card-em-alta-meta {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: var(--espaco-1);
+    color: var(--color-texto-2);
+    font-size: var(--text-detalhe);
+  }
+
+  .card-em-alta-meta svg {
+    color: var(--cor-da-midia);
+  }
+
+  .card-em-alta-detalhe {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* O "Adicionar" ocupa a largura do card, com o alvo de toque de 44 px, no pé do card. */
+  .linha-acao-na-fileira {
+    width: 100%;
+    height: 44px;
+    margin-top: auto;
+  }
+
   .linha-acao-adicionar {
     margin-bottom: 4px;
     border: 0;

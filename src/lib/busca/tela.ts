@@ -1,5 +1,6 @@
 // O que a tela da busca escreve sobre os resultados (QL-02, docs/features/ql-02-busca.feature).
 import { nomeDoStatus, type StatusDoItem } from "@/domain/backlog/status";
+import type { RespostaDoEmAlta } from "./emAlta";
 import type { Midia, ResultadoDaBusca } from "./resultado";
 
 /** A nota no selo redondo da capa: "4,3", ou "sem nota" com menos de 5 avaliações. */
@@ -61,7 +62,7 @@ export function rotuloDoFiltro(
   foraDoAr: boolean,
   [singular, plural]: UnidadeDoFiltro = ["resultado", "resultados"],
 ): string {
-  const nome = PLURAIS[midia].charAt(0).toUpperCase() + PLURAIS[midia].slice(1);
+  const nome = pluralComMaiuscula(midia);
   if (foraDoAr) return `${nome}: fora do ar agora`;
   return `${nome}: ${quantos} ${quantos === 1 ? singular : plural}`;
 }
@@ -106,4 +107,49 @@ export function rotuloDoSelo({ titulo, midia }: Pick<ResultadoDaBusca, "titulo" 
 /** O aviso depois de adicionar, que o leitor de tela também anuncia. */
 export function avisoDeAdicionado(titulo: string): string {
   return `${titulo} entrou no backlog como Quero.`;
+}
+
+/** Um pedaço do "Em alta" na tela: a fileira de uma mídia, ou o aviso no lugar das que falharam. */
+export type BlocoDoEmAlta =
+  | { tipo: "fileira"; midia: Midia; resultados: readonly ResultadoDaBusca[] }
+  | { tipo: "aviso"; texto: string };
+
+/**
+ * O "Em alta" na ordem filmes, séries, jogos e livros (QL-11). O aviso fica no lugar das
+ * fileiras que falharam, um só para as mídias vizinhas ("filmes e séries", quando o TMDB cai).
+ */
+export function blocosDoEmAlta(resposta: Pick<RespostaDoEmAlta, "fileiras" | "foraDoAr">): BlocoDoEmAlta[] {
+  if (resposta.foraDoAr.length === TODAS_AS_MIDIAS) return [{ tipo: "aviso", texto: "Não deu para ver o que está em alta agora." }];
+  const blocos: BlocoDoEmAlta[] = [];
+  // As mídias fora do ar em seguida, esperando o aviso que vai no lugar delas.
+  let semFonte: Midia[] = [];
+  const avisarDasQueFaltaram = () => {
+    if (semFonte.length === 0) return;
+    blocos.push({ tipo: "aviso", texto: `Não deu para ver o que está em alta em ${midiasPorExtenso(semFonte)} agora.` });
+    semFonte = [];
+  };
+  for (const midia of ORDEM_DAS_MIDIAS) {
+    if (resposta.foraDoAr.includes(midia)) {
+      semFonte.push(midia);
+      continue;
+    }
+    avisarDasQueFaltaram();
+    const fileira = resposta.fileiras.find((candidata) => candidata.midia === midia);
+    if (fileira) blocos.push({ tipo: "fileira", midia, resultados: fileira.resultados });
+  }
+  avisarDasQueFaltaram();
+  return blocos;
+}
+
+const ORDEM_DAS_MIDIAS = Object.keys(PLURAIS) as Midia[];
+
+/** O título de uma fileira do "Em alta" ("Filmes") e o nome da lista para o leitor de tela. */
+export function nomesDaFileira(midia: Midia): { titulo: string; lista: string } {
+  const titulo = pluralComMaiuscula(midia);
+  return { titulo, lista: `${titulo} em alta` };
+}
+
+/** "Filmes", "Séries", "Jogos", "Livros". */
+function pluralComMaiuscula(midia: Midia): string {
+  return PLURAIS[midia].charAt(0).toUpperCase() + PLURAIS[midia].slice(1);
 }

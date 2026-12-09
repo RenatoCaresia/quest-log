@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useId, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
 import { statusNaTela, type AcoesDoBacklog } from "@/lib/backlog/na-busca";
 import { useBacklogDaBusca } from "@/lib/backlog/useBacklogDaBusca";
 import type { PedirBusca } from "@/lib/busca/espera";
@@ -38,6 +38,19 @@ export function CampoDaEstante({ atual, pedir, acoes }: Props) {
   const backlog = useBacklogDaBusca(acoes);
   const campo = useRef<HTMLInputElement>(null);
   const idDoPainel = useId();
+  // A seta para baixo com o painel fechado abre o painel e, quando ele aparece, leva o foco
+  // para a primeira ação dele (com o campo vazio, o "Ver o que está em alta").
+  const focarAoAbrir = useRef(false);
+
+  useEffect(() => {
+    if (!aberta || !focarAoAbrir.current) return;
+    focarAoAbrir.current = false;
+    primeiraAcaoDoPainel()?.focus();
+  });
+
+  function primeiraAcaoDoPainel() {
+    return document.getElementById(idDoPainel)?.querySelector<HTMLElement>("[data-capa]") ?? null;
+  }
 
   function fechar() {
     setAberta(false);
@@ -52,8 +65,13 @@ export function CampoDaEstante({ atual, pedir, acoes }: Props) {
       return;
     }
     if (evento.key === "ArrowDown") {
-      const painel = document.getElementById(idDoPainel);
-      const primeira = painel?.querySelector<HTMLElement>("[data-capa]");
+      if (!aberta) {
+        evento.preventDefault();
+        focarAoAbrir.current = true;
+        setAberta(true);
+        return;
+      }
+      const primeira = primeiraAcaoDoPainel();
       if (!primeira) return;
       evento.preventDefault();
       primeira.focus();
@@ -85,8 +103,9 @@ export function CampoDaEstante({ atual, pedir, acoes }: Props) {
             digitar(evento.target.value);
           }}
           onClick={() => {
-            // Voltar ao campo com o mouse reabre o painel da última busca.
-            if (termo.trim()) setAberta(true);
+            // Voltar ao campo com o mouse reabre o painel da última busca; com o campo vazio,
+            // o painel mostra o atalho para o "Em alta" (QL-11).
+            setAberta(true);
           }}
           onKeyDown={teclaNoCampo}
         />

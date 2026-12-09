@@ -7,6 +7,7 @@ import { acoesQueAnotam } from "@/lib/backlog/anotar";
 import type { AcoesDoBacklog } from "@/lib/backlog/na-busca";
 import { ACOES_DO_SERVIDOR } from "@/lib/backlog/useBacklogDaBusca";
 import type { PedirBusca } from "@/lib/busca/espera";
+import type { PedirEmAlta } from "@/lib/busca/useEmAlta";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
 import { textoDoContador } from "@/lib/conta/primeiro-acesso";
 import { INFO_DAS_MIDIAS } from "../../(app)/busca/midias";
@@ -23,6 +24,8 @@ type Props = {
   pular: (anterior: EstadoDoPular) => Promise<EstadoDoPular>;
   /** Nos testes, uma busca de mentira; no app, a rota /api/busca. */
   pedir?: PedirBusca;
+  /** Nos testes, um "Em alta" de mentira; no app, a rota /api/em-alta (QL-11). */
+  pedirEmAlta?: PedirEmAlta;
   /** Nos testes, um backlog de mentira; no app, as Server Actions (QL-03). */
   acoes?: AcoesDoBacklog;
 };
@@ -32,7 +35,7 @@ type Props = {
  * Ao completar os 3, aparece o "Ir para o Início"; a pessoa não é levada sozinha, para
  * não perder a tela no meio de uma busca. Critérios em docs/features/ql-01-conta.feature.
  */
-export function PrimeiroAcesso({ itensIniciais, pular, pedir, acoes = ACOES_DO_SERVIDOR }: Props) {
+export function PrimeiroAcesso({ itensIniciais, pular, pedir, pedirEmAlta, acoes = ACOES_DO_SERVIDOR }: Props) {
   const [itens, setItens] = useState(itensIniciais);
   // Criadas uma vez: a busca guarda as ações que recebe ao abrir (useBacklogDaBusca).
   const [acoesQueContam] = useState(() =>
@@ -61,7 +64,13 @@ export function PrimeiroAcesso({ itensIniciais, pular, pedir, acoes = ACOES_DO_S
 
       <Vagas itens={itens} />
 
-      <TelaDeBusca pedir={pedir} acoes={acoesQueContam} dentroDeOutraTela lugarDoAviso={lugarDoAviso} />
+      <TelaDeBusca
+        pedir={pedir}
+        pedirEmAlta={pedirEmAlta}
+        acoes={acoesQueContam}
+        dentroDeOutraTela
+        lugarDoAviso={lugarDoAviso}
+      />
 
       {/* Fica sempre à vista, embaixo, enquanto a lista da busca rola. O aviso de adicionado
           ocupa o lugar do contador enquanto aparece, sem cobrir a lista (revisão de 08/12/2026). */}

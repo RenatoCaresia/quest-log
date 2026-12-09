@@ -4,6 +4,7 @@ import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { AcoesDoBacklog } from "@/lib/backlog/na-busca";
 import type { PedirBusca } from "@/lib/busca/espera";
+import type { PedirEmAlta } from "@/lib/busca/useEmAlta";
 import { BUSCA_DUNA } from "../../(app)/busca/resultados-de-teste";
 import type { EstadoDoPular } from "./acoes";
 import { PrimeiroAcesso, type ItemDaVaga } from "./PrimeiroAcesso";
@@ -33,7 +34,12 @@ type Opcoes = { itens?: ItemDaVaga[]; acoes?: AcoesDoBacklog; pular?: (anterior:
 
 function desenhar({ itens = [], acoes = backlogDeMentira(), pular = vi.fn().mockResolvedValue({}) }: Opcoes = {}) {
   const pedir = vi.fn<PedirBusca>().mockResolvedValue(BUSCA_DUNA);
-  render(<PrimeiroAcesso itensIniciais={itens} pular={pular} pedir={pedir} acoes={acoes} />);
+  // O "Em alta" da busca vazia (QL-11): o Duna filme também está em alta.
+  const pedirEmAlta = vi.fn<PedirEmAlta>().mockResolvedValue({
+    fileiras: [{ midia: "filme", resultados: [BUSCA_DUNA.resultados[0]] }],
+    foraDoAr: [],
+  });
+  render(<PrimeiroAcesso itensIniciais={itens} pular={pular} pedir={pedir} pedirEmAlta={pedirEmAlta} acoes={acoes} />);
   return { pular };
 }
 
@@ -154,5 +160,19 @@ describe("PrimeiroAcesso", () => {
     // Assert: sem o "Buscar" da tela de busca, e com o campo também no computador
     expect(titulos.map((titulo) => titulo.textContent)).toEqual(["O que você quer ver, jogar ou ler?"]);
     expect(screen.getByRole("searchbox", { name: "Filme, série, jogo ou livro" }).closest(".md\\:hidden")).toBeNull();
+  });
+
+  // docs/features/ql-11-em-alta.feature, "o primeiro acesso também mostra o Em alta".
+  it("primeiroAcesso_AdicionaUmTituloEmAlta_OcupaAVagaEOContadorAvanca", async () => {
+    // Arrange
+    desenhar();
+    const filmes = await screen.findByRole("list", { name: "Filmes em alta" });
+
+    // Act
+    await userEvent.click(within(filmes).getByRole("button", { name: "Adicionar Duna (filme) ao backlog" }));
+
+    // Assert
+    expect(await screen.findByText("1 de 3 · faltam 2")).toBeInTheDocument();
+    expect(vagas()).toEqual(["DunaFilme", "2º item, livre", "3º item, livre"]);
   });
 });

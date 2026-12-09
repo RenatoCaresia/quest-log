@@ -28,7 +28,7 @@ type Props = {
   aoFechar: () => void;
   /** A seta para cima na primeira linha: o foco volta ao campo, com o painel aberto. */
   aoVoltarAoCampo: () => void;
-  /** O "Ver todas" leva para a página de Busca, então só fecha. */
+  /** O "Ver todas" e o "Ver o que está em alta" levam para a página de Busca, então só fecham. */
   aoVerTodas: () => void;
   /** O status de cada resultado no backlog, ou null (QL-03). */
   statusDe: (id: string) => StatusDoItem | null;
@@ -120,7 +120,15 @@ export function PainelDaBusca(props: Props) {
       {estado.fase === "falhou" && <AvisoDaBusca texto={TEXTOS_DA_BUSCA.falhou} aoTentar={aoTentarDeNovo} />}
       {estado.fase !== "falhou" && aviso && <AvisoDaBusca texto={aviso} aoTentar={aoTentarDeNovo} />}
 
-      {estado.fase === "curta" && <PrateleiraVazia {...TEXTOS_DA_BUSCA.esperando} />}
+      {estado.fase === "curta" && (
+        <div className="flex flex-col items-center gap-4 pb-6">
+          <PrateleiraVazia {...TEXTOS_DA_BUSCA.esperando} />
+          {/* O atalho para o "Em alta" (QL-11): a seta para baixo do campo chega aqui. */}
+          <Link href="/busca" className="painel-ver-todas" data-capa onClick={aoVerTodas}>
+            Ver o que está em alta →
+          </Link>
+        </div>
+      )}
       {estado.fase === "buscando" && !resposta && (
         <p className="m-0 py-16 text-center text-item text-texto-2">Rebobinando a fita…</p>
       )}

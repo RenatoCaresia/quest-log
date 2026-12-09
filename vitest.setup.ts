@@ -20,3 +20,9 @@ if (typeof HTMLDialogElement !== "undefined" && !HTMLDialogElement.prototype.sho
     this.dispatchEvent(new Event("close"));
   };
 }
+
+// O jsdom não rola nada e não tem o scrollIntoView (a fileira do Em alta, QL-11, o chama quando
+// o foco entra num card). Aqui ele não faz nada; a rolagem de verdade fica para o Playwright.
+if (typeof Element !== "undefined" && !Element.prototype.scrollIntoView) {
+  Element.prototype.scrollIntoView = function () {};
+}

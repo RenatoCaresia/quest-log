@@ -15,7 +15,9 @@ import {
   resumoDaBusca,
 } from "@/lib/busca/tela";
 import { useBusca } from "@/lib/busca/useBusca";
+import { useEmAlta, type PedirEmAlta } from "@/lib/busca/useEmAlta";
 import { AvisoDoBacklog } from "./AvisoDoBacklog";
+import { EmAlta } from "./EmAlta";
 import { ListaDeFitas } from "./ListaDeFitas";
 import { MIDIAS } from "./midias";
 import { AvisoDaBusca, DicaDosLivros, FiltrosDeMidia, LupaComEco, PrateleiraVazia, TEXTOS_DA_BUSCA } from "./PecasDaBusca";
@@ -25,6 +27,8 @@ type Props = {
   termoInicial?: string;
   /** Nos testes, uma busca de mentira; no app, a rota /api/busca. */
   pedir?: PedirBusca;
+  /** Nos testes, um "Em alta" de mentira; no app, a rota /api/em-alta (QL-11). */
+  pedirEmAlta?: PedirEmAlta;
   /** Nos testes, um backlog de mentira; no app, as Server Actions (QL-03). */
   acoes?: AcoesDoBacklog;
   /** O termo do endereço, que chega depois da tela (ver BuscarOTermoDoEndereco). */
@@ -62,9 +66,19 @@ export function BuscarOTermoDoEndereco({ termo }: { termo: string }) {
  * fitas. No computador, o campo fica na estante lá em cima, e esta tela mostra todas as
  * fitas do "Ver todas". Critérios em docs/features/ql-02-busca.feature.
  */
-export function TelaDeBusca({ termoInicial = "", pedir, acoes, children, dentroDeOutraTela = false, lugarDoAviso }: Props) {
+export function TelaDeBusca({
+  termoInicial = "",
+  pedir,
+  pedirEmAlta,
+  acoes,
+  children,
+  dentroDeOutraTela = false,
+  lugarDoAviso,
+}: Props) {
   const [filtro, setFiltro] = useState<Midia | null>(null);
   const { estado, resposta, digitar, tentarDeNovo } = useBusca({ termoInicial, pedir });
+  // Com o campo vazio ou com 1 letra, o "Em alta" toma o lugar dos resultados (QL-11).
+  const emAlta = useEmAlta(estado.fase === "curta", pedirEmAlta);
   const backlog = useBacklogDaBusca(acoes);
   const idDaDica = useId();
   const campo = useRef<HTMLInputElement>(null);
@@ -139,7 +153,13 @@ export function TelaDeBusca({ termoInicial = "", pedir, acoes, children, dentroD
         {estado.fase === "pronta" ? anuncioDaBusca(estado.resposta.resultados.length) : ""}
       </span>
 
-      {estado.fase === "curta" && <PrateleiraVazia {...TEXTOS_DA_BUSCA.esperando} />}
+      {estado.fase === "curta" && (
+        <EmAlta
+          resposta={emAlta}
+          statusDe={(id) => statusNaTela(id, emAlta?.noBacklog, backlog.estado.marcas)}
+          aoAdicionar={backlog.adicionar}
+        />
+      )}
 
       {estado.fase === "falhou" && <AvisoDaBusca texto={TEXTOS_DA_BUSCA.falhou} aoTentar={tentar} />}
 

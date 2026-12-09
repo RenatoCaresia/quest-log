@@ -117,6 +117,34 @@ describe("CampoDaEstante", () => {
     expect(screen.queryByRole("dialog", { name: "Resultados da busca" })).not.toBeInTheDocument();
   });
 
+  // O atalho para o "Em alta" (docs/features/ql-11-em-alta.feature, "no computador, o painel vazio leva ao Em alta").
+  it("campoDaEstante_CliqueNoCampoVazio_PainelComOAtalhoParaOEmAlta", async () => {
+    // Arrange
+    navegacao.caminho = "/inicio";
+    render(<CampoDaEstante atual={false} pedir={vi.fn<PedirBusca>()} acoes={backlogDeMentira()} />);
+
+    // Act
+    await userEvent.click(screen.getByRole("combobox", { name: "Buscar filme, série, jogo ou livro" }));
+
+    // Assert
+    const painel = screen.getByRole("dialog", { name: "Resultados da busca" });
+    expect(within(painel).getByRole("link", { name: "Ver o que está em alta →" })).toHaveAttribute("href", "/busca");
+  });
+
+  it("campoDaEstante_SetaParaBaixoNoCampoVazio_FocoNoAtalhoParaOEmAlta", async () => {
+    // Arrange: o foco chega ao campo pelo teclado, com o painel fechado
+    navegacao.caminho = "/inicio";
+    render(<CampoDaEstante atual={false} pedir={vi.fn<PedirBusca>()} acoes={backlogDeMentira()} />);
+    const campo = screen.getByRole("combobox", { name: "Buscar filme, série, jogo ou livro" });
+    campo.focus();
+
+    // Act
+    await userEvent.keyboard("{ArrowDown}");
+
+    // Assert: o Enter, daqui, segue o link
+    expect(screen.getByRole("link", { name: "Ver o que está em alta →" })).toHaveFocus();
+  });
+
   it("campoDaEstante_NenhumLivro_DicaNoFimDoPainel", async () => {
     // Arrange e Act: só filmes, nenhum livro
     const { painel } = await buscar(BUSCA_COM_14);
