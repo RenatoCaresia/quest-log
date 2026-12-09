@@ -43,6 +43,7 @@ export async function responderEmAlta(pedido: PedidoDoEmAlta): Promise<RespostaD
   const resposta = await verEmAlta(pedido.fontes());
   if (!pedido.statusNoBacklog) return { status: 200, corpo: resposta };
   const ids = resposta.fileiras.flatMap((fileira) => fileira.resultados.map((resultado) => resultado.id));
-  const noBacklog = await pedido.statusNoBacklog(ids);
+  // Como na busca: se o banco falhar, as capas só mostram "Adicionar".
+  const noBacklog = await pedido.statusNoBacklog(ids).catch(() => ({}));
   return { status: 200, corpo: { ...resposta, noBacklog } };
 }
