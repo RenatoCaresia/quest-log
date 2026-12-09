@@ -81,10 +81,11 @@ const TODAS_AS_MIDIAS = Object.keys(PLURAIS).length;
  * quando a Open Library está fora do ar, que o aviso de fora do ar já explica.
  */
 export function dicaDosLivros(
-  _resultados: readonly Pick<ResultadoDaBusca, "midia">[],
-  _foraDoAr: readonly Midia[],
+  resultados: readonly Pick<ResultadoDaBusca, "midia">[],
+  foraDoAr: readonly Midia[],
 ): string | null {
-  return null;
+  if (foraDoAr.includes("livro") || resultados.some(({ midia }) => midia === "livro")) return null;
+  return "Não achou o livro? Busque pelo título original ou pelo nome do autor.";
 }
 
 /** O nome do botão "Adicionar" de uma capa. Começa pelo texto que se vê no botão. */
