@@ -89,6 +89,18 @@ describe("criarGravacoes", () => {
     // Assert
     await expect(espera).resolves.toBe(true);
   });
+
+  it("esperar_AGravacaoFalhouSemRede_DizQueNaoDeuCerto", async () => {
+    // Arrange: sem rede, a Server Action lança o erro em vez de responder
+    const gravacoes = criarGravacoes();
+    gravacoes.acompanhar(Promise.reject(new Error("sem conexão"))).catch(() => {});
+
+    // Act
+    const deuCerto = await gravacoes.esperar();
+
+    // Assert
+    expect(deuCerto).toBe(false);
+  });
 });
 
 /** Um clique de mentira num link, com o que mudar por cima. */
