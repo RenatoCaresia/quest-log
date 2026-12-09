@@ -1,0 +1,45 @@
+import { describe, expect, it, vi } from "vitest";
+import { verEmAlta, type FontesDoEmAlta } from "./emAlta";
+import type { Midia, ResultadoDaBusca } from "./resultado";
+
+/** Um resultado só com o que importa para o teste; o resto fica vazio. */
+function resultado(id: string, midia: Midia): ResultadoDaBusca {
+  return { id, midia, titulo: id, tituloOriginal: null, ano: null, autoria: null, capa: null, nota: null };
+}
+
+/** Fontes de mentira: cada uma devolve o que o teste mandar, ou nada. */
+function fontesDeMentira(respostas: Partial<Record<keyof FontesDoEmAlta, ResultadoDaBusca[]>> = {}): FontesDoEmAlta {
+  return {
+    filmes: vi.fn().mockResolvedValue(respostas.filmes ?? []),
+    series: vi.fn().mockResolvedValue(respostas.series ?? []),
+    jogos: vi.fn().mockResolvedValue(respostas.jogos ?? []),
+    livros: vi.fn().mockResolvedValue(respostas.livros ?? []),
+  };
+}
+
+// Critérios em docs/features/ql-11-em-alta.feature.
+describe("verEmAlta", () => {
+  it("verEmAlta_QuatroFontes_UmaFileiraPorMidiaNaOrdem", async () => {
+    // Arrange: as fontes respondem fora de ordem, mas as fileiras seguem filmes, séries, jogos e livros
+    const fontes = fontesDeMentira({
+      livros: [resultado("l1", "livro")],
+      filmes: [resultado("f1", "filme"), resultado("f2", "filme")],
+      jogos: [resultado("j1", "jogo")],
+      series: [resultado("s1", "serie")],
+    });
+
+    // Act
+    const resposta = await verEmAlta(fontes);
+
+    // Assert
+    expect(resposta).toEqual({
+      fileiras: [
+        { midia: "filme", resultados: [resultado("f1", "filme"), resultado("f2", "filme")] },
+        { midia: "serie", resultados: [resultado("s1", "serie")] },
+        { midia: "jogo", resultados: [resultado("j1", "jogo")] },
+        { midia: "livro", resultados: [resultado("l1", "livro")] },
+      ],
+      foraDoAr: [],
+    });
+  });
+});
