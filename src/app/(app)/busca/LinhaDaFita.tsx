@@ -4,7 +4,7 @@ import { Icone } from "@/components/Icone";
 import { nomeDoStatus, type StatusDoItem } from "@/domain/backlog/status";
 import { esperarGravarAntesDeIr } from "@/lib/backlog/gravacoes";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
-import { detalheDaCapa, nomeDaMidia, notaNaCapa, rotuloDoAdicionar, rotuloDoSelo, seloDoBacklog } from "@/lib/busca/tela";
+import { nomeDaMidia, notaNaCapa, rotuloDoAdicionar, rotuloDoSelo, seloDoBacklog } from "@/lib/busca/tela";
 import { INFO_DAS_MIDIAS } from "./midias";
 
 /**
@@ -46,7 +46,6 @@ type Props = {
  */
 export function LinhaDaFita({ resultado, status, aoAdicionar, posicao, noPainel }: Props) {
   const info = INFO_DAS_MIDIAS[resultado.midia];
-  const etiqueta = detalheDaCapa(resultado);
   const estilo = { "--cor-da-midia": info.cor, animationDelay: `${Math.min(posicao, 12) * 30}ms` } as CSSProperties;
 
   return (
@@ -57,7 +56,7 @@ export function LinhaDaFita({ resultado, status, aoAdicionar, posicao, noPainel 
         <span className="linha-da-fita-meta">
           <Icone nome={info.icone} tamanho={14} className="linha-da-fita-icone" />
           <span className="sr-only">{nomeDaMidia(resultado.midia)}</span>
-          {etiqueta && <span className="linha-da-fita-etiqueta">{etiqueta}</span>}
+          <Etiqueta autoria={resultado.autoria} ano={resultado.ano} />
           {status ? (
             <span className="linha-da-fita-selo">{seloDoBacklog(status, resultado.midia)}</span>
           ) : (
@@ -67,6 +66,20 @@ export function LinhaDaFita({ resultado, status, aoAdicionar, posicao, noPainel 
       </span>
       <AcaoDaLinha resultado={resultado} status={status} aoAdicionar={aoAdicionar} noPainel={noPainel} />
     </li>
+  );
+}
+
+/**
+ * A autoria e o ano: "Machado de Assis · 1899". Num nome longo, as reticências cortam só o
+ * nome, e o ano continua à vista. Sem os dois, nada aparece.
+ */
+function Etiqueta({ autoria, ano }: Pick<ResultadoDaBusca, "autoria" | "ano">) {
+  if (autoria === null && ano === null) return null;
+  return (
+    <span className="linha-da-fita-etiqueta">
+      {autoria !== null && <span className="linha-da-fita-autoria">{autoria}</span>}
+      {ano !== null && <span className="linha-da-fita-ano">{autoria !== null ? ` · ${ano}` : ano}</span>}
+    </span>
   );
 }
 
