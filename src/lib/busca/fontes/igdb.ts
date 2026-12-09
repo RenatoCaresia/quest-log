@@ -1,7 +1,7 @@
 // Adaptador do IGDB (jogos) para o formato único da busca.
 import type { FonteDaBusca } from "../buscar";
 import { notaDoPublico } from "../nota";
-import { POR_FONTE, type ResultadoDaBusca } from "../resultado";
+import { EM_ALTA_POR_MIDIA, POR_FONTE, type ResultadoDaBusca } from "../resultado";
 import { pedirJson, RespostaComErro, TEMPO_LIMITE } from "./pedir";
 
 export type JogoDoIgdb = {
@@ -16,7 +16,12 @@ export type JogoDoIgdb = {
   game_type?: number;
   /** Numa edição (GOTY, Deluxe), o id do jogo original. */
   version_parent?: number;
+  /** Os temas do jogo (ação, fantasia...). Ver TEMA_EROTICO. */
+  themes?: number[];
 };
+
+/** O tema erótico da IGDB: esses jogos nunca aparecem no "Em alta" (decidido em 09/12/2026). */
+export const TEMA_EROTICO = 42;
 
 const API = "https://api.igdb.com/v4/games";
 const TWITCH = "https://id.twitch.tv/oauth2/token";
@@ -36,7 +41,11 @@ function eJogoDoBacklog(jogo: JogoDoIgdb): boolean {
 
 /** Converte a resposta de /v4/games para o formato único da busca, só com o que conta como jogo. */
 export function converterJogosDoIgdb(jogos: JogoDoIgdb[]): ResultadoDaBusca[] {
-  return jogos.filter(eJogoDoBacklog).slice(0, POR_FONTE).map((jogo) => ({
+  return jogos.filter(eJogoDoBacklog).slice(0, POR_FONTE).map(paraResultado);
+}
+
+function paraResultado(jogo: JogoDoIgdb): ResultadoDaBusca {
+  return {
     id: `igdb-${jogo.id}`,
     midia: "jogo",
     titulo: jogo.name,
@@ -46,7 +55,7 @@ export function converterJogosDoIgdb(jogos: JogoDoIgdb[]): ResultadoDaBusca[] {
     autoria: jogo.involved_companies?.find((envolvida) => envolvida.developer)?.company.name ?? null,
     capa: jogo.cover ? `${CAPA}/${jogo.cover.image_id}.jpg` : null,
     nota: notaDoPublico(jogo.total_rating, jogo.total_rating_count, 100),
-  }));
+  };
 }
 
 /** Um jogo da lista de popularidade da IGDB: só o id e o valor (QL-11). */
@@ -56,8 +65,14 @@ export type PopularidadeDoIgdb = { game_id: number; value: number };
  * Converte os jogos em alta (QL-11): a ordem vem da popularidade, e os detalhes, da segunda
  * consulta em games.
  */
-export function converterJogosEmAltaDoIgdb(_populares: PopularidadeDoIgdb[], _jogos: JogoDoIgdb[]): ResultadoDaBusca[] {
-  return [];
+export function converterJogosEmAltaDoIgdb(populares: PopularidadeDoIgdb[], jogos: JogoDoIgdb[]): ResultadoDaBusca[] {
+  const porId = new Map(jogos.map((jogo) => [jogo.id, jogo]));
+  return populares
+    .map((popular) => porId.get(popular.game_id))
+    .filter((jogo): jogo is JogoDoIgdb => jogo !== undefined)
+    .filter(eJogoDoBacklog)
+    .slice(0, EM_ALTA_POR_MIDIA)
+    .map(paraResultado);
 }
 
 /** O IGDB entra com o login de app da Twitch. As chaves ficam só no servidor. */
