@@ -165,3 +165,43 @@ Funcionalidade: Concluir e avaliar pela ficha
       Dado que vi o aviso "Matrix foi para Concluídos"
       Quando recarrego a página ou abro o Backlog de novo
       Então o aviso não aparece mais
+
+  # Da revisão integrada de 08/12/2026 (P3): o "← Backlog" esperava a gravação sem dar sinal.
+  # Decidido em 09/12/2026: vale para todas as gravações da ficha (o status, o progresso, o
+  # concluir e a nota), no "← Backlog" e no "← Início".
+  Regra: com uma gravação a caminho, a volta avisa que está salvando e só sai depois
+
+    Cenário: Voltar enquanto a nota salva
+      Dado que dei 4,5 estrelas a Matrix e a ficha mostra "Salvando…"
+      Quando toco em "← Backlog"
+      Então o link vira "Salvando antes de voltar…" e o leitor de tela ouve o mesmo
+      E quando a nota é salva, vou para o Backlog sem tocar de novo
+
+    Cenário: Um segundo toque não faz nada
+      Dado que o link mostra "Salvando antes de voltar…"
+      Quando toco nele de novo
+      Então continuo esperando a mesma gravação, e vou para o Backlog uma vez só
+
+    Esquema do Cenário: Toda gravação da ficha segura a volta
+      Dado que <gravei> e a gravação ainda não voltou
+      Quando toco em "<volta>"
+      Então o link vira "Salvando antes de voltar…"
+      E vou para <destino> quando a gravação termina
+
+      Exemplos:
+        | gravei                           | volta     | destino    |
+        | mudei o status para "Pausado"    | ← Backlog | o Backlog  |
+        | registrei o episódio T1 E4       | ← Backlog | o Backlog  |
+        | marquei Matrix como assistido    | ← Início  | o Início   |
+        | dei 4,5 estrelas a Matrix        | ← Início  | o Início   |
+
+    Cenário: A gravação falha enquanto espero para voltar
+      Dado que o link mostra "Salvando antes de voltar…"
+      Quando a nota não é salva
+      Então continuo na ficha, com "Não deu para salvar a sua nota." e o "Tentar novamente"
+      E o link volta a ser "← Backlog"
+
+    Cenário: Sem nada gravando, a volta é na hora
+      Dado que a nota de Matrix já foi salva
+      Quando toco em "← Backlog"
+      Então vou para o Backlog, sem o "Salvando antes de voltar…"

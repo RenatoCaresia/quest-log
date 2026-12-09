@@ -29,12 +29,13 @@ async function matrixAssistindo(page: Page) {
 }
 
 /** As Server Actions (os POSTs com o cabeçalho next-action) passam por `acao`; o resto segue. */
-async function interceptarAsGravacoes(page: Page, acao: "atrasar" | "derrubar") {
+async function interceptarAsGravacoes(page: Page, acao: "atrasar" | "derrubar" | "atrasar e derrubar") {
   await page.route("**/*", async (rota) => {
     const pedido = rota.request();
     if (pedido.method() !== "POST" || !("next-action" in pedido.headers())) return rota.fallback();
     if (acao === "derrubar") return rota.abort("failed");
     await new Promise((esperar) => setTimeout(esperar, 1_500));
+    if (acao === "atrasar e derrubar") return rota.abort("failed");
     return rota.fallback();
   });
 }
@@ -274,5 +275,48 @@ test("concluir: no celular, deslizar o dedo pelas estrelas dá meia estrela", as
     expect(faixaComNumero.x + faixaComNumero.width).toBeLessThanOrEqual(largura);
     expect(numero.x + numero.width).toBeLessThanOrEqual(largura);
     expect(numero.y).toBeLessThan(faixaComNumero.y + faixaComNumero.height);
+  });
+});
+
+// O P3 da revisão integrada: a regra "com uma gravação a caminho, a volta avisa que está
+// salvando e só sai depois", em docs/features/ql-04-concluir-e-avaliar.feature.
+test("volta: com a nota a caminho, o ← Backlog avisa que está salvando, fica se ela falha e sai quando grava", async ({ page }) => {
+  test.slow();
+  await matrixAssistindo(page);
+  await page.getByRole("button", { name: "Marcar como assistido", exact: true }).click();
+  await esperarGravar(page, () => page.getByRole("button", { name: "Marcar como assistido · +500 XP" }).click());
+  // O "← Backlog" da página, e não o da barra do app.
+  const voltar = page.getByRole("main").getByRole("link", { name: "Backlog", exact: true });
+  const salvando = page.getByRole("main").getByRole("link", { name: "Salvando antes de voltar…" });
+
+  await test.step("a nota falha enquanto espero: fico na ficha, com o erro", async () => {
+    await interceptarAsGravacoes(page, "atrasar e derrubar");
+    await nota(page).getByRole("radio", { name: "4 estrelas e meia" }).check();
+    await voltar.click();
+    await expect(salvando).toHaveAttribute("aria-busy", "true");
+    await expect(page.getByRole("status").filter({ hasText: "Salvando antes de voltar…" })).toBeAttached();
+    // O erro chega depois do atraso de 1,5 s das gravações, como o "Nota salva" do teste acima.
+    await expect(nota(page).getByText("Não deu para salvar a sua nota.")).toBeVisible({ timeout: 10_000 });
+    await expect(voltar).toBeVisible();
+    await expect(page).toHaveURL(/\/backlog\/tmdb-filme-603$/);
+    await semViolacoes(page);
+  });
+
+  await test.step("com a nota a caminho, o segundo toque não faz nada, e a volta vem quando ela grava", async () => {
+    await page.unrouteAll({ behavior: "wait" });
+    await interceptarAsGravacoes(page, "atrasar");
+    await nota(page).getByRole("radio", { name: "4 estrelas", exact: true }).check();
+    await voltar.click();
+    await salvando.click();
+    // A volta soma o atraso de 1,5 s, a gravação e a navegação, que espera a página nova do
+    // servidor: com a suíte inteira rodando, passa dos 5 s de costume.
+    await expect(page).toHaveURL(/\/backlog$/, { timeout: 15_000 });
+    await expect(page.getByRole("link", { name: /^Matrix, filme/ })).toBeVisible();
+  });
+
+  await test.step("a nota 4 ficou salva", async () => {
+    await page.unrouteAll({ behavior: "wait" });
+    await page.goto(`/backlog/${MATRIX.id}`);
+    await expect(nota(page).getByRole("radio", { name: "4 estrelas", exact: true })).toBeChecked();
   });
 });

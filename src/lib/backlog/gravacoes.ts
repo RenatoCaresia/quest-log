@@ -4,19 +4,32 @@
 // Sem React, para testar sem navegador.
 
 export function criarGravacoes() {
-  const pendentes = new Set<Promise<unknown>>();
+  // Cada gravação a caminho, com o que diz se a resposta dela é uma falha.
+  const pendentes = new Map<Promise<unknown>, (resposta: unknown) => boolean>();
   return {
-    /** Acompanha um pedido ao servidor até ele voltar, com ou sem erro. */
-    acompanhar<T>(pedido: Promise<T>): Promise<T> {
-      pendentes.add(pedido);
+    /**
+     * Acompanha um pedido ao servidor até ele voltar, com ou sem erro. O pedido que o servidor
+     * recusa é uma falha; `falhou` diz quais respostas também são (a Server Action com `erro`).
+     */
+    acompanhar<T>(pedido: Promise<T>, falhou: (resposta: T) => boolean = () => false): Promise<T> {
+      pendentes.set(pedido, falhou as (resposta: unknown) => boolean);
       const sair = () => pendentes.delete(pedido);
       void pedido.then(sair, sair);
       return pedido;
     },
-    /** Termina quando nenhuma gravação estiver a caminho. */
-    async esperar(): Promise<void> {
+    /** Termina quando nenhuma gravação estiver a caminho, dizendo se deu certo. */
+    async esperar(): Promise<boolean> {
       // Uma gravação pode começar enquanto outra termina (o Desfazer espera o adicionar).
-      while (pendentes.size > 0) await Promise.allSettled([...pendentes]);
+      let deuCerto = true;
+      while (pendentes.size > 0) {
+        const lote = [...pendentes];
+        const respostas = await Promise.allSettled(lote.map(([pedido]) => pedido));
+        const algumaFalhou = respostas.some(
+          (resposta, posicao) => resposta.status === "rejected" || lote[posicao][1](resposta.value),
+        );
+        if (algumaFalhou) deuCerto = false;
+      }
+      return deuCerto;
     },
     pendente(): boolean {
       return pendentes.size > 0;
@@ -52,4 +65,12 @@ export function esperarGravarAntesDeIr(evento: CliqueNoLink, gravacoes: Gravacoe
   evento.preventDefault();
   const link = evento.currentTarget;
   void gravacoes.esperar().then(() => link.click());
+}
+
+/**
+ * Uma gravação da ficha (o status, o progresso, o concluir e a nota): o corpo devolve se deu
+ * certo. A volta da ficha espera por ela e, se falhar, fica (P3, ql-04-concluir-e-avaliar.feature).
+ */
+export function gravarNaFicha(corpo: () => Promise<boolean>, gravacoes: Gravacoes = gravacoesDoBacklog): Promise<boolean> {
+  return gravacoes.acompanhar(corpo(), (deuCerto) => !deuCerto);
 }

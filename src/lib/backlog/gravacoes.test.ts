@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { criarGravacoes, esperarGravarAntesDeIr, type CliqueNoLink } from "./gravacoes";
+import { criarGravacoes, esperarGravarAntesDeIr, gravarNaFicha, type CliqueNoLink } from "./gravacoes";
 
 /** Uma promessa que o teste resolve quando quiser, como a resposta de um servidor. */
 function respostaDoServidor() {
@@ -74,6 +74,46 @@ describe("criarGravacoes", () => {
     // Assert
     expect({ depoisDaPrimeira, depoisDaUltima: terminou }).toEqual({ depoisDaPrimeira: false, depoisDaUltima: true });
   });
+
+  // A volta da ficha só sai se a gravação deu certo (P3, docs/features/ql-04-concluir-e-avaliar.feature).
+  it("esperar_AGravacaoDeuCerto_DizQueDeuCerto", async () => {
+    // Arrange
+    const gravacoes = criarGravacoes();
+    const { pedido, responder } = respostaDoServidor();
+    gravacoes.acompanhar(pedido);
+
+    // Act
+    const espera = gravacoes.esperar();
+    responder();
+
+    // Assert
+    await expect(espera).resolves.toBe(true);
+  });
+
+  it("esperar_AGravacaoFalhouSemRede_DizQueNaoDeuCerto", async () => {
+    // Arrange: sem rede, a Server Action lança o erro em vez de responder
+    const gravacoes = criarGravacoes();
+    gravacoes.acompanhar(Promise.reject(new Error("sem conexão"))).catch(() => {});
+
+    // Act
+    const deuCerto = await gravacoes.esperar();
+
+    // Assert
+    expect(deuCerto).toBe(false);
+  });
+
+  it("esperar_OServidorRespondeuComErro_DizQueNaoDeuCerto", async () => {
+    // Arrange: a Server Action responde, mas com o erro, como a nota que não gravou
+    const gravacoes = criarGravacoes();
+    const resposta = Promise.resolve({ erro: "Não deu para salvar a sua nota." });
+    gravacoes.acompanhar(resposta, (respondeu) => Boolean(respondeu.erro));
+
+    // Act
+    const deuCerto = await gravacoes.esperar();
+
+    // Assert
+    expect(deuCerto).toBe(false);
+  });
 });
 
 /** Um clique de mentira num link, com o que mudar por cima. */
@@ -134,5 +174,22 @@ describe("esperarGravarAntesDeIr", () => {
 
     // Assert
     expect({ antes, depois: link.click.mock.calls.length }).toEqual({ antes: 0, depois: 1 });
+  });
+});
+
+describe("gravarNaFicha", () => {
+  it.each([
+    { caso: "deu certo", deuCerto: true },
+    { caso: "falhou", deuCerto: false },
+  ])("gravarNaFicha_OCorpo$caso_AEsperaDizOMesmo", async ({ deuCerto }) => {
+    // Arrange
+    const gravacoes = criarGravacoes();
+
+    // Act
+    void gravarNaFicha(async () => deuCerto, gravacoes);
+
+    // Assert
+    expect(gravacoes.pendente()).toBe(true);
+    await expect(gravacoes.esperar()).resolves.toBe(deuCerto);
   });
 });
