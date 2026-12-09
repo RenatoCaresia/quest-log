@@ -106,10 +106,26 @@ export type BlocoDoEmAlta =
  * fileiras que falharam, um só para as mídias vizinhas ("filmes e séries", quando o TMDB cai).
  */
 export function blocosDoEmAlta(resposta: Pick<RespostaDoEmAlta, "fileiras" | "foraDoAr">): BlocoDoEmAlta[] {
-  return ORDEM_DAS_MIDIAS.flatMap((midia): BlocoDoEmAlta[] => {
+  if (resposta.foraDoAr.length === TODAS_AS_MIDIAS) return [{ tipo: "aviso", texto: "Não deu para ver o que está em alta agora." }];
+  const blocos: BlocoDoEmAlta[] = [];
+  // As mídias fora do ar em seguida, esperando o aviso que vai no lugar delas.
+  let semFonte: Midia[] = [];
+  const avisarDasQueFaltaram = () => {
+    if (semFonte.length === 0) return;
+    blocos.push({ tipo: "aviso", texto: `Não deu para ver o que está em alta em ${midiasPorExtenso(semFonte)} agora.` });
+    semFonte = [];
+  };
+  for (const midia of ORDEM_DAS_MIDIAS) {
+    if (resposta.foraDoAr.includes(midia)) {
+      semFonte.push(midia);
+      continue;
+    }
+    avisarDasQueFaltaram();
     const fileira = resposta.fileiras.find((candidata) => candidata.midia === midia);
-    return fileira ? [{ tipo: "fileira", midia, resultados: fileira.resultados }] : [];
-  });
+    if (fileira) blocos.push({ tipo: "fileira", midia, resultados: fileira.resultados });
+  }
+  avisarDasQueFaltaram();
+  return blocos;
 }
 
 const ORDEM_DAS_MIDIAS = Object.keys(PLURAIS) as Midia[];
