@@ -41,7 +41,9 @@ test("backlog: a nota só existe em item concluído, troca sem voltar a sem nota
   });
 
   await test.step("ao concluir, aparecem as estrelas, sem nenhuma marcada", async () => {
-    await mudarStatusPara(page, "Concluído");
+    // A ficha só mostra as estrelas quando o servidor devolve o status novo: com o servidor
+    // dividido entre os workers, isso passou dos 5 s no celular (09/12/2026).
+    await esperarGravar(page, () => mudarStatusPara(page, "Concluído"));
     await expect(nota).toBeVisible();
     await expect(nota.getByRole("radio")).toHaveCount(10);
     await expect(nota.getByRole("radio", { checked: true })).toHaveCount(0);
