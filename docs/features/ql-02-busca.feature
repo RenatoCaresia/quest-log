@@ -99,6 +99,27 @@ Funcionalidade: Buscar filmes, séries, jogos e livros num campo só
       Quando busco "xyzxyz"
       Então vejo "Nenhuma fita nessa prateleira" e a dica de conferir a grafia
 
+  Regra: sem nenhum livro, a busca sugere o título original ou o autor
+    # A Open Library nem sempre tem a edição brasileira: "A Memory Called Empire" só tem as
+    # edições em inglês, e "uma memória chamada império" não acha nada (decidido em 09/12/2026).
+
+    Esquema do Cenário: Quando aparece a dica dos livros
+      Dado que a Open Library <situação>
+      Quando busco <termo>
+      Então <o que vejo>
+
+      Exemplos:
+        | situação                          | termo                         | o que vejo                                                                                                      |
+        | não tem a edição brasileira       | "uma memória chamada império" | no fim da lista, "Não achou o livro? Busque pelo título original ou pelo nome do autor."                        |
+        | não acha nada, nem as outras fontes | "xyzxyz"                    | "Nenhuma fita nessa prateleira", a dica de conferir a grafia e, abaixo, a dica dos livros                       |
+        | acha livros                       | "duna"                        | os livros, sem a dica                                                                                           |
+        | está fora do ar                   | "duna"                        | o aviso de que não deu para buscar livros agora, sem a dica                                                     |
+
+    Cenário: Seguir a dica
+      Dado que busquei "uma memória chamada império" e vi a dica dos livros
+      Quando busco "Arkady Martine"
+      Então vejo o livro "A Memory Called Empire"
+
   Regra: só aparece o que dá para pôr no backlog
     # Escrita com o Renato em 04/12/2026, depois de ver DLCs, edições repetidas e um trailer na busca.
 
