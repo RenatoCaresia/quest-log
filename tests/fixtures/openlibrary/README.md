@@ -15,6 +15,7 @@ Os testes do adaptador da Open Library (QL-02) usam estas respostas como mocks: 
 | `paginas-sem-numero.json` | O Grande Sertão em quadrinhos, que não tem o número de páginas, gravado pelo mesmo comando |
 | `nota-dune.json` | A nota do público de Dune (`ratings_average` e `ratings_count`), para a ficha, gravada em 08/12/2026 com `npm run respostas:gravar -- nota` |
 | `nota-sem-avaliacoes.json` | O Grande Sertão em quadrinhos, sem avaliações, gravado pelo mesmo comando |
+| `em-alta-semana.json` | Os 20 livros em alta da semana (`trending/weekly.json`), para o "Em alta" da QL-11, gravados em 09/12/2026 com `npm run respostas:gravar -- em-alta` |
 
 Capturadas em 01/12/2026. O resultado completo do spike está em [`docs/spikes/s0-08-open-library.md`](../../docs/spikes/s0-08-open-library.md).
 

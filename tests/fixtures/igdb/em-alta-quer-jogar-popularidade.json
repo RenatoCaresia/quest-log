@@ -1,0 +1,122 @@
+[
+  {
+    "id": 3515276,
+    "game_id": 52189,
+    "popularity_type": 2,
+    "value": 0.002084469477487
+  },
+  {
+    "id": 3495265,
+    "game_id": 1877,
+    "popularity_type": 2,
+    "value": 0.001842683799721
+  },
+  {
+    "id": 3507885,
+    "game_id": 25076,
+    "popularity_type": 2,
+    "value": 0.001228100821432
+  },
+  {
+    "id": 3552526,
+    "game_id": 298915,
+    "popularity_type": 2,
+    "value": 0.001185495415658
+  },
+  {
+    "id": 3525372,
+    "game_id": 119133,
+    "popularity_type": 2,
+    "value": 0.001129043253008
+  },
+  {
+    "id": 3525389,
+    "game_id": 119171,
+    "popularity_type": 2,
+    "value": 0.001056614063192
+  },
+  {
+    "id": 3548413,
+    "game_id": 262186,
+    "popularity_type": 2,
+    "value": 0.001023594873718
+  },
+  {
+    "id": 3495322,
+    "game_id": 1942,
+    "popularity_type": 2,
+    "value": 0.000955426224479
+  },
+  {
+    "id": 3524065,
+    "game_id": 112875,
+    "popularity_type": 2,
+    "value": 0.000895778656396
+  },
+  {
+    "id": 3505352,
+    "game_id": 19560,
+    "popularity_type": 2,
+    "value": 0.000894713521252
+  },
+  {
+    "id": 3508325,
+    "game_id": 26192,
+    "popularity_type": 2,
+    "value": 0.000881931899519
+  },
+  {
+    "id": 3522455,
+    "game_id": 101440,
+    "popularity_type": 2,
+    "value": 0.000879801629231
+  },
+  {
+    "id": 3529441,
+    "game_id": 136879,
+    "popularity_type": 2,
+    "value": 0.000851042980333
+  },
+  {
+    "id": 3519323,
+    "game_id": 76882,
+    "popularity_type": 2,
+    "value": 0.000848912710045
+  },
+  {
+    "id": 3508421,
+    "game_id": 26472,
+    "popularity_type": 2,
+    "value": 0.000831870547735
+  },
+  {
+    "id": 3501832,
+    "game_id": 11208,
+    "popularity_type": 2,
+    "value": 0.000822284331436
+  },
+  {
+    "id": 3505354,
+    "game_id": 19564,
+    "popularity_type": 2,
+    "value": 0.000803111898838
+  },
+  {
+    "id": 3524484,
+    "game_id": 115289,
+    "popularity_type": 2,
+    "value": 0.000802046763693
+  },
+  {
+    "id": 3518921,
+    "game_id": 75235,
+    "popularity_type": 2,
+    "value": 0.000796721087972
+  },
+  {
+    "id": 3503239,
+    "game_id": 14593,
+    "popularity_type": 2,
+    "value": 0.000764767033641
+  }
+]

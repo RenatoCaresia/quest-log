@@ -1,0 +1,617 @@
+[
+  {
+    "id": 1020,
+    "cover": {
+      "id": 120937,
+      "image_id": "co2lbd"
+    },
+    "first_release_date": 1379376000,
+    "involved_companies": [
+      {
+        "id": 20018,
+        "company": {
+          "id": 139,
+          "name": "Take-Two Interactive"
+        },
+        "developer": false
+      },
+      {
+        "id": 18071,
+        "company": {
+          "id": 29,
+          "name": "Rockstar Games"
+        },
+        "developer": false
+      },
+      {
+        "id": 18070,
+        "company": {
+          "id": 365,
+          "name": "Rockstar North"
+        },
+        "developer": true
+      },
+      {
+        "id": 246057,
+        "company": {
+          "id": 306,
+          "name": "Rockstar Toronto"
+        },
+        "developer": false
+      }
+    ],
+    "name": "Grand Theft Auto V",
+    "themes": [
+      1,
+      27,
+      33,
+      38
+    ],
+    "total_rating": 88.84122802736337,
+    "total_rating_count": 6114,
+    "game_type": 0
+  },
+  {
+    "id": 1905,
+    "cover": {
+      "id": 647170,
+      "image_id": "codvcy"
+    },
+    "first_release_date": 1593388800,
+    "involved_companies": [
+      {
+        "id": 50303,
+        "company": {
+          "id": 167,
+          "name": "People Can Fly"
+        },
+        "developer": false
+      },
+      {
+        "id": 338140,
+        "company": {
+          "id": 17463,
+          "name": "Epic Games"
+        },
+        "developer": true
+      },
+      {
+        "id": 338176,
+        "company": {
+          "id": 711,
+          "name": "Psyonix"
+        },
+        "developer": false
+      },
+      {
+        "id": 338177,
+        "company": {
+          "id": 2581,
+          "name": "Mediatonic"
+        },
+        "developer": false
+      }
+    ],
+    "name": "Fortnite",
+    "themes": [
+      1,
+      21,
+      33,
+      38
+    ],
+    "total_rating": 76.76055496722745,
+    "total_rating_count": 1038,
+    "game_type": 0
+  },
+  {
+    "id": 17269,
+    "cover": {
+      "id": 584456,
+      "image_id": "cociyw"
+    },
+    "first_release_date": 1157068800,
+    "involved_companies": [
+      {
+        "id": 270613,
+        "company": {
+          "id": 8601,
+          "name": "Roblox Corporation"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Roblox",
+    "themes": [
+      1,
+      33,
+      35,
+      38
+    ],
+    "total_rating": 70.2985956133938,
+    "total_rating_count": 474,
+    "game_type": 0
+  },
+  {
+    "id": 19135,
+    "cover": {
+      "id": 545474,
+      "image_id": "cobow2"
+    },
+    "first_release_date": 1432598400,
+    "involved_companies": [
+      {
+        "id": 35241,
+        "company": {
+          "id": 1,
+          "name": "Electronic Arts"
+        },
+        "developer": false
+      },
+      {
+        "id": 35240,
+        "company": {
+          "id": 2,
+          "name": "BioWare"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Dragon Age: Inquisition - Jaws of Hakkon",
+    "themes": [
+      17,
+      38
+    ],
+    "total_rating": 79.1936436976625,
+    "total_rating_count": 39,
+    "game_type": 1
+  },
+  {
+    "id": 52189,
+    "cover": {
+      "id": 600115,
+      "image_id": "cocv1v"
+    },
+    "first_release_date": 1795046400,
+    "involved_companies": [
+      {
+        "id": 395775,
+        "company": {
+          "id": 29,
+          "name": "Rockstar Games"
+        },
+        "developer": true
+      },
+      {
+        "id": 395776,
+        "company": {
+          "id": 139,
+          "name": "Take-Two Interactive"
+        },
+        "developer": false
+      },
+      {
+        "id": 423819,
+        "company": {
+          "id": 365,
+          "name": "Rockstar North"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Grand Theft Auto VI",
+    "themes": [
+      1,
+      27,
+      33,
+      38
+    ],
+    "total_rating": 96.42452047047436,
+    "total_rating_count": 381,
+    "game_type": 0
+  },
+  {
+    "id": 87622,
+    "cover": {
+      "id": 236311,
+      "image_id": "co52c7"
+    },
+    "first_release_date": 1512345600,
+    "involved_companies": [
+      {
+        "id": 189100,
+        "company": {
+          "id": 24714,
+          "name": "111dots Studio"
+        },
+        "developer": true
+      },
+      {
+        "id": 189101,
+        "company": {
+          "id": 689,
+          "name": "Garena"
+        },
+        "developer": false
+      }
+    ],
+    "name": "Free Fire",
+    "themes": [
+      1
+    ],
+    "total_rating": 64.35458324886416,
+    "total_rating_count": 81,
+    "game_type": 0
+  },
+  {
+    "id": 135400,
+    "cover": {
+      "id": 393775,
+      "image_id": "co8fu7"
+    },
+    "first_release_date": 1482105600,
+    "involved_companies": [
+      {
+        "id": 349941,
+        "company": {
+          "id": 58,
+          "name": "Mojang Studios"
+        },
+        "developer": true
+      },
+      {
+        "id": 370573,
+        "company": {
+          "id": 4355,
+          "name": "Skybox Labs"
+        },
+        "developer": false
+      }
+    ],
+    "name": "Minecraft",
+    "themes": [
+      1,
+      17,
+      21,
+      33,
+      35,
+      38,
+      41
+    ],
+    "total_rating": 81.40301988387233,
+    "total_rating_count": 605,
+    "game_type": 11
+  },
+  {
+    "id": 186152,
+    "cover": {
+      "id": 201318,
+      "image_id": "co4bc6"
+    },
+    "first_release_date": 1590969600,
+    "name": "Roshutsu",
+    "themes": [
+      23,
+      42
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 205624,
+    "cover": {
+      "id": 227891,
+      "image_id": "co4vub"
+    },
+    "first_release_date": 1547683200,
+    "involved_companies": [
+      {
+        "id": 175866,
+        "company": {
+          "id": 41865,
+          "name": "alfa995"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Dr. Doe's Chemistry Quiz",
+    "themes": [
+      34,
+      42
+    ],
+    "total_rating": 75.0314465408805,
+    "total_rating_count": 39,
+    "game_type": 0
+  },
+  {
+    "id": 240482,
+    "cover": {
+      "id": 522311,
+      "image_id": "cob70n"
+    },
+    "first_release_date": 1667174400,
+    "involved_companies": [
+      {
+        "id": 256469,
+        "company": {
+          "id": 53305,
+          "name": "Fatal Fire Studios"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Fap Nights At Frenni's Night Club",
+    "themes": [
+      19,
+      42
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 273429,
+    "cover": {
+      "id": 423238,
+      "image_id": "co92km"
+    },
+    "first_release_date": 1747872000,
+    "involved_companies": [
+      {
+        "id": 296729,
+        "company": {
+          "id": 59850,
+          "name": "kopiforge"
+        },
+        "developer": true
+      },
+      {
+        "id": 308647,
+        "company": {
+          "id": 18011,
+          "name": "Neos Corporation"
+        },
+        "developer": false
+      },
+      {
+        "id": 308646,
+        "company": {
+          "id": 18751,
+          "name": "Isolated Games"
+        },
+        "developer": false
+      }
+    ],
+    "name": "Sedap! A Culinary Adventure",
+    "themes": [
+      1,
+      17,
+      40
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 305152,
+    "cover": {
+      "id": 441022,
+      "image_id": "co9gam"
+    },
+    "first_release_date": 1745452800,
+    "involved_companies": [
+      {
+        "id": 270373,
+        "company": {
+          "id": 55283,
+          "name": "Sandfall Interactive"
+        },
+        "developer": true
+      },
+      {
+        "id": 269688,
+        "company": {
+          "id": 37893,
+          "name": "Kepler Interactive"
+        },
+        "developer": false
+      }
+    ],
+    "name": "Clair Obscur: Expedition 33",
+    "themes": [
+      1,
+      17
+    ],
+    "total_rating": 89.39979654579653,
+    "total_rating_count": 1027,
+    "game_type": 0
+  },
+  {
+    "id": 316718,
+    "cover": {
+      "id": 441065,
+      "image_id": "co9gbt"
+    },
+    "first_release_date": 1740268800,
+    "involved_companies": [
+      {
+        "id": 286981,
+        "company": {
+          "id": 58233,
+          "name": "Red Star Games"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Supernatural: The Game",
+    "themes": [
+      1,
+      19
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 341660,
+    "cover": {
+      "id": 454082,
+      "image_id": "co9qde"
+    },
+    "first_release_date": 1757635200,
+    "involved_companies": [
+      {
+        "id": 334934,
+        "company": {
+          "id": 65039,
+          "name": "TopHouse Publishing"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Femboy Futa House",
+    "themes": [
+      17,
+      42,
+      44
+    ],
+    "total_rating": 85.0354609929078,
+    "total_rating_count": 8,
+    "game_type": 0
+  },
+  {
+    "id": 380977,
+    "cover": {
+      "id": 512844,
+      "image_id": "coazpo"
+    },
+    "involved_companies": [
+      {
+        "id": 361819,
+        "company": {
+          "id": 72096,
+          "name": "ikkimikka"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Stompgame",
+    "themes": [
+      42
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 394401,
+    "cover": {
+      "id": 548279,
+      "image_id": "cobr1z"
+    },
+    "involved_companies": [
+      {
+        "id": 376322,
+        "company": {
+          "id": 74846,
+          "name": "Linternet User"
+        },
+        "developer": true
+      }
+    ],
+    "name": "CAPTCHA Hell",
+    "themes": [
+      27
+    ],
+    "game_type": 0
+  },
+  {
+    "id": 405460,
+    "cover": {
+      "id": 600255,
+      "image_id": "cocv5r"
+    },
+    "first_release_date": 1793836800,
+    "involved_companies": [
+      {
+        "id": 425191,
+        "company": {
+          "id": 70,
+          "name": "Nintendo"
+        },
+        "developer": false
+      },
+      {
+        "id": 425787,
+        "company": {
+          "id": 1119,
+          "name": "Monolith Soft"
+        },
+        "developer": false
+      },
+      {
+        "id": 425785,
+        "company": {
+          "id": 45209,
+          "name": "Nintendo EPD Production Group No. 3"
+        },
+        "developer": true
+      }
+    ],
+    "name": "The Legend of Zelda: Ocarina of Time",
+    "themes": [
+      1,
+      17
+    ],
+    "total_rating": 99.39323001409412,
+    "total_rating_count": 104,
+    "game_type": 8
+  },
+  {
+    "id": 416015,
+    "cover": {
+      "id": 613586,
+      "image_id": "cod5g2"
+    },
+    "first_release_date": 1793750400,
+    "involved_companies": [
+      {
+        "id": 422072,
+        "company": {
+          "id": 13122,
+          "name": "Kefir"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Rob Run",
+    "themes": [
+      1,
+      21,
+      33,
+      38
+    ],
+    "total_rating": 72.2092850271895,
+    "total_rating_count": 25,
+    "game_type": 0
+  },
+  {
+    "id": 429690,
+    "cover": {
+      "id": 625499,
+      "image_id": "codemz"
+    },
+    "first_release_date": 1796342400,
+    "involved_companies": [
+      {
+        "id": 433061,
+        "company": {
+          "id": 85242,
+          "name": "Skyturns"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Dirt Town",
+    "game_type": 0
+  },
+  {
+    "id": 431556,
+    "cover": {
+      "id": 643951,
+      "image_id": "codsvj"
+    },
+    "name": "Guns Rush",
+    "game_type": 0
+  }
+]

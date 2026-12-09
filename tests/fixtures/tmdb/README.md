@@ -11,7 +11,11 @@ Respostas de verdade da busca do TMDB (filmes e séries), gravadas pelo script `
 | `serie-duna-a-profecia.json` | Os detalhes da série Duna: A Profecia (`/tv/90228`), com os episódios de cada temporada e os especiais (a temporada 0), para o progresso da QL-10 |
 | `serie-breaking-bad.json` | Os detalhes de Breaking Bad (`/tv/1396`): cinco temporadas e os especiais, para o progresso da QL-10 |
 | `filme-matrix.json` | Os detalhes de Matrix (`/movie/603`), com a nota do público (`vote_average` e `vote_count`), para a ficha, gravados em 08/12/2026 com `npm run respostas:gravar -- nota`. A nota da série vem de `serie-duna-a-profecia.json` |
+| `em-alta-filmes.json` | Os filmes em alta da semana (`/trending/movie/week`), em português, para o "Em alta" da QL-11 |
+| `em-alta-series.json` | As séries em alta da semana (`/trending/tv/week`), em português |
 
 As duas séries foram gravadas em 07/12/2026 com `npm run respostas:gravar -- progresso`, que grava só as respostas do progresso.
+
+As tendências foram gravadas em 09/12/2026 com `npm run respostas:gravar -- em-alta`.
 
 Não edite estes arquivos à mão. Se o TMDB mudar o formato das respostas, rode o script de novo.

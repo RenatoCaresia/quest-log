@@ -1,0 +1,853 @@
+[
+  {
+    "id": 1877,
+    "cover": {
+      "id": 490508,
+      "image_id": "coaih8"
+    },
+    "first_release_date": 1607558400,
+    "involved_companies": [
+      {
+        "id": 93176,
+        "company": {
+          "id": 774,
+          "name": "QLOC"
+        },
+        "developer": false
+      },
+      {
+        "id": 113775,
+        "company": {
+          "id": 6580,
+          "name": "Digital Scapes Studios"
+        },
+        "developer": false
+      },
+      {
+        "id": 113776,
+        "company": {
+          "id": 19166,
+          "name": "CD Projekt Red Wrocław"
+        },
+        "developer": false
+      },
+      {
+        "id": 228842,
+        "company": {
+          "id": 4291,
+          "name": "CD Projekt"
+        },
+        "developer": false
+      },
+      {
+        "id": 228841,
+        "company": {
+          "id": 908,
+          "name": "CD Projekt RED"
+        },
+        "developer": true
+      },
+      {
+        "id": 381287,
+        "company": {
+          "id": 3276,
+          "name": "Frame Machine"
+        },
+        "developer": false
+      }
+    ],
+    "name": "Cyberpunk 2077",
+    "themes": [
+      1,
+      18,
+      33,
+      38
+    ],
+    "total_rating": 79.37273194927712,
+    "total_rating_count": 1712,
+    "game_type": 0
+  },
+  {
+    "id": 1942,
+    "cover": {
+      "id": 480513,
+      "image_id": "coaarl"
+    },
+    "first_release_date": 1431993600,
+    "involved_companies": [
+      {
+        "id": 17436,
+        "company": {
+          "id": 50,
+          "name": "WB Games"
+        },
+        "developer": false
+      },
+      {
+        "id": 17769,
+        "company": {
+          "id": 3119,
+          "name": "cdp.pl"
+        },
+        "developer": false
+      },
+      {
+        "id": 17771,
+        "company": {
+          "id": 1217,
+          "name": "Spike Chunsoft"
+        },
+        "developer": false
+      },
+      {
+        "id": 17768,
+        "company": {
+          "id": 248,
+          "name": "Bandai Namco Entertainment"
+        },
+        "developer": false
+      },
+      {
+        "id": 64293,
+        "company": {
+          "id": 5696,
+          "name": "D3T Limited"
+        },
+        "developer": false
+      },
+      {
+        "id": 196544,
+        "company": {
+          "id": 946,
+          "name": "Saber Interactive"
+        },
+        "developer": false
+      },
+      {
+        "id": 418547,
+        "company": {
+          "id": 908,
+          "name": "CD Projekt RED"
+        },
+        "developer": true
+      }
+    ],
+    "name": "The Witcher 3: Wild Hunt",
+    "themes": [
+      1,
+      17,
+      38
+    ],
+    "total_rating": 92.7496101119926,
+    "total_rating_count": 5599,
+    "game_type": 0
+  },
+  {
+    "id": 11208,
+    "cover": {
+      "id": 266131,
+      "image_id": "co5pcj"
+    },
+    "first_release_date": 1487808000,
+    "involved_companies": [
+      {
+        "id": 42359,
+        "company": {
+          "id": 852,
+          "name": "PlatinumGames"
+        },
+        "developer": true
+      },
+      {
+        "id": 42360,
+        "company": {
+          "id": 26,
+          "name": "Square Enix"
+        },
+        "developer": false
+      },
+      {
+        "id": 197510,
+        "company": {
+          "id": 4653,
+          "name": "ILCA"
+        },
+        "developer": false
+      },
+      {
+        "id": 256256,
+        "company": {
+          "id": 53031,
+          "name": "Square Enix Business Division 6"
+        },
+        "developer": true
+      }
+    ],
+    "name": "NieR:Automata",
+    "themes": [
+      1,
+      17,
+      18,
+      31,
+      38
+    ],
+    "total_rating": 87.74937806351593,
+    "total_rating_count": 1620,
+    "game_type": 0
+  },
+  {
+    "id": 14593,
+    "cover": {
+      "id": 533941,
+      "image_id": "cobfzp"
+    },
+    "first_release_date": 1487894400,
+    "involved_companies": [
+      {
+        "id": 228860,
+        "company": {
+          "id": 7263,
+          "name": "Team Cherry"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Hollow Knight",
+    "themes": [
+      1,
+      17
+    ],
+    "total_rating": 91.52233009020516,
+    "total_rating_count": 2305,
+    "game_type": 0
+  },
+  {
+    "id": 19560,
+    "cover": {
+      "id": 540186,
+      "image_id": "cobkt6"
+    },
+    "first_release_date": 1524182400,
+    "involved_companies": [
+      {
+        "id": 36378,
+        "company": {
+          "id": 10100,
+          "name": "Sony Interactive Entertainment"
+        },
+        "developer": false
+      },
+      {
+        "id": 38707,
+        "company": {
+          "id": 4357,
+          "name": "Santa Monica Studio"
+        },
+        "developer": true
+      },
+      {
+        "id": 154522,
+        "company": {
+          "id": 38814,
+          "name": "Jetpack Interactive"
+        },
+        "developer": false
+      }
+    ],
+    "name": "God of War",
+    "themes": [
+      1,
+      17,
+      22
+    ],
+    "total_rating": 94.04969739171523,
+    "total_rating_count": 3702,
+    "game_type": 0
+  },
+  {
+    "id": 19564,
+    "cover": {
+      "id": 597293,
+      "image_id": "cocsvh"
+    },
+    "first_release_date": 1573171200,
+    "involved_companies": [
+      {
+        "id": 36391,
+        "company": {
+          "id": 10100,
+          "name": "Sony Interactive Entertainment"
+        },
+        "developer": false
+      },
+      {
+        "id": 86862,
+        "company": {
+          "id": 170,
+          "name": "Kojima Productions"
+        },
+        "developer": true
+      },
+      {
+        "id": 86863,
+        "company": {
+          "id": 445,
+          "name": "505 Games"
+        },
+        "developer": false
+      },
+      {
+        "id": 86864,
+        "company": {
+          "id": 1843,
+          "name": "Guerrilla Games"
+        },
+        "developer": false
+      }
+    ],
+    "name": "Death Stranding",
+    "themes": [
+      1,
+      18,
+      21,
+      23,
+      38
+    ],
+    "total_rating": 85.17739196903455,
+    "total_rating_count": 936,
+    "game_type": 0
+  },
+  {
+    "id": 25076,
+    "cover": {
+      "id": 80403,
+      "image_id": "co1q1f"
+    },
+    "first_release_date": 1540512000,
+    "involved_companies": [
+      {
+        "id": 190251,
+        "company": {
+          "id": 139,
+          "name": "Take-Two Interactive"
+        },
+        "developer": false
+      },
+      {
+        "id": 190252,
+        "company": {
+          "id": 29,
+          "name": "Rockstar Games"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Red Dead Redemption 2",
+    "themes": [
+      1,
+      31,
+      38
+    ],
+    "total_rating": 93.69041816805606,
+    "total_rating_count": 3993,
+    "game_type": 0
+  },
+  {
+    "id": 26192,
+    "cover": {
+      "id": 279320,
+      "image_id": "co5ziw"
+    },
+    "first_release_date": 1592524800,
+    "involved_companies": [
+      {
+        "id": 42375,
+        "company": {
+          "id": 10100,
+          "name": "Sony Interactive Entertainment"
+        },
+        "developer": false
+      },
+      {
+        "id": 42349,
+        "company": {
+          "id": 401,
+          "name": "Naughty Dog"
+        },
+        "developer": true
+      }
+    ],
+    "name": "The Last of Us Part II",
+    "themes": [
+      1,
+      19,
+      21,
+      23
+    ],
+    "total_rating": 92.7865848660876,
+    "total_rating_count": 1863,
+    "game_type": 0
+  },
+  {
+    "id": 26472,
+    "cover": {
+      "id": 83503,
+      "image_id": "co1sfj"
+    },
+    "first_release_date": 1571097600,
+    "involved_companies": [
+      {
+        "id": 288629,
+        "company": {
+          "id": 15094,
+          "name": "ZA/UM"
+        },
+        "developer": true
+      },
+      {
+        "id": 284302,
+        "company": {
+          "id": 20202,
+          "name": "The Knights of Unity"
+        },
+        "developer": false
+      }
+    ],
+    "name": "Disco Elysium",
+    "themes": [
+      20,
+      31,
+      43
+    ],
+    "total_rating": 90.86412625624865,
+    "total_rating_count": 1241,
+    "game_type": 0
+  },
+  {
+    "id": 52189,
+    "cover": {
+      "id": 600115,
+      "image_id": "cocv1v"
+    },
+    "first_release_date": 1795046400,
+    "involved_companies": [
+      {
+        "id": 395775,
+        "company": {
+          "id": 29,
+          "name": "Rockstar Games"
+        },
+        "developer": true
+      },
+      {
+        "id": 395776,
+        "company": {
+          "id": 139,
+          "name": "Take-Two Interactive"
+        },
+        "developer": false
+      },
+      {
+        "id": 423819,
+        "company": {
+          "id": 365,
+          "name": "Rockstar North"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Grand Theft Auto VI",
+    "themes": [
+      1,
+      27,
+      33,
+      38
+    ],
+    "total_rating": 96.42452047047436,
+    "total_rating_count": 381,
+    "game_type": 0
+  },
+  {
+    "id": 75235,
+    "cover": {
+      "id": 109855,
+      "image_id": "co2crj"
+    },
+    "first_release_date": 1594944000,
+    "involved_companies": [
+      {
+        "id": 380525,
+        "company": {
+          "id": 10100,
+          "name": "Sony Interactive Entertainment"
+        },
+        "developer": false
+      },
+      {
+        "id": 380526,
+        "company": {
+          "id": 403,
+          "name": "Sucker Punch Productions"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Ghost of Tsushima",
+    "themes": [
+      1,
+      22,
+      23,
+      31,
+      38
+    ],
+    "total_rating": 90.0835543295915,
+    "total_rating_count": 1197,
+    "game_type": 0
+  },
+  {
+    "id": 76882,
+    "cover": {
+      "id": 106347,
+      "image_id": "co2a23"
+    },
+    "first_release_date": 1553212800,
+    "involved_companies": [
+      {
+        "id": 112951,
+        "company": {
+          "id": 66,
+          "name": "Activision"
+        },
+        "developer": false
+      },
+      {
+        "id": 112950,
+        "company": {
+          "id": 1012,
+          "name": "FromSoftware"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Sekiro: Shadows Die Twice",
+    "themes": [
+      1,
+      17,
+      22,
+      23
+    ],
+    "total_rating": 89.90700905850066,
+    "total_rating_count": 1445,
+    "game_type": 0
+  },
+  {
+    "id": 101440,
+    "cover": {
+      "id": 594467,
+      "image_id": "cocqoz"
+    },
+    "first_release_date": 1732060800,
+    "involved_companies": [
+      {
+        "id": 329759,
+        "company": {
+          "id": 144,
+          "name": "GSC Game World"
+        },
+        "developer": true
+      }
+    ],
+    "name": "S.T.A.L.K.E.R. 2: Heart of Chornobyl",
+    "themes": [
+      1,
+      19,
+      21,
+      38
+    ],
+    "total_rating": 84.69096775485627,
+    "total_rating_count": 155,
+    "game_type": 0
+  },
+  {
+    "id": 112875,
+    "cover": {
+      "id": 526297,
+      "image_id": "coba3d"
+    },
+    "first_release_date": 1667952000,
+    "involved_companies": [
+      {
+        "id": 148075,
+        "company": {
+          "id": 10100,
+          "name": "Sony Interactive Entertainment"
+        },
+        "developer": false
+      },
+      {
+        "id": 148076,
+        "company": {
+          "id": 4357,
+          "name": "Santa Monica Studio"
+        },
+        "developer": true
+      },
+      {
+        "id": 154636,
+        "company": {
+          "id": 3644,
+          "name": "Valkyrie Entertainment"
+        },
+        "developer": false
+      },
+      {
+        "id": 154637,
+        "company": {
+          "id": 38814,
+          "name": "Jetpack Interactive"
+        },
+        "developer": false
+      },
+      {
+        "id": 190284,
+        "company": {
+          "id": 1030,
+          "name": "Bluepoint Games"
+        },
+        "developer": false
+      },
+      {
+        "id": 190286,
+        "company": {
+          "id": 43768,
+          "name": "RedHot Software"
+        },
+        "developer": false
+      },
+      {
+        "id": 190287,
+        "company": {
+          "id": 2286,
+          "name": "Original Force"
+        },
+        "developer": false
+      },
+      {
+        "id": 190289,
+        "company": {
+          "id": 43769,
+          "name": "SuperAlloy Interactive"
+        },
+        "developer": false
+      },
+      {
+        "id": 190288,
+        "company": {
+          "id": 43770,
+          "name": "Supergenius Studio"
+        },
+        "developer": false
+      }
+    ],
+    "name": "God of War Ragnarök",
+    "themes": [
+      1,
+      17,
+      22,
+      38
+    ],
+    "total_rating": 92.6956983528964,
+    "total_rating_count": 1233,
+    "game_type": 0
+  },
+  {
+    "id": 115289,
+    "cover": {
+      "id": 531786,
+      "image_id": "cobebu"
+    },
+    "first_release_date": 1756944000,
+    "involved_companies": [
+      {
+        "id": 341345,
+        "company": {
+          "id": 7263,
+          "name": "Team Cherry"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Hollow Knight: Silksong",
+    "themes": [
+      1,
+      17
+    ],
+    "total_rating": 90.98391455114091,
+    "total_rating_count": 542,
+    "game_type": 0
+  },
+  {
+    "id": 119133,
+    "cover": {
+      "id": 212094,
+      "image_id": "co4jni"
+    },
+    "first_release_date": 1645747200,
+    "involved_companies": [
+      {
+        "id": 334813,
+        "company": {
+          "id": 248,
+          "name": "Bandai Namco Entertainment"
+        },
+        "developer": false
+      },
+      {
+        "id": 334814,
+        "company": {
+          "id": 1012,
+          "name": "FromSoftware"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Elden Ring",
+    "themes": [
+      1,
+      17,
+      38
+    ],
+    "total_rating": 95.17017058327626,
+    "total_rating_count": 2385,
+    "game_type": 0
+  },
+  {
+    "id": 119171,
+    "cover": {
+      "id": 289025,
+      "image_id": "co670h"
+    },
+    "first_release_date": 1691020800,
+    "involved_companies": [
+      {
+        "id": 214383,
+        "company": {
+          "id": 47197,
+          "name": "Wushu Studios"
+        },
+        "developer": false
+      },
+      {
+        "id": 301215,
+        "company": {
+          "id": 8444,
+          "name": "Anshar Studios"
+        },
+        "developer": false
+      },
+      {
+        "id": 334788,
+        "company": {
+          "id": 510,
+          "name": "Larian Studios"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Baldur's Gate III",
+    "themes": [
+      1,
+      17
+    ],
+    "total_rating": 94.87525569593555,
+    "total_rating_count": 1701,
+    "game_type": 0
+  },
+  {
+    "id": 136879,
+    "cover": {
+      "id": 395422,
+      "image_id": "co8h3y"
+    },
+    "first_release_date": 1724112000,
+    "involved_companies": [
+      {
+        "id": 227590,
+        "company": {
+          "id": 27561,
+          "name": "Game Science"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Black Myth: Wukong",
+    "themes": [
+      1,
+      17
+    ],
+    "total_rating": 88.2675181320969,
+    "total_rating_count": 264,
+    "game_type": 0
+  },
+  {
+    "id": 262186,
+    "cover": {
+      "id": 646277,
+      "image_id": "coduo5"
+    },
+    "first_release_date": 1733356800,
+    "involved_companies": [
+      {
+        "id": 312644,
+        "company": {
+          "id": 689,
+          "name": "Garena"
+        },
+        "developer": false
+      },
+      {
+        "id": 303656,
+        "company": {
+          "id": 35809,
+          "name": "TiMi Studio Group"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Delta Force",
+    "themes": [
+      1,
+      39
+    ],
+    "total_rating": 76.42306037108347,
+    "total_rating_count": 123,
+    "game_type": 0
+  },
+  {
+    "id": 298915,
+    "cover": {
+      "id": 610677,
+      "image_id": "cod379"
+    },
+    "first_release_date": 1757894400,
+    "involved_companies": [
+      {
+        "id": 263660,
+        "company": {
+          "id": 21566,
+          "name": "Morefun Studio Group"
+        },
+        "developer": true
+      }
+    ],
+    "name": "Arena Breakout: Infinite",
+    "themes": [
+      1,
+      21,
+      39
+    ],
+    "total_rating": 80.38922375927211,
+    "total_rating_count": 151,
+    "game_type": 0
+  }
+]
