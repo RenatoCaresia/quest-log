@@ -2,7 +2,7 @@
 import type { FonteDaBusca } from "../buscar";
 import { notaDoPublico } from "../nota";
 import { temAVer } from "../relevancia";
-import { EM_ALTA_POR_MIDIA, POR_FONTE, type ResultadoDaBusca } from "../resultado";
+import { EM_ALTA_POR_MIDIA, POR_FONTE, type FonteDoEmAlta, type ResultadoDaBusca } from "../resultado";
 import { pedirJson, TEMPO_LIMITE } from "./pedir";
 
 export type FilmeDoTmdb = {
@@ -147,4 +147,9 @@ export function fonteDeFilmesDoTmdb(token: string, tempoLimite = TEMPO_LIMITE): 
 /** A busca de séries do TMDB, pronta para o orquestrador. */
 export function fonteDeSeriesDoTmdb(token: string, tempoLimite = TEMPO_LIMITE): FonteDaBusca {
   return async (termo) => converterSeriesDoTmdb(await buscarNoTmdb<SerieDoTmdb>("tv", termo, token, tempoLimite), termo);
+}
+
+/** Os filmes em alta da semana no TMDB, em português (QL-11). */
+export function emAltaDeFilmesDoTmdb(_token: string, _tempoLimite = TEMPO_LIMITE): FonteDoEmAlta {
+  return async () => [];
 }

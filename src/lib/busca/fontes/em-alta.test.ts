@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { http, HttpResponse } from "msw/http";
+import { setupServer } from "msw/node";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import filmesEmAlta from "../../../../tests/fixtures/tmdb/em-alta-filmes.json";
 import seriesEmAlta from "../../../../tests/fixtures/tmdb/em-alta-series.json";
 import jogosQuerJogar from "../../../../tests/fixtures/igdb/em-alta-quer-jogar-jogos.json";
@@ -8,10 +10,17 @@ import popularidadeVisitas from "../../../../tests/fixtures/igdb/em-alta-visitas
 import livrosEmAlta from "../../../../tests/fixtures/openlibrary/em-alta-semana.json";
 import { converterJogosEmAltaDoIgdb } from "./igdb";
 import { converterLivrosEmAltaDaOpenLibrary } from "./openlibrary";
-import { converterFilmesEmAltaDoTmdb, converterSeriesEmAltaDoTmdb } from "./tmdb";
+import { converterFilmesEmAltaDoTmdb, converterSeriesEmAltaDoTmdb, emAltaDeFilmesDoTmdb } from "./tmdb";
 
 // O que está em alta na busca vazia (QL-11, docs/features/ql-11-em-alta.feature), com as
 // respostas reais gravadas em tests/fixtures (npm run respostas:gravar -- em-alta).
+// O MSW responde no lugar das fontes: nenhum teste chama uma API real.
+const TMDB = "https://api.themoviedb.org/3";
+const servidor = setupServer();
+
+beforeAll(() => servidor.listen({ onUnhandledFrame: "error" }));
+afterEach(() => servidor.resetHandlers());
+afterAll(() => servidor.close());
 describe("converterFilmesEmAltaDoTmdb", () => {
   it("converterFilmesEmAltaDoTmdb_RespostaRealDaSemana_OsCincoPrimeirosNaOrdem", () => {
     // Arrange
@@ -113,5 +122,30 @@ describe("converterLivrosEmAltaDaOpenLibrary", () => {
       ["ol-OL1063267W", "How to Win Friends and Influence People", "Dale Carnegie", 1936],
     ]);
     expect(livros[0].capa).toBe("https://covers.openlibrary.org/b/id/12539702-M.jpg");
+  });
+});
+
+describe("emAltaDeFilmesDoTmdb", () => {
+  it("emAltaDeFilmesDoTmdb_TendenciasDaSemana_PedeEmPortuguesEConverte", async () => {
+    // Arrange: guarda o pedido que chegou ao "TMDB"
+    let enderecoPedido = "";
+    let autorizacao: string | null = null;
+    servidor.use(
+      http.get(`${TMDB}/trending/movie/week`, ({ request }) => {
+        enderecoPedido = request.url;
+        autorizacao = request.headers.get("authorization");
+        return HttpResponse.json(filmesEmAlta);
+      }),
+    );
+
+    // Act
+    const filmes = await emAltaDeFilmesDoTmdb("token-de-teste")();
+
+    // Assert
+    expect(filmes).toEqual(converterFilmesEmAltaDoTmdb(filmesEmAlta));
+    expect({ idioma: new URL(enderecoPedido).searchParams.get("language"), autorizacao }).toEqual({
+      idioma: "pt-BR",
+      autorizacao: "Bearer token-de-teste",
+    });
   });
 });

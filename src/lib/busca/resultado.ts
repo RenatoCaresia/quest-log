@@ -21,6 +21,9 @@ export type ResultadoDaBusca = {
 /** Até quantos resultados cada fonte mostra (decisão de 03/12/2026). */
 export const POR_FONTE = 10;
 
+/** O que está em alta numa mídia, já no formato único, ou uma falha (QL-11). */
+export type FonteDoEmAlta = () => Promise<ResultadoDaBusca[]>;
+
 /** Quantos títulos cada fileira do "Em alta" mostra (QL-11, decidido em 09/12/2026). */
 export const EM_ALTA_POR_MIDIA = 5;
 
