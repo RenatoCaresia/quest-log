@@ -3,7 +3,7 @@ import { autoresSemRepeticao } from "../autores";
 import type { FonteDaBusca } from "../buscar";
 import { notaDoPublico } from "../nota";
 import { temAVer } from "../relevancia";
-import { POR_FONTE, type ResultadoDaBusca } from "../resultado";
+import { EM_ALTA_POR_MIDIA, POR_FONTE, type FonteDoEmAlta, type ResultadoDaBusca } from "../resultado";
 import { pedirJson, TEMPO_LIMITE } from "./pedir";
 
 export type LivroDaOpenLibrary = {
@@ -19,6 +19,7 @@ export type LivroDaOpenLibrary = {
 };
 
 const API = "https://openlibrary.org/search.json";
+const OPEN_LIBRARY = "https://openlibrary.org";
 /**
  * Só os campos que a busca usa: a resposta completa da Open Library é bem maior. A edição
  * ("editions") é a que combina com a busca, para a regra das palavras buscadas.
@@ -40,7 +41,11 @@ export function converterLivrosDaOpenLibrary(
   termo: string,
 ): ResultadoDaBusca[] {
   const aparecem = resposta.docs.filter((livro) => temAVerComOLivro(livro, termo));
-  return aparecem.slice(0, POR_FONTE).map((livro) => ({
+  return aparecem.slice(0, POR_FONTE).map(paraResultado);
+}
+
+function paraResultado(livro: LivroDaOpenLibrary): ResultadoDaBusca {
+  return {
     // A chave vem como "/works/OL893414W"; o id fica só com a parte final.
     id: `ol-${livro.key.split("/").pop()}`,
     midia: "livro",
@@ -51,7 +56,12 @@ export function converterLivrosDaOpenLibrary(
     autoria: autoresSemRepeticao(livro.author_name)[0] ?? null,
     capa: livro.cover_i ? `${CAPA}/${livro.cover_i}-M.jpg` : null,
     nota: notaDoPublico(livro.ratings_average, livro.ratings_count, 5),
-  }));
+  };
+}
+
+/** Converte os livros em alta da semana (trending/weekly.json) para o formato único (QL-11). */
+export function converterLivrosEmAltaDaOpenLibrary(resposta: { works: LivroDaOpenLibrary[] }): ResultadoDaBusca[] {
+  return resposta.works.slice(0, EM_ALTA_POR_MIDIA).map(paraResultado);
 }
 
 /** A busca de livros da Open Library, pronta para o orquestrador. */
@@ -62,5 +72,15 @@ export function fonteDeLivrosDaOpenLibrary(email: string, tempoLimite = TEMPO_LI
       headers: { "User-Agent": `QuestLog/0.1 (${email})`, accept: "application/json" },
     }, tempoLimite);
     return converterLivrosDaOpenLibrary(resposta, termo);
+  };
+}
+
+/** Os livros em alta da semana na Open Library (QL-11). */
+export function emAltaDeLivrosDaOpenLibrary(email: string, tempoLimite = TEMPO_LIMITE, endereco = OPEN_LIBRARY): FonteDoEmAlta {
+  return async () => {
+    const resposta = await pedirJson<{ works: LivroDaOpenLibrary[] }>(`${endereco}/trending/weekly.json?limit=${PEDIDOS}`, {
+      headers: { "User-Agent": `QuestLog/0.1 (${email})`, accept: "application/json" },
+    }, tempoLimite);
+    return converterLivrosEmAltaDaOpenLibrary(resposta);
   };
 }

@@ -1,15 +1,26 @@
 import { http, HttpResponse } from "msw/http";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import jogosQuerJogar from "../../../../tests/fixtures/igdb/em-alta-quer-jogar-jogos.json";
+import popularidadeQuerJogar from "../../../../tests/fixtures/igdb/em-alta-quer-jogar-popularidade.json";
 import jogosDune from "../../../../tests/fixtures/igdb/jogos-dune.json";
+import livrosEmAlta from "../../../../tests/fixtures/openlibrary/em-alta-semana.json";
 import livrosDuna from "../../../../tests/fixtures/openlibrary/livros-duna.json";
+import filmesEmAlta from "../../../../tests/fixtures/tmdb/em-alta-filmes.json";
+import seriesEmAlta from "../../../../tests/fixtures/tmdb/em-alta-series.json";
 import filmesDuna from "../../../../tests/fixtures/tmdb/filmes-duna.json";
 import seriesDuna from "../../../../tests/fixtures/tmdb/series-duna.json";
 import type { Fontes } from "../buscar";
-import { converterJogosDoIgdb } from "./igdb";
-import { converterLivrosDaOpenLibrary } from "./openlibrary";
-import { criarFontes, registrarFalhas } from "./servidor";
-import { converterFilmesDoTmdb, converterSeriesDoTmdb } from "./tmdb";
+import type { FontesDoEmAlta } from "../emAlta";
+import { converterJogosDoIgdb, converterJogosEmAltaDoIgdb } from "./igdb";
+import { converterLivrosDaOpenLibrary, converterLivrosEmAltaDaOpenLibrary } from "./openlibrary";
+import { criarFontes, criarFontesDoEmAlta, registrarFalhas } from "./servidor";
+import {
+  converterFilmesDoTmdb,
+  converterFilmesEmAltaDoTmdb,
+  converterSeriesDoTmdb,
+  converterSeriesEmAltaDoTmdb,
+} from "./tmdb";
 
 // O MSW responde no lugar das quatro APIs: nenhum teste chama a API real.
 const servidor = setupServer();
@@ -98,5 +109,94 @@ describe("registrarFalhas", () => {
     await expect(busca).rejects.toThrow("api.igdb.com respondeu HTTP 500");
     expect(log).toHaveBeenCalledWith("[Busca] jogos fora do ar", { mensagem: "api.igdb.com respondeu HTTP 500" });
     log.mockRestore();
+  });
+});
+
+describe("criarFontesDoEmAlta", () => {
+  it.each<[keyof FontesDoEmAlta, string]>([
+    ["filmes", "TMDB_READ_ACCESS_TOKEN"],
+    ["series", "TMDB_READ_ACCESS_TOKEN"],
+    ["jogos", "TWITCH_CLIENT_ID e TWITCH_CLIENT_SECRET"],
+    ["livros", "OPEN_LIBRARY_CONTACT_EMAIL"],
+  ])("criarFontesDoEmAlta_SemChaves_%sFalhaDizendoQueFalta %s", async (fonte, variaveis) => {
+    // Arrange
+    const fontes = criarFontesDoEmAlta({});
+
+    // Act
+    const pedido = fontes[fonte]();
+
+    // Assert
+    await expect(pedido).rejects.toThrow(`Falta ${variaveis}`);
+  });
+
+  it("criarFontesDoEmAlta_ComTodasAsChaves_CadaFontePedeASuaApi", async () => {
+    // Arrange
+    servidor.use(
+      http.get("https://api.themoviedb.org/3/trending/movie/week", () => HttpResponse.json(filmesEmAlta)),
+      http.get("https://api.themoviedb.org/3/trending/tv/week", () => HttpResponse.json(seriesEmAlta)),
+      http.post("https://id.twitch.tv/oauth2/token", () =>
+        HttpResponse.json({ access_token: "token-da-twitch", expires_in: 5_000_000, token_type: "bearer" }),
+      ),
+      http.post("https://api.igdb.com/v4/popularity_primitives", () => HttpResponse.json(popularidadeQuerJogar)),
+      http.post("https://api.igdb.com/v4/games", () => HttpResponse.json(jogosQuerJogar)),
+      http.get("https://openlibrary.org/trending/weekly.json", () => HttpResponse.json(livrosEmAlta)),
+    );
+    const fontes = criarFontesDoEmAlta({
+      TMDB_READ_ACCESS_TOKEN: "token-do-tmdb",
+      TWITCH_CLIENT_ID: "id-de-teste",
+      TWITCH_CLIENT_SECRET: "segredo-de-teste",
+      OPEN_LIBRARY_CONTACT_EMAIL: "contato@exemplo.test",
+    });
+
+    // Act
+    const [filmes, series, jogos, livros] = await Promise.all([
+      fontes.filmes().catch(() => null),
+      fontes.series().catch(() => null),
+      fontes.jogos().catch(() => null),
+      fontes.livros().catch(() => null),
+    ]);
+
+    // Assert
+    expect({ filmes, series, jogos, livros }).toEqual({
+      filmes: converterFilmesEmAltaDoTmdb(filmesEmAlta),
+      series: converterSeriesEmAltaDoTmdb(seriesEmAlta),
+      jogos: converterJogosEmAltaDoIgdb(popularidadeQuerJogar, jogosQuerJogar),
+      livros: converterLivrosEmAltaDaOpenLibrary(livrosEmAlta),
+    });
+  });
+
+  it("criarFontesDoEmAlta_ComOsEnderecosDoAmbiente_PedeNasFontesFalsas", async () => {
+    // Arrange: os endereços que o ponta a ponta usa (playwright.config.ts)
+    const FALSAS = "http://localhost:4010";
+    servidor.use(
+      http.get(`${FALSAS}/tmdb/trending/movie/week`, () => HttpResponse.json(filmesEmAlta)),
+      http.get(`${FALSAS}/tmdb/trending/tv/week`, () => HttpResponse.json(seriesEmAlta)),
+      http.post(`${FALSAS}/twitch/token`, () =>
+        HttpResponse.json({ access_token: "token-das-fontes-falsas", expires_in: 5_000_000, token_type: "bearer" }),
+      ),
+      http.post(`${FALSAS}/igdb/popularity_primitives`, () => HttpResponse.json(popularidadeQuerJogar)),
+      http.post(`${FALSAS}/igdb/games`, () => HttpResponse.json(jogosQuerJogar)),
+      http.get(`${FALSAS}/openlibrary/trending/weekly.json`, () => HttpResponse.json(livrosEmAlta)),
+    );
+    const fontes = criarFontesDoEmAlta({
+      TMDB_READ_ACCESS_TOKEN: "token-das-fontes-falsas",
+      TWITCH_CLIENT_ID: "id-das-fontes-falsas",
+      TWITCH_CLIENT_SECRET: "segredo-das-fontes-falsas",
+      OPEN_LIBRARY_CONTACT_EMAIL: "e2e@quest.log",
+      TMDB_API_URL: `${FALSAS}/tmdb`,
+      IGDB_API_URL: `${FALSAS}/igdb/games`,
+      TWITCH_TOKEN_URL: `${FALSAS}/twitch/token`,
+      OPEN_LIBRARY_URL: `${FALSAS}/openlibrary`,
+    });
+
+    // Act
+    const [filmes, series, jogos, livros] = await Promise.all(
+      [fontes.filmes(), fontes.series(), fontes.jogos(), fontes.livros()].map((pedido) =>
+        pedido.then((resultados) => resultados.length).catch(() => "falhou"),
+      ),
+    );
+
+    // Assert
+    expect({ filmes, series, jogos, livros }).toEqual({ filmes: 5, series: 5, jogos: 5, livros: 5 });
   });
 });

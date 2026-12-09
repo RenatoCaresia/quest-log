@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Fontes } from "./buscar";
+import type { FontesDoEmAlta } from "./emAlta";
 import type { ResultadoDaBusca } from "./resultado";
-import { responderBusca } from "./rota";
+import { responderBusca, responderEmAlta } from "./rota";
 
 const duna: ResultadoDaBusca = {
   id: "tmdb-filme-438631",
@@ -97,5 +98,63 @@ describe("responderBusca", () => {
 
     // Assert: uma ida ao banco a menos a cada busca sem resultado
     expect(statusNoBacklog).not.toHaveBeenCalled();
+  });
+});
+
+/** As fontes do "Em alta": só os filmes têm um título. */
+function fontesDoEmAltaDeMentira(): FontesDoEmAlta {
+  return {
+    filmes: vi.fn().mockResolvedValue([duna]),
+    series: vi.fn().mockResolvedValue([]),
+    jogos: vi.fn().mockResolvedValue([]),
+    livros: vi.fn().mockResolvedValue([]),
+  };
+}
+
+// Critérios em docs/features/ql-11-em-alta.feature.
+describe("responderEmAlta", () => {
+  it("responderEmAlta_SemLogin_401SemChamarAsApis", async () => {
+    // Arrange
+    const montarFontes = vi.fn(fontesDoEmAltaDeMentira);
+
+    // Act
+    const resposta = await responderEmAlta({ logado: false, fontes: montarFontes });
+
+    // Assert
+    expect(resposta).toEqual({ status: 401, corpo: { erro: "Entre na sua conta para ver o que está em alta." } });
+    expect(montarFontes).not.toHaveBeenCalled();
+  });
+
+  it("responderEmAlta_ComLogin_DizOQueJaEstaNoBacklog", async () => {
+    // Arrange: o Duna em alta já está no backlog como "Assistindo"
+    const statusNoBacklog = vi.fn().mockResolvedValue({ "tmdb-filme-438631": "em_andamento" });
+
+    // Act
+    const resposta = await responderEmAlta({ logado: true, fontes: fontesDoEmAltaDeMentira, statusNoBacklog });
+
+    // Assert
+    expect(resposta).toEqual({
+      status: 200,
+      corpo: {
+        fileiras: [{ midia: "filme", resultados: [duna] }],
+        foraDoAr: [],
+        noBacklog: { "tmdb-filme-438631": "em_andamento" },
+      },
+    });
+    expect(statusNoBacklog).toHaveBeenCalledWith(["tmdb-filme-438631"]);
+  });
+
+  it("responderEmAlta_ConsultaDoBacklogFalha_FileirasSemOsSelos", async () => {
+    // Arrange
+    const statusNoBacklog = vi.fn().mockRejectedValue(new Error("banco fora do ar"));
+
+    // Act
+    const resposta = responderEmAlta({ logado: true, fontes: fontesDoEmAltaDeMentira, statusNoBacklog });
+
+    // Assert: ver o que está em alta vale mais que o selo; as capas só mostram "Adicionar"
+    await expect(resposta).resolves.toEqual({
+      status: 200,
+      corpo: { fileiras: [{ midia: "filme", resultados: [duna] }], foraDoAr: [], noBacklog: {} },
+    });
   });
 });

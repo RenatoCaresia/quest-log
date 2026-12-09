@@ -3,6 +3,7 @@
 // Roda à mão, no seu computador:  npm run respostas:gravar
 // Só as respostas do progresso (QL-10):  npm run respostas:gravar -- progresso
 // Só as da nota do público na ficha:  npm run respostas:gravar -- nota
+// Só as do que está em alta na busca vazia (QL-11):  npm run respostas:gravar -- em-alta
 // Lê as chaves do .env.local, faz algumas buscas em cada API e salva as respostas em
 // tests/fixtures/. Os testes usam esses arquivos como mocks: nunca chamam a API real,
 // mas recebem dados com o formato real, campos faltando incluídos.
@@ -216,11 +217,76 @@ async function gravarNotaDoPublico() {
   await salvar("openlibrary/nota-sem-avaliacoes.json", await nota("OL28769034W"));
 }
 
-// Com "progresso" ou "nota" (npm run respostas:gravar -- nota), grava só aquelas respostas, sem
-// mexer nas da busca.
+// O que está em alta na busca vazia (docs/features/ql-11-em-alta.feature): as tendências da semana
+// de filmes e séries no TMDB e de livros na Open Library, e a popularidade dos jogos na IGDB.
+async function gravarEmAlta() {
+  const token = exigir("TMDB_READ_ACCESS_TOKEN");
+  const tendencias = (tipo) =>
+    buscarJson(`https://api.themoviedb.org/3/trending/${tipo}/week?language=pt-BR`, {
+      headers: { Authorization: `Bearer ${token}`, accept: "application/json" },
+    });
+  await salvar("tmdb/em-alta-filmes.json", await tendencias("movie"));
+  await salvar("tmdb/em-alta-series.json", await tendencias("tv"));
+
+  const clientId = exigir("TWITCH_CLIENT_ID");
+  const clientSecret = exigir("TWITCH_CLIENT_SECRET");
+  const { access_token: tokenDeAcesso } = await buscarJson("https://id.twitch.tv/oauth2/token", {
+    method: "POST",
+    body: new URLSearchParams({ client_id: clientId, client_secret: clientSecret, grant_type: "client_credentials" }),
+  });
+  const igdb = (recurso, corpo) =>
+    buscarJson(`https://api.igdb.com/v4/${recurso}`, {
+      method: "POST",
+      headers: { "Client-ID": clientId, Authorization: `Bearer ${tokenDeAcesso}`, accept: "application/json" },
+      body: corpo,
+    });
+  // Os tipos de popularidade (visitas, quer jogar, jogando...), para escolher o do "Em alta".
+  await salvar("igdb/tipos-de-popularidade.json", await igdb("popularity_types", "fields id,name,popularity_source; sort id asc; limit 50;"));
+  await esperar(300);
+  // A popularidade só traz o id de cada jogo: o nome e a capa vêm de uma segunda consulta.
+  // Sem o filtro de tipos e de temas, como nas buscas gravadas: os testes conferem que a
+  // conversão tira as DLCs, as edições e os jogos eróticos.
+  const gravarPopularidade = async (tipo, nome) => {
+    const populares = await igdb(
+      "popularity_primitives",
+      `fields game_id,value,popularity_type; where popularity_type = ${tipo}; sort value desc; limit 20;`,
+    );
+    await salvar(`igdb/em-alta-${nome}-popularidade.json`, populares);
+    await esperar(300);
+    const ids = populares.map((primitivo) => primitivo.game_id).join(",");
+    await salvar(
+      `igdb/em-alta-${nome}-jogos.json`,
+      await igdb(
+        "games",
+        [
+          "fields name,first_release_date,cover.image_id,total_rating,total_rating_count,",
+          "involved_companies.company.name,involved_companies.developer,game_type,version_parent,themes;",
+          `where id = (${ids}); limit 20;`,
+        ].join(" "),
+      ),
+    );
+    await esperar(300);
+  };
+  // "Quer jogar" (2) é o do app (decidido em 09/12/2026). As visitas (1) ficam gravadas porque
+  // trazem jogos eróticos (o tema 42), que a conversão precisa tirar.
+  await gravarPopularidade(2, "quer-jogar");
+  await gravarPopularidade(1, "visitas");
+
+  const email = exigir("OPEN_LIBRARY_CONTACT_EMAIL");
+  await salvar(
+    "openlibrary/em-alta-semana.json",
+    await buscarJson("https://openlibrary.org/trending/weekly.json?limit=20", {
+      headers: { "User-Agent": `QuestLog/0.1 (${email})`, accept: "application/json" },
+    }),
+  );
+}
+
+// Com "progresso", "nota" ou "em-alta" (npm run respostas:gravar -- nota), grava só aquelas
+// respostas, sem mexer nas da busca.
 const SO_UMA = {
   progresso: [["TMDB e Open Library (progresso)", gravarProgresso]],
   nota: [["TMDB, IGDB e Open Library (nota do público)", gravarNotaDoPublico]],
+  "em-alta": [["TMDB, IGDB e Open Library (em alta)", gravarEmAlta]],
 };
 const fontes = SO_UMA[process.argv[2]] ?? [
   ["TMDB (filmes e séries)", gravarTmdb],
