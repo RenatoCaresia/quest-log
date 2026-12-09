@@ -49,6 +49,17 @@ export function converterJogosDoIgdb(jogos: JogoDoIgdb[]): ResultadoDaBusca[] {
   }));
 }
 
+/** Um jogo da lista de popularidade da IGDB: só o id e o valor (QL-11). */
+export type PopularidadeDoIgdb = { game_id: number; value: number };
+
+/**
+ * Converte os jogos em alta (QL-11): a ordem vem da popularidade, e os detalhes, da segunda
+ * consulta em games.
+ */
+export function converterJogosEmAltaDoIgdb(_populares: PopularidadeDoIgdb[], _jogos: JogoDoIgdb[]): ResultadoDaBusca[] {
+  return [];
+}
+
 /** O IGDB entra com o login de app da Twitch. As chaves ficam só no servidor. */
 export type ChavesDaTwitch = { clientId: string; clientSecret: string };
 
