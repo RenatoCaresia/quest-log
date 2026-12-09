@@ -43,9 +43,22 @@ Funcionalidade: Buscar filmes, séries, jogos e livros num campo só
 
     Cenário: O que aparece em cada resultado
       Quando busco "duna"
-      Então cada resultado mostra a capa pequena, o título, o ícone da mídia, o ano e a nota do público
+      Então cada resultado mostra a capa pequena, o título, o ícone da mídia, a autoria, o ano e a nota do público
       E o contorno da linha tem a cor da mídia
-      # O autor e o estúdio saem da linha; ficam para a futura página do item.
+      # Em 04/12/2026, o autor e o estúdio tinham saído da linha. Voltaram em 09/12/2026 (QL-11),
+      # para separar o livro da adaptação, como no caso do Dom Casmurro.
+
+    Esquema do Cenário: A autoria antes do ano separa o livro da adaptação
+      Dado que a busca encontra <resultado>
+      Então a linha mostra <etiqueta>
+
+      Exemplos:
+        | resultado                                         | etiqueta                   |
+        | o livro Dom Casmurro, de Machado de Assis, de 1899 | "Machado de Assis · 1899"  |
+        | o filme Dom Casmurro, de 2003                     | "2003"                     |
+        | o jogo The Witcher 3, da CD Projekt Red, de 2015  | "CD Projekt Red · 2015"    |
+        | um livro sem autor na Open Library, de 1950       | "1950"                     |
+      # O TMDB não traz o diretor nem a emissora na busca: filme e série ficam só com o ano.
 
     Esquema do Cenário: A nota de todas as fontes na mesma escala de 5 estrelas
       Dado que <fonte> dá a nota <original> a um resultado
