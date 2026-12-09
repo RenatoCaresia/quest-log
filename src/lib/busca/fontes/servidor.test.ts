@@ -1,16 +1,26 @@
 import { http, HttpResponse } from "msw/http";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import jogosQuerJogar from "../../../../tests/fixtures/igdb/em-alta-quer-jogar-jogos.json";
+import popularidadeQuerJogar from "../../../../tests/fixtures/igdb/em-alta-quer-jogar-popularidade.json";
 import jogosDune from "../../../../tests/fixtures/igdb/jogos-dune.json";
+import livrosEmAlta from "../../../../tests/fixtures/openlibrary/em-alta-semana.json";
 import livrosDuna from "../../../../tests/fixtures/openlibrary/livros-duna.json";
+import filmesEmAlta from "../../../../tests/fixtures/tmdb/em-alta-filmes.json";
+import seriesEmAlta from "../../../../tests/fixtures/tmdb/em-alta-series.json";
 import filmesDuna from "../../../../tests/fixtures/tmdb/filmes-duna.json";
 import seriesDuna from "../../../../tests/fixtures/tmdb/series-duna.json";
 import type { Fontes } from "../buscar";
 import type { FontesDoEmAlta } from "../emAlta";
-import { converterJogosDoIgdb } from "./igdb";
-import { converterLivrosDaOpenLibrary } from "./openlibrary";
+import { converterJogosDoIgdb, converterJogosEmAltaDoIgdb } from "./igdb";
+import { converterLivrosDaOpenLibrary, converterLivrosEmAltaDaOpenLibrary } from "./openlibrary";
 import { criarFontes, criarFontesDoEmAlta, registrarFalhas } from "./servidor";
-import { converterFilmesDoTmdb, converterSeriesDoTmdb } from "./tmdb";
+import {
+  converterFilmesDoTmdb,
+  converterFilmesEmAltaDoTmdb,
+  converterSeriesDoTmdb,
+  converterSeriesEmAltaDoTmdb,
+} from "./tmdb";
 
 // O MSW responde no lugar das quatro APIs: nenhum teste chama a API real.
 const servidor = setupServer();
@@ -117,5 +127,41 @@ describe("criarFontesDoEmAlta", () => {
 
     // Assert
     await expect(pedido).rejects.toThrow(`Falta ${variaveis}`);
+  });
+
+  it("criarFontesDoEmAlta_ComTodasAsChaves_CadaFontePedeASuaApi", async () => {
+    // Arrange
+    servidor.use(
+      http.get("https://api.themoviedb.org/3/trending/movie/week", () => HttpResponse.json(filmesEmAlta)),
+      http.get("https://api.themoviedb.org/3/trending/tv/week", () => HttpResponse.json(seriesEmAlta)),
+      http.post("https://id.twitch.tv/oauth2/token", () =>
+        HttpResponse.json({ access_token: "token-da-twitch", expires_in: 5_000_000, token_type: "bearer" }),
+      ),
+      http.post("https://api.igdb.com/v4/popularity_primitives", () => HttpResponse.json(popularidadeQuerJogar)),
+      http.post("https://api.igdb.com/v4/games", () => HttpResponse.json(jogosQuerJogar)),
+      http.get("https://openlibrary.org/trending/weekly.json", () => HttpResponse.json(livrosEmAlta)),
+    );
+    const fontes = criarFontesDoEmAlta({
+      TMDB_READ_ACCESS_TOKEN: "token-do-tmdb",
+      TWITCH_CLIENT_ID: "id-de-teste",
+      TWITCH_CLIENT_SECRET: "segredo-de-teste",
+      OPEN_LIBRARY_CONTACT_EMAIL: "contato@exemplo.test",
+    });
+
+    // Act
+    const [filmes, series, jogos, livros] = await Promise.all([
+      fontes.filmes().catch(() => null),
+      fontes.series().catch(() => null),
+      fontes.jogos().catch(() => null),
+      fontes.livros().catch(() => null),
+    ]);
+
+    // Assert
+    expect({ filmes, series, jogos, livros }).toEqual({
+      filmes: converterFilmesEmAltaDoTmdb(filmesEmAlta),
+      series: converterSeriesEmAltaDoTmdb(seriesEmAlta),
+      jogos: converterJogosEmAltaDoIgdb(popularidadeQuerJogar, jogosQuerJogar),
+      livros: converterLivrosEmAltaDaOpenLibrary(livrosEmAlta),
+    });
   });
 });
