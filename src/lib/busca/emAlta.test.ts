@@ -42,4 +42,23 @@ describe("verEmAlta", () => {
       foraDoAr: [],
     });
   });
+
+  it("verEmAlta_TmdbForaDoAr_AvisoNoLugarDeFilmesESeries", async () => {
+    // Arrange
+    const fontes = fontesDeMentira({ jogos: [resultado("j1", "jogo")], livros: [resultado("l1", "livro")] });
+    fontes.filmes = vi.fn().mockRejectedValue(new Error("api.themoviedb.org respondeu HTTP 500"));
+    fontes.series = vi.fn().mockRejectedValue(new Error("api.themoviedb.org respondeu HTTP 500"));
+
+    // Act
+    const resposta = verEmAlta(fontes);
+
+    // Assert: a falha vira aviso, e não um erro na tela
+    await expect(resposta).resolves.toEqual({
+      fileiras: [
+        { midia: "jogo", resultados: [resultado("j1", "jogo")] },
+        { midia: "livro", resultados: [resultado("l1", "livro")] },
+      ],
+      foraDoAr: ["filme", "serie"],
+    });
+  });
 });
