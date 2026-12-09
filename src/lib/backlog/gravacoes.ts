@@ -16,8 +16,12 @@ export function criarGravacoes() {
     /** Termina quando nenhuma gravação estiver a caminho, dizendo se deu certo. */
     async esperar(): Promise<boolean> {
       // Uma gravação pode começar enquanto outra termina (o Desfazer espera o adicionar).
-      while (pendentes.size > 0) await Promise.allSettled([...pendentes]);
-      return true;
+      let deuCerto = true;
+      while (pendentes.size > 0) {
+        const respostas = await Promise.allSettled([...pendentes]);
+        if (respostas.some(({ status }) => status === "rejected")) deuCerto = false;
+      }
+      return deuCerto;
     },
     pendente(): boolean {
       return pendentes.size > 0;
