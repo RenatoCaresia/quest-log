@@ -32,6 +32,18 @@ describe("precisaDoPrimeiroAcesso", () => {
     // Assert
     expect(precisa).toBe(false);
   });
+
+  // Quem já concluiu um item não vê mais o pedido (decidido em 09/12/2026).
+  it("precisaDoPrimeiroAcesso_Com2ItensE1Concluido_VaiParaOInicio", () => {
+    // Arrange
+    const situacao = { itens: 2, concluidos: 1, pulou: false };
+
+    // Act
+    const precisa = precisaDoPrimeiroAcesso(situacao);
+
+    // Assert
+    expect(precisa).toBe(false);
+  });
 });
 
 describe("faltamNoPrimeiroAcesso", () => {
