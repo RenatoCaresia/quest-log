@@ -4,11 +4,15 @@
 // Sem React, para testar sem navegador.
 
 export function criarGravacoes() {
-  const pendentes = new Set<Promise<unknown>>();
+  // Cada gravação a caminho, com o que diz se a resposta dela é uma falha.
+  const pendentes = new Map<Promise<unknown>, (resposta: unknown) => boolean>();
   return {
-    /** Acompanha um pedido ao servidor até ele voltar, com ou sem erro. */
-    acompanhar<T>(pedido: Promise<T>): Promise<T> {
-      pendentes.add(pedido);
+    /**
+     * Acompanha um pedido ao servidor até ele voltar, com ou sem erro. O pedido que o servidor
+     * recusa é uma falha; `falhou` diz quais respostas também são (a Server Action com `erro`).
+     */
+    acompanhar<T>(pedido: Promise<T>, falhou: (resposta: T) => boolean = () => false): Promise<T> {
+      pendentes.set(pedido, falhou as (resposta: unknown) => boolean);
       const sair = () => pendentes.delete(pedido);
       void pedido.then(sair, sair);
       return pedido;
@@ -18,8 +22,12 @@ export function criarGravacoes() {
       // Uma gravação pode começar enquanto outra termina (o Desfazer espera o adicionar).
       let deuCerto = true;
       while (pendentes.size > 0) {
-        const respostas = await Promise.allSettled([...pendentes]);
-        if (respostas.some(({ status }) => status === "rejected")) deuCerto = false;
+        const lote = [...pendentes];
+        const respostas = await Promise.allSettled(lote.map(([pedido]) => pedido));
+        const algumaFalhou = respostas.some(
+          (resposta, posicao) => resposta.status === "rejected" || lote[posicao][1](resposta.value),
+        );
+        if (algumaFalhou) deuCerto = false;
       }
       return deuCerto;
     },
