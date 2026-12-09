@@ -1,6 +1,7 @@
 // A regra da rota /api/busca (QL-02): só quem entrou busca.
 import type { StatusDoItem } from "@/domain/backlog/status";
 import { buscar, type Fontes, type RespostaDaBusca } from "./buscar";
+import type { FontesDoEmAlta, RespostaDoEmAlta } from "./emAlta";
 
 export type PedidoDeBusca = {
   logado: boolean;
@@ -24,4 +25,19 @@ export async function responderBusca(pedido: PedidoDeBusca): Promise<RespostaDaR
     .statusNoBacklog(resposta.resultados.map((resultado) => resultado.id))
     .catch(() => ({}));
   return { status: 200, corpo: { ...resposta, noBacklog } };
+}
+
+export type PedidoDoEmAlta = {
+  logado: boolean;
+  /** Uma função, e não as fontes prontas: sem login, nem as fontes são montadas. */
+  fontes: () => FontesDoEmAlta;
+  /** O status no backlog de quem abriu a busca, para cada id em alta que já está lá. */
+  statusNoBacklog?: (ids: string[]) => Promise<Record<string, StatusDoItem>>;
+};
+
+export type RespostaDaRotaDoEmAlta = { status: number; corpo: RespostaDoEmAlta | { erro: string } };
+
+/** A regra da rota /api/em-alta (QL-11): só quem entrou vê o que está em alta. */
+export async function responderEmAlta(_pedido: PedidoDoEmAlta): Promise<RespostaDaRotaDoEmAlta> {
+  return { status: 200, corpo: { fileiras: [], foraDoAr: [] } };
 }

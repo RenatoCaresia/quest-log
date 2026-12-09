@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Fontes } from "./buscar";
+import type { FontesDoEmAlta } from "./emAlta";
 import type { ResultadoDaBusca } from "./resultado";
-import { responderBusca } from "./rota";
+import { responderBusca, responderEmAlta } from "./rota";
 
 const duna: ResultadoDaBusca = {
   id: "tmdb-filme-438631",
@@ -97,5 +98,30 @@ describe("responderBusca", () => {
 
     // Assert: uma ida ao banco a menos a cada busca sem resultado
     expect(statusNoBacklog).not.toHaveBeenCalled();
+  });
+});
+
+/** As fontes do "Em alta": só os filmes têm um título. */
+function fontesDoEmAltaDeMentira(): FontesDoEmAlta {
+  return {
+    filmes: vi.fn().mockResolvedValue([duna]),
+    series: vi.fn().mockResolvedValue([]),
+    jogos: vi.fn().mockResolvedValue([]),
+    livros: vi.fn().mockResolvedValue([]),
+  };
+}
+
+// Critérios em docs/features/ql-11-em-alta.feature.
+describe("responderEmAlta", () => {
+  it("responderEmAlta_SemLogin_401SemChamarAsApis", async () => {
+    // Arrange
+    const montarFontes = vi.fn(fontesDoEmAltaDeMentira);
+
+    // Act
+    const resposta = await responderEmAlta({ logado: false, fontes: montarFontes });
+
+    // Assert
+    expect(resposta).toEqual({ status: 401, corpo: { erro: "Entre na sua conta para ver o que está em alta." } });
+    expect(montarFontes).not.toHaveBeenCalled();
   });
 });
