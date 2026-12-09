@@ -1,4 +1,6 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { esperarGravar } from "./apoio/backlog";
 import { criarContaConfirmada } from "./apoio/conta";
 
 // O que está em alta na busca vazia: docs/features/ql-11-em-alta.feature.
@@ -33,4 +35,121 @@ test("em alta: com a conta, a rota traz os 5 primeiros de cada mídia, na ordem"
     ["jogo", 5, "Grand Theft Auto VI"],
     ["livro", 5, "Atomic Habits"],
   ]);
+});
+
+const CELULAR = { width: 390, height: 844 };
+const COMPUTADOR = { width: 1280, height: 800 };
+
+test("em alta: no celular, as fileiras na busca vazia, adicionar e buscar no lugar delas", async ({ page }) => {
+  await page.setViewportSize(CELULAR);
+  await criarContaConfirmada(page);
+  // A busca com 2 letras ou mais é simulada, como nos outros testes da busca.
+  await page.route("**/api/busca?**", (rota) =>
+    rota.fulfill({
+      json: {
+        resultados: [{ id: "tmdb-filme-438631", midia: "filme", titulo: "Duna", tituloOriginal: null, ano: 2021, autoria: null, capa: null, nota: null }],
+        foraDoAr: [],
+      },
+    }),
+  );
+  await page.goto("/busca");
+  const campo = page.getByRole("searchbox", { name: "Filme, série, jogo ou livro" });
+  const titulo = page.getByRole("heading", { name: "Em alta" });
+
+  await test.step("as quatro fileiras, na ordem, com 5 títulos cada", async () => {
+    const listas = page.getByRole("list", { name: /em alta$/ });
+    await expect(listas).toHaveCount(4);
+    expect(await listas.evaluateAll((todas) => todas.map((lista) => lista.getAttribute("aria-label")))).toEqual([
+      "Filmes em alta",
+      "Séries em alta",
+      "Jogos em alta",
+      "Livros em alta",
+    ]);
+    for (const lista of await listas.all()) await expect(lista.getByRole("listitem")).toHaveCount(5);
+  });
+
+  await test.step("a fileira rola para o lado, e a página não", async () => {
+    const filmes = page.getByRole("list", { name: "Filmes em alta" });
+    const medidas = await filmes.evaluate((lista) => ({
+      fileiraRola: lista.scrollWidth > lista.clientWidth,
+      paginaRola: document.documentElement.scrollWidth > window.innerWidth,
+    }));
+    expect(medidas).toEqual({ fileiraRola: true, paginaRola: false });
+  });
+
+  await test.step("adicionar um jogo em alta: entra como Quero, com o selo", async () => {
+    const jogos = page.getByRole("list", { name: "Jogos em alta" });
+    await esperarGravar(page, () =>
+      jogos.getByRole("button", { name: "Adicionar Grand Theft Auto VI (jogo) ao backlog" }).click(),
+    );
+    await expect(page.getByText("Grand Theft Auto VI entrou no backlog como Quero.")).toBeVisible();
+    await expect(jogos.getByRole("link", { name: "Grand Theft Auto VI (jogo), no backlog · Quero: ver o backlog" })).toBeVisible();
+  });
+
+  await test.step("com 1 letra, a dica e o Em alta; com 2, os resultados no lugar", async () => {
+    await campo.fill("d");
+    await expect(page.getByText("A busca começa a partir de 2 letras.")).toBeVisible();
+    await expect(titulo).toBeVisible();
+    await campo.fill("du");
+    await expect(page.getByRole("list", { name: "Fitas encontradas" })).toBeVisible();
+    await expect(titulo).toHaveCount(0);
+  });
+
+  await test.step("apagar traz o Em alta de volta, ainda com o selo do jogo", async () => {
+    await campo.fill("");
+    await expect(titulo).toBeVisible();
+    await expect(page.getByRole("link", { name: "Grand Theft Auto VI (jogo), no backlog · Quero: ver o backlog" })).toBeVisible();
+  });
+
+  await test.step("o Em alta sem problemas de acessibilidade", async () => {
+    const analise = await new AxeBuilder({ page }).analyze();
+    expect(analise.violations).toEqual([]);
+  });
+});
+
+test("em alta: no computador, o atalho do painel vazio leva à Busca", async ({ page }) => {
+  await page.setViewportSize(COMPUTADOR);
+  await criarContaConfirmada(page);
+  const campo = page.getByRole("combobox", { name: "Buscar filme, série, jogo ou livro" });
+
+  await test.step("com o clique no campo vazio", async () => {
+    await campo.click();
+    await page.getByRole("link", { name: "Ver o que está em alta →" }).click();
+    await expect(page).toHaveURL(/\/busca$/);
+    await expect(page.getByRole("list", { name: /em alta$/ })).toHaveCount(4);
+  });
+
+  await test.step("com a seta para baixo e o Enter", async () => {
+    await page.goto("/inicio");
+    await campo.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByRole("link", { name: "Ver o que está em alta →" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/busca$/);
+    await expect(page.getByRole("list", { name: /em alta$/ })).toHaveCount(4);
+  });
+
+  await test.step("o Tab rola a fileira até o título com o foco", async () => {
+    // Numa janela estreita de computador, os 5 títulos não cabem lado a lado.
+    await page.setViewportSize({ width: 800, height: 800 });
+    const filmes = page.getByRole("list", { name: "Filmes em alta" });
+    const botoes = filmes.getByRole("button", { name: /^Adicionar/ });
+    await botoes.nth(3).focus();
+    await page.keyboard.press("Tab");
+    await expect(botoes.nth(4)).toBeFocused();
+    await expect.poll(() => filmes.evaluate((lista) => lista.scrollLeft)).toBeGreaterThan(0);
+  });
+});
+
+test("em alta: o primeiro acesso começa o backlog pelo que está em alta", async ({ page }) => {
+  await page.setViewportSize(CELULAR);
+  await criarContaConfirmada(page, undefined, { primeiroAcesso: "ficar" });
+  const livros = page.getByRole("list", { name: "Livros em alta" });
+
+  await esperarGravar(page, () => livros.getByRole("button", { name: "Adicionar Atomic Habits (livro) ao backlog" }).click());
+
+  await expect(page.getByText("1 de 3 · faltam 2")).toBeAttached();
+  await expect(page.getByRole("list", { name: "Seus 3 primeiros itens" }).getByRole("listitem").first()).toContainText(
+    "Atomic Habits",
+  );
 });
