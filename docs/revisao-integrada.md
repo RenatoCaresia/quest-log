@@ -51,7 +51,7 @@ O relatório, com as capturas, está numa página privada do Renato. Das 50 conf
 - **Ajustes pequenos:**
   - o card do Backlog com o "T1 E5" sem rótulo;
   - o "← Backlog" que espera a nota gravar sem dar sinal;
-  - a meia estrela com 17 px de largura no celular.
+  - a meia estrela com 17 px de largura no celular. Corrigido em 09/12/2026: no celular, a "Sua nota" fica abaixo da capa, com a largura toda, e cada meia estrela tem 24 px (decisão na [QL-04](backlog/QL-04.md)).
 - **Já no [acabamento](acabamento.md):** o foco na volta à lista e o título de duas linhas na grade.
 - **Decisões do Renato:**
   - se o primeiro acesso deixa de aparecer para quem já concluiu ou avaliou algo;
