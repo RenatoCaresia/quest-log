@@ -1,7 +1,7 @@
 // A regra da rota /api/busca (QL-02): só quem entrou busca.
 import type { StatusDoItem } from "@/domain/backlog/status";
 import { buscar, type Fontes, type RespostaDaBusca } from "./buscar";
-import type { FontesDoEmAlta, RespostaDoEmAlta } from "./emAlta";
+import { verEmAlta, type FontesDoEmAlta, type RespostaDoEmAlta } from "./emAlta";
 
 export type PedidoDeBusca = {
   logado: boolean;
@@ -38,6 +38,7 @@ export type PedidoDoEmAlta = {
 export type RespostaDaRotaDoEmAlta = { status: number; corpo: RespostaDoEmAlta | { erro: string } };
 
 /** A regra da rota /api/em-alta (QL-11): só quem entrou vê o que está em alta. */
-export async function responderEmAlta(_pedido: PedidoDoEmAlta): Promise<RespostaDaRotaDoEmAlta> {
-  return { status: 200, corpo: { fileiras: [], foraDoAr: [] } };
+export async function responderEmAlta(pedido: PedidoDoEmAlta): Promise<RespostaDaRotaDoEmAlta> {
+  if (!pedido.logado) return { status: 401, corpo: { erro: "Entre na sua conta para ver o que está em alta." } };
+  return { status: 200, corpo: await verEmAlta(pedido.fontes()) };
 }
