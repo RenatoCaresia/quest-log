@@ -2451,6 +2451,9 @@ body {
     padding: var(--espaco-1) var(--espaco-1) var(--espaco-3);
     list-style: none;
     overflow-x: auto;
+    /* O texto só para o leitor de tela (sr-only) dos cards tem posição absoluta: sem uma
+       fileira posicionada, ele escapa do corte dela e a página toda rola para o lado. */
+    position: relative;
     /* Arrastar até o fim da fileira não volta a página nem rola o resto da tela. */
     overscroll-behavior-x: contain;
     scroll-snap-type: x proximity;
