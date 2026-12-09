@@ -19,6 +19,7 @@ export type LivroDaOpenLibrary = {
 };
 
 const API = "https://openlibrary.org/search.json";
+const EM_ALTA = "https://openlibrary.org/trending/weekly.json";
 /**
  * Só os campos que a busca usa: a resposta completa da Open Library é bem maior. A edição
  * ("editions") é a que combina com a busca, para a regra das palavras buscadas.
@@ -75,6 +76,11 @@ export function fonteDeLivrosDaOpenLibrary(email: string, tempoLimite = TEMPO_LI
 }
 
 /** Os livros em alta da semana na Open Library (QL-11). */
-export function emAltaDeLivrosDaOpenLibrary(_email: string, _tempoLimite = TEMPO_LIMITE): FonteDoEmAlta {
-  return async () => [];
+export function emAltaDeLivrosDaOpenLibrary(email: string, tempoLimite = TEMPO_LIMITE): FonteDoEmAlta {
+  return async () => {
+    const resposta = await pedirJson<{ works: LivroDaOpenLibrary[] }>(`${EM_ALTA}?limit=${PEDIDOS}`, {
+      headers: { "User-Agent": `QuestLog/0.1 (${email})`, accept: "application/json" },
+    }, tempoLimite);
+    return converterLivrosEmAltaDaOpenLibrary(resposta);
+  };
 }
