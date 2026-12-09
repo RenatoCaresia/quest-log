@@ -42,8 +42,12 @@ export function criarFontes(ambiente: AmbienteDaBusca): Fontes {
 
 /** Monta as quatro fontes do "Em alta" (QL-11). Sem a chave de uma fonte, só a fileira dela fica fora do ar. */
 export function criarFontesDoEmAlta(_ambiente: AmbienteDaBusca): FontesDoEmAlta {
-  const nada = async () => [];
-  return { filmes: nada, series: nada, jogos: nada, livros: nada };
+  return {
+    filmes: semChave("TMDB_READ_ACCESS_TOKEN"),
+    series: semChave("TMDB_READ_ACCESS_TOKEN"),
+    jogos: semChave("TWITCH_CLIENT_ID", "TWITCH_CLIENT_SECRET"),
+    livros: semChave("OPEN_LIBRARY_CONTACT_EMAIL"),
+  };
 }
 
 /** Registra no log do servidor por que uma fonte falhou; a tela só mostra "fora do ar". */
