@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { AcoesDoBacklog } from "@/lib/backlog/na-busca";
 import type { RespostaDaBusca } from "@/lib/busca/buscar";
 import type { PedirBusca } from "@/lib/busca/espera";
-import { BUSCA_DUNA } from "./resultados-de-teste";
+import { BUSCA_COM_14, BUSCA_DUNA } from "./resultados-de-teste";
 import { BuscarOTermoDoEndereco, TelaDeBusca } from "./TelaDeBusca";
 
 // As Server Actions de verdade não rodam aqui: cada teste passa um backlog de mentira.
@@ -270,5 +270,57 @@ describe("TelaDeBusca", () => {
     expect(await screen.findByText("Não deu para adicionar agora.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Adicionar Duna (filme) ao backlog" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeInTheDocument();
+  });
+
+  // A dica dos livros (docs/features/ql-02-busca.feature, "Quando aparece a dica dos livros").
+  it("telaDeBusca_SoFilmesENenhumLivro_DicaNoFimDaLista", async () => {
+    // Arrange: como "uma memória chamada império", que a Open Library não tem em português
+    const campo = desenhar(responde(BUSCA_COM_14));
+
+    // Act
+    await userEvent.type(campo, "uma memória chamada império");
+    const lista = await screen.findByRole("list", { name: "Fitas encontradas" });
+
+    // Assert: a dica vem depois da lista
+    const dica = screen.getByText("Não achou o livro? Busque pelo título original ou pelo nome do autor.");
+    expect(lista.compareDocumentPosition(dica) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("telaDeBusca_NenhumResultado_DicaAbaixoDaPrateleira", async () => {
+    // Arrange
+    const campo = desenhar(responde({ resultados: [], foraDoAr: [] }));
+
+    // Act
+    await userEvent.type(campo, "xyzxyz");
+    const prateleira = await screen.findByText("Nenhuma fita nessa prateleira");
+
+    // Assert
+    const dica = screen.getByText("Não achou o livro? Busque pelo título original ou pelo nome do autor.");
+    expect(prateleira.compareDocumentPosition(dica) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("telaDeBusca_ComLivros_SemADica", async () => {
+    // Arrange
+    const campo = desenhar(responde(BUSCA_DUNA));
+
+    // Act
+    await userEvent.type(campo, "duna");
+    await fitasNaLista();
+
+    // Assert
+    expect(screen.queryByText("Não achou o livro? Busque pelo título original ou pelo nome do autor.")).not.toBeInTheDocument();
+  });
+
+  it("telaDeBusca_OpenLibraryForaDoAr_SoOAvisoSemADica", async () => {
+    // Arrange
+    const campo = desenhar(responde({ resultados: BUSCA_DUNA.resultados.slice(0, 2), foraDoAr: ["livro"] }));
+
+    // Act
+    await userEvent.type(campo, "duna");
+    await fitasNaLista();
+
+    // Assert
+    expect(screen.getByText("Não conseguimos buscar livros agora. Mostrando o resto.")).toBeInTheDocument();
+    expect(screen.queryByText("Não achou o livro? Busque pelo título original ou pelo nome do autor.")).not.toBeInTheDocument();
   });
 });
