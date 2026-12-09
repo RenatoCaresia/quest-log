@@ -150,18 +150,20 @@ export function fonteDeSeriesDoTmdb(token: string, tempoLimite = TEMPO_LIMITE): 
 }
 
 /** Os filmes em alta da semana no TMDB, em português (QL-11). */
-export function emAltaDeFilmesDoTmdb(token: string, tempoLimite = TEMPO_LIMITE): FonteDoEmAlta {
-  return async () => converterFilmesEmAltaDoTmdb(await tendenciasDoTmdb<FilmeDoTmdb>("movie", token, tempoLimite));
+export function emAltaDeFilmesDoTmdb(token: string, tempoLimite = TEMPO_LIMITE, endereco = API): FonteDoEmAlta {
+  return async () =>
+    converterFilmesEmAltaDoTmdb(await tendenciasDoTmdb<FilmeDoTmdb>(`${endereco}/trending/movie/week`, token, tempoLimite));
 }
 
 /** As séries em alta da semana no TMDB, em português (QL-11). */
-export function emAltaDeSeriesDoTmdb(token: string, tempoLimite = TEMPO_LIMITE): FonteDoEmAlta {
-  return async () => converterSeriesEmAltaDoTmdb(await tendenciasDoTmdb<SerieDoTmdb>("tv", token, tempoLimite));
+export function emAltaDeSeriesDoTmdb(token: string, tempoLimite = TEMPO_LIMITE, endereco = API): FonteDoEmAlta {
+  return async () =>
+    converterSeriesEmAltaDoTmdb(await tendenciasDoTmdb<SerieDoTmdb>(`${endereco}/trending/tv/week`, token, tempoLimite));
 }
 
-function tendenciasDoTmdb<T>(tipo: "movie" | "tv", token: string, tempoLimite: number) {
+function tendenciasDoTmdb<T>(endereco: string, token: string, tempoLimite: number) {
   return pedirJson<{ results: T[] }>(
-    `${API}/trending/${tipo}/week?language=pt-BR`,
+    `${endereco}?language=pt-BR`,
     { headers: { Authorization: `Bearer ${token}`, accept: "application/json" } },
     tempoLimite,
   );

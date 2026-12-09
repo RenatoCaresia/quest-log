@@ -24,7 +24,6 @@ export type JogoDoIgdb = {
 export const TEMA_EROTICO = 42;
 
 const API = "https://api.igdb.com/v4/games";
-const POPULARIDADE = "https://api.igdb.com/v4/popularity_primitives";
 /** O tipo de popularidade "Want to Play" da IGDB (tests/fixtures/igdb/tipos-de-popularidade.json). */
 const QUERO_JOGAR = 2;
 /** Quantos jogos populares pedir: sobra espaço para os que a conversão tira. */
@@ -154,8 +153,15 @@ export function fonteDeJogosDoIgdb(chaves: ChavesDaTwitch, tempoLimite = TEMPO_L
 }
 
 /** Os jogos em alta: os mais marcados como "quero jogar" na IGDB (QL-11). */
-export function emAltaDeJogosDoIgdb(chaves: ChavesDaTwitch, tempoLimite = TEMPO_LIMITE): FonteDoEmAlta {
-  const token = guardarTokenDaTwitch(chaves, tempoLimite);
+export function emAltaDeJogosDoIgdb(
+  chaves: ChavesDaTwitch,
+  tempoLimite = TEMPO_LIMITE,
+  enderecos: { jogos?: string; token?: string } = {},
+): FonteDoEmAlta {
+  const jogosNoIgdb = enderecos.jogos ?? API;
+  // A popularidade fica ao lado dos jogos: .../v4/games vira .../v4/popularity_primitives.
+  const popularidade = new URL("popularity_primitives", jogosNoIgdb).toString();
+  const token = guardarTokenDaTwitch(chaves, tempoLimite, enderecos.token);
   return async () => {
     try {
       const pedir = async <T>(endereco: string, corpo: string) =>
@@ -165,14 +171,14 @@ export function emAltaDeJogosDoIgdb(chaves: ChavesDaTwitch, tempoLimite = TEMPO_
           body: corpo,
         }, tempoLimite);
       const populares = await pedir<PopularidadeDoIgdb[]>(
-        POPULARIDADE,
+        popularidade,
         `fields game_id,value; where popularity_type = ${QUERO_JOGAR}; sort value desc; limit ${POPULARES_PEDIDOS};`,
       );
       // Sem nenhum, a consulta "where id = ()" seria inválida: a fileira só some.
       if (populares.length === 0) return [];
       // A popularidade só traz o id de cada jogo: o nome e a capa vêm da segunda consulta.
       const jogos = await pedir<JogoDoIgdb[]>(
-        API,
+        jogosNoIgdb,
         [
           "fields name,first_release_date,cover.image_id,total_rating,total_rating_count,",
           "involved_companies.company.name,involved_companies.developer,game_type,version_parent,themes;",

@@ -17,6 +17,11 @@ function fontes(): FontesDoEmAlta {
     TWITCH_CLIENT_ID: process.env.TWITCH_CLIENT_ID,
     TWITCH_CLIENT_SECRET: process.env.TWITCH_CLIENT_SECRET,
     OPEN_LIBRARY_CONTACT_EMAIL: process.env.OPEN_LIBRARY_CONTACT_EMAIL,
+    // Só no ponta a ponta, para pedir às fontes falsas (playwright.config.ts).
+    TMDB_API_URL: process.env.TMDB_API_URL,
+    IGDB_API_URL: process.env.IGDB_API_URL,
+    TWITCH_TOKEN_URL: process.env.TWITCH_TOKEN_URL,
+    OPEN_LIBRARY_URL: process.env.OPEN_LIBRARY_URL,
   });
   return fontesDoServidor;
 }

@@ -49,15 +49,23 @@ export function criarFontes(ambiente: AmbienteDaBusca): Fontes {
 /** Monta as quatro fontes do "Em alta" (QL-11). Sem a chave de uma fonte, só a fileira dela fica fora do ar. */
 export function criarFontesDoEmAlta(ambiente: AmbienteDaBusca): FontesDoEmAlta {
   const { TMDB_READ_ACCESS_TOKEN, TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET, OPEN_LIBRARY_CONTACT_EMAIL } = ambiente;
+  const { TMDB_API_URL, IGDB_API_URL, TWITCH_TOKEN_URL, OPEN_LIBRARY_URL } = ambiente;
   return {
-    filmes: TMDB_READ_ACCESS_TOKEN ? emAltaDeFilmesDoTmdb(TMDB_READ_ACCESS_TOKEN) : semChave("TMDB_READ_ACCESS_TOKEN"),
-    series: TMDB_READ_ACCESS_TOKEN ? emAltaDeSeriesDoTmdb(TMDB_READ_ACCESS_TOKEN) : semChave("TMDB_READ_ACCESS_TOKEN"),
+    filmes: TMDB_READ_ACCESS_TOKEN
+      ? emAltaDeFilmesDoTmdb(TMDB_READ_ACCESS_TOKEN, undefined, TMDB_API_URL)
+      : semChave("TMDB_READ_ACCESS_TOKEN"),
+    series: TMDB_READ_ACCESS_TOKEN
+      ? emAltaDeSeriesDoTmdb(TMDB_READ_ACCESS_TOKEN, undefined, TMDB_API_URL)
+      : semChave("TMDB_READ_ACCESS_TOKEN"),
     jogos:
       TWITCH_CLIENT_ID && TWITCH_CLIENT_SECRET
-        ? emAltaDeJogosDoIgdb({ clientId: TWITCH_CLIENT_ID, clientSecret: TWITCH_CLIENT_SECRET })
+        ? emAltaDeJogosDoIgdb({ clientId: TWITCH_CLIENT_ID, clientSecret: TWITCH_CLIENT_SECRET }, undefined, {
+            jogos: IGDB_API_URL,
+            token: TWITCH_TOKEN_URL,
+          })
         : semChave(...oQueFaltaNaTwitch(ambiente)),
     livros: OPEN_LIBRARY_CONTACT_EMAIL
-      ? emAltaDeLivrosDaOpenLibrary(OPEN_LIBRARY_CONTACT_EMAIL)
+      ? emAltaDeLivrosDaOpenLibrary(OPEN_LIBRARY_CONTACT_EMAIL, undefined, OPEN_LIBRARY_URL)
       : semChave("OPEN_LIBRARY_CONTACT_EMAIL"),
   };
 }
