@@ -61,4 +61,23 @@ describe("verEmAlta", () => {
       foraDoAr: ["filme", "serie"],
     });
   });
+
+  it("verEmAlta_OpenLibrarySemNenhumLivro_SemFileiraESemAviso", async () => {
+    // Arrange
+    const fontes = fontesDeMentira({
+      filmes: [resultado("f1", "filme")],
+      series: [resultado("s1", "serie")],
+      jogos: [resultado("j1", "jogo")],
+      livros: [],
+    });
+
+    // Act
+    const resposta = await verEmAlta(fontes);
+
+    // Assert
+    expect({ midias: resposta.fileiras.map((fileira) => fileira.midia), foraDoAr: resposta.foraDoAr }).toEqual({
+      midias: ["filme", "serie", "jogo"],
+      foraDoAr: [],
+    });
+  });
 });
