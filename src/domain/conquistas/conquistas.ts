@@ -95,7 +95,8 @@ export type Placar = { atual: number; meta: number };
  * 10/12/2026). O do Maratonista conta as conclusões de hoje e dos 6 dias antes, no fuso.
  */
 export function placar(conquista: Conquista, historico: Historico, relogio: Relogio): Placar {
-  return { atual: 0, meta: 0 };
+  const filmes = historico.itens.filter((item) => item.status === "concluido" && item.midia === "filme").length;
+  return { atual: filmes, meta: 10 };
 }
 
 const porData = (a: string, b: string) => Date.parse(a) - Date.parse(b);
