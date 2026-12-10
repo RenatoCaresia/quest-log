@@ -35,3 +35,8 @@ export function problemaDaNovaQuest(nova: NovaSideQuest, ativas: number): Proble
 function noIntervalo(valor: number, minimo: number, maximo: number): boolean {
   return Number.isInteger(valor) && valor >= minimo && valor <= maximo;
 }
+
+/** A recompensa de uma quest: um número de XP, ou null quando é "a calcular" (qualquer mídia). */
+export function recompensaDaNovaQuest(_nova: Pick<NovaSideQuest, "midia" | "quantidade">): number | null {
+  return null;
+}

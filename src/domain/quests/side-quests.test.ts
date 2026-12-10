@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { problemaDaNovaQuest, type NovaSideQuest, type ProblemaDaNovaQuest } from "./side-quests";
+import { problemaDaNovaQuest, recompensaDaNovaQuest, type NovaSideQuest, type ProblemaDaNovaQuest } from "./side-quests";
 
 // Critérios em docs/features/ql-07-quests-e-metas.feature; regras em docs/regras-do-jogo.md.
 
@@ -81,5 +81,15 @@ describe("problemaDaNovaQuest", () => {
 
     // Assert
     expect(problema).toBe("quantidade");
+  });
+});
+
+describe("recompensaDaNovaQuest", () => {
+  it("recompensaDaNovaQuest_TresJogos_MetadeDoXpDosJogos", () => {
+    // Act
+    const recompensa = recompensaDaNovaQuest({ midia: "jogo", quantidade: 3 });
+
+    // Assert: 3 × 2.000 ÷ 2
+    expect(recompensa).toBe(3000);
   });
 });
