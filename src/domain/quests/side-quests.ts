@@ -3,6 +3,7 @@
 // cuja primeira conclusão caiu entre a criação e o fim do prazo, e o estado sai disso: como o XP,
 // a quest segue o estado atual dos itens. O banco faz a mesma conta, num gatilho
 // (supabase/migrations/…_side_quests.sql), e os dois são testados com os mesmos casos.
+import type { Relogio } from "@/domain/backlog/texto-do-status";
 import { xpDeConcluir } from "@/domain/progressao/xp";
 import type { Midia } from "@/lib/busca/resultado";
 
@@ -44,4 +45,9 @@ function noIntervalo(valor: number, minimo: number, maximo: number): boolean {
 export function recompensaDaNovaQuest(nova: Pick<NovaSideQuest, "midia" | "quantidade">): number | null {
   if (nova.midia === null) return null;
   return (xpDeConcluir(nova.midia) * nova.quantidade) / 2;
+}
+
+/** O último dia de uma quest criada agora, no fuso de quem usa ("2027-01-08"). */
+export function ultimoDiaDeUmaNovaQuest(_relogio: Relogio, _dias: number): string {
+  return "";
 }

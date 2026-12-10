@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { problemaDaNovaQuest, recompensaDaNovaQuest, type NovaSideQuest, type ProblemaDaNovaQuest } from "./side-quests";
+import { problemaDaNovaQuest, recompensaDaNovaQuest, ultimoDiaDeUmaNovaQuest, type NovaSideQuest, type ProblemaDaNovaQuest } from "./side-quests";
 
 // Critérios em docs/features/ql-07-quests-e-metas.feature; regras em docs/regras-do-jogo.md.
+const FUSO = "America/Sao_Paulo";
+// Nos exemplos do Gherkin, hoje é 10 de dezembro de 2026: meio-dia em São Paulo.
+const HOJE = { agora: new Date("2026-12-10T15:00:00.000Z"), fuso: FUSO };
 
 describe("problemaDaNovaQuest", () => {
   it("problemaDaNovaQuest_OnzeFilmes_Quantidade", () => {
@@ -107,5 +110,15 @@ describe("recompensaDaNovaQuest", () => {
 
     // Assert
     expect(recompensa).toBe(esperado);
+  });
+});
+
+describe("ultimoDiaDeUmaNovaQuest", () => {
+  it("ultimoDiaDeUmaNovaQuest_TrintaDiasEm10DeDezembro_8DeJaneiro", () => {
+    // Act
+    const ultimo = ultimoDiaDeUmaNovaQuest(HOJE, 30);
+
+    // Assert: hoje conta como o 1º dia
+    expect(ultimo).toBe("2027-01-08");
   });
 });
