@@ -139,9 +139,27 @@ Funcionalidade: Desbloquear conquistas por marcos
       Quando entro no Quest Log
       Então tenho o Primeiro Passo, de 2 de novembro, e o Cinéfilo I, de 3 de dezembro
       E ganho 500 XP por conquista
-      E o Início mostra "Você já tinha 2 conquistas", com "Ver no Perfil"
+      E o Início mostra "Você já tinha 2 conquistas" e "+1.000 XP", com as duas placas e "Ver no Perfil"
+      E o leitor de tela ouve "Você já tinha 2 conquistas, +1.000 XP: Primeiro Passo e Cinéfilo I"
+
+    Esquema do Cenário: O texto do aviso das retroativas
+      Dado que o acerto das conquistas me deu <quantas> retroativas
+      Quando abro o Início
+      Então o aviso diz "<titulo>" e "<xp>"
+
+      Exemplos:
+        | quantas | titulo                       | xp         |
+        | 1       | Você já tinha 1 conquista    | +500 XP    |
+        | 2       | Você já tinha 2 conquistas   | +1.000 XP  |
+        | 10      | Você já tinha 10 conquistas  | +5.000 XP  |
+
+    Cenário: Sem retroativas, sem aviso
+      Dado que desbloqueei o Primeiro Passo ao concluir Matrix, depois de as conquistas existirem
+      Quando abro o Início
+      Então o aviso das retroativas não aparece
 
     Cenário: O aviso das retroativas aparece uma vez só
-      Dado que vi o aviso "Você já tinha 2 conquistas"
+      Dado que o Início me mostrou o aviso "Você já tinha 2 conquistas"
       Quando volto ao Início ou entro de novo
       Então o aviso não aparece mais
+      E as duas conquistas continuam no Perfil
