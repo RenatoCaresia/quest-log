@@ -129,6 +129,8 @@ describe("quandoFoiCumprida", () => {
     ["Com10Notas_DataDa10aNota", avaliados(10), diaDeDezembro(10)],
     ["Com11Notas_DataDa10aNota", avaliados(11), diaDeDezembro(10)],
     ["Com9NotasE3ConcluidosSemNota_Null", [...avaliados(9), ...concluidos("serie", 3)], null],
+    // Os sem nota no começo da lista: contados por engano, o 10º seria uma das notas.
+    ["SemNotaNoComecoDaListaCom9Notas_Null", [...concluidos("serie", 1), ...avaliados(9)], null],
   ])("quandoFoiCumprida_Critico%s", (_caso, itens, esperado) => {
     // Act
     const quando = quandoFoiCumprida("critico", historicoCom(itens), FUSO);
