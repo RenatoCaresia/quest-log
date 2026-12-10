@@ -75,7 +75,7 @@ $$;
 -- Um filme diferente concluído ao meio-dia (UTC) de cada dia de dezembro da lista.
 create function pg_temp.concluidos_nos_dias(dias integer[]) returns void language plpgsql as $$
 begin
-  perform pg_temp.item_da_ana('filme', 100 + ordem, 'concluido', make_timestamptz(2026, 12, dia, 12, 0, 0, 'UTC'))
+  perform pg_temp.item_da_ana('filme', (100 + ordem)::integer, 'concluido', make_timestamptz(2026, 12, dia, 12, 0, 0, 'UTC'))
      from unnest(dias) with ordinality as lista (dia, ordem);
 end;
 $$;
