@@ -34,8 +34,22 @@ export type ItemParaConquistas = {
 /** O que a pessoa tem agora: os itens do backlog e quando completou cada side quest (QL-07). */
 export type Historico = { itens: readonly ItemParaConquistas[]; sideQuestsCompletadasEm: readonly string[] };
 
+/** As conquistas que contam as conclusões de uma mídia, e quantas pedem. */
+const CONTAGENS_POR_MIDIA: Partial<Record<Conquista, { midia: Midia; quantidade: number }>> = {
+  "cinefilo-1": { midia: "filme", quantidade: 10 },
+  "seriador-1": { midia: "serie", quantidade: 5 },
+  "leitor-1": { midia: "livro", quantidade: 5 },
+  "zerador-1": { midia: "jogo", quantidade: 5 },
+};
+
 /** Quando a conquista foi cumprida, pelas datas de agora; null se ainda não foi. */
 export function quandoFoiCumprida(conquista: Conquista, historico: Historico, fuso: string): string | null {
-  const conclusoes = historico.itens.filter((item) => item.status === "concluido").map((item) => item.statusDesde);
+  const concluidos = historico.itens.filter((item) => item.status === "concluido");
+  const contagem = CONTAGENS_POR_MIDIA[conquista];
+  if (contagem) {
+    const daMidia = concluidos.filter((item) => item.midia === contagem.midia).map((item) => item.statusDesde);
+    return daMidia.sort((a, b) => Date.parse(a) - Date.parse(b))[contagem.quantidade - 1] ?? null;
+  }
+  const conclusoes = concluidos.map((item) => item.statusDesde);
   return conclusoes.sort((a, b) => Date.parse(a) - Date.parse(b))[0] ?? null;
 }
