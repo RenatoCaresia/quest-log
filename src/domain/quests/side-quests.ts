@@ -103,7 +103,10 @@ export function andamentoDaQuest(quest: SideQuest, itens: readonly ItemParaQuest
   if (quest.desistidaEm !== null) return { estado: "desistida", placar, completadaEm: null, recompensa: recompensaDaNovaQuest(quest) };
   const ultimo = contados[quest.quantidade - 1];
   if (ultimo !== undefined) {
-    return { estado: "completada", placar, completadaEm: ultimo.primeiraConclusao, recompensa: recompensaDaNovaQuest(quest) };
+    // Com qualquer mídia, a recompensa é a metade da soma do XP dos itens que completaram a quest.
+    const completaram = contados.slice(0, quest.quantidade);
+    const recompensa = recompensaDaNovaQuest(quest) ?? completaram.reduce((soma, item) => soma + xpDeConcluir(item.midia), 0) / 2;
+    return { estado: "completada", placar, completadaEm: ultimo.primeiraConclusao, recompensa };
   }
   // Sem completar, o prazo vencido faz a quest falhar, sem perder XP.
   const estado = agora.getTime() >= Date.parse(quest.terminaEm) ? "falhou" : "ativa";
