@@ -7,6 +7,7 @@ import { BarraDeFitas } from "./BarraDeFitas";
 import { ChipDoPerfil, ChipDoPerfilCarregando } from "./ChipDoPerfil";
 import { EfeitoDeTroca } from "./EfeitoDeTroca";
 import { Estante } from "./Estante";
+import { GuardarOFuso } from "./GuardarOFuso";
 
 // Páginas de quem entrou (S1-02). Quem não entrou nem chega aqui: o proxy manda para /entrar.
 // Celular primeiro (S2-02): até 767 px a barra de fitas fica embaixo; a partir de 768 px
@@ -47,6 +48,7 @@ export default function LayoutDoApp({ children }: Readonly<{ children: ReactNode
         <main className="flex flex-1 flex-col px-6 pt-12 pb-[172px] md:px-10 md:pb-12">{children}</main>
       </EfeitoDeTroca>
       <BarraDeFitas />
+      <GuardarOFuso />
     </>
   );
 }
