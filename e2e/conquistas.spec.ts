@@ -9,6 +9,7 @@ import {
   mudarStatusPara,
   type ItemDaBuscaFalsa,
 } from "./apoio/backlog";
+import { tornarRetroativas } from "./apoio/banco";
 
 // As conquistas (QL-06): docs/features/ql-06-conquistas.feature. A busca é simulada; o status, o
 // XP e as conquistas gravam no Supabase local, e quem desbloqueia é o banco, num gatilho.
@@ -74,4 +75,37 @@ test("abandonar pela primeira vez desbloqueia o Desapego, sem XP da ação", asy
   await expect(aviso.locator(".aviso-de-xp-linha")).toHaveCount(0);
   await expect(aviso.getByRole("link", { name: "Ver no Perfil" })).toBeVisible();
   await semViolacoes(page);
+});
+
+test("quem já tinha conquistas vê o aviso no Início, uma vez só", async ({ page }) => {
+  test.slow();
+  const email = await contaComOsItens(page, [MATRIX, HADES]);
+  await page.goto(`/backlog/${MATRIX.id}`);
+  await esperarGravar(page, () => mudarStatusPara(page, "Concluído"));
+  await page.goto(`/backlog/${HADES.id}`);
+  await esperarGravar(page, () => mudarStatusPara(page, "Abandonado"));
+  // O Primeiro Passo e o Desapego viram retroativas, como as que o acerto deu a quem já usava o app.
+  tornarRetroativas(email);
+  const aviso = page.locator(".aviso-de-xp").filter({ hasText: "Você já tinha" });
+
+  await test.step("o Início mostra as duas, com o XP, as placas e o Ver no Perfil", async () => {
+    // Ao aparecer, o aviso conta como visto: espera o app avisar o servidor.
+    await esperarGravar(page, async () => {
+      await page.goto("/inicio");
+    });
+    await expect(aviso.getByText("Você já tinha 2 conquistas", { exact: true })).toBeVisible();
+    await expect(aviso.locator("p")).toHaveText("Você já tinha 2 conquistas, +1.000 XP: Primeiro Passo e Desapego");
+    await expect(aviso.locator(".placa")).toHaveCount(2);
+    await expect(aviso.getByRole("link", { name: "Ver no Perfil" })).toBeVisible();
+    await semViolacoes(page);
+  });
+
+  await test.step("na visita seguinte, o aviso some, e as duas continuam no Perfil", async () => {
+    await page.reload();
+    // 500 XP de Matrix e 1.000 das duas conquistas: o nível já chegou, e o aviso não.
+    await expect(page.getByText("500 / 2.000 XP até o nível 3")).toBeVisible();
+    await expect(page.getByText("Você já tinha")).toHaveCount(0);
+    await page.goto("/perfil");
+    await expect(page.getByRole("region", { name: "Conquistas" })).toContainText("2 de 10 desbloqueadas");
+  });
 });

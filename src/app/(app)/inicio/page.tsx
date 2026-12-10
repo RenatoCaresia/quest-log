@@ -6,10 +6,13 @@ import { Suspense } from "react";
 import { precisaDoPrimeiroAcesso } from "@/domain/conta/primeiro-acesso";
 import { contarBacklog, contarConcluidos, listarEmAndamento } from "@/lib/backlog/servidor";
 import { pulouOPrimeiroAcesso } from "@/lib/conta/primeiro-acesso";
+import { retroativasParaAvisar } from "@/lib/conquistas/servidor";
+import { avisoDasRetroativas } from "@/lib/conquistas/tela";
 import { EM_ANDAMENTO_NO_INICIO } from "@/lib/inicio/tela";
 import { xpTotal } from "@/lib/progressao/servidor";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { AvisoDaVolta } from "../backlog/AvisoDaVolta";
+import { AvisoDasRetroativas } from "./AvisoDasRetroativas";
 import { ContinueDeOndeParou } from "./ContinueDeOndeParou";
 import { NivelNoInicio } from "./NivelNoInicio";
 
@@ -39,20 +42,25 @@ async function InicioDeQuemEntrou() {
   const supabase = await criarClienteDoServidor();
   // getUser, e não getClaims: o "Agora não" muda os dados do usuário, e o token só traz os
   // dados novos quando é renovado. Ler do Supabase evita mandar a pessoa de volta.
-  const [{ data }, itens, concluidos, emAndamento, xp] = await Promise.all([
+  const [{ data }, itens, concluidos, emAndamento, xp, retroativas] = await Promise.all([
     supabase.auth.getUser(),
     contarBacklog(supabase),
     contarConcluidos(supabase),
     listarEmAndamento(supabase, EM_ANDAMENTO_NO_INICIO),
     xpTotal(supabase),
+    retroativasParaAvisar(supabase),
   ]);
   const pulou = pulouOPrimeiroAcesso(data.user?.user_metadata);
 
   // Se o banco não respondeu, o Início abre: melhor do que prender a pessoa num desvio.
   if (itens !== null && concluidos !== null && precisaDoPrimeiroAcesso({ itens, concluidos, pulou })) redirect("/primeiro-acesso");
 
+  // As conquistas que o acerto deu a quem já cumpria as regras, uma vez só (QL-06).
+  const aviso = avisoDasRetroativas(retroativas);
+
   return (
     <>
+      {aviso && <AvisoDasRetroativas aviso={aviso} />}
       {emAndamento === null ? (
         <p role="alert" className="aviso-da-busca m-0">
           Não deu para abrir o que está em andamento agora. Recarregue a página.

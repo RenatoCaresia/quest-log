@@ -51,10 +51,10 @@ const CONTADOR = ["1 de 3 · faltam 2", "2 de 3 · falta 1", "Pronto! Não falta
 /**
  * Uma conta nova com de um a três itens no backlog, adicionados pelo primeiro acesso, como em
  * contaComDunaEHades. Com três, o primeiro acesso termina, e o Início abre. A busca é
- * simulada; o adicionar grava de verdade no Supabase local.
+ * simulada; o adicionar grava de verdade no Supabase local. Devolve o e-mail da conta.
  */
 export async function contaComOsItens(page: Page, itens: ItemDaBuscaFalsa[]) {
-  await criarContaConfirmada(page, undefined, { primeiroAcesso: "ficar" });
+  const email = await criarContaConfirmada(page, undefined, { primeiroAcesso: "ficar" });
   await page.route("**/api/busca?**", (rota) => rota.fulfill({ json: { resultados: itens, foraDoAr: [] } }));
   await page.getByRole("searchbox", { name: "Filme, série, jogo ou livro" }).fill("duna");
   const fitas = page.getByRole("list", { name: "Fitas encontradas" });
@@ -63,6 +63,7 @@ export async function contaComOsItens(page: Page, itens: ItemDaBuscaFalsa[]) {
     await esperarGravar(page, () => fitas.getByRole("button", { name: `Adicionar ${item.titulo} (${midia}) ao backlog` }).click());
     await expect(page.getByText(CONTADOR[posicao])).toBeVisible();
   }
+  return email;
 }
 
 /**

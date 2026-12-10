@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CONQUISTAS, type Conquista } from "@/domain/conquistas/conquistas";
-import { CONQUISTAS_NA_TELA, conquistasNoPerfil, nomeDaConquista } from "./tela";
+import { avisoDasRetroativas, CONQUISTAS_NA_TELA, conquistasNoPerfil, nomeDaConquista } from "./tela";
 
 // Os nomes e as regras de docs/regras-do-jogo.md (Conquistas).
 describe("nomeDaConquista", () => {
@@ -78,5 +78,36 @@ describe("conquistasNoPerfil", () => {
 
     // Assert
     expect(conquistas.find((conquista) => conquista.conquista === "desapego")?.data).toBe("12 de março de 2025");
+  });
+});
+
+// Critérios "As conquistas retroativas" e "O texto do aviso das retroativas" de
+// docs/features/ql-06-conquistas.feature.
+describe("avisoDasRetroativas", () => {
+  it("avisoDasRetroativas_Nenhuma_SemAviso", () => {
+    // Act
+    const aviso = avisoDasRetroativas([]);
+
+    // Assert
+    expect(aviso).toBeNull();
+  });
+
+  it.each<[string, Conquista[], string, string, string]>([
+    ["Uma", ["desapego"], "Você já tinha 1 conquista", "+500 XP", "Desapego"],
+    ["DuasForaDeOrdem", ["cinefilo-1", "primeiro-passo"], "Você já tinha 2 conquistas", "+1.000 XP", "Primeiro Passo e Cinéfilo I"],
+    ["Tres", ["critico", "maratonista", "primeiro-passo"], "Você já tinha 3 conquistas", "+1.500 XP", "Primeiro Passo, Maratonista e Crítico"],
+    [
+      "Dez",
+      [...CONQUISTAS],
+      "Você já tinha 10 conquistas",
+      "+5.000 XP",
+      "Primeiro Passo, Maratonista, Cinéfilo I, Seriador I, Leitor I, Zerador I, Multiverso, Crítico, Missão Cumprida e Desapego",
+    ],
+  ])("avisoDasRetroativas_%s_OTituloOXpEOsNomes", (_caso, retroativas, titulo, xp, nomes) => {
+    // Act
+    const aviso = avisoDasRetroativas(retroativas);
+
+    // Assert: as placas vêm na ordem das regras do jogo
+    expect(aviso).toEqual({ titulo, xp, nomes, conquistas: CONQUISTAS.filter((conquista) => retroativas.includes(conquista)) });
   });
 });
