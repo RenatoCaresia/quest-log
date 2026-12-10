@@ -340,4 +340,24 @@ describe("andamentoDaQuest", () => {
     // Assert: (500 + 500 + 2.000) ÷ 2
     expect(andamento.recompensa).toBe(1500);
   });
+
+  it.each<[string, ItemParaQuests[], number | null]>([
+    ["Ativa_ACalcular", [item("jogo", "concluido", "2026-12-11T12:00:00.000Z")], null],
+    [
+      "QuatroItens_SoOsTresPrimeirosContam",
+      [
+        item("jogo", "concluido", "2026-12-14T12:00:00.000Z"),
+        item("filme", "concluido", "2026-12-11T12:00:00.000Z"),
+        item("serie", "concluido", "2026-12-12T12:00:00.000Z"),
+        item("livro", "concluido", "2026-12-13T12:00:00.000Z"),
+      ],
+      1750,
+    ],
+  ])("andamentoDaQuest_QualquerMidia%s", (_caso, itens, esperado) => {
+    // Act
+    const andamento = andamentoDaQuest({ ...TRES_JOGOS, midia: null }, itens, new Date("2026-12-20T12:00:00.000Z"));
+
+    // Assert: (500 + 1.500 + 1.500) ÷ 2, sem o jogo, que veio depois
+    expect(andamento.recompensa).toBe(esperado);
+  });
 });
