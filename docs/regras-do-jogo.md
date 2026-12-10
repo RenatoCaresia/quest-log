@@ -107,6 +107,11 @@ Os títulos abaixo são provisórios (ver "Para revisar depois").
 Cada conquista é desbloqueada uma única vez, com data. As regras dependem de conclusões, notas e quests, nunca de XP, para uma conquista não disparar outra em cadeia.
 
 - **Maratonista** usa uma janela móvel: 3 conclusões em quaisquer 7 dias corridos, contando o dia da conclusão. Entre a primeira e a terceira conclusão cabem no máximo 6 dias (ex.: dias 1, 4 e 7 valem; dias 1, 4 e 8 não). Os dias seguem o fuso do usuário. Decidido em 2026-12-01.
+- **Conquista desbloqueada fica para sempre**, com a data e os 500 XP, mesmo que a regra deixe de ser cumprida: desmarcar a conclusão ou tirar o item do backlog não a tranca de novo nem estorna o XP. Como cada conquista só é desbloqueada uma vez, isso não deixa acumular XP. Decidido em 2026-12-10.
+- **As contagens seguem o estado atual**, como o XP: o Cinéfilo I, o Seriador I, o Leitor I, o Zerador I e o Multiverso contam os itens concluídos agora, e o Crítico, os itens com nota agora. Um item concluído, desmarcado e concluído de novo conta uma vez. O Maratonista olha a data da conclusão atual de cada item, e itens diferentes. Decidido em 2026-12-10.
+- **Uma ação pode desbloquear mais de uma conquista** (o 10º filme que também é a 3ª conclusão da semana): cada uma dá os seus 500 XP.
+- **Retroativas:** quem já cumpria regras antes de as conquistas existirem ganha essas conquistas ao entrar, com os 500 XP de cada uma. A data é a do dia em que a regra foi cumprida, calculada pelas datas dos itens de agora (ex.: a do 10º filme concluído). Decidido em 2026-12-10.
+- **Missão Cumprida:** a regra entra com as outras conquistas (QL-06), mas ela só pode ser desbloqueada quando as side quests existirem (QL-07). Até lá, aparece trancada. Decidido em 2026-12-10.
 
 ## Side quests
 
