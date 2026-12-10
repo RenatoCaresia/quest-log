@@ -37,10 +37,11 @@ test("xp: concluir e dar a primeira nota dão XP, e desmarcar pede confirmação
     await conferirOChip(page, 1, "0");
   });
 
-  await test.step("concluir um livro dá 1.500 XP e leva ao nível 2", async () => {
+  // O primeiro livro concluído da conta também desbloqueia o Primeiro Passo (QL-06), com +500 XP.
+  await test.step("concluir o primeiro livro dá 1.500 XP e os 500 do Primeiro Passo, e leva ao nível 2", async () => {
     await esperarGravar(page, () => mudarStatusPara(page, "Concluído"));
-    await expect(avisoDeXp(page)).toHaveText("+1.500 XP, Você chegou ao nível 2");
-    await conferirOChip(page, 2, "1.500");
+    await expect(avisoDeXp(page)).toHaveText("+2.000 XP, Você chegou ao nível 2");
+    await conferirOChip(page, 2, "2.000");
     await semViolacoes(page);
   });
 
@@ -51,7 +52,7 @@ test("xp: concluir e dar a primeira nota dão XP, e desmarcar pede confirmação
     await esperarGravar(page, () => nota.getByRole("radio", { name: "3 estrelas", exact: true }).check());
     await expect(nota.getByRole("status")).toHaveText("Nota salva");
     await page.reload();
-    await conferirOChip(page, 2, "1.700");
+    await conferirOChip(page, 2, "2.200");
   });
 
   await test.step("desmarcar pergunta antes, com o XP que sai, e cancelar não muda nada", async () => {
@@ -67,10 +68,10 @@ test("xp: concluir e dar a primeira nota dão XP, e desmarcar pede confirmação
     await expect(page.getByRole("button", { name: "Desmarcar conclusão" })).toBeFocused();
     await expect(page.getByRole("article").getByText(/^Concluído · em \d/)).toBeVisible();
     await expect(nota.getByRole("radio", { name: "3 estrelas", exact: true })).toBeChecked();
-    await conferirOChip(page, 2, "1.700");
+    await conferirOChip(page, 2, "2.200");
   });
 
-  await test.step("confirmar estorna o XP da conclusão e o da nota, e volta ao nível 1", async () => {
+  await test.step("confirmar estorna o XP da conclusão e o da nota, e volta ao nível 1, mas o Primeiro Passo fica", async () => {
     await page.getByRole("button", { name: "Desmarcar conclusão" }).click();
     const pergunta = page.getByRole("dialog", { name: "Desmarcar conclusão" });
     await esperarGravar(page, () => pergunta.getByRole("button", { name: "Desmarcar", exact: true }).click());
@@ -78,7 +79,8 @@ test("xp: concluir e dar a primeira nota dão XP, e desmarcar pede confirmação
     await expect(page.getByRole("article").getByText(/^Lendo · desde \d/)).toBeVisible();
     await expect(nota).toHaveCount(0);
     await page.reload();
-    await conferirOChip(page, 1, "0");
+    // A conquista desbloqueada fica, com os 500 XP dela (decidido em 10/12/2026).
+    await conferirOChip(page, 1, "500");
   });
 
   await test.step("concluir de novo devolve o XP da conclusão, sem contar em dobro", async () => {
@@ -87,8 +89,9 @@ test("xp: concluir e dar a primeira nota dão XP, e desmarcar pede confirmação
     // O resultado aparece no lugar do botão, com o foco nele, e o leitor de tela ouve o XP.
     const resultado = page.getByRole("heading", { name: "Livro concluído" });
     await expect(resultado).toBeFocused();
+    // O Primeiro Passo não vem de novo: só os 1.500 XP do livro.
     await expect(resultado).toHaveAccessibleDescription("+1.500 XP, Você chegou ao nível 2");
     await page.reload();
-    await conferirOChip(page, 2, "1.500");
+    await conferirOChip(page, 2, "2.000");
   });
 });

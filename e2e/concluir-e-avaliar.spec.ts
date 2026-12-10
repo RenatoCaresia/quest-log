@@ -52,11 +52,13 @@ test("concluir: o filme é marcado como assistido, mostra o XP e a nota 4,5 fica
     await semViolacoes(page);
   });
 
-  await test.step("confirmar mostra Filme concluído e +500 XP no lugar do botão", async () => {
+  // A primeira conclusão da conta também desbloqueia o Primeiro Passo (QL-06): +500 do filme e +500
+  // da conquista.
+  await test.step("confirmar mostra Filme concluído e +1.000 XP no lugar do botão", async () => {
     await esperarGravar(page, () => page.getByRole("button", { name: "Marcar como assistido · +500 XP" }).click());
     const resultado = page.getByRole("heading", { name: "Filme concluído" });
     await expect(resultado).toBeFocused();
-    await expect(resultado).toHaveAccessibleDescription("+500 XP");
+    await expect(resultado).toHaveAccessibleDescription("+1.000 XP, Você chegou ao nível 2");
     await expect(nota(page).getByRole("status")).toHaveText("Opcional · a primeira nota dá +200 XP");
     await semViolacoes(page);
   });

@@ -111,6 +111,7 @@ Cada conquista é desbloqueada uma única vez, com data. As regras dependem de c
 - **As contagens seguem o estado atual**, como o XP: o Cinéfilo I, o Seriador I, o Leitor I, o Zerador I e o Multiverso contam os itens concluídos agora, e o Crítico, os itens com nota agora. Um item concluído, desmarcado e concluído de novo conta uma vez. O Maratonista olha a data da conclusão atual de cada item, e itens diferentes. Decidido em 2026-12-10.
 - **Uma ação pode desbloquear mais de uma conquista** (o 10º filme que também é a 3ª conclusão da semana): cada uma dá os seus 500 XP.
 - **Retroativas:** quem já cumpria regras antes de as conquistas existirem ganha essas conquistas ao entrar, com os 500 XP de cada uma. A data é a do dia em que a regra foi cumprida, calculada pelas datas dos itens de agora (ex.: a do 10º filme concluído). Decidido em 2026-12-10.
+- **O fuso de quem usa** fica guardado na conta: o app grava o do navegador quando a pessoa entra e quando ele muda. Até gravar, e nas conquistas retroativas, vale America/Sao_Paulo. Os prazos das side quests e das metas usam o mesmo fuso. Decidido em 2026-12-10.
 - **Missão Cumprida:** a regra entra com as outras conquistas (QL-06), mas ela só pode ser desbloqueada quando as side quests existirem (QL-07). Até lá, aparece trancada. Decidido em 2026-12-10.
 
 ## Side quests
