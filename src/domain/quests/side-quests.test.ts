@@ -324,4 +324,20 @@ describe("andamentoDaQuest", () => {
     // Assert
     expect(andamento.estado).toBe("desistida");
   });
+
+  it("andamentoDaQuest_QualquerMidiaCompletadaComDoisFilmesEUmJogo_MetadeDaSoma", () => {
+    // Arrange
+    const tresItens: SideQuest = { ...TRES_JOGOS, midia: null };
+    const itens = [
+      item("filme", "concluido", "2026-12-11T12:00:00.000Z"),
+      item("filme", "concluido", "2026-12-12T12:00:00.000Z"),
+      item("jogo", "concluido", "2026-12-13T12:00:00.000Z"),
+    ];
+
+    // Act
+    const andamento = andamentoDaQuest(tresItens, itens, new Date("2026-12-14T12:00:00.000Z"));
+
+    // Assert: (500 + 500 + 2.000) ÷ 2
+    expect(andamento.recompensa).toBe(1500);
+  });
 });
