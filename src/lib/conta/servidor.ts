@@ -1,6 +1,6 @@
 // A conta no banco (QL-06): por enquanto, só o fuso. Só roda no servidor, com a sessão dos
 // cookies; o banco deixa cada pessoa ler e gravar só a própria conta.
-import { FUSO_DO_SERVIDOR } from "@/lib/fuso";
+import { FUSO_PADRAO } from "./fuso";
 import type { criarClienteDoServidor } from "@/lib/supabase/servidor";
 
 type Cliente = Awaited<ReturnType<typeof criarClienteDoServidor>>;
@@ -9,7 +9,7 @@ type Cliente = Awaited<ReturnType<typeof criarClienteDoServidor>>;
 export async function fusoDaConta(supabase: Cliente): Promise<string> {
   const { data, error } = await supabase.from("contas").select("fuso").maybeSingle();
   if (error) console.error("[Conta] não deu para ler o fuso", { codigo: error.code });
-  return typeof data?.fuso === "string" ? data.fuso : FUSO_DO_SERVIDOR;
+  return typeof data?.fuso === "string" ? data.fuso : FUSO_PADRAO;
 }
 
 /**

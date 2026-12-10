@@ -2,6 +2,9 @@
 // conquistas seguem ele, e os prazos das quests (QL-07) também vão seguir. O app manda o fuso
 // do navegador a cada vez que abre; o banco confere de novo se ele existe.
 
+/** O fuso de quem ainda não tem um guardado, como o banco (fuso_da_conta). */
+export const FUSO_PADRAO = "America/Sao_Paulo";
+
 /** Um nome de fuso que o navegador e o servidor conhecem, como "America/Sao_Paulo". */
 export function fusoValido(fuso: unknown): fuso is string {
   if (typeof fuso !== "string" || fuso.length === 0 || fuso.length > 64) return false;
