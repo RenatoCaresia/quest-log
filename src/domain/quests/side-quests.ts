@@ -11,7 +11,27 @@ export type NovaSideQuest = { midia: Midia | null; quantidade: number; dias: num
 /** O que impede criar a quest: a quantidade, o prazo ou o limite de quests ativas. */
 export type ProblemaDaNovaQuest = "quantidade" | "prazo" | "limite";
 
-/** O que impede criar a quest, ou null se ela pode ser criada. */
-export function problemaDaNovaQuest(_nova: NovaSideQuest, _ativas: number): ProblemaDaNovaQuest | null {
+/** A quantidade de itens de uma quest vai de 1 a 10. */
+export const QUANTIDADE_DA_QUEST = { minima: 1, maxima: 10 } as const;
+
+/** O prazo vai de 1 a 90 dias, e hoje conta como o 1º dia (decidido em 10/12/2026). */
+export const PRAZO_DA_QUEST = { minimo: 1, maximo: 90 } as const;
+
+/** No máximo 3 quests ativas ao mesmo tempo. O limite vale para criar (decidido em 10/12/2026). */
+export const QUESTS_ATIVAS_NO_MAXIMO = 3;
+
+/**
+ * O que impede criar a quest, ou null se ela pode ser criada. O limite vem primeiro: com 3
+ * quests ativas, não adianta acertar a quantidade nem o prazo.
+ */
+export function problemaDaNovaQuest(nova: NovaSideQuest, ativas: number): ProblemaDaNovaQuest | null {
+  if (ativas >= QUESTS_ATIVAS_NO_MAXIMO) return "limite";
+  if (!noIntervalo(nova.quantidade, QUANTIDADE_DA_QUEST.minima, QUANTIDADE_DA_QUEST.maxima)) return "quantidade";
+  if (!noIntervalo(nova.dias, PRAZO_DA_QUEST.minimo, PRAZO_DA_QUEST.maximo)) return "prazo";
   return null;
+}
+
+/** Um número inteiro entre o mínimo e o máximo, os dois incluídos. */
+function noIntervalo(valor: number, minimo: number, maximo: number): boolean {
+  return Number.isInteger(valor) && valor >= minimo && valor <= maximo;
 }
