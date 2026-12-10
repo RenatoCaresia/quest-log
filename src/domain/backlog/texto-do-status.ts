@@ -7,17 +7,21 @@ export type StatusComData = { status: StatusDoItem; midia: Midia; desde: Date };
 export type Relogio = { agora: Date; fuso: string };
 
 export function textoDoStatus(item: StatusComData, relogio: Relogio): string {
-  const ano = (quando: Date) => new Intl.DateTimeFormat("pt-BR", { timeZone: relogio.fuso, year: "numeric" }).format(quando);
-  const outroAno = ano(item.desde) !== ano(relogio.agora);
-  const data = new Intl.DateTimeFormat("pt-BR", {
+  // Concluir e abandonar acontecem num dia ("em"); os outros status continuam ("desde").
+  const preposicao = item.status === "concluido" || item.status === "abandonado" ? "em" : "desde";
+  return `${nomeDoStatus(item.status, item.midia)} · ${preposicao} ${dataNoFuso(item.desde, relogio)}`;
+}
+
+/** "12 de novembro" no fuso de quem usa, com o ano só quando não é o de agora; "1º de" no dia 1. */
+export function dataNoFuso(quando: Date, relogio: Relogio): string {
+  const ano = (instante: Date) => new Intl.DateTimeFormat("pt-BR", { timeZone: relogio.fuso, year: "numeric" }).format(instante);
+  const outroAno = ano(quando) !== ano(relogio.agora);
+  return new Intl.DateTimeFormat("pt-BR", {
     timeZone: relogio.fuso,
     day: "numeric",
     month: "long",
     ...(outroAno ? { year: "numeric" } : {}),
   })
-    .format(item.desde)
+    .format(quando)
     .replace(/^1 de/, "1º de");
-  // Concluir e abandonar acontecem num dia ("em"); os outros status continuam ("desde").
-  const preposicao = item.status === "concluido" || item.status === "abandonado" ? "em" : "desde";
-  return `${nomeDoStatus(item.status, item.midia)} · ${preposicao} ${data}`;
 }
