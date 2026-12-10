@@ -47,9 +47,12 @@ export function quandoFoiCumprida(conquista: Conquista, historico: Historico, fu
   const concluidos = historico.itens.filter((item) => item.status === "concluido");
   const contagem = CONTAGENS_POR_MIDIA[conquista];
   if (contagem) {
-    const daMidia = concluidos.filter((item) => item.midia === contagem.midia).map((item) => item.statusDesde);
-    return daMidia.sort((a, b) => Date.parse(a) - Date.parse(b))[contagem.quantidade - 1] ?? null;
+    return enesima(concluidos.filter((item) => item.midia === contagem.midia).map((item) => item.statusDesde), contagem.quantidade);
   }
-  const conclusoes = concluidos.map((item) => item.statusDesde);
-  return conclusoes.sort((a, b) => Date.parse(a) - Date.parse(b))[0] ?? null;
+  return enesima(concluidos.map((item) => item.statusDesde), 1);
+}
+
+/** A n-ésima data mais antiga (1 é a mais antiga): quando a contagem chegou a n. null se não chegou. */
+function enesima(datas: readonly string[], n: number): string | null {
+  return [...datas].sort((a, b) => Date.parse(a) - Date.parse(b))[n - 1] ?? null;
 }
