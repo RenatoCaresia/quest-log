@@ -34,38 +34,37 @@ export type ItemParaConquistas = {
 /** O que a pessoa tem agora: os itens do backlog e quando completou cada side quest (QL-07). */
 export type Historico = { itens: readonly ItemParaConquistas[]; sideQuestsCompletadasEm: readonly string[] };
 
-/** As conquistas que contam as conclusões de uma mídia, e quantas pedem. */
-const CONTAGENS_POR_MIDIA: Partial<Record<Conquista, { midia: Midia; quantidade: number }>> = {
-  "cinefilo-1": { midia: "filme", quantidade: 10 },
-  "seriador-1": { midia: "serie", quantidade: 5 },
-  "leitor-1": { midia: "livro", quantidade: 5 },
-  "zerador-1": { midia: "jogo", quantidade: 5 },
-};
+const MIDIAS: readonly Midia[] = ["filme", "serie", "livro", "jogo"];
 
 /** Quando a conquista foi cumprida, pelas datas de agora; null se ainda não foi. */
 export function quandoFoiCumprida(conquista: Conquista, historico: Historico, fuso: string): string | null {
-  const concluidos = historico.itens.filter((item) => item.status === "concluido");
-  if (conquista === "desapego") {
-    return enesima(historico.itens.filter((item) => item.status === "abandonado").map((item) => item.statusDesde), 1);
+  // As datas das conclusões de agora, de todas as mídias ou de uma.
+  const conclusoes = (midia?: Midia) =>
+    historico.itens.filter((item) => item.status === "concluido" && (midia === undefined || item.midia === midia)).map((item) => item.statusDesde);
+
+  switch (conquista) {
+    case "cinefilo-1":
+      return enesima(conclusoes("filme"), 10);
+    case "seriador-1":
+      return enesima(conclusoes("serie"), 5);
+    case "leitor-1":
+      return enesima(conclusoes("livro"), 5);
+    case "zerador-1":
+      return enesima(conclusoes("jogo"), 5);
+    case "multiverso": {
+      const primeiras = MIDIAS.map((midia) => enesima(conclusoes(midia), 1));
+      return primeiras.includes(null) ? null : enesima(primeiras as string[], MIDIAS.length);
+    }
+    case "critico":
+      return enesima(historico.itens.flatMap((item) => (item.avaliadoEm === null ? [] : [item.avaliadoEm])), 10);
+    case "missao-cumprida":
+      return enesima(historico.sideQuestsCompletadasEm, 1);
+    case "desapego":
+      return enesima(historico.itens.filter((item) => item.status === "abandonado").map((item) => item.statusDesde), 1);
+    case "primeiro-passo":
+    case "maratonista":
+      return enesima(conclusoes(), 1);
   }
-  if (conquista === "missao-cumprida") {
-    return enesima(historico.sideQuestsCompletadasEm, 1);
-  }
-  if (conquista === "critico") {
-    return enesima(historico.itens.flatMap((item) => (item.avaliadoEm === null ? [] : [item.avaliadoEm])), 10);
-  }
-  if (conquista === "multiverso") {
-    const primeiros = (["filme", "serie", "livro", "jogo"] as const).map((midia) =>
-      enesima(concluidos.filter((item) => item.midia === midia).map((item) => item.statusDesde), 1),
-    );
-    if (primeiros.includes(null)) return null;
-    return enesima(primeiros as string[], 4);
-  }
-  const contagem = CONTAGENS_POR_MIDIA[conquista];
-  if (contagem) {
-    return enesima(concluidos.filter((item) => item.midia === contagem.midia).map((item) => item.statusDesde), contagem.quantidade);
-  }
-  return enesima(concluidos.map((item) => item.statusDesde), 1);
 }
 
 /** A n-ésima data mais antiga (1 é a mais antiga): quando a contagem chegou a n. null se não chegou. */
