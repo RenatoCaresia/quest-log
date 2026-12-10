@@ -20,7 +20,7 @@ describe("avisoDeXp", () => {
     const aviso = avisoDeXp(antes, depois);
 
     // Assert
-    expect(aviso).toEqual({ xp, nivel });
+    expect(aviso).toEqual({ xp, nivel, conquistas: [] });
   });
 
   it("avisoDeXp_XpNaoMudou_SemAviso", () => {

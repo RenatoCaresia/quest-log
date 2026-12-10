@@ -6,6 +6,7 @@ import { darNotaAoItem, mudarStatusDoItem } from "@/lib/backlog/acoes";
 import { gravarNaFicha } from "@/lib/backlog/gravacoes";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
 import type { Midia } from "@/lib/busca/resultado";
+import { frasesDoAviso } from "@/lib/progressao/tela";
 import { TextoDoXp, useConclusao, type ConclusaoDeAgora } from "./AvisoDeXp";
 import { DarNota } from "./DarNota";
 
@@ -83,7 +84,7 @@ function ResultadoDeConcluir({ midia, conclusao }: { midia: Midia; conclusao: Co
         <>
           <TextoDoXp aviso={aviso} />
           <span id={idDoXp} hidden>
-            {[aviso.xp, aviso.nivel].filter(Boolean).join(", ")}
+            {frasesDoAviso(aviso)}
           </span>
         </>
       )}

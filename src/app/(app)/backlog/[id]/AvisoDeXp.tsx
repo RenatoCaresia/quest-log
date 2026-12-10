@@ -1,8 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { PlacaDeConquista } from "@/components/PlacaDeConquista";
+import type { Conquista } from "@/domain/conquistas/conquistas";
 import type { MudancaDeXp } from "@/lib/progressao/servidor";
-import { avisoDeXp, type AvisoDeXp } from "@/lib/progressao/tela";
+import { avisoDeXp, textoDaConquistaDesbloqueada, XP_DE_CADA_CONQUISTA, type AvisoDeXp } from "@/lib/progressao/tela";
 
 const MostrarXp = createContext<(xp: MudancaDeXp) => void>(() => {});
 
@@ -40,13 +43,13 @@ export function AvisoDeXpDaPagina({ children }: { children: ReactNode }) {
   const [aviso, setAviso] = useState<AvisoDeXp | null>(null);
   const [conclusao, setConclusao] = useState<ConclusaoDeAgora | null>(null);
   const mostrar = useCallback((xp: MudancaDeXp) => {
-    setAviso(avisoDeXp(xp.antes, xp.depois));
+    setAviso(avisoDeXp(xp.antes, xp.depois, xp.conquistas));
     // Uma mudança pela lista (desmarcar, concluir de Quero) é a mais nova: a de antes sai.
     setConclusao(null);
   }, []);
   const mostrarConclusao = useCallback((xp?: MudancaDeXp) => {
     setAviso(null);
-    setConclusao({ aviso: xp ? avisoDeXp(xp.antes, xp.depois) : null });
+    setConclusao({ aviso: xp ? avisoDeXp(xp.antes, xp.depois, xp.conquistas) : null });
   }, []);
   const valorDaConclusao = useMemo(() => ({ conclusao, mostrarConclusao }), [conclusao, mostrarConclusao]);
 
@@ -60,17 +63,50 @@ export function AvisoDeXpDaPagina({ children }: { children: ReactNode }) {
   );
 }
 
-/** "+1.500 XP" e, se o nível mudou, "Você chegou ao nível 2". */
+/**
+ * "+1.500 XP" e, se o nível mudou, "Você chegou ao nível 2". Embaixo, cada conquista que a ação
+ * desbloqueou, com a placa e os seus +500 XP, e o link para o Perfil (QL-06).
+ */
 export function TextoDoXp({ aviso }: { aviso: AvisoDeXp }) {
   return (
-    <p className="aviso-de-xp" data-sinal={aviso.xp.startsWith("+") ? "ganhou" : "perdeu"}>
-      <strong className="aviso-de-xp-numero">{aviso.xp}</strong>
-      {/* A vírgula escondida separa as duas partes para o leitor de tela. */}
-      {aviso.nivel && (
-        <span>
-          <span className="sr-only">,</span> {aviso.nivel}
-        </span>
+    <div className="aviso-de-xp" data-sinal={aviso.xp?.startsWith("−") ? "perdeu" : "ganhou"}>
+      {(aviso.xp || aviso.nivel) && (
+        <p className="aviso-de-xp-linha">
+          {aviso.xp && <strong className="aviso-de-xp-numero">{aviso.xp}</strong>}
+          {/* A vírgula escondida separa as duas partes para o leitor de tela. */}
+          {aviso.nivel && (
+            <span>
+              {aviso.xp && <span className="sr-only">,</span>} {aviso.nivel}
+            </span>
+          )}
+        </p>
       )}
-    </p>
+      {aviso.conquistas.length > 0 && <ConquistasDoAviso conquistas={aviso.conquistas} />}
+    </div>
+  );
+}
+
+/** "Conquista desbloqueada: Primeiro Passo · +500 XP", com a placa, e o "Ver no Perfil". */
+function ConquistasDoAviso({ conquistas }: { conquistas: Conquista[] }) {
+  return (
+    <>
+      <ul className="aviso-de-conquistas">
+        {conquistas.map((conquista) => (
+          <li key={conquista} className="aviso-de-conquista">
+            <PlacaDeConquista conquista={conquista} desbloqueada pequena />
+            <span>
+              {textoDaConquistaDesbloqueada(conquista)}
+              {/* O ponto é só para os olhos; o leitor de tela ouve uma vírgula. */}
+              <span aria-hidden="true"> · </span>
+              <span className="sr-only">, </span>
+              <strong>{XP_DE_CADA_CONQUISTA}</strong>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <Link href="/perfil" className="aviso-de-conquistas-link">
+        Ver no Perfil
+      </Link>
+    </>
   );
 }

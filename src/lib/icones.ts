@@ -28,6 +28,13 @@ export const icones = {
   coracao: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z",
   // A seta para baixo dos botões que abrem uma lista.
   abrir: "M6 9l6 6 6-6",
+  // As placas das conquistas (QL-06), do wireframe do Perfil: a bandeira do Primeiro Passo, o
+  // raio do Maratonista, a estrela do Crítico, o mapa da Missão Cumprida e a porta do Desapego.
+  bandeira: "M5 21V4M5 4h11l-2 4 2 4H5",
+  raio: "M13 2L4 14h7l-1 8 9-12h-7z",
+  estrela: "M12 3l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.3 6.3 20.5l1.2-6.4L2.8 9.7l6.4-.8z",
+  mapa: "M9 4L4 6v14l5-2 6 2 5-2V4l-5 2zM9 4v14M15 6v14",
+  porta: "M3 21h18M6 21V3h8v18M14 3l5 2v16M11 12v.01",
 } as const;
 
 export type NomeDoIcone = keyof typeof icones;
