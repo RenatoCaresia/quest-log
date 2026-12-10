@@ -63,7 +63,18 @@ export function frasesDoAviso(aviso: AvisoDeXp): string {
   return [aviso.xp, aviso.nivel, ...quests, ...conquistas].filter(Boolean).join(", ");
 }
 
-/** A pergunta antes de desmarcar a conclusão, com o XP que o item deixa de valer. */
-export function perguntaDeDesmarcar(item: EstadoDoItem): string {
-  return `Desmarcar a conclusão tira ${xpDoItem(item).toLocaleString("pt-BR")} XP.`;
+const DA_MIDIA: Record<EstadoDoItem["midia"], string> = { filme: "do filme", serie: "da série", livro: "do livro", jogo: "do jogo" };
+
+/**
+ * A pergunta antes de desmarcar a conclusão, com o XP que sai: o do item e o das quests que ele
+ * completou e que seriam desfeitas (decidido em 10/12/2026). "Desmarcar a conclusão tira 1.000
+ * XP: 500 do filme e 500 da quest "Concluir 2 filmes em 7 dias"."
+ */
+export function perguntaDeDesmarcar(item: EstadoDoItem, quests: readonly QuestCompletada[] = []): string {
+  const xp = (valor: number) => valor.toLocaleString("pt-BR");
+  const doItem = xpDoItem(item);
+  if (quests.length === 0) return `Desmarcar a conclusão tira ${xp(doItem)} XP.`;
+  const dasQuests = quests.reduce((soma, quest) => soma + quest.xp, 0);
+  const deOnde = quests.length === 1 ? `da quest "${quests[0].titulo}"` : `de ${quests.length} quests`;
+  return `Desmarcar a conclusão tira ${xp(doItem + dasQuests)} XP: ${xp(doItem)} ${DA_MIDIA[item.midia]} e ${xp(dasQuests)} ${deOnde}.`;
 }

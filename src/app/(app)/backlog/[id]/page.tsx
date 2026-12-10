@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense, type CSSProperties } from "react";
 import { buscarItem } from "@/lib/backlog/servidor";
+import { questsDesfeitasAoDesmarcar } from "@/lib/quests/servidor";
 import { detalheDaCapa } from "@/lib/busca/tela";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { CapaVhs } from "../../busca/CapaVhs";
@@ -47,12 +48,15 @@ export default function PaginaDoItem({ params }: PageProps<"/backlog/[id]">) {
 async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "params">) {
   await connection();
   const { id } = await params;
-  const item = await buscarItem(await criarClienteDoServidor(), id);
+  const supabase = await criarClienteDoServidor();
+  const item = await buscarItem(supabase, id);
   if (item === "falhou") {
     return <p role="alert" className="aviso-da-busca m-0">Não deu para abrir o item agora. Recarregue a página.</p>;
   }
   if (!item) notFound();
 
+  // Concluído, desmarcar pode desfazer quests: a pergunta conta o XP delas (QL-07).
+  const questsDesfeitas = item.status === "concluido" ? await questsDesfeitasAoDesmarcar(supabase, item.id, new Date()) : [];
   const info = INFO_DAS_MIDIAS[item.midia];
   const detalhe = detalheDaCapa(item);
   return (
@@ -92,7 +96,7 @@ async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "pa
           {/* Em andamento, o "Marcar como …", que pergunta antes; concluído, a nota, opcional
               (docs/features/ql-04-concluir-e-avaliar.feature). */}
           <ConcluirEAvaliar item={item} />
-          <MudarStatus item={item} />
+          <MudarStatus item={item} questsDesfeitas={questsDesfeitas} />
         </AvisoDeXpDaPagina>
       </div>
     </article>

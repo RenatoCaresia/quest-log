@@ -2,19 +2,24 @@
 // a cada pessoa só as próprias quests, itens e eventos de XP. Quem dá e estorna a recompensa é o
 // próprio banco, num gatilho (supabase/migrations/20261210200000_side_quests.sql); a tela faz a
 // mesma conta do andamento, pelas regras de src/domain/quests/side-quests.ts.
-import { andamentoDaQuest, type ItemParaQuests } from "@/domain/quests/side-quests";
+import { andamentoDaQuest, xpQueAQuestPerde, type ItemParaQuests, type SideQuest } from "@/domain/quests/side-quests";
 import type { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { tituloDaQuest, type QuestCompletada, type QuestDeQuemEntrou } from "./tela";
 
 type Cliente = Awaited<ReturnType<typeof criarClienteDoServidor>>;
 
-/** As side quests de quem entrou, com o andamento no instante dado. null se o banco não respondeu. */
-export async function questsDeQuemEntrou(supabase: Cliente, agora: Date): Promise<QuestDeQuemEntrou[] | null> {
+type ItemComId = ItemParaQuests & { idNaFonte: string };
+type QuestDoBanco = { id: string; midia: QuestDeQuemEntrou["midia"]; quantidade: number; dias: number; terminaEm: string; quest: SideQuest };
+
+/**
+ * As quests e os itens de quem entrou, como as regras pedem. A primeira conclusão de cada item é
+ * o primeiro XP de conclusão dele: desmarcar e concluir de novo, ou tirar e adicionar de novo,
+ * não mudam essa data. null se o banco não respondeu.
+ */
+async function lerQuestsEItens(supabase: Cliente): Promise<{ quests: QuestDoBanco[]; itens: ItemComId[] } | null> {
   const [quests, itens, conclusoes] = await Promise.all([
-    supabase.from("side_quests").select("id, midia, quantidade, dias, criada_em, termina_em, desistida_em"),
+    supabase.from("side_quests").select("id, midia, quantidade, dias, criada_em, termina_em, desistida_em").order("criada_em"),
     supabase.from("itens_do_backlog").select("id_na_fonte, midia, status"),
-    // A primeira conclusão de cada item é o primeiro XP de conclusão dele: desmarcar e concluir
-    // de novo, ou tirar e adicionar de novo, não mudam essa data.
     supabase.from("eventos_de_xp").select("id_na_fonte, criado_em").eq("motivo", "conclusao").gt("xp", 0),
   ]);
   const erro = quests.error ?? itens.error ?? conclusoes.error;
@@ -28,29 +33,49 @@ export async function questsDeQuemEntrou(supabase: Cliente, agora: Date): Promis
     const antes = primeira.get(evento.id_na_fonte);
     if (antes === undefined || Date.parse(em) < Date.parse(antes)) primeira.set(evento.id_na_fonte, em);
   }
-  const paraQuests: ItemParaQuests[] = (itens.data ?? []).map((item) => ({
-    midia: item.midia,
-    status: item.status,
-    primeiraConclusao: primeira.get(item.id_na_fonte) ?? null,
-  }));
-  return (quests.data ?? []).map((quest) => ({
-    id: quest.id,
-    midia: quest.midia,
-    quantidade: quest.quantidade,
-    dias: quest.dias,
-    terminaEm: String(quest.termina_em),
-    andamento: andamentoDaQuest(
-      {
+  return {
+    quests: (quests.data ?? []).map((quest) => ({
+      id: quest.id,
+      midia: quest.midia,
+      quantidade: quest.quantidade,
+      dias: quest.dias,
+      terminaEm: String(quest.termina_em),
+      quest: {
         midia: quest.midia,
         quantidade: quest.quantidade,
         criadaEm: String(quest.criada_em),
         terminaEm: String(quest.termina_em),
         desistidaEm: quest.desistida_em === null ? null : String(quest.desistida_em),
       },
-      paraQuests,
-      agora,
-    ),
-  }));
+    })),
+    itens: (itens.data ?? []).map((item) => ({
+      idNaFonte: item.id_na_fonte,
+      midia: item.midia,
+      status: item.status,
+      primeiraConclusao: primeira.get(item.id_na_fonte) ?? null,
+    })),
+  };
+}
+
+/** As side quests de quem entrou, com o andamento no instante dado. null se o banco não respondeu. */
+export async function questsDeQuemEntrou(supabase: Cliente, agora: Date): Promise<QuestDeQuemEntrou[] | null> {
+  const lido = await lerQuestsEItens(supabase);
+  if (lido === null) return null;
+  return lido.quests.map(({ quest, ...resto }) => ({ ...resto, andamento: andamentoDaQuest(quest, lido.itens, agora) }));
+}
+
+/**
+ * As quests que desmarcar a conclusão do item desfaria, com o XP que cada uma perde, para a
+ * pergunta antes de desmarcar (decidido em 10/12/2026). Sem resposta do banco, nenhuma: a
+ * pergunta fica só com o XP do item.
+ */
+export async function questsDesfeitasAoDesmarcar(supabase: Cliente, idNaFonte: string, agora: Date): Promise<QuestCompletada[]> {
+  const lido = await lerQuestsEItens(supabase);
+  if (lido === null) return [];
+  const depois = lido.itens.map((item) => (item.idNaFonte === idNaFonte ? { ...item, status: "em_andamento" as const } : item));
+  return lido.quests
+    .map(({ quest, ...resto }) => ({ titulo: tituloDaQuest(resto), xp: xpQueAQuestPerde(quest, lido.itens, depois, agora) }))
+    .filter((quest) => quest.xp > 0);
 }
 
 /** O XP que cada quest de quem entrou já deu, pelo id da quest. null se o banco não respondeu. */
