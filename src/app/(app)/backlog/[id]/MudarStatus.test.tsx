@@ -124,6 +124,25 @@ describe("MudarStatus, desmarcar a conclusão", () => {
     expect(mudar).not.toHaveBeenCalled();
   });
 
+  it("mudarStatus_DesmarcarDesfariaUmaQuest_APerguntaContaOXpDela", async () => {
+    // Arrange: Duna completou "Concluir 2 livros em 14 dias" (docs/features/ql-07-quests-e-metas.feature)
+    render(
+      <AvisoDeXpDaPagina>
+        <MudarStatus
+          item={{ id: "ol-OL893415W", status: "concluido", midia: "livro", nota: null }}
+          questsDesfeitas={[{ titulo: "Concluir 2 livros em 14 dias", xp: 1500 }]}
+          mudar={vi.fn()}
+        />
+      </AvisoDeXpDaPagina>,
+    );
+
+    // Act
+    const pergunta = await pedirParaDesmarcar();
+
+    // Assert
+    expect(pergunta).toHaveAccessibleDescription("Desmarcar a conclusão tira 3.000 XP: 1.500 do livro e 1.500 da quest \"Concluir 2 livros em 14 dias\".");
+  });
+
   it("mudarStatus_CancelaADesmarcacao_FechaSemMudar", async () => {
     // Arrange
     const { mudar } = desenhar("concluido", {}, 8);
@@ -181,6 +200,26 @@ describe("MudarStatus, o aviso de XP", () => {
     const regiao = conquista.closest("[role=status]");
     expect(regiao).toHaveTextContent(/^Você chegou ao nível 2Conquista desbloqueada: Desapego · , \+500 XPVer no Perfil$/);
     expect(within(conquista).getByText("·")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("mudarStatus_ConcluiECompletaUmaQuest_AvisaAQuestComOVerEmQuests", async () => {
+    // Arrange: 500 de Duna, 500 da quest e 500 da Missão Cumprida (docs/features/ql-07-quests-e-metas.feature)
+    desenhar("quero", {
+      xp: { antes: 3500, depois: 5000, conquistas: ["missao-cumprida"], quests: [{ titulo: "Concluir 2 filmes em 7 dias", xp: 500 }] },
+    });
+    const lista = await abrirALista();
+
+    // Act
+    await userEvent.click(lista.getByRole("button", { name: "Concluído" }));
+
+    // Assert: o número é o XP do filme; a quest e a conquista vêm embaixo, cada uma com o seu
+    const quest = (await screen.findByText(/^Quest completada/)).closest("li") as HTMLElement;
+    expect(quest).toHaveTextContent("Quest completada: Concluir 2 filmes em 7 dias · , +500 XP");
+    expect(within(quest).getByText("·")).toHaveAttribute("aria-hidden", "true");
+    const regiao = quest.closest("[role=status]");
+    expect(within(regiao as HTMLElement).getByText("+500 XP", { selector: ".aviso-de-xp-numero" })).toBeVisible();
+    expect(within(regiao as HTMLElement).getByRole("link", { name: "Ver em Quests" })).toHaveAttribute("href", "/quests");
+    expect(within(regiao as HTMLElement).getByText(/Missão Cumprida/)).toBeVisible();
   });
 
   it("mudarStatus_MudaSemMexerNoXp_ApagaOAvisoAnterior", async () => {

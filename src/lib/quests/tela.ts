@@ -1,0 +1,168 @@
+// O que a tela de Quests escreve sobre as side quests (QL-07, docs/features/ql-07-quests-e-metas.feature).
+// As regras (o que conta, o estado e a recompensa) estão em src/domain/quests/side-quests.ts.
+import type { Relogio } from "@/domain/backlog/texto-do-status";
+import { xpDeConcluir } from "@/domain/progressao/xp";
+import {
+  diaNoFuso,
+  QUESTS_ATIVAS_NO_MAXIMO,
+  recompensaDaNovaQuest,
+  ultimoDiaDeUmaNovaQuest,
+  type AndamentoDaQuest,
+  type NovaSideQuest,
+  type ProblemaDaNovaQuest,
+} from "@/domain/quests/side-quests";
+import type { Midia } from "@/lib/busca/resultado";
+
+/** Uma side quest de quem entrou, com o andamento de agora. */
+export type QuestDeQuemEntrou = {
+  id: string;
+  midia: Midia | null;
+  quantidade: number;
+  dias: number;
+  terminaEm: string;
+  andamento: AndamentoDaQuest;
+};
+
+/** Uma quest que uma mudança no backlog completou, com a recompensa, para o aviso de XP. */
+export type QuestCompletada = { titulo: string; xp: number };
+
+/** Uma quest na tela: o que se vê no cartão e a frase que o leitor de tela ouve depois do título. */
+export type CartaoDaQuest = {
+  id: string;
+  titulo: string;
+  midia: Midia | null;
+  estado: "ativa" | "completada" | "falhou";
+  selo: string;
+  placar: string;
+  /** Quanto da barra está cheio, de 0 a 1. */
+  fracao: number;
+  prazo: string;
+  recompensa: string;
+  /** "ativa, 1 de 3, até 8 de janeiro de 2027, recompensa de 3.000 XP". */
+  andamentoFalado: string;
+};
+
+const NOMES: Record<Midia | "qualquer", [string, string]> = {
+  filme: ["filme", "filmes"],
+  serie: ["série", "séries"],
+  livro: ["livro", "livros"],
+  jogo: ["jogo", "jogos"],
+  qualquer: ["item", "itens"],
+};
+
+const SELOS = { ativa: "Ativa", completada: "Completada", falhou: "Falhou" } as const;
+
+const xp = (valor: number) => `${valor.toLocaleString("pt-BR")} XP`;
+
+/** "Concluir 3 jogos em 30 dias"; com qualquer mídia, "Concluir 3 itens em 30 dias". */
+export function tituloDaQuest({ midia, quantidade, dias }: NovaSideQuest): string {
+  const [um, varios] = NOMES[midia ?? "qualquer"];
+  return `Concluir ${quantidade} ${quantidade === 1 ? um : varios} em ${dias} ${dias === 1 ? "dia" : "dias"}`;
+}
+
+/** O id do título da lista de quests: depois de desistir, a quest sai da tela, e o foco vai para ele. */
+export const ID_DO_TITULO_DAS_QUESTS = "titulo-das-side-quests";
+
+/** "Side quests · 2 de 3 ativas". */
+export function cabecalhoDasQuests(ativas: number): string {
+  return `Side quests · ${ativas} de ${QUESTS_ATIVAS_NO_MAXIMO} ativas`;
+}
+
+/**
+ * As quests na tela: as ativas em cima, do prazo mais perto para o mais longe, e embaixo as que
+ * terminaram, da mais recente para a mais antiga. A desistida sai da tela.
+ */
+export function questsNaTela(quests: readonly QuestDeQuemEntrou[], relogio: Relogio): { ativas: CartaoDaQuest[]; terminadas: CartaoDaQuest[] } {
+  const naTela = quests.filter((quest) => quest.andamento.estado !== "desistida");
+  const fim = (quest: QuestDeQuemEntrou) => Date.parse(quest.andamento.completadaEm ?? quest.terminaEm);
+  const ativas = naTela.filter((quest) => quest.andamento.estado === "ativa").sort((a, b) => Date.parse(a.terminaEm) - Date.parse(b.terminaEm));
+  const terminadas = naTela.filter((quest) => quest.andamento.estado !== "ativa").sort((a, b) => fim(b) - fim(a));
+  return { ativas: ativas.map((quest) => cartao(quest, relogio)), terminadas: terminadas.map((quest) => cartao(quest, relogio)) };
+}
+
+function cartao(quest: QuestDeQuemEntrou, relogio: Relogio): CartaoDaQuest {
+  const { andamento } = quest;
+  const estado = andamento.estado === "desistida" ? "falhou" : andamento.estado;
+  const { atual, meta } = andamento.placar;
+  const base = {
+    id: quest.id,
+    titulo: tituloDaQuest(quest),
+    midia: quest.midia,
+    estado,
+    selo: SELOS[estado],
+    placar: `${atual} / ${meta}`,
+    fracao: atual / meta,
+  };
+  // O último dia é o que acaba no instante do fim do prazo.
+  const ultimoDia = diaNoFuso(new Date(Date.parse(quest.terminaEm) - 1), relogio.fuso);
+  if (estado === "completada") {
+    const dia = dataDoDia(diaNoFuso(new Date(andamento.completadaEm ?? quest.terminaEm), relogio.fuso), relogio);
+    const recebidos = `${xp(andamento.recompensa ?? 0)} recebidos`;
+    return { ...base, prazo: `Completada em ${dia}`, recompensa: `+${recebidos}`, andamentoFalado: `completada, ${atual} de ${meta}, em ${dia}, ${recebidos}` };
+  }
+  if (estado === "falhou") {
+    const dia = dataDoDia(ultimoDia, relogio);
+    return {
+      ...base,
+      prazo: `Terminou em ${dia} · você não perdeu XP`,
+      recompensa: "Sem recompensa",
+      andamentoFalado: `falhou, ${atual} de ${meta}, terminou em ${dia}, você não perdeu XP, sem recompensa`,
+    };
+  }
+  const prazo = ultimoDia === diaNoFuso(relogio.agora, relogio.fuso) ? "Termina hoje, às 23:59" : `Até ${dataDoDia(ultimoDia, relogio)}`;
+  const recompensa = andamento.recompensa === null ? "Recompensa a calcular" : `+${xp(andamento.recompensa)}`;
+  const recompensaFalada = andamento.recompensa === null ? "recompensa a calcular" : `recompensa de ${xp(andamento.recompensa)}`;
+  return { ...base, prazo, recompensa, andamentoFalado: `ativa, ${atual} de ${meta}, ${minuscula(prazo)}, ${recompensaFalada}` };
+}
+
+/** "Recompensa: +3.000 XP"; com qualquer mídia, "Recompensa: a calcular". */
+export function recompensaDaNovaQuestNaTela(nova: Pick<NovaSideQuest, "midia" | "quantidade">): string {
+  const recompensa = recompensaDaNovaQuest(nova);
+  return `Recompensa: ${recompensa === null ? "a calcular" : `+${xp(recompensa)}`}`;
+}
+
+/** De onde vem a recompensa: "Metade do XP dos itens pedidos: 3 × 2.000 ÷ 2." */
+export function explicacaoDaRecompensa({ midia, quantidade }: Pick<NovaSideQuest, "midia" | "quantidade">): string {
+  if (midia === null) return "Metade da soma do XP dos itens que contarem, quando a quest for completada.";
+  return `Metade do XP dos itens pedidos: ${quantidade} × ${xpDeConcluir(midia).toLocaleString("pt-BR")} ÷ 2.`;
+}
+
+/** Até quando vai uma quest criada agora: "Vai até 8 de janeiro de 2027, às 23:59". */
+export function fimDaNovaQuest(relogio: Relogio, dias: number): string {
+  const ultimo = ultimoDiaDeUmaNovaQuest(relogio, dias);
+  const hoje = ultimo === diaNoFuso(relogio.agora, relogio.fuso) ? "hoje, " : "";
+  return `Vai até ${hoje}${dataDoDia(ultimo, relogio)}, às 23:59`;
+}
+
+/** Por que a quest não pôde ser criada, como a tela explica. */
+export const MENSAGEM_DO_PROBLEMA: Record<ProblemaDaNovaQuest, string> = {
+  quantidade: "A quantidade vai de 1 a 10.",
+  prazo: "O prazo vai de 1 a 90 dias.",
+  limite: "Você já tem 3 quests ativas. Complete ou desista de uma para criar outra.",
+};
+
+/** Quando o banco não responde, nada muda, e a tela diz isso. */
+export const ERRO_DE_CRIAR = "Não deu para criar a quest agora. Tente de novo.";
+export const ERRO_DE_DESISTIR = "Não deu para desistir da quest agora. Tente de novo.";
+
+/** "Quest completada: Concluir 3 jogos em 30 dias", no aviso de XP. */
+export function textoDaQuestCompletada(titulo: string): string {
+  return `Quest completada: ${titulo}`;
+}
+
+/** "8 de janeiro", de um dia como "2027-01-08", com o ano só quando não é o de agora; "1º de" no dia 1. */
+function dataDoDia(dia: string, relogio: Relogio): string {
+  const anoDeAgora = diaNoFuso(relogio.agora, relogio.fuso).slice(0, 4);
+  return new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "long",
+    ...(dia.slice(0, 4) === anoDeAgora ? {} : { year: "numeric" }),
+  })
+    .format(new Date(`${dia}T12:00:00Z`))
+    .replace(/^1 de/, "1º de");
+}
+
+function minuscula(texto: string): string {
+  return texto.charAt(0).toLowerCase() + texto.slice(1);
+}

@@ -60,7 +60,7 @@ export function ultimoDiaDeUmaNovaQuest(relogio: Relogio, dias: number): string 
 const UM_DIA = 86_400_000;
 
 /** A data de um instante no fuso de quem usa, como "2026-12-10": 23h em São Paulo ainda é hoje. */
-function diaNoFuso(instante: Date, fuso: string): string {
+export function diaNoFuso(instante: Date, fuso: string): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: fuso, year: "numeric", month: "2-digit", day: "2-digit" }).format(instante);
 }
 
@@ -111,6 +111,19 @@ export function andamentoDaQuest(quest: SideQuest, itens: readonly ItemParaQuest
   // Sem completar, o prazo vencido faz a quest falhar, sem perder XP.
   const estado = agora.getTime() >= Date.parse(quest.terminaEm) ? "falhou" : "ativa";
   return { estado, placar, completadaEm: null, recompensa: recompensaDaNovaQuest(quest) };
+}
+
+/**
+ * Quanto XP a quest deixa de valer quando os itens vão de antes para depois: a pergunta de
+ * desmarcar soma isso para cada quest (decidido em 10/12/2026).
+ */
+export function xpQueAQuestPerde(quest: SideQuest, antes: readonly ItemParaQuests[], depois: readonly ItemParaQuests[], agora: Date): number {
+  // O que a quest vale: a recompensa, se está completada; senão, nada.
+  const vale = (itens: readonly ItemParaQuests[]) => {
+    const andamento = andamentoDaQuest(quest, itens, agora);
+    return andamento.estado === "completada" ? (andamento.recompensa ?? 0) : 0;
+  };
+  return vale(antes) - vale(depois);
 }
 
 type ItemQueConta = ItemParaQuests & { primeiraConclusao: string };

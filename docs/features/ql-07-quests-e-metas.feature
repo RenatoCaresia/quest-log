@@ -166,6 +166,18 @@ Funcionalidade: Side quests e metas anuais
       Então a quest é completada de novo
       E, no total, ganhei os 500 XP da quest uma vez
 
+    Esquema do Cenário: A pergunta de desmarcar conta o XP das quests que seriam desfeitas
+      Dado que <antes>
+      Quando escolho "Desmarcar conclusão" na página de Matrix, que não tem nota
+      Então a pergunta diz "<pergunta>"
+
+      Exemplos:
+        | antes                                                                                   | pergunta                                                                                            |
+        | Matrix não contou para nenhuma quest completada                                         | Desmarcar a conclusão tira 500 XP.                                                                  |
+        | Matrix completou a quest "Concluir 2 filmes em 7 dias"                                  | Desmarcar a conclusão tira 1.000 XP: 500 do filme e 500 da quest "Concluir 2 filmes em 7 dias". |
+        | Matrix completou as quests "Concluir 1 filme em 7 dias" e "Concluir 1 item em 7 dias"   | Desmarcar a conclusão tira 1.000 XP: 500 do filme e 500 de 2 quests.                               |
+        | Matrix contou para "Concluir 2 filmes em 7 dias", e um 3º filme do prazo toma o lugar dela | Desmarcar a conclusão tira 500 XP.                                                                  |
+
     Cenário: Uma quest que volta a ficar ativa não respeita o limite de 3
       Dado que tenho 3 quests ativas e 1 completada ainda no prazo
       Quando desmarco a conclusão de um item que contou para a completada

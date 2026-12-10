@@ -21,7 +21,7 @@ describe("avisoDeXp", () => {
     const aviso = avisoDeXp(antes, depois);
 
     // Assert
-    expect(aviso).toEqual({ xp, nivel, conquistas: [] });
+    expect(aviso).toEqual({ xp, nivel, quests: [], conquistas: [] });
   });
 
   it("avisoDeXp_XpNaoMudou_SemAviso", () => {
@@ -44,22 +44,76 @@ describe("avisoDeXp", () => {
     const aviso = avisoDeXp(antes, depois, desbloqueadas);
 
     // Assert
-    expect(aviso).toEqual({ xp, nivel, conquistas });
+    expect(aviso).toEqual({ xp, nivel, quests: [], conquistas });
+  });
+});
+
+// Critérios "Completar uma quest" e "A primeira quest completada desbloqueia a Missão Cumprida" de
+// docs/features/ql-07-quests-e-metas.feature: o número é o XP da ação, sem a recompensa da quest.
+describe("avisoDeXp, com as side quests", () => {
+  it("avisoDeXp_OTerceiroJogoCompletaAQuest_OXpDoJogoEAQuest", () => {
+    // Act: 2.000 do jogo e 3.000 da quest "Concluir 3 jogos em 30 dias"
+    const aviso = avisoDeXp(10000, 15000, [], [{ titulo: "Concluir 3 jogos em 30 dias", xp: 3000 }]);
+
+    // Assert: o nível conta tudo, e não é o que este teste olha
+    expect(aviso).toMatchObject({
+      xp: "+2.000 XP",
+      quests: [{ texto: "Quest completada: Concluir 3 jogos em 30 dias", xp: "+3.000 XP" }],
+      conquistas: [],
+    });
+  });
+
+  it("avisoDeXp_APrimeiraQuest_AQuestEAMissaoCumprida", () => {
+    // Act: 500 de Duna, 500 da quest "Concluir 2 filmes em 7 dias" e 500 da Missão Cumprida
+    const aviso = avisoDeXp(3500, 5000, ["missao-cumprida"], [{ titulo: "Concluir 2 filmes em 7 dias", xp: 500 }]);
+
+    // Assert
+    expect(aviso).toEqual({
+      xp: "+500 XP",
+      nivel: null,
+      quests: [{ texto: "Quest completada: Concluir 2 filmes em 7 dias", xp: "+500 XP" }],
+      conquistas: ["missao-cumprida"],
+    });
+  });
+
+  it("avisoDeXp_UmaConclusaoCompletaDuasQuests_AsDuas", () => {
+    // Act: Matrix completa "1 filme" (250) e "1 item" (250)
+    const aviso = avisoDeXp(1000, 2000, [], [
+      { titulo: "Concluir 1 filme em 7 dias", xp: 250 },
+      { titulo: "Concluir 1 item em 7 dias", xp: 250 },
+    ]);
+
+    // Assert
+    expect(aviso?.xp).toBe("+500 XP");
+    expect(aviso?.quests.map((quest) => quest.texto)).toEqual([
+      "Quest completada: Concluir 1 filme em 7 dias",
+      "Quest completada: Concluir 1 item em 7 dias",
+    ]);
   });
 });
 
 describe("frasesDoAviso", () => {
   it.each<[string, Parameters<typeof frasesDoAviso>[0], string]>([
-    ["SoOXp", { xp: "+200 XP", nivel: null, conquistas: [] }, "+200 XP"],
+    ["SoOXp", { xp: "+200 XP", nivel: null, quests: [], conquistas: [] }, "+200 XP"],
     [
       "XpNivelEConquista",
-      { xp: "+500 XP", nivel: "Você chegou ao nível 2", conquistas: ["primeiro-passo"] },
+      { xp: "+500 XP", nivel: "Você chegou ao nível 2", quests: [], conquistas: ["primeiro-passo"] },
       "+500 XP, Você chegou ao nível 2, Conquista desbloqueada: Primeiro Passo, +500 XP",
     ],
     [
       "DuasConquistasSemXpDaAcao",
-      { xp: null, nivel: null, conquistas: ["maratonista", "cinefilo-1"] },
+      { xp: null, nivel: null, quests: [], conquistas: ["maratonista", "cinefilo-1"] },
       "Conquista desbloqueada: Maratonista, +500 XP, Conquista desbloqueada: Cinéfilo I, +500 XP",
+    ],
+    [
+      "XpQuestEConquista",
+      {
+        xp: "+500 XP",
+        nivel: null,
+        quests: [{ texto: "Quest completada: Concluir 2 filmes em 7 dias", xp: "+500 XP" }],
+        conquistas: ["missao-cumprida"],
+      },
+      "+500 XP, Quest completada: Concluir 2 filmes em 7 dias, +500 XP, Conquista desbloqueada: Missão Cumprida, +500 XP",
     ],
   ])("frasesDoAviso_%s_UmaFraseSoParaOLeitorDeTela", (_caso, aviso, esperada) => {
     // Act
@@ -82,6 +136,53 @@ describe("perguntaDeDesmarcar", () => {
   ])("perguntaDeDesmarcar_%sComNota%s_%s", (midia, nota, esperada) => {
     // Act
     const pergunta = perguntaDeDesmarcar({ midia, status: "concluido", nota });
+
+    // Assert
+    expect(pergunta).toBe(esperada);
+  });
+});
+
+// O Esquema "A pergunta de desmarcar conta o XP das quests que seriam desfeitas" de
+// docs/features/ql-07-quests-e-metas.feature (decidido em 10/12/2026).
+describe("perguntaDeDesmarcar, com as side quests", () => {
+  it.each<[string, EstadoDoItem, { titulo: string; xp: number }[], string]>([
+    ["NenhumaQuest", { midia: "filme", status: "concluido", nota: null }, [], "Desmarcar a conclusão tira 500 XP."],
+    [
+      "UmaQuest",
+      { midia: "filme", status: "concluido", nota: null },
+      [{ titulo: "Concluir 2 filmes em 7 dias", xp: 500 }],
+      "Desmarcar a conclusão tira 1.000 XP: 500 do filme e 500 da quest \"Concluir 2 filmes em 7 dias\".",
+    ],
+    [
+      "DuasQuests",
+      { midia: "filme", status: "concluido", nota: null },
+      [
+        { titulo: "Concluir 1 filme em 7 dias", xp: 250 },
+        { titulo: "Concluir 1 item em 7 dias", xp: 250 },
+      ],
+      "Desmarcar a conclusão tira 1.000 XP: 500 do filme e 500 de 2 quests.",
+    ],
+    [
+      "SerieComNota",
+      { midia: "serie", status: "concluido", nota: 8 },
+      [{ titulo: "Concluir 1 série em 30 dias", xp: 750 }],
+      "Desmarcar a conclusão tira 2.450 XP: 1.700 da série e 750 da quest \"Concluir 1 série em 30 dias\".",
+    ],
+    [
+      "Livro",
+      { midia: "livro", status: "concluido", nota: null },
+      [{ titulo: "Concluir 2 livros em 14 dias", xp: 1500 }],
+      "Desmarcar a conclusão tira 3.000 XP: 1.500 do livro e 1.500 da quest \"Concluir 2 livros em 14 dias\".",
+    ],
+    [
+      "Jogo",
+      { midia: "jogo", status: "concluido", nota: null },
+      [{ titulo: "Concluir 3 jogos em 30 dias", xp: 3000 }],
+      "Desmarcar a conclusão tira 5.000 XP: 2.000 do jogo e 3.000 da quest \"Concluir 3 jogos em 30 dias\".",
+    ],
+  ])("perguntaDeDesmarcar_%s_OXpQueSai", (_caso, item, quests, esperada) => {
+    // Act
+    const pergunta = perguntaDeDesmarcar(item, quests);
 
     // Assert
     expect(pergunta).toBe(esperada);
