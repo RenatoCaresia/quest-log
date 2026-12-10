@@ -1,0 +1,40 @@
+// As conquistas (docs/regras-do-jogo.md, "Conquistas"; docs/features/ql-06-conquistas.feature).
+// Cada regra diz quando foi cumprida pelas datas dos itens de agora: a da conclusão atual e a
+// da nota atual. A mesma conta dá a data de quem conclui hoje e a das conquistas retroativas
+// (decidido em 10/12/2026). As contagens seguem o estado atual, como o XP.
+import type { StatusDoItem } from "@/domain/backlog/status";
+import type { Midia } from "@/lib/busca/resultado";
+
+/** As conquistas, na ordem das regras do jogo. */
+export const CONQUISTAS = [
+  "primeiro-passo",
+  "maratonista",
+  "cinefilo-1",
+  "seriador-1",
+  "leitor-1",
+  "zerador-1",
+  "multiverso",
+  "critico",
+  "missao-cumprida",
+  "desapego",
+] as const;
+
+export type Conquista = (typeof CONQUISTAS)[number];
+
+/** O que importa num item do backlog para as conquistas. */
+export type ItemParaConquistas = {
+  midia: Midia;
+  status: StatusDoItem;
+  /** Desde quando o item está no status de agora: a data da conclusão atual, se está concluído. */
+  statusDesde: string;
+  /** Quando o item ganhou a nota de agora; null sem nota. */
+  avaliadoEm: string | null;
+};
+
+/** O que a pessoa tem agora: os itens do backlog e quando completou cada side quest (QL-07). */
+export type Historico = { itens: readonly ItemParaConquistas[]; sideQuestsCompletadasEm: readonly string[] };
+
+/** Quando a conquista foi cumprida, pelas datas de agora; null se ainda não foi. */
+export function quandoFoiCumprida(conquista: Conquista, historico: Historico, fuso: string): string | null {
+  return null;
+}
