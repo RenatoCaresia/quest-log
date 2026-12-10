@@ -95,6 +95,23 @@ export type AndamentoDaQuest = {
 };
 
 /** O andamento de uma quest pelos itens de agora. */
-export function andamentoDaQuest(quest: SideQuest, _itens: readonly ItemParaQuests[], _agora: Date): AndamentoDaQuest {
-  return { estado: "ativa", placar: { atual: 0, meta: quest.quantidade }, completadaEm: null, recompensa: recompensaDaNovaQuest(quest) };
+export function andamentoDaQuest(quest: SideQuest, itens: readonly ItemParaQuests[], _agora: Date): AndamentoDaQuest {
+  const contados = itensQueContam(quest, itens);
+  return { estado: "ativa", placar: { atual: contados.length, meta: quest.quantidade }, completadaEm: null, recompensa: recompensaDaNovaQuest(quest) };
+}
+
+/**
+ * Os itens que contam para a quest: da mídia pedida (ou de qualquer uma), concluídos agora, e
+ * concluídos pela primeira vez entre a criação e o fim do prazo (decidido em 01/12/2026). Um item
+ * concluído antes da quest, desmarcado e concluído de novo depois, não conta.
+ */
+function itensQueContam(quest: SideQuest, itens: readonly ItemParaQuests[]): ItemParaQuests[] {
+  const criada = Date.parse(quest.criadaEm);
+  const termina = Date.parse(quest.terminaEm);
+  return itens.filter((item) => {
+    if (item.status !== "concluido" || item.primeiraConclusao === null) return false;
+    if (quest.midia !== null && item.midia !== quest.midia) return false;
+    const primeira = Date.parse(item.primeiraConclusao);
+    return primeira >= criada && primeira < termina;
+  });
 }
