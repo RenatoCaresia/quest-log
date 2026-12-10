@@ -99,6 +99,8 @@ export function andamentoDaQuest(quest: SideQuest, itens: readonly ItemParaQuest
   // Os que contam, do primeiro concluído ao último: a quest completa no item da quantidade pedida.
   const contados = itensQueContam(quest, itens).sort((a, b) => Date.parse(a.primeiraConclusao!) - Date.parse(b.primeiraConclusao!));
   const placar = { atual: Math.min(contados.length, quest.quantidade), meta: quest.quantidade };
+  // Quem desistiu não completa mais: a quest sai da lista, sem XP (decidido em 10/12/2026).
+  if (quest.desistidaEm !== null) return { estado: "desistida", placar, completadaEm: null, recompensa: recompensaDaNovaQuest(quest) };
   const ultimo = contados[quest.quantidade - 1];
   if (ultimo !== undefined) {
     return { estado: "completada", placar, completadaEm: ultimo.primeiraConclusao, recompensa: recompensaDaNovaQuest(quest) };
