@@ -217,4 +217,24 @@ describe("andamentoDaQuest", () => {
     // Assert
     expect(andamento.placar).toEqual({ atual: 2, meta: 3 });
   });
+
+  it("andamentoDaQuest_TresJogosNoPrazo_CompletadaNaDataDoTerceiro", () => {
+    // Arrange
+    const jogos = [
+      item("jogo", "concluido", "2026-12-20T12:00:00.000Z"),
+      item("jogo", "concluido", "2026-12-11T12:00:00.000Z"),
+      item("jogo", "concluido", "2026-12-15T12:00:00.000Z"),
+    ];
+
+    // Act
+    const andamento = andamentoDaQuest(TRES_JOGOS, jogos, new Date("2026-12-21T12:00:00.000Z"));
+
+    // Assert
+    expect(andamento).toEqual({
+      estado: "completada",
+      placar: { atual: 3, meta: 3 },
+      completadaEm: "2026-12-20T12:00:00.000Z",
+      recompensa: 3000,
+    });
+  });
 });
