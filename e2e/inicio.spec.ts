@@ -151,10 +151,11 @@ test("início: o card abre a ficha, e voltar mostra o progresso e o nível novos
     // (docs/features/ql-04-concluir-e-avaliar.feature).
     const aviso = page.getByRole("status").filter({ hasText: "Duna: A Profecia foi para Concluídos" });
     await expect(aviso.getByRole("link", { name: "Ver nos concluídos" })).toHaveAttribute("href", "/backlog?status=concluido");
-    // O chip da barra também mostra o XP: a conferência fica na caixa do nível.
+    // O chip da barra também mostra o XP: a conferência fica na caixa do nível. São 1.500 da
+    // série e 500 do Primeiro Passo, a primeira conclusão da conta (QL-06).
     const nivel = page.getByRole("region", { name: "Nível 2 · Aprendiz" });
-    await expect(nivel.getByText("1.500 XP", { exact: true })).toBeVisible();
-    await expect(nivel.getByRole("progressbar", { name: "XP até o nível 3" })).toHaveAttribute("aria-valuetext", "500 / 2.000 XP até o nível 3");
+    await expect(nivel.getByText("2.000 XP", { exact: true })).toBeVisible();
+    await expect(nivel.getByRole("progressbar", { name: "XP até o nível 3" })).toHaveAttribute("aria-valuetext", "1.000 / 2.000 XP até o nível 3");
     await semViolacoes(page);
   });
 });
