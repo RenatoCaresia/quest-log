@@ -86,4 +86,31 @@ describe("quandoFoiCumprida", () => {
     // Assert
     expect(quando).toBeNull();
   });
+
+  // O Multiverso: ao menos um item concluído de cada mídia. A data é a de quando a última mídia
+  // ganhou o seu primeiro item concluído.
+  it.each<[string, ItemParaConquistas[], string | null]>([
+    ["FaltaOJogo_Null", [item("filme", "concluido", diaDeNovembro(1)), item("serie", "concluido", diaDeNovembro(2)), item("livro", "concluido", diaDeNovembro(3))], null],
+    [
+      "JogoEmAndamento_Null",
+      [item("filme", "concluido", diaDeNovembro(1)), item("serie", "concluido", diaDeNovembro(2)), item("livro", "concluido", diaDeNovembro(3)), item("jogo", "em_andamento", diaDeNovembro(4))],
+      null,
+    ],
+    [
+      "AsQuatro_DataDoPrimeiroJogo",
+      [item("jogo", "concluido", diaDeNovembro(10)), item("filme", "concluido", diaDeNovembro(1)), item("livro", "concluido", diaDeNovembro(2)), item("serie", "concluido", diaDeNovembro(3))],
+      diaDeNovembro(10),
+    ],
+    [
+      "DoisFilmes_ContaOPrimeiro",
+      [item("filme", "concluido", diaDeNovembro(20)), item("filme", "concluido", diaDeNovembro(5)), item("serie", "concluido", diaDeNovembro(2)), item("livro", "concluido", diaDeNovembro(3)), item("jogo", "concluido", diaDeNovembro(4))],
+      diaDeNovembro(5),
+    ],
+  ])("quandoFoiCumprida_Multiverso%s", (_caso, itens, esperado) => {
+    // Act
+    const quando = quandoFoiCumprida("multiverso", historicoCom(itens), FUSO);
+
+    // Assert
+    expect(quando).toBe(esperado);
+  });
 });
