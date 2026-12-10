@@ -121,4 +121,31 @@ describe("ultimoDiaDeUmaNovaQuest", () => {
     // Assert: hoje conta como o 1º dia
     expect(ultimo).toBe("2027-01-08");
   });
+
+  // O Esquema "O prazo vai de 1 a 90 dias, e hoje conta como o 1º dia" do Gherkin.
+  it.each<[number, string]>([
+    [1, "2026-12-10"],
+    [2, "2026-12-11"],
+    [89, "2027-03-08"],
+    [90, "2027-03-09"],
+  ])("ultimoDiaDeUmaNovaQuest_%sDias_%s", (dias, esperado) => {
+    // Act
+    const ultimo = ultimoDiaDeUmaNovaQuest(HOJE, dias);
+
+    // Assert
+    expect(ultimo).toBe(esperado);
+  });
+
+  // 23h de 10/12 em São Paulo já é 11/12 em UTC: o dia que vale é o de quem usa.
+  it.each<[string, string, string]>([
+    ["2026-12-11T01:59:00.000Z", FUSO, "2026-12-10"],
+    ["2026-12-11T03:00:00.000Z", FUSO, "2026-12-11"],
+    ["2026-12-10T23:30:00.000Z", "Asia/Tokyo", "2026-12-11"],
+  ])("ultimoDiaDeUmaNovaQuest_UmDiaAs%sEm%s_%s", (agora, fuso, esperado) => {
+    // Act
+    const ultimo = ultimoDiaDeUmaNovaQuest({ agora: new Date(agora), fuso }, 1);
+
+    // Assert
+    expect(ultimo).toBe(esperado);
+  });
 });
