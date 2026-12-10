@@ -141,3 +141,50 @@ describe("perguntaDeDesmarcar", () => {
     expect(pergunta).toBe(esperada);
   });
 });
+
+// O Esquema "A pergunta de desmarcar conta o XP das quests que seriam desfeitas" de
+// docs/features/ql-07-quests-e-metas.feature (decidido em 10/12/2026).
+describe("perguntaDeDesmarcar, com as side quests", () => {
+  it.each<[string, EstadoDoItem, { titulo: string; xp: number }[], string]>([
+    ["NenhumaQuest", { midia: "filme", status: "concluido", nota: null }, [], "Desmarcar a conclusão tira 500 XP."],
+    [
+      "UmaQuest",
+      { midia: "filme", status: "concluido", nota: null },
+      [{ titulo: "Concluir 2 filmes em 7 dias", xp: 500 }],
+      "Desmarcar a conclusão tira 1.000 XP: 500 do filme e 500 da quest \"Concluir 2 filmes em 7 dias\".",
+    ],
+    [
+      "DuasQuests",
+      { midia: "filme", status: "concluido", nota: null },
+      [
+        { titulo: "Concluir 1 filme em 7 dias", xp: 250 },
+        { titulo: "Concluir 1 item em 7 dias", xp: 250 },
+      ],
+      "Desmarcar a conclusão tira 1.000 XP: 500 do filme e 500 de 2 quests.",
+    ],
+    [
+      "SerieComNota",
+      { midia: "serie", status: "concluido", nota: 8 },
+      [{ titulo: "Concluir 1 série em 30 dias", xp: 750 }],
+      "Desmarcar a conclusão tira 2.450 XP: 1.700 da série e 750 da quest \"Concluir 1 série em 30 dias\".",
+    ],
+    [
+      "Livro",
+      { midia: "livro", status: "concluido", nota: null },
+      [{ titulo: "Concluir 2 livros em 14 dias", xp: 1500 }],
+      "Desmarcar a conclusão tira 3.000 XP: 1.500 do livro e 1.500 da quest \"Concluir 2 livros em 14 dias\".",
+    ],
+    [
+      "Jogo",
+      { midia: "jogo", status: "concluido", nota: null },
+      [{ titulo: "Concluir 3 jogos em 30 dias", xp: 3000 }],
+      "Desmarcar a conclusão tira 5.000 XP: 2.000 do jogo e 3.000 da quest \"Concluir 3 jogos em 30 dias\".",
+    ],
+  ])("perguntaDeDesmarcar_%s_OXpQueSai", (_caso, item, quests, esperada) => {
+    // Act
+    const pergunta = perguntaDeDesmarcar(item, quests);
+
+    // Assert
+    expect(pergunta).toBe(esperada);
+  });
+});

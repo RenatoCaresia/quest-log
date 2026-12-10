@@ -124,6 +124,25 @@ describe("MudarStatus, desmarcar a conclusão", () => {
     expect(mudar).not.toHaveBeenCalled();
   });
 
+  it("mudarStatus_DesmarcarDesfariaUmaQuest_APerguntaContaOXpDela", async () => {
+    // Arrange: Duna completou "Concluir 2 livros em 14 dias" (docs/features/ql-07-quests-e-metas.feature)
+    render(
+      <AvisoDeXpDaPagina>
+        <MudarStatus
+          item={{ id: "ol-OL893415W", status: "concluido", midia: "livro", nota: null }}
+          questsDesfeitas={[{ titulo: "Concluir 2 livros em 14 dias", xp: 1500 }]}
+          mudar={vi.fn()}
+        />
+      </AvisoDeXpDaPagina>,
+    );
+
+    // Act
+    const pergunta = await pedirParaDesmarcar();
+
+    // Assert
+    expect(pergunta).toHaveAccessibleDescription("Desmarcar a conclusão tira 3.000 XP: 1.500 do livro e 1.500 da quest \"Concluir 2 livros em 14 dias\".");
+  });
+
   it("mudarStatus_CancelaADesmarcacao_FechaSemMudar", async () => {
     // Arrange
     const { mudar } = desenhar("concluido", {}, 8);

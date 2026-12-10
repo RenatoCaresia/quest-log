@@ -95,6 +95,14 @@ test("completar a primeira quest dá a recompensa e a Missão Cumprida, no aviso
     await expect(quest.getByRole("button", { name: /Desistir/ })).toHaveCount(0);
     await semViolacoes(page);
   });
+
+  await test.step("desmarcar Matrix avisa que a quest também seria desfeita", async () => {
+    await page.goto(`/backlog/${MATRIX.id}`);
+    await mudarStatusPara(page, "Desmarcar conclusão");
+    const pergunta = page.getByRole("dialog", { name: "Desmarcar conclusão" });
+    await expect(pergunta).toHaveAccessibleDescription('Desmarcar a conclusão tira 750 XP: 500 do filme e 250 da quest "Concluir 1 filme em 7 dias".');
+    await pergunta.getByRole("button", { name: "Cancelar" }).click();
+  });
 });
 
 test("o prazo vai de 1 a 90 dias, cabem 3 quests ativas, e desistir libera a vaga", async ({ page }) => {
