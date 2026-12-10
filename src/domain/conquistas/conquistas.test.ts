@@ -15,6 +15,15 @@ function concluidos(midia: Midia, quantidade: number): ItemParaConquistas[] {
   return Array.from({ length: quantidade }, (_, i) => item(midia, "concluido", diaDeNovembro(i + 1))).reverse();
 }
 
+/** Itens concluídos em novembro e avaliados em dezembro, um por dia, do último para o primeiro. */
+function avaliados(quantidade: number): ItemParaConquistas[] {
+  return Array.from({ length: quantidade }, (_, i) => item("filme", "concluido", diaDeNovembro(i + 1), diaDeDezembro(i + 1))).reverse();
+}
+
+function diaDeDezembro(dia: number): string {
+  return `2026-12-${String(dia).padStart(2, "0")}T12:00:00.000Z`;
+}
+
 function diaDeNovembro(dia: number): string {
   return `2026-11-${String(dia).padStart(2, "0")}T12:00:00.000Z`;
 }
@@ -109,6 +118,20 @@ describe("quandoFoiCumprida", () => {
   ])("quandoFoiCumprida_Multiverso%s", (_caso, itens, esperado) => {
     // Act
     const quando = quandoFoiCumprida("multiverso", historicoCom(itens), FUSO);
+
+    // Assert
+    expect(quando).toBe(esperado);
+  });
+
+  // O Crítico conta os itens com nota agora. A data é a da 10ª nota, e não a da conclusão.
+  it.each<[string, ItemParaConquistas[], string | null]>([
+    ["Com9Notas_Null", avaliados(9), null],
+    ["Com10Notas_DataDa10aNota", avaliados(10), diaDeDezembro(10)],
+    ["Com11Notas_DataDa10aNota", avaliados(11), diaDeDezembro(10)],
+    ["Com9NotasE3ConcluidosSemNota_Null", [...avaliados(9), ...concluidos("serie", 3)], null],
+  ])("quandoFoiCumprida_Critico%s", (_caso, itens, esperado) => {
+    // Act
+    const quando = quandoFoiCumprida("critico", historicoCom(itens), FUSO);
 
     // Assert
     expect(quando).toBe(esperado);
