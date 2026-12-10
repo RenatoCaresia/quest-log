@@ -168,6 +168,21 @@ describe("MudarStatus, o aviso de XP", () => {
     expect(aviso.closest("[role=status]")).toHaveTextContent("+1.500 XP, Você chegou ao nível 2");
   });
 
+  it("mudarStatus_AbandonaPelaPrimeiraVez_AvisaODesapegoSemXpDaAcao", async () => {
+    // Arrange: abandonar não dá XP; os 500 são do Desapego (docs/features/ql-06-conquistas.feature)
+    desenhar("em_andamento", { xp: { antes: 600, depois: 1100, conquistas: ["desapego"] } });
+    const lista = await abrirALista();
+
+    // Act
+    await userEvent.click(lista.getByRole("button", { name: "Abandonado" }));
+
+    // Assert
+    const conquista = await screen.findByRole("listitem");
+    const regiao = conquista.closest("[role=status]");
+    expect(regiao).toHaveTextContent(/^Você chegou ao nível 2Conquista desbloqueada: Desapego · , \+500 XPVer no Perfil$/);
+    expect(within(conquista).getByText("·")).toHaveAttribute("aria-hidden", "true");
+  });
+
   it("mudarStatus_MudaSemMexerNoXp_ApagaOAvisoAnterior", async () => {
     // Arrange: concluir deu XP; depois, uma mudança que não mexe no XP
     const { mudar } = desenhar("quero", { xp: { antes: 0, depois: 1500 } });

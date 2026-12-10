@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import type { Conquista } from "@/domain/conquistas/conquistas";
 import type { EstadoDoItem } from "@/domain/progressao/xp";
-import { avisoDeXp, perguntaDeDesmarcar } from "./tela";
+import { avisoDeXp, frasesDoAviso, perguntaDeDesmarcar } from "./tela";
 
 // Critérios em docs/features/ql-05-xp-e-niveis.feature ("Subir de nível ao concluir" e
 // "Voltar de nível ao desmarcar"). O sinal de menos é o U+2212, e não o hífen.
@@ -20,7 +21,7 @@ describe("avisoDeXp", () => {
     const aviso = avisoDeXp(antes, depois);
 
     // Assert
-    expect(aviso).toEqual({ xp, nivel });
+    expect(aviso).toEqual({ xp, nivel, conquistas: [] });
   });
 
   it("avisoDeXp_XpNaoMudou_SemAviso", () => {
@@ -29,6 +30,43 @@ describe("avisoDeXp", () => {
 
     // Assert
     expect(aviso).toBeNull();
+  });
+
+  // Critérios "Desbloquear ao concluir" e "Duas conquistas no mesmo aviso" de
+  // docs/features/ql-06-conquistas.feature: o número é o XP da ação, e o nível conta tudo.
+  it.each<[string, number, number, Conquista[], string | null, string | null, Conquista[]]>([
+    ["MatrixComOPrimeiroPasso", 0, 1000, ["primeiro-passo"], "+500 XP", "Você chegou ao nível 2", ["primeiro-passo"]],
+    ["AbandonarComODesapego", 600, 1100, ["desapego"], null, "Você chegou ao nível 2", ["desapego"]],
+    ["DuasNaOrdemDasRegras", 4500, 6000, ["cinefilo-1", "maratonista"], "+500 XP", "Você chegou ao nível 4", ["maratonista", "cinefilo-1"]],
+    ["NotaComOCritico", 1500, 2200, ["critico"], "+200 XP", null, ["critico"]],
+  ])("avisoDeXp_%s_OXpDaAcaoEAsConquistas", (_caso, antes, depois, desbloqueadas, xp, nivel, conquistas) => {
+    // Act
+    const aviso = avisoDeXp(antes, depois, desbloqueadas);
+
+    // Assert
+    expect(aviso).toEqual({ xp, nivel, conquistas });
+  });
+});
+
+describe("frasesDoAviso", () => {
+  it.each<[string, Parameters<typeof frasesDoAviso>[0], string]>([
+    ["SoOXp", { xp: "+200 XP", nivel: null, conquistas: [] }, "+200 XP"],
+    [
+      "XpNivelEConquista",
+      { xp: "+500 XP", nivel: "Você chegou ao nível 2", conquistas: ["primeiro-passo"] },
+      "+500 XP, Você chegou ao nível 2, Conquista desbloqueada: Primeiro Passo, +500 XP",
+    ],
+    [
+      "DuasConquistasSemXpDaAcao",
+      { xp: null, nivel: null, conquistas: ["maratonista", "cinefilo-1"] },
+      "Conquista desbloqueada: Maratonista, +500 XP, Conquista desbloqueada: Cinéfilo I, +500 XP",
+    ],
+  ])("frasesDoAviso_%s_UmaFraseSoParaOLeitorDeTela", (_caso, aviso, esperada) => {
+    // Act
+    const frase = frasesDoAviso(aviso);
+
+    // Assert
+    expect(frase).toBe(esperada);
   });
 });
 

@@ -3,6 +3,7 @@
 // da nota atual. A mesma conta dá a data de quem conclui hoje e a das conquistas retroativas
 // (decidido em 10/12/2026). As contagens seguem o estado atual, como o XP.
 import type { StatusDoItem } from "@/domain/backlog/status";
+import type { Relogio } from "@/domain/backlog/texto-do-status";
 import type { Midia } from "@/lib/busca/resultado";
 
 /** As conquistas, na ordem das regras do jogo. */
@@ -84,6 +85,51 @@ export function conquistasADesbloquear(historico: Historico, desbloqueadas: Read
     const em = quandoFoiCumprida(conquista, historico, fuso);
     return em === null ? [] : [{ conquista, em }];
   });
+}
+
+/** Quanto da regra a pessoa já cumpriu, para a conquista trancada: "4 / 10". */
+export type Placar = { atual: number; meta: number };
+
+/**
+ * O placar de uma conquista trancada, pelo estado atual, parado na meta (decidido em
+ * 10/12/2026). O do Maratonista conta as conclusões de hoje e dos 6 dias antes, no fuso.
+ */
+export function placar(conquista: Conquista, historico: Historico, relogio: Relogio): Placar {
+  const { atual, meta } = contagem(conquista, historico, relogio);
+  return { atual: Math.min(atual, meta), meta };
+}
+
+function contagem(conquista: Conquista, historico: Historico, relogio: Relogio): Placar {
+  const concluidos = (midia?: Midia) =>
+    historico.itens.filter((item) => item.status === "concluido" && (midia === undefined || item.midia === midia)).length;
+  switch (conquista) {
+    case "primeiro-passo":
+      return { atual: concluidos(), meta: 1 };
+    case "maratonista": {
+      // Hoje e os 6 dias antes, contados no fuso de quem usa.
+      const hoje = diaNoFuso(relogio.agora.toISOString(), relogio.fuso);
+      const naSemana = historico.itens.filter(
+        (item) => item.status === "concluido" && hoje - diaNoFuso(item.statusDesde, relogio.fuso) <= 6,
+      );
+      return { atual: naSemana.length, meta: 3 };
+    }
+    case "cinefilo-1":
+      return { atual: concluidos("filme"), meta: 10 };
+    case "seriador-1":
+      return { atual: concluidos("serie"), meta: 5 };
+    case "leitor-1":
+      return { atual: concluidos("livro"), meta: 5 };
+    case "zerador-1":
+      return { atual: concluidos("jogo"), meta: 5 };
+    case "multiverso":
+      return { atual: MIDIAS.filter((midia) => concluidos(midia) > 0).length, meta: MIDIAS.length };
+    case "critico":
+      return { atual: historico.itens.filter((item) => item.avaliadoEm !== null).length, meta: 10 };
+    case "missao-cumprida":
+      return { atual: historico.sideQuestsCompletadasEm.length, meta: 1 };
+    case "desapego":
+      return { atual: historico.itens.filter((item) => item.status === "abandonado").length, meta: 1 };
+  }
 }
 
 const porData = (a: string, b: string) => Date.parse(a) - Date.parse(b);

@@ -40,7 +40,8 @@ test("xp: concluir e dar a primeira nota dão XP, e desmarcar pede confirmação
   // O primeiro livro concluído da conta também desbloqueia o Primeiro Passo (QL-06), com +500 XP.
   await test.step("concluir o primeiro livro dá 1.500 XP e os 500 do Primeiro Passo, e leva ao nível 2", async () => {
     await esperarGravar(page, () => mudarStatusPara(page, "Concluído"));
-    await expect(avisoDeXp(page)).toHaveText("+2.000 XP, Você chegou ao nível 2");
+    await expect(avisoDeXp(page).locator(".aviso-de-xp-linha")).toHaveText("+1.500 XP, Você chegou ao nível 2");
+    await expect(avisoDeXp(page).getByRole("listitem")).toHaveText("Conquista desbloqueada: Primeiro Passo · , +500 XP");
     await conferirOChip(page, 2, "2.000");
     await semViolacoes(page);
   });

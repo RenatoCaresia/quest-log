@@ -98,8 +98,10 @@ test("progresso: o livro mostra a página perto do título, desfaz, pergunta na 
     await expect(page.getByRole("heading", { name: "Marcar Duna como lido?" })).toBeFocused();
     await semViolacoes(page);
     await esperarGravar(page, () => concluirPelaFichaNaPergunta(page));
-    // +1.500 do livro e +500 do Primeiro Passo, a primeira conclusão da conta (QL-06).
-    await expect(page.getByRole("heading", { name: "Livro concluído" })).toHaveAccessibleDescription("+2.000 XP, Você chegou ao nível 2");
+    // A primeira conclusão da conta também desbloqueia o Primeiro Passo (QL-06).
+    await expect(page.getByRole("heading", { name: "Livro concluído" })).toHaveAccessibleDescription(
+      "+1.500 XP, Você chegou ao nível 2, Conquista desbloqueada: Primeiro Passo, +500 XP",
+    );
     await expect(doLivro(page)).toHaveCount(0);
   });
 });

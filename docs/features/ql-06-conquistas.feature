@@ -97,7 +97,7 @@ Funcionalidade: Desbloquear conquistas por marcos
 
     Cenário: Trancada até as side quests existirem
       Quando abro as minhas conquistas
-      Então a Missão Cumprida aparece trancada, com "Complete a primeira side quest"
+      Então a Missão Cumprida aparece trancada, com "Completar a primeira side quest"
 
   Regra: o aviso vem junto do XP da ação
 
@@ -121,6 +121,16 @@ Funcionalidade: Desbloquear conquistas por marcos
       E o Primeiro Passo aparece como placa desbloqueada, com "3 de dezembro"
       E o Cinéfilo I aparece trancado, com "Concluir 10 filmes" e o placar "4 / 10"
       E o leitor de tela ouve, para cada uma, o nome, se está desbloqueada ou trancada, e a data ou o placar
+
+    Esquema do Cenário: O placar do Maratonista conta os últimos 7 dias
+      Dado que hoje é 10 de dezembro e concluí itens em <dias> de dezembro
+      Quando abro o Perfil
+      Então o Maratonista aparece trancado, com o placar "<placar>"
+
+      Exemplos:
+        | dias  | placar |
+        | 3, 10 | 1 / 3  |
+        | 4, 10 | 2 / 3  |
 
   Regra: quem já cumpria as regras ganha as conquistas, com a data de quando cumpriu
 

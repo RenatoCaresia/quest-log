@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Midia } from "@/lib/busca/resultado";
 import type { StatusDoItem } from "@/domain/backlog/status";
-import { conquistasADesbloquear, quandoFoiCumprida, type Conquista, type Historico, type ItemParaConquistas } from "./conquistas";
+import { conquistasADesbloquear, placar, quandoFoiCumprida, type Conquista, type Historico, type ItemParaConquistas } from "./conquistas";
 
 // Critérios em docs/features/ql-06-conquistas.feature; regras em docs/regras-do-jogo.md.
 const FUSO = "America/Sao_Paulo";
@@ -261,5 +261,84 @@ describe("conquistasADesbloquear", () => {
       { conquista: "maratonista", em: diaDeDezembro(10) },
       { conquista: "cinefilo-1", em: diaDeDezembro(10) },
     ]);
+  });
+});
+
+describe("placar", () => {
+  // Hoje é 10/12/2026, às 15h em São Paulo.
+  const HOJE = { agora: new Date("2026-12-10T18:00:00.000Z"), fuso: FUSO };
+
+  it("placar_CinefiloCom4Filmes_4De10", () => {
+    // Act
+    const resultado = placar("cinefilo-1", historicoCom(concluidos("filme", 4)), HOJE);
+
+    // Assert
+    expect(resultado).toEqual({ atual: 4, meta: 10 });
+  });
+
+  // O placar conta o mesmo que a regra, pelo estado atual, e para na meta.
+  it.each<[Conquista, string, number, number, ItemParaConquistas[]]>([
+    ["primeiro-passo", "SemConcluidos", 0, 1, [item("filme", "em_andamento", diaDeNovembro(1))]],
+    ["primeiro-passo", "Com2Concluidos", 1, 1, concluidos("serie", 2)],
+    ["cinefilo-1", "Com9FilmesEUmaSerie", 9, 10, [...concluidos("filme", 9), item("serie", "concluido", diaDeNovembro(20))]],
+    ["cinefilo-1", "Com11Filmes", 10, 10, concluidos("filme", 11)],
+    ["seriador-1", "Com3Series", 3, 5, concluidos("serie", 3)],
+    ["leitor-1", "Com4Livros", 4, 5, concluidos("livro", 4)],
+    ["zerador-1", "Com6Jogos", 5, 5, concluidos("jogo", 6)],
+    ["multiverso", "ComFilmeELivro", 2, 4, [...concluidos("filme", 2), ...concluidos("livro", 1)]],
+    ["multiverso", "ComUmJogoEmAndamento", 0, 4, [item("jogo", "em_andamento", diaDeNovembro(1))]],
+    ["critico", "Com4NotasE2SemNota", 4, 10, [...avaliados(4), ...concluidos("serie", 2)]],
+    ["missao-cumprida", "SemSideQuests", 0, 1, concluidos("filme", 3)],
+    ["desapego", "SemAbandonados", 0, 1, [item("jogo", "pausado", diaDeNovembro(1))]],
+    ["desapego", "ComDoisAbandonados", 1, 1, [item("jogo", "abandonado", diaDeNovembro(1)), item("livro", "abandonado", diaDeNovembro(2))]],
+  ])("placar_%s%s_%iDe%i", (conquista, _caso, atual, meta, itens) => {
+    // Act
+    const resultado = placar(conquista, historicoCom(itens), HOJE);
+
+    // Assert
+    expect(resultado).toEqual({ atual, meta });
+  });
+
+  // O placar do Maratonista conta as conclusões de hoje e dos 6 dias antes, no fuso.
+  it.each<[string, number, number[]]>([
+    ["Dias3E10", 1, [3, 10]],
+    ["Dias4E10", 2, [4, 10]],
+    ["Dias4E5E10", 3, [4, 5, 10]],
+    ["SoDia9EmAndamento", 0, []],
+  ])("placar_Maratonista%s_%iDe3", (_caso, atual, dias) => {
+    // Arrange: um item diferente concluído em cada dia de dezembro, e um em andamento no dia 9.
+    const itens = [...dias.map((dia) => item("filme", "concluido", diaDeDezembro(dia))), item("livro", "em_andamento", diaDeDezembro(9))];
+
+    // Act
+    const resultado = placar("maratonista", historicoCom(itens), HOJE);
+
+    // Assert
+    expect(resultado).toEqual({ atual, meta: 3 });
+  });
+
+  // 23h de 3/12 em São Paulo já é 4/12 em UTC: fora da janela em São Paulo, dentro em UTC.
+  it.each<[string, number, string]>([
+    ["SaoPaulo", 1, "America/Sao_Paulo"],
+    ["UTC", 2, "UTC"],
+  ])("placar_MaratonistaComUmaAs23hDe3De12NoFuso%s_%iDe3", (_caso, atual, fuso) => {
+    // Arrange
+    const itens = [item("filme", "concluido", "2026-12-04T02:00:00.000Z"), item("jogo", "concluido", diaDeDezembro(10))];
+
+    // Act
+    const resultado = placar("maratonista", historicoCom(itens), { agora: HOJE.agora, fuso });
+
+    // Assert
+    expect(resultado).toEqual({ atual, meta: 3 });
+  });
+
+  it("placar_MissaoCumpridaComUmaSideQuest_1De1", () => {
+    // Arrange: sem itens abandonados, para a Missão Cumprida não emprestar a conta do Desapego.
+    const historico = historicoCom(concluidos("filme", 2), [diaDeDezembro(2)]);
+
+    // Act
+    const resultado = placar("missao-cumprida", historico, HOJE);
+
+    // Assert
+    expect(resultado).toEqual({ atual: 1, meta: 1 });
   });
 });

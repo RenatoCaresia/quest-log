@@ -10,6 +10,9 @@ const XP_DE_CONCLUIR: Record<Midia, number> = { filme: 500, serie: 1500, livro: 
 /** Quanto XP a primeira nota de um item concluído dá. */
 export const XP_DA_NOTA = 200;
 
+/** Quanto XP cada conquista dá, uma vez só (QL-06). Quem grava é o banco, ao desbloquear. */
+export const XP_DA_CONQUISTA = 500;
+
 export function xpDeConcluir(midia: Midia): number {
   return XP_DE_CONCLUIR[midia];
 }
