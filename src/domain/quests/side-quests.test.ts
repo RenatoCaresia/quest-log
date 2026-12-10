@@ -312,4 +312,16 @@ describe("andamentoDaQuest", () => {
     // Assert
     expect(andamento).toEqual({ estado, placar: { atual: 0, meta: 3 }, completadaEm: null, recompensa: 3000 });
   });
+
+  it("andamentoDaQuest_Desistida_Desistida", () => {
+    // Arrange
+    const desistida: SideQuest = { ...TRES_JOGOS, desistidaEm: "2026-12-14T12:00:00.000Z" };
+    const hades = item("jogo", "concluido", "2026-12-12T20:00:00.000Z");
+
+    // Act
+    const andamento = andamentoDaQuest(desistida, [hades], new Date("2026-12-15T12:00:00.000Z"));
+
+    // Assert
+    expect(andamento.estado).toBe("desistida");
+  });
 });
