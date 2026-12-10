@@ -95,8 +95,35 @@ export type Placar = { atual: number; meta: number };
  * 10/12/2026). O do Maratonista conta as conclusões de hoje e dos 6 dias antes, no fuso.
  */
 export function placar(conquista: Conquista, historico: Historico, relogio: Relogio): Placar {
-  const filmes = historico.itens.filter((item) => item.status === "concluido" && item.midia === "filme").length;
-  return { atual: filmes, meta: 10 };
+  const { atual, meta } = contagem(conquista, historico, relogio);
+  return { atual: Math.min(atual, meta), meta };
+}
+
+function contagem(conquista: Conquista, historico: Historico, relogio: Relogio): Placar {
+  const concluidos = (midia?: Midia) =>
+    historico.itens.filter((item) => item.status === "concluido" && (midia === undefined || item.midia === midia)).length;
+  switch (conquista) {
+    case "primeiro-passo":
+      return { atual: concluidos(), meta: 1 };
+    case "maratonista":
+      return { atual: 0, meta: 3 };
+    case "cinefilo-1":
+      return { atual: concluidos("filme"), meta: 10 };
+    case "seriador-1":
+      return { atual: concluidos("serie"), meta: 5 };
+    case "leitor-1":
+      return { atual: concluidos("livro"), meta: 5 };
+    case "zerador-1":
+      return { atual: concluidos("jogo"), meta: 5 };
+    case "multiverso":
+      return { atual: MIDIAS.filter((midia) => concluidos(midia) > 0).length, meta: MIDIAS.length };
+    case "critico":
+      return { atual: historico.itens.filter((item) => item.avaliadoEm !== null).length, meta: 10 };
+    case "missao-cumprida":
+      return { atual: historico.sideQuestsCompletadasEm.length, meta: 1 };
+    case "desapego":
+      return { atual: historico.itens.filter((item) => item.status === "abandonado").length, meta: 1 };
+  }
 }
 
 const porData = (a: string, b: string) => Date.parse(a) - Date.parse(b);
