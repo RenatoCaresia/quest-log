@@ -185,6 +185,8 @@ reset role;
 -- O que conta: os itens da mídia concluídos agora, concluídos pela primeira vez dentro do prazo.
 select pg_temp.recomecar_a_ana();
 create temporary table quests (nome text primary key, id uuid);
+-- Os testes leem os ids também como a Ana e o Bruno.
+grant select on quests to authenticated;
 insert into quests values
   ('tres jogos', pg_temp.quest_da_ana('jogo', 3, timestamptz '2026-12-10 15:00Z', timestamptz '2027-01-09 03:00Z'));
 select pg_temp.concluido_da_ana('jogo', 1, timestamptz '2026-12-12 20:00Z');
@@ -242,7 +244,7 @@ select pg_temp.recomecar_a_ana();
 insert into quests values
   ('desistida', pg_temp.quest_da_ana('jogo', 1, timestamptz '2026-12-10 15:00Z', timestamptz '2027-01-09 03:00Z', timestamptz '2026-12-11 12:00Z'));
 select pg_temp.concluido_da_ana('jogo', 1, timestamptz '2026-12-12 12:00Z');
-select is(pg_temp.andamento((select id from quests where nome = 'desistida'), timestamptz '2026-12-13 12:00Z'), 'desistida 1 2000',
+select is(pg_temp.andamento((select id from quests where nome = 'desistida'), timestamptz '2026-12-13 12:00Z'), 'desistida 1 1000',
   'a quest desistida não completa, mesmo com o jogo');
 
 -- A recompensa, pelos gatilhos: a Ana tem "Concluir 2 filmes em 7 dias" e Matrix já contou.
@@ -321,12 +323,12 @@ insert into quests values
   ('vencida', pg_temp.quest_da_ana('filme', 1, now() - interval '20 days', now() - interval '10 days'));
 select pg_temp.concluido_da_ana('filme', 603, now() - interval '15 days');
 select public.acertar_as_side_quests('a0a0a0a0-0000-4000-8000-00000000000a');
-select is(pg_temp.xp_da_quest((select id from quests where nome = 'vencida')), 500, 'a quest completada no prazo dá a recompensa');
+select is(pg_temp.xp_da_quest((select id from quests where nome = 'vencida')), 250, 'a quest de 1 filme completada no prazo dá a recompensa: 500 ÷ 2');
 select pg_temp.entrar_como('ana@teste.quest');
 update public.itens_do_backlog set status = 'em_andamento' where id_na_fonte = 'tmdb-filme-603';
 reset role;
 select is(pg_temp.xp_da_quest((select id from quests where nome = 'vencida')), 0, 'desmarcada depois do prazo, a quest perde a recompensa');
-select is(pg_temp.andamento((select id from quests where nome = 'vencida')), 'falhou 0 500', 'e aparece como falhou');
+select is(pg_temp.andamento((select id from quests where nome = 'vencida')), 'falhou 0 250', 'e aparece como falhou');
 select public.acertar_as_side_quests('a0a0a0a0-0000-4000-8000-00000000000a');
 select is(pg_temp.xp_da_quest((select id from quests where nome = 'vencida')), 0, 'acertar de novo não muda nada');
 
