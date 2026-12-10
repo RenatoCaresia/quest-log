@@ -275,4 +275,27 @@ describe("placar", () => {
     // Assert
     expect(resultado).toEqual({ atual: 4, meta: 10 });
   });
+
+  // O placar conta o mesmo que a regra, pelo estado atual, e para na meta.
+  it.each<[Conquista, string, number, number, ItemParaConquistas[]]>([
+    ["primeiro-passo", "SemConcluidos", 0, 1, [item("filme", "em_andamento", diaDeNovembro(1))]],
+    ["primeiro-passo", "Com2Concluidos", 1, 1, concluidos("serie", 2)],
+    ["cinefilo-1", "Com9FilmesEUmaSerie", 9, 10, [...concluidos("filme", 9), item("serie", "concluido", diaDeNovembro(20))]],
+    ["cinefilo-1", "Com11Filmes", 10, 10, concluidos("filme", 11)],
+    ["seriador-1", "Com3Series", 3, 5, concluidos("serie", 3)],
+    ["leitor-1", "Com4Livros", 4, 5, concluidos("livro", 4)],
+    ["zerador-1", "Com6Jogos", 5, 5, concluidos("jogo", 6)],
+    ["multiverso", "ComFilmeELivro", 2, 4, [...concluidos("filme", 2), ...concluidos("livro", 1)]],
+    ["multiverso", "ComUmJogoEmAndamento", 0, 4, [item("jogo", "em_andamento", diaDeNovembro(1))]],
+    ["critico", "Com4NotasE2SemNota", 4, 10, [...avaliados(4), ...concluidos("serie", 2)]],
+    ["missao-cumprida", "SemSideQuests", 0, 1, concluidos("filme", 3)],
+    ["desapego", "SemAbandonados", 0, 1, [item("jogo", "pausado", diaDeNovembro(1))]],
+    ["desapego", "ComDoisAbandonados", 1, 1, [item("jogo", "abandonado", diaDeNovembro(1)), item("livro", "abandonado", diaDeNovembro(2))]],
+  ])("placar_%s%s_%iDe%i", (conquista, _caso, atual, meta, itens) => {
+    // Act
+    const resultado = placar(conquista, historicoCom(itens), HOJE);
+
+    // Assert
+    expect(resultado).toEqual({ atual, meta });
+  });
 });
