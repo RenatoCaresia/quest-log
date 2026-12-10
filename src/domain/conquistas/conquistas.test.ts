@@ -164,4 +164,52 @@ describe("quandoFoiCumprida", () => {
     // Assert
     expect(quando).toBe(esperado);
   });
+
+  // O Maratonista: 3 itens concluídos em quaisquer 7 dias corridos, contando o dia da conclusão.
+  // Entre a primeira e a terceira cabem no máximo 6 dias. A data é a da primeira vez que cumpriu.
+  it.each<[string, number[], string | null]>([
+    ["Dias1E4E7_Dia7", [1, 4, 7], diaDeDezembro(7)],
+    ["Dias1E4E8_Null", [1, 4, 8], null],
+    ["Dias1E4E4_Dia4", [1, 4, 4], diaDeDezembro(4)],
+    ["SoDoisItens_Null", [1, 2], null],
+    ["ForaDeOrdem_Dia7", [7, 1, 4], diaDeDezembro(7)],
+    ["DuasVezes_APrimeira", [20, 1, 21, 2, 22, 3], diaDeDezembro(3)],
+    ["SoNaSegundaJanela_Dia14", [1, 10, 12, 14], diaDeDezembro(14)],
+  ])("quandoFoiCumprida_Maratonista%s", (_caso, dias, esperado) => {
+    // Arrange: um item diferente concluído em cada dia de dezembro da lista.
+    const itens = dias.map((dia) => item("filme", "concluido", diaDeDezembro(dia)));
+
+    // Act
+    const quando = quandoFoiCumprida("maratonista", historicoCom(itens), FUSO);
+
+    // Assert
+    expect(quando).toBe(esperado);
+  });
+
+  it("quandoFoiCumprida_MaratonistaComUmEmAndamento_Null", () => {
+    // Arrange: só contam os itens concluídos.
+    const itens = [item("filme", "concluido", diaDeDezembro(1)), item("jogo", "concluido", diaDeDezembro(2)), item("livro", "em_andamento", diaDeDezembro(3))];
+
+    // Act
+    const quando = quandoFoiCumprida("maratonista", historicoCom(itens), FUSO);
+
+    // Assert
+    expect(quando).toBeNull();
+  });
+
+  // Os dias seguem o fuso de quem usa. 23h de 7/12 em São Paulo já é 8/12 em UTC: de 1º a 7/12
+  // são 7 dias corridos em São Paulo, mas de 1º a 8/12 são 8 em UTC.
+  it.each<[string, string, string | null]>([
+    ["SaoPaulo_Cumprida", "America/Sao_Paulo", "2026-12-08T02:00:00.000Z"],
+    ["UTC_Null", "UTC", null],
+  ])("quandoFoiCumprida_MaratonistaComAUltimaAs23hNoFuso%s", (_caso, fuso, esperado) => {
+    // Arrange
+    const itens = [item("filme", "concluido", diaDeDezembro(1)), item("serie", "concluido", diaDeDezembro(4)), item("jogo", "concluido", "2026-12-08T02:00:00.000Z")];
+
+    // Act
+    const quando = quandoFoiCumprida("maratonista", historicoCom(itens), fuso);
+
+    // Assert
+    expect(quando).toBe(esperado);
+  });
 });
