@@ -6,6 +6,7 @@ import {
   problemaDaNovaQuest,
   recompensaDaNovaQuest,
   ultimoDiaDeUmaNovaQuest,
+  type AndamentoDaQuest,
   type ItemParaQuests,
   type NovaSideQuest,
   type ProblemaDaNovaQuest,
