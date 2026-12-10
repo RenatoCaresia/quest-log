@@ -1569,9 +1569,13 @@ body {
   /* A placa de uma conquista (QL-06): o formato A do wireframe do Perfil. Desbloqueada, a borda
      e o desenho na cor da conquista e a sombra no tom escuro dela; trancada, a borda apagada,
      o desenho em Texto 2 e nenhuma sombra. */
-  .placa {
+  .placa,
+  .conquista-no-perfil {
     --cor-da-placa: var(--color-creme);
     --tom-escuro-da-placa: #6e6754;
+  }
+
+  .placa {
     position: relative;
     display: flex;
     flex-shrink: 0;
@@ -1581,27 +1585,27 @@ body {
     height: 88px;
   }
 
-  .placa[data-cor="filme"] {
+  :is(.placa, .conquista-no-perfil)[data-cor="filme"] {
     --cor-da-placa: var(--color-filme);
     --tom-escuro-da-placa: #7a2219;
   }
 
-  .placa[data-cor="serie"] {
+  :is(.placa, .conquista-no-perfil)[data-cor="serie"] {
     --cor-da-placa: var(--color-serie);
     --tom-escuro-da-placa: #7a2a5c;
   }
 
-  .placa[data-cor="livro"] {
+  :is(.placa, .conquista-no-perfil)[data-cor="livro"] {
     --cor-da-placa: var(--color-livro);
     --tom-escuro-da-placa: #1e6e3a;
   }
 
-  .placa[data-cor="jogo"] {
+  :is(.placa, .conquista-no-perfil)[data-cor="jogo"] {
     --cor-da-placa: var(--color-jogo);
     --tom-escuro-da-placa: #156a70;
   }
 
-  .placa[data-cor="estrela"] {
+  :is(.placa, .conquista-no-perfil)[data-cor="estrela"] {
     --cor-da-placa: var(--color-estrela);
     --tom-escuro-da-placa: #7a5f12;
   }
@@ -1669,6 +1673,49 @@ body {
     color: var(--color-fundo);
     font-size: var(--text-detalhe);
     font-weight: 700;
+  }
+
+  /* As dez conquistas no Perfil (QL-06): duas colunas no celular, e mais no computador. */
+  .conquistas-no-perfil {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: var(--espaco-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (width >= 48rem) {
+    .conquistas-no-perfil {
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    }
+  }
+
+  .conquista-no-perfil {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+    align-items: center;
+    padding: var(--espaco-6) var(--espaco-4) var(--espaco-6);
+    border-radius: 16px;
+    background: var(--color-superficie);
+    text-align: center;
+  }
+
+  .conquista-no-perfil-barra {
+    width: 100%;
+    max-width: 140px;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--color-borda);
+  }
+
+  .conquista-no-perfil-barra > span {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--cor-da-placa);
   }
 
   /* A placa pequena, no aviso de XP. */
