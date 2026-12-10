@@ -1204,17 +1204,59 @@ body {
     outline-offset: 2px;
   }
 
+  /* A ficha. No celular, a capa flutua à esquerda e o texto fica na coluna ao lado dela; só a
+     "Sua nota" desce para baixo da capa, com a largura toda, para cada meia estrela ter 24 px
+     (P6 da revisão, decidido em 09/12/2026). O texto empilha com margens, e não com flex: a
+     nota só passa por baixo da capa dentro do mesmo fluxo dela. No computador, duas colunas. */
   .pagina-do-item {
-    display: grid;
-    grid-template-columns: 120px minmax(0, 1fr);
-    align-items: start;
-    gap: var(--espaco-6);
+    display: flow-root;
+  }
+
+  .pagina-do-item-capa {
+    float: left;
+    width: 120px;
+  }
+
+  .pagina-do-item-texto {
+    min-width: 0;
+    margin-left: calc(120px + var(--espaco-6));
+  }
+
+  .pagina-do-item .dar-nota {
+    clear: left;
+    margin-left: calc(-120px - var(--espaco-6));
   }
 
   @media (width >= 48rem) {
     .pagina-do-item {
+      display: grid;
       grid-template-columns: 200px minmax(0, 1fr);
+      align-items: start;
       gap: var(--espaco-10);
+    }
+
+    .pagina-do-item-capa {
+      float: none;
+      width: auto;
+    }
+
+    .pagina-do-item-texto {
+      display: flex;
+      flex-direction: column;
+      gap: var(--espaco-3);
+      margin-left: 0;
+    }
+
+    .concluir-e-avaliar {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--espaco-4);
+    }
+
+    .pagina-do-item .dar-nota {
+      clear: none;
+      margin-left: 0;
     }
   }
 
@@ -2796,5 +2838,18 @@ body {
   }
   100% {
     transform: none;
+  }
+}
+
+/* O espaço entre os itens da ficha no celular, fora das camadas: os textos da coluna usam o
+   m-0 do Tailwind, que fica numa camada acima de components e zeraria esta margem. No
+   computador, a coluna é flex, e o espaço vem do gap. */
+@media (width < 48rem) {
+  .pagina-do-item-texto > * + * {
+    margin-top: var(--espaco-3);
+  }
+
+  .concluir-e-avaliar > * + * {
+    margin-top: var(--espaco-4);
   }
 }

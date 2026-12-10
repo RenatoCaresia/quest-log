@@ -62,7 +62,7 @@ async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "pa
       <div className="pagina-do-item-capa">
         <CapaVhs resultado={item} />
       </div>
-      <div className="flex min-w-0 flex-col gap-3">
+      <div className="pagina-do-item-texto">
         <p className="m-0 text-rotulo font-bold tracking-[3px] uppercase" style={{ color: info.cor }}>
           {info.nome}
         </p>

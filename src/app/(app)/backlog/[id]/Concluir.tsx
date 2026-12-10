@@ -58,7 +58,7 @@ export function ConcluirEAvaliar({ item, concluir, dar }: Acoes & { item: Pick<I
   if (item.status === "em_andamento") return <Concluir item={item} concluir={concluir} />;
   if (item.status !== "concluido") return null;
   return (
-    <div className="flex flex-col items-stretch gap-4">
+    <div className="concluir-e-avaliar">
       {conclusao && <ResultadoDeConcluir midia={item.midia} conclusao={conclusao} />}
       <DarNota idNaFonte={item.id} nota={item.nota} dar={dar} />
     </div>
