@@ -97,7 +97,7 @@ export type AndamentoDaQuest = {
 /** O andamento de uma quest pelos itens de agora. */
 export function andamentoDaQuest(quest: SideQuest, itens: readonly ItemParaQuests[], agora: Date): AndamentoDaQuest {
   // Os que contam, do primeiro concluído ao último: a quest completa no item da quantidade pedida.
-  const contados = itensQueContam(quest, itens).sort((a, b) => Date.parse(a.primeiraConclusao!) - Date.parse(b.primeiraConclusao!));
+  const contados = itensQueContam(quest, itens).sort((a, b) => Date.parse(a.primeiraConclusao) - Date.parse(b.primeiraConclusao));
   const placar = { atual: Math.min(contados.length, quest.quantidade), meta: quest.quantidade };
   // Quem desistiu não completa mais: a quest sai da lista, sem XP (decidido em 10/12/2026).
   if (quest.desistidaEm !== null) return { estado: "desistida", placar, completadaEm: null, recompensa: recompensaDaNovaQuest(quest) };
@@ -113,15 +113,17 @@ export function andamentoDaQuest(quest: SideQuest, itens: readonly ItemParaQuest
   return { estado, placar, completadaEm: null, recompensa: recompensaDaNovaQuest(quest) };
 }
 
+type ItemQueConta = ItemParaQuests & { primeiraConclusao: string };
+
 /**
  * Os itens que contam para a quest: da mídia pedida (ou de qualquer uma), concluídos agora, e
  * concluídos pela primeira vez entre a criação e o fim do prazo (decidido em 01/12/2026). Um item
  * concluído antes da quest, desmarcado e concluído de novo depois, não conta.
  */
-function itensQueContam(quest: SideQuest, itens: readonly ItemParaQuests[]): ItemParaQuests[] {
+function itensQueContam(quest: SideQuest, itens: readonly ItemParaQuests[]): ItemQueConta[] {
   const criada = Date.parse(quest.criadaEm);
   const termina = Date.parse(quest.terminaEm);
-  return itens.filter((item) => {
+  return itens.filter((item): item is ItemQueConta => {
     if (item.status !== "concluido" || item.primeiraConclusao === null) return false;
     if (quest.midia !== null && item.midia !== quest.midia) return false;
     const primeira = Date.parse(item.primeiraConclusao);
