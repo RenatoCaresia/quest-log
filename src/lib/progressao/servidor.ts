@@ -3,15 +3,18 @@
 // no backlog (supabase/migrations/20261207120000_xp.sql).
 import { CONQUISTAS, type Conquista } from "@/domain/conquistas/conquistas";
 import { conquistasDesbloqueadas } from "@/lib/conquistas/servidor";
+import { questsQueCompletaram, xpDasQuests } from "@/lib/quests/servidor";
+import type { QuestCompletada } from "@/lib/quests/tela";
 import type { criarClienteDoServidor } from "@/lib/supabase/servidor";
 
 type Cliente = Awaited<ReturnType<typeof criarClienteDoServidor>>;
 
 /**
- * O XP total de quem entrou antes e depois de uma mudança no backlog, para o aviso, e as
- * conquistas que ela desbloqueou (QL-06), que já estão no XP de depois.
+ * O XP total de quem entrou antes e depois de uma mudança no backlog, para o aviso, as
+ * conquistas que ela desbloqueou (QL-06) e as side quests que ela completou (QL-07), que já
+ * estão no XP de depois.
  */
-export type MudancaDeXp = { antes: number; depois: number; conquistas?: Conquista[] };
+export type MudancaDeXp = { antes: number; depois: number; conquistas?: Conquista[]; quests?: QuestCompletada[] };
 
 /** O XP total de quem entrou: a soma dos eventos de XP. null se o banco não respondeu. */
 export async function xpTotal(supabase: Cliente): Promise<number | null> {
@@ -24,19 +27,24 @@ export async function xpTotal(supabase: Cliente): Promise<number | null> {
 }
 
 /**
- * Grava uma mudança no backlog e mede o XP e as conquistas antes e depois dela. Sem as duas
- * medidas do XP, a mudança vale do mesmo jeito, só sem o aviso de XP; sem as das conquistas,
- * o aviso mostra o XP todo junto, sem dizer quais conquistas vieram.
+ * Grava uma mudança no backlog e mede o XP, as conquistas e o XP das quests antes e depois dela.
+ * Sem as duas medidas do XP, a mudança vale do mesmo jeito, só sem o aviso de XP; sem as das
+ * conquistas ou das quests, o aviso mostra o XP todo junto, sem dizer de onde ele veio.
  */
 export async function gravarMedindoOXp(
   supabase: Cliente,
   gravar: () => Promise<boolean>,
 ): Promise<{ gravou: boolean; xp?: MudancaDeXp }> {
-  const [antes, jaTinha] = await Promise.all([xpTotal(supabase), conquistasDesbloqueadas(supabase)]);
+  const [antes, jaTinha, questsAntes] = await Promise.all([xpTotal(supabase), conquistasDesbloqueadas(supabase), xpDasQuests(supabase)]);
   const gravou = await gravar();
   if (!gravou || antes === null) return { gravou };
-  const [depois, temAgora] = await Promise.all([xpTotal(supabase), jaTinha && conquistasDesbloqueadas(supabase)]);
+  const [depois, temAgora, questsDepois] = await Promise.all([
+    xpTotal(supabase),
+    jaTinha && conquistasDesbloqueadas(supabase),
+    questsAntes && xpDasQuests(supabase),
+  ]);
   if (depois === null) return { gravou };
   const conquistas = jaTinha && temAgora ? CONQUISTAS.filter((conquista) => temAgora.has(conquista) && !jaTinha.has(conquista)) : [];
-  return { gravou, xp: { antes, depois, conquistas } };
+  const quests = questsAntes && questsDepois ? await questsQueCompletaram(supabase, questsAntes, questsDepois) : [];
+  return { gravou, xp: { antes, depois, conquistas, quests } };
 }

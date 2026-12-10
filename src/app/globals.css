@@ -1549,6 +1549,12 @@ body {
     gap: var(--espaco-3);
   }
 
+  /* O alvo de Quests, na cor da tela de Quests, no lugar da placa. */
+  .aviso-de-quest svg {
+    flex-shrink: 0;
+    color: var(--color-livro);
+  }
+
   .aviso-de-conquistas-link {
     display: inline-flex;
     align-self: flex-start;
@@ -1564,6 +1570,185 @@ body {
     border-radius: 4px;
     outline: 2px solid var(--color-jogo);
     outline-offset: 2px;
+  }
+
+  /* ---------- Quests (QL-07): a lista e a nova quest, lado a lado no computador ---------- */
+  .quests-lado-a-lado {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-10);
+    align-items: flex-start;
+  }
+
+  .lista-de-quests {
+    display: flex;
+    flex: 999 1 560px;
+    flex-direction: column;
+    gap: var(--espaco-4);
+    min-width: 0;
+  }
+
+  .lista-de-quests h2:focus-visible {
+    border-radius: 4px;
+    outline: 2px solid var(--color-jogo);
+    outline-offset: 4px;
+  }
+
+  /* Uma quest: a ativa com a borda, as que terminaram mais apagadas, embaixo. */
+  .cartao-da-quest {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    padding: var(--espaco-6);
+    border: 2px solid var(--color-borda-forte);
+    border-radius: 16px;
+  }
+
+  .cartao-da-quest:not([data-estado="ativa"]) {
+    border-color: var(--color-borda);
+    background: #0b0812;
+  }
+
+  .selo-da-quest {
+    display: inline-flex;
+    align-items: center;
+    height: 26px;
+    padding: 0 10px;
+    border: 2px solid var(--color-creme);
+    border-radius: 6px;
+    font-size: var(--text-micro);
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .cartao-da-quest[data-estado="completada"] .selo-da-quest {
+    border-color: var(--color-livro);
+    color: var(--color-livro);
+  }
+
+  .cartao-da-quest[data-estado="falhou"] .selo-da-quest {
+    border-color: var(--color-borda-forte);
+    color: var(--color-texto-2);
+  }
+
+  .barra-da-quest {
+    flex: 1;
+    height: 10px;
+    overflow: hidden;
+    border-radius: 5px;
+    background: var(--color-borda);
+  }
+
+  .barra-da-quest > div {
+    height: 100%;
+    border-radius: 5px;
+    background: var(--cor-da-quest);
+  }
+
+  .placar-da-quest {
+    color: var(--cor-da-quest);
+    font-size: var(--text-corpo);
+    font-weight: 700;
+  }
+
+  .recompensa-da-quest {
+    color: var(--color-creme);
+    font-weight: 700;
+  }
+
+  .cartao-da-quest[data-estado="completada"] .recompensa-da-quest {
+    color: var(--color-livro);
+  }
+
+  .cartao-da-quest[data-estado="falhou"] .recompensa-da-quest {
+    color: var(--color-texto-2);
+  }
+
+  .nova-quest {
+    display: flex;
+    flex: 1 1 360px;
+    flex-direction: column;
+    gap: var(--espaco-6);
+    min-width: 0;
+    box-sizing: border-box;
+    padding: var(--espaco-6);
+    border-radius: 16px;
+    background: var(--color-superficie);
+  }
+
+  /* A mídia da nova quest: um rádio de verdade, com cara de pílula. */
+  .opcao-de-midia {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 2px solid var(--color-borda-forte);
+    border-radius: 22px;
+    font-size: var(--text-item);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Só com mouse: no toque, o hover ficaria grudado na última pílula tocada. */
+  @media (hover: hover) {
+    .opcao-de-midia:hover {
+      border-color: var(--color-creme);
+    }
+  }
+
+  .opcao-de-midia:has(input:checked) {
+    border-color: var(--color-creme);
+    background: var(--color-creme);
+    color: var(--color-fundo);
+  }
+
+  .opcao-de-midia:has(input:focus-visible) {
+    outline: 2px solid var(--color-jogo);
+    outline-offset: 4px;
+  }
+
+  /* A quantidade: o − e o + de 44 px, com o número no meio. */
+  .contador-da-quest {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    box-sizing: border-box;
+    border: 2px solid var(--color-texto-2);
+    border-radius: 10px;
+    font-size: var(--text-subtitulo);
+    font-weight: 700;
+  }
+
+  .contador-da-quest button {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--color-creme);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .contador-da-quest button:disabled {
+    cursor: default;
+    opacity: 0.4;
+  }
+
+  .contador-da-quest button:focus-visible {
+    outline: 2px solid var(--color-jogo);
+    outline-offset: 2px;
+  }
+
+  .resumo-da-nova-quest {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+    padding: var(--espaco-4);
+    border-radius: 12px;
+    background: var(--color-fundo);
   }
 
   /* As placas das retroativas, numa fileira, no aviso do Início (QL-06). */

@@ -21,7 +21,7 @@ describe("avisoDeXp", () => {
     const aviso = avisoDeXp(antes, depois);
 
     // Assert
-    expect(aviso).toEqual({ xp, nivel, conquistas: [] });
+    expect(aviso).toEqual({ xp, nivel, quests: [], conquistas: [] });
   });
 
   it("avisoDeXp_XpNaoMudou_SemAviso", () => {
@@ -44,21 +44,21 @@ describe("avisoDeXp", () => {
     const aviso = avisoDeXp(antes, depois, desbloqueadas);
 
     // Assert
-    expect(aviso).toEqual({ xp, nivel, conquistas });
+    expect(aviso).toEqual({ xp, nivel, quests: [], conquistas });
   });
 });
 
 describe("frasesDoAviso", () => {
   it.each<[string, Parameters<typeof frasesDoAviso>[0], string]>([
-    ["SoOXp", { xp: "+200 XP", nivel: null, conquistas: [] }, "+200 XP"],
+    ["SoOXp", { xp: "+200 XP", nivel: null, quests: [], conquistas: [] }, "+200 XP"],
     [
       "XpNivelEConquista",
-      { xp: "+500 XP", nivel: "Você chegou ao nível 2", conquistas: ["primeiro-passo"] },
+      { xp: "+500 XP", nivel: "Você chegou ao nível 2", quests: [], conquistas: ["primeiro-passo"] },
       "+500 XP, Você chegou ao nível 2, Conquista desbloqueada: Primeiro Passo, +500 XP",
     ],
     [
       "DuasConquistasSemXpDaAcao",
-      { xp: null, nivel: null, conquistas: ["maratonista", "cinefilo-1"] },
+      { xp: null, nivel: null, quests: [], conquistas: ["maratonista", "cinefilo-1"] },
       "Conquista desbloqueada: Maratonista, +500 XP, Conquista desbloqueada: Cinéfilo I, +500 XP",
     ],
   ])("frasesDoAviso_%s_UmaFraseSoParaOLeitorDeTela", (_caso, aviso, esperada) => {

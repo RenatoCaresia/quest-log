@@ -60,7 +60,7 @@ export function ultimoDiaDeUmaNovaQuest(relogio: Relogio, dias: number): string 
 const UM_DIA = 86_400_000;
 
 /** A data de um instante no fuso de quem usa, como "2026-12-10": 23h em São Paulo ainda é hoje. */
-function diaNoFuso(instante: Date, fuso: string): string {
+export function diaNoFuso(instante: Date, fuso: string): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: fuso, year: "numeric", month: "2-digit", day: "2-digit" }).format(instante);
 }
 

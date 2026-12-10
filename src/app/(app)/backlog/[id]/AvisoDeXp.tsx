@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { Icone } from "@/components/Icone";
 import { PlacaDeConquista } from "@/components/PlacaDeConquista";
 import type { Conquista } from "@/domain/conquistas/conquistas";
 import type { MudancaDeXp } from "@/lib/progressao/servidor";
@@ -43,13 +44,13 @@ export function AvisoDeXpDaPagina({ children }: { children: ReactNode }) {
   const [aviso, setAviso] = useState<AvisoDeXp | null>(null);
   const [conclusao, setConclusao] = useState<ConclusaoDeAgora | null>(null);
   const mostrar = useCallback((xp: MudancaDeXp) => {
-    setAviso(avisoDeXp(xp.antes, xp.depois, xp.conquistas));
+    setAviso(avisoDeXp(xp.antes, xp.depois, xp.conquistas, xp.quests));
     // Uma mudança pela lista (desmarcar, concluir de Quero) é a mais nova: a de antes sai.
     setConclusao(null);
   }, []);
   const mostrarConclusao = useCallback((xp?: MudancaDeXp) => {
     setAviso(null);
-    setConclusao({ aviso: xp ? avisoDeXp(xp.antes, xp.depois, xp.conquistas) : null });
+    setConclusao({ aviso: xp ? avisoDeXp(xp.antes, xp.depois, xp.conquistas, xp.quests) : null });
   }, []);
   const valorDaConclusao = useMemo(() => ({ conclusao, mostrarConclusao }), [conclusao, mostrarConclusao]);
 
@@ -64,8 +65,9 @@ export function AvisoDeXpDaPagina({ children }: { children: ReactNode }) {
 }
 
 /**
- * "+1.500 XP" e, se o nível mudou, "Você chegou ao nível 2". Embaixo, cada conquista que a ação
- * desbloqueou, com a placa e os seus +500 XP, e o link para o Perfil (QL-06).
+ * "+1.500 XP" e, se o nível mudou, "Você chegou ao nível 2". Embaixo, cada side quest que a ação
+ * completou, com a recompensa e o link para Quests (QL-07), e cada conquista que ela desbloqueou,
+ * com a placa e os seus +500 XP, e o link para o Perfil (QL-06).
  */
 export function TextoDoXp({ aviso }: { aviso: AvisoDeXp }) {
   return (
@@ -81,8 +83,34 @@ export function TextoDoXp({ aviso }: { aviso: AvisoDeXp }) {
           )}
         </p>
       )}
+      {aviso.quests.length > 0 && <QuestsDoAviso quests={aviso.quests} />}
       {aviso.conquistas.length > 0 && <ConquistasDoAviso conquistas={aviso.conquistas} />}
     </div>
+  );
+}
+
+/** "Quest completada: Concluir 2 filmes em 7 dias · +500 XP", com o alvo, e o "Ver em Quests". */
+function QuestsDoAviso({ quests }: { quests: AvisoDeXp["quests"] }) {
+  return (
+    <>
+      <ul className="aviso-de-conquistas">
+        {quests.map((quest) => (
+          <li key={quest.texto} className="aviso-de-conquista aviso-de-quest">
+            <Icone nome="quests" tamanho={28} />
+            <span>
+              {quest.texto}
+              {/* O ponto é só para os olhos; o leitor de tela ouve uma vírgula. */}
+              <span aria-hidden="true"> · </span>
+              <span className="sr-only">, </span>
+              <strong>{quest.xp}</strong>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <Link href="/quests" className="aviso-de-conquistas-link">
+        Ver em Quests
+      </Link>
+    </>
   );
 }
 
