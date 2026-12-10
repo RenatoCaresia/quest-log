@@ -80,7 +80,10 @@ export type Desbloqueio = { conquista: Conquista; em: string };
  * uma com a data de quando foi cumprida. A desbloqueada fica, mesmo sem cumprir mais a regra.
  */
 export function conquistasADesbloquear(historico: Historico, desbloqueadas: ReadonlySet<Conquista>, fuso: string): Desbloqueio[] {
-  return [];
+  return CONQUISTAS.filter((conquista) => !desbloqueadas.has(conquista)).flatMap((conquista) => {
+    const em = quandoFoiCumprida(conquista, historico, fuso);
+    return em === null ? [] : [{ conquista, em }];
+  });
 }
 
 const porData = (a: string, b: string) => Date.parse(a) - Date.parse(b);
