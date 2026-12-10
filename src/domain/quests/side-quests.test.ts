@@ -286,4 +286,15 @@ describe("andamentoDaQuest", () => {
     expect(andamento.estado).toBe("completada");
     expect(andamento.completadaEm).toBe("2026-12-14T12:00:00.000Z");
   });
+
+  it("andamentoDaQuest_PrazoPassouComUmDeTres_Falhou", () => {
+    // Arrange
+    const hades = item("jogo", "concluido", "2026-12-12T20:00:00.000Z");
+
+    // Act: a meia-noite de 9 de janeiro em São Paulo, o fim do prazo
+    const andamento = andamentoDaQuest(TRES_JOGOS, [hades], new Date("2027-01-09T03:00:00.000Z"));
+
+    // Assert
+    expect(andamento.estado).toBe("falhou");
+  });
 });
