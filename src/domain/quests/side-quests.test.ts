@@ -253,6 +253,8 @@ describe("andamentoDaQuest", () => {
   // O Esquema "Desfazer uma quest completada": o andamento segue os itens de agora.
   it.each<[string, StatusDoItem, string, AndamentoDaQuest["estado"], number]>([
     ["DesmarcadoNoPrazo_VoltaAFicarAtiva", "em_andamento", "2026-12-21T12:00:00.000Z", "ativa", 2],
+    ["DesmarcadoDepoisDoPrazo_Falhou", "em_andamento", "2027-01-10T12:00:00.000Z", "falhou", 2],
+    ["CompletadaNoPrazoVistaDepoisDele_ContinuaCompletada", "concluido", "2027-01-10T12:00:00.000Z", "completada", 3],
     ["ConcluidoDeNovoNoPrazo_CompletadaDeNovo", "concluido", "2026-12-21T12:00:00.000Z", "completada", 3],
   ])("andamentoDaQuest_%s", (_caso, statusDoTerceiro, agora, estado, atual) => {
     // Arrange: os três jogos foram concluídos pela primeira vez dentro do prazo
@@ -296,5 +298,18 @@ describe("andamentoDaQuest", () => {
 
     // Assert
     expect(andamento.estado).toBe("falhou");
+  });
+
+  // O fim do prazo: um milissegundo antes, a quest ainda está ativa.
+  it.each<[string, AndamentoDaQuest["estado"]]>([
+    ["2027-01-09T02:59:59.999Z", "ativa"],
+    ["2027-01-09T03:00:00.000Z", "falhou"],
+    ["2027-01-09T03:00:00.001Z", "falhou"],
+  ])("andamentoDaQuest_SemCompletarEm%s_%s", (agora, estado) => {
+    // Act
+    const andamento = andamentoDaQuest(TRES_JOGOS, [], new Date(agora));
+
+    // Assert
+    expect(andamento).toEqual({ estado, placar: { atual: 0, meta: 3 }, completadaEm: null, recompensa: 3000 });
   });
 });
