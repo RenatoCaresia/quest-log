@@ -237,4 +237,53 @@ describe("andamentoDaQuest", () => {
       recompensa: 3000,
     });
   });
+
+  it("andamentoDaQuest_QuatroJogosNumaQuestDeTres_PlacarParaNaMeta", () => {
+    // Arrange
+    const jogos = ["11", "12", "13", "14"].map((dia) => item("jogo", "concluido", `2026-12-${dia}T12:00:00.000Z`));
+
+    // Act
+    const andamento = andamentoDaQuest(TRES_JOGOS, jogos, new Date("2026-12-21T12:00:00.000Z"));
+
+    // Assert: completada no 3º, e o 4º não muda nada
+    expect(andamento.placar).toEqual({ atual: 3, meta: 3 });
+    expect(andamento.completadaEm).toBe("2026-12-13T12:00:00.000Z");
+  });
+
+  // O Esquema "Desfazer uma quest completada": o andamento segue os itens de agora.
+  it.each<[string, StatusDoItem, string, AndamentoDaQuest["estado"], number]>([
+    ["DesmarcadoNoPrazo_VoltaAFicarAtiva", "em_andamento", "2026-12-21T12:00:00.000Z", "ativa", 2],
+    ["ConcluidoDeNovoNoPrazo_CompletadaDeNovo", "concluido", "2026-12-21T12:00:00.000Z", "completada", 3],
+  ])("andamentoDaQuest_%s", (_caso, statusDoTerceiro, agora, estado, atual) => {
+    // Arrange: os três jogos foram concluídos pela primeira vez dentro do prazo
+    const jogos = [
+      item("jogo", "concluido", "2026-12-11T12:00:00.000Z"),
+      item("jogo", "concluido", "2026-12-12T12:00:00.000Z"),
+      item("jogo", statusDoTerceiro, "2026-12-13T12:00:00.000Z"),
+    ];
+
+    // Act
+    const andamento = andamentoDaQuest(TRES_JOGOS, jogos, new Date(agora));
+
+    // Assert
+    expect(andamento.estado).toBe(estado);
+    expect(andamento.placar.atual).toBe(atual);
+  });
+
+  it("andamentoDaQuest_UmDosTresSaiMasUmQuartoConta_ContinuaCompletada", () => {
+    // Arrange: o 3º foi desmarcado, mas um 4º jogo concluído no prazo também conta
+    const jogos = [
+      item("jogo", "concluido", "2026-12-11T12:00:00.000Z"),
+      item("jogo", "concluido", "2026-12-12T12:00:00.000Z"),
+      item("jogo", "em_andamento", "2026-12-13T12:00:00.000Z"),
+      item("jogo", "concluido", "2026-12-14T12:00:00.000Z"),
+    ];
+
+    // Act
+    const andamento = andamentoDaQuest(TRES_JOGOS, jogos, new Date("2026-12-21T12:00:00.000Z"));
+
+    // Assert
+    expect(andamento.estado).toBe("completada");
+    expect(andamento.completadaEm).toBe("2026-12-14T12:00:00.000Z");
+  });
 });
