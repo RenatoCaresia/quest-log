@@ -3,6 +3,7 @@
 // cuja primeira conclusão caiu entre a criação e o fim do prazo, e o estado sai disso: como o XP,
 // a quest segue o estado atual dos itens. O banco faz a mesma conta, num gatilho
 // (supabase/migrations/…_side_quests.sql), e os dois são testados com os mesmos casos.
+import { xpDeConcluir } from "@/domain/progressao/xp";
 import type { Midia } from "@/lib/busca/resultado";
 
 /** Uma quest que a pessoa está montando: null na mídia é "qualquer uma". */
@@ -36,7 +37,11 @@ function noIntervalo(valor: number, minimo: number, maximo: number): boolean {
   return Number.isInteger(valor) && valor >= minimo && valor <= maximo;
 }
 
-/** A recompensa de uma quest: um número de XP, ou null quando é "a calcular" (qualquer mídia). */
-export function recompensaDaNovaQuest(_nova: Pick<NovaSideQuest, "midia" | "quantidade">): number | null {
-  return null;
+/**
+ * A recompensa de uma quest: metade do XP base dos itens pedidos. Com qualquer mídia, ela só se
+ * sabe ao completar, pelos itens que contaram: até lá, null ("a calcular").
+ */
+export function recompensaDaNovaQuest(nova: Pick<NovaSideQuest, "midia" | "quantidade">): number | null {
+  if (nova.midia === null) return null;
+  return (xpDeConcluir(nova.midia) * nova.quantidade) / 2;
 }
