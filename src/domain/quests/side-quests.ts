@@ -118,7 +118,12 @@ export function andamentoDaQuest(quest: SideQuest, itens: readonly ItemParaQuest
  * desmarcar soma isso para cada quest (decidido em 10/12/2026).
  */
 export function xpQueAQuestPerde(quest: SideQuest, antes: readonly ItemParaQuests[], depois: readonly ItemParaQuests[], agora: Date): number {
-  return 0;
+  // O que a quest vale: a recompensa, se está completada; senão, nada.
+  const vale = (itens: readonly ItemParaQuests[]) => {
+    const andamento = andamentoDaQuest(quest, itens, agora);
+    return andamento.estado === "completada" ? (andamento.recompensa ?? 0) : 0;
+  };
+  return vale(antes) - vale(depois);
 }
 
 type ItemQueConta = ItemParaQuests & { primeiraConclusao: string };
