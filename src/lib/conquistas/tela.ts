@@ -3,6 +3,7 @@
 // Perfil, escolhido pelo Renato em 01/12/2026 (docs/identidade-visual.md).
 import { dataNoFuso, type Relogio } from "@/domain/backlog/texto-do-status";
 import { CONQUISTAS, placar, type Conquista, type Historico, type Placar } from "@/domain/conquistas/conquistas";
+import { XP_DA_CONQUISTA } from "@/domain/progressao/xp";
 import type { NomeDoIcone } from "@/lib/icones";
 
 /** A cor da placa: a da mídia; as gerais em creme; a das notas na cor da estrela. */
@@ -68,4 +69,26 @@ export function conquistasNoPerfil(
 export function nomeDaConquista(conquista: Conquista): string {
   const { nome, nivel } = CONQUISTAS_NA_TELA[conquista];
   return nivel ? `${nome} ${nivel}` : nome;
+}
+
+/**
+ * O aviso das retroativas no Início: "Você já tinha 2 conquistas", o XP que elas deram e, para o
+ * leitor de tela, os nomes no lugar das placas ("Primeiro Passo e Cinéfilo I").
+ */
+export type AvisoDasRetroativas = { titulo: string; xp: string; nomes: string; conquistas: Conquista[] };
+
+/**
+ * O aviso das conquistas que o acerto deu a quem já cumpria as regras (docs/features/
+ * ql-06-conquistas.feature), na ordem das regras do jogo; null sem nenhuma.
+ */
+export function avisoDasRetroativas(retroativas: readonly Conquista[]): AvisoDasRetroativas | null {
+  const conquistas = CONQUISTAS.filter((conquista) => retroativas.includes(conquista));
+  const quantas = conquistas.length;
+  if (quantas === 0) return null;
+  return {
+    titulo: `Você já tinha ${quantas} ${quantas === 1 ? "conquista" : "conquistas"}`,
+    xp: `+${(quantas * XP_DA_CONQUISTA).toLocaleString("pt-BR")} XP`,
+    nomes: new Intl.ListFormat("pt-BR", { type: "conjunction" }).format(conquistas.map(nomeDaConquista)),
+    conquistas,
+  };
 }

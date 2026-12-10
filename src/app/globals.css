@@ -1566,6 +1566,16 @@ body {
     outline-offset: 2px;
   }
 
+  /* As placas das retroativas, numa fileira, no aviso do Início (QL-06). */
+  .aviso-das-retroativas-placas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
   /* A placa de uma conquista (QL-06): o formato A do wireframe do Perfil. Desbloqueada, a borda
      e o desenho na cor da conquista e a sombra no tom escuro dela; trancada, a borda apagada,
      o desenho em Texto 2 e nenhuma sombra. */

@@ -41,3 +41,17 @@ export async function historicoDeQuemEntrou(supabase: Cliente): Promise<Historic
     sideQuestsCompletadasEm: [],
   };
 }
+
+/**
+ * As retroativas que ainda esperam o aviso do Início. Se o banco não respondeu, nenhuma: o aviso
+ * fica para a próxima visita.
+ */
+export async function retroativasParaAvisar(supabase: Cliente): Promise<Conquista[]> {
+  const { data, error } = await supabase.from("conquistas").select("conquista").eq("retroativa", true).eq("retroativa_vista", false);
+  if (error) {
+    console.error("[Conquistas] não deu para ler as retroativas", { codigo: error.code });
+    return [];
+  }
+  const conhecidas = new Set<string>(CONQUISTAS);
+  return (data ?? []).map((linha) => linha.conquista).filter((conquista): conquista is Conquista => conhecidas.has(conquista));
+}
