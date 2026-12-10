@@ -17,10 +17,14 @@ concurrency:
 permissions:
   contents: read
 
+# As duas máquinas ficam no Ubuntu 24.04, e não no ubuntu-latest: desde dezembro de 2026, o
+# ubuntu-latest às vezes cai no 26.04, onde o "playwright install --with-deps" (1.65.2) não acha
+# as fontes que pede, e o ponta a ponta para antes de começar. Voltar ao ubuntu-latest quando o
+# Playwright conhecer o 26.04.
 jobs:
   qualidade:
     name: Lint, tipos, testes e build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Baixar o código
         uses: actions/checkout@v7
@@ -48,7 +52,7 @@ jobs:
 
   ponta-a-ponta:
     name: Testes de ponta a ponta (Playwright e axe)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Baixar o código
