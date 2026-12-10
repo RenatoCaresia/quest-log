@@ -1,13 +1,22 @@
 import { describe, expect, it } from "vitest";
 import type { Midia } from "@/lib/busca/resultado";
 import type { StatusDoItem } from "@/domain/backlog/status";
-import { quandoFoiCumprida, type Historico, type ItemParaConquistas } from "./conquistas";
+import { quandoFoiCumprida, type Conquista, type Historico, type ItemParaConquistas } from "./conquistas";
 
 // Critérios em docs/features/ql-06-conquistas.feature; regras em docs/regras-do-jogo.md.
 const FUSO = "America/Sao_Paulo";
 
 function item(midia: Midia, status: StatusDoItem, statusDesde: string, avaliadoEm: string | null = null): ItemParaConquistas {
   return { midia, status, statusDesde, avaliadoEm };
+}
+
+/** Itens da mídia concluídos um por dia, a partir de 1º de novembro, do último para o primeiro. */
+function concluidos(midia: Midia, quantidade: number): ItemParaConquistas[] {
+  return Array.from({ length: quantidade }, (_, i) => item(midia, "concluido", diaDeNovembro(i + 1))).reverse();
+}
+
+function diaDeNovembro(dia: number): string {
+  return `2026-11-${String(dia).padStart(2, "0")}T12:00:00.000Z`;
 }
 
 function historicoCom(itens: ItemParaConquistas[], sideQuestsCompletadasEm: string[] = []): Historico {
@@ -38,5 +47,43 @@ describe("quandoFoiCumprida", () => {
 
     // Assert
     expect(quando).toBe(esperado);
+  });
+
+  // Os valores-limite de cada contagem: um abaixo, o exato e um acima. A data é a do item que
+  // completou a contagem (o 10º filme, a 5ª série), pelas conclusões de agora.
+  it.each<[Conquista, number, string | null, Midia]>([
+    ["cinefilo-1", 9, null, "filme"],
+    ["cinefilo-1", 10, diaDeNovembro(10), "filme"],
+    ["cinefilo-1", 11, diaDeNovembro(10), "filme"],
+    ["seriador-1", 4, null, "serie"],
+    ["seriador-1", 5, diaDeNovembro(5), "serie"],
+    ["seriador-1", 6, diaDeNovembro(5), "serie"],
+    ["leitor-1", 4, null, "livro"],
+    ["leitor-1", 5, diaDeNovembro(5), "livro"],
+    ["leitor-1", 6, diaDeNovembro(5), "livro"],
+    ["zerador-1", 4, null, "jogo"],
+    ["zerador-1", 5, diaDeNovembro(5), "jogo"],
+    ["zerador-1", 6, diaDeNovembro(5), "jogo"],
+  ])("quandoFoiCumprida_%s_Com%iConcluidos_%s", (conquista, quantidade, esperado, midia) => {
+    // Act
+    const quando = quandoFoiCumprida(conquista, historicoCom(concluidos(midia, quantidade)), FUSO);
+
+    // Assert
+    expect(quando).toBe(esperado);
+  });
+
+  it("quandoFoiCumprida_CinefiloComOutrasMidiasEUmFilmeEmAndamento_Null", () => {
+    // Arrange: 9 filmes concluídos; a série e o filme em andamento não contam para o Cinéfilo I.
+    const itens = [
+      ...concluidos("filme", 9),
+      item("serie", "concluido", diaDeNovembro(20)),
+      item("filme", "em_andamento", diaDeNovembro(21)),
+    ];
+
+    // Act
+    const quando = quandoFoiCumprida("cinefilo-1", historicoCom(itens), FUSO);
+
+    // Assert
+    expect(quando).toBeNull();
   });
 });
