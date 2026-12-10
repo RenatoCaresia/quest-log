@@ -298,4 +298,36 @@ describe("placar", () => {
     // Assert
     expect(resultado).toEqual({ atual, meta });
   });
+
+  // O placar do Maratonista conta as conclusões de hoje e dos 6 dias antes, no fuso.
+  it.each<[string, number, number[]]>([
+    ["Dias3E10", 1, [3, 10]],
+    ["Dias4E10", 2, [4, 10]],
+    ["Dias4E5E10", 3, [4, 5, 10]],
+    ["SoDia9EmAndamento", 0, []],
+  ])("placar_Maratonista%s_%iDe3", (_caso, atual, dias) => {
+    // Arrange: um item diferente concluído em cada dia de dezembro, e um em andamento no dia 9.
+    const itens = [...dias.map((dia) => item("filme", "concluido", diaDeDezembro(dia))), item("livro", "em_andamento", diaDeDezembro(9))];
+
+    // Act
+    const resultado = placar("maratonista", historicoCom(itens), HOJE);
+
+    // Assert
+    expect(resultado).toEqual({ atual, meta: 3 });
+  });
+
+  // 23h de 3/12 em São Paulo já é 4/12 em UTC: fora da janela em São Paulo, dentro em UTC.
+  it.each<[string, number, string]>([
+    ["SaoPaulo", 1, "America/Sao_Paulo"],
+    ["UTC", 2, "UTC"],
+  ])("placar_MaratonistaComUmaAs23hDe3De12NoFuso%s_%iDe3", (_caso, atual, fuso) => {
+    // Arrange
+    const itens = [item("filme", "concluido", "2026-12-04T02:00:00.000Z"), item("jogo", "concluido", diaDeDezembro(10))];
+
+    // Act
+    const resultado = placar("maratonista", historicoCom(itens), { agora: HOJE.agora, fuso });
+
+    // Assert
+    expect(resultado).toEqual({ atual, meta: 3 });
+  });
 });
