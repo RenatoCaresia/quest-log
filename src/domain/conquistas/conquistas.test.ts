@@ -330,4 +330,15 @@ describe("placar", () => {
     // Assert
     expect(resultado).toEqual({ atual, meta: 3 });
   });
+
+  it("placar_MissaoCumpridaComUmaSideQuest_1De1", () => {
+    // Arrange: sem itens abandonados, para a Missão Cumprida não emprestar a conta do Desapego.
+    const historico = historicoCom(concluidos("filme", 2), [diaDeDezembro(2)]);
+
+    // Act
+    const resultado = placar("missao-cumprida", historico, HOJE);
+
+    // Assert
+    expect(resultado).toEqual({ atual: 1, meta: 1 });
+  });
 });
