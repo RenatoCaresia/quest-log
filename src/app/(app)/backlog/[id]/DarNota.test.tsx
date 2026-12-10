@@ -97,6 +97,19 @@ describe("DarNota, salvar a nota", () => {
     await vi.waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Nota salva+200 XP"));
   });
 
+  it("darNota_DecimaNota_OCriticoJuntoDaNota", async () => {
+    // Arrange: 200 XP da nota e 500 do Crítico (docs/features/ql-06-conquistas.feature)
+    const dar = vi.fn().mockResolvedValue({ xp: { antes: 1500, depois: 2200, conquistas: ["critico"] } });
+    render(<DarNota idNaFonte="tmdb-filme-603" nota={null} dar={dar} />);
+
+    // Act
+    await userEvent.click(grupo().getByRole("radio", { name: "4 estrelas e meia" }));
+
+    // Assert
+    await vi.waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Nota salva+200 XPConquista desbloqueada: Crítico"));
+    expect(within(screen.getByRole("status")).getByRole("link", { name: "Ver no Perfil" })).toHaveAttribute("href", "/perfil");
+  });
+
   it("darNota_TrocaANota_NotaSalvaSemXp", async () => {
     // Arrange: trocar a nota não muda o XP
     const dar = vi.fn().mockResolvedValue({ xp: { antes: 700, depois: 700 } });

@@ -142,6 +142,24 @@ describe("ConcluirEAvaliar, depois de confirmar", () => {
     expect(screen.queryByRole("button", { name: /^Marcar como/ })).not.toBeInTheDocument();
   });
 
+  // Critério "Desbloquear ao concluir" de docs/features/ql-06-conquistas.feature.
+  it("concluirEAvaliar_PrimeiroItem_OPrimeiroPassoNoAvisoComOVerNoPerfil", async () => {
+    // Arrange: 500 XP do filme e 500 do Primeiro Passo
+    const { chegaConcluido } = desenhar("filme", "Matrix", { xp: { antes: 0, depois: 1000, conquistas: ["primeiro-passo"] } });
+    await userEvent.click(screen.getByRole("button", { name: "Marcar como assistido" }));
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Marcar como assistido · +500 XP" }));
+    chegaConcluido();
+
+    // Assert: o leitor de tela ouve o XP do filme, o nível e a conquista, como aparecem
+    const resultado = await screen.findByRole("heading", { name: "Filme concluído" });
+    expect(resultado).toHaveAccessibleDescription("+500 XP, Você chegou ao nível 2, Conquista desbloqueada: Primeiro Passo, +500 XP");
+    expect(screen.getByText("+500 XP", { selector: ".aviso-de-xp-numero" })).toBeVisible();
+    expect(screen.getByRole("listitem")).toHaveTextContent("Conquista desbloqueada: Primeiro Passo · , +500 XP");
+    expect(screen.getByRole("link", { name: "Ver no Perfil" })).toHaveAttribute("href", "/perfil");
+  });
+
   it("concluirEAvaliar_FilmeConcluido_ANotaOpcionalLogoAbaixo", async () => {
     // Arrange
     const { chegaConcluido } = desenhar("filme", "Matrix", { xp: { antes: 0, depois: 500 } });
