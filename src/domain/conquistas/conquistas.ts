@@ -36,5 +36,6 @@ export type Historico = { itens: readonly ItemParaConquistas[]; sideQuestsComple
 
 /** Quando a conquista foi cumprida, pelas datas de agora; null se ainda não foi. */
 export function quandoFoiCumprida(conquista: Conquista, historico: Historico, fuso: string): string | null {
-  return null;
+  const concluido = historico.itens.find((item) => item.status === "concluido");
+  return concluido?.statusDesde ?? null;
 }
