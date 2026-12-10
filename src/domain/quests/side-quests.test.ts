@@ -382,4 +382,32 @@ describe("xpQueAQuestPerde", () => {
     // Assert
     expect(perde).toBe(500);
   });
+
+  const desmarcado = (filme: ItemParaQuests) => ({ ...filme, status: "em_andamento" as const });
+  const TERCEIRO = item("filme", "concluido", "2026-12-12T18:00:00.000Z");
+  const ANTES_DE_CRIAR = item("filme", "concluido", "2026-12-01T12:00:00.000Z");
+
+  it.each<[string, SideQuest, ItemParaQuests[], ItemParaQuests[], Date, number]>([
+    ["MatrixNaoContou_Nada", DOIS_FILMES, [ANTES_DE_CRIAR, DUNA], [desmarcado(ANTES_DE_CRIAR), DUNA], DEPOIS, 0],
+    ["QuestAindaAtiva_Nada", DOIS_FILMES, [MATRIX], [desmarcado(MATRIX)], DEPOIS, 0],
+    ["UmTerceiroFilmeTomaOLugar_Nada", DOIS_FILMES, [MATRIX, DUNA, TERCEIRO], [desmarcado(MATRIX), DUNA, TERCEIRO], DEPOIS, 0],
+    ["PrazoJaPassou_ARecompensa", DOIS_FILMES, [MATRIX, DUNA], [desmarcado(MATRIX), DUNA], new Date("2027-02-01T12:00:00.000Z"), 500],
+    ["TirarDoBacklog_ARecompensa", DOIS_FILMES, [MATRIX, DUNA], [DUNA], DEPOIS, 500],
+    ["Desistida_Nada", { ...DOIS_FILMES, desistidaEm: "2026-12-11T13:00:00.000Z" }, [MATRIX, DUNA], [desmarcado(MATRIX), DUNA], DEPOIS, 0],
+    // Qualquer mídia: sem o jogo, um livro toma o lugar, e a recompensa cai de 1.250 para 1.000.
+    [
+      "QualquerMidiaComOutroItemNoLugar_ADiferenca",
+      { ...TRES_JOGOS, midia: null, quantidade: 2 },
+      [item("filme", "concluido", "2026-12-11T12:00:00.000Z"), item("jogo", "concluido", "2026-12-12T12:00:00.000Z"), item("livro", "concluido", "2026-12-12T18:00:00.000Z")],
+      [item("filme", "concluido", "2026-12-11T12:00:00.000Z"), item("jogo", "em_andamento", "2026-12-12T12:00:00.000Z"), item("livro", "concluido", "2026-12-12T18:00:00.000Z")],
+      DEPOIS,
+      250,
+    ],
+  ])("xpQueAQuestPerde_%s", (_caso, quest, antes, depois, agora, esperado) => {
+    // Act
+    const perde = xpQueAQuestPerde(quest, antes, depois, agora);
+
+    // Assert
+    expect(perde).toBe(esperado);
+  });
 });
