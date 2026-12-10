@@ -92,4 +92,20 @@ describe("recompensaDaNovaQuest", () => {
     // Assert: 3 × 2.000 ÷ 2
     expect(recompensa).toBe(3000);
   });
+
+  // Uma linha por mídia, com o Esquema "A recompensa de cada quest" do Gherkin.
+  it.each<[string, NovaSideQuest["midia"], number, number | null]>([
+    ["DoisFilmes", "filme", 2, 500],
+    ["UmFilme", "filme", 1, 250],
+    ["UmaSerie", "serie", 1, 750],
+    ["DezLivros", "livro", 10, 7500],
+    ["DezJogos", "jogo", 10, 10000],
+    ["QualquerMidia_ACalcular", null, 3, null],
+  ])("recompensaDaNovaQuest_%s", (_caso, midia, quantidade, esperado) => {
+    // Act
+    const recompensa = recompensaDaNovaQuest({ midia, quantidade });
+
+    // Assert
+    expect(recompensa).toBe(esperado);
+  });
 });
