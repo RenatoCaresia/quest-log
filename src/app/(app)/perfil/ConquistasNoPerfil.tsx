@@ -36,7 +36,12 @@ function CartaoDaConquista({ conquista, data, placar }: ConquistaNoPerfil) {
       <h3 className="m-0 text-corpo font-bold">
         {nome}
         {/* O nível aparece no canto da placa desbloqueada; o leitor de tela o ouve no nome. */}
-        {nivel && <span className="sr-only"> {nivel}</span>}
+        {nivel && (
+          <>
+            {" "}
+            <span className="sr-only">{nivel}</span>
+          </>
+        )}
       </h3>
       <p className="m-0 text-detalhe leading-[1.4] text-texto-2">{regra}</p>
       {data !== null ? (
