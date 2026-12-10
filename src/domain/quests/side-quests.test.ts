@@ -186,4 +186,35 @@ describe("andamentoDaQuest", () => {
     // Assert
     expect(andamento.placar).toEqual({ atual: 1, meta: 3 });
   });
+
+  // O Esquema "O que não conta para a quest" e os instantes-limite do prazo.
+  it.each<[string, ItemParaQuests, number]>([
+    ["ConcluidoAntesDeCriar_NaoConta", item("jogo", "concluido", "2026-12-10T14:59:59.999Z"), 0],
+    ["ConcluidoNoInstanteDaCriacao_Conta", item("jogo", "concluido", "2026-12-10T15:00:00.000Z"), 1],
+    ["PrimeiraConclusaoAntesConcluidoDeNovoDepois_NaoConta", item("jogo", "concluido", "2026-12-01T12:00:00.000Z"), 0],
+    ["ConcluidoAs2359DoUltimoDia_Conta", item("jogo", "concluido", "2027-01-09T02:59:59.999Z"), 1],
+    ["ConcluidoAMeiaNoiteSeguinte_NaoConta", item("jogo", "concluido", "2027-01-09T03:00:00.000Z"), 0],
+    ["FilmeNumaQuestDeJogos_NaoConta", item("filme", "concluido", "2026-12-12T20:00:00.000Z"), 0],
+    ["JogoAbandonado_NaoConta", item("jogo", "abandonado", null), 0],
+    ["JogoConcluidoEDesmarcado_NaoConta", item("jogo", "em_andamento", "2026-12-12T20:00:00.000Z"), 0],
+    ["JogoEmQueroNuncaConcluido_NaoConta", item("jogo", "quero", null), 0],
+  ])("andamentoDaQuest_%s", (_caso, jogo, esperado) => {
+    // Act
+    const andamento = andamentoDaQuest(TRES_JOGOS, [jogo], new Date("2026-12-13T12:00:00.000Z"));
+
+    // Assert
+    expect(andamento.placar.atual).toBe(esperado);
+  });
+
+  it("andamentoDaQuest_QualquerMidia_ContaTodasAsMidias", () => {
+    // Arrange
+    const tresItens: SideQuest = { ...TRES_JOGOS, midia: null };
+    const itens = [item("filme", "concluido", "2026-12-11T12:00:00.000Z"), item("livro", "concluido", "2026-12-12T12:00:00.000Z")];
+
+    // Act
+    const andamento = andamentoDaQuest(tresItens, itens, new Date("2026-12-13T12:00:00.000Z"));
+
+    // Assert
+    expect(andamento.placar).toEqual({ atual: 2, meta: 3 });
+  });
 });
