@@ -45,6 +45,13 @@ const CONTAGENS_POR_MIDIA: Partial<Record<Conquista, { midia: Midia; quantidade:
 /** Quando a conquista foi cumprida, pelas datas de agora; null se ainda não foi. */
 export function quandoFoiCumprida(conquista: Conquista, historico: Historico, fuso: string): string | null {
   const concluidos = historico.itens.filter((item) => item.status === "concluido");
+  if (conquista === "multiverso") {
+    const primeiros = (["filme", "serie", "livro", "jogo"] as const).map((midia) =>
+      enesima(concluidos.filter((item) => item.midia === midia).map((item) => item.statusDesde), 1),
+    );
+    if (primeiros.includes(null)) return null;
+    return enesima(primeiros as string[], 4);
+  }
   const contagem = CONTAGENS_POR_MIDIA[conquista];
   if (contagem) {
     return enesima(concluidos.filter((item) => item.midia === contagem.midia).map((item) => item.statusDesde), contagem.quantidade);
