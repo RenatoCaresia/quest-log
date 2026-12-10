@@ -96,8 +96,14 @@ export type AndamentoDaQuest = {
 
 /** O andamento de uma quest pelos itens de agora. */
 export function andamentoDaQuest(quest: SideQuest, itens: readonly ItemParaQuests[], _agora: Date): AndamentoDaQuest {
-  const contados = itensQueContam(quest, itens);
-  return { estado: "ativa", placar: { atual: contados.length, meta: quest.quantidade }, completadaEm: null, recompensa: recompensaDaNovaQuest(quest) };
+  // Os que contam, do primeiro concluído ao último: a quest completa no item da quantidade pedida.
+  const contados = itensQueContam(quest, itens).sort((a, b) => Date.parse(a.primeiraConclusao!) - Date.parse(b.primeiraConclusao!));
+  const placar = { atual: Math.min(contados.length, quest.quantidade), meta: quest.quantidade };
+  const ultimo = contados[quest.quantidade - 1];
+  if (ultimo !== undefined) {
+    return { estado: "completada", placar, completadaEm: ultimo.primeiraConclusao, recompensa: recompensaDaNovaQuest(quest) };
+  }
+  return { estado: "ativa", placar, completadaEm: null, recompensa: recompensaDaNovaQuest(quest) };
 }
 
 /**
