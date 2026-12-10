@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Midia } from "@/lib/busca/resultado";
 import type { StatusDoItem } from "@/domain/backlog/status";
-import { conquistasADesbloquear, quandoFoiCumprida, type Conquista, type Historico, type ItemParaConquistas } from "./conquistas";
+import { conquistasADesbloquear, placar, quandoFoiCumprida, type Conquista, type Historico, type ItemParaConquistas } from "./conquistas";
 
 // Critérios em docs/features/ql-06-conquistas.feature; regras em docs/regras-do-jogo.md.
 const FUSO = "America/Sao_Paulo";
@@ -261,5 +261,18 @@ describe("conquistasADesbloquear", () => {
       { conquista: "maratonista", em: diaDeDezembro(10) },
       { conquista: "cinefilo-1", em: diaDeDezembro(10) },
     ]);
+  });
+});
+
+describe("placar", () => {
+  // Hoje é 10/12/2026, às 15h em São Paulo.
+  const HOJE = { agora: new Date("2026-12-10T18:00:00.000Z"), fuso: FUSO };
+
+  it("placar_CinefiloCom4Filmes_4De10", () => {
+    // Act
+    const resultado = placar("cinefilo-1", historicoCom(concluidos("filme", 4)), HOJE);
+
+    // Assert
+    expect(resultado).toEqual({ atual: 4, meta: 10 });
   });
 });

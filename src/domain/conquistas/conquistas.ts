@@ -3,6 +3,7 @@
 // da nota atual. A mesma conta dá a data de quem conclui hoje e a das conquistas retroativas
 // (decidido em 10/12/2026). As contagens seguem o estado atual, como o XP.
 import type { StatusDoItem } from "@/domain/backlog/status";
+import type { Relogio } from "@/domain/backlog/texto-do-status";
 import type { Midia } from "@/lib/busca/resultado";
 
 /** As conquistas, na ordem das regras do jogo. */
@@ -84,6 +85,17 @@ export function conquistasADesbloquear(historico: Historico, desbloqueadas: Read
     const em = quandoFoiCumprida(conquista, historico, fuso);
     return em === null ? [] : [{ conquista, em }];
   });
+}
+
+/** Quanto da regra a pessoa já cumpriu, para a conquista trancada: "4 / 10". */
+export type Placar = { atual: number; meta: number };
+
+/**
+ * O placar de uma conquista trancada, pelo estado atual, parado na meta (decidido em
+ * 10/12/2026). O do Maratonista conta as conclusões de hoje e dos 6 dias antes, no fuso.
+ */
+export function placar(conquista: Conquista, historico: Historico, relogio: Relogio): Placar {
+  return { atual: 0, meta: 0 };
 }
 
 const porData = (a: string, b: string) => Date.parse(a) - Date.parse(b);
