@@ -1,0 +1,314 @@
+# language: pt
+# Critérios da QL-07, escritos com o Renato em 10/12/2026. As regras estão em
+# docs/regras-do-jogo.md (Side quests e Metas anuais); o XP é da QL-05, e a Missão Cumprida, da QL-06.
+# Os dias e os prazos seguem o fuso guardado na conta. Nos exemplos, hoje é 10 de dezembro de 2026.
+
+Funcionalidade: Side quests e metas anuais
+  Como pessoa que acompanha o que vê, joga e lê
+  Quero criar desafios com prazo e metas para o ano
+  Para me desafiar a terminar o que começo
+
+  Contexto:
+    Dado que entrei no Quest Log
+
+  Regra: uma side quest tem mídia, quantidade e prazo, e a recompensa é metade do XP dos itens pedidos
+
+    Cenário: Criar uma side quest
+      Dado que tenho menos de 3 quests ativas
+      Quando crio uma quest de 3 jogos em 30 dias
+      Então vejo a quest "Concluir 3 jogos em 30 dias", ativa
+      E vejo a barra em 0 / 3, com "+3.000 XP" de recompensa
+      E vejo que ela vai até 8 de janeiro de 2027
+
+    Esquema do Cenário: A recompensa de cada quest
+      Quando monto uma quest de <quantidade> <midia>
+      Então a recompensa mostrada é "<recompensa>"
+
+      Exemplos:
+        | quantidade | midia                   | recompensa |
+        | 3          | jogos                   | +3.000 XP  |
+        | 2          | filmes                  | +500 XP    |
+        | 1          | série                   | +750 XP    |
+        | 10         | livros                  | +7.500 XP  |
+        | 3          | itens de qualquer mídia | a calcular |
+
+    Esquema do Cenário: A quantidade vai de 1 a 10
+      Quando tento criar uma quest de <quantidade> filmes em 30 dias
+      Então <resultado>
+
+      Exemplos:
+        | quantidade | resultado                                       |
+        | 0          | a quest não é criada: "A quantidade vai de 1 a 10." |
+        | 1          | a quest é criada                                |
+        | 2          | a quest é criada                                |
+        | 9          | a quest é criada                                |
+        | 10         | a quest é criada                                |
+        | 11         | a quest não é criada: "A quantidade vai de 1 a 10." |
+
+    Esquema do Cenário: O prazo vai de 1 a 90 dias, e hoje conta como o 1º dia
+      Quando tento criar uma quest de 2 filmes em <dias> dias
+      Então <resultado>
+
+      Exemplos:
+        | dias | resultado                                          |
+        | 0    | a quest não é criada: "O prazo vai de 1 a 90 dias." |
+        | 1    | a quest vai até hoje, 10 de dezembro, às 23:59     |
+        | 2    | a quest vai até 11 de dezembro, às 23:59           |
+        | 89   | a quest vai até 8 de março de 2027, às 23:59       |
+        | 90   | a quest vai até 9 de março de 2027, às 23:59       |
+        | 91   | a quest não é criada: "O prazo vai de 1 a 90 dias." |
+
+    Esquema do Cenário: No máximo 3 quests ativas
+      Dado que tenho <ativas> quests ativas
+      Quando tento criar uma quest
+      Então <resultado>
+
+      Exemplos:
+        | ativas | resultado                                                                          |
+        | 2      | a quest é criada, e fico com 3 ativas                                              |
+        | 3      | a quest não é criada: "Você já tem 3 quests ativas. Complete ou desista de uma para criar outra." |
+
+    Cenário: As completadas e as que falharam não ocupam vaga
+      Dado que tenho 2 quests ativas, 4 completadas e 1 que falhou
+      Quando crio uma quest
+      Então fico com 3 quests ativas
+
+  Regra: só contam os itens da mídia pedida concluídos pela primeira vez depois de a quest ser criada
+
+    Cenário: Um item concluído depois de criar a quest avança a barra
+      Dado que tenho a quest "Concluir 3 jogos em 30 dias", com 0 / 3
+      Quando concluo Hades
+      Então a quest fica com 1 / 3
+
+    Esquema do Cenário: O que não conta para a quest
+      Dado que tenho a quest "Concluir 3 jogos em 30 dias", com 0 / 3
+      E que <antes>
+      Quando <acao>
+      Então a quest continua com 0 / 3
+
+      Exemplos:
+        | antes                                                    | acao                              |
+        | concluí Hades antes de criar a quest                     | abro a tela de Quests             |
+        | concluí Hades antes de criar a quest e desmarquei depois | concluo Hades de novo             |
+        | Matrix está em Assistindo                                | concluo Matrix, que é um filme    |
+        | Hades está em Jogando                                    | abandono Hades                    |
+
+    Cenário: Uma conclusão conta para todas as quests em que ela cabe
+      Dado que tenho as quests "Concluir 2 filmes em 7 dias" e "Concluir 3 itens em 30 dias"
+      E que tenho a meta "Assistir 30 filmes" de 2026
+      Quando concluo Matrix
+      Então as duas quests e a meta avançam com Matrix
+
+    Esquema do Cenário: O prazo termina às 23:59 do último dia, no meu fuso
+      Dado que tenho a quest "Concluir 1 filme em 1 dia", criada hoje, 10 de dezembro
+      Quando concluo Matrix em <quando>, no meu fuso
+      Então a quest <resultado>
+
+      Exemplos:
+        | quando              | resultado                        |
+        | 10 de dezembro, 23:59 | é completada                   |
+        | 11 de dezembro, 00:00 | falhou, e Matrix não conta     |
+
+  Regra: ao completar, a quest dá a recompensa na hora
+
+    Cenário: Completar uma quest
+      Dado que tenho a quest "Concluir 3 jogos em 30 dias", com 2 / 3
+      Quando concluo o 3º jogo
+      Então a quest é completada, com a data de hoje
+      E ganho 3.000 XP pela quest, além do XP do jogo
+      E o aviso de XP mostra "Quest completada: Concluir 3 jogos em 30 dias · +3.000 XP"
+      E a quest vai para baixo, com "Completada em 10 de dezembro" e "+3.000 XP recebidos"
+
+    Cenário: A recompensa de uma quest de qualquer mídia é calculada ao completar
+      Dado que tenho a quest "Concluir 3 itens em 30 dias", com 2 filmes concluídos
+      Quando concluo um jogo
+      Então a quest é completada
+      E ganho 1.500 XP pela quest, a metade de 500 + 500 + 2.000
+
+    Cenário: A primeira quest completada desbloqueia a Missão Cumprida
+      Dado que nunca completei uma side quest
+      Quando completo a quest "Concluir 2 filmes em 7 dias"
+      Então desbloqueio a Missão Cumprida, com +500 XP
+      E o aviso de XP mostra a quest e a conquista
+
+    Cenário: Completar uma meta não desbloqueia a Missão Cumprida
+      Dado que nunca completei uma side quest
+      Quando completo a meta "Ler 24 livros"
+      Então a Missão Cumprida continua trancada
+
+  Regra: o prazo vencido sem completar faz a quest falhar, sem perder XP
+
+    Cenário: Uma quest falha quando o prazo passa
+      Dado que tenho a quest "Concluir 2 livros em 14 dias", que terminou ontem com 1 / 2
+      Quando abro a tela de Quests
+      Então a quest aparece embaixo, como "Falhou", com 1 / 2
+      E vejo "Terminou em 9 de dezembro · você não perdeu XP"
+      E a vaga dela fica livre para outra quest
+
+  Regra: perder um item que contou desfaz a quest completada, e concluir de novo a completa outra vez
+
+    Esquema do Cenário: Desfazer uma quest completada
+      Dado que completei a quest "Concluir 2 filmes em 7 dias" com Matrix e Duna
+      E que <prazo>
+      Quando <perco> Matrix
+      Então perco os 500 XP da quest
+      E a quest <fica>, com 1 / 2
+
+      Exemplos:
+        | prazo                     | perco                        | fica                      |
+        | a quest ainda está no prazo | desmarco a conclusão de     | volta a ficar ativa       |
+        | a quest ainda está no prazo | tiro do backlog             | volta a ficar ativa       |
+        | o prazo da quest já passou  | desmarco a conclusão de     | aparece como "Falhou"     |
+
+    Cenário: Completar de novo devolve a recompensa uma vez só
+      Dado que completei a quest "Concluir 2 filmes em 7 dias" e desmarquei a conclusão de Matrix
+      Quando concluo Matrix de novo, ainda no prazo
+      Então a quest é completada de novo
+      E, no total, ganhei os 500 XP da quest uma vez
+
+    Cenário: Uma quest que volta a ficar ativa não respeita o limite de 3
+      Dado que tenho 3 quests ativas e 1 completada ainda no prazo
+      Quando desmarco a conclusão de um item que contou para a completada
+      Então fico com 4 quests ativas
+      E não posso criar outra até ter menos de 3
+
+    Cenário: A Missão Cumprida fica, mesmo que a quest seja desfeita
+      Dado que a minha primeira quest completada me deu a Missão Cumprida
+      Quando desmarco a conclusão de um item que contou para ela
+      Então a Missão Cumprida continua desbloqueada, com os 500 XP
+
+  Regra: dá para desistir de uma quest ativa
+
+    Cenário: Desistir de uma quest
+      Dado que tenho a quest "Concluir 3 jogos em 30 dias", com 1 / 3
+      Quando desisto da quest e confirmo
+      Então a quest sai da tela de Quests, sem XP
+      E a vaga dela fica livre para outra quest
+
+    Cenário: Só as ativas têm "Desistir"
+      Dado que tenho uma quest completada e uma que falhou
+      Então nenhuma das duas tem "Desistir"
+
+  Regra: a tela de Quests mostra as ativas em cima, e as que terminaram embaixo
+
+    Cenário: A ordem das quests
+      Dado que tenho 3 quests ativas, 2 completadas e 1 que falhou
+      Quando abro a tela de Quests
+      Então vejo "Side quests · 3 de 3 ativas"
+      E vejo as ativas em cima, do prazo mais perto para o mais longe
+      E vejo embaixo as completadas e a que falhou, da que terminou mais recente para a mais antiga
+
+    Cenário: O último dia da quest
+      Dado que tenho uma quest ativa que termina hoje
+      Quando abro a tela de Quests
+      Então vejo "Termina hoje, às 23:59"
+
+    Cenário: O leitor de tela ouve o andamento de cada quest
+      Dado que tenho a quest "Concluir 3 jogos em 30 dias", com 1 / 3
+      Quando o leitor de tela passa pela quest
+      Então ele ouve "Concluir 3 jogos em 30 dias, ativa, 1 de 3, até 8 de janeiro de 2027, recompensa de 3.000 XP"
+
+  Regra: uma meta anual por mídia, que conta tudo o que foi concluído no ano
+
+    Cenário: Criar uma meta conta o que já concluí no ano
+      Dado que concluí 5 livros em 2026 e li 1.830 páginas no ano
+      E que não tenho meta de livros em 2026
+      Quando crio a meta "Ler 24 livros"
+      Então vejo a meta de livros de 2026 com a barra em 5 / 24
+      E vejo "1.830 páginas lidas" e "+18.000 XP"
+      E ela vai até 31 de dezembro, às 23:59
+
+    Esquema do Cenário: A meta precisa pedir mais do que já concluí no ano
+      Dado que concluí <concluidos> filmes em 2026
+      Quando tento criar a meta de assistir <quantidade> filmes em 2026
+      Então <resultado>
+
+      Exemplos:
+        | concluidos | quantidade | resultado                                                                       |
+        | 0          | 0          | a meta não é criada: "A meta vai de 1 a 100."                                   |
+        | 0          | 1          | a meta é criada                                                                 |
+        | 0          | 2          | a meta é criada                                                                 |
+        | 0          | 99         | a meta é criada                                                                 |
+        | 0          | 100        | a meta é criada                                                                 |
+        | 0          | 101        | a meta não é criada: "A meta vai de 1 a 100."                                   |
+        | 5          | 4          | a meta não é criada: "Você já assistiu 5 filmes em 2026: a meta precisa pedir mais." |
+        | 5          | 5          | a meta não é criada: "Você já assistiu 5 filmes em 2026: a meta precisa pedir mais." |
+        | 5          | 6          | a meta é criada, com 5 / 6                                                      |
+
+    Esquema do Cenário: O título de cada meta
+      Quando crio a meta de <quantidade> <midia>
+      Então vejo a meta "<titulo>", com a recompensa "<recompensa>"
+
+      Exemplos:
+        | quantidade | midia  | titulo            | recompensa |
+        | 30         | filmes | Assistir 30 filmes | +7.500 XP  |
+        | 5          | séries | Assistir 5 séries  | +3.750 XP  |
+        | 24         | livros | Ler 24 livros      | +18.000 XP |
+        | 10         | jogos  | Jogar 10 jogos     | +10.000 XP |
+
+    Cenário: Uma meta por mídia em cada ano
+      Dado que tenho a meta "Ler 24 livros" de 2026
+      Quando abro a tela de Quests
+      Então o lugar dos livros de 2026 mostra a meta, sem "Criar meta"
+      E os lugares de filmes, séries e jogos de 2026 mostram "Criar meta"
+
+    Cenário: As metas ficam fora do limite de quests
+      Dado que tenho 3 quests ativas
+      Quando crio a meta "Ler 24 livros"
+      Então a meta é criada
+
+    Esquema do Cenário: Em dezembro, dá para criar a meta do ano seguinte
+      Dado que hoje é <hoje>
+      Quando abro a tela de Quests
+      Então <resultado>
+
+      Exemplos:
+        | hoje                | resultado                                                     |
+        | 30 de novembro de 2026 | vejo só as metas de 2026                                   |
+        | 1º de dezembro de 2026 | vejo as metas de 2026 e, embaixo, as de 2027, com "Criar meta" |
+
+    Cenário: A meta do ano seguinte começa do zero
+      Dado que hoje é 10 de dezembro de 2026 e concluí 20 livros em 2026
+      Quando crio a meta "Ler 24 livros" de 2027
+      Então vejo a meta de 2027 com a barra em 0 / 24
+      E os livros que eu concluir em 2027 contam para ela
+
+  Regra: a meta completada dá a recompensa na hora, e a que não completa falha em 31 de dezembro
+
+    Cenário: Completar uma meta
+      Dado que tenho a meta "Assistir 30 filmes" de 2026, com 29 / 30
+      Quando concluo Matrix
+      Então a meta é completada, com a data de hoje
+      E ganho 7.500 XP pela meta, além do XP do filme
+      E o aviso de XP mostra "Meta completada: Assistir 30 filmes · +7.500 XP"
+
+    Cenário: A meta completada segue contando
+      Dado que completei a meta "Assistir 30 filmes" de 2026
+      Quando concluo mais um filme em 2026
+      Então a meta mostra 31 / 30, com a barra cheia
+      E não ganho XP de meta de novo
+
+    Cenário: Uma meta falha quando o ano acaba
+      Dado que a meta "Ler 24 livros" de 2026 terminou com 20 / 24
+      Quando abro a tela de Quests em 1º de janeiro de 2027
+      Então a meta de 2026 aparece como "Falhou", com 20 / 24, sem perder XP
+      E os lugares das metas de 2027 mostram "Criar meta"
+
+    Cenário: Desfazer uma meta completada
+      Dado que completei a meta "Assistir 30 filmes" de 2026, com 30 / 30
+      Quando desmarco a conclusão de Matrix, ou tiro Matrix do backlog
+      Então perco os 7.500 XP da meta
+      E a meta volta a ficar ativa, com 29 / 30
+      E concluir outro filme em 2026 a completa de novo, com os 7.500 XP
+
+  Regra: dá para apagar uma meta ativa e criar outra
+
+    Cenário: Apagar uma meta
+      Dado que tenho a meta "Ler 24 livros" de 2026, com 5 / 24
+      Quando apago a meta e confirmo
+      Então o lugar dos livros de 2026 volta a mostrar "Criar meta", sem XP
+      E a meta nova precisa pedir mais de 5 livros
+
+    Cenário: A meta completada não sai
+      Dado que completei a meta "Ler 24 livros" de 2026
+      Então ela não tem "Apagar"

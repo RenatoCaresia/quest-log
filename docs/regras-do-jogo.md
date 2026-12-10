@@ -126,6 +126,13 @@ Cada conquista é desbloqueada uma única vez, com data. As regras dependem de c
 - Prazo vencido sem completar: a quest vira "falhou", sem perder XP.
 - Recompensa com "qualquer mídia": metade da soma do XP base dos itens que contaram (ex.: 2 filmes e 3 jogos = 7.000 ÷ 2 = 3.500 XP). Até completar, a recompensa aparece como "a calcular". Decidido em 2026-12-01.
 - Desmarcar um item que contou para uma quest já completada estorna a recompensa da quest, e ela volta a ficar ativa, ou vira "falhou" se o prazo já passou. Decidido em 2026-12-01.
+- **Tirar do backlog** um item que contou para uma quest completada faz o mesmo que desmarcar a conclusão: estorna a recompensa. Concluir de novo, ainda no prazo, completa a quest outra vez, então no total a recompensa conta uma vez. Decidido em 2026-12-10.
+- **Hoje conta como o 1º dia do prazo:** uma quest de 30 dias criada em 10/12 vai até 08/01, às 23:59; uma de 1 dia vai até hoje, às 23:59. O prazo vai de 1 a 90 dias. Decidido em 2026-12-10.
+- **Uma conclusão conta para todas as quests ativas em que ela cabe** (ex.: um filme avança "Concluir 2 filmes" e "Concluir 3 itens"), e também para a meta do ano daquela mídia. Decidido em 2026-12-10.
+- **Desistir:** dá para desistir de uma quest ativa. Ela sai da lista, sem XP, e libera a vaga. As completadas e as que falharam não têm "Desistir". Decidido em 2026-12-10.
+- **O limite de 3 vale para criar:** uma quest completada que volta a ficar ativa (um item desmarcado) continua lá, mesmo passando de 3; até ficar com menos de 3, não dá para criar outra. Decidido em 2026-12-10.
+- **A tela de Quests** mostra as ativas em cima, do prazo mais perto para o mais longe, e embaixo todas as completadas e as que falharam, da mais recente para a mais antiga. Decidido em 2026-12-10.
+- **Missão Cumprida** vem da primeira side quest completada; completar uma meta não conta. Ela fica mesmo que a quest seja desfeita depois, como toda conquista.
 
 ## Metas anuais
 
@@ -135,6 +142,13 @@ Cada conquista é desbloqueada uma única vez, com data. As regras dependem de c
 - Contam todos os itens concluídos no ano da meta, inclusive os de antes de ela ser criada. Decidido em 2026-12-01.
 - Ficam fora do limite de 3 quests.
 - A meta de leitura também mostra as páginas lidas no ano.
+- **Recompensa:** metade do XP base dos itens pedidos, como a side quest (ex.: "Ler 24 livros" = 24 × 1.500 ÷ 2 = 18.000 XP).
+- **A meta precisa pedir mais** do que a pessoa já concluiu naquela mídia no ano: com 5 filmes concluídos em 2026, a meta de filmes de 2026 vai de 6 a 100. Assim, criar uma meta nunca dá XP na hora. Decidido em 2026-12-10.
+- **O ano da meta:** o ano de hoje, no fuso de quem usa. Em dezembro, dá para criar também a do ano seguinte, que começa do zero. Uma meta por mídia em cada ano. Decidido em 2026-12-10.
+- **Apagar:** dá para apagar uma meta ativa, sem XP, e criar outra no lugar, que segue a regra de pedir mais. A meta completada não sai. Decidido em 2026-12-10.
+- **Desfazer:** como a side quest. Desmarcar a conclusão ou tirar do backlog um item que contou para uma meta completada estorna a recompensa, e a meta volta a ficar ativa; completar de novo devolve o XP, então no total ele conta uma vez. Decidido em 2026-12-10.
+- **A meta completada segue contando** ("31 / 30", com a barra cheia), sem dar XP de novo.
+- **Ano encerrado sem completar:** a meta vira "falhou", sem perder XP, como a side quest.
 
 ## Decisões pendentes
 
