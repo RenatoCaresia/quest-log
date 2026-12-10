@@ -47,7 +47,18 @@ export function recompensaDaNovaQuest(nova: Pick<NovaSideQuest, "midia" | "quant
   return (xpDeConcluir(nova.midia) * nova.quantidade) / 2;
 }
 
-/** O último dia de uma quest criada agora, no fuso de quem usa ("2027-01-08"). */
-export function ultimoDiaDeUmaNovaQuest(_relogio: Relogio, _dias: number): string {
-  return "";
+/**
+ * O último dia de uma quest criada agora, no fuso de quem usa ("2027-01-08"). Hoje conta como o
+ * 1º dia: uma quest de 1 dia vai até hoje, às 23:59 (decidido em 10/12/2026).
+ */
+export function ultimoDiaDeUmaNovaQuest(relogio: Relogio, dias: number): string {
+  const hoje = Date.parse(diaNoFuso(relogio.agora, relogio.fuso));
+  return new Date(hoje + (dias - 1) * UM_DIA).toISOString().slice(0, 10);
+}
+
+const UM_DIA = 86_400_000;
+
+/** A data de um instante no fuso de quem usa, como "2026-12-10": 23h em São Paulo ainda é hoje. */
+function diaNoFuso(instante: Date, fuso: string): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: fuso, year: "numeric", month: "2-digit", day: "2-digit" }).format(instante);
 }
