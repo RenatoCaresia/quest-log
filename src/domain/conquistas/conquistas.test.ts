@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Midia } from "@/lib/busca/resultado";
 import type { StatusDoItem } from "@/domain/backlog/status";
-import { quandoFoiCumprida, type Conquista, type Historico, type ItemParaConquistas } from "./conquistas";
+import { conquistasADesbloquear, quandoFoiCumprida, type Conquista, type Historico, type ItemParaConquistas } from "./conquistas";
 
 // Critérios em docs/features/ql-06-conquistas.feature; regras em docs/regras-do-jogo.md.
 const FUSO = "America/Sao_Paulo";
@@ -211,5 +211,53 @@ describe("quandoFoiCumprida", () => {
 
     // Assert
     expect(quando).toBe(esperado);
+  });
+});
+
+describe("conquistasADesbloquear", () => {
+  // Dois filmes por semana, de 2/11 a 3/12: nunca 3 em 7 dias, então o Maratonista fica de fora.
+  const DIAS_DOS_10_FILMES = ["2026-11-02", "2026-11-02", "2026-11-09", "2026-11-09", "2026-11-16", "2026-11-16", "2026-11-23", "2026-11-23", "2026-11-30", "2026-12-03"];
+  const filmesNosDias = (dias: string[]) => dias.map((dia) => item("filme", "concluido", `${dia}T15:00:00.000Z`));
+
+  it("conquistasADesbloquear_RetroativasCom10Filmes_PrimeiroPassoECinefiloNasDatasDeQuandoCumpriu", () => {
+    // Arrange: o cenário "As conquistas retroativas".
+    const itens = filmesNosDias(DIAS_DOS_10_FILMES);
+
+    // Act
+    const desbloqueios = conquistasADesbloquear(historicoCom(itens), new Set(), FUSO);
+
+    // Assert
+    expect(desbloqueios).toEqual([
+      { conquista: "primeiro-passo", em: "2026-11-02T15:00:00.000Z" },
+      { conquista: "cinefilo-1", em: "2026-12-03T15:00:00.000Z" },
+    ]);
+  });
+
+  it("conquistasADesbloquear_JaDesbloqueadas_NaoDesbloqueiaDeNovo", () => {
+    // Arrange: o cenário "Uma conquista não se desbloqueia duas vezes", com o 11º filme em 10/12.
+    const itens = filmesNosDias([...DIAS_DOS_10_FILMES, "2026-12-10"]);
+    const desbloqueadas = new Set<Conquista>(["primeiro-passo", "cinefilo-1"]);
+
+    // Act
+    const desbloqueios = conquistasADesbloquear(historicoCom(itens), desbloqueadas, FUSO);
+
+    // Assert
+    expect(desbloqueios).toEqual([]);
+  });
+
+  it("conquistasADesbloquear_10oFilmeHojeCom2NosUltimos6Dias_MaratonistaECinefilo", () => {
+    // Arrange: o cenário "Uma ação, duas conquistas". 7 filmes em outubro, 2 nos últimos 6 dias
+    // e o 10º hoje, 10/12.
+    const outubro = Array.from({ length: 7 }, (_, i) => item("filme", "concluido", `2026-10-${String(i * 4 + 1).padStart(2, "0")}T12:00:00.000Z`));
+    const itens = [...outubro, item("filme", "concluido", diaDeDezembro(5)), item("filme", "concluido", diaDeDezembro(8)), item("filme", "concluido", diaDeDezembro(10))];
+
+    // Act
+    const desbloqueios = conquistasADesbloquear(historicoCom(itens), new Set<Conquista>(["primeiro-passo"]), FUSO);
+
+    // Assert
+    expect(desbloqueios).toEqual([
+      { conquista: "maratonista", em: diaDeDezembro(10) },
+      { conquista: "cinefilo-1", em: diaDeDezembro(10) },
+    ]);
   });
 });

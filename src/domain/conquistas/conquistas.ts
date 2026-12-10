@@ -72,6 +72,17 @@ export function quandoFoiCumprida(conquista: Conquista, historico: Historico, fu
   }
 }
 
+/** Uma conquista a desbloquear e a data dela. */
+export type Desbloqueio = { conquista: Conquista; em: string };
+
+/**
+ * As conquistas cumpridas que ainda não foram desbloqueadas, na ordem das regras do jogo, cada
+ * uma com a data de quando foi cumprida. A desbloqueada fica, mesmo sem cumprir mais a regra.
+ */
+export function conquistasADesbloquear(historico: Historico, desbloqueadas: ReadonlySet<Conquista>, fuso: string): Desbloqueio[] {
+  return [];
+}
+
 const porData = (a: string, b: string) => Date.parse(a) - Date.parse(b);
 
 /** O dia de um instante no fuso de quem usa, contado em dias desde 1970: 23h em São Paulo ainda é hoje. */
