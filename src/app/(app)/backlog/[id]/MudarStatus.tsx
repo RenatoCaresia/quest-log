@@ -3,6 +3,7 @@
 import { useId, useRef, useState, useTransition } from "react";
 import { nomeDoStatus, rotuloDaMudanca, statusPossiveis } from "@/domain/backlog/status";
 import { mudarStatusDoItem } from "@/lib/backlog/acoes";
+import { gravarNaFicha } from "@/lib/backlog/gravacoes";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
 import { perguntaDeDesmarcar } from "@/lib/progressao/tela";
 import { useMostrarXp } from "./AvisoDeXp";
@@ -36,16 +37,19 @@ export function MudarStatus({ item, mudar = mudarStatusDoItem }: Props) {
   function escolher(para: (typeof item)["status"]) {
     setErro(null);
     iniciar(async () => {
-      const resposta = await mudar(item.id, para);
-      if (resposta.erro) {
-        setErro(resposta.erro);
-        return;
-      }
-      setAberta(false);
-      // A opção escolhida sai da tela com a lista: o foco volta ao botão que a abriu.
-      botao.current?.focus();
-      setAviso(`Status mudado para ${nomeDoStatus(para, item.midia)}.`);
-      if (resposta.xp) mostrarXp(resposta.xp);
+      await gravarNaFicha(async () => {
+        const resposta = await mudar(item.id, para);
+        if (resposta.erro) {
+          setErro(resposta.erro);
+          return false;
+        }
+        setAberta(false);
+        // A opção escolhida sai da tela com a lista: o foco volta ao botão que a abriu.
+        botao.current?.focus();
+        setAviso(`Status mudado para ${nomeDoStatus(para, item.midia)}.`);
+        if (resposta.xp) mostrarXp(resposta.xp);
+        return true;
+      });
     });
   }
 

@@ -4,6 +4,7 @@ import { useId, useOptimistic, useRef, useState, useTransition, type PointerEven
 import { NOTA_MAXIMA, NOTA_MINIMA, textoDaNota } from "@/domain/backlog/nota";
 import { XP_DA_NOTA } from "@/domain/progressao/xp";
 import { darNotaAoItem } from "@/lib/backlog/acoes";
+import { gravarNaFicha } from "@/lib/backlog/gravacoes";
 import { notaNaPosicao, numeroDaNota } from "@/lib/backlog/nota-na-tela";
 import { avisoDeXp, type AvisoDeXp } from "@/lib/progressao/tela";
 import { Estrelas } from "../Estrelas";
@@ -45,11 +46,17 @@ export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
   function escolher(nova: number) {
     setResultado(null);
     iniciar(async () => {
-      mostrar(nova);
-      // Sem rede, a Server Action lança o erro em vez de responder: para a tela, é a mesma falha.
-      const resposta = await dar(idNaFonte, nova).catch(() => ({ erro: ERRO_DA_NOTA_NA_FICHA, xp: undefined }));
-      if (resposta.erro) setResultado({ tipo: "falhou", nota: nova });
-      else setResultado({ tipo: "salva", aviso: resposta.xp ? avisoDeXp(resposta.xp.antes, resposta.xp.depois) : null });
+      await gravarNaFicha(async () => {
+        mostrar(nova);
+        // Sem rede, a Server Action lança o erro em vez de responder: para a tela, é a mesma falha.
+        const resposta = await dar(idNaFonte, nova).catch(() => ({ erro: ERRO_DA_NOTA_NA_FICHA, xp: undefined }));
+        if (resposta.erro) {
+          setResultado({ tipo: "falhou", nota: nova });
+          return false;
+        }
+        setResultado({ tipo: "salva", aviso: resposta.xp ? avisoDeXp(resposta.xp.antes, resposta.xp.depois) : null });
+        return true;
+      });
     });
   }
 

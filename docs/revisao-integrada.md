@@ -50,7 +50,7 @@ O relatório, com as capturas, está numa página privada do Renato. Das 50 conf
 - **Bloqueio, no notebook:** no primeiro acesso, o aviso de adicionado cobria o "Adicionar" do resultado seguinte, e o clique não chegava ao botão. Corrigido em 09/12/2026: o aviso aparece na barra de baixo, no lugar do contador (decisão na [S2-01](backlog/S2-01.md)).
 - **Ajustes pequenos:**
   - o card do Backlog com o "T1 E5" sem rótulo;
-  - o "← Backlog" que espera a nota gravar sem dar sinal;
+  - o "← Backlog" que espera a nota gravar sem dar sinal. Corrigido em 09/12/2026: com uma gravação da ficha a caminho, a volta mostra "Salvando antes de voltar…" e só sai quando ela termina; se falhar, fica na ficha (decisão na [QL-04](backlog/QL-04.md));
   - a meia estrela com 17 px de largura no celular. Corrigido em 09/12/2026: no celular, a "Sua nota" fica abaixo da capa, com a largura toda, e cada meia estrela tem 24 px (decisão na [QL-04](backlog/QL-04.md)).
 - **Já no [acabamento](acabamento.md):** o foco na volta à lista e o título de duas linhas na grade.
 - **Decisões do Renato:**

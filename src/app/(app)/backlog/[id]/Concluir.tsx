@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, useTransition, type ReactNode } from "react";
 import { xpDeConcluir } from "@/domain/progressao/xp";
 import { darNotaAoItem, mudarStatusDoItem } from "@/lib/backlog/acoes";
+import { gravarNaFicha } from "@/lib/backlog/gravacoes";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
 import type { Midia } from "@/lib/busca/resultado";
 import { TextoDoXp, useConclusao, type ConclusaoDeAgora } from "./AvisoDeXp";
@@ -101,14 +102,17 @@ export function Concluir({ item, concluir = mudarStatusDoItem }: { item: Pick<It
   function confirmar() {
     setErro("");
     iniciar(async () => {
-      // Sem rede, a Server Action lança o erro em vez de responder: para a tela, é a mesma falha.
-      const resposta = await concluir(item.id, "concluido").catch(() => ({ erro: ERRO_DE_CONCLUIR, xp: undefined }));
-      if (resposta.erro) {
-        setErro(ERRO_DE_CONCLUIR);
-        return;
-      }
-      setPerguntando(false);
-      mostrarConclusao(resposta.xp);
+      await gravarNaFicha(async () => {
+        // Sem rede, a Server Action lança o erro em vez de responder: para a tela, é a mesma falha.
+        const resposta = await concluir(item.id, "concluido").catch(() => ({ erro: ERRO_DE_CONCLUIR, xp: undefined }));
+        if (resposta.erro) {
+          setErro(ERRO_DE_CONCLUIR);
+          return false;
+        }
+        setPerguntando(false);
+        mostrarConclusao(resposta.xp);
+        return true;
+      });
     });
   }
 

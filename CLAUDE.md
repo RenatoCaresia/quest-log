@@ -133,8 +133,9 @@ Rode o que a mudança toca antes de subir. O CI confere tudo de novo em cada PR.
   - **O primeiro acesso some para quem já concluiu um item** (decidido em 09/12/2026): #117.
   - **QL-11 (em alta na busca vazia):** concluída em 09/12/2026, em quatro PRs: o Gherkin (#118), a autoria antes do ano (#119), as fontes e a rota `/api/em-alta` (#120) e a tela, com as fileiras, o atalho do painel no computador e o primeiro acesso (#123). Os jogos são os mais marcados como "quero jogar" na IGDB, sem os eróticos.
   - **A dica dos livros na busca** (decidida em 09/12/2026): sem nenhum livro, a busca sugere o título original ou o autor (#122). Uma fonte de livros em português fica para a issue #121.
+  - **O "Salvando antes de voltar…" na ficha** (P3 da revisão, decidido em 09/12/2026): com uma gravação a caminho, o "← Backlog" e o "← Início" esperam com o aviso; se ela falhar, a pessoa fica na ficha (#124).
   - **A meia estrela no celular** (P6 da revisão, decidido em 09/12/2026): a "Sua nota" fica abaixo da capa, com a largura toda, e cada meia estrela tem 24 px (#125).
-  - **A seguir:** da revisão, o "Salvando antes de voltar…" no "← Backlog" (#124). Depois, a Sprint 4.
+  - **A seguir:** a Sprint 4. Achado no P6: num celular de 360 px, o campo da página do livro passa da caixa do progresso e alarga a tela.
 - **Sprint 4:** QL-06 (conquistas) e QL-07 (side quests e metas).
 - **Sprint 5:** QL-08 (Início e Perfil) e QL-09 (stories).
 - **Rodadas de acabamento:** as ideias de design em `docs/acabamento.md`. A revisão integrada fecha a rodada da Busca e do Backlog com a tarefa Encontrar.

@@ -19,6 +19,7 @@ import {
   voltarOProgressoDoItem,
   type RespostaDoProgresso,
 } from "@/lib/backlog/acoes";
+import { gravarNaFicha } from "@/lib/backlog/gravacoes";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
 import { textoDaBarra, textoDoEpisodio, textoDoProgresso } from "@/lib/progresso/tela";
 import { useConclusao } from "./AvisoDeXp";
@@ -94,14 +95,17 @@ function ProgressoQueAparece({
     setErro("");
     setPergunta(null);
     iniciar(async () => {
-      if (novo) mostrar(novo);
-      const resposta = await acao();
-      if (resposta.erro) {
-        setErro(resposta.erro);
-        return;
-      }
-      setRegistro({ aviso, antes });
-      if (daCorrecao) setCorrigindo(false);
+      await gravarNaFicha(async () => {
+        if (novo) mostrar(novo);
+        const resposta = await acao();
+        if (resposta.erro) {
+          setErro(resposta.erro);
+          return false;
+        }
+        setRegistro({ aviso, antes });
+        if (daCorrecao) setCorrigindo(false);
+        return true;
+      });
     });
   }
 
@@ -120,33 +124,42 @@ function ProgressoQueAparece({
   function concluirNoFim({ novo, acao }: Gravacao) {
     setErro("");
     iniciar(async () => {
-      if (novo) mostrar(novo);
-      const gravou = await acao();
-      if (gravou.erro) {
-        setErro(gravou.erro);
-        return;
-      }
-      const resposta = await concluir(item.id, "concluido");
-      setPergunta(null);
-      if (resposta.erro) setErro(resposta.erro);
-      else mostrarConclusao(resposta.xp);
+      await gravarNaFicha(async () => {
+        if (novo) mostrar(novo);
+        const gravou = await acao();
+        if (gravou.erro) {
+          setErro(gravou.erro);
+          return false;
+        }
+        const resposta = await concluir(item.id, "concluido");
+        setPergunta(null);
+        if (resposta.erro) {
+          setErro(resposta.erro);
+          return false;
+        }
+        mostrarConclusao(resposta.xp);
+        return true;
+      });
     });
   }
 
   function desfazer(antes: ProgressoDoItem) {
     setErro("");
     iniciar(async () => {
-      mostrar(antes);
-      const resposta = await voltar(item.id, antes);
-      if (resposta.erro) {
-        setErro(resposta.erro);
-        return;
-      }
-      setRegistro({ aviso: `Desfeito: ${textoDoProgresso(antes)}.`, antes: null });
-      if (antes.midia === "livro") {
-        setPagina(antes.pagina?.toString() ?? "");
-        setTotal(antes.totalDePaginas?.toString() ?? "");
-      }
+      await gravarNaFicha(async () => {
+        mostrar(antes);
+        const resposta = await voltar(item.id, antes);
+        if (resposta.erro) {
+          setErro(resposta.erro);
+          return false;
+        }
+        setRegistro({ aviso: `Desfeito: ${textoDoProgresso(antes)}.`, antes: null });
+        if (antes.midia === "livro") {
+          setPagina(antes.pagina?.toString() ?? "");
+          setTotal(antes.totalDePaginas?.toString() ?? "");
+        }
+        return true;
+      });
     });
   }
 
