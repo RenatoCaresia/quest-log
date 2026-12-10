@@ -45,6 +45,12 @@ const CONTAGENS_POR_MIDIA: Partial<Record<Conquista, { midia: Midia; quantidade:
 /** Quando a conquista foi cumprida, pelas datas de agora; null se ainda não foi. */
 export function quandoFoiCumprida(conquista: Conquista, historico: Historico, fuso: string): string | null {
   const concluidos = historico.itens.filter((item) => item.status === "concluido");
+  if (conquista === "desapego") {
+    return enesima(historico.itens.filter((item) => item.status === "abandonado").map((item) => item.statusDesde), 1);
+  }
+  if (conquista === "missao-cumprida") {
+    return enesima(historico.sideQuestsCompletadasEm, 1);
+  }
   if (conquista === "critico") {
     return enesima(historico.itens.flatMap((item) => (item.avaliadoEm === null ? [] : [item.avaliadoEm])), 10);
   }
