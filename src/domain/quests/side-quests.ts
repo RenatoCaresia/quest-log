@@ -113,6 +113,14 @@ export function andamentoDaQuest(quest: SideQuest, itens: readonly ItemParaQuest
   return { estado, placar, completadaEm: null, recompensa: recompensaDaNovaQuest(quest) };
 }
 
+/**
+ * Quanto XP a quest deixa de valer quando os itens vão de antes para depois: a pergunta de
+ * desmarcar soma isso para cada quest (decidido em 10/12/2026).
+ */
+export function xpQueAQuestPerde(quest: SideQuest, antes: readonly ItemParaQuests[], depois: readonly ItemParaQuests[], agora: Date): number {
+  return 0;
+}
+
 type ItemQueConta = ItemParaQuests & { primeiraConclusao: string };
 
 /**

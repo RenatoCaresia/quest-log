@@ -6,6 +6,7 @@ import {
   problemaDaNovaQuest,
   recompensaDaNovaQuest,
   ultimoDiaDeUmaNovaQuest,
+  xpQueAQuestPerde,
   type AndamentoDaQuest,
   type ItemParaQuests,
   type NovaSideQuest,
@@ -360,5 +361,25 @@ describe("andamentoDaQuest", () => {
 
     // Assert: (500 + 1.500 + 1.500) ÷ 2, sem o jogo, que veio depois
     expect(andamento.recompensa).toBe(esperado);
+  });
+});
+
+// O Esquema "A pergunta de desmarcar conta o XP das quests que seriam desfeitas" (decidido em
+// 10/12/2026): o XP que a quest deixa de valer quando os itens mudam.
+describe("xpQueAQuestPerde", () => {
+  const DOIS_FILMES: SideQuest = { ...TRES_JOGOS, midia: "filme", quantidade: 2 };
+  const MATRIX = item("filme", "concluido", "2026-12-11T12:00:00.000Z");
+  const DUNA = item("filme", "concluido", "2026-12-12T12:00:00.000Z");
+  const DEPOIS = new Date("2026-12-13T12:00:00.000Z");
+
+  it("xpQueAQuestPerde_DesmarcarUmFilmeQueCompletou_ARecompensa", () => {
+    // Arrange
+    const matrixDesmarcado = { ...MATRIX, status: "em_andamento" as const };
+
+    // Act
+    const perde = xpQueAQuestPerde(DOIS_FILMES, [MATRIX, DUNA], [matrixDesmarcado, DUNA], DEPOIS);
+
+    // Assert
+    expect(perde).toBe(500);
   });
 });
