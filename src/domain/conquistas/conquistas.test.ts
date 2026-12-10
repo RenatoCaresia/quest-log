@@ -136,4 +136,32 @@ describe("quandoFoiCumprida", () => {
     // Assert
     expect(quando).toBe(esperado);
   });
+
+  // O Desapego: o primeiro item abandonado entre os de agora.
+  it.each<[string, ItemParaConquistas[], string | null]>([
+    ["SemAbandonados_Null", [item("filme", "concluido", diaDeNovembro(1)), item("jogo", "pausado", diaDeNovembro(2))], null],
+    ["UmAbandonado_DataDoAbandono", [item("filme", "concluido", diaDeNovembro(1)), item("livro", "abandonado", diaDeNovembro(7))], diaDeNovembro(7)],
+    ["DoisAbandonados_OMaisAntigo", [item("livro", "abandonado", diaDeNovembro(9)), item("jogo", "abandonado", diaDeNovembro(4))], diaDeNovembro(4)],
+  ])("quandoFoiCumprida_Desapego%s", (_caso, itens, esperado) => {
+    // Act
+    const quando = quandoFoiCumprida("desapego", historicoCom(itens), FUSO);
+
+    // Assert
+    expect(quando).toBe(esperado);
+  });
+
+  // A Missão Cumprida: a primeira side quest completada (as side quests chegam com a QL-07).
+  it.each<[string, string[], string | null]>([
+    ["SemSideQuests_Null", [], null],
+    ["DuasSideQuests_AMaisAntiga", [diaDeDezembro(8), diaDeDezembro(2)], diaDeDezembro(2)],
+  ])("quandoFoiCumprida_MissaoCumprida%s", (_caso, sideQuests, esperado) => {
+    // Arrange: com itens concluídos, que não contam para a Missão Cumprida.
+    const historico = historicoCom(concluidos("filme", 3), sideQuests);
+
+    // Act
+    const quando = quandoFoiCumprida("missao-cumprida", historico, FUSO);
+
+    // Assert
+    expect(quando).toBe(esperado);
+  });
 });
