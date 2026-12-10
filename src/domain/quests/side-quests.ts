@@ -3,6 +3,7 @@
 // cuja primeira conclusão caiu entre a criação e o fim do prazo, e o estado sai disso: como o XP,
 // a quest segue o estado atual dos itens. O banco faz a mesma conta, num gatilho
 // (supabase/migrations/…_side_quests.sql), e os dois são testados com os mesmos casos.
+import type { StatusDoItem } from "@/domain/backlog/status";
 import type { Relogio } from "@/domain/backlog/texto-do-status";
 import { xpDeConcluir } from "@/domain/progressao/xp";
 import type { Midia } from "@/lib/busca/resultado";
@@ -61,4 +62,39 @@ const UM_DIA = 86_400_000;
 /** A data de um instante no fuso de quem usa, como "2026-12-10": 23h em São Paulo ainda é hoje. */
 function diaNoFuso(instante: Date, fuso: string): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: fuso, year: "numeric", month: "2-digit", day: "2-digit" }).format(instante);
+}
+
+/**
+ * Uma side quest criada. O fim do prazo é o instante em que o último dia acaba (a meia-noite
+ * seguinte, no fuso de quem criou): o banco grava junto com a quest.
+ */
+export type SideQuest = {
+  midia: Midia | null;
+  quantidade: number;
+  criadaEm: string;
+  terminaEm: string;
+  desistidaEm: string | null;
+};
+
+/** O que importa num item do backlog para as quests. */
+export type ItemParaQuests = {
+  midia: Midia;
+  status: StatusDoItem;
+  /** Quando o item foi concluído pela primeira vez, mesmo que tenha sido desmarcado depois; null se nunca foi. */
+  primeiraConclusao: string | null;
+};
+
+export type EstadoDaQuest = "ativa" | "completada" | "falhou" | "desistida";
+
+/** Onde a quest está: o estado, o placar ("1 / 3"), quando foi completada e a recompensa. */
+export type AndamentoDaQuest = {
+  estado: EstadoDaQuest;
+  placar: { atual: number; meta: number };
+  completadaEm: string | null;
+  recompensa: number | null;
+};
+
+/** O andamento de uma quest pelos itens de agora. */
+export function andamentoDaQuest(quest: SideQuest, _itens: readonly ItemParaQuests[], _agora: Date): AndamentoDaQuest {
+  return { estado: "ativa", placar: { atual: 0, meta: quest.quantidade }, completadaEm: null, recompensa: recompensaDaNovaQuest(quest) };
 }

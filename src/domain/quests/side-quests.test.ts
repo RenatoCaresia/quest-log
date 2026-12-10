@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { problemaDaNovaQuest, recompensaDaNovaQuest, ultimoDiaDeUmaNovaQuest, type NovaSideQuest, type ProblemaDaNovaQuest } from "./side-quests";
+import type { StatusDoItem } from "@/domain/backlog/status";
+import type { Midia } from "@/lib/busca/resultado";
+import {
+  andamentoDaQuest,
+  problemaDaNovaQuest,
+  recompensaDaNovaQuest,
+  ultimoDiaDeUmaNovaQuest,
+  type ItemParaQuests,
+  type NovaSideQuest,
+  type ProblemaDaNovaQuest,
+  type SideQuest,
+} from "./side-quests";
 
 // Critérios em docs/features/ql-07-quests-e-metas.feature; regras em docs/regras-do-jogo.md.
 const FUSO = "America/Sao_Paulo";
@@ -147,5 +158,32 @@ describe("ultimoDiaDeUmaNovaQuest", () => {
 
     // Assert
     expect(ultimo).toBe(esperado);
+  });
+});
+
+// "Concluir 3 jogos em 30 dias", criada hoje ao meio-dia: vai até 8 de janeiro, às 23:59 em São
+// Paulo (a meia-noite de 9 de janeiro é 03:00 em UTC).
+const TRES_JOGOS: SideQuest = {
+  midia: "jogo",
+  quantidade: 3,
+  criadaEm: "2026-12-10T15:00:00.000Z",
+  terminaEm: "2027-01-09T03:00:00.000Z",
+  desistidaEm: null,
+};
+
+function item(midia: Midia, status: StatusDoItem, primeiraConclusao: string | null): ItemParaQuests {
+  return { midia, status, primeiraConclusao };
+}
+
+describe("andamentoDaQuest", () => {
+  it("andamentoDaQuest_UmJogoConcluidoDepoisDeCriar_UmDeTres", () => {
+    // Arrange
+    const hades = item("jogo", "concluido", "2026-12-12T20:00:00.000Z");
+
+    // Act
+    const andamento = andamentoDaQuest(TRES_JOGOS, [hades], new Date("2026-12-13T12:00:00.000Z"));
+
+    // Assert
+    expect(andamento.placar).toEqual({ atual: 1, meta: 3 });
   });
 });
