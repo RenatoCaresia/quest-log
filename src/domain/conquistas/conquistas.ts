@@ -105,8 +105,14 @@ function contagem(conquista: Conquista, historico: Historico, relogio: Relogio):
   switch (conquista) {
     case "primeiro-passo":
       return { atual: concluidos(), meta: 1 };
-    case "maratonista":
-      return { atual: 0, meta: 3 };
+    case "maratonista": {
+      // Hoje e os 6 dias antes, contados no fuso de quem usa.
+      const hoje = diaNoFuso(relogio.agora.toISOString(), relogio.fuso);
+      const naSemana = historico.itens.filter(
+        (item) => item.status === "concluido" && hoje - diaNoFuso(item.statusDesde, relogio.fuso) <= 6,
+      );
+      return { atual: naSemana.length, meta: 3 };
+    }
     case "cinefilo-1":
       return { atual: concluidos("filme"), meta: 10 };
     case "seriador-1":
