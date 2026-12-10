@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { problemaDaNovaQuest } from "./side-quests";
+import { problemaDaNovaQuest, type NovaSideQuest, type ProblemaDaNovaQuest } from "./side-quests";
 
 // Critérios em docs/features/ql-07-quests-e-metas.feature; regras em docs/regras-do-jogo.md.
 
@@ -10,6 +10,74 @@ describe("problemaDaNovaQuest", () => {
 
     // Act
     const problema = problemaDaNovaQuest(nova, 0);
+
+    // Assert
+    expect(problema).toBe("quantidade");
+  });
+
+  // A quantidade vai de 1 a 10: o valor exato, um abaixo e um acima de cada ponta.
+  it.each<[number, ProblemaDaNovaQuest | null]>([
+    [0, "quantidade"],
+    [1, null],
+    [2, null],
+    [9, null],
+    [10, null],
+    [11, "quantidade"],
+    [2.5, "quantidade"],
+    [-1, "quantidade"],
+  ])("problemaDaNovaQuest_Quantidade%s_%s", (quantidade, esperado) => {
+    // Act
+    const problema = problemaDaNovaQuest({ midia: "filme", quantidade, dias: 30 }, 0);
+
+    // Assert
+    expect(problema).toBe(esperado);
+  });
+
+  // O prazo vai de 1 a 90 dias.
+  it.each<[number, ProblemaDaNovaQuest | null]>([
+    [0, "prazo"],
+    [1, null],
+    [2, null],
+    [89, null],
+    [90, null],
+    [91, "prazo"],
+    [1.5, "prazo"],
+  ])("problemaDaNovaQuest_Prazo%s_%s", (dias, esperado) => {
+    // Act
+    const problema = problemaDaNovaQuest({ midia: "filme", quantidade: 2, dias }, 0);
+
+    // Assert
+    expect(problema).toBe(esperado);
+  });
+
+  // No máximo 3 quests ativas: com 2, cria a 3ª; com 3 ou mais (uma completada que voltou), não.
+  it.each<[number, ProblemaDaNovaQuest | null]>([
+    [0, null],
+    [2, null],
+    [3, "limite"],
+    [4, "limite"],
+  ])("problemaDaNovaQuest_%sAtivas_%s", (ativas, esperado) => {
+    // Act
+    const problema = problemaDaNovaQuest({ midia: null, quantidade: 3, dias: 30 }, ativas);
+
+    // Assert
+    expect(problema).toBe(esperado);
+  });
+
+  it("problemaDaNovaQuest_LimiteEQuantidadeErrada_LimiteVemPrimeiro", () => {
+    // Arrange
+    const nova: NovaSideQuest = { midia: "jogo", quantidade: 0, dias: 91 };
+
+    // Act
+    const problema = problemaDaNovaQuest(nova, 3);
+
+    // Assert
+    expect(problema).toBe("limite");
+  });
+
+  it("problemaDaNovaQuest_QuantidadeEPrazoErrados_QuantidadeVemPrimeiro", () => {
+    // Act
+    const problema = problemaDaNovaQuest({ midia: "jogo", quantidade: 11, dias: 0 }, 0);
 
     // Assert
     expect(problema).toBe("quantidade");
