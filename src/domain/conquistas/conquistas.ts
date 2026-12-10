@@ -43,6 +43,14 @@ export function quandoFoiCumprida(conquista: Conquista, historico: Historico, fu
     historico.itens.filter((item) => item.status === "concluido" && (midia === undefined || item.midia === midia)).map((item) => item.statusDesde);
 
   switch (conquista) {
+    case "primeiro-passo":
+      return enesima(conclusoes(), 1);
+    case "maratonista": {
+      // A terceira conclusão que cabe, com as duas anteriores, em 7 dias corridos no fuso.
+      const ordenadas = [...conclusoes()].sort(porData);
+      const dia = (instante: string) => diaNoFuso(instante, fuso);
+      return ordenadas.find((data, i) => i >= 2 && dia(data) - dia(ordenadas[i - 2]) <= 6) ?? null;
+    }
     case "cinefilo-1":
       return enesima(conclusoes("filme"), 10);
     case "seriador-1":
@@ -61,13 +69,18 @@ export function quandoFoiCumprida(conquista: Conquista, historico: Historico, fu
       return enesima(historico.sideQuestsCompletadasEm, 1);
     case "desapego":
       return enesima(historico.itens.filter((item) => item.status === "abandonado").map((item) => item.statusDesde), 1);
-    case "primeiro-passo":
-    case "maratonista":
-      return enesima(conclusoes(), 1);
   }
+}
+
+const porData = (a: string, b: string) => Date.parse(a) - Date.parse(b);
+
+/** O dia de um instante no fuso de quem usa, contado em dias desde 1970: 23h em São Paulo ainda é hoje. */
+function diaNoFuso(instante: string, fuso: string): number {
+  const data = new Intl.DateTimeFormat("en-CA", { timeZone: fuso, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(instante));
+  return Date.parse(data) / 86_400_000;
 }
 
 /** A n-ésima data mais antiga (1 é a mais antiga): quando a contagem chegou a n. null se não chegou. */
 function enesima(datas: readonly string[], n: number): string | null {
-  return [...datas].sort((a, b) => Date.parse(a) - Date.parse(b))[n - 1] ?? null;
+  return [...datas].sort(porData)[n - 1] ?? null;
 }
