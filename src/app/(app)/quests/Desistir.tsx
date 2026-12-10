@@ -40,8 +40,8 @@ export function Desistir({ id, titulo, desistir = desistirDaSideQuest }: { id: s
         <Pergunta titulo={titulo} ocupado={desistindo} aoConfirmar={confirmar} aoRecusar={cancelar} />
       ) : (
         <button ref={botao} type="button" className="botao botao-secundario" onClick={() => setPerguntando(true)}>
-          Desistir
-          <span className="sr-only"> de {titulo}</span>
+          Desistir{" "}
+          <span className="sr-only">de {titulo}</span>
         </button>
       )}
       {erro && (
