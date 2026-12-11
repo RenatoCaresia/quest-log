@@ -4,6 +4,7 @@
 // ela ser criada. Como a side quest, o estado sai dos itens de agora; o banco faz a mesma conta,
 // num gatilho (supabase/migrations/…_metas_anuais.sql), e os dois são testados com os mesmos casos.
 import type { Relogio } from "@/domain/backlog/texto-do-status";
+import { xpDeConcluir } from "@/domain/progressao/xp";
 import { diaNoFuso } from "./side-quests";
 import type { Midia } from "@/lib/busca/resultado";
 
@@ -52,5 +53,5 @@ export function anosDaNovaMeta(relogio: Relogio): number[] {
 
 /** A recompensa de uma meta: metade do XP base dos itens pedidos, como a side quest. */
 export function recompensaDaMeta(meta: Pick<NovaMeta, "midia" | "quantidade">): number {
-  return 0;
+  return (xpDeConcluir(meta.midia) * meta.quantidade) / 2;
 }
