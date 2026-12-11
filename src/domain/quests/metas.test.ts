@@ -332,6 +332,24 @@ describe("periodoDoAno", () => {
     // Assert
     expect(periodo.comecaEm).toBe("1986-01-01T05:00:00.000Z");
   });
+
+  // Os outros fusos que mudaram de horário na virada do ano, de cada jeito.
+  it.each([
+    // Khandyga foi de +9 para +10 à meia-noite: o relógio pulou da meia-noite para a 1h.
+    ["Asia/Khandyga", 2004, "2003-12-31T15:00:00.000Z"],
+    // Manágua foi de -5 para -6 à meia-noite: o relógio voltou para as 23h de 31/12.
+    ["America/Managua", 1997, "1997-01-01T06:00:00.000Z"],
+    // São Tomé ainda estava em +1 à meia-noite; voltou para 0 às 2h de 1º/1.
+    ["Africa/Sao_Tome", 2019, "2018-12-31T23:00:00.000Z"],
+    // Kiritimati pulou o 31/12/1994 inteiro, de -10 para +14.
+    ["Pacific/Kiritimati", 1995, "1994-12-31T10:00:00.000Z"],
+  ])("periodoDoAno_%sEm%i_ComecaNoPrimeiroInstanteDe1DeJaneiro", (fuso, ano, comecaEm) => {
+    // Act
+    const periodo = periodoDoAno(ano, fuso);
+
+    // Assert
+    expect(periodo.comecaEm).toBe(comecaEm);
+  });
 });
 
 describe("concluidosNoAno", () => {
