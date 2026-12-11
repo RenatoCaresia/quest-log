@@ -139,6 +139,7 @@ Rode o que a mudança toca antes de subir. O CI confere tudo de novo em cada PR.
 - **Sprint 4, em andamento:**
   - **QL-06 (conquistas):** concluída em 10/12/2026, em quatro PRs: o Gherkin (#131), o domínio e o banco, com as retroativas e o fuso na conta (#132), a tela, com o aviso junto do XP e as placas no Perfil (#133), e o aviso das retroativas no Início, uma vez só (#134).
   - **QL-07 (side quests e metas):** concluída em 11/12/2026, em cinco PRs: o Gherkin (#135), as side quests no domínio e no banco (#136), a tela das side quests (#138), as metas anuais no domínio e no banco (#139) e a tela das metas, com as páginas lidas no ano e os anos passados embaixo (#140).
+  - **A fita nova da barra do celular** (desenhada pelo Renato, 11/12/2026): a carcaça da foto e os carretéis do pacote `quest-log-vhs-360`, que giram só na fita da tela atual (#141).
 - **Sprint 5:** QL-08 (Início e Perfil) e QL-09 (stories).
 - **Rodadas de acabamento:** as ideias de design em `docs/acabamento.md`. A revisão integrada fecha a rodada da Busca e do Backlog com a tarefa Encontrar.
 - **Depois do MVP:** as ideias das issues #54 a #67 e a #112 (escolher a edição de um livro).

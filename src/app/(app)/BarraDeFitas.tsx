@@ -6,6 +6,7 @@ import { useRef, useState, type CSSProperties, type MouseEvent, type PointerEven
 import { Icone } from "@/components/Icone";
 import { esperarGravarAntesDeIr } from "@/lib/backlog/gravacoes";
 import { fitaEmbaixoDoDedo, TELAS, telaDaRota, virouArrasto, type Tela } from "@/lib/navegacao/barra";
+import { CarretelVhs } from "./CarretelVhs";
 import { INFO_DAS_TELAS } from "./telas";
 
 type Gesto = { x0: number; arrastando: boolean };
@@ -15,22 +16,10 @@ function vibrar(padrao: number | number[]) {
   if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate(padrao);
 }
 
-/** Um carretel visto pela janela da fita. Gira quando a fita está no aparelho. */
-function Carretel() {
-  return (
-    <svg className="fita-carretel" width="11" height="11" viewBox="0 0 14 14">
-      <circle cx="7" cy="7" r="6.8" fill="#241e2e" />
-      <circle className="fita-cubo" cx="7" cy="7" r="4.2" />
-      <circle cx="7" cy="7" r="4.2" fill="none" stroke="#241e2e" strokeWidth="1.6" strokeDasharray="1.4 2" />
-      <circle cx="7" cy="7" r="1.3" fill="#241e2e" />
-    </svg>
-  );
-}
-
 /**
  * A barra do celular (S2-02): uma fita VHS por tela, e a da tela atual fica inserida no
- * aparelho. Tocar numa fita troca de tela; arrastar o dedo ergue a fita embaixo dele, e
- * soltar insere essa fita. Critérios em docs/features/s2-02-barra-do-app.feature.
+ * aparelho, com os dois carretéis girando. Tocar numa fita troca de tela; arrastar o dedo ergue
+ * a fita embaixo dele, e soltar insere essa fita. Critérios em docs/features/s2-02-barra-do-app.feature.
  */
 export function BarraDeFitas() {
   const caminho = usePathname();
@@ -125,10 +114,8 @@ export function BarraDeFitas() {
               style={{ "--cor-da-fita": info.cor } as CSSProperties}
             >
               <span aria-hidden="true" className="fita" data-erguida={tela === erguida && tela !== atual}>
-                <span className="fita-listras fita-listras-cima" />
-                <span className="fita-aba" />
                 <span className="fita-janela fita-janela-esquerda">
-                  <Carretel />
+                  <CarretelVhs lado="esquerda" girando={tela === atual} />
                 </span>
                 <span className="fita-etiqueta">
                   <span className="fita-faixa" />
@@ -137,9 +124,8 @@ export function BarraDeFitas() {
                   </span>
                 </span>
                 <span className="fita-janela fita-janela-direita">
-                  <Carretel />
+                  <CarretelVhs lado="direita" girando={tela === atual} />
                 </span>
-                <span className="fita-listras fita-listras-baixo" />
               </span>
               {/* A frente do aparelho: a luz da fita que está tocando e a tecla com o nome da tela. */}
               <span className="fita-painel">
