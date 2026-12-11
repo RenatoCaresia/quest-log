@@ -146,4 +146,19 @@ describe("recompensaDaMeta", () => {
     // Assert
     expect(recompensa).toBe(18000);
   });
+
+  it.each([
+    ["filme", 30, 7500],
+    ["serie", 5, 3750],
+    ["livro", 24, 18000],
+    ["jogo", 10, 10000],
+    ["filme", 1, 250],
+    ["jogo", 100, 100000],
+  ] as const)("recompensaDaMeta_%s%i_%i", (midia, quantidade, esperada) => {
+    // Act
+    const recompensa = recompensaDaMeta({ midia, quantidade });
+
+    // Assert
+    expect(recompensa).toBe(esperada);
+  });
 });
