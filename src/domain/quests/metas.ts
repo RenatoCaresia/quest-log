@@ -103,3 +103,11 @@ function itensQueContam(meta: MetaAnual, itens: readonly ItemParaQuests[]): Item
 }
 
 type ItemQueConta = ItemParaQuests & { primeiraConclusao: string };
+
+/**
+ * O ano no fuso de quem usa, como o banco grava na meta: da meia-noite de 1º de janeiro à de 1º
+ * de janeiro do ano seguinte.
+ */
+export function periodoDoAno(ano: number, fuso: string): Pick<MetaAnual, "comecaEm" | "terminaEm"> {
+  return { comecaEm: "", terminaEm: "" };
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { andamentoDaMeta, anosDaNovaMeta, problemaDaNovaMeta, recompensaDaMeta, type MetaAnual, type NovaMeta } from "./metas";
+import { andamentoDaMeta, anosDaNovaMeta, periodoDoAno, problemaDaNovaMeta, recompensaDaMeta, type MetaAnual, type NovaMeta } from "./metas";
 import type { ItemParaQuests } from "./side-quests";
 
 // Critérios em docs/features/ql-07-quests-e-metas.feature; regras em docs/regras-do-jogo.md.
@@ -295,5 +295,15 @@ describe("andamentoDaMeta, o fim do ano", () => {
 
     // Assert
     expect(andamento.estado).toBe("completada");
+  });
+});
+
+describe("periodoDoAno", () => {
+  it("periodoDoAno_2026EmSaoPaulo_DaMeiaNoiteDe1DeJaneiroAte2027", () => {
+    // Act
+    const periodo = periodoDoAno(2026, "America/Sao_Paulo");
+
+    // Assert
+    expect(periodo).toEqual({ comecaEm: "2026-01-01T03:00:00.000Z", terminaEm: "2027-01-01T03:00:00.000Z" });
   });
 });
