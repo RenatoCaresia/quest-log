@@ -22,8 +22,13 @@ export type ContextoDaNovaMeta = { anos: readonly number[]; concluidosNoAno: num
 /** A quantidade de itens de uma meta vai de 1 a 100. */
 export const QUANTIDADE_DA_META = { minima: 1, maxima: 100 } as const;
 
-/** O que impede criar a meta, ou null se ela pode ser criada. */
+/**
+ * O que impede criar a meta, ou null se ela pode ser criada: o ano, a meta que já existe, a
+ * quantidade e, por último, pedir mais do que já foi concluído no ano.
+ */
 export function problemaDaNovaMeta(nova: NovaMeta, contexto: ContextoDaNovaMeta): ProblemaDaNovaMeta | null {
+  // O ano vem primeiro: a meta é do ano de hoje ou, em dezembro, do seguinte.
+  if (!contexto.anos.includes(nova.ano)) return "ano";
   // Uma meta por mídia em cada ano: com ela, não adianta acertar a quantidade.
   if (contexto.jaTemMeta) return "ja-existe";
   if (!noIntervalo(nova.quantidade, QUANTIDADE_DA_META.minima, QUANTIDADE_DA_META.maxima)) return "quantidade";
