@@ -60,3 +60,13 @@ describe("problemaDaNovaMeta, pedir mais", () => {
     expect(problema).toBe(esperado);
   });
 });
+
+describe("problemaDaNovaMeta, uma por mídia em cada ano", () => {
+  it("problemaDaNovaMeta_JaTemMetaDeLivrosEm2026_JaExiste", () => {
+    // Act
+    const problema = problemaDaNovaMeta({ midia: "livro", quantidade: 24, ano: 2026 }, { concluidosNoAno: 0, jaTemMeta: true });
+
+    // Assert
+    expect(problema).toBe("ja-existe");
+  });
+});
