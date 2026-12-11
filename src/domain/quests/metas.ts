@@ -20,6 +20,9 @@ export const QUANTIDADE_DA_META = { minima: 1, maxima: 100 } as const;
 /** O que impede criar a meta, ou null se ela pode ser criada. */
 export function problemaDaNovaMeta(nova: NovaMeta, contexto: ContextoDaNovaMeta): ProblemaDaNovaMeta | null {
   if (!noIntervalo(nova.quantidade, QUANTIDADE_DA_META.minima, QUANTIDADE_DA_META.maxima)) return "quantidade";
+  // A meta pede mais do que já foi concluído no ano: criar uma meta nunca dá XP na hora
+  // (decidido em 10/12/2026).
+  if (nova.quantidade <= contexto.concluidosNoAno) return "pedir-mais";
   return null;
 }
 
