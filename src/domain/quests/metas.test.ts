@@ -238,4 +238,26 @@ describe("andamentoDaMeta, completar", () => {
     // Assert
     expect(andamento).toEqual({ estado: "completada", placar: { atual: 30, meta: 30 }, completadaEm: "2026-12-10T20:00:00.000Z", recompensa: 7500 });
   });
+
+  const ASSISTIR_3_FILMES: MetaAnual = { ...LER_24_LIVROS_EM_2026, midia: "filme", quantidade: 3 };
+  const filme = (data: string): ItemParaQuests => ({ midia: "filme", status: "concluido", primeiraConclusao: data });
+
+  it("andamentoDaMeta_2De3_Ativa", () => {
+    // Act
+    const andamento = andamentoDaMeta(ASSISTIR_3_FILMES, [filme("2026-03-01T12:00:00.000Z"), filme("2026-04-01T12:00:00.000Z")], EM_DEZEMBRO);
+
+    // Assert
+    expect(andamento).toMatchObject({ estado: "ativa", placar: { atual: 2, meta: 3 }, completadaEm: null });
+  });
+
+  it("andamentoDaMeta_4De3ForaDeOrdem_SegueContandoECompletaNoTerceiro", () => {
+    // Arrange: a meta completada segue contando, e a data é a do 3º filme, não a do 4º
+    const itens = [filme("2026-09-01T12:00:00.000Z"), filme("2026-03-01T12:00:00.000Z"), filme("2026-11-01T12:00:00.000Z"), filme("2026-05-01T12:00:00.000Z")];
+
+    // Act
+    const andamento = andamentoDaMeta(ASSISTIR_3_FILMES, itens, EM_DEZEMBRO);
+
+    // Assert
+    expect(andamento).toEqual({ estado: "completada", placar: { atual: 4, meta: 3 }, completadaEm: "2026-09-01T12:00:00.000Z", recompensa: 750 });
+  });
 });
