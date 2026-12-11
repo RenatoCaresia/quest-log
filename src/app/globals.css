@@ -320,14 +320,16 @@ body {
     border-radius: 14px;
   }
 
+  /* A fita tem até 70 px, na proporção da foto (342 × 172), e sempre deixa um vão de pelo menos
+     4 px para a vizinha: nos celulares estreitos, ela encolhe junto com a coluna. */
   .fita {
     position: absolute;
     z-index: 1;
-    top: 18px;
-    left: 50%;
-    width: 70px;
-    height: 38px;
-    margin-left: -35px;
+    top: 20px;
+    inset-inline: 0;
+    width: min(70px, calc(100% - 4px));
+    aspect-ratio: 342 / 172;
+    margin-inline: auto;
     box-sizing: border-box;
     overflow: hidden;
     border-radius: 2px;
@@ -342,34 +344,34 @@ body {
   }
 
   .fita-link[aria-current="page"] .fita {
-    top: 36px;
+    top: 38px;
     box-shadow:
       0 0 0 1.5px var(--cor-da-fita),
       0 0 16px color-mix(in srgb, var(--cor-da-fita) 45%, transparent);
   }
 
   .fita[data-erguida="true"] {
-    top: 10px;
+    top: 12px;
     box-shadow:
       0 0 0 1.5px var(--cor-da-fita),
       0 10px 18px rgb(0 0 0 / 0.6);
     transform: scale(1.08) rotate(-3deg);
   }
 
-  /* As janelas e a etiqueta nos lugares da foto, reduzidos de 342 × 172 para 70 × 38. */
+  /* As janelas e a etiqueta nos lugares da foto, em proporção, para acompanhar o tamanho da fita. */
   .fita-janela {
     position: absolute;
-    top: 11.5px;
-    width: 15px;
-    height: 17px;
+    top: 31.4%;
+    width: 20.2%;
+    height: 44.8%;
   }
 
   .fita-janela-esquerda {
-    left: 3.5px;
+    left: 5.3%;
   }
 
   .fita-janela-direita {
-    right: 3.5px;
+    right: 5.3%;
   }
 
   .fita-carretel {
@@ -409,9 +411,9 @@ body {
 
   .fita-etiqueta {
     position: absolute;
-    top: 10.5px;
-    inset-inline: 20.5px;
-    height: 20px;
+    top: 27.9%;
+    inset-inline: 29.2%;
+    height: 52.3%;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
