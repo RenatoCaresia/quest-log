@@ -236,6 +236,27 @@ test("barra: quem pede menos movimento vê os carretéis parados", async ({ page
   expect(todos.filter((carretel) => carretel.angulo !== 0)).toEqual([]);
 });
 
+// Bug visto pelo Renato num celular em 11/12/2026: com a carcaça nova, as fitas encostavam uma na
+// outra. Em cada largura, sobra um vão de pelo menos 4 px entre uma fita e a vizinha.
+test("barra: as fitas nunca encostam uma na outra, de 360 a 412 px", async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 800 });
+  await criarContaConfirmada(page);
+
+  for (const largura of [360, 375, 390, 412]) {
+    await test.step(`${largura} px`, async () => {
+      await page.setViewportSize({ width: largura, height: 800 });
+      const caixas = await page.locator("nav[aria-label=Principal] .fita").evaluateAll((fitas) =>
+        fitas.map((fita) => {
+          const caixa = fita.getBoundingClientRect();
+          return { esquerda: caixa.left, direita: caixa.right };
+        }),
+      );
+      const vaos = caixas.slice(1).map((caixa, i) => Math.round((caixa.esquerda - caixas[i].direita) * 10) / 10);
+      expect(vaos.filter((vao) => vao < 4)).toEqual([]);
+    });
+  }
+});
+
 test("barra: as telas da conta não rolam para o lado em 360 px", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
 
