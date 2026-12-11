@@ -93,7 +93,12 @@ export function andamentoDaMeta(meta: MetaAnual, itens: readonly ItemParaQuests[
  * desmarcar soma isso com o das quests (decidido em 11/12/2026).
  */
 export function xpQueAMetaPerde(meta: MetaAnual, antes: readonly ItemParaQuests[], depois: readonly ItemParaQuests[], agora: Date): number {
-  return 0;
+  // O que a meta vale: a recompensa, se está completada; senão, nada.
+  const vale = (itens: readonly ItemParaQuests[]) => {
+    const andamento = andamentoDaMeta(meta, itens, agora);
+    return andamento.estado === "completada" ? andamento.recompensa : 0;
+  };
+  return vale(antes) - vale(depois);
 }
 
 /**
