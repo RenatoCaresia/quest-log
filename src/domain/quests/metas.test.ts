@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { anosDaNovaMeta, problemaDaNovaMeta, type NovaMeta } from "./metas";
+import { anosDaNovaMeta, problemaDaNovaMeta, recompensaDaMeta, type NovaMeta } from "./metas";
 
 // Critérios em docs/features/ql-07-quests-e-metas.feature; regras em docs/regras-do-jogo.md.
 const NENHUM_NO_ANO = { anos: [2026], concluidosNoAno: 0 };
@@ -134,5 +134,16 @@ describe("anosDaNovaMeta", () => {
 
     // Assert
     expect(anos).toEqual(esperado);
+  });
+});
+
+// O Esquema "O título de cada meta", com a recompensa.
+describe("recompensaDaMeta", () => {
+  it("recompensaDaMeta_Ler24Livros_18000", () => {
+    // Act: 24 × 1.500 ÷ 2
+    const recompensa = recompensaDaMeta({ midia: "livro", quantidade: 24 });
+
+    // Assert
+    expect(recompensa).toBe(18000);
   });
 });

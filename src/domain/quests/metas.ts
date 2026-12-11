@@ -49,3 +49,8 @@ export function anosDaNovaMeta(relogio: Relogio): number[] {
   const [ano, mes] = diaNoFuso(relogio.agora, relogio.fuso).split("-").map(Number);
   return mes === 12 ? [ano, ano + 1] : [ano];
 }
+
+/** A recompensa de uma meta: metade do XP base dos itens pedidos, como a side quest. */
+export function recompensaDaMeta(meta: Pick<NovaMeta, "midia" | "quantidade">): number {
+  return 0;
+}
