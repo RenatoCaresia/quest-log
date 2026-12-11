@@ -69,7 +69,7 @@ test("completar uma meta dá a recompensa, no aviso e na tela, e desmarcar avisa
 
   await test.step("a nova meta mostra o título, até quando vai e a recompensa", async () => {
     await montarMeta(page, "filmes", "1");
-    const resumo = page.locator(".resumo-da-nova-quest");
+    const resumo = metasDoAno(page, ANO).locator(".resumo-da-nova-quest");
     await expect(resumo).toContainText("Assistir 1 filme");
     await expect(resumo).toContainText("Vai até 31 de dezembro, às 23:59");
     await expect(resumo).toContainText("Recompensa: +250 XP");
