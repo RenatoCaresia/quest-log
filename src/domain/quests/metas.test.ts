@@ -273,4 +273,27 @@ describe("andamentoDaMeta, o fim do ano", () => {
     // Assert
     expect(andamento).toEqual({ estado: "falhou", placar: { atual: 20, meta: 24 }, completadaEm: null, recompensa: 18000 });
   });
+
+  it.each([
+    ["2359De31DeDezembro_Ativa", "2027-01-01T02:59:59.999Z", "ativa"],
+    ["MeiaNoiteDe1DeJaneiro_Falhou", "2027-01-01T03:00:00.000Z", "falhou"],
+    ["1msDepois_Falhou", "2027-01-01T03:00:00.001Z", "falhou"],
+  ])("andamentoDaMeta_SemCompletar%s", (_caso, agora, esperado) => {
+    // Act
+    const andamento = andamentoDaMeta(LER_24_LIVROS_EM_2026, [], new Date(agora));
+
+    // Assert
+    expect(andamento.estado).toBe(esperado);
+  });
+
+  it("andamentoDaMeta_CompletadaDepoisDoFimDoAno_ContinuaCompletada", () => {
+    // Arrange: 24 livros de 2026, vistos em 2027
+    const itens = livrosConcluidosEm(...Array.from({ length: 24 }, (_, i) => new Date(Date.parse("2026-01-10T12:00:00.000Z") + i * 7 * 86_400_000).toISOString()));
+
+    // Act
+    const andamento = andamentoDaMeta(LER_24_LIVROS_EM_2026, itens, new Date("2027-03-01T12:00:00.000Z"));
+
+    // Assert
+    expect(andamento.estado).toBe("completada");
+  });
 });
