@@ -5,7 +5,7 @@
 // num gatilho (supabase/migrations/…_metas_anuais.sql), e os dois são testados com os mesmos casos.
 import type { Relogio } from "@/domain/backlog/texto-do-status";
 import { xpDeConcluir } from "@/domain/progressao/xp";
-import { diaNoFuso } from "./side-quests";
+import { diaNoFuso, type ItemParaQuests } from "./side-quests";
 import type { Midia } from "@/lib/busca/resultado";
 
 /** Uma meta que a pessoa está montando. */
@@ -54,4 +54,28 @@ export function anosDaNovaMeta(relogio: Relogio): number[] {
 /** A recompensa de uma meta: metade do XP base dos itens pedidos, como a side quest. */
 export function recompensaDaMeta(meta: Pick<NovaMeta, "midia" | "quantidade">): number {
   return (xpDeConcluir(meta.midia) * meta.quantidade) / 2;
+}
+
+/**
+ * Uma meta criada. O ano vai de comecaEm (a meia-noite de 1º de janeiro, no fuso de quem criou)
+ * até terminaEm (a de 1º de janeiro do ano seguinte): o banco grava os dois junto com a meta.
+ */
+export type MetaAnual = { midia: Midia; quantidade: number; comecaEm: string; terminaEm: string };
+
+export type EstadoDaMeta = "ativa" | "completada" | "falhou";
+
+/**
+ * Onde a meta está: o estado, o placar ("5 / 24", que passa da quantidade depois de completada:
+ * "31 / 30"), quando foi completada e a recompensa.
+ */
+export type AndamentoDaMeta = {
+  estado: EstadoDaMeta;
+  placar: { atual: number; meta: number };
+  completadaEm: string | null;
+  recompensa: number;
+};
+
+/** O andamento de uma meta pelos itens de agora. */
+export function andamentoDaMeta(meta: MetaAnual, itens: readonly ItemParaQuests[], agora: Date): AndamentoDaMeta {
+  return { estado: "ativa", placar: { atual: 0, meta: meta.quantidade }, completadaEm: null, recompensa: recompensaDaMeta(meta) };
 }

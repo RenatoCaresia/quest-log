@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { anosDaNovaMeta, problemaDaNovaMeta, recompensaDaMeta, type NovaMeta } from "./metas";
+import { andamentoDaMeta, anosDaNovaMeta, problemaDaNovaMeta, recompensaDaMeta, type MetaAnual, type NovaMeta } from "./metas";
+import type { ItemParaQuests } from "./side-quests";
 
 // Critérios em docs/features/ql-07-quests-e-metas.feature; regras em docs/regras-do-jogo.md.
 const NENHUM_NO_ANO = { anos: [2026], concluidosNoAno: 0 };
@@ -160,5 +161,31 @@ describe("recompensaDaMeta", () => {
 
     // Assert
     expect(recompensa).toBe(esperada);
+  });
+});
+
+// O ano de 2026 em São Paulo: da meia-noite de 1º/1 à de 1º/1/2027, em UTC.
+const LER_24_LIVROS_EM_2026: MetaAnual = {
+  midia: "livro",
+  quantidade: 24,
+  comecaEm: "2026-01-01T03:00:00.000Z",
+  terminaEm: "2027-01-01T03:00:00.000Z",
+};
+const EM_DEZEMBRO = new Date("2026-12-11T15:00:00.000Z");
+
+function livrosConcluidosEm(...datas: string[]): ItemParaQuests[] {
+  return datas.map((data) => ({ midia: "livro", status: "concluido", primeiraConclusao: data }));
+}
+
+describe("andamentoDaMeta", () => {
+  it("andamentoDaMeta_CincoLivrosConcluidosEm2026_Ativa5De24", () => {
+    // Arrange: 5 livros concluídos em 2026, antes de a meta ser criada
+    const itens = livrosConcluidosEm("2026-02-01T12:00:00.000Z", "2026-03-01T12:00:00.000Z", "2026-04-01T12:00:00.000Z", "2026-05-01T12:00:00.000Z", "2026-06-01T12:00:00.000Z");
+
+    // Act
+    const andamento = andamentoDaMeta(LER_24_LIVROS_EM_2026, itens, EM_DEZEMBRO);
+
+    // Assert
+    expect(andamento).toEqual({ estado: "ativa", placar: { atual: 5, meta: 24 }, completadaEm: null, recompensa: 18000 });
   });
 });
