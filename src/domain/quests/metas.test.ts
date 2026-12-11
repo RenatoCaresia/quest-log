@@ -15,4 +15,22 @@ describe("problemaDaNovaMeta", () => {
     // Assert
     expect(problema).toBe("quantidade");
   });
+
+  // O Esquema "A meta precisa pedir mais do que já concluí no ano", sem nada concluído.
+  it.each([
+    [0, "quantidade"],
+    [1, null],
+    [2, null],
+    [99, null],
+    [100, null],
+    [101, "quantidade"],
+    [-1, "quantidade"],
+    [2.5, "quantidade"],
+  ])("problemaDaNovaMeta_Quantidade%s_%s", (quantidade, esperado) => {
+    // Act
+    const problema = problemaDaNovaMeta({ midia: "filme", quantidade, ano: 2026 }, NENHUM_NO_ANO);
+
+    // Assert
+    expect(problema).toBe(esperado);
+  });
 });
