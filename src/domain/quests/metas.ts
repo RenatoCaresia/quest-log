@@ -4,6 +4,7 @@
 // ela ser criada. Como a side quest, o estado sai dos itens de agora; o banco faz a mesma conta,
 // num gatilho (supabase/migrations/…_metas_anuais.sql), e os dois são testados com os mesmos casos.
 import type { Relogio } from "@/domain/backlog/texto-do-status";
+import { diaNoFuso } from "./side-quests";
 import type { Midia } from "@/lib/busca/resultado";
 
 /** Uma meta que a pessoa está montando. */
@@ -39,5 +40,7 @@ function noIntervalo(valor: number, minimo: number, maximo: number): boolean {
 
 /** Os anos em que dá para criar uma meta agora: o de hoje e, em dezembro, também o seguinte. */
 export function anosDaNovaMeta(relogio: Relogio): number[] {
-  return [];
+  // "2026-12-01": o dia de hoje no fuso de quem usa (23h de 30/11 em São Paulo ainda é novembro).
+  const [ano, mes] = diaNoFuso(relogio.agora, relogio.fuso).split("-").map(Number);
+  return mes === 12 ? [ano, ano + 1] : [ano];
 }
