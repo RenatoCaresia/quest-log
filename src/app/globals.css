@@ -1305,7 +1305,7 @@ body {
     border-radius: 16px;
   }
 
-  .pergunta-de-concluir :is(h2, h3):focus-visible {
+  .pergunta-de-concluir :is(h2, h3, h4):focus-visible {
     outline: 3px solid var(--color-jogo);
     outline-offset: 4px;
   }
@@ -1749,6 +1749,56 @@ body {
     padding: var(--espaco-4);
     border-radius: 12px;
     background: var(--color-fundo);
+  }
+
+  /* ---------- Metas anuais (QL-07): um ano embaixo do outro, um lugar por mídia ---------- */
+  .metas-anuais {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-10);
+  }
+
+  .metas-anuais h2:focus-visible {
+    border-radius: 4px;
+    outline: 2px solid var(--color-jogo);
+    outline-offset: 4px;
+  }
+
+  .metas-do-ano {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--espaco-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* O lugar sem meta: tracejado, com o "Criar meta" embaixo. */
+  .lugar-vazio-da-meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    min-height: 168px;
+    box-sizing: border-box;
+    padding: var(--espaco-6);
+    border: 2px dashed var(--color-borda-forte);
+    border-radius: 16px;
+  }
+
+  /* O nome do lugar, na cor da mídia, como uma etiqueta. */
+  .nome-do-lugar {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 6px;
+    background: var(--cor-do-lugar);
+    color: var(--color-fundo);
+    font-size: var(--text-micro);
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
   }
 
   /* As placas das retroativas, numa fileira, no aviso do Início (QL-06). */

@@ -44,13 +44,13 @@ export function AvisoDeXpDaPagina({ children }: { children: ReactNode }) {
   const [aviso, setAviso] = useState<AvisoDeXp | null>(null);
   const [conclusao, setConclusao] = useState<ConclusaoDeAgora | null>(null);
   const mostrar = useCallback((xp: MudancaDeXp) => {
-    setAviso(avisoDeXp(xp.antes, xp.depois, xp.conquistas, xp.quests));
+    setAviso(avisoDeXp(xp.antes, xp.depois, xp.conquistas, xp.quests, xp.metas));
     // Uma mudança pela lista (desmarcar, concluir de Quero) é a mais nova: a de antes sai.
     setConclusao(null);
   }, []);
   const mostrarConclusao = useCallback((xp?: MudancaDeXp) => {
     setAviso(null);
-    setConclusao({ aviso: xp ? avisoDeXp(xp.antes, xp.depois, xp.conquistas, xp.quests) : null });
+    setConclusao({ aviso: xp ? avisoDeXp(xp.antes, xp.depois, xp.conquistas, xp.quests, xp.metas) : null });
   }, []);
   const valorDaConclusao = useMemo(() => ({ conclusao, mostrarConclusao }), [conclusao, mostrarConclusao]);
 

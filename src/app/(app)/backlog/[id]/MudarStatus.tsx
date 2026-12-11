@@ -7,12 +7,15 @@ import { gravarNaFicha } from "@/lib/backlog/gravacoes";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
 import { perguntaDeDesmarcar } from "@/lib/progressao/tela";
 import type { QuestCompletada } from "@/lib/quests/tela";
+import type { MetaCompletada } from "@/lib/quests/tela-das-metas";
 import { useMostrarXp } from "./AvisoDeXp";
 
 type Props = {
   item: Pick<ItemDoBacklog, "id" | "status" | "midia" | "nota">;
   /** As quests que desmarcar a conclusão desfaria, com o XP de cada uma (QL-07). */
   questsDesfeitas?: QuestCompletada[];
+  /** A meta do ano que desmarcar a conclusão desfaria, com o XP dela (QL-07). */
+  metaDesfeita?: MetaCompletada | null;
   /** No app, a Server Action; nos testes, de mentira. */
   mudar?: typeof mudarStatusDoItem;
 };
@@ -22,7 +25,7 @@ type Props = {
  * jogo aparecem. Quem decide de verdade é o banco; a tela só não oferece o que ele recusaria.
  * Desmarcar a conclusão pede confirmação antes, com o XP que sai (QL-05).
  */
-export function MudarStatus({ item, questsDesfeitas = [], mudar = mudarStatusDoItem }: Props) {
+export function MudarStatus({ item, questsDesfeitas = [], metaDesfeita = null, mudar = mudarStatusDoItem }: Props) {
   const [aberta, setAberta] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState("");
@@ -117,7 +120,7 @@ export function MudarStatus({ item, questsDesfeitas = [], mudar = mudarStatusDoI
               Desmarcar conclusão
             </h2>
             <p id={idDaPergunta} className="m-0 px-2 text-corpo">
-              {perguntaDeDesmarcar(item, questsDesfeitas)}
+              {perguntaDeDesmarcar(item, questsDesfeitas, metaDesfeita)}
             </p>
             <div className="flex flex-wrap gap-3 px-2 pt-2">
               <button

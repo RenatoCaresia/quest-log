@@ -6,9 +6,9 @@ import { andamentoDaQuest, xpQueAQuestPerde, type ItemParaQuests, type SideQuest
 import type { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { tituloDaQuest, type QuestCompletada, type QuestDeQuemEntrou } from "./tela";
 
-type Cliente = Awaited<ReturnType<typeof criarClienteDoServidor>>;
+export type Cliente = Awaited<ReturnType<typeof criarClienteDoServidor>>;
 
-type ItemComId = ItemParaQuests & { idNaFonte: string };
+export type ItemComId = ItemParaQuests & { idNaFonte: string };
 type QuestDoBanco = { id: string; midia: QuestDeQuemEntrou["midia"]; quantidade: number; dias: number; terminaEm: string; quest: SideQuest };
 
 /**
@@ -17,21 +17,13 @@ type QuestDoBanco = { id: string; midia: QuestDeQuemEntrou["midia"]; quantidade:
  * não mudam essa data. null se o banco não respondeu.
  */
 async function lerQuestsEItens(supabase: Cliente): Promise<{ quests: QuestDoBanco[]; itens: ItemComId[] } | null> {
-  const [quests, itens, conclusoes] = await Promise.all([
+  const [quests, itens] = await Promise.all([
     supabase.from("side_quests").select("id, midia, quantidade, dias, criada_em, termina_em, desistida_em").order("criada_em"),
-    supabase.from("itens_do_backlog").select("id_na_fonte, midia, status"),
-    supabase.from("eventos_de_xp").select("id_na_fonte, criado_em").eq("motivo", "conclusao").gt("xp", 0),
+    itensParaQuests(supabase),
   ]);
-  const erro = quests.error ?? itens.error ?? conclusoes.error;
-  if (erro) {
-    console.error("[Quests] não deu para ler as side quests", { codigo: erro.code });
+  if (quests.error || itens === null) {
+    if (quests.error) console.error("[Quests] não deu para ler as side quests", { codigo: quests.error.code });
     return null;
-  }
-  const primeira = new Map<string, string>();
-  for (const evento of conclusoes.data ?? []) {
-    const em = String(evento.criado_em);
-    const antes = primeira.get(evento.id_na_fonte);
-    if (antes === undefined || Date.parse(em) < Date.parse(antes)) primeira.set(evento.id_na_fonte, em);
   }
   return {
     quests: (quests.data ?? []).map((quest) => ({
@@ -48,13 +40,53 @@ async function lerQuestsEItens(supabase: Cliente): Promise<{ quests: QuestDoBanc
         desistidaEm: quest.desistida_em === null ? null : String(quest.desistida_em),
       },
     })),
-    itens: (itens.data ?? []).map((item) => ({
-      idNaFonte: item.id_na_fonte,
-      midia: item.midia,
-      status: item.status,
-      primeiraConclusao: primeira.get(item.id_na_fonte) ?? null,
-    })),
+    itens,
   };
+}
+
+/**
+ * Os itens de quem entrou, com a primeira conclusão de cada um: o primeiro XP de conclusão dele.
+ * As side quests e as metas contam por ela. null se o banco não respondeu.
+ */
+export async function itensParaQuests(supabase: Cliente): Promise<ItemComId[] | null> {
+  const [itens, conclusoes] = await Promise.all([
+    supabase.from("itens_do_backlog").select("id_na_fonte, midia, status"),
+    supabase.from("eventos_de_xp").select("id_na_fonte, criado_em").eq("motivo", "conclusao").gt("xp", 0),
+  ]);
+  const erro = itens.error ?? conclusoes.error;
+  if (erro) {
+    console.error("[Quests] não deu para ler os itens", { codigo: erro.code });
+    return null;
+  }
+  const primeira = new Map<string, string>();
+  for (const evento of conclusoes.data ?? []) {
+    const em = String(evento.criado_em);
+    const antes = primeira.get(evento.id_na_fonte);
+    if (antes === undefined || Date.parse(em) < Date.parse(antes)) primeira.set(evento.id_na_fonte, em);
+  }
+  return (itens.data ?? []).map((item) => ({
+    idNaFonte: item.id_na_fonte,
+    midia: item.midia,
+    status: item.status,
+    primeiraConclusao: primeira.get(item.id_na_fonte) ?? null,
+  }));
+}
+
+/** A soma do XP de cada recompensa de quem entrou, pelo id: das quests ou das metas. null se o banco não respondeu. */
+export async function xpPorRecompensa(supabase: Cliente, motivo: "quest" | "meta"): Promise<Map<string, number> | null> {
+  const { data, error } = await supabase.from("eventos_de_xp").select("id_na_fonte, xp").eq("motivo", motivo);
+  if (error) {
+    console.error("[Quests] não deu para ler o XP das recompensas", { motivo, codigo: error.code });
+    return null;
+  }
+  const porId = new Map<string, number>();
+  for (const evento of data ?? []) porId.set(evento.id_na_fonte, (porId.get(evento.id_na_fonte) ?? 0) + evento.xp);
+  return porId;
+}
+
+/** Os ids que passaram a dar XP entre as duas medidas: as recompensas que a mudança completou. */
+export function idsQueCompletaram(antes: ReadonlyMap<string, number>, depois: ReadonlyMap<string, number>): string[] {
+  return [...depois].filter(([id, xp]) => xp > 0 && (antes.get(id) ?? 0) <= 0).map(([id]) => id);
 }
 
 /** As side quests de quem entrou, com o andamento no instante dado. null se o banco não respondeu. */
@@ -79,15 +111,8 @@ export async function questsDesfeitasAoDesmarcar(supabase: Cliente, idNaFonte: s
 }
 
 /** O XP que cada quest de quem entrou já deu, pelo id da quest. null se o banco não respondeu. */
-export async function xpDasQuests(supabase: Cliente): Promise<Map<string, number> | null> {
-  const { data, error } = await supabase.from("eventos_de_xp").select("id_na_fonte, xp").eq("motivo", "quest");
-  if (error) {
-    console.error("[Quests] não deu para ler o XP das quests", { codigo: error.code });
-    return null;
-  }
-  const porQuest = new Map<string, number>();
-  for (const evento of data ?? []) porQuest.set(evento.id_na_fonte, (porQuest.get(evento.id_na_fonte) ?? 0) + evento.xp);
-  return porQuest;
+export function xpDasQuests(supabase: Cliente): Promise<Map<string, number> | null> {
+  return xpPorRecompensa(supabase, "quest");
 }
 
 /**
@@ -100,7 +125,7 @@ export async function questsQueCompletaram(
   antes: ReadonlyMap<string, number>,
   depois: ReadonlyMap<string, number>,
 ): Promise<QuestCompletada[]> {
-  const ids = [...depois].filter(([id, xp]) => xp > 0 && (antes.get(id) ?? 0) <= 0).map(([id]) => id);
+  const ids = idsQueCompletaram(antes, depois);
   if (ids.length === 0) return [];
   const { data, error } = await supabase.from("side_quests").select("id, midia, quantidade, dias, criada_em").in("id", ids).order("criada_em");
   if (error) {
