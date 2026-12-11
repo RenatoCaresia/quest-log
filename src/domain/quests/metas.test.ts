@@ -402,4 +402,19 @@ describe("xpQueAMetaPerde", () => {
     // Assert
     expect(perde).toBe(500);
   });
+
+  const FILME_DE_JUNHO: ItemParaQuests = { midia: "filme", status: "concluido", primeiraConclusao: "2026-06-01T20:00:00.000Z" };
+  it.each([
+    ["MetaAindaAtiva_0", [MATRIX], [MATRIX_DESMARCADO], EM_DEZEMBRO, 0],
+    ["MetaEm3De2_ContinuaCompletada_0", [DUNA, FILME_DE_JUNHO, MATRIX], [DUNA, FILME_DE_JUNHO, MATRIX_DESMARCADO], EM_DEZEMBRO, 0],
+    ["TirarDoBacklog_500", [DUNA, MATRIX], [DUNA], EM_DEZEMBRO, 500],
+    ["DepoisDoFimDoAno_500", [DUNA, MATRIX], [DUNA, MATRIX_DESMARCADO], new Date("2027-03-01T12:00:00.000Z"), 500],
+    ["FilmeDeOutroAno_0", [DUNA, MATRIX, { ...MATRIX, primeiraConclusao: "2025-06-01T12:00:00.000Z" }], [DUNA, MATRIX, { ...MATRIX, primeiraConclusao: "2025-06-01T12:00:00.000Z", status: "em_andamento" }], EM_DEZEMBRO, 0],
+  ] as const)("xpQueAMetaPerde_%s", (_caso, antes, depois, agora, esperado) => {
+    // Act
+    const perde = xpQueAMetaPerde(ASSISTIR_2_FILMES, antes, depois, agora);
+
+    // Assert
+    expect(perde).toBe(esperado);
+  });
 });
