@@ -109,5 +109,31 @@ type ItemQueConta = ItemParaQuests & { primeiraConclusao: string };
  * de janeiro do ano seguinte.
  */
 export function periodoDoAno(ano: number, fuso: string): Pick<MetaAnual, "comecaEm" | "terminaEm"> {
-  return { comecaEm: "", terminaEm: "" };
+  return { comecaEm: meiaNoiteDe1DeJaneiro(ano, fuso), terminaEm: meiaNoiteDe1DeJaneiro(ano + 1, fuso) };
+}
+
+/** O instante da meia-noite de 1º de janeiro no fuso, em ISO. */
+function meiaNoiteDe1DeJaneiro(ano: number, fuso: string): string {
+  // A meia-noite em UTC, menos quanto o relógio do fuso está adiantado. A conta se refaz no
+  // instante achado, para o caso de o fuso mudar de horário de verão entre os dois.
+  const emUtc = Date.UTC(ano, 0, 1);
+  const primeiro = emUtc - adiantamento(emUtc, fuso);
+  return new Date(emUtc - adiantamento(primeiro, fuso)).toISOString();
+}
+
+/** Quanto o relógio do fuso está adiantado em relação a UTC, num instante, em milissegundos. */
+function adiantamento(instante: number, fuso: string): number {
+  const partes = new Intl.DateTimeFormat("en-US", {
+    timeZone: fuso,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+  }).formatToParts(instante);
+  const parte = (tipo: Intl.DateTimeFormatPartTypes) => Number(partes.find((p) => p.type === tipo)?.value);
+  const noRelogio = Date.UTC(parte("year"), parte("month") - 1, parte("day"), parte("hour"), parte("minute"), parte("second"));
+  return noRelogio - Math.floor(instante / 1000) * 1000;
 }
