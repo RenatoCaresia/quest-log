@@ -306,4 +306,20 @@ describe("periodoDoAno", () => {
     // Assert
     expect(periodo).toEqual({ comecaEm: "2026-01-01T03:00:00.000Z", terminaEm: "2027-01-01T03:00:00.000Z" });
   });
+
+  it.each([
+    ["UTC", "2026-01-01T00:00:00.000Z", "2027-01-01T00:00:00.000Z"],
+    ["Asia/Tokyo", "2025-12-31T15:00:00.000Z", "2026-12-31T15:00:00.000Z"],
+    // Em janeiro, Sydney está no horário de verão (+11).
+    ["Australia/Sydney", "2025-12-31T13:00:00.000Z", "2026-12-31T13:00:00.000Z"],
+    ["Asia/Kolkata", "2025-12-31T18:30:00.000Z", "2026-12-31T18:30:00.000Z"],
+    ["America/St_Johns", "2026-01-01T03:30:00.000Z", "2027-01-01T03:30:00.000Z"],
+    ["Pacific/Kiritimati", "2025-12-31T10:00:00.000Z", "2026-12-31T10:00:00.000Z"],
+  ])("periodoDoAno_2026Em%s", (fuso, comecaEm, terminaEm) => {
+    // Act
+    const periodo = periodoDoAno(2026, fuso);
+
+    // Assert
+    expect(periodo).toEqual({ comecaEm, terminaEm });
+  });
 });
