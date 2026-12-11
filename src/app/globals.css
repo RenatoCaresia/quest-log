@@ -330,79 +330,46 @@ body {
     margin-left: -35px;
     box-sizing: border-box;
     overflow: hidden;
-    border: 2px solid #06050a;
-    border-radius: 3px;
-    background: linear-gradient(180deg, #2c2a31, #211f26);
-    box-shadow:
-      inset 0 0 0 1px #48454f,
-      0 4px 8px rgb(0 0 0 / 0.45);
+    border-radius: 2px;
+    /* A carcaça da foto do Renato (11/12/2026), medida em 342 × 172 e reduzida: o friso e a faixa
+       funda de cima, com a aba, o friso e a faixa de baixo, recuados das bordas, e a borda clara. */
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 342 172' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='c' x2='0' y2='1'%3E%3Cstop stop-color='%233c3840'/%3E%3Cstop offset='.24' stop-color='%23312d38'/%3E%3Cstop offset='.47' stop-color='%2327232d'/%3E%3Cstop offset='.8' stop-color='%231c1b22'/%3E%3Cstop offset='1' stop-color='%2318181c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='1.5' y='1.5' width='339' height='169' rx='9' fill='url(%23c)' stroke='%234e4b53' stroke-width='3'/%3E%3Cpath d='M9 11H333' stroke='%234d4954' stroke-width='1.6'/%3E%3Crect x='9' y='13' width='324' height='17.5' fill='%2324232a'/%3E%3Crect x='9' y='30.5' width='324' height='2.5' fill='%2314131a'/%3E%3Cpath d='M9 38H333' stroke='%234e4a55' stroke-width='1.5'/%3E%3Crect x='288.5' y='15.5' width='28' height='11' rx='3' fill='none' stroke='%235c5b61' stroke-width='2'/%3E%3Cpath d='M9 148H333' stroke='%23403f46' stroke-width='2'/%3E%3Crect x='9' y='151' width='324' height='13' fill='%23151419'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    box-shadow: 0 4px 8px rgb(0 0 0 / 0.45);
     transition:
       top 0.38s cubic-bezier(0.3, 1.6, 0.5, 1),
       transform 0.18s ease-out,
-      box-shadow 0.15s,
-      border-color 0.15s;
+      box-shadow 0.15s;
   }
 
   .fita-link[aria-current="page"] .fita {
     top: 36px;
-    border-color: var(--cor-da-fita);
     box-shadow:
-      inset 0 0 0 1px #48454f,
+      0 0 0 1.5px var(--cor-da-fita),
       0 0 16px color-mix(in srgb, var(--cor-da-fita) 45%, transparent);
   }
 
   .fita[data-erguida="true"] {
     top: 10px;
-    border-color: var(--cor-da-fita);
     box-shadow:
-      inset 0 0 0 1px #48454f,
+      0 0 0 1.5px var(--cor-da-fita),
       0 10px 18px rgb(0 0 0 / 0.6);
     transform: scale(1.08) rotate(-3deg);
   }
 
-  .fita-listras {
-    position: absolute;
-    inset-inline: 1px;
-    background: #1a181e;
-  }
-
-  .fita-listras-cima {
-    top: 1px;
-    height: 7px;
-    border-bottom: 1px solid #5b5862;
-  }
-
-  .fita-listras-baixo {
-    bottom: 1px;
-    height: 5px;
-    border-top: 1px solid #5b5862;
-    background: linear-gradient(180deg, #1a181e 0 2px, #3d3a43 2px 2.6px, #1a181e 2.6px);
-  }
-
-  .fita-aba {
-    position: absolute;
-    top: 2px;
-    right: 4px;
-    width: 9px;
-    height: 4px;
-    box-sizing: border-box;
-    border: 1px solid #8a8690;
-    border-radius: 1.5px;
-  }
-
+  /* As janelas e a etiqueta nos lugares da foto, reduzidos de 342 × 172 para 70 × 38. */
   .fita-janela {
     position: absolute;
-    top: 10px;
+    top: 11.5px;
     width: 15px;
     height: 17px;
   }
 
   .fita-janela-esquerda {
-    left: 3px;
+    left: 3.5px;
   }
 
   .fita-janela-direita {
-    right: 3px;
+    right: 3.5px;
   }
 
   .fita-carretel {
@@ -442,9 +409,9 @@ body {
 
   .fita-etiqueta {
     position: absolute;
-    top: 9px;
-    inset-inline: 20px;
-    height: 19px;
+    top: 10.5px;
+    inset-inline: 20.5px;
+    height: 20px;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;

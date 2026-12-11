@@ -114,8 +114,6 @@ export function BarraDeFitas() {
               style={{ "--cor-da-fita": info.cor } as CSSProperties}
             >
               <span aria-hidden="true" className="fita" data-erguida={tela === erguida && tela !== atual}>
-                <span className="fita-listras fita-listras-cima" />
-                <span className="fita-aba" />
                 <span className="fita-janela fita-janela-esquerda">
                   <CarretelVhs lado="esquerda" girando={tela === atual} />
                 </span>
@@ -128,7 +126,6 @@ export function BarraDeFitas() {
                 <span className="fita-janela fita-janela-direita">
                   <CarretelVhs lado="direita" girando={tela === atual} />
                 </span>
-                <span className="fita-listras fita-listras-baixo" />
               </span>
               {/* A frente do aparelho: a luz da fita que está tocando e a tecla com o nome da tela. */}
               <span className="fita-painel">
