@@ -3,16 +3,19 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { fusoDaConta } from "@/lib/conta/servidor";
 import { questsDeQuemEntrou } from "@/lib/quests/servidor";
+import { metasDeQuemEntrou, paginasLidasNosAnos } from "@/lib/quests/servidor-das-metas";
 import { questsNaTela } from "@/lib/quests/tela";
+import { metasNaTela } from "@/lib/quests/tela-das-metas";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { ListaDeQuests } from "./ListaDeQuests";
+import { MetasAnuais } from "./MetasAnuais";
 import { NovaQuest } from "./NovaQuest";
 
 export const metadata: Metadata = { title: "Quests · Quest Log" };
 
 /**
- * Quests e metas (QL-07, docs/features/ql-07-quests-e-metas.feature): por enquanto, as side
- * quests, com a lista e a nova quest lado a lado no computador. As metas anuais chegam depois.
+ * Quests e metas (QL-07, docs/features/ql-07-quests-e-metas.feature): as side quests, com a lista
+ * e a nova quest lado a lado no computador, e embaixo as metas anuais, ano por ano.
  */
 export default function PaginaQuests() {
   return (
@@ -20,6 +23,9 @@ export default function PaginaQuests() {
       <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-1px] md:text-titulo">Quests e metas</h1>
       <Suspense fallback={<p className="m-0 text-item text-texto-2">Rebobinando a fita…</p>}>
         <SideQuestsDeQuemEntrou />
+      </Suspense>
+      <Suspense fallback={null}>
+        <MetasDeQuemEntrou />
       </Suspense>
     </div>
   );
@@ -45,4 +51,24 @@ async function SideQuestsDeQuemEntrou() {
       <NovaQuest ativas={ativas.length} fuso={fuso} agora={agora.toISOString()} />
     </div>
   );
+}
+
+/** As metas anuais de quem entrou, com as datas e as páginas lidas no fuso da conta. */
+async function MetasDeQuemEntrou() {
+  await connection();
+  const supabase = await criarClienteDoServidor();
+  const agora = new Date();
+  const [lido, fuso] = await Promise.all([metasDeQuemEntrou(supabase, agora), fusoDaConta(supabase)]);
+  if (lido === null) {
+    return (
+      <p role="alert" className="aviso-da-busca m-0">
+        Não deu para abrir as suas metas agora. Recarregue a página.
+      </p>
+    );
+  }
+  // As páginas lidas só aparecem na meta de livros: só os anos que têm uma.
+  const anosDeLivros = lido.metas.filter((meta) => meta.midia === "livro").map((meta) => meta.ano);
+  const paginas = await paginasLidasNosAnos(supabase, anosDeLivros, fuso);
+  const anos = metasNaTela(lido.metas, lido.itens, paginas, { agora, fuso });
+  return <MetasAnuais anos={anos} fuso={fuso} agora={agora.toISOString()} />;
 }

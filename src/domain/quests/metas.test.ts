@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { andamentoDaMeta, anosDaNovaMeta, concluidosNoAno, periodoDoAno, problemaDaNovaMeta, recompensaDaMeta, type MetaAnual, type NovaMeta } from "./metas";
+import { andamentoDaMeta, anosDaNovaMeta, concluidosNoAno, periodoDoAno, xpQueAMetaPerde, problemaDaNovaMeta, recompensaDaMeta, type MetaAnual, type NovaMeta } from "./metas";
 import type { ItemParaQuests } from "./side-quests";
 
 // Critérios em docs/features/ql-07-quests-e-metas.feature; regras em docs/regras-do-jogo.md.
@@ -385,5 +385,36 @@ describe("andamentoDaMeta, desfazer", () => {
 
     // Assert
     expect(andamento).toMatchObject({ estado, placar: { atual, meta: 2 } });
+  });
+});
+
+// O Esquema "A pergunta de desmarcar conta o XP das quests e da meta que seriam desfeitas".
+describe("xpQueAMetaPerde", () => {
+  const ASSISTIR_2_FILMES: MetaAnual = { ...LER_24_LIVROS_EM_2026, midia: "filme", quantidade: 2 };
+  const MATRIX: ItemParaQuests = { midia: "filme", status: "concluido", primeiraConclusao: "2026-12-10T20:00:00.000Z" };
+  const DUNA: ItemParaQuests = { midia: "filme", status: "concluido", primeiraConclusao: "2026-05-01T20:00:00.000Z" };
+  const MATRIX_DESMARCADO: ItemParaQuests = { ...MATRIX, status: "em_andamento" };
+
+  it("xpQueAMetaPerde_DesmarcarOFilmeQueCompletou_500", () => {
+    // Act
+    const perde = xpQueAMetaPerde(ASSISTIR_2_FILMES, [DUNA, MATRIX], [DUNA, MATRIX_DESMARCADO], EM_DEZEMBRO);
+
+    // Assert
+    expect(perde).toBe(500);
+  });
+
+  const FILME_DE_JUNHO: ItemParaQuests = { midia: "filme", status: "concluido", primeiraConclusao: "2026-06-01T20:00:00.000Z" };
+  it.each([
+    ["MetaAindaAtiva_0", [MATRIX], [MATRIX_DESMARCADO], EM_DEZEMBRO, 0],
+    ["MetaEm3De2_ContinuaCompletada_0", [DUNA, FILME_DE_JUNHO, MATRIX], [DUNA, FILME_DE_JUNHO, MATRIX_DESMARCADO], EM_DEZEMBRO, 0],
+    ["TirarDoBacklog_500", [DUNA, MATRIX], [DUNA], EM_DEZEMBRO, 500],
+    ["DepoisDoFimDoAno_500", [DUNA, MATRIX], [DUNA, MATRIX_DESMARCADO], new Date("2027-03-01T12:00:00.000Z"), 500],
+    ["FilmeDeOutroAno_0", [DUNA, MATRIX, { ...MATRIX, primeiraConclusao: "2025-06-01T12:00:00.000Z" }], [DUNA, MATRIX, { ...MATRIX, primeiraConclusao: "2025-06-01T12:00:00.000Z", status: "em_andamento" }], EM_DEZEMBRO, 0],
+  ] as const)("xpQueAMetaPerde_%s", (_caso, antes, depois, agora, esperado) => {
+    // Act
+    const perde = xpQueAMetaPerde(ASSISTIR_2_FILMES, antes, depois, agora);
+
+    // Assert
+    expect(perde).toBe(esperado);
   });
 });

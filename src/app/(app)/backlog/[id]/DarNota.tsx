@@ -54,7 +54,7 @@ export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
           setResultado({ tipo: "falhou", nota: nova });
           return false;
         }
-        setResultado({ tipo: "salva", aviso: resposta.xp ? avisoDeXp(resposta.xp.antes, resposta.xp.depois, resposta.xp.conquistas, resposta.xp.quests) : null });
+        setResultado({ tipo: "salva", aviso: resposta.xp ? avisoDeXp(resposta.xp.antes, resposta.xp.depois, resposta.xp.conquistas, resposta.xp.quests, resposta.xp.metas) : null });
         return true;
       });
     });

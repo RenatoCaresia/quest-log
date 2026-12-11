@@ -52,7 +52,7 @@ const NOMES: Record<Midia | "qualquer", [string, string]> = {
 
 const SELOS = { ativa: "Ativa", completada: "Completada", falhou: "Falhou" } as const;
 
-const xp = (valor: number) => `${valor.toLocaleString("pt-BR")} XP`;
+export const xp = (valor: number) => `${valor.toLocaleString("pt-BR")} XP`;
 
 /** "Concluir 3 jogos em 30 dias"; com qualquer mídia, "Concluir 3 itens em 30 dias". */
 export function tituloDaQuest({ midia, quantidade, dias }: NovaSideQuest): string {
@@ -151,7 +151,7 @@ export function textoDaQuestCompletada(titulo: string): string {
 }
 
 /** "8 de janeiro", de um dia como "2027-01-08", com o ano só quando não é o de agora; "1º de" no dia 1. */
-function dataDoDia(dia: string, relogio: Relogio): string {
+export function dataDoDia(dia: string, relogio: Relogio): string {
   const anoDeAgora = diaNoFuso(relogio.agora, relogio.fuso).slice(0, 4);
   return new Intl.DateTimeFormat("pt-BR", {
     timeZone: "UTC",
@@ -163,6 +163,6 @@ function dataDoDia(dia: string, relogio: Relogio): string {
     .replace(/^1 de/, "1º de");
 }
 
-function minuscula(texto: string): string {
+export function minuscula(texto: string): string {
   return texto.charAt(0).toLowerCase() + texto.slice(1);
 }

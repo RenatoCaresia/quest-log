@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Suspense, type CSSProperties } from "react";
 import { buscarItem } from "@/lib/backlog/servidor";
 import { questsDesfeitasAoDesmarcar } from "@/lib/quests/servidor";
+import { metaDesfeitaAoDesmarcar } from "@/lib/quests/servidor-das-metas";
 import { detalheDaCapa } from "@/lib/busca/tela";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { CapaVhs } from "../../busca/CapaVhs";
@@ -55,8 +56,12 @@ async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "pa
   }
   if (!item) notFound();
 
-  // Concluído, desmarcar pode desfazer quests: a pergunta conta o XP delas (QL-07).
-  const questsDesfeitas = item.status === "concluido" ? await questsDesfeitasAoDesmarcar(supabase, item.id, new Date()) : [];
+  // Concluído, desmarcar pode desfazer quests e a meta do ano: a pergunta conta o XP delas (QL-07).
+  const agora = new Date();
+  const [questsDesfeitas, metaDesfeita] =
+    item.status === "concluido"
+      ? await Promise.all([questsDesfeitasAoDesmarcar(supabase, item.id, agora), metaDesfeitaAoDesmarcar(supabase, item.id, agora)])
+      : [[], null];
   const info = INFO_DAS_MIDIAS[item.midia];
   const detalhe = detalheDaCapa(item);
   return (
@@ -96,7 +101,7 @@ async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "pa
           {/* Em andamento, o "Marcar como …", que pergunta antes; concluído, a nota, opcional
               (docs/features/ql-04-concluir-e-avaliar.feature). */}
           <ConcluirEAvaliar item={item} />
-          <MudarStatus item={item} questsDesfeitas={questsDesfeitas} />
+          <MudarStatus item={item} questsDesfeitas={questsDesfeitas} metaDesfeita={metaDesfeita} />
         </AvisoDeXpDaPagina>
       </div>
     </article>

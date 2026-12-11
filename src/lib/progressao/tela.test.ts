@@ -90,6 +90,27 @@ describe("avisoDeXp, com as side quests", () => {
       "Quest completada: Concluir 1 item em 7 dias",
     ]);
   });
+
+  // O cenário "Completar uma meta" de docs/features/ql-07-quests-e-metas.feature.
+  it("avisoDeXp_OTrigesimoFilmeCompletaAMeta_OXpDoFilmeEAMeta", () => {
+    // Act: 500 de Matrix e 7.500 da meta "Assistir 30 filmes"
+    const aviso = avisoDeXp(20000, 28000, [], [], [{ titulo: "Assistir 30 filmes", xp: 7500 }]);
+
+    // Assert
+    expect(aviso).toMatchObject({ xp: "+500 XP", quests: [{ texto: "Meta completada: Assistir 30 filmes", xp: "+7.500 XP" }] });
+  });
+
+  it("avisoDeXp_UmaConclusaoCompletaAQuestEAMeta_AQuestAntesDaMeta", () => {
+    // Act: 500 de Matrix, 250 da quest e 250 da meta
+    const aviso = avisoDeXp(1000, 2000, [], [{ titulo: "Concluir 1 filme em 7 dias", xp: 250 }], [{ titulo: "Assistir 1 filme", xp: 250 }]);
+
+    // Assert
+    expect(aviso?.xp).toBe("+500 XP");
+    expect(aviso?.quests).toEqual([
+      { texto: "Quest completada: Concluir 1 filme em 7 dias", xp: "+250 XP" },
+      { texto: "Meta completada: Assistir 1 filme", xp: "+250 XP" },
+    ]);
+  });
 });
 
 describe("frasesDoAviso", () => {
@@ -183,6 +204,45 @@ describe("perguntaDeDesmarcar, com as side quests", () => {
   ])("perguntaDeDesmarcar_%s_OXpQueSai", (_caso, item, quests, esperada) => {
     // Act
     const pergunta = perguntaDeDesmarcar(item, quests);
+
+    // Assert
+    expect(pergunta).toBe(esperada);
+  });
+});
+
+// O mesmo Esquema, com a meta do ano (decidido em 11/12/2026).
+describe("perguntaDeDesmarcar, com a meta", () => {
+  const MATRIX: EstadoDoItem = { midia: "filme", status: "concluido", nota: null };
+  it.each<[string, EstadoDoItem, { titulo: string; xp: number }[], { titulo: string; xp: number } | null, string]>([
+    ["SoAMeta", MATRIX, [], { titulo: "Assistir 30 filmes", xp: 7500 }, 'Desmarcar a conclusão tira 8.000 XP: 500 do filme e 7.500 da meta "Assistir 30 filmes".'],
+    [
+      "AQuestEAMeta",
+      MATRIX,
+      [{ titulo: "Concluir 1 filme em 7 dias", xp: 250 }],
+      { titulo: "Assistir 30 filmes", xp: 7500 },
+      'Desmarcar a conclusão tira 8.250 XP: 500 do filme, 250 da quest "Concluir 1 filme em 7 dias" e 7.500 da meta "Assistir 30 filmes".',
+    ],
+    [
+      "DuasQuestsEAMeta",
+      MATRIX,
+      [
+        { titulo: "Concluir 1 filme em 7 dias", xp: 250 },
+        { titulo: "Concluir 1 item em 7 dias", xp: 250 },
+      ],
+      { titulo: "Assistir 30 filmes", xp: 7500 },
+      'Desmarcar a conclusão tira 8.500 XP: 500 do filme, 500 de 2 quests e 7.500 da meta "Assistir 30 filmes".',
+    ],
+    ["MetaEm31De30_SemMeta", MATRIX, [], null, "Desmarcar a conclusão tira 500 XP."],
+    [
+      "LivroComNota",
+      { midia: "livro", status: "concluido", nota: 8 },
+      [],
+      { titulo: "Ler 24 livros", xp: 18000 },
+      'Desmarcar a conclusão tira 19.700 XP: 1.700 do livro e 18.000 da meta "Ler 24 livros".',
+    ],
+  ])("perguntaDeDesmarcar_%s_OXpQueSai", (_caso, item, quests, meta, esperada) => {
+    // Act
+    const pergunta = perguntaDeDesmarcar(item, quests, meta);
 
     // Assert
     expect(pergunta).toBe(esperada);

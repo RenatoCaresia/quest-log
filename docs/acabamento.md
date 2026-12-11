@@ -69,6 +69,14 @@ Rever o acabamento do Backlog sem redesenhar a identidade: o fundo escuro, os t�
 - Conferir a leitura, o foco por teclado, os alvos de toque e o reduzir movimento.
 - Dizer o que mudou e por quê. **O Renato escolhe antes de qualquer mudança no código ou nos componentes compartilhados.** As regras de status, nota, progresso e XP não mudam.
 
+## A tela de Quests (QL-07)
+
+No MVP, os cartões das side quests e das metas usam o cartão, a barra e o selo que já existem, e o prazo aparece como uma data ("Até 31 de dezembro, às 23:59"). Para o acabamento, do wireframe 07:
+
+- a contagem do que falta ("Faltam 20 dias") junto da data, nas side quests e nas metas.
+
+Para desenhar e prototipar no celular antes de codar.
+
 ## Os símbolos da navegação (ideia do Renato, 08/12/2026)
 
 A tarefa: "Onde você iria para ver os livros que já guardou?". Avaliar o conjunto do símbolo, do rótulo "Backlog" e da fita ou da tecla ativa, em tamanho real de celular, notebook e computador.

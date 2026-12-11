@@ -143,6 +143,28 @@ describe("MudarStatus, desmarcar a conclusão", () => {
     expect(pergunta).toHaveAccessibleDescription("Desmarcar a conclusão tira 3.000 XP: 1.500 do livro e 1.500 da quest \"Concluir 2 livros em 14 dias\".");
   });
 
+  it("mudarStatus_DesmarcarDesfariaAQuestEAMeta_APerguntaContaAsDuas", async () => {
+    // Arrange: o filme completou uma quest e a meta do ano (decidido em 11/12/2026)
+    render(
+      <AvisoDeXpDaPagina>
+        <MudarStatus
+          item={{ id: "tmdb-filme-603", status: "concluido", midia: "filme", nota: null }}
+          questsDesfeitas={[{ titulo: "Concluir 1 filme em 7 dias", xp: 250 }]}
+          metaDesfeita={{ titulo: "Assistir 30 filmes", xp: 7500 }}
+          mudar={vi.fn()}
+        />
+      </AvisoDeXpDaPagina>,
+    );
+
+    // Act
+    const pergunta = await pedirParaDesmarcar();
+
+    // Assert
+    expect(pergunta).toHaveAccessibleDescription(
+      "Desmarcar a conclusão tira 8.250 XP: 500 do filme, 250 da quest \"Concluir 1 filme em 7 dias\" e 7.500 da meta \"Assistir 30 filmes\".",
+    );
+  });
+
   it("mudarStatus_CancelaADesmarcacao_FechaSemMudar", async () => {
     // Arrange
     const { mudar } = desenhar("concluido", {}, 8);
@@ -220,6 +242,22 @@ describe("MudarStatus, o aviso de XP", () => {
     expect(within(regiao as HTMLElement).getByText("+500 XP", { selector: ".aviso-de-xp-numero" })).toBeVisible();
     expect(within(regiao as HTMLElement).getByRole("link", { name: "Ver em Quests" })).toHaveAttribute("href", "/quests");
     expect(within(regiao as HTMLElement).getByText(/Missão Cumprida/)).toBeVisible();
+  });
+
+  it("mudarStatus_ConcluiECompletaAMeta_AvisaAMetaComOVerEmQuests", async () => {
+    // Arrange: 500 do filme e 7.500 da meta (docs/features/ql-07-quests-e-metas.feature)
+    desenhar("quero", { xp: { antes: 50000, depois: 58000, metas: [{ titulo: "Assistir 30 filmes", xp: 7500 }] } });
+    const lista = await abrirALista();
+
+    // Act
+    await userEvent.click(lista.getByRole("button", { name: "Concluído" }));
+
+    // Assert
+    const meta = (await screen.findByText(/^Meta completada/)).closest("li") as HTMLElement;
+    expect(meta).toHaveTextContent("Meta completada: Assistir 30 filmes · , +7.500 XP");
+    const regiao = meta.closest("[role=status]");
+    expect(within(regiao as HTMLElement).getByText("+500 XP", { selector: ".aviso-de-xp-numero" })).toBeVisible();
+    expect(within(regiao as HTMLElement).getByRole("link", { name: "Ver em Quests" })).toHaveAttribute("href", "/quests");
   });
 
   it("mudarStatus_MudaSemMexerNoXp_ApagaOAvisoAnterior", async () => {
