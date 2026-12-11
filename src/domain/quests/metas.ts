@@ -114,11 +114,14 @@ export function periodoDoAno(ano: number, fuso: string): Pick<MetaAnual, "comeca
 
 /** O instante da meia-noite de 1º de janeiro no fuso, em ISO. */
 function meiaNoiteDe1DeJaneiro(ano: number, fuso: string): string {
-  // A meia-noite em UTC, menos quanto o relógio do fuso está adiantado. A conta se refaz no
-  // instante achado, para o caso de o fuso mudar de horário de verão entre os dois.
+  // A meia-noite em UTC, menos quanto o relógio do fuso está adiantado, pelo adiantamento de dois
+  // instantes. Num fuso que mudou de horário bem na virada, a meia-noite pode não existir ou
+  // existir duas vezes: vale o primeiro instante que já é 1º de janeiro.
   const emUtc = Date.UTC(ano, 0, 1);
   const primeiro = emUtc - adiantamento(emUtc, fuso);
-  return new Date(emUtc - adiantamento(primeiro, fuso)).toISOString();
+  const segundo = emUtc - adiantamento(primeiro, fuso);
+  const jaE1DeJaneiro = [primeiro, segundo].filter((instante) => diaNoFuso(new Date(instante), fuso) === `${ano}-01-01`);
+  return new Date(Math.min(...jaE1DeJaneiro)).toISOString();
 }
 
 /** Quanto o relógio do fuso está adiantado em relação a UTC, num instante, em milissegundos. */
