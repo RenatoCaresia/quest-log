@@ -220,3 +220,22 @@ describe("andamentoDaMeta", () => {
     expect(andamento.placar.atual).toBe(esperado);
   });
 });
+
+describe("andamentoDaMeta, completar", () => {
+  it("andamentoDaMeta_30FilmesDe30_CompletadaNoTrigesimo", () => {
+    // Arrange: a meta "Assistir 30 filmes" de 2026, com o 30º filme em 10/12
+    const meta: MetaAnual = { ...LER_24_LIVROS_EM_2026, midia: "filme", quantidade: 30 };
+    const filmes: ItemParaQuests[] = Array.from({ length: 29 }, (_, i) => ({
+      midia: "filme",
+      status: "concluido",
+      primeiraConclusao: new Date(Date.parse("2026-02-01T12:00:00.000Z") + i * 86_400_000).toISOString(),
+    }));
+    filmes.push({ midia: "filme", status: "concluido", primeiraConclusao: "2026-12-10T20:00:00.000Z" });
+
+    // Act
+    const andamento = andamentoDaMeta(meta, filmes, EM_DEZEMBRO);
+
+    // Assert
+    expect(andamento).toEqual({ estado: "completada", placar: { atual: 30, meta: 30 }, completadaEm: "2026-12-10T20:00:00.000Z", recompensa: 7500 });
+  });
+});
