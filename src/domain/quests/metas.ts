@@ -137,3 +137,11 @@ function adiantamento(instante: number, fuso: string): number {
   const noRelogio = Date.UTC(parte("year"), parte("month") - 1, parte("day"), parte("hour"), parte("minute"), parte("second"));
   return noRelogio - Math.floor(instante / 1000) * 1000;
 }
+
+/**
+ * Quantos itens da mídia contam no ano: o que a meta nova precisa passar ("Você já assistiu 5
+ * filmes em 2026"). É a mesma conta do placar da meta.
+ */
+export function concluidosNoAno(ano: Omit<MetaAnual, "quantidade">, itens: readonly ItemParaQuests[]): number {
+  return 0;
+}

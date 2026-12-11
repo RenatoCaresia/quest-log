@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { andamentoDaMeta, anosDaNovaMeta, periodoDoAno, problemaDaNovaMeta, recompensaDaMeta, type MetaAnual, type NovaMeta } from "./metas";
+import { andamentoDaMeta, anosDaNovaMeta, concluidosNoAno, periodoDoAno, problemaDaNovaMeta, recompensaDaMeta, type MetaAnual, type NovaMeta } from "./metas";
 import type { ItemParaQuests } from "./side-quests";
 
 // Critérios em docs/features/ql-07-quests-e-metas.feature; regras em docs/regras-do-jogo.md.
@@ -321,5 +321,18 @@ describe("periodoDoAno", () => {
 
     // Assert
     expect(periodo).toEqual({ comecaEm, terminaEm });
+  });
+});
+
+describe("concluidosNoAno", () => {
+  it("concluidosNoAno_DoisLivrosDe2026EUmDe2025_Dois", () => {
+    // Arrange
+    const itens = livrosConcluidosEm("2026-02-01T12:00:00.000Z", "2025-02-01T12:00:00.000Z", "2026-08-01T12:00:00.000Z");
+
+    // Act
+    const quantos = concluidosNoAno({ midia: "livro", ...periodoDoAno(2026, "America/Sao_Paulo") }, itens);
+
+    // Assert
+    expect(quantos).toBe(2);
   });
 });
