@@ -77,8 +77,13 @@ export type AndamentoDaMeta = {
 
 /** O andamento de uma meta pelos itens de agora. */
 export function andamentoDaMeta(meta: MetaAnual, itens: readonly ItemParaQuests[], agora: Date): AndamentoDaMeta {
-  const contados = itensQueContam(meta, itens);
-  return { estado: "ativa", placar: { atual: contados.length, meta: meta.quantidade }, completadaEm: null, recompensa: recompensaDaMeta(meta) };
+  // Os que contam, do primeiro concluído ao último: a meta completa no item da quantidade pedida.
+  const contados = itensQueContam(meta, itens).sort((a, b) => Date.parse(a.primeiraConclusao) - Date.parse(b.primeiraConclusao));
+  const placar = { atual: contados.length, meta: meta.quantidade };
+  const recompensa = recompensaDaMeta(meta);
+  const ultimo = contados[meta.quantidade - 1];
+  if (ultimo !== undefined) return { estado: "completada", placar, completadaEm: ultimo.primeiraConclusao, recompensa };
+  return { estado: "ativa", placar, completadaEm: null, recompensa };
 }
 
 /**
