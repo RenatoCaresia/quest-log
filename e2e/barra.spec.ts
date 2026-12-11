@@ -1,9 +1,40 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { criarContaConfirmada } from "./apoio/conta";
 
 // A barra do app no navegador de verdade: docs/features/s2-02-barra-do-app.feature.
 const CELULAR = { width: 390, height: 844 };
+
+type Carretel = { fita: string; lado: "esquerda" | "direita"; animacao: string; estado: string; angulo: number };
+
+/** Os dez carretéis da barra: a fita, o lado, a animação do disco, se ela roda e o ângulo dele agora. */
+function carreteis(page: Page): Promise<Carretel[]> {
+  return page.locator("nav[aria-label=Principal] .fita-link").evaluateAll((links) =>
+    links.flatMap((link) =>
+      [...link.querySelectorAll<SVGGElement>(".vhs-esquerda-rotor, .vhs-direita-rotor")].map((disco) => {
+        const estilo = getComputedStyle(disco);
+        const matriz = new DOMMatrix(estilo.transform === "none" ? undefined : estilo.transform);
+        return {
+          fita: link.querySelector(".fita-tecla")?.textContent ?? "",
+          lado: disco.classList.contains("vhs-esquerda-rotor") ? ("esquerda" as const) : ("direita" as const),
+          animacao: estilo.animationName,
+          estado: estilo.animationPlayState,
+          angulo: Math.round((Math.atan2(matriz.b, matriz.a) * 180) / Math.PI),
+        };
+      }),
+    ),
+  );
+}
+
+/** As fitas cujos carretéis estão girando agora. */
+async function fitasGirando(page: Page) {
+  return (await carreteis(page)).filter((carretel) => carretel.estado === "running").map((carretel) => `${carretel.fita} ${carretel.lado}`);
+}
+
+/** O ângulo dos dois carretéis de uma fita. */
+async function angulos(page: Page, fita: string) {
+  return (await carreteis(page)).filter((carretel) => carretel.fita === fita).map((carretel) => carretel.angulo);
+}
 
 test("barra: a posição muda em 768 px", async ({ page }) => {
   await criarContaConfirmada(page);
@@ -155,6 +186,54 @@ test("barra: quem pede menos movimento troca de tela sem o efeito", async ({ pag
   await expect(page).toHaveURL(/\/backlog$/);
   await expect(page.locator(".osd-play")).toBeHidden();
   await expect(page.locator(".faixa-de-tracking")).toBeHidden();
+});
+
+// Os carretéis do pacote quest-log-vhs-360 (11/12/2026): só os da fita da tela atual giram; os da
+// fita que sai param onde estavam, e voltam a girar dali quando ela volta.
+test("barra: no celular, só os dois carretéis da fita atual giram, e os outros param onde estavam", async ({ page }) => {
+  test.slow();
+  await page.setViewportSize(CELULAR);
+  await criarContaConfirmada(page);
+  const barra = page.getByRole("navigation", { name: "Principal" });
+
+  await test.step("aberto direto no Backlog, só os carretéis do Backlog giram", async () => {
+    await page.goto("/backlog");
+    await expect(barra.getByRole("link", { name: "Backlog" })).toHaveAttribute("aria-current", "page");
+    await expect.poll(() => fitasGirando(page)).toEqual(["Backlog esquerda", "Backlog direita"]);
+    // Eles saem do lugar: o da esquerda dá uma volta em 9 s, e o da direita, em 6 s.
+    await expect.poll(async () => (await angulos(page, "Backlog")).every((angulo) => angulo !== 0)).toBe(true);
+  });
+
+  let paradosEm: number[] = [];
+  await test.step("no Início, os do Início giram, e os do Backlog param onde estavam", async () => {
+    await barra.getByRole("link", { name: "Início" }).click();
+    await expect(page).toHaveURL(/\/inicio$/);
+    await expect.poll(() => fitasGirando(page)).toEqual(["Início esquerda", "Início direita"]);
+    paradosEm = await angulos(page, "Backlog");
+    expect(paradosEm.every((angulo) => angulo !== 0)).toBe(true);
+    // Um quarto de volta da direita leva 1,5 s: em meio segundo, um carretel girando sairia do lugar.
+    await page.waitForTimeout(500);
+    expect(await angulos(page, "Backlog")).toEqual(paradosEm);
+  });
+
+  await test.step("de volta ao Backlog, os do Backlog voltam a girar de onde pararam", async () => {
+    await barra.getByRole("link", { name: "Backlog" }).click();
+    await expect(page).toHaveURL(/\/backlog$/);
+    await expect.poll(() => fitasGirando(page)).toEqual(["Backlog esquerda", "Backlog direita"]);
+    await expect.poll(async () => (await angulos(page, "Backlog")).some((angulo, lado) => angulo !== paradosEm[lado])).toBe(true);
+  });
+});
+
+test("barra: quem pede menos movimento vê os carretéis parados", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize(CELULAR);
+  await criarContaConfirmada(page);
+
+  await expect(page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Início" })).toHaveAttribute("aria-current", "page");
+  const todos = await carreteis(page);
+  expect(todos).toHaveLength(10);
+  expect(todos.filter((carretel) => carretel.animacao !== "none")).toEqual([]);
+  expect(todos.filter((carretel) => carretel.angulo !== 0)).toEqual([]);
 });
 
 test("barra: as telas da conta não rolam para o lado em 360 px", async ({ page }) => {
