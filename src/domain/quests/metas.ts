@@ -22,6 +22,8 @@ export const QUANTIDADE_DA_META = { minima: 1, maxima: 100 } as const;
 
 /** O que impede criar a meta, ou null se ela pode ser criada. */
 export function problemaDaNovaMeta(nova: NovaMeta, contexto: ContextoDaNovaMeta): ProblemaDaNovaMeta | null {
+  // Uma meta por mídia em cada ano: com ela, não adianta acertar a quantidade.
+  if (contexto.jaTemMeta) return "ja-existe";
   if (!noIntervalo(nova.quantidade, QUANTIDADE_DA_META.minima, QUANTIDADE_DA_META.maxima)) return "quantidade";
   // A meta pede mais do que já foi concluído no ano: criar uma meta nunca dá XP na hora
   // (decidido em 10/12/2026).
