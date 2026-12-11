@@ -95,4 +95,19 @@ describe("anosDaNovaMeta", () => {
     // Assert
     expect(anos).toEqual([2026, 2027]);
   });
+
+  it.each([
+    ["30DeNovembro", "2026-11-30T15:00:00.000Z", [2026]],
+    ["30DeNovembroAs2359EmSaoPaulo_AindaNovembro", "2026-12-01T02:59:59.999Z", [2026]],
+    ["1DeDezembroAMeiaNoiteEmSaoPaulo", "2026-12-01T03:00:00.000Z", [2026, 2027]],
+    ["31DeDezembroAs2359EmSaoPaulo", "2027-01-01T02:59:59.999Z", [2026, 2027]],
+    ["1DeJaneiroAMeiaNoiteEmSaoPaulo_SoOAnoNovo", "2027-01-01T03:00:00.000Z", [2027]],
+    ["15DeJunho", "2026-06-15T15:00:00.000Z", [2026]],
+  ])("anosDaNovaMeta_%s", (_caso, agora, esperado) => {
+    // Act
+    const anos = anosDaNovaMeta({ agora: new Date(agora), fuso: "America/Sao_Paulo" });
+
+    // Assert
+    expect(anos).toEqual(esperado);
+  });
 });
