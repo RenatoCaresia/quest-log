@@ -77,5 +77,14 @@ export type AndamentoDaMeta = {
 
 /** O andamento de uma meta pelos itens de agora. */
 export function andamentoDaMeta(meta: MetaAnual, itens: readonly ItemParaQuests[], agora: Date): AndamentoDaMeta {
-  return { estado: "ativa", placar: { atual: 0, meta: meta.quantidade }, completadaEm: null, recompensa: recompensaDaMeta(meta) };
+  const contados = itensQueContam(meta, itens);
+  return { estado: "ativa", placar: { atual: contados.length, meta: meta.quantidade }, completadaEm: null, recompensa: recompensaDaMeta(meta) };
+}
+
+/**
+ * Os itens que contam para a meta: da mídia dela, concluídos agora, e concluídos pela primeira vez
+ * no ano da meta (decidido em 11/12/2026).
+ */
+function itensQueContam(meta: MetaAnual, itens: readonly ItemParaQuests[]): ItemParaQuests[] {
+  return itens.filter((item) => item.status === "concluido" && item.midia === meta.midia);
 }
