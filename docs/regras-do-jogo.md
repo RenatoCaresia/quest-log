@@ -140,6 +140,7 @@ Cada conquista é desbloqueada uma única vez, com data. As regras dependem de c
 - Quantidade: de 1 a 100 itens.
 - Prazo: 31 de dezembro do ano da meta, às 23:59 no fuso do usuário.
 - Contam todos os itens concluídos no ano da meta, inclusive os de antes de ela ser criada. Decidido em 2026-12-01.
+- **O ano de um item é o da primeira conclusão dele**, como nas side quests: um filme concluído em 2025, desmarcado e concluído de novo em 2026 continua contando para 2025. Assim, concluir de novo não completa uma meta na hora. Decidido em 2026-12-11.
 - Ficam fora do limite de 3 quests.
 - A meta de leitura também mostra as páginas lidas no ano.
 - **Recompensa:** metade do XP base dos itens pedidos, como a side quest (ex.: "Ler 24 livros" = 24 × 1.500 ÷ 2 = 18.000 XP).

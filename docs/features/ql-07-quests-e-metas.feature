@@ -230,6 +230,19 @@ Funcionalidade: Side quests e metas anuais
       E vejo "1.830 páginas lidas" e "+18.000 XP"
       E ela vai até 31 de dezembro, às 23:59
 
+    Esquema do Cenário: O que conta para a meta é o ano da primeira conclusão
+      Dado que tenho a meta "Assistir 30 filmes" de 2026
+      E que <antes>
+      Então Matrix <conta> para a meta de 2026
+
+      Exemplos:
+        | antes                                                    | conta     |
+        | concluí Matrix em 2026                                   | conta     |
+        | concluí Matrix em 2025                                   | não conta |
+        | concluí Matrix em 2025, desmarquei e concluí em 2026     | não conta |
+        | concluí Matrix em 2026, desmarquei e concluí de novo     | conta     |
+        | concluí Matrix em 2026 e ela está em Assistindo de novo  | não conta |
+
     Esquema do Cenário: A meta precisa pedir mais do que já concluí no ano
       Dado que concluí <concluidos> filmes em 2026
       Quando tento criar a meta de assistir <quantidade> filmes em 2026
