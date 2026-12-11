@@ -89,6 +89,14 @@ export function andamentoDaMeta(meta: MetaAnual, itens: readonly ItemParaQuests[
 }
 
 /**
+ * Quanto XP a meta deixa de valer quando os itens vão de antes para depois: a pergunta de
+ * desmarcar soma isso com o das quests (decidido em 11/12/2026).
+ */
+export function xpQueAMetaPerde(meta: MetaAnual, antes: readonly ItemParaQuests[], depois: readonly ItemParaQuests[], agora: Date): number {
+  return 0;
+}
+
+/**
  * Os itens que contam para a meta: da mídia dela, concluídos agora, e concluídos pela primeira vez
  * no ano da meta (decidido em 11/12/2026).
  */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { andamentoDaMeta, anosDaNovaMeta, concluidosNoAno, periodoDoAno, problemaDaNovaMeta, recompensaDaMeta, type MetaAnual, type NovaMeta } from "./metas";
+import { andamentoDaMeta, anosDaNovaMeta, concluidosNoAno, periodoDoAno, xpQueAMetaPerde, problemaDaNovaMeta, recompensaDaMeta, type MetaAnual, type NovaMeta } from "./metas";
 import type { ItemParaQuests } from "./side-quests";
 
 // Critérios em docs/features/ql-07-quests-e-metas.feature; regras em docs/regras-do-jogo.md.
@@ -385,5 +385,21 @@ describe("andamentoDaMeta, desfazer", () => {
 
     // Assert
     expect(andamento).toMatchObject({ estado, placar: { atual, meta: 2 } });
+  });
+});
+
+// O Esquema "A pergunta de desmarcar conta o XP das quests e da meta que seriam desfeitas".
+describe("xpQueAMetaPerde", () => {
+  const ASSISTIR_2_FILMES: MetaAnual = { ...LER_24_LIVROS_EM_2026, midia: "filme", quantidade: 2 };
+  const MATRIX: ItemParaQuests = { midia: "filme", status: "concluido", primeiraConclusao: "2026-12-10T20:00:00.000Z" };
+  const DUNA: ItemParaQuests = { midia: "filme", status: "concluido", primeiraConclusao: "2026-05-01T20:00:00.000Z" };
+  const MATRIX_DESMARCADO: ItemParaQuests = { ...MATRIX, status: "em_andamento" };
+
+  it("xpQueAMetaPerde_DesmarcarOFilmeQueCompletou_500", () => {
+    // Act
+    const perde = xpQueAMetaPerde(ASSISTIR_2_FILMES, [DUNA, MATRIX], [DUNA, MATRIX_DESMARCADO], EM_DEZEMBRO);
+
+    // Assert
+    expect(perde).toBe(500);
   });
 });
