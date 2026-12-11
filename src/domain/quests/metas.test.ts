@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { anosDaNovaMeta, problemaDaNovaMeta, type NovaMeta } from "./metas";
 
 // Critérios em docs/features/ql-07-quests-e-metas.feature; regras em docs/regras-do-jogo.md.
-const NENHUM_NO_ANO = { concluidosNoAno: 0 };
+const NENHUM_NO_ANO = { anos: [2026], concluidosNoAno: 0 };
 
 describe("problemaDaNovaMeta", () => {
   it("problemaDaNovaMeta_Quantidade101_Quantidade", () => {
@@ -38,7 +38,7 @@ describe("problemaDaNovaMeta", () => {
 describe("problemaDaNovaMeta, pedir mais", () => {
   it("problemaDaNovaMeta_CincoConcluidosMetaDeCinco_PedirMais", () => {
     // Act
-    const problema = problemaDaNovaMeta({ midia: "filme", quantidade: 5, ano: 2026 }, { concluidosNoAno: 5 });
+    const problema = problemaDaNovaMeta({ midia: "filme", quantidade: 5, ano: 2026 }, { ...NENHUM_NO_ANO, concluidosNoAno: 5 });
 
     // Assert
     expect(problema).toBe("pedir-mais");
@@ -54,7 +54,7 @@ describe("problemaDaNovaMeta, pedir mais", () => {
     [100, 101, "quantidade"],
   ])("problemaDaNovaMeta_%iConcluidosMetaDe%i_%s", (concluidosNoAno, quantidade, esperado) => {
     // Act
-    const problema = problemaDaNovaMeta({ midia: "filme", quantidade, ano: 2026 }, { concluidosNoAno });
+    const problema = problemaDaNovaMeta({ midia: "filme", quantidade, ano: 2026 }, { ...NENHUM_NO_ANO, concluidosNoAno });
 
     // Assert
     expect(problema).toBe(esperado);
@@ -64,7 +64,7 @@ describe("problemaDaNovaMeta, pedir mais", () => {
 describe("problemaDaNovaMeta, uma por mídia em cada ano", () => {
   it("problemaDaNovaMeta_JaTemMetaDeLivrosEm2026_JaExiste", () => {
     // Act
-    const problema = problemaDaNovaMeta({ midia: "livro", quantidade: 24, ano: 2026 }, { concluidosNoAno: 0, jaTemMeta: true });
+    const problema = problemaDaNovaMeta({ midia: "livro", quantidade: 24, ano: 2026 }, { ...NENHUM_NO_ANO, jaTemMeta: true });
 
     // Assert
     expect(problema).toBe("ja-existe");
@@ -76,10 +76,20 @@ describe("problemaDaNovaMeta, uma por mídia em cada ano", () => {
   ] as const)("problemaDaNovaMeta_%s", (_caso, jaTemMeta, esperado) => {
     // Act
     const quantidade = jaTemMeta ? 0 : 24;
-    const problema = problemaDaNovaMeta({ midia: "livro", quantidade, ano: 2026 }, { concluidosNoAno: 0, jaTemMeta });
+    const problema = problemaDaNovaMeta({ midia: "livro", quantidade, ano: 2026 }, { ...NENHUM_NO_ANO, jaTemMeta });
 
     // Assert
     expect(problema).toBe(esperado);
+  });
+});
+
+describe("problemaDaNovaMeta, o ano", () => {
+  it("problemaDaNovaMeta_MetaDe2027EmNovembroDe2026_Ano", () => {
+    // Act: em novembro, só dá para criar a meta de 2026
+    const problema = problemaDaNovaMeta({ midia: "livro", quantidade: 24, ano: 2027 }, NENHUM_NO_ANO);
+
+    // Assert
+    expect(problema).toBe("ano");
   });
 });
 

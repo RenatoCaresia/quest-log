@@ -11,13 +11,13 @@ import type { Midia } from "@/lib/busca/resultado";
 export type NovaMeta = { midia: Midia; quantidade: number; ano: number };
 
 /** O que impede criar a meta. */
-export type ProblemaDaNovaMeta = "ja-existe" | "quantidade" | "pedir-mais";
+export type ProblemaDaNovaMeta = "ano" | "ja-existe" | "quantidade" | "pedir-mais";
 
 /**
- * O que já se sabe na hora de criar: quantos itens da mídia a pessoa já concluiu no ano e se ela
- * já tem a meta dessa mídia nesse ano.
+ * O que já se sabe na hora de criar: os anos em que dá para criar meta (anosDaNovaMeta), quantos
+ * itens da mídia a pessoa já concluiu no ano e se ela já tem a meta dessa mídia nesse ano.
  */
-export type ContextoDaNovaMeta = { concluidosNoAno: number; jaTemMeta?: boolean };
+export type ContextoDaNovaMeta = { anos: readonly number[]; concluidosNoAno: number; jaTemMeta?: boolean };
 
 /** A quantidade de itens de uma meta vai de 1 a 100. */
 export const QUANTIDADE_DA_META = { minima: 1, maxima: 100 } as const;
