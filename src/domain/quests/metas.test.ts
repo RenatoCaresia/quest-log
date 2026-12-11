@@ -199,4 +199,24 @@ describe("andamentoDaMeta", () => {
     // Assert
     expect(andamento.placar.atual).toBe(0);
   });
+
+  // O Esquema "O que conta para a meta é o ano da primeira conclusão", e os limites do ano no fuso.
+  it.each([
+    ["ConcluidoEm2026_Conta", { midia: "livro", status: "concluido", primeiraConclusao: "2026-07-01T12:00:00.000Z" }, 1],
+    ["ConcluidoEm2025_NaoConta", { midia: "livro", status: "concluido", primeiraConclusao: "2025-07-01T12:00:00.000Z" }, 0],
+    ["ConcluidoEm2026EDeNovo_Conta", { midia: "livro", status: "concluido", primeiraConclusao: "2026-03-01T12:00:00.000Z" }, 1],
+    ["ConcluidoEm2026ELendoDeNovo_NaoConta", { midia: "livro", status: "em_andamento", primeiraConclusao: "2026-03-01T12:00:00.000Z" }, 0],
+    ["FilmeConcluidoEm2026_NaoConta", { midia: "filme", status: "concluido", primeiraConclusao: "2026-07-01T12:00:00.000Z" }, 0],
+    ["NuncaConcluido_NaoConta", { midia: "livro", status: "quero", primeiraConclusao: null }, 0],
+    ["MeiaNoiteDe1DeJaneiroEmSaoPaulo_Conta", { midia: "livro", status: "concluido", primeiraConclusao: "2026-01-01T03:00:00.000Z" }, 1],
+    ["2359De31DeDezembroDe2025EmSaoPaulo_NaoConta", { midia: "livro", status: "concluido", primeiraConclusao: "2026-01-01T02:59:59.999Z" }, 0],
+    ["2359De31DeDezembroDe2026EmSaoPaulo_Conta", { midia: "livro", status: "concluido", primeiraConclusao: "2027-01-01T02:59:59.999Z" }, 1],
+    ["MeiaNoiteDe1DeJaneiroDe2027EmSaoPaulo_NaoConta", { midia: "livro", status: "concluido", primeiraConclusao: "2027-01-01T03:00:00.000Z" }, 0],
+  ] as const)("andamentoDaMeta_%s", (_caso, item, esperado) => {
+    // Act
+    const andamento = andamentoDaMeta(LER_24_LIVROS_EM_2026, [item], EM_DEZEMBRO);
+
+    // Assert
+    expect(andamento.placar.atual).toBe(esperado);
+  });
 });
