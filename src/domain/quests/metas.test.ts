@@ -188,4 +188,15 @@ describe("andamentoDaMeta", () => {
     // Assert
     expect(andamento).toEqual({ estado: "ativa", placar: { atual: 5, meta: 24 }, completadaEm: null, recompensa: 18000 });
   });
+
+  it("andamentoDaMeta_LivroConcluidoPelaPrimeiraVezEm2025_NaoConta", () => {
+    // Arrange: concluído em 2025, desmarcado e concluído de novo em 2026: a primeira conclusão é de 2025
+    const itens = livrosConcluidosEm("2025-06-01T12:00:00.000Z");
+
+    // Act
+    const andamento = andamentoDaMeta(LER_24_LIVROS_EM_2026, itens, EM_DEZEMBRO);
+
+    // Assert
+    expect(andamento.placar.atual).toBe(0);
+  });
 });
