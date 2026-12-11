@@ -19,5 +19,11 @@ export const QUANTIDADE_DA_META = { minima: 1, maxima: 100 } as const;
 
 /** O que impede criar a meta, ou null se ela pode ser criada. */
 export function problemaDaNovaMeta(nova: NovaMeta, contexto: ContextoDaNovaMeta): ProblemaDaNovaMeta | null {
+  if (!noIntervalo(nova.quantidade, QUANTIDADE_DA_META.minima, QUANTIDADE_DA_META.maxima)) return "quantidade";
   return null;
+}
+
+/** Um número inteiro entre o mínimo e o máximo, os dois incluídos. */
+function noIntervalo(valor: number, minimo: number, maximo: number): boolean {
+  return Number.isInteger(valor) && valor >= minimo && valor <= maximo;
 }
