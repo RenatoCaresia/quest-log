@@ -336,3 +336,23 @@ describe("concluidosNoAno", () => {
     expect(quantos).toBe(2);
   });
 });
+
+// O cenário "Desfazer uma meta completada": o estado sai dos itens de agora.
+describe("andamentoDaMeta, desfazer", () => {
+  const ASSISTIR_2_FILMES: MetaAnual = { ...LER_24_LIVROS_EM_2026, midia: "filme", quantidade: 2 };
+  const MATRIX: ItemParaQuests = { midia: "filme", status: "concluido", primeiraConclusao: "2026-12-10T20:00:00.000Z" };
+  const DUNA: ItemParaQuests = { midia: "filme", status: "concluido", primeiraConclusao: "2026-05-01T20:00:00.000Z" };
+
+  it.each([
+    ["Completada", [DUNA, MATRIX], "completada", 2],
+    ["MatrixDesmarcado_VoltaAAtiva", [DUNA, { ...MATRIX, status: "em_andamento" }], "ativa", 1],
+    ["MatrixForaDoBacklog_VoltaAAtiva", [DUNA], "ativa", 1],
+    ["OutroFilmeDe2026_CompletaDeNovo", [DUNA, { ...MATRIX, status: "em_andamento" }, { ...MATRIX, primeiraConclusao: "2026-12-11T12:00:00.000Z" }], "completada", 2],
+  ] as const)("andamentoDaMeta_%s", (_caso, itens, estado, atual) => {
+    // Act
+    const andamento = andamentoDaMeta(ASSISTIR_2_FILMES, itens, EM_DEZEMBRO);
+
+    // Assert
+    expect(andamento).toMatchObject({ estado, placar: { atual, meta: 2 } });
+  });
+});
