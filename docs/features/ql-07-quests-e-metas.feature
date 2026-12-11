@@ -166,7 +166,7 @@ Funcionalidade: Side quests e metas anuais
       Então a quest é completada de novo
       E, no total, ganhei os 500 XP da quest uma vez
 
-    Esquema do Cenário: A pergunta de desmarcar conta o XP das quests que seriam desfeitas
+    Esquema do Cenário: A pergunta de desmarcar conta o XP das quests e da meta que seriam desfeitas
       Dado que <antes>
       Quando escolho "Desmarcar conclusão" na página de Matrix, que não tem nota
       Então a pergunta diz "<pergunta>"
@@ -177,6 +177,9 @@ Funcionalidade: Side quests e metas anuais
         | Matrix completou a quest "Concluir 2 filmes em 7 dias"                                  | Desmarcar a conclusão tira 1.000 XP: 500 do filme e 500 da quest "Concluir 2 filmes em 7 dias". |
         | Matrix completou as quests "Concluir 1 filme em 7 dias" e "Concluir 1 item em 7 dias"   | Desmarcar a conclusão tira 1.000 XP: 500 do filme e 500 de 2 quests.                               |
         | Matrix contou para "Concluir 2 filmes em 7 dias", e um 3º filme do prazo toma o lugar dela | Desmarcar a conclusão tira 500 XP.                                                                  |
+        | Matrix completou a meta "Assistir 30 filmes" de 2026                                    | Desmarcar a conclusão tira 8.000 XP: 500 do filme e 7.500 da meta "Assistir 30 filmes".          |
+        | Matrix completou a quest "Concluir 1 filme em 7 dias" e a meta "Assistir 30 filmes"     | Desmarcar a conclusão tira 8.250 XP: 500 do filme, 250 da quest "Concluir 1 filme em 7 dias" e 7.500 da meta "Assistir 30 filmes". |
+        | Matrix contou para a meta "Assistir 30 filmes", que está em 31 / 30                     | Desmarcar a conclusão tira 500 XP.                                                                  |
 
     Cenário: Uma quest que volta a ficar ativa não respeita o limite de 3
       Dado que tenho 3 quests ativas e 1 completada ainda no prazo
@@ -318,6 +321,14 @@ Funcionalidade: Side quests e metas anuais
       Quando abro a tela de Quests em 1º de janeiro de 2027
       Então a meta de 2026 aparece como "Falhou", com 20 / 24, sem perder XP
       E os lugares das metas de 2027 mostram "Criar meta"
+
+    Cenário: As metas dos anos passados ficam embaixo
+      Dado que hoje é 10 de janeiro de 2027
+      E que tive em 2026 a meta "Ler 24 livros", que falhou com 20 / 24, e a "Assistir 30 filmes", completada com 31 / 30
+      E que tive em 2025 a meta "Jogar 5 jogos", completada
+      Quando abro a tela de Quests
+      Então vejo primeiro as metas de 2027, com "Criar meta" nos quatro lugares
+      E, embaixo, as de 2026 e depois as de 2025, só com as metas que tive, sem "Criar meta" nem "Apagar"
 
     Cenário: Desfazer uma meta completada
       Dado que completei a meta "Assistir 30 filmes" de 2026, com 30 / 30
