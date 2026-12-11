@@ -69,4 +69,16 @@ describe("problemaDaNovaMeta, uma por mídia em cada ano", () => {
     // Assert
     expect(problema).toBe("ja-existe");
   });
+
+  it.each([
+    ["SemMeta", false, null],
+    ["ComMetaEQuantidadeErrada_JaExisteVemAntes", true, "ja-existe"],
+  ] as const)("problemaDaNovaMeta_%s", (_caso, jaTemMeta, esperado) => {
+    // Act
+    const quantidade = jaTemMeta ? 0 : 24;
+    const problema = problemaDaNovaMeta({ midia: "livro", quantidade, ano: 2026 }, { concluidosNoAno: 0, jaTemMeta });
+
+    // Assert
+    expect(problema).toBe(esperado);
+  });
 });
