@@ -34,3 +34,13 @@ describe("problemaDaNovaMeta", () => {
     expect(problema).toBe(esperado);
   });
 });
+
+describe("problemaDaNovaMeta, pedir mais", () => {
+  it("problemaDaNovaMeta_CincoConcluidosMetaDeCinco_PedirMais", () => {
+    // Act
+    const problema = problemaDaNovaMeta({ midia: "filme", quantidade: 5, ano: 2026 }, { concluidosNoAno: 5 });
+
+    // Assert
+    expect(problema).toBe("pedir-mais");
+  });
+});

@@ -9,7 +9,7 @@ import type { Midia } from "@/lib/busca/resultado";
 export type NovaMeta = { midia: Midia; quantidade: number; ano: number };
 
 /** O que impede criar a meta. */
-export type ProblemaDaNovaMeta = "quantidade";
+export type ProblemaDaNovaMeta = "quantidade" | "pedir-mais";
 
 /** O que já se sabe na hora de criar: quantos itens da mídia a pessoa já concluiu no ano. */
 export type ContextoDaNovaMeta = { concluidosNoAno: number };
