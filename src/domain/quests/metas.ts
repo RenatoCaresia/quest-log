@@ -83,7 +83,9 @@ export function andamentoDaMeta(meta: MetaAnual, itens: readonly ItemParaQuests[
   const recompensa = recompensaDaMeta(meta);
   const ultimo = contados[meta.quantidade - 1];
   if (ultimo !== undefined) return { estado: "completada", placar, completadaEm: ultimo.primeiraConclusao, recompensa };
-  return { estado: "ativa", placar, completadaEm: null, recompensa };
+  // Sem completar, o fim do ano faz a meta falhar, sem perder XP.
+  const estado = agora.getTime() >= Date.parse(meta.terminaEm) ? "falhou" : "ativa";
+  return { estado, placar, completadaEm: null, recompensa };
 }
 
 /**
