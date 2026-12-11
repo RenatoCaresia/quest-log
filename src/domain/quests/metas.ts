@@ -1,0 +1,23 @@
+// As metas anuais (docs/regras-do-jogo.md, "Metas anuais"; docs/features/ql-07-quests-e-metas.feature).
+// Uma meta por mídia em cada ano, com a quantidade de itens. Ela conta os itens concluídos agora
+// cuja primeira conclusão caiu no ano da meta (decidido em 11/12/2026), inclusive os de antes de
+// ela ser criada. Como a side quest, o estado sai dos itens de agora; o banco faz a mesma conta,
+// num gatilho (supabase/migrations/…_metas_anuais.sql), e os dois são testados com os mesmos casos.
+import type { Midia } from "@/lib/busca/resultado";
+
+/** Uma meta que a pessoa está montando. */
+export type NovaMeta = { midia: Midia; quantidade: number; ano: number };
+
+/** O que impede criar a meta. */
+export type ProblemaDaNovaMeta = "quantidade";
+
+/** O que já se sabe na hora de criar: quantos itens da mídia a pessoa já concluiu no ano. */
+export type ContextoDaNovaMeta = { concluidosNoAno: number };
+
+/** A quantidade de itens de uma meta vai de 1 a 100. */
+export const QUANTIDADE_DA_META = { minima: 1, maxima: 100 } as const;
+
+/** O que impede criar a meta, ou null se ela pode ser criada. */
+export function problemaDaNovaMeta(nova: NovaMeta, contexto: ContextoDaNovaMeta): ProblemaDaNovaMeta | null {
+  return null;
+}
