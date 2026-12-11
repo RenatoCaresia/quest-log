@@ -343,6 +343,9 @@ describe("periodoDoAno", () => {
     ["Africa/Sao_Tome", 2019, "2018-12-31T23:00:00.000Z"],
     // Kiritimati pulou o 31/12/1994 inteiro, de -10 para +14.
     ["Pacific/Kiritimati", 1995, "1994-12-31T10:00:00.000Z"],
+    // Matamoros trocou a hora local (-6:30) por -6 à meia-noite: o relógio voltou meia hora, e os
+    // dois palpites da conta já são 1º de janeiro; vale o primeiro.
+    ["America/Matamoros", 1922, "1922-01-01T06:00:00.000Z"],
   ])("periodoDoAno_%sEm%i_ComecaNoPrimeiroInstanteDe1DeJaneiro", (fuso, ano, comecaEm) => {
     // Act
     const periodo = periodoDoAno(ano, fuso);
