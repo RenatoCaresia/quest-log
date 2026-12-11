@@ -261,3 +261,16 @@ describe("andamentoDaMeta, completar", () => {
     expect(andamento).toEqual({ estado: "completada", placar: { atual: 4, meta: 3 }, completadaEm: "2026-09-01T12:00:00.000Z", recompensa: 750 });
   });
 });
+
+describe("andamentoDaMeta, o fim do ano", () => {
+  it("andamentoDaMeta_20De24Em1DeJaneiroDe2027_Falhou", () => {
+    // Arrange: a meia-noite de 1º/1/2027 em São Paulo
+    const itens = livrosConcluidosEm(...Array.from({ length: 20 }, (_, i) => new Date(Date.parse("2026-01-10T12:00:00.000Z") + i * 7 * 86_400_000).toISOString()));
+
+    // Act
+    const andamento = andamentoDaMeta(LER_24_LIVROS_EM_2026, itens, new Date("2027-01-01T03:00:00.000Z"));
+
+    // Assert
+    expect(andamento).toEqual({ estado: "falhou", placar: { atual: 20, meta: 24 }, completadaEm: null, recompensa: 18000 });
+  });
+});
