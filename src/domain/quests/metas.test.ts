@@ -322,6 +322,16 @@ describe("periodoDoAno", () => {
     // Assert
     expect(periodo).toEqual({ comecaEm, terminaEm });
   });
+
+  // Em 1986, Lima entrou no horário de verão à meia-noite de 1º/1: o relógio foi das 23:59 de 31/12
+  // (-5) direto para a 1h (-4). O ano começa no primeiro instante que já é 1º de janeiro.
+  it("periodoDoAno_1986EmLima_ComecaNoPrimeiroInstanteDe1DeJaneiro", () => {
+    // Act
+    const periodo = periodoDoAno(1986, "America/Lima");
+
+    // Assert
+    expect(periodo.comecaEm).toBe("1986-01-01T05:00:00.000Z");
+  });
 });
 
 describe("concluidosNoAno", () => {
