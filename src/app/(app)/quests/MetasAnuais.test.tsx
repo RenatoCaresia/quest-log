@@ -104,7 +104,8 @@ describe("MetasAnuais, apagar", () => {
     await userEvent.click(screen.getByRole("button", { name: "Manter a meta" }));
 
     // Assert
-    expect(await screen.findByRole("button", { name: "Apagar a meta Ler 24 livros" })).toHaveFocus();
+    // O foco volta no quadro seguinte, depois de o botão voltar à tela.
+    await vi.waitFor(() => expect(screen.getByRole("button", { name: "Apagar a meta Ler 24 livros" })).toHaveFocus());
     expect(apagarMetaAnual).not.toHaveBeenCalled();
   });
 
@@ -119,7 +120,7 @@ describe("MetasAnuais, apagar", () => {
 
     // Assert
     expect(apagarMetaAnual).toHaveBeenCalledWith("livros");
-    expect(screen.getByRole("heading", { name: "Metas anuais · 2026" })).toHaveFocus();
+    await vi.waitFor(() => expect(screen.getByRole("heading", { name: "Metas anuais · 2026" })).toHaveFocus());
   });
 
   it.each([

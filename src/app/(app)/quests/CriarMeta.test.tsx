@@ -64,7 +64,8 @@ describe("CriarMeta, o lugar vazio", () => {
 
     // Assert
     expect(criar).not.toHaveBeenCalled();
-    expect(await screen.findByRole("button", { name: "+ Criar meta de livros de 2026" })).toHaveFocus();
+    // O foco volta no quadro seguinte, depois de o botão voltar à tela.
+    await vi.waitFor(() => expect(screen.getByRole("button", { name: "+ Criar meta de livros de 2026" })).toHaveFocus());
   });
 });
 
@@ -120,7 +121,7 @@ describe("CriarMeta, criar", () => {
 
     // Assert
     expect(criar).toHaveBeenCalledWith({ midia: "livro", quantidade: 24, ano: 2026 });
-    expect(screen.getByRole("heading", { name: "Metas anuais · 2026" })).toHaveFocus();
+    await vi.waitFor(() => expect(screen.getByRole("heading", { name: "Metas anuais · 2026" })).toHaveFocus());
   });
 
   // O Esquema "A meta precisa pedir mais do que já concluí no ano", com 5 livros lidos, e os
