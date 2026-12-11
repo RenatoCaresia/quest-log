@@ -43,4 +43,20 @@ describe("problemaDaNovaMeta, pedir mais", () => {
     // Assert
     expect(problema).toBe("pedir-mais");
   });
+
+  it.each([
+    [5, 4, "pedir-mais"],
+    [5, 5, "pedir-mais"],
+    [5, 6, null],
+    // A quantidade vem antes: 0 é "de 1 a 100", mesmo com nada a pedir a mais.
+    [5, 0, "quantidade"],
+    [100, 100, "pedir-mais"],
+    [100, 101, "quantidade"],
+  ])("problemaDaNovaMeta_%iConcluidosMetaDe%i_%s", (concluidosNoAno, quantidade, esperado) => {
+    // Act
+    const problema = problemaDaNovaMeta({ midia: "filme", quantidade, ano: 2026 }, { concluidosNoAno });
+
+    // Assert
+    expect(problema).toBe(esperado);
+  });
 });
