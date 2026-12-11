@@ -126,18 +126,22 @@ function meiaNoiteDe1DeJaneiro(ano: number, fuso: string): string {
 
 /** Quanto o relógio do fuso está adiantado em relação a UTC, num instante, em milissegundos. */
 function adiantamento(instante: number, fuso: string): number {
-  const partes = new Intl.DateTimeFormat("en-US", {
-    timeZone: fuso,
-    hourCycle: "h23",
-    year: "numeric",
-    month: "numeric",
-    day: "numeric",
-    hour: "numeric",
-    minute: "numeric",
-    second: "numeric",
-  }).formatToParts(instante);
-  const parte = (tipo: Intl.DateTimeFormatPartTypes) => Number(partes.find((p) => p.type === tipo)?.value);
-  const noRelogio = Date.UTC(parte("year"), parte("month") - 1, parte("day"), parte("hour"), parte("minute"), parte("second"));
+  // { year: 2026, month: 1, day: 1, hour: 0, … } no relógio do fuso.
+  const partes = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: fuso,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+      hour: "numeric",
+      minute: "numeric",
+      second: "numeric",
+    })
+      .formatToParts(instante)
+      .map((parte) => [parte.type, Number(parte.value)]),
+  );
+  const noRelogio = Date.UTC(partes.year, partes.month - 1, partes.day, partes.hour, partes.minute, partes.second);
   return noRelogio - Math.floor(instante / 1000) * 1000;
 }
 
