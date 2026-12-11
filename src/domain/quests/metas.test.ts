@@ -91,6 +91,21 @@ describe("problemaDaNovaMeta, o ano", () => {
     // Assert
     expect(problema).toBe("ano");
   });
+
+  const DEZEMBRO = { anos: [2026, 2027], concluidosNoAno: 0 };
+  it.each([
+    ["2025EmDezembroDe2026_Ano", 2025, DEZEMBRO, "ano"],
+    ["2026EmDezembro", 2026, DEZEMBRO, null],
+    ["2027EmDezembro", 2027, DEZEMBRO, null],
+    ["2028EmDezembro_Ano", 2028, DEZEMBRO, "ano"],
+    ["AnoErradoComMetaJaExistente_AnoVemAntes", 2028, { ...DEZEMBRO, jaTemMeta: true }, "ano"],
+  ] as const)("problemaDaNovaMeta_%s", (_caso, ano, contexto, esperado) => {
+    // Act
+    const problema = problemaDaNovaMeta({ midia: "livro", quantidade: 24, ano }, contexto);
+
+    // Assert
+    expect(problema).toBe(esperado);
+  });
 });
 
 // O Esquema "Em dezembro, dá para criar a meta do ano seguinte", no fuso de quem usa.
