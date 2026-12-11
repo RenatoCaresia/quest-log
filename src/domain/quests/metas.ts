@@ -92,7 +92,7 @@ export function andamentoDaMeta(meta: MetaAnual, itens: readonly ItemParaQuests[
  * Os itens que contam para a meta: da mídia dela, concluídos agora, e concluídos pela primeira vez
  * no ano da meta (decidido em 11/12/2026).
  */
-function itensQueContam(meta: MetaAnual, itens: readonly ItemParaQuests[]): ItemQueConta[] {
+function itensQueContam(meta: Omit<MetaAnual, "quantidade">, itens: readonly ItemParaQuests[]): ItemQueConta[] {
   const comeca = Date.parse(meta.comecaEm);
   const termina = Date.parse(meta.terminaEm);
   return itens.filter((item): item is ItemQueConta => {
@@ -143,5 +143,5 @@ function adiantamento(instante: number, fuso: string): number {
  * filmes em 2026"). É a mesma conta do placar da meta.
  */
 export function concluidosNoAno(ano: Omit<MetaAnual, "quantidade">, itens: readonly ItemParaQuests[]): number {
-  return 0;
+  return itensQueContam(ano, itens).length;
 }
