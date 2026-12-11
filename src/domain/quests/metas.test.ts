@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { problemaDaNovaMeta, type NovaMeta } from "./metas";
+import { anosDaNovaMeta, problemaDaNovaMeta, type NovaMeta } from "./metas";
 
 // Critérios em docs/features/ql-07-quests-e-metas.feature; regras em docs/regras-do-jogo.md.
 const NENHUM_NO_ANO = { concluidosNoAno: 0 };
@@ -80,5 +80,19 @@ describe("problemaDaNovaMeta, uma por mídia em cada ano", () => {
 
     // Assert
     expect(problema).toBe(esperado);
+  });
+});
+
+// O Esquema "Em dezembro, dá para criar a meta do ano seguinte", no fuso de quem usa.
+describe("anosDaNovaMeta", () => {
+  it("anosDaNovaMeta_PrimeiroDeDezembro_EsteAnoEOSeguinte", () => {
+    // Arrange: 1º de dezembro de 2026, ao meio-dia em São Paulo
+    const relogio = { agora: new Date("2026-12-01T15:00:00.000Z"), fuso: "America/Sao_Paulo" };
+
+    // Act
+    const anos = anosDaNovaMeta(relogio);
+
+    // Assert
+    expect(anos).toEqual([2026, 2027]);
   });
 });
