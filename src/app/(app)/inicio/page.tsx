@@ -4,17 +4,27 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { precisaDoPrimeiroAcesso } from "@/domain/conta/primeiro-acesso";
+import { anosDaNovaMeta } from "@/domain/quests/metas";
 import { contarBacklog, contarConcluidos, listarEmAndamento } from "@/lib/backlog/servidor";
 import { pulouOPrimeiroAcesso } from "@/lib/conta/primeiro-acesso";
+import { fusoDaConta } from "@/lib/conta/servidor";
 import { retroativasParaAvisar } from "@/lib/conquistas/servidor";
 import { avisoDasRetroativas } from "@/lib/conquistas/tela";
+import { questsNoInicio, resumoDoInicio } from "@/lib/inicio/quests-e-resumo";
 import { EM_ANDAMENTO_NO_INICIO } from "@/lib/inicio/tela";
+import { numerosDeQuemEntrou } from "@/lib/perfil/servidor";
 import { xpTotal } from "@/lib/progressao/servidor";
+import { questsDeQuemEntrou } from "@/lib/quests/servidor";
+import { metasDeQuemEntrou, paginasLidasNosAnos } from "@/lib/quests/servidor-das-metas";
+import { questsNaTela } from "@/lib/quests/tela";
+import { metasNaTela } from "@/lib/quests/tela-das-metas";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { AvisoDaVolta } from "../backlog/AvisoDaVolta";
 import { AvisoDasRetroativas } from "./AvisoDasRetroativas";
 import { ContinueDeOndeParou } from "./ContinueDeOndeParou";
 import { NivelNoInicio } from "./NivelNoInicio";
+import { QuestsNoInicio } from "./QuestsNoInicio";
+import { ResumoNoInicio } from "./ResumoNoInicio";
 
 export const metadata: Metadata = { title: "Início · Quest Log" };
 
@@ -35,7 +45,7 @@ export default function PaginaInicio() {
 /**
  * Antes do Início, o primeiro acesso (S2-01): quem tem menos de 3 itens, nenhum concluído, e
  * não pulou vai para lá. Só este caminho desvia; o Backlog e a Busca abrem direto. Depois, o que está em
- * andamento e o nível (QL-08, docs/features/ql-08-inicio-e-perfil.feature).
+ * andamento, o nível, as quests e a faixa de resumo (QL-08, docs/features/ql-08-inicio-e-perfil.feature).
  */
 async function InicioDeQuemEntrou() {
   await connection();
@@ -85,6 +95,46 @@ async function InicioDeQuemEntrou() {
         />
       )}
       {xp !== null && <NivelNoInicio xp={xp} />}
+      <Suspense fallback={null}>
+        <QuestsEResumoDeQuemEntrou />
+      </Suspense>
+    </>
+  );
+}
+
+/** As quests e as metas ativas e a faixa de resumo de quem entrou, no fuso da conta. */
+async function QuestsEResumoDeQuemEntrou() {
+  await connection();
+  const supabase = await criarClienteDoServidor();
+  const agora = new Date();
+  const fuso = await fusoDaConta(supabase);
+  const relogio = { agora, fuso };
+  const [quests, metas, numeros] = await Promise.all([questsDeQuemEntrou(supabase, agora), metasDeQuemEntrou(supabase, agora), numerosDeQuemEntrou(supabase, relogio)]);
+  const [anoDeHoje] = anosDaNovaMeta(relogio);
+
+  let naTela = null;
+  if (quests !== null && metas !== null) {
+    // As páginas lidas no ano, para a meta de livros: os números do resumo já as trazem.
+    const paginas = numeros !== null ? new Map([[numeros.ano, numeros.progresso.noAno.paginas]]) : await paginasLidasNosAnos(supabase, [anoDeHoje], fuso);
+    naTela = questsNoInicio(questsNaTela(quests, relogio).ativas, metasNaTela(metas.metas, metas.itens, paginas, relogio), anoDeHoje);
+  }
+
+  return (
+    <>
+      {naTela === null ? (
+        <p role="alert" className="aviso-da-busca m-0">
+          Não deu para abrir as suas quests agora. Recarregue a página.
+        </p>
+      ) : (
+        <QuestsNoInicio quests={naTela} />
+      )}
+      {numeros === null ? (
+        <p role="alert" className="aviso-da-busca m-0">
+          Não deu para abrir o seu resumo agora. Recarregue a página.
+        </p>
+      ) : (
+        <ResumoNoInicio numeros={resumoDoInicio(numeros)} />
+      )}
     </>
   );
 }
