@@ -358,6 +358,24 @@ describe("TelaDeBusca, com o campo da barra do celular", () => {
     expect(campo.closest("div.flex-col")).toHaveClass("hidden");
   });
 
+  // Bug visto no ponta a ponta em 14/12/2026: com o campo da página escondido, a dica sumia junto.
+  it("telaDeBusca_ComABarraDoCelular_ADicaDas2LetrasFicaAVista", () => {
+    // Arrange
+    render(
+      <BuscaDoCelular>
+        <TelaDeBusca pedir={responde(BUSCA_DUNA)} pedirEmAlta={semEmAlta} acoes={backlogDeMentira()} />
+      </BuscaDoCelular>,
+    );
+
+    // Act
+    const aVista = screen
+      .getAllByText("A busca começa a partir de 2 letras.")
+      .filter((dica) => !dica.closest(".hidden") && !dica.classList.contains("sr-only"));
+
+    // Assert
+    expect(aVista).toHaveLength(1);
+  });
+
   it("telaDeBusca_DigitouNaBarra_BuscaEMostraAsLinhas", async () => {
     // Arrange
     const pedir = responde(BUSCA_DUNA);
