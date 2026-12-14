@@ -56,13 +56,13 @@ export type ProgressoLido = { paginas: number; episodios: number };
  * quem usa (decidido em 14/12/2026, em docs/regras-do-jogo.md).
  */
 export function anosDaConta(criadaEm: Date, relogio: Relogio): number[] {
-  void criadaEm;
-  void relogio;
-  return [];
+  const anoNoFuso = (instante: Date) => Number(diaNoFuso(instante, relogio.fuso).slice(0, 4));
+  const primeiro = anoNoFuso(criadaEm);
+  const hoje = anoNoFuso(relogio.agora);
+  return Array.from({ length: hoje - primeiro + 1 }, (_, indice) => primeiro + indice);
 }
 
 /** As páginas e os episódios desde sempre: a soma dos anos da conta. */
 export function progressoDesdeSempre(porAno: readonly ProgressoLido[]): ProgressoLido {
-  void porAno;
-  return { paginas: 0, episodios: 0 };
+  return porAno.reduce((soma, ano) => ({ paginas: soma.paginas + ano.paginas, episodios: soma.episodios + ano.episodios }), { paginas: 0, episodios: 0 });
 }
