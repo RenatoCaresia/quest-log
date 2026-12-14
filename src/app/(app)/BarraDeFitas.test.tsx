@@ -363,6 +363,27 @@ describe("BarraDeFitas, a linha da busca", () => {
     expect(aVista(container)).toBe("0px");
   });
 
+  // Bug visto no ponta a ponta em 14/12/2026: o campo lembrava a página em que foi aberto e
+  // aparecia de novo na volta a ela.
+  it.each([
+    ["PelaBusca", "/busca"],
+    ["PorOutraFita", "/quests"],
+  ])("barraDeFitas_VoltarAPaginaOndeAbriuOCampo%s_OCampoContinuaEscondido", (_, meio) => {
+    // Arrange
+    navegacao.caminho = "/inicio";
+    const { container, rerender } = render(barraComABusca());
+    fireEvent.click(screen.getByRole("button", { name: "Mostrar a busca" }));
+
+    // Act
+    navegacao.caminho = meio;
+    rerender(barraComABusca());
+    navegacao.caminho = "/inicio";
+    rerender(barraComABusca());
+
+    // Assert
+    expect(aVista(container)).toBe("0px");
+  });
+
   it("barraDeFitas_SairDaBusca_LimpaOCampo", () => {
     // Arrange
     navegacao.caminho = "/busca";
