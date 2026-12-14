@@ -54,6 +54,7 @@ Só livros (página) e séries (temporada e episódio) têm progresso; filmes e 
 - Como trava contra números errados, uma série vai até 200 temporadas, e cada temporada vai de 1 a 10.000 episódios. Decidido em 2026-12-07.
 - As páginas lidas e os episódios vistos de um ano somam o que o progresso avançou naquele ano, no fuso de quem usa. O primeiro registro de um item conta inteiro: informar a página 120 soma 120 páginas. O total de um ano nunca fica abaixo de zero, e tirar um item do backlog desconta o progresso dele, como o XP é estornado. Decidido em 2026-12-07.
 - O zero vale para cada item, dentro de cada ano: voltar ou tirar um item desconta só o que ele mesmo avançou no ano, e nunca as páginas ou os episódios de outro. Ex.: um livro lido até a página 120 em 2026 e tirado do backlog em 2027, num ano em que outro livro teve 50 páginas lidas, deixa 2027 com 50 páginas. Decidido em 2026-12-07.
+- As páginas lidas e os episódios vistos desde sempre, no Perfil, são a soma dos anos, de cada ano desde o ano em que a conta foi criada até o de hoje, no fuso de quem usa. Assim, o número de um ano nunca passa o de desde sempre. Decidido em 2026-12-14.
 
 ## Níveis
 
