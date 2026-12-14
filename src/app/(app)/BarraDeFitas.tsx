@@ -81,6 +81,13 @@ export function BarraDeFitas() {
 
   // O campo lembra em que página foi aberto: escolher uma fita troca a página, e ele se esconde.
   const [abertoEm, setAbertoEm] = useState<string | null>(null);
+  // Trocar de página sempre esconde o campo: ao voltar à página em que ele foi aberto, ele
+  // continua escondido.
+  const [caminhoDoCampo, setCaminhoDoCampo] = useState(caminho);
+  if (caminho !== caminhoDoCampo) {
+    setCaminhoDoCampo(caminho);
+    setAbertoEm(null);
+  }
   const campoAberto = naBusca || abertoEm === caminho;
   const [puxado, setPuxado] = useState<number | null>(null);
   const gestoDaLinha = useRef<GestoDaLinha | null>(null);
