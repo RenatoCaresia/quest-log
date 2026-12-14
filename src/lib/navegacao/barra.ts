@@ -53,10 +53,10 @@ export const ALTURA_DO_CAMPO = 56;
 
 /** Quanto do campo fica à vista ao arrastar a linha: começa onde estava e segue o dedo. */
 export function campoArrastado(comeco: number, paraCima: number): number {
-  return comeco;
+  return Math.min(ALTURA_DO_CAMPO, Math.max(0, comeco + paraCima));
 }
 
 /** Ao soltar a linha no meio do caminho, o campo termina de abrir? */
 export function campoAbreAoSoltar(aVista: number): boolean {
-  return false;
+  return aVista >= ALTURA_DO_CAMPO / 2;
 }
