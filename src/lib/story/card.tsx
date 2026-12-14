@@ -5,6 +5,8 @@ import type { EstrelasDoCard } from "@/domain/story/card";
 import type { Midia } from "@/lib/busca/resultado";
 import { icones, type NomeDoIcone } from "@/lib/icones";
 
+export { nomeDoArquivo } from "./arquivo";
+
 /** O tamanho do story do Instagram. */
 export const TAMANHO_DO_CARD = { width: 1080, height: 1920 } as const;
 
@@ -30,19 +32,6 @@ export type DadosDoCard = {
   capa: string | null;
   estrelas: EstrelasDoCard | null;
 };
-
-/** "quest-log-interestelar.png": o título sem acentos, em minúsculas, com hífens. */
-export function nomeDoArquivo(titulo: string): string {
-  const limpo = titulo
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60)
-    .replace(/-+$/, "");
-  return `quest-log-${limpo || "card"}.png`;
-}
 
 const ESTRELA = "M13 1l3.5 7.6 8.3.9-6.2 5.6 1.8 8.2L13 19.1 5.6 23.3l1.8-8.2L1.2 9.5l8.3-.9z";
 

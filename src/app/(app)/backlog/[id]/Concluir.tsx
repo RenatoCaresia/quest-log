@@ -8,6 +8,7 @@ import type { ItemDoBacklog } from "@/lib/backlog/lista";
 import type { Midia } from "@/lib/busca/resultado";
 import { frasesDoAviso } from "@/lib/progressao/tela";
 import { TextoDoXp, useConclusao, type ConclusaoDeAgora } from "./AvisoDeXp";
+import { CompartilharNosStories } from "./CompartilharNosStories";
 import { DarNota } from "./DarNota";
 
 // O verbo de cada mídia (decidido em 08/12/2026, docs/features/ql-04-concluir-e-avaliar.feature).
@@ -50,7 +51,7 @@ type Acoes = {
 
 /**
  * O fim do item na ficha (docs/features/ql-04-concluir-e-avaliar.feature): em andamento, o
- * "Marcar como …", que pergunta antes; concluído, a nota, opcional. Logo depois de concluir,
+ * "Marcar como …", que pergunta antes; concluído, a nota, opcional, e o card de story (QL-09). Logo depois de concluir,
  * "Filme concluído" e o XP aparecem no lugar do botão, acima da nota. É um componente só nos
  * dois status, para a conclusão de agora continuar na tela quando o item vira concluído.
  */
@@ -62,6 +63,7 @@ export function ConcluirEAvaliar({ item, concluir, dar }: Acoes & { item: Pick<I
     <div className="concluir-e-avaliar">
       {conclusao && <ResultadoDeConcluir midia={item.midia} conclusao={conclusao} />}
       <DarNota idNaFonte={item.id} nota={item.nota} dar={dar} />
+      <CompartilharNosStories idNaFonte={item.id} titulo={item.titulo} />
     </div>
   );
 }
