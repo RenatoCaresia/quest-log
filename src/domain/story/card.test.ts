@@ -13,4 +13,18 @@ describe("conquistaDoCard", () => {
     // Assert
     expect(conquista).toBe("cinefilo-1");
   });
+
+  it.each([
+    [[], null],
+    [["primeiro-passo"], "primeiro-passo"],
+    [["desapego"], "desapego"],
+    [["desapego", "primeiro-passo"], "desapego"],
+    [["primeiro-passo", "multiverso", "zerador-1"], "multiverso"],
+  ] as const)("conquistaDoCard_%j_AUltimaNaOrdemOuNenhuma", (desbloqueadas, esperada) => {
+    // Act
+    const conquista = conquistaDoCard(desbloqueadas);
+
+    // Assert
+    expect(conquista).toBe(esperada);
+  });
 });
