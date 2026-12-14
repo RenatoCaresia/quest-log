@@ -1874,6 +1874,57 @@ body {
   }
 
   /* O nome do lugar, na cor da mídia, como uma etiqueta. */
+  /* ---------- Início: as quests e a faixa de resumo (QL-08) ---------- */
+  .quests-no-inicio {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--espaco-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .quest-no-inicio {
+    position: relative;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .quest-no-inicio:hover,
+  .faixa-de-resumo:hover {
+    border-color: var(--color-creme);
+  }
+
+  .faixa-de-resumo {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--espaco-4) var(--espaco-8);
+    padding: var(--espaco-6);
+    border: 2px solid var(--color-superficie);
+    border-radius: 16px;
+    background-color: var(--color-superficie);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .numeros-do-resumo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-4) var(--espaco-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .numero-do-resumo {
+    font-size: var(--text-titulo-celular);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    font-variant-numeric: tabular-nums;
+  }
+
   /* ---------- Perfil: os números (QL-08) ---------- */
   .numeros-do-perfil {
     display: grid;
