@@ -295,17 +295,18 @@ body {
     -webkit-user-select: none;
   }
 
-  /* A linha da busca: curta, com a lupa ao lado. Ela parece fina, mas o toque pega uma faixa de
-     44 px, que sobe 22 px além do aparelho. */
+  /* A linha da busca: curta, com a lupa ao lado. Ela parece fina, mas o botão tem 44 px de altura:
+     a metade de cima sobe além do aparelho, e a linha aparece na metade de baixo. */
   .linha-da-busca {
     position: relative;
     display: flex;
     width: 100%;
-    height: 22px;
+    height: 44px;
+    margin-top: -22px;
     align-items: center;
     justify-content: center;
     gap: var(--espaco-2);
-    padding: 0;
+    padding: 22px 0 0;
     border: 0;
     background: none;
     color: #6b6478;
@@ -316,16 +317,17 @@ body {
     -webkit-tap-highlight-color: transparent;
   }
 
-  .linha-da-busca::before {
-    content: "";
-    position: absolute;
-    inset: -22px 0 0;
+  /* O foco contorna só a linha e a lupa, dentro do aparelho. */
+  .linha-da-busca:focus-visible {
+    outline: none;
   }
 
-  .linha-da-busca:focus-visible {
-    outline: 2px solid var(--color-jogo);
-    outline-offset: -2px;
+  .linha-da-busca:focus-visible::after {
+    content: "";
+    position: absolute;
+    inset: 24px 30% 1px;
     border-radius: 10px;
+    outline: 2px solid var(--color-jogo);
   }
 
   .linha-da-busca-lupa {
