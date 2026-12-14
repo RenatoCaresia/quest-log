@@ -1,7 +1,9 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ALTURA_DO_CAMPO } from "@/lib/navegacao/barra";
 import { BarraDeFitas } from "./BarraDeFitas";
+import { BuscaDoCelular, useBuscaDoCelular } from "./BuscaDoCelular";
 
 // A página aberta e a troca de página vêm do Next; aqui o teste decide quais são.
 const navegacao = vi.hoisted(() => ({ caminho: "/inicio", push: vi.fn() }));
@@ -17,6 +19,9 @@ vi.mock("next/link", () => ({
   ),
 }));
 
+/** A fileira das fitas, onde o dedo arrasta. */
+const fileira = (container: HTMLElement) => container.querySelector<HTMLElement>(".fileira-de-fitas")!;
+
 // Critérios em docs/features/s2-02-barra-do-app.feature.
 describe("BarraDeFitas", () => {
   beforeEach(() => {
@@ -24,15 +29,15 @@ describe("BarraDeFitas", () => {
     navegacao.push.mockClear();
   });
 
-  it("barraDeFitas_Sempre_MostraAsCincoTelasNaOrdem", () => {
-    // Arrange
+  it("barraDeFitas_Sempre_MostraAsQuatroFitasNaOrdem", () => {
+    // Arrange: desde 14/12/2026, a Busca é a linha em cima das fitas
     render(<BarraDeFitas />);
 
     // Act
     const nomes = screen.getAllByRole("link").map((link) => link.textContent);
 
     // Assert
-    expect(nomes).toEqual(["Início", "Backlog", "Busca", "Quests", "Perfil"]);
+    expect(nomes).toEqual(["Início", "Backlog", "Quests", "Perfil"]);
   });
 
   it("barraDeFitas_NoBacklog_SoAFitaDoBacklogEhAPaginaAtual", () => {
@@ -72,10 +77,10 @@ describe("BarraDeFitas", () => {
   });
 
   it("barraDeFitas_ArrastarAteQuestsESoltar_AbreQuests", () => {
-    // Arrange: uma barra de 365 px, com 73 px por fita; Quests é a quarta (de 219 a 292 px)
-    render(<BarraDeFitas />);
-    const aparelho = screen.getByRole("navigation", { name: "Principal" }).firstElementChild as HTMLElement;
-    vi.spyOn(aparelho, "getBoundingClientRect").mockReturnValue({ left: 0, width: 365 } as DOMRect);
+    // Arrange: uma fileira de 364 px, com 91 px por fita; Quests é a terceira (de 182 a 273 px)
+    const { container } = render(<BarraDeFitas />);
+    const aparelho = fileira(container);
+    vi.spyOn(aparelho, "getBoundingClientRect").mockReturnValue({ left: 0, width: 364 } as DOMRect);
 
     // Act
     fireEvent.pointerDown(aparelho, { clientX: 30, pointerId: 1 });
@@ -88,9 +93,9 @@ describe("BarraDeFitas", () => {
 
   it("barraDeFitas_ArrastarESoltarNaFitaAtual_ContinuaNaMesmaTela", () => {
     // Arrange
-    render(<BarraDeFitas />);
-    const aparelho = screen.getByRole("navigation", { name: "Principal" }).firstElementChild as HTMLElement;
-    vi.spyOn(aparelho, "getBoundingClientRect").mockReturnValue({ left: 0, width: 365 } as DOMRect);
+    const { container } = render(<BarraDeFitas />);
+    const aparelho = fileira(container);
+    vi.spyOn(aparelho, "getBoundingClientRect").mockReturnValue({ left: 0, width: 364 } as DOMRect);
 
     // Act: vai até Quests e volta para o Início antes de soltar
     fireEvent.pointerDown(aparelho, { clientX: 30, pointerId: 1 });
@@ -105,16 +110,16 @@ describe("BarraDeFitas", () => {
   it("barraDeFitas_TecladoDepoisDeUmArrasto_AbreAFita", async () => {
     // Arrange: bug achado no teste de ponta a ponta. Depois de um arrasto, o próximo Enter
     // numa fita era cancelado, porque a trava do clique do arrasto ficava presa.
-    render(<BarraDeFitas />);
-    const aparelho = screen.getByRole("navigation", { name: "Principal" }).firstElementChild as HTMLElement;
-    vi.spyOn(aparelho, "getBoundingClientRect").mockReturnValue({ left: 0, width: 365 } as DOMRect);
+    const { container } = render(<BarraDeFitas />);
+    const aparelho = fileira(container);
+    vi.spyOn(aparelho, "getBoundingClientRect").mockReturnValue({ left: 0, width: 364 } as DOMRect);
     fireEvent.pointerDown(aparelho, { clientX: 30, pointerId: 1 });
     fireEvent.pointerMove(aparelho, { clientX: 250, pointerId: 1 });
     fireEvent.pointerUp(aparelho, { clientX: 250, pointerId: 1 });
     await new Promise((pronto) => setTimeout(pronto, 0));
 
     // Act: o Enter do teclado vira um clique no link, sem toque antes
-    const seguiu = fireEvent.click(screen.getByRole("link", { name: "Busca" }));
+    const seguiu = fireEvent.click(screen.getByRole("link", { name: "Quests" }));
 
     // Assert
     expect(seguiu).toBe(true);
@@ -139,7 +144,7 @@ describe("BarraDeFitas, os carretéis", () => {
 
     // Assert: nas outras, o atributo nem existe
     expect(girando(container)).toEqual(["Início esquerda", "Início direita"]);
-    expect(container.querySelectorAll("svg.fita-carretel")).toHaveLength(10);
+    expect(container.querySelectorAll("svg.fita-carretel")).toHaveLength(8);
   });
 
   it("barraDeFitas_DoInicioParaOBacklogEDeVolta_OsCarreteisAcompanhamAFita", () => {
@@ -158,7 +163,7 @@ describe("BarraDeFitas, os carretéis", () => {
     expect(girando(container)).toEqual(["Início esquerda", "Início direita"]);
   });
 
-  it("barraDeFitas_DezCarreteis_CadaUmUsaOsPropriosGradientesERecortes", () => {
+  it("barraDeFitas_OitoCarreteis_CadaUmUsaOsPropriosGradientesERecortes", () => {
     // Act
     const { container } = render(<BarraDeFitas />);
 
@@ -172,5 +177,269 @@ describe("BarraDeFitas, os carretéis", () => {
       expect(referencias).toHaveLength(5);
       for (const id of referencias) expect(svg.querySelector(`[id="${id}"]`)).not.toBeNull();
     }
+  });
+});
+
+/** O termo que chegou à Busca pelo campo da barra, para conferir o que a barra entrega. */
+function TermoDaBusca() {
+  return <output aria-label="Termo da busca">{useBuscaDoCelular()?.termo}</output>;
+}
+
+const barraComABusca = () => (
+  <BuscaDoCelular>
+    <BarraDeFitas />
+    <TermoDaBusca />
+  </BuscaDoCelular>
+);
+
+/** A gaveta com o campo de busca, e quantos px dela estão à vista. */
+const gaveta = (container: HTMLElement) => container.querySelector<HTMLElement>(".gaveta-da-busca")!;
+const aVista = (container: HTMLElement) => gaveta(container).style.height;
+
+/** Aperta a linha, move o dedo para cima (ou para baixo, com um número negativo) e solta. */
+function arrastarALinha(linha: HTMLElement, paraCima: number, soltar = true) {
+  fireEvent.pointerDown(linha, { clientY: 400, pointerId: 2 });
+  fireEvent.pointerMove(linha, { clientY: 400 - paraCima, pointerId: 2 });
+  if (soltar) {
+    fireEvent.pointerUp(linha, { clientY: 400 - paraCima, pointerId: 2 });
+    // O navegador dispara um clique depois de soltar, como faz depois de um toque.
+    fireEvent.click(linha);
+  }
+}
+
+// Gherkin: "no celular, a busca fica escondida numa linha em cima das fitas" (14/12/2026).
+describe("BarraDeFitas, a linha da busca", () => {
+  beforeEach(() => {
+    navegacao.caminho = "/inicio";
+    navegacao.push.mockClear();
+  });
+
+  it("barraDeFitas_NoInicio_SoALinhaComOCampoEscondido", () => {
+    // Arrange
+    const { container } = render(barraComABusca());
+
+    // Act
+    const linha = screen.getByRole("button", { name: "Mostrar a busca" });
+
+    // Assert: escondido, o campo sai do caminho do Tab e do leitor de tela
+    expect(linha).toHaveAttribute("aria-expanded", "false");
+    expect(aVista(container)).toBe("0px");
+    expect(gaveta(container)).toHaveAttribute("inert");
+  });
+
+  it("barraDeFitas_TocarNaLinha_MostraOCampoSemOTecladoNaMesmaTela", () => {
+    // Arrange
+    const { container } = render(barraComABusca());
+
+    // Act
+    fireEvent.click(screen.getByRole("button", { name: "Mostrar a busca" }));
+
+    // Assert
+    expect(screen.getByRole("button", { name: "Esconder a busca" })).toHaveAttribute("aria-expanded", "true");
+    expect(aVista(container)).toBe(`${ALTURA_DO_CAMPO}px`);
+    expect(gaveta(container)).not.toHaveAttribute("inert");
+    expect(screen.getByRole("searchbox", { name: "Buscar filme, série, jogo ou livro" })).not.toHaveFocus();
+    expect(navegacao.push).not.toHaveBeenCalled();
+  });
+
+  it("barraDeFitas_TocarNaLinhaDeNovo_EscondeOCampo", () => {
+    // Arrange
+    const { container } = render(barraComABusca());
+    fireEvent.click(screen.getByRole("button", { name: "Mostrar a busca" }));
+
+    // Act
+    fireEvent.click(screen.getByRole("button", { name: "Esconder a busca" }));
+
+    // Assert
+    expect(aVista(container)).toBe("0px");
+  });
+
+  it("barraDeFitas_ArrastarALinhaParaCima_OCampoSegueODedo", () => {
+    // Arrange
+    const { container } = render(barraComABusca());
+
+    // Act: o dedo ainda não soltou
+    arrastarALinha(screen.getByRole("button", { name: "Mostrar a busca" }), 20, false);
+
+    // Assert
+    expect(aVista(container)).toBe("20px");
+  });
+
+  it("barraDeFitas_ArrastarALinhaParaBaixoComOCampoAberto_OCampoSeEscondeComODedo", () => {
+    // Arrange
+    const { container } = render(barraComABusca());
+    fireEvent.click(screen.getByRole("button", { name: "Mostrar a busca" }));
+
+    // Act
+    arrastarALinha(screen.getByRole("button", { name: "Esconder a busca" }), -20, false);
+
+    // Assert
+    expect(aVista(container)).toBe(`${ALTURA_DO_CAMPO - 20}px`);
+  });
+
+  // Valores-limite na metade do campo: um abaixo volta a esconder; a metade exata e um acima abrem.
+  it.each([
+    [ALTURA_DO_CAMPO / 2 - 1, "0px"],
+    [ALTURA_DO_CAMPO / 2, `${ALTURA_DO_CAMPO}px`],
+    [ALTURA_DO_CAMPO / 2 + 1, `${ALTURA_DO_CAMPO}px`],
+  ])("barraDeFitas_SoltarALinhaCom%ipxAVista_OCampoFicaCom%s", (paraCima, esperado) => {
+    // Arrange
+    const { container } = render(barraComABusca());
+
+    // Act
+    arrastarALinha(screen.getByRole("button", { name: "Mostrar a busca" }), paraCima);
+
+    // Assert: o clique que vem depois de soltar não abre nem fecha de novo
+    expect(aVista(container)).toBe(esperado);
+  });
+
+  // Valores-limite do toque: até 7 px ainda é um toque e abre o campo; a partir de 8 px é arrasto,
+  // e soltar com tão pouco à vista esconde o campo de novo.
+  it.each([
+    [7, `${ALTURA_DO_CAMPO}px`],
+    [8, "0px"],
+    [9, "0px"],
+  ])("barraDeFitas_MoverODedo%ipxNaLinha_OCampoFicaCom%s", (paraCima, esperado) => {
+    // Arrange
+    const { container } = render(barraComABusca());
+
+    // Act
+    arrastarALinha(screen.getByRole("button", { name: "Mostrar a busca" }), paraCima);
+
+    // Assert
+    expect(aVista(container)).toBe(esperado);
+  });
+
+  it("barraDeFitas_TocarNoCampo_AbreABusca", () => {
+    // Arrange
+    render(barraComABusca());
+    fireEvent.click(screen.getByRole("button", { name: "Mostrar a busca" }));
+
+    // Act
+    fireEvent.focus(screen.getByRole("searchbox", { name: "Buscar filme, série, jogo ou livro" }));
+
+    // Assert
+    expect(navegacao.push).toHaveBeenCalledWith("/busca");
+  });
+
+  it("barraDeFitas_DigitarNoCampo_EntregaOTermoABusca", () => {
+    // Arrange
+    navegacao.caminho = "/busca";
+    render(barraComABusca());
+
+    // Act
+    fireEvent.change(screen.getByRole("searchbox", { name: "Buscar filme, série, jogo ou livro" }), { target: { value: "duna" } });
+
+    // Assert
+    expect(screen.getByRole("status", { name: "Termo da busca" })).toHaveTextContent("duna");
+  });
+
+  it("barraDeFitas_NaBusca_CampoSempreAbertoComoAPaginaAtualENenhumaFitaInserida", () => {
+    // Arrange
+    navegacao.caminho = "/busca";
+    const { container } = render(barraComABusca());
+
+    // Act
+    const campo = screen.getByRole("searchbox", { name: "Buscar filme, série, jogo ou livro" });
+
+    // Assert: a linha só enfeita, então não há botão para esconder o campo
+    expect(campo).toHaveAttribute("aria-current", "page");
+    expect(aVista(container)).toBe(`${ALTURA_DO_CAMPO}px`);
+    expect(screen.queryByRole("button", { name: /a busca$/ })).toBeNull();
+    expect(screen.getAllByRole("link").filter((link) => link.hasAttribute("aria-current"))).toEqual([]);
+  });
+
+  it("barraDeFitas_EscolherUmaFitaComOCampoAberto_OCampoSeEsconde", () => {
+    // Arrange
+    navegacao.caminho = "/backlog";
+    const { container, rerender } = render(barraComABusca());
+    fireEvent.click(screen.getByRole("button", { name: "Mostrar a busca" }));
+
+    // Act: a fita de Quests troca a página
+    navegacao.caminho = "/quests";
+    rerender(barraComABusca());
+
+    // Assert
+    expect(aVista(container)).toBe("0px");
+  });
+
+  it("barraDeFitas_SairDaBusca_LimpaOCampo", () => {
+    // Arrange
+    navegacao.caminho = "/busca";
+    const { rerender } = render(barraComABusca());
+    const campo = screen.getByRole("searchbox", { name: "Buscar filme, série, jogo ou livro" });
+    fireEvent.change(campo, { target: { value: "duna" } });
+
+    // Act
+    navegacao.caminho = "/inicio";
+    rerender(barraComABusca());
+
+    // Assert
+    expect(campo).toHaveValue("");
+    expect(screen.getByRole("status", { name: "Termo da busca" })).toHaveTextContent("");
+  });
+});
+
+// Gherkin: "Com o teclado aberto, só o campo fica em cima dele" (14/12/2026).
+describe("BarraDeFitas, com o teclado aberto", () => {
+  /** Uma área visível de mentira, que o teste encolhe como o teclado faz. */
+  function areaVisivel(altura: number) {
+    const area = Object.assign(new EventTarget(), { height: altura, offsetTop: 0 });
+    vi.stubGlobal("visualViewport", area);
+    return area;
+  }
+
+  beforeEach(() => {
+    navegacao.caminho = "/busca";
+    vi.stubGlobal("innerHeight", 800);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("barraDeFitas_TecladoAbertoParaOCampo_SoOCampoSobeJuntoComOTeclado", () => {
+    // Arrange
+    const area = areaVisivel(800);
+    const { container } = render(barraComABusca());
+    fireEvent.focus(screen.getByRole("searchbox", { name: "Buscar filme, série, jogo ou livro" }));
+
+    // Act: o teclado cobre 300 px
+    act(() => {
+      area.height = 500;
+      area.dispatchEvent(new Event("resize"));
+    });
+
+    // Assert
+    expect(container.querySelector(".aparelho")).toHaveAttribute("data-so-o-campo");
+    expect(screen.getByRole("navigation", { name: "Principal" })).toHaveStyle({ transform: "translateY(-300px)" });
+  });
+
+  it("barraDeFitas_TecladoFecha_AsFitasVoltam", () => {
+    // Arrange
+    const area = areaVisivel(500);
+    const { container } = render(barraComABusca());
+    fireEvent.focus(screen.getByRole("searchbox", { name: "Buscar filme, série, jogo ou livro" }));
+
+    // Act
+    act(() => {
+      area.height = 800;
+      area.dispatchEvent(new Event("resize"));
+    });
+
+    // Assert
+    expect(container.querySelector(".aparelho")).not.toHaveAttribute("data-so-o-campo");
+  });
+
+  it("barraDeFitas_TecladoAbertoParaOutroCampoDaPagina_ABarraFicaComoEsta", () => {
+    // Arrange: a página do livro, por exemplo, tem o campo da página
+    navegacao.caminho = "/backlog/duna";
+    areaVisivel(500);
+
+    // Act
+    const { container } = render(barraComABusca());
+
+    // Assert
+    expect(container.querySelector(".aparelho")).not.toHaveAttribute("data-so-o-campo");
   });
 });

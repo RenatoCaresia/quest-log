@@ -8,6 +8,7 @@ import type { AcoesDoBacklog } from "@/lib/backlog/na-busca";
 import type { RespostaDaBusca } from "@/lib/busca/buscar";
 import type { PedirBusca } from "@/lib/busca/espera";
 import type { PedirEmAlta } from "@/lib/busca/useEmAlta";
+import { BuscaDoCelular, useBuscaDoCelular } from "../BuscaDoCelular";
 import { BUSCA_COM_14, BUSCA_DUNA } from "./resultados-de-teste";
 import { BuscarOTermoDoEndereco, TelaDeBusca } from "./TelaDeBusca";
 
@@ -327,5 +328,67 @@ describe("TelaDeBusca", () => {
     // Assert
     expect(screen.getByText("Não conseguimos buscar livros agora. Mostrando o resto.")).toBeInTheDocument();
     expect(screen.queryByText("Não achou o livro? Busque pelo título original ou pelo nome do autor.")).not.toBeInTheDocument();
+  });
+});
+
+/** Um pedaço da barra de fitas de mentira: digita no campo da barra, como a pessoa faria. */
+function DigitarNaBarra({ termo }: { termo: string }) {
+  const busca = useBuscaDoCelular();
+  return (
+    <button type="button" onClick={() => busca?.digitar(termo)}>
+      Digitar {termo} na barra
+    </button>
+  );
+}
+
+// Gherkin S2-02: no celular, quem busca é o campo da barra de fitas (14/12/2026).
+describe("TelaDeBusca, com o campo da barra do celular", () => {
+  it("telaDeBusca_ComABarraDoCelular_EscondeOCampoDaPagina", () => {
+    // Arrange
+    render(
+      <BuscaDoCelular>
+        <TelaDeBusca pedir={responde(BUSCA_DUNA)} pedirEmAlta={semEmAlta} acoes={backlogDeMentira()} />
+      </BuscaDoCelular>,
+    );
+
+    // Act
+    const campo = screen.getByRole("searchbox", { name: "Filme, série, jogo ou livro" });
+
+    // Assert: escondido em todas as larguras; ele ainda recebe o termo do ?q= no computador
+    expect(campo.closest("div.flex-col")).toHaveClass("hidden");
+  });
+
+  it("telaDeBusca_DigitouNaBarra_BuscaEMostraAsLinhas", async () => {
+    // Arrange
+    const pedir = responde(BUSCA_DUNA);
+    render(
+      <BuscaDoCelular>
+        <DigitarNaBarra termo="duna" />
+        <TelaDeBusca pedir={pedir} pedirEmAlta={semEmAlta} acoes={backlogDeMentira()} />
+      </BuscaDoCelular>,
+    );
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Digitar duna na barra" }));
+    const linhas = await fitasNaLista();
+
+    // Assert
+    expect(pedir).toHaveBeenCalledTimes(1);
+    expect(linhas).toHaveLength(4);
+  });
+
+  it("telaDeBusca_DentroDeOutraTela_ContinuaComOProprioCampo", () => {
+    // Arrange: o primeiro acesso não tem a barra de fitas
+    render(
+      <BuscaDoCelular>
+        <TelaDeBusca pedir={responde(BUSCA_DUNA)} pedirEmAlta={semEmAlta} acoes={backlogDeMentira()} dentroDeOutraTela />
+      </BuscaDoCelular>,
+    );
+
+    // Act
+    const campo = screen.getByRole("searchbox", { name: "Filme, série, jogo ou livro" });
+
+    // Assert
+    expect(campo.closest("div.flex-col")).not.toHaveClass("hidden");
   });
 });
