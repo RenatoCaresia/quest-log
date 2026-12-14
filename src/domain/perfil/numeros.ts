@@ -47,3 +47,22 @@ export function numerosDoPerfil(itens: readonly ItemDoPerfil[], relogio: Relogio
     status: Object.fromEntries(STATUS.map((status) => [status, doStatus(status)])) as Record<StatusDoItem, number>,
   };
 }
+
+/** As páginas lidas e os episódios vistos de um período. */
+export type ProgressoLido = { paginas: number; episodios: number };
+
+/**
+ * Os anos que o desde sempre soma: do ano em que a conta foi criada até o de hoje, no fuso de
+ * quem usa (decidido em 14/12/2026, em docs/regras-do-jogo.md).
+ */
+export function anosDaConta(criadaEm: Date, relogio: Relogio): number[] {
+  void criadaEm;
+  void relogio;
+  return [];
+}
+
+/** As páginas e os episódios desde sempre: a soma dos anos da conta. */
+export function progressoDesdeSempre(porAno: readonly ProgressoLido[]): ProgressoLido {
+  void porAno;
+  return { paginas: 0, episodios: 0 };
+}

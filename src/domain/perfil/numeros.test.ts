@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mediaDasNotas, numerosDoPerfil, type ItemDoPerfil } from "./numeros";
+import { anosDaConta, mediaDasNotas, numerosDoPerfil, progressoDesdeSempre, type ItemDoPerfil } from "./numeros";
 
 /** n notas de 3,5 estrelas (7) e m de 4 estrelas (8), como o banco guarda. */
 const notas = (n: number, m: number) => [...Array<number>(n).fill(7), ...Array<number>(m).fill(8)];
@@ -157,5 +157,52 @@ describe("numerosDoPerfil", () => {
 
     // Assert
     expect(numeros.midias.livro).toEqual({ noBacklog: 1, concluidos: 0, concluidosNoAno: 0, media: null });
+  });
+});
+
+describe("anosDaConta", () => {
+  // Valores-limite da virada do ano em São Paulo (UTC−3), e uma conta de dois anos atrás.
+  it.each([
+    ["2026-01-01T02:59:59Z", [2025, 2026]],
+    ["2026-01-01T03:00:00Z", [2026]],
+    ["2026-01-01T03:00:01Z", [2026]],
+    ["2024-07-01T12:00:00Z", [2024, 2025, 2026]],
+    ["2026-12-14T17:59:59Z", [2026]],
+  ])("anosDaConta_CriadaEm%s_Anos%j", (criadaEm, esperados) => {
+    // Arrange
+    const criada = new Date(criadaEm);
+
+    // Act
+    const anos = anosDaConta(criada, HOJE);
+
+    // Assert
+    expect(anos).toEqual(esperados);
+  });
+});
+
+describe("progressoDesdeSempre", () => {
+  it("progressoDesdeSempre_DoisAnos_SomaOsAnos", () => {
+    // Arrange: o cenário "As páginas lidas e os episódios vistos"
+    const porAno = [
+      { paginas: 570, episodios: 56 },
+      { paginas: 1830, episodios: 64 },
+    ];
+
+    // Act
+    const desdeSempre = progressoDesdeSempre(porAno);
+
+    // Assert
+    expect(desdeSempre).toEqual({ paginas: 2400, episodios: 120 });
+  });
+
+  it("progressoDesdeSempre_NenhumAno_Zero", () => {
+    // Arrange
+    const porAno: { paginas: number; episodios: number }[] = [];
+
+    // Act
+    const desdeSempre = progressoDesdeSempre(porAno);
+
+    // Assert
+    expect(desdeSempre).toEqual({ paginas: 0, episodios: 0 });
   });
 });
