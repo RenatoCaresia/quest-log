@@ -57,8 +57,9 @@ export type ProgressoLido = { paginas: number; episodios: number };
  */
 export function anosDaConta(criadaEm: Date, relogio: Relogio): number[] {
   const anoNoFuso = (instante: Date) => Number(diaNoFuso(instante, relogio.fuso).slice(0, 4));
-  const primeiro = anoNoFuso(criadaEm);
   const hoje = anoNoFuso(relogio.agora);
+  // O relógio do servidor pode estar uns segundos atrás do Supabase: o ano de hoje sempre conta.
+  const primeiro = Math.min(anoNoFuso(criadaEm), hoje);
   return Array.from({ length: hoje - primeiro + 1 }, (_, indice) => primeiro + indice);
 }
 
