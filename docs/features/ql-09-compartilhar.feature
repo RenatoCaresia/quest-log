@@ -74,14 +74,14 @@ Funcionalidade: Compartilhar uma conclusão nos stories
       Então vejo "Não deu para gerar o card agora. Tente de novo."
       E o botão volta a funcionar
 
-  Regra: o card mostra a conclusão, sem XP, porque quem vê o story não usa o app
+  Regra: o card mostra só a conclusão, sem a parte de jogo, porque quem vê o story não usa o app
 
     Cenário: O card de um filme com capa e nota
       Dado que concluí Interestelar com a nota 4,5
       Quando gero o card
       Então vejo uma imagem vertical de 1080 × 1920
       E vejo, de cima para baixo, o logo do Quest Log, a capa, "Filme concluído" na cor dos filmes, "Interestelar" e 4 estrelas e meia
-      E não vejo XP, nível, nem o nome de quem compartilha
+      E não vejo XP, nível, conquista, nem o nome de quem compartilha
 
     Esquema do Cenário: O selo de cada mídia
       Dado que concluí um <midia>
@@ -122,29 +122,6 @@ Funcionalidade: Compartilhar uma conclusão nos stories
       Dado que concluí "Star Wars: Episódio V – O Império Contra-Ataca"
       Quando gero o card
       Então o título quebra em até 3 linhas, e o que passar termina em "…"
-
-  Regra: a conquista que a conclusão desbloqueou entra no card só logo depois de concluir
-
-    Cenário: Compartilhar logo depois da conclusão que desbloqueou uma conquista
-      Dado que tenho 9 filmes concluídos
-      Quando concluo Interestelar e toco em "Compartilhar nos stories" no resultado
-      Então o card mostra "Conquista desbloqueada", "Cinéfilo I" e "Concluir 10 filmes"
-
-    Cenário: A conclusão que desbloqueou duas conquistas
-      Dado que a conclusão de Interestelar, o 10º filme e o 3º item em 7 dias, desbloqueou o Maratonista e o Cinéfilo I
-      Quando compartilho logo depois de concluir
-      Então o card mostra só o Cinéfilo I, a última na ordem das regras do jogo
-
-    Cenário: Compartilhar depois, de uma ficha aberta de novo
-      Dado que a conclusão de Interestelar desbloqueou o Cinéfilo I
-      E que saí da ficha
-      Quando abro a ficha de novo e compartilho
-      Então o card não mostra conquista
-
-    Cenário: A conclusão sem conquista
-      Dado que a conclusão de Interestelar não desbloqueou nenhuma conquista
-      Quando compartilho logo depois de concluir
-      Então o card não mostra conquista
 
   Regra: só eu gero o card dos meus itens
 
