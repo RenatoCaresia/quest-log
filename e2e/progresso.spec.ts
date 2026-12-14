@@ -211,3 +211,32 @@ test("progresso: a série mostra o último visto, marca o próximo, desfaz, corr
     await semViolacoes(page);
   });
 });
+
+// Achado na revisão do P6, em 09/12/2026: num celular de 360 px, o campo da página passava da caixa
+// do progresso e alargava a tela para o lado.
+test("progresso: num celular de 360 px, os campos do livro cabem na caixa e a tela não rola para o lado", async ({ page }) => {
+  test.slow();
+  await page.setViewportSize({ width: 360, height: 800 });
+  await contaComOsItens(page, [DUNA]);
+  await page.goto(`/backlog/${DUNA.id}`);
+  await esperarGravar(page, () => mudarStatusPara(page, "Lendo"));
+
+  /** Quantos px cada campo passa da caixa, e quanto a tela rola para o lado. */
+  async function sobras() {
+    const caixa = (await doLivro(page).boundingBox())!;
+    const campos = await doLivro(page).locator("input").evaluateAll((entradas) => entradas.map((entrada) => entrada.getBoundingClientRect().right));
+    const tela = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    return { campos: campos.map((direita) => Math.max(0, Math.round(direita - (caixa.x + caixa.width)))), tela };
+  }
+
+  await test.step("só a página", async () => {
+    await expect(doLivro(page).getByLabel(PAGINA)).toBeVisible();
+    expect(await sobras()).toEqual({ campos: [0], tela: 0 });
+  });
+
+  await test.step("com o total aberto para corrigir", async () => {
+    await doLivro(page).getByRole("button", { name: "Corrigir total de páginas" }).click();
+    await expect(doLivro(page).getByLabel("Total de páginas")).toBeVisible();
+    expect(await sobras()).toEqual({ campos: [0, 0], tela: 0 });
+  });
+});
