@@ -47,3 +47,16 @@ export function teclaTravada(caminho: string, apertada: TeclaApertada | null): T
   const tela = telaDaRota(caminho);
   return tela !== null && TECLAS.includes(tela) ? tela : null;
 }
+
+/** A altura do campo de busca da barra do celular, com a margem, quando está todo à vista. */
+export const ALTURA_DO_CAMPO = 56;
+
+/** Quanto do campo fica à vista ao arrastar a linha: começa onde estava e segue o dedo. */
+export function campoArrastado(comeco: number, paraCima: number): number {
+  return comeco;
+}
+
+/** Ao soltar a linha no meio do caminho, o campo termina de abrir? */
+export function campoAbreAoSoltar(aVista: number): boolean {
+  return false;
+}

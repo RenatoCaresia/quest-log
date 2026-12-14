@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FITAS, fitaEmbaixoDoDedo, teclaTravada, telaDaRota, virouArrasto } from "./barra";
+import { ALTURA_DO_CAMPO, campoAbreAoSoltar, campoArrastado, FITAS, fitaEmbaixoDoDedo, teclaTravada, telaDaRota, virouArrasto } from "./barra";
 
 describe("telaDaRota", () => {
   it("telaDaRota_Inicio_FitaDoInicio", () => {
@@ -239,5 +239,43 @@ describe("teclaTravada", () => {
 
     // Assert
     expect(tecla).toBe(esperada);
+  });
+});
+
+// Gherkin: "Arrastar a linha para cima", "Arrastar a linha para baixo" e "Soltar a linha no meio
+// do caminho" (14/12/2026). O campo tem ALTURA_DO_CAMPO px quando está todo à vista.
+describe("campoArrastado", () => {
+  // Para cima, o campo aparece junto com o dedo; para baixo, ele se esconde; nunca passa dos
+  // limites, mesmo com o dedo indo além.
+  it.each([
+    [0, 20, 20],
+    [0, -10, 0],
+    [0, 100, ALTURA_DO_CAMPO],
+    [ALTURA_DO_CAMPO, -20, ALTURA_DO_CAMPO - 20],
+    [ALTURA_DO_CAMPO, 10, ALTURA_DO_CAMPO],
+    [ALTURA_DO_CAMPO, -100, 0],
+  ])("campoArrastado_ComecouCom%ipxEMoveu%ipxParaCima_%ipxAVista", (comeco, paraCima, esperado) => {
+    // Act
+    const aVista = campoArrastado(comeco, paraCima);
+
+    // Assert
+    expect(aVista).toBe(esperado);
+  });
+});
+
+describe("campoAbreAoSoltar", () => {
+  // Valores-limite na metade do campo: um abaixo fecha, a metade exata e um acima abrem.
+  it.each([
+    [0, false],
+    [ALTURA_DO_CAMPO / 2 - 1, false],
+    [ALTURA_DO_CAMPO / 2, true],
+    [ALTURA_DO_CAMPO / 2 + 1, true],
+    [ALTURA_DO_CAMPO, true],
+  ])("campoAbreAoSoltar_Com%ipxAVista_%s", (aVista, esperado) => {
+    // Act
+    const abre = campoAbreAoSoltar(aVista);
+
+    // Assert
+    expect(abre).toBe(esperado);
   });
 });
