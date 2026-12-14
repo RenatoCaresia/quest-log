@@ -17,6 +17,8 @@ export type EstrelasDoCard = { cheias: number; meia: boolean; apagadas: number }
  * meia. Sem nota, null, e o card fica sem estrelas.
  */
 export function estrelasDoCard(nota: number | null): EstrelasDoCard | null {
-  void nota;
-  return null;
+  if (nota === null) return null;
+  const cheias = Math.floor(nota / 2);
+  const meia = nota % 2 === 1;
+  return { cheias, meia, apagadas: 5 - cheias - (meia ? 1 : 0) };
 }
