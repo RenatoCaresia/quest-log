@@ -1,5 +1,6 @@
 # language: pt
 # Critérios da S2-02, escritos com o Renato em 03/12/2026. As teclas do computador, em 04/12/2026.
+# No celular, as quatro fitas e a linha da busca, em 14/12/2026.
 
 Funcionalidade: Barra do app no celular e no computador
   Como pessoa que usa o Quest Log no celular e no computador
@@ -28,20 +29,31 @@ Funcionalidade: Barra do app no celular e no computador
 
   Regra: no celular, a fita da tela atual fica inserida no aparelho
 
+    # Desde 14/12/2026, são quatro fitas: a Busca saiu da fileira e virou a linha em cima dela.
+    Cenário: As fitas do celular
+      Dado que estou no celular
+      Então a barra tem quatro fitas: Início, Backlog, Quests e Perfil
+      E em cima delas fica a linha da busca
+
     Esquema do Cenário: Fita inserida em cada tela
       Dado que estou no celular
       Quando abro <página>
       Então a fita "<fita>" fica inserida e marcada como a página atual
-      E as outras quatro fitas ficam fora do aparelho
+      E as outras três fitas ficam fora do aparelho
 
       Exemplos:
         | página                         | fita    |
         | o Início                       | Início  |
         | o Backlog                      | Backlog |
-        | a Busca                        | Busca   |
         | Quests                         | Quests  |
         | o Perfil                       | Perfil  |
         | uma página dentro do Backlog   | Backlog |
+
+    Cenário: Nenhuma fita inserida na Busca
+      Dado que estou no celular
+      Quando abro a Busca
+      Então as quatro fitas ficam fora do aparelho
+      E o campo de busca fica aberto e destacado, marcado como a página atual
 
     Cenário: Trocar de tela escolhendo uma fita
       Dado que estou no Início, no celular
@@ -66,11 +78,115 @@ Funcionalidade: Barra do app no celular e no computador
       Quando arrasto o dedo pela barra e solto em cima da fita do Início
       Então continuo no Início
 
+    Cenário: As fitas nunca encostam uma na outra
+      Dado que estou no celular, numa tela de 360 a 412 px de largura
+      Então sobra um vão de pelo menos 4 px entre uma fita e a outra
+
     @manual
     Cenário: Vibração no Android
       Dado que estou num celular Android
       Quando arrasto o dedo pela barra
       Então o celular vibra de leve a cada fita que o dedo atravessa
+
+  # Decidida com o Renato em 14/12/2026, a partir dos protótipos da página Explorações.
+  Regra: no celular, a busca fica escondida numa linha em cima das fitas
+
+    Cenário: A linha fechada
+      Dado que estou no Início, no celular
+      Então vejo em cima das fitas só uma linha curta, com uma lupa ao lado
+      E o campo de busca fica escondido
+
+    Cenário: Tocar na linha mostra o campo
+      Dado que estou no Início, no celular
+      Quando toco na linha
+      Então o campo "Buscar filme, série, jogo ou livro" aparece inteiro, em cima das fitas
+      E o teclado continua fechado até eu tocar no campo
+      E continuo no Início
+
+    Cenário: Tocar na linha de novo esconde o campo
+      Dado que estou no Início, no celular, com o campo de busca aberto
+      Quando toco na linha
+      Então o campo se esconde
+
+    Cenário: Arrastar a linha para cima
+      Dado que estou no Início, no celular
+      Quando aperto a linha e arrasto o dedo para cima
+      Então o campo vai aparecendo junto com o dedo
+
+    Cenário: Arrastar a linha para baixo
+      Dado que estou no Início, no celular, com o campo de busca aberto
+      Quando aperto a linha e arrasto o dedo para baixo
+      Então o campo vai se escondendo junto com o dedo
+
+    Esquema do Cenário: Soltar a linha no meio do caminho
+      Dado que estou no Início, no celular
+      Quando arrasto a linha e solto com <quanto> do campo à vista
+      Então o campo <resultado>
+
+      Exemplos:
+        | quanto                 | resultado              |
+        | menos da metade        | volta a se esconder    |
+        | exatamente a metade    | termina de aparecer    |
+        | mais da metade         | termina de aparecer    |
+
+    Esquema do Cenário: Toque ou arrasto na linha
+      Dado que estou no Início, no celular
+      Quando aperto a linha, movo o dedo <distância> e solto
+      Então <resultado>
+
+      Exemplos:
+        | distância | resultado                                     |
+        | 7 px      | conta como um toque, e o campo aparece        |
+        | 8 px      | conta como arrasto, e o campo segue o dedo    |
+        | 9 px      | conta como arrasto, e o campo segue o dedo    |
+
+    Cenário: Tocar no campo abre a Busca
+      Dado que estou no Backlog, no celular, com o campo de busca aberto
+      Quando toco no campo
+      Então a tela da Busca abre
+      E o teclado sobe, com o cursor no campo
+      E o que eu digitar busca como na Busca de hoje
+
+    Cenário: Na Busca, o campo fica sempre aberto
+      Dado que estou na Busca, no celular
+      Então o campo de busca fica aberto, em cima das fitas
+      E tocar ou arrastar a linha não esconde o campo
+      E a página da Busca não tem outro campo de busca, só o título
+
+    Cenário: Com o teclado aberto, só o campo fica em cima dele
+      Dado que estou na Busca, no celular
+      Quando o teclado está aberto
+      Então só o campo de busca fica em cima do teclado
+      E as fitas se escondem
+      E as fitas voltam quando o teclado fecha
+
+    Cenário: Escolher uma fita esconde o campo
+      Dado que estou no Backlog, no celular, com o campo de busca aberto
+      Quando escolho a fita de Quests
+      Então o campo se esconde
+      E a tela de Quests abre
+
+    Cenário: Sair da Busca limpa o campo
+      Dado que busquei "duna" no celular
+      Quando escolho a fita do Início
+      E depois toco no campo de busca de novo
+      Então o campo começa vazio
+      E a Busca mostra o que está em alta
+
+    Cenário: A linha é fácil de acertar com o dedo
+      Dado que estou no celular
+      Então a linha responde ao toque numa faixa de pelo menos 44 px de altura, mesmo parecendo fina
+
+    Cenário: A linha com o leitor de tela
+      Dado que estou no celular, com o leitor de tela
+      Quando chego à linha
+      Então ela é anunciada como o botão "Mostrar a busca", fechado
+      E com o campo aberto, como "Esconder a busca", aberto
+
+    Cenário: A linha com o reduzir movimento
+      Dado que pedi ao sistema para reduzir movimento
+      Quando toco na linha
+      Então o campo aparece sem deslizar
 
   # Desde 04/12/2026: as lombadas viraram as teclas de um deck de fita (opção B, escolhida pelo Renato).
   Regra: no computador, Início, Backlog e Quests são teclas de um deck de fita
@@ -120,7 +236,7 @@ Funcionalidade: Barra do app no celular e no computador
 
     Cenário: Sair no celular
       Dado que estou no celular
-      Então a barra tem só Início, Backlog, Busca, Quests e Perfil
+      Então a barra tem só as fitas de Início, Backlog, Quests e Perfil e a linha da busca
       E o botão de sair fica na tela do Perfil
 
     Cenário: Sair no computador
@@ -160,3 +276,4 @@ Funcionalidade: Barra do app no celular e no computador
     Cenário: Alvos de toque
       Dado que estou no celular
       Então cada fita ocupa pelo menos 44 por 44 px
+      E o campo de busca tem pelo menos 44 px de altura
