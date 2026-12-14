@@ -1,6 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { contaComOsItens, esperarGravar, esperarOEfeitoDaFita, esperarOTitulo, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
+import {
+  concluirPelaFicha,
+  contaComOsItens,
+  esperarGravar,
+  esperarOEfeitoDaFita,
+  esperarOTitulo,
+  mudarStatusPara,
+  type ItemDaBuscaFalsa,
+} from "./apoio/backlog";
 
 // Concluir e avaliar pela ficha: docs/features/ql-04-concluir-e-avaliar.feature. A tarefa
 // principal: "Terminei um filme, quero dar nota 4,5 e encontrá-lo novamente na estante". A busca
@@ -362,6 +370,55 @@ test("concluir: no celular, a Sua nota fica abaixo da capa, e cada meia estrela 
     const suaNoComputador = await nota(page).boundingBox();
     if (!capaNoComputador || !suaNoComputador) throw new Error("A ficha não apareceu inteira.");
     expect(suaNoComputador.x).toBeGreaterThanOrEqual(capaNoComputador.x + capaNoComputador.width);
+  });
+
+  await test.step("sem problemas de acessibilidade", async () => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await semViolacoes(page);
+  });
+});
+
+test("concluir: no celular, logo depois de concluir, o resultado, a nota, o card e o Mudar status ficam abaixo da capa, com a largura toda", async ({ page }) => {
+  // Achado da revisão das jornadas novas (14/12/2026, docs/revisao-integrada.md): o resultado e o
+  // botão do card ficavam na coluna estreita ao lado da capa, e a quest completada quebrava em 6 linhas.
+  test.slow();
+  await page.setViewportSize({ width: 360, height: 780 });
+  await matrixAssistindo(page);
+  const ficha = page.getByRole("article");
+  const caixa = async (alvo: Locator) => {
+    const medida = await alvo.boundingBox();
+    if (!medida) throw new Error("A ficha não apareceu inteira.");
+    return medida;
+  };
+  const capa = await caixa(ficha.locator(".pagina-do-item-capa"));
+
+  await test.step("em andamento, o Marcar como assistido continua na coluna ao lado da capa", async () => {
+    const marcar = await caixa(page.getByRole("button", { name: "Marcar como assistido", exact: true }));
+    expect(marcar.x).toBeGreaterThanOrEqual(capa.x + capa.width);
+  });
+
+  await test.step("concluído, cada parte começa na margem da ficha, abaixo da capa", async () => {
+    await esperarGravar(page, () => concluirPelaFicha(page, "Marcar como assistido"));
+    const fichaInteira = await caixa(ficha);
+    const partes = {
+      resultado: page.locator(".resultado-de-concluir"),
+      nota: nota(page),
+      card: page.getByRole("button", { name: "Compartilhar nos stories", exact: true }),
+      status: page.getByRole("button", { name: "Mudar status" }),
+    };
+    for (const [nome, parte] of Object.entries(partes)) {
+      const medida = await caixa(parte);
+      expect(medida.y, nome).toBeGreaterThanOrEqual(capa.y + capa.height);
+      expect(medida.x, nome).toBeCloseTo(fichaInteira.x, 0);
+    }
+    expect((await caixa(partes.resultado)).width).toBeCloseTo(fichaInteira.width, 0);
+  });
+
+  await test.step("no computador, o resultado continua na coluna ao lado da capa", async () => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const capaNoComputador = await caixa(ficha.locator(".pagina-do-item-capa"));
+    const resultado = await caixa(page.locator(".resultado-de-concluir"));
+    expect(resultado.x).toBeGreaterThanOrEqual(capaNoComputador.x + capaNoComputador.width);
   });
 
   await test.step("sem problemas de acessibilidade", async () => {
