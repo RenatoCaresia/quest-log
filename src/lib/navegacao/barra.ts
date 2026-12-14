@@ -15,6 +15,9 @@ export function telaDaRota(caminho: string): Tela | null {
  * A fita embaixo do dedo, de 0 (Início) a 4 (Perfil), quando ele arrasta pela barra.
  * As cinco fitas dividem a largura da barra em partes iguais.
  */
+/** As fitas do celular, da esquerda para a direita. Desde 14/12/2026, a Busca é a linha em cima delas. */
+export const FITAS: readonly Tela[] = TELAS;
+
 export function fitaEmbaixoDoDedo(x: number, largura: number): number {
   const fita = Math.floor(x / (largura / TELAS.length));
   return Math.min(TELAS.length - 1, Math.max(0, fita));

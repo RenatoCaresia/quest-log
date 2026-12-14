@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fitaEmbaixoDoDedo, teclaTravada, telaDaRota, virouArrasto } from "./barra";
+import { FITAS, fitaEmbaixoDoDedo, teclaTravada, telaDaRota, virouArrasto } from "./barra";
 
 describe("telaDaRota", () => {
   it("telaDaRota_Inicio_FitaDoInicio", () => {
@@ -56,68 +56,69 @@ describe("telaDaRota", () => {
   });
 });
 
+// Desde 14/12/2026, a barra do celular tem quatro fitas: Início, Backlog, Quests e Perfil.
 describe("fitaEmbaixoDoDedo", () => {
-  it("fitaEmbaixoDoDedo_ComecoDaBarra_PrimeiraFita", () => {
-    // Arrange: uma barra de 365 px, com 73 px para cada fita
+  it("fitaEmbaixoDoDedo_ComecoDaBarra_FitaDoInicio", () => {
+    // Arrange: uma barra de 364 px, com 91 px para cada fita
     const x = 0;
-    const largura = 365;
+    const largura = 364;
 
     // Act
     const fita = fitaEmbaixoDoDedo(x, largura);
 
     // Assert
-    expect(fita).toBe(0);
+    expect(FITAS[fita]).toBe("inicio");
   });
 
-  it("fitaEmbaixoDoDedo_ComecoDaSegundaFita_SegundaFita", () => {
-    // Arrange: 73 px é exatamente onde a segunda fita começa
-    const x = 73;
-    const largura = 365;
+  it("fitaEmbaixoDoDedo_ComecoDaTerceiraFita_FitaDeQuests", () => {
+    // Arrange: 182 px é exatamente onde a terceira fita começa, e a Busca não é mais uma fita
+    const x = 182;
+    const largura = 364;
 
     // Act
     const fita = fitaEmbaixoDoDedo(x, largura);
 
     // Assert
-    expect(fita).toBe(1);
+    expect(FITAS[fita]).toBe("quests");
   });
 
-  // Valores-limite na divisa entre a primeira e a segunda fita (73 px numa barra de 365 px)
+  // Valores-limite na divisa entre a primeira e a segunda fita (91 px numa barra de 364 px)
   // e no fim da barra.
   it.each([
-    [72.9, 0],
-    [73, 1],
-    [73.1, 1],
-    [364.9, 4],
-  ])("fitaEmbaixoDoDedo_Em%spx_Fita%i", (x, esperada) => {
+    [90.9, "inicio"],
+    [91, "backlog"],
+    [91.1, "backlog"],
+    [363.9, "perfil"],
+  ])("fitaEmbaixoDoDedo_Em%spx_%s", (x, esperada) => {
     // Act
-    const fita = fitaEmbaixoDoDedo(x, 365);
+    const fita = fitaEmbaixoDoDedo(x, 364);
 
     // Assert
-    expect(fita).toBe(esperada);
+    expect(FITAS[fita]).toBe(esperada);
   });
 
-  it("fitaEmbaixoDoDedo_DedoAlemDoFim_UltimaFita", () => {
+  it("fitaEmbaixoDoDedo_DedoAlemDoFim_FitaDoPerfil", () => {
     // Arrange: o dedo pode sair da barra pela direita enquanto arrasta
     const x = 380;
-    const largura = 365;
+    const largura = 364;
 
     // Act
     const fita = fitaEmbaixoDoDedo(x, largura);
 
     // Assert
-    expect(fita).toBe(4);
+    expect(FITAS[fita]).toBe("perfil");
   });
 
-  it("fitaEmbaixoDoDedo_DedoAntesDoComeco_PrimeiraFita", () => {
+  it("fitaEmbaixoDoDedo_DedoAntesDoComeco_FitaDoInicio", () => {
     // Arrange: o dedo pode sair da barra pela esquerda enquanto arrasta
     const x = -12;
-    const largura = 365;
+    const largura = 364;
 
     // Act
     const fita = fitaEmbaixoDoDedo(x, largura);
 
     // Assert
-    expect(fita).toBe(0);
+    expect(FITAS[fita]).toBe("inicio");
   });
 });
 
