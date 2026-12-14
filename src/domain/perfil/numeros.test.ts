@@ -168,6 +168,8 @@ describe("anosDaConta", () => {
     ["2026-01-01T03:00:01Z", [2026]],
     ["2024-07-01T12:00:00Z", [2024, 2025, 2026]],
     ["2026-12-14T17:59:59Z", [2026]],
+    // O relógio do servidor uns segundos atrás do Supabase na virada do ano: o ano de hoje fica.
+    ["2027-01-01T03:00:05Z", [2026]],
   ])("anosDaConta_CriadaEm%s_Anos%j", (criadaEm, esperados) => {
     // Arrange
     const criada = new Date(criadaEm);
