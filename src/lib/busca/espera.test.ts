@@ -201,4 +201,20 @@ describe("criarBuscaComEspera", () => {
     // Assert: a busca cancelada não conta como feita
     expect(vi.mocked(pedir).mock.calls.length).toBe(1);
   });
+
+  // Bug visto no ponta a ponta em 14/12/2026: o Next guarda a Busca escondida com a lista na tela;
+  // na volta, com o campo da barra limpo, a tela continuava com a lista antiga.
+  it("parar_DepoisDeUmaRespostaApagaOCampo_VoltaACurta", async () => {
+    // Arrange
+    const { busca, estados, avancar } = montar();
+    busca.digitar("duna");
+    await avancar(300);
+    busca.parar();
+
+    // Act
+    busca.digitar("");
+
+    // Assert
+    expect(estados.at(-1)).toEqual({ fase: "curta" });
+  });
 });

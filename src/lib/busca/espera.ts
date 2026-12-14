@@ -32,7 +32,9 @@ export type OpcoesDaBusca = {
 export function criarBuscaComEspera({ pedir, aoMudar, agendar = agendarDeVerdade }: OpcoesDaBusca) {
   let cancelarEspera = () => {};
   let pedidoNoAr = new AbortController();
-  let ultimoTermo = "";
+  // O termo da busca feita ou a caminho. Depois de parar, nenhum: qualquer termo, até o vazio,
+  // conta como novo, para a tela não ficar com o que mostrava antes de parar.
+  let ultimoTermo: string | null = "";
 
   async function buscarAgora(termo: string) {
     const pedido = new AbortController();
@@ -61,7 +63,7 @@ export function criarBuscaComEspera({ pedir, aoMudar, agendar = agendarDeVerdade
         return;
       }
       ultimoTermo = limpo;
-      cancelarEspera = agendar(() => void buscarAgora(ultimoTermo), ESPERA);
+      cancelarEspera = agendar(() => void buscarAgora(limpo), ESPERA);
     },
     /** Depois de uma falha: a pessoa já parou de digitar, então não espera os 300 ms. */
     tentarDeNovo() {
@@ -71,7 +73,7 @@ export function criarBuscaComEspera({ pedir, aoMudar, agendar = agendarDeVerdade
     parar() {
       cancelarEspera();
       pedidoNoAr.abort();
-      ultimoTermo = "";
+      ultimoTermo = null;
     },
   };
 }

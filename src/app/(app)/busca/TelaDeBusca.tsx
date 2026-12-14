@@ -16,6 +16,7 @@ import {
 } from "@/lib/busca/tela";
 import { useBusca } from "@/lib/busca/useBusca";
 import { useEmAlta, type PedirEmAlta } from "@/lib/busca/useEmAlta";
+import { useBuscaDoCelular } from "../BuscaDoCelular";
 import { AvisoDoBacklog } from "./AvisoDoBacklog";
 import { EmAlta } from "./EmAlta";
 import { ListaDeFitas } from "./ListaDeFitas";
@@ -82,6 +83,19 @@ export function TelaDeBusca({
   const backlog = useBacklogDaBusca(acoes);
   const idDaDica = useId();
   const campo = useRef<HTMLInputElement>(null);
+  // No celular, quem busca é o campo da barra de fitas (S2-02, 14/12/2026). No primeiro acesso,
+  // que não tem a barra, a tela continua com o campo dela.
+  const contextoDoCelular = useBuscaDoCelular();
+  const buscaDoCelular = dentroDeOutraTela ? null : contextoDoCelular;
+  const termoDaBarra = buscaDoCelular?.termo ?? "";
+  const ultimoTermoDaBarra = useRef("");
+
+  useEffect(() => {
+    if (termoDaBarra === ultimoTermoDaBarra.current) return;
+    ultimoTermoDaBarra.current = termoDaBarra;
+    setFiltro(null);
+    digitar(termoDaBarra);
+  }, [digitar, termoDaBarra]);
 
   // Num celular mais lento, dá para digitar antes de o JavaScript carregar: o texto fica no
   // campo, mas ninguém ouviu. Quando a tela carrega, ela busca o que já estiver lá.
@@ -120,8 +134,9 @@ export function TelaDeBusca({
         </h1>
       )}
 
-      {/* No computador, quem busca é o campo da estante, lá em cima (menos dentro de outra tela). */}
-      <div className={`flex flex-col gap-2 ${dentroDeOutraTela ? "" : "md:hidden"}`}>
+      {/* No computador, quem busca é o campo da estante, lá em cima, e no celular, o da barra de
+          fitas. Dentro de outra tela, o campo é este. Escondido, ele ainda recebe o termo do ?q=. */}
+      <div className={`flex flex-col gap-2 ${dentroDeOutraTela ? "" : buscaDoCelular ? "hidden" : "md:hidden"}`}>
         <label htmlFor="campo-da-tela-de-busca" className="text-xs font-bold tracking-[3px] text-texto-2 uppercase">
           Filme, série, jogo ou livro
         </label>
@@ -147,6 +162,14 @@ export function TelaDeBusca({
           A busca começa a partir de 2 letras.
         </span>
       </div>
+
+      {/* Com o campo da barra do celular, a dica fica aqui, à vista. O leitor de tela já a lê junto
+          com o campo da barra, então aqui ela não é lida de novo. */}
+      {buscaDoCelular && estado.fase === "curta" && (
+        <p aria-hidden="true" className="m-0 text-detalhe text-texto-2 md:hidden">
+          A busca começa a partir de 2 letras.
+        </p>
+      )}
 
       {/* O leitor de tela anuncia quantas fitas vieram, cada vez que uma busca termina. */}
       <span role="status" className="sr-only">
