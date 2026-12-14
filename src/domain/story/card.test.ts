@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { conquistaDoCard } from "./card";
+import { conquistaDoCard, estrelasDoCard } from "./card";
 
 // "A conquista que a conclusão desbloqueou entra no card" em docs/features/ql-09-compartilhar.feature.
 describe("conquistaDoCard", () => {
@@ -26,5 +26,16 @@ describe("conquistaDoCard", () => {
 
     // Assert
     expect(conquista).toBe(esperada);
+  });
+});
+
+// "As estrelas da nota" em docs/features/ql-09-compartilhar.feature.
+describe("estrelasDoCard", () => {
+  it("estrelasDoCard_Nota9_QuatroEstrelasEMeia", () => {
+    // Act
+    const estrelas = estrelasDoCard(9);
+
+    // Assert
+    expect(estrelas).toEqual({ cheias: 4, meia: true, apagadas: 0 });
   });
 });

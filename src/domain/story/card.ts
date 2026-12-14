@@ -8,3 +8,15 @@ import { CONQUISTAS, type Conquista } from "@/domain/conquistas/conquistas";
 export function conquistaDoCard(desbloqueadas: readonly Conquista[]): Conquista | null {
   return CONQUISTAS.findLast((conquista) => desbloqueadas.includes(conquista)) ?? null;
 }
+
+/** As cinco estrelas do card: as acesas, a meia (se houver) e as apagadas. */
+export type EstrelasDoCard = { cheias: number; meia: boolean; apagadas: number };
+
+/**
+ * As estrelas da nota no card, que é guardada em meias estrelas, de 1 a 10: 9 são 4 estrelas e
+ * meia. Sem nota, null, e o card fica sem estrelas.
+ */
+export function estrelasDoCard(nota: number | null): EstrelasDoCard | null {
+  void nota;
+  return null;
+}
