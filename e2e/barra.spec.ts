@@ -5,9 +5,12 @@ import { criarContaConfirmada } from "./apoio/conta";
 // A barra do app no navegador de verdade: docs/features/s2-02-barra-do-app.feature.
 const CELULAR = { width: 390, height: 844 };
 
+/** O campo de busca da barra do celular todo à vista: o ALTURA_DO_CAMPO de src/lib/navegacao/barra.ts. */
+const ALTURA_DO_CAMPO = 56;
+
 type Carretel = { fita: string; lado: "esquerda" | "direita"; animacao: string; estado: string; angulo: number };
 
-/** Os dez carretéis da barra: a fita, o lado, a animação do disco, se ela roda e o ângulo dele agora. */
+/** Os oito carretéis da barra: a fita, o lado, a animação do disco, se ela roda e o ângulo dele agora. */
 function carreteis(page: Page): Promise<Carretel[]> {
   return page.locator("nav[aria-label=Principal] .fita-link").evaluateAll((links) =>
     links.flatMap((link) =>
@@ -83,10 +86,10 @@ test("barra: no celular, tocar e arrastar trocam de tela", async ({ page }) => {
     await expect(page).toHaveURL(/\/quests$/);
   });
 
-  await test.step("com o teclado, a fita da Busca abre com o Enter", async () => {
-    await barra.getByRole("link", { name: "Busca" }).focus();
+  await test.step("com o teclado, a fita do Início abre com o Enter", async () => {
+    await barra.getByRole("link", { name: "Início" }).focus();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/busca$/);
+    await expect(page).toHaveURL(/\/inicio$/);
   });
 
   await test.step("o Sair fica na tela do Perfil", async () => {
@@ -186,6 +189,11 @@ test("barra: quem pede menos movimento troca de tela sem o efeito", async ({ pag
   await expect(page).toHaveURL(/\/backlog$/);
   await expect(page.locator(".osd-play")).toBeHidden();
   await expect(page.locator(".faixa-de-tracking")).toBeHidden();
+
+  // O campo de busca aparece sem deslizar.
+  await page.getByRole("button", { name: "Mostrar a busca" }).click();
+  expect(await page.locator(".gaveta-da-busca").evaluate((gaveta) => getComputedStyle(gaveta).transitionDuration)).toBe("0s");
+  await expect.poll(() => alturaDoCampo(page)).toBe(ALTURA_DO_CAMPO);
 });
 
 // Os carretéis do pacote quest-log-vhs-360 (11/12/2026): só os da fita da tela atual giram; os da
@@ -231,9 +239,101 @@ test("barra: quem pede menos movimento vê os carretéis parados", async ({ page
 
   await expect(page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Início" })).toHaveAttribute("aria-current", "page");
   const todos = await carreteis(page);
-  expect(todos).toHaveLength(10);
+  expect(todos).toHaveLength(8);
   expect(todos.filter((carretel) => carretel.animacao !== "none")).toEqual([]);
   expect(todos.filter((carretel) => carretel.angulo !== 0)).toEqual([]);
+});
+
+/** Quantos px do campo de busca da barra estão à vista. */
+function alturaDoCampo(page: Page) {
+  return page.locator(".gaveta-da-busca").evaluate((gaveta) => Math.round(gaveta.getBoundingClientRect().height));
+}
+
+// A linha da busca (14/12/2026): critérios em docs/features/s2-02-barra-do-app.feature.
+test("barra: no celular, a linha mostra o campo com um toque ou um arrasto, e o campo leva à Busca", async ({ page }) => {
+  test.slow();
+  await page.setViewportSize(CELULAR);
+  await criarContaConfirmada(page);
+  await page.route("**/api/busca?**", (rota) =>
+    rota.fulfill({
+      json: {
+        resultados: [{ id: "tmdb-filme-438631", midia: "filme", titulo: "Duna", tituloOriginal: null, ano: 2021, autoria: null, capa: null, nota: null }],
+        foraDoAr: [],
+      },
+    }),
+  );
+  const barra = page.getByRole("navigation", { name: "Principal" });
+  const campo = barra.getByRole("searchbox", { name: "Buscar filme, série, jogo ou livro" });
+  const linha = barra.locator(".linha-da-busca");
+
+  await test.step("no Início, só a linha, com o campo escondido", async () => {
+    await expect(barra.getByRole("button", { name: "Mostrar a busca" })).toHaveAttribute("aria-expanded", "false");
+    expect(await alturaDoCampo(page)).toBe(0);
+  });
+
+  await test.step("tocar na linha mostra o campo, sem o teclado e sem sair do Início", async () => {
+    await linha.click();
+    await expect.poll(() => alturaDoCampo(page)).toBe(ALTURA_DO_CAMPO);
+    await expect(barra.getByRole("button", { name: "Esconder a busca" })).toHaveAttribute("aria-expanded", "true");
+    await expect(campo).not.toBeFocused();
+    await expect(page).toHaveURL(/\/inicio$/);
+  });
+
+  await test.step("tocar no alto da faixa de 44 px, acima do aparelho, esconde o campo", async () => {
+    const caixa = (await linha.boundingBox())!;
+    expect(Math.round(caixa.height)).toBe(44);
+    await page.mouse.click(caixa.x + caixa.width / 2, caixa.y + 4);
+    await expect.poll(() => alturaDoCampo(page)).toBe(0);
+  });
+
+  await test.step("arrastar a linha para cima mostra o campo, e para baixo esconde", async () => {
+    const caixa = (await linha.boundingBox())!;
+    const x = caixa.x + caixa.width / 2;
+    const y = caixa.y + caixa.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y - 40, { steps: 8 });
+    await page.mouse.up();
+    await expect.poll(() => alturaDoCampo(page)).toBe(ALTURA_DO_CAMPO);
+    const aberta = (await linha.boundingBox())!;
+    await page.mouse.move(x, aberta.y + aberta.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(x, aberta.y + aberta.height / 2 + 40, { steps: 8 });
+    await page.mouse.up();
+    await expect.poll(() => alturaDoCampo(page)).toBe(0);
+  });
+
+  await test.step("tocar no campo abre a Busca, com o cursor nele", async () => {
+    await linha.click();
+    await expect.poll(() => alturaDoCampo(page)).toBe(ALTURA_DO_CAMPO);
+    await campo.click();
+    await expect(page).toHaveURL(/\/busca$/);
+    await expect(campo).toBeFocused();
+    await expect(campo).toHaveAttribute("aria-current", "page");
+    await expect(barra.locator("a[aria-current=page]")).toHaveCount(0);
+  });
+
+  await test.step("o que se digita busca, e a página não tem outro campo", async () => {
+    await page.keyboard.type("duna");
+    await expect(page.getByRole("button", { name: "Adicionar Duna (filme) ao backlog" })).toBeVisible();
+    await expect(page.getByRole("searchbox")).toHaveCount(1);
+  });
+
+  await test.step("na Busca, tocar na linha não esconde o campo", async () => {
+    await linha.click({ force: true });
+    expect(await alturaDoCampo(page)).toBe(ALTURA_DO_CAMPO);
+  });
+
+  await test.step("sair por uma fita esconde e limpa o campo, e a volta começa com o Em alta", async () => {
+    await barra.getByRole("link", { name: "Início" }).click();
+    await expect(page).toHaveURL(/\/inicio$/);
+    await expect.poll(() => alturaDoCampo(page)).toBe(0);
+    await linha.click();
+    await expect(campo).toHaveValue("");
+    await campo.click();
+    await expect(page).toHaveURL(/\/busca$/);
+    await expect(page.getByRole("heading", { name: "Em alta" })).toBeVisible();
+  });
 });
 
 // Bug visto pelo Renato num celular em 11/12/2026: com a carcaça nova, as fitas encostavam uma na

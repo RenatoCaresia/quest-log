@@ -88,7 +88,7 @@ test("em alta: no celular, as fileiras na busca vazia, adicionar e buscar no lug
 
   await test.step("com 1 letra, a dica e o Em alta; com 2, os resultados no lugar", async () => {
     await campo.fill("d");
-    await expect(page.getByText("A busca começa a partir de 2 letras.")).toBeVisible();
+    await expect(page.getByRole("main").getByText("A busca começa a partir de 2 letras.").filter({ visible: true })).toBeVisible();
     await expect(titulo).toBeVisible();
     await campo.fill("du");
     await expect(page.getByRole("list", { name: "Fitas encontradas" })).toBeVisible();
