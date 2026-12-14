@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from "react";
 import { Icone } from "@/components/Icone";
 import { sair } from "./acoes";
 import { BarraDeFitas } from "./BarraDeFitas";
+import { BuscaDoCelular } from "./BuscaDoCelular";
 import { ChipDoPerfil, ChipDoPerfilCarregando } from "./ChipDoPerfil";
 import { EfeitoDeTroca } from "./EfeitoDeTroca";
 import { Estante } from "./Estante";
@@ -43,11 +44,14 @@ export default function LayoutDoApp({ children }: Readonly<{ children: ReactNode
           }
         />
       </header>
-      <EfeitoDeTroca>
-        {/* Embaixo, no celular, sobra espaço para a barra de fitas não cobrir o fim da página. */}
-        <main className="flex flex-1 flex-col px-6 pt-12 pb-[172px] md:px-10 md:pb-12">{children}</main>
-      </EfeitoDeTroca>
-      <BarraDeFitas />
+      {/* No celular, o campo de busca mora na barra de fitas e entrega o que foi digitado à Busca. */}
+      <BuscaDoCelular>
+        <EfeitoDeTroca>
+          {/* Embaixo, no celular, sobra espaço para a barra de fitas não cobrir o fim da página. */}
+          <main className="flex flex-1 flex-col px-6 pt-12 pb-[196px] md:px-10 md:pb-12">{children}</main>
+        </EfeitoDeTroca>
+        <BarraDeFitas />
+      </BuscaDoCelular>
       <GuardarOFuso />
     </>
   );

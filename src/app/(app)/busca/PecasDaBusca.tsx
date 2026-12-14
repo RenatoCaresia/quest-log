@@ -6,6 +6,9 @@ import { INFO_DAS_MIDIAS, MIDIAS } from "./midias";
 
 // Peças que a tela de busca do celular e a prateleira do computador usam igual.
 
+/** O nome do campo de busca da estante do computador e da barra do celular. */
+export const NOME_DO_CAMPO = "Buscar filme, série, jogo ou livro";
+
 type PropsDosFiltros = {
   contagem: Record<Midia, number>;
   foraDoAr: readonly Midia[];

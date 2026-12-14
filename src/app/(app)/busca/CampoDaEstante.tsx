@@ -7,10 +7,8 @@ import { useBacklogDaBusca } from "@/lib/backlog/useBacklogDaBusca";
 import type { PedirBusca } from "@/lib/busca/espera";
 import { useBusca } from "@/lib/busca/useBusca";
 import { AvisoDoBacklog } from "./AvisoDoBacklog";
-import { LupaComEco } from "./PecasDaBusca";
+import { LupaComEco, NOME_DO_CAMPO } from "./PecasDaBusca";
 import { PainelDaBusca } from "./PainelDaBusca";
-
-const NOME_DO_CAMPO = "Buscar filme, série, jogo ou livro";
 
 type Props = {
   /** Na página de Busca, o campo fica destacado, como a lombada da página atual. */
