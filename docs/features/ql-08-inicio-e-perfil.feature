@@ -220,6 +220,7 @@ Funcionalidade: Início e Perfil
       Quando abro o Perfil
       Então vejo 8 em "Quero", 7 em "Em andamento", 1 em "Pausado", 2 em "Abandonado" e 24 em "Concluído"
 
+    # Desde sempre é a soma dos anos, desde o ano em que a conta foi criada (decidido em 14/12/2026).
     Cenário: As páginas lidas e os episódios vistos
       Dado que estamos em 2026
       E que li 2.400 páginas desde que comecei a usar o app, 1.830 delas em 2026
