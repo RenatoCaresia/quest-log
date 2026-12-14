@@ -163,6 +163,14 @@ export function TelaDeBusca({
         </span>
       </div>
 
+      {/* Com o campo da barra do celular, a dica fica aqui, à vista. O leitor de tela já a lê junto
+          com o campo da barra, então aqui ela não é lida de novo. */}
+      {buscaDoCelular && estado.fase === "curta" && (
+        <p aria-hidden="true" className="m-0 text-detalhe text-texto-2 md:hidden">
+          A busca começa a partir de 2 letras.
+        </p>
+      )}
+
       {/* O leitor de tela anuncia quantas fitas vieram, cada vez que uma busca termina. */}
       <span role="status" className="sr-only">
         {estado.fase === "pronta" ? anuncioDaBusca(estado.resposta.resultados.length) : ""}
