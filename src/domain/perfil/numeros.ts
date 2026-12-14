@@ -1,7 +1,8 @@
 // Os números do Perfil (QL-08, decididos em 14/12/2026): docs/features/ql-08-inicio-e-perfil.feature.
 import type { Relogio } from "@/domain/backlog/texto-do-status";
-import type { StatusDoItem } from "@/domain/backlog/status";
-import type { ItemParaQuests } from "@/domain/quests/side-quests";
+import { STATUS, type StatusDoItem } from "@/domain/backlog/status";
+import { concluidosNoAno, periodoDoAno } from "@/domain/quests/metas";
+import { diaNoFuso, type ItemParaQuests } from "@/domain/quests/side-quests";
 import type { Midia } from "@/lib/busca/resultado";
 
 /** Um item do backlog como o Perfil conta: a mídia, o status, a primeira conclusão e a nota (de 1 a 10). */
@@ -27,12 +28,22 @@ export function mediaDasNotas(notas: readonly number[]): number | null {
 
 /** Os números de cada mídia e de cada status, com os do ano de hoje. */
 export function numerosDoPerfil(itens: readonly ItemDoPerfil[], relogio: Relogio): NumerosDoPerfil {
-  void itens;
-  void relogio;
-  const zerada: NumerosDaMidia = { noBacklog: 0, concluidos: 0, concluidosNoAno: 0, media: null };
+  const ano = Number(diaNoFuso(relogio.agora, relogio.fuso).slice(0, 4));
+  const periodo = periodoDoAno(ano, relogio.fuso);
+  const daMidia = (midia: Midia): NumerosDaMidia => {
+    const desta = itens.filter((item) => item.midia === midia);
+    return {
+      noBacklog: desta.length,
+      concluidos: desta.filter((item) => item.status === "concluido").length,
+      // O ano de uma conclusão é o da primeira, como nas metas (QL-07).
+      concluidosNoAno: concluidosNoAno({ midia, ...periodo }, desta),
+      media: mediaDasNotas(desta.flatMap((item) => (item.nota === null ? [] : [item.nota]))),
+    };
+  };
+  const doStatus = (status: StatusDoItem) => itens.filter((item) => item.status === status).length;
   return {
-    ano: 0,
-    midias: { filme: zerada, serie: zerada, jogo: zerada, livro: zerada },
-    status: { quero: 0, em_andamento: 0, pausado: 0, concluido: 0, abandonado: 0 },
+    ano,
+    midias: { filme: daMidia("filme"), serie: daMidia("serie"), jogo: daMidia("jogo"), livro: daMidia("livro") },
+    status: Object.fromEntries(STATUS.map((status) => [status, doStatus(status)])) as Record<StatusDoItem, number>,
   };
 }
