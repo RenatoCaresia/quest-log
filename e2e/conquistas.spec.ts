@@ -52,7 +52,7 @@ test("concluir o primeiro item desbloqueia o Primeiro Passo, no aviso e no Perfi
     await page.getByRole("link", { name: "Ver no Perfil" }).click();
     await expect(page).toHaveURL(/\/perfil$/);
     await expect(page.getByRole("region", { name: "Conquistas" })).toContainText("1 de 10 desbloqueadas");
-    await expect(page.getByRole("heading", { level: 3 })).toHaveCount(10);
+    await expect(page.getByRole("region", { name: "Conquistas" }).getByRole("heading", { level: 3 })).toHaveCount(10);
     await expect(cartao(page, "Primeiro Passo")).toContainText(/Desbloqueada em \d{1,2}º? de [a-zç]+$/);
     await expect(cartao(page, "Cinéfilo I")).toContainText("Concluir 10 filmes");
     await expect(cartao(page, "Cinéfilo I").getByText("1 / 10")).toBeVisible();
