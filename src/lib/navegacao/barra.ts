@@ -11,16 +11,16 @@ export function telaDaRota(caminho: string): Tela | null {
   return TELAS.find((tela) => caminho === `/${tela}` || caminho.startsWith(`/${tela}/`)) ?? null;
 }
 
-/**
- * A fita embaixo do dedo, de 0 (Início) a 4 (Perfil), quando ele arrasta pela barra.
- * As cinco fitas dividem a largura da barra em partes iguais.
- */
 /** As fitas do celular, da esquerda para a direita. Desde 14/12/2026, a Busca é a linha em cima delas. */
-export const FITAS: readonly Tela[] = TELAS;
+export const FITAS: readonly Tela[] = ["inicio", "backlog", "quests", "perfil"];
 
+/**
+ * A posição, em FITAS, da fita embaixo do dedo quando ele arrasta pela barra: de 0 (Início) a
+ * 3 (Perfil). As quatro fitas dividem a largura da barra em partes iguais.
+ */
 export function fitaEmbaixoDoDedo(x: number, largura: number): number {
-  const fita = Math.floor(x / (largura / TELAS.length));
-  return Math.min(TELAS.length - 1, Math.max(0, fita));
+  const fita = Math.floor(x / (largura / FITAS.length));
+  return Math.min(FITAS.length - 1, Math.max(0, fita));
 }
 
 /** A partir de quantos px o dedo deixa de tocar e passa a arrastar (o valor do protótipo aprovado). */
