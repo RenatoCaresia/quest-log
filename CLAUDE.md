@@ -135,7 +135,7 @@ Rode o que a mudança toca antes de subir. O CI confere tudo de novo em cada PR.
   - **A dica dos livros na busca** (decidida em 09/12/2026): sem nenhum livro, a busca sugere o título original ou o autor (#122). Uma fonte de livros em português fica para a issue #121.
   - **O "Salvando antes de voltar…" na ficha** (P3 da revisão, decidido em 09/12/2026): com uma gravação a caminho, o "← Backlog" e o "← Início" esperam com o aviso; se ela falhar, a pessoa fica na ficha (#124).
   - **A meia estrela no celular** (P6 da revisão, decidido em 09/12/2026): a "Sua nota" fica abaixo da capa, com a largura toda, e cada meia estrela tem 24 px (#125).
-  - **Achado no P6, ainda aberto:** num celular de 360 px, o campo da página do livro passa da caixa do progresso e alarga a tela.
+  - **Achado no P6:** num celular de 360 px, o campo da página do livro passava da caixa do progresso e alargava a tela. Corrigido em 14/12/2026: os campos encolhem até caber.
 - **Sprint 4, em andamento:**
   - **QL-06 (conquistas):** concluída em 10/12/2026, em quatro PRs: o Gherkin (#131), o domínio e o banco, com as retroativas e o fuso na conta (#132), a tela, com o aviso junto do XP e as placas no Perfil (#133), e o aviso das retroativas no Início, uma vez só (#134).
   - **QL-07 (side quests e metas):** concluída em 11/12/2026, em cinco PRs: o Gherkin (#135), as side quests no domínio e no banco (#136), a tela das side quests (#138), as metas anuais no domínio e no banco (#139) e a tela das metas, com as páginas lidas no ano e os anos passados embaixo (#140).
