@@ -142,7 +142,7 @@ Rode o que a mudança toca antes de subir. O CI confere tudo de novo em cada PR.
   - **A fita nova da barra do celular** (desenhada pelo Renato, 11/12/2026): a carcaça da foto e os carretéis do pacote `quest-log-vhs-360`, que giram só na fita da tela atual (#141).
   - **Quatro fitas e a linha da busca no celular** (decidido em 14/12/2026): o Gherkin (#144) e a barra, com o campo que abre com um toque ou um arrasto na linha e leva à Busca.
 - **Sprint 5, em andamento:**
-  - **QL-08 (Início e Perfil):** concluída em 14/12/2026, em seis PRs: a primeira fatia do Início (#108), os cenários do resto (#147), os números do Perfil no domínio e no banco, com as páginas e os episódios desde sempre como a soma dos anos (#148), a tela do Perfil (#149) e, no Início, as quests e as metas ativas e a faixa de resumo.
+  - **QL-08 (Início e Perfil):** concluída em 14/12/2026, em cinco PRs: a primeira fatia do Início (#108), os cenários do resto (#147), os números do Perfil no domínio e no banco, com as páginas e os episódios desde sempre como a soma dos anos (#148), a tela do Perfil (#149) e, no Início, as quests e as metas ativas e a faixa de resumo.
   - **A seguir:** QL-09 (stories).
 - **Rodadas de acabamento:** as ideias de design em `docs/acabamento.md`. A revisão integrada fecha a rodada da Busca e do Backlog com a tarefa Encontrar.
 - **Depois do MVP:** as ideias das issues #54 a #67 e a #112 (escolher a edição de um livro).
