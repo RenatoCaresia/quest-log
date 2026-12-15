@@ -1353,6 +1353,17 @@ body {
     color: var(--cor-da-midia, var(--color-creme));
   }
 
+  /* O texto do botão começa na margem da caixa, e não 12 px para dentro. */
+  .progresso > .botao-texto {
+    margin-left: calc(-1 * var(--espaco-3));
+  }
+
+  /* As regiões de status existem sempre, para o leitor de tela; vazias, não abrem um vão. */
+  .progresso > [role="status"]:empty,
+  .pagina-do-item-corpo > [role="status"]:empty {
+    position: absolute;
+  }
+
   /* O aviso do último registro, com o Desfazer ao lado. */
   .aviso-de-registro {
     display: flex;
