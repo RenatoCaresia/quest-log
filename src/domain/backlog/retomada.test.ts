@@ -16,4 +16,16 @@ describe("ordemDaRetomada", () => {
     // Assert
     expect(ordem.map((um) => um.id)).toEqual(["duna", "ruptura", "hollow"]);
   });
+
+  it("ordemDaRetomada_ProgressoSalvoDepoisDoInicio_OAvancoMaisRecenteVemPrimeiro", () => {
+    // Arrange: a Ruptura começou antes da Duna, mas teve um episódio salvo ontem
+    const itens = [item("duna", "2026-11-20T15:00:00Z"), item("ruptura", "2026-11-12T15:00:00Z"), item("hollow", "2026-10-03T15:00:00Z")];
+    const avancos = { ruptura: "2026-12-13T22:00:00Z" };
+
+    // Act
+    const ordem = ordemDaRetomada(itens, avancos);
+
+    // Assert
+    expect(ordem.map((um) => um.id)).toEqual(["ruptura", "duna", "hollow"]);
+  });
 });
