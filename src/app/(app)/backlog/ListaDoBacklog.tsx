@@ -1,8 +1,10 @@
 import Link from "next/link";
 import type { CSSProperties, MouseEvent } from "react";
 import { IconeDaMidia } from "@/components/IconeDaMidia";
+import { nomeDoStatus } from "@/domain/backlog/status";
 import { barraDoProgresso } from "@/domain/progresso/progresso";
 import { linhaDoProgressoNoCard, type ItemDoBacklog } from "@/lib/backlog/lista";
+import { numeroDaNota } from "@/lib/backlog/nota-na-tela";
 import { linhaQueSeVe } from "@/lib/inicio/tela";
 import { progressoDoCard } from "@/lib/progresso/tela";
 import { CapaVhs } from "../busca/CapaVhs";
@@ -11,7 +13,7 @@ import { PrateleiraVazia } from "../busca/PecasDaBusca";
 import { AtivarToque } from "./AtivarToque";
 import { Coracao } from "./Coracao";
 import { Estrelas } from "./Estrelas";
-import { RotuloComData, StatusComData } from "./StatusComData";
+import { DataDoStatus, RotuloComData } from "./StatusComData";
 
 type Props = {
   itens: readonly ItemDoBacklog[];
@@ -22,8 +24,9 @@ type Props = {
 
 /**
  * A lista do Backlog (QL-03): o que a pessoa adicionou, do mais recente para o mais antigo.
- * No celular, uma linha por item, como a da busca, com o status à direita; no computador, uma
- * grade de capas, com o título e o status embaixo. É um desenho só, que o CSS
+ * No celular, uma linha por item, com a capa à esquerda; no computador, uma grade de capas, com
+ * o texto embaixo. Nas duas, a ordem é a mesma (15/12/2026): o status com o coração, o título, o
+ * que importa agora (onde parou ou a nota) e, por último, a data. É um desenho só, que o CSS
  * arruma em cada tela. Cada card abre a página do item (QL-04), onde o status muda, levando
  * os filtros do endereço (`consulta`), para o "voltar" da página do item encontrá-los ligados.
  */
@@ -48,8 +51,8 @@ export function ListaDoBacklog({ itens, consulta = "", aoAbrirAFicha }: Props) {
       <AtivarToque />
       <ul aria-label="Seu backlog" className="lista-do-backlog">
         {itens.map((item, posicao) => {
-          const info = INFO_DAS_MIDIAS[item.midia];
-          const estilo = { "--cor-da-midia": info.cor, animationDelay: `${Math.min(posicao, 12) * 30}ms` } as CSSProperties;
+          const { nome: midia, cor } = INFO_DAS_MIDIAS[item.midia];
+          const estilo = { "--cor-da-midia": cor, animationDelay: `${Math.min(posicao, 12) * 30}ms` } as CSSProperties;
           return (
             <li key={item.id} className="item-do-backlog" data-em-andamento={item.status === "em_andamento" || undefined} style={estilo}>
               {/* O desenho é só visual; o link tem o nome do item, com o status, e cobre o card
@@ -65,24 +68,30 @@ export function ListaDoBacklog({ itens, consulta = "", aoAbrirAFicha }: Props) {
                 </span>
               </Link>
               <CapaVhs resultado={item} />
-              <span aria-hidden="true" className="item-do-backlog-texto">
-                <span className="item-do-backlog-titulo">{item.titulo}</span>
-                <span className="item-do-backlog-meta">
-                  <IconeDaMidia midia={item.midia} tamanho={18} />
-                  {item.ano ? `${info.nome} · ${item.ano}` : info.nome}
+              <div className="item-do-backlog-texto">
+                <div className="item-do-backlog-topo">
+                  <span aria-hidden="true" className="item-do-backlog-status">
+                    <IconeDaMidia midia={item.midia} tamanho={16} />
+                    {nomeDoStatus(item.status, item.midia)}
+                  </span>
+                  <Coracao idNaFonte={item.id} titulo={item.titulo} favorito={item.favorito} className="item-do-backlog-coracao" />
+                </div>
+                <span aria-hidden="true" className="item-do-backlog-titulo">
+                  {item.titulo}
                 </span>
-              </span>
-              <span aria-hidden="true" className="item-do-backlog-status">
-                <IconeDaMidia midia={item.midia} tamanho={16} />
-                <StatusComData item={item} emDuasPartes />
-              </span>
-              <ProgressoNoCard item={item} />
-              {item.nota !== null && (
-                <span className="item-do-backlog-estrelas">
-                  <Estrelas nota={item.nota} tamanho={14} />
+                <ProgressoNoCard item={item} />
+                {item.nota !== null && (
+                  <span aria-hidden="true" className="item-do-backlog-nota">
+                    <Estrelas nota={item.nota} />
+                    {numeroDaNota(item.nota)}
+                  </span>
+                )}
+                <span aria-hidden="true" className="item-do-backlog-data">
+                  {/* No computador, a coluna é estreita, e o símbolo ao lado do status já diz a mídia. */}
+                  <span className="md:hidden">{midia} · </span>
+                  <DataDoStatus item={item} />
                 </span>
-              )}
-              <Coracao idNaFonte={item.id} titulo={item.titulo} favorito={item.favorito} className="item-do-backlog-coracao" />
+              </div>
             </li>
           );
         })}

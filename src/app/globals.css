@@ -7,6 +7,7 @@
   --color-superficie-2: #1e1a29;
   --color-borda: #2a2438;
   --color-borda-forte: #3a3150;
+  --color-borda-clara: #75698f;
   --color-creme: #f4ebd0;
   --color-texto-2: #a69fb8;
   --color-estrela: #ffcb2e;
@@ -138,7 +139,8 @@ body {
   }
 
   .botao-secundario {
-    border: 2px solid var(--color-borda-forte);
+    /* A borda mais clara (15/12/2026): 4:1 no fundo e 3,7:1 nas caixas, para o botão se ver. */
+    border: 2px solid var(--color-borda-clara);
     background-color: transparent;
     color: var(--color-creme);
   }
@@ -1003,14 +1005,14 @@ body {
     list-style: none;
   }
 
-  /* No celular, cada item é uma linha: a capa à esquerda, e o título, a mídia, o ano e o
-     status à direita. */
+  /* No celular, cada item é uma linha, com a capa à esquerda e o texto à direita. A ordem do
+     texto é a mesma nas duas telas (15/12/2026): o status com o coração, o título, onde parou
+     ou a nota e, por último, a data. */
   .item-do-backlog {
     display: grid;
     grid-template-columns: 76px minmax(0, 1fr);
-    grid-template-rows: auto auto;
+    align-items: center;
     column-gap: 16px;
-    row-gap: var(--espaco-2);
     min-width: 0;
     padding: var(--espaco-3) var(--espaco-1);
     border-bottom: 1px solid #16121d;
@@ -1040,17 +1042,26 @@ body {
     outline-offset: 4px;
   }
 
-  .item-do-backlog .capa-vhs {
-    grid-row: 1 / 3;
-    align-self: center;
+  /* No card, a capa fica um pouco mais clara embaixo e nos cantos. */
+  .item-do-backlog .capa-vhs::before {
+    background:
+      radial-gradient(95% 55% at 50% -8%, rgb(255 236 210 / 0.26), transparent 70%),
+      linear-gradient(180deg, transparent 70%, rgb(0 0 0 / 0.22)),
+      radial-gradient(150% 110% at 50% 45%, transparent 66%, rgb(0 0 0 / 0.24));
   }
 
   .item-do-backlog-texto {
     display: flex;
     min-width: 0;
     flex-direction: column;
-    align-self: end;
     gap: var(--espaco-1);
+  }
+
+  .item-do-backlog-topo {
+    position: relative;
+    display: flex;
+    min-height: 20px;
+    align-items: center;
   }
 
   .item-do-backlog-titulo {
@@ -1065,51 +1076,27 @@ body {
     overflow-wrap: anywhere;
   }
 
-  .item-do-backlog-meta {
-    display: flex;
-    align-items: center;
-    gap: var(--espaco-2);
-    color: var(--color-texto-2);
-    font-size: var(--text-detalhe);
-  }
-
-  .item-do-backlog-meta svg {
-    flex-shrink: 0;
-    color: var(--cor-da-midia);
-  }
-
-  /* O status vem embaixo, na cor da mídia. No computador, com o símbolo; no celular, o
-     símbolo já está ao lado do ano. */
+  /* O status, com o símbolo, na cor da mídia. */
   .item-do-backlog-status {
     display: flex;
     align-items: center;
-    align-self: start;
     gap: var(--espaco-2);
     color: var(--cor-da-midia);
     font-size: var(--text-rotulo);
     font-weight: 700;
-    letter-spacing: 1.5px;
+    letter-spacing: 1px;
     text-transform: uppercase;
   }
 
   .item-do-backlog-status svg {
-    display: none;
+    flex-shrink: 0;
   }
 
-  /* Embaixo do rótulo, desde quando (QL-04), em texto normal: em maiúsculas ficaria
-     comprido demais na grade do computador. */
-  .item-do-backlog-status {
-    flex-wrap: wrap;
-    row-gap: var(--espaco-1);
-  }
-
-  .item-do-backlog-status .status-com-data-data {
-    width: 100%;
+  /* Desde quando (QL-04), em segundo plano. */
+  .item-do-backlog-data {
     color: var(--color-texto-2);
     font-size: var(--text-detalhe);
-    font-weight: 400;
-    letter-spacing: 0;
-    text-transform: none;
+    line-height: 1.4;
   }
 
   @media (width >= 48rem) {
@@ -1127,12 +1114,6 @@ body {
       border: 0;
     }
 
-    /* Na grade, a capa ocupa a largura toda, e o texto fica embaixo dela, alinhado à esquerda. */
-    .item-do-backlog .capa-vhs,
-    .item-do-backlog-texto {
-      align-self: stretch;
-    }
-
     .capa-vhs {
       border-radius: 8px;
       box-shadow:
@@ -1144,12 +1125,14 @@ body {
       font-size: var(--text-item);
     }
 
-    .item-do-backlog-meta {
-      display: none;
+    /* Na coluna mais estreita da grade, de 136 px, "Abandonado" cabe ao lado do coração, e a
+       data cabe numa linha. */
+    .item-do-backlog-status {
+      letter-spacing: 0.5px;
     }
 
-    .item-do-backlog-status svg {
-      display: block;
+    .item-do-backlog-data {
+      font-size: var(--text-rotulo);
     }
 
     .item-do-backlog:hover .capa-vhs::after {
@@ -3322,56 +3305,67 @@ body {
     outline-offset: 2px;
   }
 
-  /* No card do Backlog: o coração fica por cima do link do card, e as estrelas embaixo do
-     status. No celular, o coração fica à direita da linha; no computador, no canto da capa. */
+  /* No card do Backlog, o coração fica na linha do status, por cima do link do card. O alvo tem
+     44 px, e a folga dele sai para fora: o desenho termina na margem do card. */
   .item-do-backlog-coracao {
     position: absolute;
     z-index: 2;
     top: 50%;
-    right: 0;
+    right: -15px;
     transform: translateY(-50%);
   }
 
-  .item-do-backlog-texto,
-  .item-do-backlog-status {
-    padding-right: 44px;
+  /* A folga do alvo entra no vão da grade: por dentro, o contorno não encosta no card vizinho. */
+  .item-do-backlog-coracao:focus-visible {
+    outline-offset: -4px;
   }
 
-  .item-do-backlog-estrelas {
-    grid-column: 2;
+  /* No card, o neon fica mais contido, para não competir com a capa nem com o título. */
+  .item-do-backlog-coracao[aria-pressed="true"] svg {
+    filter: drop-shadow(0 0 5px rgb(160 107 255 / 0.7));
   }
 
-  /* O progresso no card (QL-10): o texto e uma barra fina, embaixo do status. */
+  .item-do-backlog-nota {
+    display: flex;
+    min-height: 24px;
+    align-items: center;
+    gap: var(--espaco-2);
+    font-size: var(--text-item);
+    font-weight: 700;
+  }
+
+  .item-do-backlog-nota .estrela-fundo {
+    fill: var(--color-borda-forte);
+  }
+
+  .item-do-backlog-nota .estrela[data-estrela="cheia"] {
+    filter: drop-shadow(0 0 3px rgb(255 203 46 / 0.5));
+  }
+
+  .item-do-backlog-nota .estrela[data-estrela="meia"] {
+    filter: none;
+  }
+
+  /* O progresso no card (QL-10): onde parou, logo embaixo do título, e a barra. */
   .item-do-backlog-progresso {
     display: flex;
-    grid-column: 2;
     flex-direction: column;
     gap: var(--espaco-1);
-    padding-right: 44px;
-    color: var(--color-texto-2);
-    font-size: var(--text-detalhe);
+    font-size: var(--text-item);
+    line-height: 1.35;
   }
 
   .progresso-barra-fina {
+    height: 6px;
     flex: none;
-    height: 4px;
+    margin: var(--espaco-1) 0;
     border: 0;
+    background-color: var(--color-borda-forte);
   }
 
   @media (width >= 48rem) {
-    .item-do-backlog-coracao {
-      top: 6px;
-      right: auto;
-      left: 4px;
-      border-radius: 50%;
-      background: rgb(8 6 13 / 0.7);
-      transform: none;
-    }
-
-    .item-do-backlog-texto,
-    .item-do-backlog-status,
     .item-do-backlog-progresso {
-      padding-right: 0;
+      font-size: var(--text-detalhe);
     }
   }
 
