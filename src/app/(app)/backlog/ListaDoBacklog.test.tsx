@@ -50,16 +50,32 @@ describe("ListaDoBacklog", () => {
     expect(screen.getByRole("link", { name: "Ir para a Busca" })).toHaveAttribute("href", "/busca");
   });
 
-  it("listaDoBacklog_ComESemAno_MostraAMidiaEOAnoAoLadoDoSimbolo", () => {
-    // Arrange: um item sem ano mostra só a mídia, sem o "·" sobrando
-    const semAno = { ...ITENS[1], id: "tmdb-filme-1", ano: null };
-
+  // "A ordem do card" (docs/features/ql-04-backlog.feature): o que importa agora antes da data.
+  it.each<[string, ItemDoBacklog, RegExp[]]>([
+    ["LivroLendo", ITENS[0], [/^Lendo$/, /^Duna$/, /^Página 120 de 352$/, /^Livro · desde 4 de dezembro/]],
+    ["FilmeConcluidoComNota", { ...ITENS[1], status: "concluido", nota: 9 }, [/^Concluído$/, /^Duna$/, /^4,5$/, /^Filme · em 4 de dezembro/]],
+    ["FilmeEmQuero", ITENS[1], [/^Quero$/, /^Duna$/, /^Filme · desde 4 de dezembro/]],
+  ])("listaDoBacklog_%s_OStatusOTituloOQueImportaEADataNessaOrdem", (_cenario, item, ordem) => {
     // Act
-    render(<ListaDoBacklog itens={[ITENS[0], semAno]} />);
+    render(<ListaDoBacklog itens={[item]} />);
 
     // Assert
-    const metas = Array.from(document.querySelectorAll(".item-do-backlog-meta")).map((meta) => meta.textContent);
-    expect(metas).toEqual(["Livro · 1965", "Filme"]);
+    const partes = [...document.querySelectorAll(".item-do-backlog-texto > *")].map((parte) =>
+      parte.matches(".item-do-backlog-topo") ? parte.querySelector(".item-do-backlog-status")!.textContent : parte.textContent,
+    );
+    expect(partes).toHaveLength(ordem.length);
+    ordem.forEach((texto, posicao) => expect(partes[posicao]).toMatch(texto));
+  });
+
+  it("listaDoBacklog_Card_OLeitorDeTelaSoOuveOLinkEOCoracao", () => {
+    // Act
+    render(<ListaDoBacklog itens={[{ ...ITENS[1], status: "concluido", nota: 9 }]} />);
+
+    // Assert: o resto é desenho, porque o nome do link já diz tudo
+    const texto = document.querySelector(".item-do-backlog-texto")!;
+    const ouvidos = [...texto.querySelectorAll("*")].filter((parte) => parte.children.length === 0 && !parte.closest('[aria-hidden="true"], [role="status"]'));
+    expect(ouvidos).toEqual([]);
+    expect(within(texto as HTMLElement).getByRole("button", { name: "Favorito: Duna" })).toBeInTheDocument();
   });
 
   it("listaDoBacklog_Capa_SoAArteSemLombadaNemSelo", () => {

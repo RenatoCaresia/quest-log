@@ -79,15 +79,16 @@ Funcionalidade: Adicionar um resultado da busca ao meu backlog
 
     Esquema do Cenário: O Backlog em cada tela
       # Aprovado pelo Renato em 04/12/2026, junto com a lista compacta da busca. No mesmo dia,
-      # o celular passou a mostrar a capa VHS à esquerda, como a do computador.
+      # o celular passou a mostrar a capa VHS à esquerda, como a do computador. A ordem do texto
+      # é de 15/12/2026 (ql-04-backlog.feature, "o card diz primeiro o que importa agora").
       Dado que adicionei o filme "Duna"
       Quando abro o Backlog no <aparelho>
       Então vejo <como>
 
       Exemplos:
-        | aparelho   | como                                                                                |
-        | celular    | uma lista com a capa VHS à esquerda e o título, a mídia, o ano e o status à direita |
-        | computador | uma grade de capas VHS pequenas, com o título e o status embaixo                    |
+        | aparelho   | como                                                                             |
+        | celular    | uma lista com a capa à esquerda e o status, o título, a mídia e a data à direita |
+        | computador | uma grade de capas pequenas, com o status, o título e a data embaixo             |
 
     Cenário: A capa responde ao toque no celular
       Dado que estou no Backlog, no celular

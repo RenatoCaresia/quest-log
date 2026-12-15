@@ -32,7 +32,7 @@ Para desenhar e prototipar no celular antes de codar.
 
 ## Busca e Backlog: escolher a obra certa e voltar ao mesmo ponto (ideia do Renato, 08/12/2026)
 
-**Feito em 15/12/2026:** os filtros do Backlog, a lista vazia e a volta da ficha ([QL-04](backlog/QL-04.md)). Falta a parte dos cards, que segue com o item abaixo, "O card do Backlog: antes e depois".
+**Feito em 15/12/2026:** os filtros do Backlog, a lista vazia e a volta da ficha ([QL-04](backlog/QL-04.md)). Os cards vieram no mesmo dia, no item abaixo, "O card do Backlog: antes e depois".
 
 Duas tarefas: escolher a obra certa entre resultados parecidos e voltar ao mesmo ponto da estante depois de abrir uma ficha.
 
@@ -59,6 +59,8 @@ Na busca:
 - a consulta e os resultados que chegaram já ficam na tela quando uma fonte cai (QL-02). Os títulos guardados no primeiro acesso entram na [revisão integrada](revisao-integrada.md).
 
 ## O card do Backlog: antes e depois (ideia do Renato, 08/12/2026)
+
+**Feito em 15/12/2026:** o Renato escolheu o "Depois" e a borda mais clara no botão secundário ([QL-04](backlog/QL-04.md)).
 
 Rever o acabamento do Backlog sem redesenhar a identidade: o fundo escuro, os títulos em creme, as cores das quatro mídias, o coração ametista, as estrelas amarelas, as fitas VHS no celular e as teclas de videocassete no computador.
 

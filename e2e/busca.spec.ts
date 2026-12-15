@@ -255,27 +255,32 @@ for (const [tela, tamanho] of [
     });
 
     // "O Backlog em cada tela" (docs/features/ql-03-adicionar.feature): a posição de cada parte.
-    await test.step(tela === "celular" ? "no celular, uma linha com o status à direita" : "no computador, a capa com o título e o status embaixo", async () => {
+    await test.step(tela === "celular" ? "no celular, uma linha com o texto à direita da capa" : "no computador, a capa com o texto embaixo", async () => {
       const item = page.getByRole("list", { name: "Seu backlog" }).getByRole("listitem").first();
       await esperarAsCapasEntrarem(page);
-      const [capa, titulo, status] = await Promise.all(
-        [".capa-vhs", ".item-do-backlog-titulo", ".item-do-backlog-status"].map((parte) => item.locator(parte).boundingBox()),
+      const [capa, status, titulo, data, coracao, alvo] = await Promise.all(
+        [".capa-vhs", ".item-do-backlog-status", ".item-do-backlog-titulo", ".item-do-backlog-data", ".coracao svg", ".coracao"].map((parte) =>
+          item.locator(parte).boundingBox(),
+        ),
       );
-      if (!capa || !titulo || !status) throw new Error("o item do Backlog não tem capa, título ou status na tela");
+      if (!capa || !status || !titulo || !data || !coracao || !alvo) throw new Error("falta uma parte do card do Backlog na tela");
+      // A mesma ordem nas duas telas (15/12/2026): o status, o título e a data, na mesma margem.
+      expect(titulo.y).toBeGreaterThanOrEqual(status.y + status.height);
+      expect(data.y).toBeGreaterThanOrEqual(titulo.y + titulo.height);
+      expect(Math.abs(status.x - titulo.x)).toBeLessThanOrEqual(1);
+      // O coração fica na linha do status, fora da capa, com 44 px para tocar.
+      expect(Math.abs(coracao.y + coracao.height / 2 - (status.y + status.height / 2))).toBeLessThanOrEqual(2);
+      expect(alvo.width).toBeGreaterThanOrEqual(44);
+      expect(alvo.height).toBeGreaterThanOrEqual(44);
       // O símbolo da mídia num tamanho que dá para reconhecer (04/12/2026).
-      const tamanhoDoSimbolo = async (parte: string) => (await item.locator(`${parte} svg`).first().boundingBox())?.width;
+      expect((await item.locator(".item-do-backlog-status svg").boundingBox())?.width).toBe(16);
       if (tela === "celular") {
-        // A capa VHS à esquerda; o título, a mídia com o ano e o status à direita, um embaixo do outro.
         expect(capa.width).toBeGreaterThan(70);
-        expect(titulo.x).toBeGreaterThanOrEqual(capa.x + capa.width);
-        expect(status.y).toBeGreaterThanOrEqual(titulo.y + titulo.height);
-        expect(Math.abs(status.x - titulo.x)).toBeLessThanOrEqual(1);
-        expect(await tamanhoDoSimbolo(".item-do-backlog-meta")).toBe(18);
+        expect(status.x).toBeGreaterThanOrEqual(capa.x + capa.width);
       } else {
         expect(capa.width).toBeGreaterThan(100);
-        expect(titulo.y).toBeGreaterThanOrEqual(capa.y + capa.height);
-        expect(status.y).toBeGreaterThanOrEqual(titulo.y + titulo.height);
-        expect(await tamanhoDoSimbolo(".item-do-backlog-status")).toBe(16);
+        expect(status.y).toBeGreaterThanOrEqual(capa.y + capa.height);
+        expect(coracao.y).toBeGreaterThanOrEqual(capa.y + capa.height);
       }
     });
 

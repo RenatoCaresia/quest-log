@@ -84,6 +84,25 @@ Funcionalidade: Gerenciar o backlog
       Então ele volta para Em andamento
       E fica sem nota
 
+  # Decidido em 15/12/2026, na comparação do card, antes e depois (docs/backlog/QL-04.md).
+  Regra: o card diz primeiro o que importa agora, na mesma ordem em todas as telas
+
+    Esquema do Cenário: A ordem do card
+      Dado <item>
+      Quando vejo o card
+      Então leio, de cima para baixo, "<status>" com o coração, o título, <o que importa> e "<data>"
+
+      Exemplos:
+        | item                                          | status    | o que importa                 | data                        |
+        | um livro em andamento na página 120 de 605    | Lendo     | "Página 120 de 605" e a barra | Livro · desde 7 de dezembro |
+        | um livro concluído com nota 4 estrelas e meia | Concluído | as estrelas e "4,5"           | Livro · em 15 de dezembro   |
+        | um jogo que quero jogar                       | Quero     | mais nada                     | Jogo · desde 3 de dezembro  |
+
+    Cenário: No computador
+      Dado que um card tem o título de uma linha e o vizinho, de duas
+      Quando vejo a grade
+      Então os status ficam alinhados, o coração fica fora da capa, e a data vem sem o nome da mídia
+
   Regra: a nota vai de meia a 5 estrelas, de meia em meia, só em itens concluídos
 
     # Guardada de 1 a 10: cada ponto é meia estrela.
