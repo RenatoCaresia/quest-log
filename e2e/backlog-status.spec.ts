@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { contaComDuna, mudarStatusPara as mudarPara } from "./apoio/backlog";
+import { contaComDuna, esperarOEfeitoDaFita, mudarStatusPara as mudarPara } from "./apoio/backlog";
 import { criarContaConfirmada } from "./apoio/conta";
 
 // Gerenciar o backlog, parte do status (QL-04): docs/features/ql-04-backlog.feature.
@@ -22,6 +22,8 @@ test("backlog: o card abre a página do item, e o status muda só pela tabela", 
   await test.step("de Quero: Lendo, Concluído e Abandonado, sem Pausado", async () => {
     await page.getByRole("button", { name: "Mudar status" }).click();
     await expect(page.getByRole("list", { name: "Mudar para" }).getByRole("button")).toHaveText(["Lendo", "Concluído", "Abandonado"]);
+    // O card acabou de abrir a ficha: o "▶ PLAY" ainda esmaecia, e o axe acusava o contraste dele.
+    await esperarOEfeitoDaFita(page);
     const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     expect(axe.violations.map((violacao) => violacao.id)).toEqual([]);
     await page.getByRole("list", { name: "Mudar para" }).getByRole("button", { name: "Lendo" }).click();
