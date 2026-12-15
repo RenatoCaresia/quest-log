@@ -62,11 +62,17 @@ function Cartao({ meta, ano }: { meta: CartaoDaMeta; ano: number }) {
       data-estado={meta.estado}
       style={{ "--cor-da-quest": corDaBarra(meta), "--cor-do-lugar": COR_DA_MIDIA[meta.midia] } as CSSProperties}
     >
-      <div aria-hidden="true" className="flex flex-wrap items-center justify-between gap-3">
-        <span className="nome-do-lugar">{nomeDoLugar(meta.midia)}</span>
-        <span className="selo-da-quest">{meta.selo}</span>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <span aria-hidden="true" className="nome-do-lugar">
+          {nomeDoLugar(meta.midia)}
+        </span>
+        <h3 className="m-0 text-subtitulo font-bold">{meta.titulo}</h3>
+        {meta.estado !== "ativa" && (
+          <span aria-hidden="true" className="selo-da-quest">
+            {meta.selo}
+          </span>
+        )}
       </div>
-      <h3 className="m-0 text-subtitulo font-bold">{meta.titulo}</h3>
       <p className="sr-only">{meta.andamentoFalado}</p>
       <div aria-hidden="true" className="flex items-center gap-4">
         <div className="barra-da-quest">
@@ -74,16 +80,20 @@ function Cartao({ meta, ano }: { meta: CartaoDaMeta; ano: number }) {
         </div>
         <span className="placar-da-quest">{meta.placar}</span>
       </div>
-      <div aria-hidden="true" className="flex flex-wrap justify-between gap-3 text-item text-texto-2">
+      <div aria-hidden="true" className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-item text-texto-2">
         <span>{meta.prazo}</span>
         <span className="recompensa-da-quest">{meta.recompensa}</span>
       </div>
-      {meta.paginas && (
-        <p aria-hidden="true" className="m-0 text-item text-texto-2">
-          {meta.paginas}
-        </p>
+      {(meta.paginas || meta.estado === "ativa") && (
+        <div className="acoes-da-quest">
+          {meta.paginas && (
+            <span aria-hidden="true" className="text-item text-texto-2">
+              {meta.paginas}
+            </span>
+          )}
+          {meta.estado === "ativa" && <ApagarMeta id={meta.id} titulo={meta.titulo} ano={ano} />}
+        </div>
       )}
-      {meta.estado === "ativa" && <ApagarMeta id={meta.id} titulo={meta.titulo} ano={ano} />}
     </li>
   );
 }

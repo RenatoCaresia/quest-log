@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import { useId, useRef, useState, useTransition, type FormEvent } from "react";
 import { Campo } from "@/components/Campo";
 import { problemaDaNovaMeta, QUANTIDADE_DA_META, type NovaMeta } from "@/domain/quests/metas";
 import type { Midia } from "@/lib/busca/resultado";
@@ -15,6 +15,7 @@ import {
   recompensaDaNovaMetaNaTela,
   tituloDaMeta,
 } from "@/lib/quests/tela-das-metas";
+import { Janela } from "./Janela";
 
 type Props = {
   midia: Midia;
@@ -30,43 +31,62 @@ type Props = {
 };
 
 /**
- * O "Criar meta" do lugar vazio de uma mídia num ano (docs/features/ql-07-quests-e-metas.feature,
- * "Criar uma meta conta o que já concluí no ano"): a quantidade, com o resumo e a recompensa. As
- * regras são conferidas aqui, para a tela explicar sem esperar, e de novo no banco.
+ * O "Criar" do lugar vazio de uma mídia num ano, que abre a janela da meta
+ * (docs/features/ql-07-quests-e-metas.feature, "Criar uma meta conta o que já concluí no ano"). O
+ * lugar só diz de onde a meta começa quando já há algo concluído no ano.
  */
 export function CriarMeta({ midia, ano, concluidos, dica, fuso, agora, criar = criarMetaAnual }: Props) {
-  const [aberto, setAberto] = useState(false);
-  const botao = useRef<HTMLButtonElement>(null);
-  const onde = `de ${nomeDoLugar(midia).toLowerCase()} de ${ano}`;
+  const [aberta, setAberta] = useState(false);
+  const janela = useRef<HTMLDialogElement>(null);
+  const idDaDica = useId();
+  const nome = nomeDoLugar(midia).toLowerCase();
+  const temDica = concluidos > 0;
 
-  function fechar() {
-    setAberto(false);
-    // O formulário sai da tela: o foco volta ao botão que o abriu.
-    requestAnimationFrame(() => botao.current?.focus());
+  function aoCriar() {
+    // Fechar devolve o foco ao botão; a meta toma o lugar dele, então o foco segue para o título do
+    // ano, e o leitor de tela vai dali para o cartão novo.
+    janela.current?.close();
+    document.getElementById(idDoTituloDoAno(ano))?.focus();
   }
 
-  if (aberto) {
-    return <Formulario midia={midia} ano={ano} concluidos={concluidos} dica={dica} fuso={fuso} agora={agora} criar={criar} aoCancelar={fechar} />;
-  }
   return (
     <>
-      <p className="m-0 text-detalhe leading-[1.5] text-texto-2">{dica}</p>
-      <button ref={botao} type="button" className="botao botao-secundario mt-auto w-full" onClick={() => setAberto(true)}>
-        + Criar meta <span className="sr-only">{onde}</span>
+      <button type="button" className="botao botao-secundario" aria-describedby={temDica ? idDaDica : undefined} onClick={() => setAberta(true)}>
+        + Criar <span className="sr-only">{`meta de ${nome} de ${ano}`}</span>
       </button>
+      {temDica && (
+        <p id={idDaDica} className="m-0 text-detalhe leading-[1.5] text-texto-2">
+          {dica}
+        </p>
+      )}
+      {aberta && (
+        <Janela ref={janela} titulo={`Meta de ${nome} de ${ano}`} aoFechar={() => setAberta(false)}>
+          <Formulario
+            midia={midia}
+            ano={ano}
+            concluidos={concluidos}
+            dica={dica}
+            fuso={fuso}
+            agora={agora}
+            criar={criar}
+            aoCriar={aoCriar}
+            aoCancelar={() => janela.current?.close()}
+          />
+        </Janela>
+      )}
     </>
   );
 }
 
-function Formulario({ midia, ano, concluidos, dica, fuso, agora, criar, aoCancelar }: Omit<Props, "criar"> & { criar: typeof criarMetaAnual; aoCancelar: () => void }) {
+/**
+ * A quantidade, com o resumo e a recompensa. As regras são conferidas aqui, para a tela explicar
+ * sem esperar, e de novo no banco.
+ */
+function Formulario({ midia, ano, concluidos, dica, fuso, agora, criar, aoCriar, aoCancelar }: Required<Props> & { aoCriar: () => void; aoCancelar: () => void }) {
   const [quantidade, setQuantidade] = useState("");
   const [erroDaQuantidade, setErroDaQuantidade] = useState("");
   const [erro, setErro] = useState("");
   const [criando, iniciar] = useTransition();
-  const formulario = useRef<HTMLFormElement>(null);
-
-  // Ao abrir, o foco vai para a quantidade, o único campo.
-  useEffect(() => formulario.current?.querySelector("input")?.focus(), []);
 
   const numero = Number(quantidade);
   const nova: NovaMeta = { midia, quantidade: quantidade.trim() === "" ? 0 : numero, ano };
@@ -84,14 +104,12 @@ function Formulario({ midia, ano, concluidos, dica, fuso, agora, criar, aoCancel
       const resposta = await criar(nova).catch(() => ({ erro: ERRO_DE_CRIAR_META, problema: undefined }));
       if (resposta.problema) return setErro(mensagemDoProblemaDaMeta(resposta.problema, nova, concluidos));
       if (resposta.erro) return setErro(resposta.erro);
-      // A meta toma o lugar do formulário: o foco vai para o título do ano, e o leitor de tela
-      // segue dele para o cartão novo.
-      document.getElementById(idDoTituloDoAno(ano))?.focus();
+      aoCriar();
     });
   }
 
   return (
-    <form ref={formulario} noValidate onSubmit={enviar} className="flex flex-col gap-4">
+    <form noValidate onSubmit={enviar} className="flex flex-col gap-4">
       <Campo
         rotulo={`Quantidade de ${nomeDoLugar(midia).toLowerCase()} em ${ano}`}
         type="number"
@@ -113,7 +131,7 @@ function Formulario({ midia, ano, concluidos, dica, fuso, agora, criar, aoCancel
           </>
         )}
       </div>
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap items-start gap-3">
         <button type="submit" className="botao botao-principal" disabled={criando}>
           {criando ? "Criando…" : "Criar meta"}
         </button>

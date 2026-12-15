@@ -6,6 +6,7 @@ import { Icone } from "@/components/Icone";
 import { PlacaDeConquista } from "@/components/PlacaDeConquista";
 import type { Conquista } from "@/domain/conquistas/conquistas";
 import type { MudancaDeXp } from "@/lib/progressao/servidor";
+import { ondeVerOQueCompletou } from "@/lib/quests/tela";
 import { avisoDeXp, textoDaConquistaDesbloqueada, XP_DE_CADA_CONQUISTA, type AvisoDeXp } from "@/lib/progressao/tela";
 
 const MostrarXp = createContext<(xp: MudancaDeXp) => void>(() => {});
@@ -107,7 +108,7 @@ function QuestsDoAviso({ quests }: { quests: AvisoDeXp["quests"] }) {
           </li>
         ))}
       </ul>
-      <Link href="/quests" className="aviso-de-conquistas-link">
+      <Link href={ondeVerOQueCompletou(quests.map((quest) => quest.texto))} className="aviso-de-conquistas-link">
         Ver em Quests
       </Link>
     </>
