@@ -79,7 +79,7 @@ test("completar a primeira quest dá a recompensa e a Missão Cumprida, no aviso
     await expect(janela(page)).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Side quests · 1 de 3 ativas" })).toBeFocused();
     const quest = cartao(page, "Concluir 1 filme em 7 dias");
-    await expect(quest.locator(".sr-only").first()).toHaveText(new RegExp(`^ativa, 0 de 1, até ${DATA}, recompensa de 250 XP$`));
+    await expect(quest.locator(".sr-only").first()).toHaveText(new RegExp(`^ativa, 0 de 1, faltam 6 dias, até ${DATA}, recompensa de 250 XP$`));
     await expect(quest).toContainText("0 / 1");
     await expect(quest).toContainText("+250 XP");
     await expect(quest.getByRole("link", { name: "Escolher um filme" })).toHaveAttribute("href", "/backlog?midia=filme&status=quero");
@@ -148,7 +148,8 @@ test("o prazo vai de 1 a 90 dias, cabem 3 quests ativas, e desistir libera a vag
     await expect(page.getByRole("heading", { name: "Side quests · 3 de 3 ativas" })).toBeVisible();
     // As ativas vêm do prazo mais perto para o mais longe.
     await expect(page.getByRole("heading", { level: 3 })).toHaveText(["Concluir 3 itens em 1 dia", "Concluir 1 série em 10 dias", "Concluir 3 jogos em 30 dias"]);
-    await expect(cartao(page, "Concluir 3 itens em 1 dia")).toContainText("Termina hoje, às 23:59");
+    await expect(cartao(page, "Concluir 3 itens em 1 dia").locator(".sr-only").first()).toContainText("termina hoje, às 23:59");
+    await expect(cartao(page, "Concluir 3 itens em 1 dia").getByText("Termina hoje", { exact: true })).toBeVisible();
     await expect(cartao(page, "Concluir 3 itens em 1 dia")).toContainText("Recompensa a calcular");
     await expect(page.getByText("Você já tem 3 quests ativas. Complete ou desista de uma para criar outra.")).toBeVisible();
     await expect(page.getByRole("button", { name: "+ Nova quest" })).toHaveCount(0);

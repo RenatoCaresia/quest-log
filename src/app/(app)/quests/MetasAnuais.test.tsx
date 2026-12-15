@@ -13,10 +13,10 @@ const AGORA = "2026-12-10T15:00:00.000Z";
 
 function cartao(id: string, titulo: string, estado: CartaoDaMeta["estado"], andamentoFalado: string, paginas: string | null = null): CartaoDaMeta {
   const selo = { ativa: "Ativa", completada: "Completada", falhou: "Falhou" }[estado];
-  return { id, titulo, midia: "livro", estado, selo, placar: "5 / 24", fracao: 5 / 24, prazo: "Até 31 de dezembro, às 23:59", recompensa: "+18.000 XP", paginas, andamentoFalado };
+  return { id, titulo, midia: "livro", estado, selo, placar: "5 / 24", fracao: 5 / 24, prazo: "Faltam 21 dias", ate: "até 31 de dezembro", recompensa: "+18.000 XP", paginas, andamentoFalado };
 }
 
-const LIVROS = cartao("livros", "Ler 24 livros", "ativa", "ativa, 5 de 24, até 31 de dezembro, às 23:59, recompensa de 18.000 XP, 1.830 páginas lidas", "1.830 páginas lidas");
+const LIVROS = cartao("livros", "Ler 24 livros", "ativa", "ativa, 5 de 24, faltam 21 dias, até 31 de dezembro, recompensa de 18.000 XP, 1.830 páginas lidas", "1.830 páginas lidas");
 const LIVROS_DE_2025 = cartao("livros-2025", "Ler 12 livros", "completada", "completada, 12 de 12, em 3 de novembro de 2025, 9.000 XP recebidos");
 
 const vazio = (midia: CartaoDaMeta["midia"], dica = "De 1 a 100 itens.") => ({ midia, meta: null, concluidos: 0, dica });
