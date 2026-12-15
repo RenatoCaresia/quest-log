@@ -4,6 +4,7 @@
 import { dataNoFuso, type Relogio } from "@/domain/backlog/texto-do-status";
 import { CONQUISTAS, placar, type Conquista, type Historico, type Placar } from "@/domain/conquistas/conquistas";
 import { XP_DA_CONQUISTA } from "@/domain/progressao/xp";
+import type { Midia } from "@/lib/busca/resultado";
 import type { NomeDoIcone } from "@/lib/icones";
 
 /** A cor da placa: a da mídia; as gerais em creme; a das notas na cor da estrela. */
@@ -15,18 +16,18 @@ export type ConquistaNaTela = {
   nivel: string | null;
   regra: string;
   cor: CorDaConquista;
-  /** O desenho da placa; o do Multiverso é próprio, com as quatro cores. */
-  icone: NomeDoIcone | "multiverso";
+  /** O desenho da placa: o da mídia, um de traço ou o do Multiverso, com as quatro cores. */
+  icone: NomeDoIcone | Midia | "multiverso";
 };
 
 /** As dez conquistas, na ordem das regras do jogo. */
 export const CONQUISTAS_NA_TELA: Record<Conquista, ConquistaNaTela> = {
   "primeiro-passo": { nome: "Primeiro Passo", nivel: null, regra: "Concluir o primeiro item", cor: "creme", icone: "bandeira" },
   maratonista: { nome: "Maratonista", nivel: null, regra: "Concluir 3 itens em 7 dias corridos", cor: "creme", icone: "raio" },
-  "cinefilo-1": { nome: "Cinéfilo", nivel: "I", regra: "Concluir 10 filmes", cor: "filme", icone: "claquete" },
-  "seriador-1": { nome: "Seriador", nivel: "I", regra: "Concluir 5 séries", cor: "serie", icone: "tv" },
+  "cinefilo-1": { nome: "Cinéfilo", nivel: "I", regra: "Concluir 10 filmes", cor: "filme", icone: "filme" },
+  "seriador-1": { nome: "Seriador", nivel: "I", regra: "Concluir 5 séries", cor: "serie", icone: "serie" },
   "leitor-1": { nome: "Leitor", nivel: "I", regra: "Concluir 5 livros", cor: "livro", icone: "livro" },
-  "zerador-1": { nome: "Zerador", nivel: "I", regra: "Concluir 5 jogos", cor: "jogo", icone: "controle" },
+  "zerador-1": { nome: "Zerador", nivel: "I", regra: "Concluir 5 jogos", cor: "jogo", icone: "jogo" },
   multiverso: {
     nome: "Multiverso",
     nivel: null,

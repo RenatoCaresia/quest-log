@@ -3,7 +3,7 @@
 // em linha, sem as variáveis do CSS: as cores são as dos tokens de src/app/globals.css.
 import type { EstrelasDoCard } from "@/domain/story/card";
 import type { Midia } from "@/lib/busca/resultado";
-import { icones, type NomeDoIcone } from "@/lib/icones";
+import { caminhoDoIconeDaMidia } from "@/lib/icones-das-midias";
 
 export { nomeDoArquivo } from "./arquivo";
 
@@ -23,7 +23,6 @@ const COR = {
 } as const;
 
 const SELO: Record<Midia, string> = { filme: "Filme concluído", serie: "Série concluída", jogo: "Jogo concluído", livro: "Livro concluído" };
-const ICONE: Record<Midia, NomeDoIcone> = { filme: "claquete", serie: "tv", jogo: "controle", livro: "livro" };
 
 /** O que o card mostra. A capa vem como dados (data URL), para a imagem não depender da fonte. */
 export type DadosDoCard = {
@@ -52,10 +51,10 @@ function Estrela({ tipo }: { tipo: "cheia" | "meia" | "apagada" }) {
   );
 }
 
-function Icone({ nome, cor, tamanho, traco = 2 }: { nome: NomeDoIcone; cor: string; tamanho: number; traco?: number }) {
+function Icone({ midia, cor, tamanho }: { midia: Midia; cor: string; tamanho: number }) {
   return (
-    <svg width={tamanho} height={tamanho} viewBox="0 0 24 24" fill="none" stroke={cor} strokeWidth={traco} strokeLinejoin="round" strokeLinecap="round">
-      <path d={icones[nome]} />
+    <svg width={tamanho} height={tamanho} viewBox="0 0 24 24">
+      <path d={caminhoDoIconeDaMidia(midia, tamanho)} fill={cor} fillRule="evenodd" />
     </svg>
   );
 }
@@ -81,7 +80,7 @@ function Capa({ capa, midia }: { capa: string | null; midia: Midia }) {
   // Sem capa: o bloco na cor da mídia, com o desenho dela.
   return (
     <div style={{ ...moldura, alignItems: "center", justifyContent: "center", background: COR[midia] }} data-sem-capa>
-      <Icone nome={ICONE[midia]} cor={COR.fundo} tamanho={160} traco={1.6} />
+      <Icone midia={midia} cor={COR.fundo} tamanho={160} />
     </div>
   );
 }

@@ -2,11 +2,6 @@
 // Regras em docs/identidade-visual.md: traço de 2,75 px e pontas arredondadas. Os símbolos
 // das páginas (Início, Busca, Quests e Perfil) foram escolhidos pelo Renato em 04/12/2026.
 export const icones = {
-  claquete: "M3 8h18v12H3zM3 8l3-5h3L6 8M10 8l3-5h3l-3 5M17 8l3-5",
-  tv: "M3 7h18v13H3zM8 2l4 5 4-5",
-  controle:
-    "M7 6h10a4.5 4.5 0 0 1 4.4 3.6l1 5.4a2.6 2.6 0 0 1-4.6 2.2L15.5 15h-7l-2.3 2.2A2.6 2.6 0 0 1 1.6 15l1-5.4A4.5 4.5 0 0 1 7 6zM7.5 8.5v4M5.5 10.5h4M15.5 11.5h.01M17.5 9.5h.01",
-  livro: "M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2zM22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z",
   // A casa com a porta em arco.
   inicio: "M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19zM10 20.5V16a2 2 0 0 1 4 0v4.5",
   backlog: "M4 6h16M4 12h16M4 18h10",

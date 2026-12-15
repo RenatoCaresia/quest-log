@@ -1,6 +1,9 @@
 import type { Conquista } from "@/domain/conquistas/conquistas";
+import type { Midia } from "@/lib/busca/resultado";
 import { CONQUISTAS_NA_TELA } from "@/lib/conquistas/tela";
+import { icones, type NomeDoIcone } from "@/lib/icones";
 import { Icone, TRACO_DOS_ICONES } from "./Icone";
+import { IconeDaMidia } from "./IconeDaMidia";
 
 type PlacaProps = {
   conquista: Conquista;
@@ -8,6 +11,8 @@ type PlacaProps = {
   /** A placa pequena, do aviso de XP; a grande é a do Perfil. */
   pequena?: boolean;
 };
+
+const ehDeTraco = (icone: NomeDoIcone | Midia): icone is NomeDoIcone => icone in icones;
 
 /**
  * A placa de uma conquista (QL-06, formato A do wireframe do Perfil): o quadrado com o desenho
@@ -34,8 +39,10 @@ export function PlacaDeConquista({ conquista, desbloqueada, pequena = false }: P
             <path className="placa-multiverso-jogo" d="M4 13h7v7H4z" />
             <path className="placa-multiverso-livro" d="M13 13h7v7h-7z" />
           </svg>
-        ) : (
+        ) : ehDeTraco(icone) ? (
           <Icone nome={icone} tamanho={tamanho} />
+        ) : (
+          <IconeDaMidia midia={icone} tamanho={tamanho} />
         )}
       </span>
       {nivel && desbloqueada && !pequena && <span className="placa-nivel">{nivel}</span>}

@@ -58,7 +58,7 @@ export function FiltrosDeMidia({ contagem, foraDoAr, filtro, aoEscolher, unidade
             style={{ "--cor-da-midia": info.cor } as CSSProperties}
             onClick={() => aoEscolher(midia)}
           >
-            <Icone nome={info.icone} tamanho={22} />
+            <IconeDaMidia midia={midia} tamanho={22} />
             <span aria-hidden="true" className="filtro-contagem">
               {fora ? "!" : quantos}
             </span>
@@ -162,7 +162,7 @@ export function PrateleiraVazia({ titulo, texto }: { titulo: string; texto: stri
             className="prateleira-vazia-midia"
             style={{ "--cor-da-midia": INFO_DAS_MIDIAS[midia].cor } as CSSProperties}
           >
-            <Icone nome={INFO_DAS_MIDIAS[midia].icone} tamanho={22} />
+            <IconeDaMidia midia={midia} tamanho={22} />
           </span>
         ))}
       </span>

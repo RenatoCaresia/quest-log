@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Icone } from "@/components/Icone";
+import { IconeDaMidia } from "@/components/IconeDaMidia";
 import { nomeDoStatus, type StatusDoItem } from "@/domain/backlog/status";
 import { esperarGravarAntesDeIr } from "@/lib/backlog/gravacoes";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
@@ -12,7 +13,6 @@ import { INFO_DAS_MIDIAS } from "./midias";
  * na cor dela, como a capa padrão. É só o desenho: o título e a mídia estão no texto ao lado.
  */
 export function CapaPequena({ resultado }: { resultado: Pick<ResultadoDaBusca, "midia" | "capa"> }) {
-  const info = INFO_DAS_MIDIAS[resultado.midia];
   return (
     <span aria-hidden="true" className="capa-pequena">
       {resultado.capa ? (
@@ -21,7 +21,7 @@ export function CapaPequena({ resultado }: { resultado: Pick<ResultadoDaBusca, "
         // eslint-disable-next-line @next/next/no-img-element
         <img src={resultado.capa} alt="" loading="lazy" decoding="async" draggable={false} />
       ) : (
-        <Icone nome={info.icone} tamanho={18} />
+        <IconeDaMidia midia={resultado.midia} tamanho={22} />
       )}
     </span>
   );
@@ -52,7 +52,7 @@ export function LinhaDaFita({ resultado, status, aoAdicionar, posicao }: Props) 
       <span className="linha-da-fita-texto">
         <span className="linha-da-fita-titulo">{resultado.titulo}</span>
         <span className="linha-da-fita-meta">
-          <Icone nome={info.icone} tamanho={14} className="linha-da-fita-icone" />
+          <IconeDaMidia midia={resultado.midia} tamanho={14} className="linha-da-fita-icone" />
           <span className="sr-only">{nomeDaMidia(resultado.midia)}</span>
           <Etiqueta autoria={resultado.autoria} ano={resultado.ano} />
           {status ? (
