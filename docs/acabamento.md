@@ -87,6 +87,8 @@ Para desenhar e prototipar no celular antes de codar.
 
 ## Os símbolos da navegação (ideia do Renato, 08/12/2026)
 
+**Feito em 15/12/2026:** o Renato escolheu as três lombadas para o Backlog, numa [comparação](https://claude.ai/artifact/TbM3PV6g9yVQRM8jzwpUnt) com as barras em tamanho real. Os outros símbolos ficaram. O de Quests é o menos nítido num monitor comum, e pode ser simplificado depois. O foco do teclado não se confunde com a tecla ativa.
+
 A tarefa: "Onde você iria para ver os livros que já guardou?". Avaliar o conjunto do símbolo, do rótulo "Backlog" e da fita ou da tecla ativa, em tamanho real de celular, notebook e computador.
 
 - O ícone de hoje, de três linhas, ao lado de uma alternativa com três capas em pé numa prateleira, as duas dentro da barra inteira, para julgar no tamanho de uso. Se a alternativa perder definição, ou se o de hoje já disser o destino, a recomendação é manter o de hoje.
