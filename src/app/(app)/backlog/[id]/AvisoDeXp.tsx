@@ -11,13 +11,19 @@ import { avisoDeXp, textoDaConquistaDesbloqueada, XP_DE_CADA_CONQUISTA, type Avi
 
 const MostrarXp = createContext<(xp: MudancaDeXp) => void>(() => {});
 
-/** A conclusão feita agora na ficha, com o XP que ela deu (null quando não deu: concluir de novo). */
-export type ConclusaoDeAgora = { aviso: AvisoDeXp | null };
+/**
+ * A conclusão feita agora na ficha, com o XP que ela deu (null quando o servidor não mediu) e, logo
+ * depois, o da primeira nota, que soma na mesma barra.
+ */
+export type ConclusaoDeAgora = { xp: MudancaDeXp | null; nota: MudancaDeXp | null };
 
-const Conclusao = createContext<{ conclusao: ConclusaoDeAgora | null; mostrarConclusao: (xp?: MudancaDeXp) => void }>({
-  conclusao: null,
-  mostrarConclusao: () => {},
-});
+type ValorDaConclusao = {
+  conclusao: ConclusaoDeAgora | null;
+  mostrarConclusao: (xp?: MudancaDeXp) => void;
+  somarANota: (xp: MudancaDeXp) => void;
+};
+
+const Conclusao = createContext<ValorDaConclusao>({ conclusao: null, mostrarConclusao: () => {}, somarANota: () => {} });
 
 /** Mostra no aviso da página o XP de antes e de depois de uma mudança no item. */
 export function useMostrarXp() {
@@ -26,8 +32,8 @@ export function useMostrarXp() {
 
 /**
  * A conclusão de agora: quem conclui (o botão "Marcar como …" ou a pergunta do fim do
- * progresso) a guarda, e a ficha mostra "Filme concluído" e o XP no lugar do botão
- * (docs/features/ql-04-concluir-e-avaliar.feature).
+ * progresso) a guarda, e a ficha mostra a comemoração no lugar do botão (Comemoracao.tsx,
+ * docs/features/ql-04-concluir-e-avaliar.feature).
  */
 export function useConclusao() {
   return useContext(Conclusao);
@@ -36,10 +42,9 @@ export function useConclusao() {
 /**
  * O aviso de XP da página do item (QL-05): "+1.500 XP" e, se o nível mudou, "Você chegou ao
  * nível 2". Mudar o status pela lista usa este aviso, que mostra sempre a última mudança; uma
- * que não mexe no XP (ir de Quero para Lendo) o apaga. Concluir e dar nota mostram o XP perto
- * da própria ação. Fica parado, sem som nem animação: a comemoração completa está em
- * docs/acabamento.md. A região de status existe sempre, para o leitor de tela anunciar cada
- * aviso novo.
+ * que não mexe no XP (ir de Quero para Lendo) o apaga. Fica parado, sem som nem animação. Concluir
+ * pela ficha tem a comemoração, e a nota mostra o XP perto das estrelas. A região de status existe
+ * sempre, para o leitor de tela anunciar cada aviso novo.
  */
 export function AvisoDeXpDaPagina({ children }: { children: ReactNode }) {
   const [aviso, setAviso] = useState<AvisoDeXp | null>(null);
@@ -51,9 +56,13 @@ export function AvisoDeXpDaPagina({ children }: { children: ReactNode }) {
   }, []);
   const mostrarConclusao = useCallback((xp?: MudancaDeXp) => {
     setAviso(null);
-    setConclusao({ aviso: xp ? avisoDeXp(xp.antes, xp.depois, xp.conquistas, xp.quests, xp.metas) : null });
+    setConclusao({ xp: xp ?? null, nota: null });
   }, []);
-  const valorDaConclusao = useMemo(() => ({ conclusao, mostrarConclusao }), [conclusao, mostrarConclusao]);
+  const somarANota = useCallback((xp: MudancaDeXp) => {
+    // Só a primeira nota dá XP: trocar não mexe na barra.
+    if (xp.depois > xp.antes) setConclusao((agora) => agora && { ...agora, nota: xp });
+  }, []);
+  const valorDaConclusao = useMemo(() => ({ conclusao, mostrarConclusao, somarANota }), [conclusao, mostrarConclusao, somarANota]);
 
   return (
     <MostrarXp value={mostrar}>

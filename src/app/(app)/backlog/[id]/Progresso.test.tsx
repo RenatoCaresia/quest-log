@@ -39,7 +39,7 @@ function itemCom(progresso: ProgressoDoItem | null, status: StatusDoItem) {
 /** A conclusão de agora, que a ficha mostra no lugar do botão (ConcluirEAvaliar). */
 function ConclusaoDeAgora() {
   const { conclusao } = useConclusao();
-  return conclusao ? <p data-testid="conclusao">{conclusao.aviso?.xp ?? "concluído, sem XP"}</p> : null;
+  return conclusao ? <p data-testid="conclusao">{conclusao.xp ? `+${(conclusao.xp.depois - conclusao.xp.antes).toLocaleString("pt-BR")} XP` : "concluído, sem XP"}</p> : null;
 }
 
 /** O progresso dentro do aviso de XP da página, como no app, com as ações de mentira. */

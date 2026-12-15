@@ -94,9 +94,9 @@ test("completar a primeira quest dá a recompensa e a Missão Cumprida, no aviso
       "+500 XP, Você chegou ao nível 2, Quest completada: Concluir 1 filme em 7 dias, +250 XP, " +
         "Conquista desbloqueada: Primeiro Passo, +500 XP, Conquista desbloqueada: Missão Cumprida, +500 XP",
     );
-    const aviso = page.locator(".resultado-de-concluir");
-    await expect(aviso.locator(".aviso-de-xp-numero")).toHaveText("+500 XP");
-    await expect(aviso.locator(".aviso-de-quest")).toHaveText("Quest completada: Concluir 1 filme em 7 dias · , +250 XP");
+    const comemoracao = page.locator(".comemoracao");
+    await expect(comemoracao.locator(".comemoracao-xp")).toHaveText("+500 XP");
+    await expect(comemoracao.locator(".comemoracao-premio").first()).toHaveText("Quest completadaConcluir 1 filme em 7 dias+250 XP");
     await semViolacoes(page);
   });
 

@@ -239,7 +239,13 @@ O Quest Log é uma experiência, não só um catálogo. Cada coisa que a pessoa 
 - **A mesma estética no celular.** As comemorações usam o eco, as cores das mídias e a textura de CRT, tanto no celular quanto no computador.
 - **Reduzir movimento:** quem liga essa opção vê o número e a barra já no valor novo, sem animação, e a comemoração vira um aviso parado.
 
-Na QL-05, concluir mostra um aviso simples, sem som (decidido com o Renato em 07/12/2026). O som, a animação de cada momento (concluir, subir de nível e desbloquear uma conquista) e a opção de ligar e desligar o som estão na lista de [acabamento](acabamento.md#a-comemoração-de-concluir-ql-05).
+A comemoração de concluir entrou em 15/12/2026, escolhida pelo Renato num protótipo ([QL-05](backlog/QL-05.md)):
+
+- **O som é um piano elétrico**, com a batida de uma fita encaixando e o balanço leve de um videocassete: acordes abertos em mi bemol, uma nota para cada cor do eco e uma para cada estrela. Ele vem ligado, e o botão do alto-falante, no canto da caixa, desliga. Um som novo no app parte deste mesmo piano (`src/lib/som/`).
+- **O eco se abre:** o número para, e as quatro cores saem de baixo dele, uma de cada vez.
+- **O carimbo:** o símbolo da mídia, cada conquista e cada quest batem na caixa, um pouco maiores, e assentam.
+- **A subida de nível** é o único momento que passa por cima da tela, com as listras das quatro mídias, e não recebe toque.
+- **Mudar o status pela lista** continua com o aviso simples, parado e sem som.
 
 ## Tokens para o Tailwind
 

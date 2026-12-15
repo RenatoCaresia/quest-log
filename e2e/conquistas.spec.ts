@@ -42,9 +42,9 @@ test("concluir o primeiro item desbloqueia o Primeiro Passo, no aviso e no Perfi
     await esperarGravar(page, () => concluirPelaFicha(page, "Marcar como assistido"));
     const resultado = page.getByRole("heading", { name: "Filme concluído" });
     await expect(resultado).toHaveAccessibleDescription("+500 XP, Você chegou ao nível 2, Conquista desbloqueada: Primeiro Passo, +500 XP");
-    const aviso = page.locator(".resultado-de-concluir");
-    await expect(aviso.locator(".aviso-de-xp-numero")).toHaveText("+500 XP");
-    await expect(aviso.getByRole("listitem")).toHaveText("Conquista desbloqueada: Primeiro Passo · , +500 XP");
+    const comemoracao = page.locator(".comemoracao");
+    await expect(comemoracao.locator(".comemoracao-xp")).toHaveText("+500 XP");
+    await expect(comemoracao.locator(".comemoracao-premio")).toHaveText("Conquista desbloqueadaPrimeiro Passo+500 XP");
     await semViolacoes(page);
   });
 

@@ -104,6 +104,71 @@ test("concluir: o filme é marcado como assistido, mostra o XP e a nota 4,5 fica
   });
 });
 
+/** Conta as notas que a página manda tocar, para conferir o som sem ouvir. */
+async function contarAsNotasDoPiano(page: Page) {
+  await page.addInitScript(() => {
+    const tocar = AudioBufferSourceNode.prototype.start;
+    Object.assign(window, { notasTocadas: 0 });
+    AudioBufferSourceNode.prototype.start = function (...quando) {
+      (window as unknown as { notasTocadas: number }).notasTocadas++;
+      return tocar.apply(this, quando);
+    };
+  });
+  return () => page.evaluate(() => (window as unknown as { notasTocadas: number }).notasTocadas);
+}
+
+// A comemoração de concluir (QL-05), na regra "concluir comemora" do mesmo arquivo.
+test("comemoração: o nível novo passa pela tela, a nota soma na mesma barra, e o botão cala o som", async ({ page }) => {
+  test.slow();
+  const erros: string[] = [];
+  page.on("console", (mensagem) => mensagem.type() === "error" && erros.push(mensagem.text()));
+  const notasTocadas = await contarAsNotasDoPiano(page);
+  await matrixAssistindo(page);
+  const comemoracao = page.locator(".comemoracao");
+  const premio = comemoracao.locator(".comemoracao-premio");
+
+  await test.step("concluir leva ao nível 2, por cima da tela, e depois traz o Primeiro Passo", async () => {
+    await concluirPelaFicha(page, "Marcar como assistido");
+    await expect(page.locator(".subida-de-nivel-numero")).toHaveText("2");
+    await expect(page.locator(".subida-de-nivel")).toHaveCount(0);
+    await expect(comemoracao).not.toHaveAttribute("data-animando");
+    await expect(comemoracao.locator(".comemoracao-nivel-nome")).toHaveText("Você chegou ao nível 2");
+    await expect(comemoracao.locator(".comemoracao-falta")).toHaveText("Faltam 2.000 XP para o nível 3");
+    await expect(premio).toHaveCSS("opacity", "1");
+    expect(await notasTocadas()).toBeGreaterThan(10);
+    expect(erros.filter((erro) => erro.includes("[Som]") || erro.includes("[Comemoração]"))).toEqual([]);
+  });
+
+  await test.step("sem som, a primeira nota soma 200 XP na mesma barra, em silêncio", async () => {
+    const som = comemoracao.getByRole("button", { name: "Som da comemoração" });
+    await expect(som).toHaveAttribute("aria-pressed", "true");
+    const lado = (await som.boundingBox())!;
+    expect([lado.width, lado.height]).toEqual([44, 44]);
+    await som.click();
+    await expect(som).toHaveAttribute("aria-pressed", "false");
+    const antes = await notasTocadas();
+    await nota(page).getByRole("radio", { name: "4 estrelas e meia" }).check();
+    await expect(comemoracao.locator(".comemoracao-falta")).toHaveText("Faltam 1.800 XP para o nível 3");
+    expect(await notasTocadas()).toBe(antes);
+    expect(await page.evaluate(() => localStorage.getItem("quest-log:som"))).toBe("desligado");
+  });
+});
+
+test("comemoração: com o movimento reduzido, tudo já aparece pronto", async ({ page }) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await matrixAssistindo(page);
+  await concluirPelaFicha(page, "Marcar como assistido");
+
+  // Na primeira vez em que a caixa existe, ela já é a do fim, e nada passa por cima da tela.
+  const comemoracao = page.locator(".comemoracao");
+  await expect(comemoracao).toBeVisible();
+  expect(await comemoracao.locator(".comemoracao-xp").textContent()).toBe("+500 XP");
+  expect(await comemoracao.locator(".comemoracao-falta").textContent()).toBe("Faltam 2.000 XP para o nível 3");
+  await expect(page.locator(".subida-de-nivel")).toHaveCount(0);
+  await semViolacoes(page);
+});
+
 test("concluir: se a nota não grava, a conclusão fica, e Tentar novamente grava a mesma nota", async ({ page }) => {
   test.slow();
   await matrixAssistindo(page);
@@ -174,6 +239,9 @@ test("concluir: na volta ao Backlog, o aviso diz para onde Matrix foi, uma vez s
     await expect(page).toHaveURL(/\/backlog\?status=em_andamento$/);
     await expect(aviso).toBeVisible();
     await expect(page.getByRole("link", { name: /^Matrix, filme/ })).toHaveCount(0);
+    // A comemoração parou no meio, e o nível não passa por cima do Backlog.
+    await expect(page.locator(".comemoracao[data-animando]")).toHaveCount(0);
+    await expect(page.locator(".subida-de-nivel")).toHaveCount(0);
     await semViolacoes(page);
   });
 
@@ -430,16 +498,19 @@ test("concluir: no celular, logo depois de concluir, o resultado, a nota, o card
 
   await test.step("concluído, cada parte começa na margem da ficha, abaixo da capa", async () => {
     await esperarGravar(page, () => concluirPelaFicha(page, "Marcar como assistido"));
+    // A página rola para a comemoração caber: a capa é medida de novo, junto com as partes.
+    await expect(page.locator(".comemoracao")).not.toHaveAttribute("data-animando");
+    const capaAgora = await caixa(ficha.locator(".pagina-do-item-capa"));
     const fichaInteira = await caixa(ficha);
     const partes = {
-      resultado: page.locator(".resultado-de-concluir"),
+      resultado: page.locator(".comemoracao"),
       nota: nota(page),
       card: page.getByRole("button", { name: "Compartilhar nos stories", exact: true }),
       status: page.getByRole("button", { name: "Mudar status" }),
     };
     for (const [nome, parte] of Object.entries(partes)) {
       const medida = await caixa(parte);
-      expect(medida.y, nome).toBeGreaterThanOrEqual(capa.y + capa.height);
+      expect(medida.y, nome).toBeGreaterThanOrEqual(capaAgora.y + capaAgora.height);
       expect(medida.x, nome).toBeCloseTo(fichaInteira.x, 0);
     }
     expect((await caixa(partes.resultado)).width).toBeCloseTo(fichaInteira.width, 0);
@@ -448,7 +519,7 @@ test("concluir: no celular, logo depois de concluir, o resultado, a nota, o card
   await test.step("no computador, o resultado continua na coluna ao lado da capa", async () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     const capaNoComputador = await caixa(ficha.locator(".pagina-do-item-capa"));
-    const resultado = await caixa(page.locator(".resultado-de-concluir"));
+    const resultado = await caixa(page.locator(".comemoracao"));
     expect(resultado.x).toBeGreaterThanOrEqual(capaNoComputador.x + capaNoComputador.width);
   });
 

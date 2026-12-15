@@ -1,11 +1,13 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useEffect } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RespostaDaMudanca } from "@/lib/backlog/acoes";
 import { gravacoesDoBacklog } from "@/lib/backlog/gravacoes";
+import { AvisoDeXpDaPagina, useConclusao } from "./AvisoDeXp";
 import { DarNota } from "./DarNota";
 
-vi.mock("@/lib/backlog/acoes", () => ({ darNotaAoItem: vi.fn() }));
+vi.mock("@/lib/backlog/acoes", () => ({ darNotaAoItem: vi.fn(), mudarStatusDoItem: vi.fn() }));
 
 function grupo() {
   return within(screen.getByRole("group", { name: "Sua nota" }));
@@ -97,6 +99,43 @@ describe("DarNota, salvar a nota", () => {
     await vi.waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Nota salva+200 XP"));
   });
 
+  it("darNota_LogoDepoisDeConcluir_OXpVaiParaABarraDaComemoracao", async () => {
+    // Arrange: a ficha de um filme concluído agora, de 3.700 para 4.200 XP
+    const dar = vi.fn().mockResolvedValue({ xp: { antes: 4200, depois: 4400 } });
+    function FilmeConcluidoAgora() {
+      const { conclusao, mostrarConclusao } = useConclusao();
+      useEffect(() => mostrarConclusao({ antes: 3700, depois: 4200 }), [mostrarConclusao]);
+      return <p>{conclusao?.nota ? `barra em ${conclusao.nota.depois}` : "sem a nota"}</p>;
+    }
+    render(
+      <AvisoDeXpDaPagina>
+        <FilmeConcluidoAgora />
+        <DarNota idNaFonte="tmdb-filme-603" nota={null} dar={dar} />
+      </AvisoDeXpDaPagina>,
+    );
+    expect(screen.getByText("sem a nota")).toBeInTheDocument();
+
+    // Act
+    await userEvent.click(grupo().getByRole("radio", { name: "4 estrelas e meia" }));
+
+    // Assert
+    expect(await screen.findByText("barra em 4400")).toBeInTheDocument();
+  });
+
+  it("darNota_TecladoComOMouseParadoNasEstrelas_ONumeroEhODaEscolhida", async () => {
+    // Arrange: o mouse ficou em cima de 2 estrelas, e a prévia mostra o número delas
+    const dar = vi.fn(() => new Promise<RespostaDaMudanca>((terminar) => pendentes.push(() => terminar({}))));
+    render(<DarNota idNaFonte="tmdb-filme-603" nota={null} dar={dar} />);
+    fireEvent.mouseEnter(grupo().getByRole("radio", { name: "2 estrelas" }).closest("label")!);
+    expect(screen.getByText("2")).toBeInTheDocument();
+
+    // Act: a escolha vem pelo teclado, que marca o rádio sem mexer no mouse
+    fireEvent.click(grupo().getByRole("radio", { name: "4 estrelas e meia" }));
+
+    // Assert
+    expect(await screen.findByText("4,5")).toBeInTheDocument();
+  });
+
   it("darNota_DecimaNota_OCriticoJuntoDaNota", async () => {
     // Arrange: 200 XP da nota e 500 do Crítico (docs/features/ql-06-conquistas.feature)
     const dar = vi.fn().mockResolvedValue({ xp: { antes: 1500, depois: 2200, conquistas: ["critico"] } });
@@ -113,7 +152,7 @@ describe("DarNota, salvar a nota", () => {
   it("darNota_TrocaANota_NotaSalvaSemXp", async () => {
     // Arrange: trocar a nota não muda o XP
     const dar = vi.fn().mockResolvedValue({ xp: { antes: 700, depois: 700 } });
-    render(<DarNota idNaFonte="tmdb-filme-603" nota={9} dar={dar} />);
+    const { rerender } = render(<DarNota idNaFonte="tmdb-filme-603" nota={9} dar={dar} />);
 
     // Act
     await userEvent.click(grupo().getByRole("radio", { name: "4 estrelas" }));
@@ -121,6 +160,8 @@ describe("DarNota, salvar a nota", () => {
     // Assert
     expect(dar).toHaveBeenCalledWith("tmdb-filme-603", 8);
     await vi.waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(/^Nota salva$/));
+    // No app, o revalidatePath traz a nota gravada; aqui, a ficha é desenhada de novo.
+    rerender(<DarNota idNaFonte="tmdb-filme-603" nota={8} dar={dar} />);
     expect(screen.getByText("4")).toBeInTheDocument();
   });
 

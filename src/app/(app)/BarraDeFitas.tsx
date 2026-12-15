@@ -26,6 +26,7 @@ import {
   type Tela,
 } from "@/lib/navegacao/barra";
 import { alturaDoTeclado } from "@/lib/navegacao/teclado";
+import { vibrar } from "@/lib/vibrar";
 import { LupaComEco, NOME_DO_CAMPO } from "./busca/PecasDaBusca";
 import { useBuscaDoApp, useCampoDaBusca } from "./BuscaDoApp";
 import { CarretelVhs } from "./CarretelVhs";
@@ -36,11 +37,6 @@ type GestoDaLinha = { y0: number; comeco: number; arrastando: boolean };
 
 /** A barra só com o campo, em cima do teclado, com o espaço em volta dele. */
 const ALTURA_SO_DO_CAMPO = 88;
-
-/** Vibração curta no Android. O iPhone não deixa sites vibrarem, então lá não acontece nada. */
-function vibrar(padrao: number | number[]) {
-  if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate(padrao);
-}
 
 /** Quantos px do fim da tela o teclado do celular cobre, acompanhando a área visível. */
 function useAlturaDoTeclado() {

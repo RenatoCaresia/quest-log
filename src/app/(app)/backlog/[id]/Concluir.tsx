@@ -6,8 +6,9 @@ import { darNotaAoItem, mudarStatusDoItem } from "@/lib/backlog/acoes";
 import { gravarNaFicha } from "@/lib/backlog/gravacoes";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
 import type { Midia } from "@/lib/busca/resultado";
-import { frasesDoAviso } from "@/lib/progressao/tela";
-import { TextoDoXp, useConclusao, type ConclusaoDeAgora } from "./AvisoDeXp";
+import { liberarOSom, prepararOSom } from "@/lib/som/som";
+import { useConclusao } from "./AvisoDeXp";
+import { Comemoracao } from "./Comemoracao";
 import { CompartilharNosStories } from "./CompartilharNosStories";
 import { DarNota } from "./DarNota";
 
@@ -51,8 +52,8 @@ type Acoes = {
 
 /**
  * O fim do item na ficha (docs/features/ql-04-concluir-e-avaliar.feature): em andamento, o
- * "Marcar como …", que pergunta antes; concluído, a nota, opcional, e o card de story (QL-09). Logo depois de concluir,
- * "Filme concluído" e o XP aparecem no lugar do botão, acima da nota. É um componente só nos
+ * "Marcar como …", que pergunta antes; concluído, a nota, opcional, e o card de story (QL-09). Logo
+ * depois de concluir, a comemoração aparece no lugar do botão, acima da nota. É um componente só nos
  * dois status, para a conclusão de agora continuar na tela quando o item vira concluído.
  */
 export function ConcluirEAvaliar({ item, concluir, dar }: Acoes & { item: Pick<ItemDoBacklog, "id" | "midia" | "titulo" | "status" | "nota"> }) {
@@ -61,36 +62,10 @@ export function ConcluirEAvaliar({ item, concluir, dar }: Acoes & { item: Pick<I
   if (item.status !== "concluido") return null;
   return (
     <div className="concluir-e-avaliar">
-      {conclusao && <ResultadoDeConcluir midia={item.midia} conclusao={conclusao} />}
+      {conclusao && <Comemoracao midia={item.midia} titulo={textoDeConcluido(item.midia)} conclusao={conclusao} />}
       <DarNota idNaFonte={item.id} nota={item.nota} dar={dar} />
       <CompartilharNosStories idNaFonte={item.id} titulo={item.titulo} />
     </div>
-  );
-}
-
-/**
- * "Filme concluído" e o XP, com o foco nele: o leitor de tela lê os dois. A descrição é uma
- * frase pronta, e não o texto da tela, porque cada navegador junta as partes de um jeito.
- */
-function ResultadoDeConcluir({ midia, conclusao }: { midia: Midia; conclusao: ConclusaoDeAgora }) {
-  const cabecalho = useRef<HTMLHeadingElement>(null);
-  const idDoXp = useId();
-  useEffect(() => cabecalho.current?.focus(), []);
-  const { aviso } = conclusao;
-  return (
-    <section className="resultado-de-concluir">
-      <h2 ref={cabecalho} tabIndex={-1} aria-describedby={aviso ? idDoXp : undefined} className="m-0 text-subtitulo font-bold">
-        {textoDeConcluido(midia)}
-      </h2>
-      {aviso && (
-        <>
-          <TextoDoXp aviso={aviso} />
-          <span id={idDoXp} hidden>
-            {frasesDoAviso(aviso)}
-          </span>
-        </>
-      )}
-    </section>
   );
 }
 
@@ -188,7 +163,16 @@ export function PerguntaDeConcluir({
     cabecalho.current?.focus();
     // O foco só rola até o título: no celular, os dois botões ficariam atrás da barra de fitas.
     caixa.current?.scrollIntoView({ block: "nearest" });
+    // As notas do piano são calculadas enquanto a pessoa lê a pergunta.
+    prepararOSom();
   }, []);
+
+  function confirmar() {
+    // O navegador só libera o som dentro de um toque; a comemoração vem depois, com a resposta.
+    liberarOSom();
+    aoConfirmar();
+  }
+
   const Titulo = nivel === 2 ? "h2" : "h3";
 
   return (
@@ -198,7 +182,7 @@ export function PerguntaDeConcluir({
       </Titulo>
       <p className="m-0 text-corpo text-texto-2">{children}</p>
       <div className="flex flex-wrap gap-3">
-        <button type="button" className="botao botao-principal" disabled={ocupado} onClick={aoConfirmar}>
+        <button type="button" className="botao botao-principal" disabled={ocupado} onClick={confirmar}>
           {sim}
         </button>
         <button type="button" className="botao botao-secundario" disabled={ocupado} onClick={aoRecusar}>
