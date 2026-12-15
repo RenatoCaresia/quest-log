@@ -60,8 +60,8 @@ export function ultimoDiaDeUmaNovaQuest(relogio: Relogio, dias: number): string 
 const UM_DIA = 86_400_000;
 
 /** Quantos dias faltam para o último dia de um prazo, sem contar hoje (decidido em 15/12/2026): no último dia, 0. */
-export function diasQueFaltam(_relogio: Relogio, _ultimoDia: string): number {
-  return NaN;
+export function diasQueFaltam(relogio: Relogio, ultimoDia: string): number {
+  return (Date.parse(ultimoDia) - Date.parse(diaNoFuso(relogio.agora, relogio.fuso))) / UM_DIA;
 }
 
 /** A data de um instante no fuso de quem usa, como "2026-12-10": 23h em São Paulo ainda é hoje. */
