@@ -149,4 +149,48 @@ Funcionalidade: Gerenciar o backlog
 
     Cenário: Nenhum item com esses filtros
       Quando a combinação de filtros não tem nenhum item
-      Então vejo "Nada por aqui com esses filtros."
+      Então vejo "Nada por aqui com esses filtros." e o botão "Limpar filtros"
+      E ao tocar nele, vejo todos os itens, com o foco em "Tudo"
+
+    Cenário: O filtro ligado não se confunde com a mídia que tem itens
+      Quando escolho "Livros"
+      Então "Livros" ganha a borda, o fundo e o traço de baixo na cor dos livros
+      E as outras mídias com itens ficam com a borda neutra
+      E as mídias sem nenhum item ficam apagadas e não respondem ao toque
+
+    Cenário: "Tudo" tira só o filtro de mídia
+      Dado os filtros "Livros" e "Concluído" ligados
+      Quando escolho "Tudo"
+      Então vejo os concluídos de todas as mídias
+
+    Cenário: O ano pelo teclado, no computador
+      Quando abro "Concluídos em" e ando com as setas
+      Então o Enter escolhe o ano, o Esc fecha sem escolher, e o foco volta ao botão
+
+  # Decidido em 15/12/2026, na rodada de acabamento do Backlog.
+  Regra: a volta da ficha devolve o ponto da lista
+
+    Esquema do Cenário: A mesma altura e o foco no card
+      Dado que rolei a lista e abri a ficha do Matrix
+      Quando volto pelo <caminho>
+      Então o card do Matrix está na mesma altura da tela, com o foco
+
+      Exemplos:
+        | caminho             |
+        | "← Backlog"         |
+        | voltar do navegador |
+
+    Cenário: A obra saiu do filtro
+      Dado que abri o Matrix pelo filtro "Em andamento" e mudei o status para "Pausado"
+      Quando volto ao Backlog
+      Então vejo o aviso "Matrix foi para Pausados", com "Ver nos pausados", à vista mesmo com a lista rolada
+      E o card que ficou no lugar dele está com o foco
+
+    Cenário: Sem filtro de status, a obra continua na lista
+      Dado que abri o Matrix sem nenhum filtro e mudei o status para "Pausado"
+      Quando volto ao Backlog
+      Então não há aviso, e o card do Matrix mostra "Pausado"
+
+    Cenário: Chegar por outro caminho
+      Quando abro o Backlog pela barra do app
+      Então a lista começa do alto

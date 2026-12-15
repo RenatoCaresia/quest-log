@@ -173,6 +173,11 @@ Funcionalidade: Concluir e avaliar pela ficha
       Quando concluo Matrix e volto ao Início
       Então vejo "Nada em andamento" e, junto, "Matrix foi para Concluídos", com "Ver nos concluídos"
 
+    Cenário: O aviso acompanha a rolagem até eu fechar
+      Dado que vi o aviso "Matrix foi para Concluídos"
+      Quando rolo a lista
+      Então o aviso continua à vista, e o "×" o fecha
+
     Cenário: O aviso aparece uma vez só
       Dado que vi o aviso "Matrix foi para Concluídos"
       Quando recarrego a página ou abro o Backlog de novo
