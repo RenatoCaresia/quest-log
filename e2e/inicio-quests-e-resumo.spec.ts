@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { esperarGravar, esperarOEfeitoDaFita, esperarOTitulo } from "./apoio/backlog";
 import { criarContaConfirmada } from "./apoio/conta";
 
-// As quests e as metas ativas no Início e a faixa de resumo no fim (QL-08):
+// As quests e as metas ativas no Início e o resumo (QL-08):
 // docs/features/ql-08-inicio-e-perfil.feature. As quests e as metas gravam no Supabase local.
 
 // O ano de hoje no fuso do navegador, que é o que a conta guarda.
@@ -23,7 +23,7 @@ async function semViolacoes(page: Page) {
   expect(violations).toEqual([]);
 }
 
-test("início: sem quest ativa, convida a criar uma; a faixa mostra os zeros e leva ao Perfil", async ({ page }) => {
+test("início: sem quest ativa, convida a criar uma; o resumo mostra os zeros e leva ao Perfil", async ({ page }) => {
   await criarContaConfirmada(page);
 
   await test.step("em Quests, Nenhuma quest ativa e o Criar uma quest", async () => {
@@ -31,11 +31,12 @@ test("início: sem quest ativa, convida a criar uma; a faixa mostra os zeros e l
     await expect(quests(page).getByRole("link", { name: "Criar uma quest" })).toHaveAttribute("href", "/quests");
   });
 
-  await test.step("a faixa, no fim, mostra os zeros e leva ao Perfil", async () => {
-    const faixa = resumo(page).getByRole("link", { name: `0 no backlog, 0 concluídos em ${ANO}, 0 páginas lidas, 0 episódios vistos. Ver perfil` });
-    await expect(faixa).toBeVisible();
+  await test.step("o resumo mostra os zeros e leva ao Perfil", async () => {
+    const cartao = resumo(page).getByRole("link", { name: `Perfil: 0 no backlog, 0 concluídos em ${ANO}, 0 páginas lidas, 0 episódios vistos` });
+    await expect(cartao).toBeVisible();
+    await expect(quests(page).getByRole("link", { name: "Ver todas" })).toHaveCount(0);
     await semViolacoes(page);
-    await faixa.click();
+    await cartao.click();
     await expect(page).toHaveURL(/\/perfil$/);
     await expect(page.getByRole("heading", { name: "Seu perfil", level: 1 })).toBeVisible();
   });
@@ -67,6 +68,7 @@ test("início: a quest e a meta ativas aparecem com a barra, a quest antes, e to
     await expect(links.nth(1)).toHaveAccessibleName(new RegExp(`^Ler 24 livros, ativa, 0 de 24, ${PRAZO_DA_META}, recompensa de [\\d.]+ XP, 0 páginas lidas$`));
     await expect(quests(page).getByRole("listitem").nth(0)).toContainText("0 / 2");
     await expect(quests(page).getByRole("listitem").nth(1)).toContainText("0 / 24");
+    await expect(quests(page).getByRole("link", { name: "Ver todas" })).toHaveAttribute("href", "/quests");
     await semViolacoes(page);
   });
 
