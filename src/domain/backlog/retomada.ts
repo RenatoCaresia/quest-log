@@ -8,6 +8,6 @@ export type ItemDaRetomada = { id: string; statusDesde: string };
  * `ultimosAvancos` traz, por id, quando o último progresso foi salvo.
  */
 export function ordemDaRetomada<T extends ItemDaRetomada>(itens: readonly T[], ultimosAvancos: Readonly<Record<string, string>>): T[] {
-  void ultimosAvancos;
-  return [...itens].sort((um, outro) => Date.parse(outro.statusDesde) - Date.parse(um.statusDesde));
+  const quando = (item: T) => Math.max(Date.parse(item.statusDesde), Date.parse(ultimosAvancos[item.id] ?? item.statusDesde));
+  return [...itens].sort((um, outro) => quando(outro) - quando(um));
 }
