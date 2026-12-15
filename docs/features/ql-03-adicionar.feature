@@ -119,9 +119,16 @@ Funcionalidade: Adicionar um resultado da busca ao meu backlog
       Então ele entra no meu backlog, o selo dá um pulinho e o celular vibra de leve, onde o aparelho deixa
 
     Cenário: No computador, adicionar só com o teclado
-      Dado que estou no computador e o painel da busca está aberto
+      Dado que estou no computador e busquei "duna"
       Quando o "Adicionar" do filme "Duna" está em foco e aperto Enter
-      Então ele entra no meu backlog
+      Então ele entra no meu backlog e a Busca continua aberta
+      E o foco fica na linha do filme "Duna"
+
+    Cenário: No computador, adicionar pela prévia e desfazer
+      Dado que estou no computador e a prévia mostra o filme "Duna"
+      Quando escolho "Adicionar ao backlog"
+      Então ele entra como Quero, na lista e na prévia, que passa a ter o "Abrir ficha"
+      E, ao escolher "Desfazer", o foco volta para o "Adicionar" dele
 
     Cenário: O leitor de tela sabe o que aconteceu
       Quando adiciono o filme "Duna"

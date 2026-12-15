@@ -14,9 +14,24 @@ Terminar o MVP funcional primeiro e cuidar do design aos poucos, em rodadas de a
 - Ideias de design viram uma lista para as rodadas de acabamento.
 - O que estiver quebrado se corrige na hora.
 
+## Quanto processo cada mudança pede (decidido em 15/12/2026)
+
+| Tipo de mudança | Antes do código | Testes |
+|---|---|---|
+| **Só visual:** cor, espaço, ícone, texto, posição | Nada | Ajustar os que quebrarem |
+| **Como a tela funciona:** clique, teclado, navegação | Até 5 linhas no chat com o que muda; perguntar só o que for decisão do Renato | Os do caminho principal |
+| **Regra do jogo, dados ou banco** | Gherkin aprovado e TDD | Completos, com a mutação |
+
+Nas mudanças de interface:
+
+- O Gherkin é atualizado no mesmo PR, curto, sem aprovação separada: o Renato aprova tudo testando a prévia.
+- No computador, rode só os testes da tela que mudou. O CI roda o resto.
+- Capturas: uma no computador e uma no celular. Outras larguras, só quando o layout mudar nelas.
+- Junte os ajustes pequenos num PR só.
+
 ## Antes de codar: o Gherkin
 
-- Toda funcionalidade começa por um Gherkin em português, escrito **com o Renato** e aprovado por ele antes de qualquer código (`docs/features/`, modelo em `docs/features/_modelo.feature`).
+- Toda regra nova do jogo, dos dados ou do banco começa por um Gherkin em português, escrito **com o Renato** e aprovado por ele antes de qualquer código (`docs/features/`, modelo em `docs/features/_modelo.feature`).
 - Uma decisão de regra que não estiver escrita em lugar nenhum é perguntada antes de escrever o Gherkin, com a opção recomendada primeiro.
 - As decisões do Renato vão para a história em `docs/backlog/<id>.md`, com a data.
 
@@ -156,6 +171,7 @@ Cada sprint tem um arquivo em `docs/sprints/` (decidido em 15/12/2026, na retros
 - **Rodadas de acabamento:** as ideias de design em `docs/acabamento.md`. A revisão integrada fecha a rodada da Busca e do Backlog com a tarefa Encontrar.
 - **Sprint 6 (acabamento), em andamento:**
   - **O Início em lista** (a opção B do modelo, aprovada em 14/12/2026): "Em andamento" com o mais recente em destaque, na ordem do que avançou por último (a data de início ou a do último progresso salvo), e o nível, as quests e o resumo ao lado no computador. As decisões em `docs/backlog/QL-08.md`.
+  - **A Busca do computador numa página, com a prévia ao lado** (15/12/2026): substitui o painel que descia da barra. As decisões em `docs/backlog/QL-02.md`. Falta o layout novo do celular, do mesmo modelo.
 - **Depois do MVP:** as ideias das issues #54 a #67, a #112 (escolher a edição de um livro) e a #121 (o Google Books).
 - **Pendências antigas:**
   - testar num celular de verdade a barra (S2-02), o menu de compartilhar e a ficha do concluído;
