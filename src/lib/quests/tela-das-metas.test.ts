@@ -261,10 +261,10 @@ describe("metasNaTela, o cartão", () => {
       selo: "Ativa",
       placar: "5 / 24",
       fracao: 5 / 24,
-      prazo: "Até 31 de dezembro, às 23:59",
+      prazo: "Faltam 21 dias · até 31 de dezembro",
       recompensa: "+18.000 XP",
       paginas: "1.830 páginas lidas",
-      andamentoFalado: "ativa, 5 de 24, até 31 de dezembro, às 23:59, recompensa de 18.000 XP, 1.830 páginas lidas",
+      andamentoFalado: "ativa, 5 de 24, faltam 21 dias, até 31 de dezembro, recompensa de 18.000 XP, 1.830 páginas lidas",
     });
   });
 
@@ -276,7 +276,7 @@ describe("metasNaTela, o cartão", () => {
     const cartao = cartaoDe(filmes, HOJE, new Map([[2026, 1830]]));
 
     // Assert
-    expect(cartao).toMatchObject({ paginas: null, andamentoFalado: "ativa, 22 de 30, até 31 de dezembro, às 23:59, recompensa de 7.500 XP" });
+    expect(cartao).toMatchObject({ paginas: null, andamentoFalado: "ativa, 22 de 30, faltam 21 dias, até 31 de dezembro, recompensa de 7.500 XP" });
   });
 
   it("metasNaTela_Em31DeDezembro_TerminaHoje", () => {
@@ -298,7 +298,7 @@ describe("metasNaTela, o cartão", () => {
     const cartao = cartaoDe(livros);
 
     // Assert
-    expect(cartao).toMatchObject({ prazo: "Até 31 de dezembro de 2027, às 23:59", paginas: "0 páginas lidas" });
+    expect(cartao).toMatchObject({ prazo: "Faltam 386 dias · até 31 de dezembro de 2027", paginas: "0 páginas lidas" });
   });
 
   it("metasNaTela_CompletadaEm31De30_ABarraCheiaEOXpRecebido", () => {
