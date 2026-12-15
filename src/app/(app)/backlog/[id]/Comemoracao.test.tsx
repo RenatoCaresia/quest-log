@@ -1,0 +1,210 @@
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { Activity } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { MudancaDeXp } from "@/lib/progressao/servidor";
+import { esquecerEscolha } from "@/lib/som/preferencia";
+import { som } from "@/lib/som/som";
+import { Comemoracao } from "./Comemoracao";
+
+const caixa = () => screen.getByRole("heading", { name: "Filme concluído" }).closest("section")!;
+const barra = (parte: "agora" | "tinha") => caixa().querySelector<HTMLElement>(`.comemoracao-barra-${parte}`)!.style.transform;
+
+function desenhar(xp: MudancaDeXp | null) {
+  const ficha = (nota: MudancaDeXp | null) => <Comemoracao midia="filme" titulo="Filme concluído" conclusao={{ xp, nota }} />;
+  const { rerender } = render(ficha(null));
+  return { chegaANota: (nota: MudancaDeXp) => rerender(ficha(nota)) };
+}
+
+// Critérios em docs/features/ql-04-concluir-e-avaliar.feature (a comemoração). O jsdom não anima,
+// como quem pede menos movimento: tudo aparece pronto.
+describe("Comemoracao, com a tela parada", () => {
+  it("comemoracao_SoConcluir_OXpOFocoEABarraComOQueEntrouAgora", () => {
+    // Act: de 3.750 para 4.250, no nível 3 (de 3.000 a 6.000)
+    desenhar({ antes: 3750, depois: 4250 });
+
+    // Assert
+    expect(screen.getByRole("heading", { name: "Filme concluído" })).toHaveFocus();
+    expect(screen.getByRole("heading", { name: "Filme concluído" })).toHaveAccessibleDescription("+500 XP");
+    expect(caixa().querySelector(".comemoracao-xp")).toHaveTextContent("+500 XP");
+    expect(caixa().querySelector(".comemoracao-nivel")).toHaveTextContent("3Nível 3AprendizFaltam 1.750 XP para o nível 4");
+    expect(barra("tinha")).toBe("translateX(-75%)");
+    expect(barra("agora")).toMatch(/^translateX\(-58\.3/);
+    expect(caixa()).not.toHaveAttribute("data-animando");
+  });
+
+  it("comemoracao_SubiuDeNivel_ONivelNovoComOTituloEABarraRecomecada", () => {
+    // Act: de 9.700 para 10.200: o nível 5 começa em 10.000
+    desenhar({ antes: 9700, depois: 10_200 });
+
+    // Assert: o que já tinha ficou no nível anterior, e a barra mostra só o de agora
+    expect(caixa().querySelector(".comemoracao-nivel")).toHaveTextContent("5Você chegou ao nível 5AventureiroFaltam 4.800 XP para o nível 6");
+    expect(barra("tinha")).toBe("translateX(-100%)");
+    expect(barra("agora")).toBe("translateX(-96%)");
+    expect(document.querySelector(".subida-de-nivel")).not.toBeInTheDocument();
+  });
+
+  it("comemoracao_QuestEConquistas_CadaUmaComOXpEOsDoisLinks", () => {
+    // Act
+    desenhar({ antes: 14_000, depois: 15_250, quests: [{ titulo: "Concluir 1 filme em 7 dias", xp: 250 }], conquistas: ["missao-cumprida"] });
+
+    // Assert: o desenho é para os olhos, e a frase pronta, para o leitor de tela
+    const premios = [...caixa().querySelectorAll(".comemoracao-premio")].map((premio) => premio.textContent);
+    expect(premios).toEqual(["Quest completadaConcluir 1 filme em 7 dias+250 XP", "Conquista desbloqueadaMissão Cumprida+500 XP"]);
+    expect(screen.getByRole("link", { name: "Ver em Quests" })).toHaveAttribute("href", "/quests#historico");
+    expect(screen.getByRole("link", { name: "Ver no Perfil" })).toHaveAttribute("href", "/perfil");
+    expect(screen.getByRole("heading", { name: "Filme concluído" })).toHaveAccessibleDescription(
+      "+500 XP, Você chegou ao nível 6, Quest completada: Concluir 1 filme em 7 dias, +250 XP, Conquista desbloqueada: Missão Cumprida, +500 XP",
+    );
+  });
+
+  it("comemoracao_PrimeiraNota_SomaNaMesmaBarra", () => {
+    // Arrange
+    const { chegaANota } = desenhar({ antes: 3750, depois: 4250 });
+
+    // Act
+    chegaANota({ antes: 4250, depois: 4450 });
+
+    // Assert: a barra anda, e o "+500 XP" continua sendo só o do filme
+    expect(caixa().querySelector(".comemoracao-falta")).toHaveTextContent("Faltam 1.550 XP para o nível 4");
+    expect(caixa().querySelector(".comemoracao-xp")).toHaveTextContent("+500 XP");
+    expect(within(caixa()).getByText("Nível 3, Aprendiz. Faltam 1.550 XP para o nível 4.")).toBeInTheDocument();
+  });
+
+  it("comemoracao_FaltaUmXp_NoSingular", () => {
+    // Act
+    desenhar({ antes: 5499, depois: 5999 });
+
+    // Assert
+    expect(caixa().querySelector(".comemoracao-falta")).toHaveTextContent("Falta 1 XP para o nível 4");
+  });
+
+  it.each([
+    ["NaoDeuXp", { antes: 500, depois: 500 }],
+    ["OServidorNaoMediu", null],
+  ])("comemoracao_%s_SoOFilmeConcluido", (_cenario, xp) => {
+    // Act
+    desenhar(xp);
+
+    // Assert
+    expect(screen.getByRole("heading", { name: "Filme concluído" })).not.toHaveAccessibleDescription();
+    expect(caixa()).toHaveTextContent(/^Filme concluído$/);
+  });
+});
+
+describe("Comemoracao, o botão do som", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    esquecerEscolha();
+  });
+
+  it("comemoracao_DesligaOSom_OAparelhoLembra", async () => {
+    // Arrange: o som vem ligado
+    desenhar({ antes: 0, depois: 500 });
+    const botao = screen.getByRole("button", { name: "Som da comemoração" });
+    expect(botao).toHaveAttribute("aria-pressed", "true");
+
+    // Act
+    await userEvent.click(botao);
+
+    // Assert
+    expect(botao).toHaveAttribute("aria-pressed", "false");
+    expect(window.localStorage.getItem("quest-log:som")).toBe("desligado");
+  });
+});
+
+describe("Comemoracao, com movimento", () => {
+  beforeEach(() => {
+    // Um navegador que anima, mas sem esperar: o que importa aqui é o roteiro.
+    Element.prototype.animate = vi.fn(() => ({}) as Animation);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame", "performance"] });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    Reflect.deleteProperty(Element.prototype, "animate");
+  });
+
+  const passar = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+  const subida = () => document.querySelector(".subida-de-nivel");
+
+  it("comemoracao_SobeDeNivelComConquista_CadaParteNaSuaVez", async () => {
+    // Act: começa do zero, com o nível de antes
+    desenhar({ antes: 9700, depois: 10_700, conquistas: ["cinefilo-1"] });
+
+    // Assert
+    expect(caixa()).toHaveAttribute("data-animando");
+    expect(caixa().querySelector(".comemoracao-xp")).toHaveTextContent("+0 XP");
+    expect(caixa().querySelector(".comemoracao-nivel")).toHaveTextContent("Nível 4");
+    expect(caixa().querySelector(".comemoracao-premio")).toHaveAttribute("data-por-vir");
+
+    // O XP sobe até o fim da barra, e o nível novo passa pela tela, sem entrar na leitura
+    await passar(1300);
+    expect(caixa().querySelector(".comemoracao-xp")).toHaveTextContent("+500 XP");
+    expect(subida()).toHaveTextContent("Nível5");
+    expect(subida()).toHaveAttribute("aria-hidden", "true");
+
+    // Ele pousa na caixa, e a conquista bate por último, com o XP dela na barra
+    await passar(3000);
+    expect(subida()).not.toBeInTheDocument();
+    expect(caixa().querySelector(".comemoracao-nivel")).toHaveTextContent("5Você chegou ao nível 5AventureiroFaltam 4.300 XP para o nível 6");
+    expect(caixa().querySelector(".comemoracao-premio")).not.toHaveAttribute("data-por-vir");
+    expect(caixa()).not.toHaveAttribute("data-animando");
+  });
+
+  it("comemoracao_NotaNoMeio_EsperaAVezESomaNoFim", async () => {
+    // Arrange: a nota chega enquanto o XP do filme ainda sobe
+    const { chegaANota } = desenhar({ antes: 3700, depois: 4200 });
+    await passar(400);
+
+    // Act
+    chegaANota({ antes: 4200, depois: 4400 });
+    await passar(3000);
+
+    // Assert
+    expect(caixa().querySelector(".comemoracao-falta")).toHaveTextContent("Faltam 1.600 XP para o nível 4");
+    expect(caixa()).not.toHaveAttribute("data-animando");
+  });
+
+  // Ao sair da ficha, o Next a guarda escondida (a Activity do React), e voltar a mostra de novo.
+  it("comemoracao_SaiNoMeioEVolta_JaNoFimSemTocarDeNovo", async () => {
+    // Arrange
+    const ficha = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>
+        <Comemoracao midia="filme" titulo="Filme concluído" conclusao={{ xp: { antes: 9700, depois: 10_200 }, nota: null }} />
+      </Activity>
+    );
+    const carimbo = vi.spyOn(som, "carimbo");
+    const { rerender } = render(ficha("visible"));
+    await passar(1300);
+    expect(subida()).toBeInTheDocument();
+
+    // Act: sai com o nível na tela
+    rerender(ficha("hidden"));
+    await passar(100);
+
+    // Assert: nada fica por cima da outra tela, e, na volta, o resultado está pronto
+    expect(subida()).not.toBeInTheDocument();
+    rerender(ficha("visible"));
+    await passar(100);
+    expect(caixa()).not.toHaveAttribute("data-animando");
+    expect(caixa().querySelector(".comemoracao-nivel")).toHaveTextContent("5Você chegou ao nível 5AventureiroFaltam 4.800 XP para o nível 6");
+    expect(carimbo).toHaveBeenCalledTimes(1);
+    carimbo.mockRestore();
+  });
+
+  it("comemoracao_SaiDaTelaNoMeio_ParaSemErro", async () => {
+    // Arrange
+    const erro = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { unmount } = render(<Comemoracao midia="filme" titulo="Filme concluído" conclusao={{ xp: { antes: 9700, depois: 10_200 }, nota: null }} />);
+    await passar(1300);
+
+    // Act
+    unmount();
+    await passar(3000);
+
+    // Assert
+    expect(subida()).not.toBeInTheDocument();
+    expect(erro).not.toHaveBeenCalled();
+    erro.mockRestore();
+  });
+});

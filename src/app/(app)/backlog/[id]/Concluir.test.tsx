@@ -155,8 +155,7 @@ describe("ConcluirEAvaliar, depois de confirmar", () => {
     // Assert: o leitor de tela ouve o XP do filme, o nível e a conquista, como aparecem
     const resultado = await screen.findByRole("heading", { name: "Filme concluído" });
     expect(resultado).toHaveAccessibleDescription("+500 XP, Você chegou ao nível 2, Conquista desbloqueada: Primeiro Passo, +500 XP");
-    expect(screen.getByText("+500 XP", { selector: ".aviso-de-xp-numero" })).toBeVisible();
-    expect(screen.getByRole("listitem")).toHaveTextContent("Conquista desbloqueada: Primeiro Passo · , +500 XP");
+    expect(screen.getByText("Primeiro Passo").closest("li")).toHaveTextContent("Conquista desbloqueadaPrimeiro Passo+500 XP");
     expect(screen.getByRole("link", { name: "Ver no Perfil" })).toHaveAttribute("href", "/perfil");
   });
 
