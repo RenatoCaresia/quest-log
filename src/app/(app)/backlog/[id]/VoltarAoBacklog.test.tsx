@@ -6,8 +6,8 @@ import { gravacoesDoBacklog, gravarNaFicha } from "@/lib/backlog/gravacoes";
 import { VoltarAoBacklog } from "./VoltarAoBacklog";
 
 vi.mock("next/link", () => ({
-  default: ({ href, children, ...resto }: ComponentProps<"a"> & { href: string }) => (
-    <a href={href} {...resto}>
+  default: ({ href, children, scroll, ...resto }: ComponentProps<"a"> & { href: string; scroll?: boolean }) => (
+    <a href={href} data-sem-subir={scroll === false || undefined} {...resto}>
       {children}
     </a>
   ),
@@ -56,6 +56,19 @@ describe("VoltarAoBacklog", () => {
     // O card na âncora: o Início devolve o foco a ele (o Início em lista, 14/12/2026)
     expect(screen.getByRole("link", { name: "Início" })).toHaveAttribute("href", "/inicio#card-tmdb-serie-1");
     expect(screen.queryByRole("link", { name: "Backlog" })).toBeNull();
+  });
+});
+
+describe("VoltarAoBacklog, vindo da Busca", () => {
+  it("voltarAoBacklog_VindoDaBusca_VoltaParaABusca", () => {
+    // Arrange
+    window.history.replaceState(null, "", "/backlog/ol-1?de=busca");
+
+    // Act
+    render(<VoltarAoBacklog />);
+
+    // Assert
+    expect(screen.getByRole("link", { name: "Busca" })).toHaveAttribute("href", "/busca");
   });
 });
 

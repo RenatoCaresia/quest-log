@@ -8,12 +8,17 @@ import type { AcoesDoBacklog } from "@/lib/backlog/na-busca";
 import type { RespostaDaBusca } from "@/lib/busca/buscar";
 import type { PedirBusca } from "@/lib/busca/espera";
 import type { PedirEmAlta } from "@/lib/busca/useEmAlta";
-import { BuscaDoCelular, useBuscaDoCelular } from "../BuscaDoCelular";
+import { BuscaDoApp, useBuscaDoApp } from "../BuscaDoApp";
 import { BUSCA_COM_14, BUSCA_DUNA } from "./resultados-de-teste";
 import { BuscarOTermoDoEndereco, TelaDeBusca } from "./TelaDeBusca";
 
 // As Server Actions de verdade não rodam aqui: cada teste passa um backlog de mentira.
 vi.mock("@/lib/backlog/acoes", () => ({ adicionarAoBacklog: vi.fn(), tirarDoBacklog: vi.fn() }));
+const navegacao = vi.hoisted(() => ({ caminho: "/busca", push: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => navegacao.caminho,
+  useRouter: () => ({ push: navegacao.push }),
+}));
 vi.mock("next/link", () => ({
   default: ({ href, children, ...resto }: ComponentProps<"a"> & { href: string }) => (
     <a href={href} {...resto}>
@@ -333,7 +338,7 @@ describe("TelaDeBusca", () => {
 
 /** Um pedaço da barra de fitas de mentira: digita no campo da barra, como a pessoa faria. */
 function DigitarNaBarra({ termo }: { termo: string }) {
-  const busca = useBuscaDoCelular();
+  const busca = useBuscaDoApp();
   return (
     <button type="button" onClick={() => busca?.digitar(termo)}>
       {termo ? `Digitar ${termo} na barra` : "Digitar na barra"}
@@ -343,34 +348,34 @@ function DigitarNaBarra({ termo }: { termo: string }) {
 
 // Gherkin S2-02: no celular, quem busca é o campo da barra de fitas (14/12/2026).
 describe("TelaDeBusca, com o campo da barra do celular", () => {
-  it("telaDeBusca_ComABarraDoCelular_EscondeOCampoDaPagina", () => {
+  it("telaDeBusca_ComABarraDoApp_SemCampoNaPagina", () => {
     // Arrange
     render(
-      <BuscaDoCelular>
+      <BuscaDoApp>
         <TelaDeBusca pedir={responde(BUSCA_DUNA)} pedirEmAlta={semEmAlta} acoes={backlogDeMentira()} />
-      </BuscaDoCelular>,
+      </BuscaDoApp>,
     );
 
     // Act
-    const campo = screen.getByRole("searchbox", { name: "Filme, série, jogo ou livro" });
+    const campo = screen.queryByRole("searchbox");
 
-    // Assert: escondido em todas as larguras; ele ainda recebe o termo do ?q= no computador
-    expect(campo.closest("div.flex-col")).toHaveClass("hidden");
+    // Assert: quem busca é a barra
+    expect(campo).toBeNull();
   });
 
   // Bug visto no ponta a ponta em 14/12/2026: com o campo da página escondido, a dica sumia junto.
   it("telaDeBusca_ComABarraDoCelular_ADicaDas2LetrasFicaAVista", () => {
     // Arrange
     render(
-      <BuscaDoCelular>
+      <BuscaDoApp>
         <TelaDeBusca pedir={responde(BUSCA_DUNA)} pedirEmAlta={semEmAlta} acoes={backlogDeMentira()} />
-      </BuscaDoCelular>,
+      </BuscaDoApp>,
     );
 
     // Act
     const aVista = screen
       .getAllByText("A busca começa a partir de 2 letras.")
-      .filter((dica) => !dica.closest(".hidden") && !dica.classList.contains("sr-only"));
+      .filter((dica) => !dica.classList.contains("sr-only"));
 
     // Assert
     expect(aVista).toHaveLength(1);
@@ -380,10 +385,10 @@ describe("TelaDeBusca, com o campo da barra do celular", () => {
     // Arrange
     const pedir = responde(BUSCA_DUNA);
     render(
-      <BuscaDoCelular>
+      <BuscaDoApp>
         <DigitarNaBarra termo="duna" />
         <TelaDeBusca pedir={pedir} pedirEmAlta={semEmAlta} acoes={backlogDeMentira()} />
-      </BuscaDoCelular>,
+      </BuscaDoApp>,
     );
 
     // Act
@@ -402,13 +407,13 @@ describe("TelaDeBusca, com o campo da barra do celular", () => {
     const pedir = responde(BUSCA_DUNA);
     function App({ naBusca }: { naBusca: boolean }) {
       return (
-        <BuscaDoCelular>
+        <BuscaDoApp>
           <DigitarNaBarra termo="duna" />
           <DigitarNaBarra termo="" />
           <Activity mode={naBusca ? "visible" : "hidden"}>
             <TelaDeBusca pedir={pedir} pedirEmAlta={semEmAlta} acoes={backlogDeMentira()} />
           </Activity>
-        </BuscaDoCelular>
+        </BuscaDoApp>
       );
     }
     const { rerender } = render(<App naBusca />);
@@ -429,15 +434,15 @@ describe("TelaDeBusca, com o campo da barra do celular", () => {
   it("telaDeBusca_DentroDeOutraTela_ContinuaComOProprioCampo", () => {
     // Arrange: o primeiro acesso não tem a barra de fitas
     render(
-      <BuscaDoCelular>
+      <BuscaDoApp>
         <TelaDeBusca pedir={responde(BUSCA_DUNA)} pedirEmAlta={semEmAlta} acoes={backlogDeMentira()} dentroDeOutraTela />
-      </BuscaDoCelular>,
+      </BuscaDoApp>,
     );
 
     // Act
     const campo = screen.getByRole("searchbox", { name: "Filme, série, jogo ou livro" });
 
     // Assert
-    expect(campo.closest("div.flex-col")).not.toHaveClass("hidden");
+    expect(campo).toBeInTheDocument();
   });
 });

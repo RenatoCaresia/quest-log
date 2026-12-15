@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Estante } from "./Estante";
 
 const navegacao = vi.hoisted(() => ({ caminho: "/inicio" }));
-vi.mock("next/navigation", () => ({ usePathname: () => navegacao.caminho }));
+vi.mock("next/navigation", () => ({ usePathname: () => navegacao.caminho, useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/lib/backlog/acoes", () => ({ adicionarAoBacklog: vi.fn(), tirarDoBacklog: vi.fn() }));
 vi.mock("next/link", () => ({
   // O jsdom não troca de página: o clique chega ao onClick do Link, e a navegação para aí.
@@ -66,7 +66,7 @@ describe("Estante", () => {
 
     // Act
     const principal = screen.getByRole("navigation", { name: "Principal" });
-    const campo = screen.getByRole("combobox", { name: "Buscar filme, série, jogo ou livro" });
+    const campo = screen.getByRole("searchbox", { name: "Buscar filme, série, jogo ou livro" });
 
     // Assert
     expect(principal.querySelectorAll("[aria-current]")).toHaveLength(0);

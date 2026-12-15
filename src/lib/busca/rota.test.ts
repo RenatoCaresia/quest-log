@@ -64,40 +64,40 @@ describe("responderBusca", () => {
   it("responderBusca_ComLogin_DizOQueJaEstaNoBacklog", async () => {
     // Arrange: o filme "Duna" já está no backlog, sendo assistido
     const fontes = fontesDeMentira();
-    const statusNoBacklog = vi.fn().mockResolvedValue({ "tmdb-filme-438631": "em_andamento" });
+    const consultarBacklog = vi.fn().mockResolvedValue({ noBacklog: { "tmdb-filme-438631": "em_andamento" }, progressos: {} });
 
     // Act
-    const resposta = await responderBusca({ logado: true, termo: "duna", fontes: () => fontes, statusNoBacklog });
+    const resposta = await responderBusca({ logado: true, termo: "duna", fontes: () => fontes, consultarBacklog });
 
     // Assert
-    expect({ consultou: statusNoBacklog.mock.calls.map(([ids]) => ids), corpo: resposta.corpo }).toEqual({
+    expect({ consultou: consultarBacklog.mock.calls.map(([ids]) => ids), corpo: resposta.corpo }).toEqual({
       consultou: [["tmdb-filme-438631"]],
-      corpo: { resultados: [duna], foraDoAr: [], noBacklog: { "tmdb-filme-438631": "em_andamento" } },
+      corpo: { resultados: [duna], foraDoAr: [], noBacklog: { "tmdb-filme-438631": "em_andamento" }, progressos: {} },
     });
   });
 
   it("responderBusca_ConsultaDoBacklogFalha_BuscaContinuaSemOsSelos", async () => {
     // Arrange: o banco não responde, mas as APIs sim
     const fontes = fontesDeMentira();
-    const statusNoBacklog = vi.fn().mockRejectedValue(new Error("o banco não respondeu"));
+    const consultarBacklog = vi.fn().mockRejectedValue(new Error("o banco não respondeu"));
 
     // Act
-    const resposta = await responderBusca({ logado: true, termo: "duna", fontes: () => fontes, statusNoBacklog });
+    const resposta = await responderBusca({ logado: true, termo: "duna", fontes: () => fontes, consultarBacklog });
 
     // Assert: buscar é mais importante que o selo; sem ele, a capa mostra "Adicionar"
-    expect(resposta).toEqual({ status: 200, corpo: { resultados: [duna], foraDoAr: [], noBacklog: {} } });
+    expect(resposta).toEqual({ status: 200, corpo: { resultados: [duna], foraDoAr: [], noBacklog: {}, progressos: {} } });
   });
 
   it("responderBusca_SemResultados_NaoConsultaOBacklog", async () => {
     // Arrange
     const fontes: Fontes = { filmes: vi.fn().mockResolvedValue([]), series: vi.fn().mockResolvedValue([]), jogos: vi.fn().mockResolvedValue([]), livros: vi.fn().mockResolvedValue([]) };
-    const statusNoBacklog = vi.fn().mockResolvedValue({});
+    const consultarBacklog = vi.fn();
 
     // Act
-    await responderBusca({ logado: true, termo: "xyzxyz", fontes: () => fontes, statusNoBacklog });
+    await responderBusca({ logado: true, termo: "xyzxyz", fontes: () => fontes, consultarBacklog });
 
     // Assert: uma ida ao banco a menos a cada busca sem resultado
-    expect(statusNoBacklog).not.toHaveBeenCalled();
+    expect(consultarBacklog).not.toHaveBeenCalled();
   });
 });
 
