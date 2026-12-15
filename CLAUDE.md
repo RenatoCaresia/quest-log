@@ -154,6 +154,8 @@ Cada sprint tem um arquivo em `docs/sprints/` (decidido em 15/12/2026, na retros
   - **Revisão integrada das jornadas novas** (Progredir, Acompanhar e Compartilhar), feita em 14/12/2026 (`docs/revisao-integrada.md`). O único ajuste, o item concluído no celular com o resultado e o botão do card na coluna estreita, foi corrigido no mesmo dia: tudo o que vem depois do status desce para baixo da capa (#154).
 - **O MVP está entregue:** as 11 histórias, de QL-01 a QL-11. A próxima sprint começa pelo planejamento, em `docs/sprints/`.
 - **Rodadas de acabamento:** as ideias de design em `docs/acabamento.md`. A revisão integrada fecha a rodada da Busca e do Backlog com a tarefa Encontrar.
+- **Sprint 6 (acabamento), em andamento:**
+  - **O Início em lista** (a opção B do modelo, aprovada em 14/12/2026): "Em andamento" com o mais recente em destaque, na ordem do que avançou por último (a data de início ou a do último progresso salvo), e o nível, as quests e o resumo ao lado no computador. As decisões em `docs/backlog/QL-08.md`.
 - **Depois do MVP:** as ideias das issues #54 a #67, a #112 (escolher a edição de um livro) e a #121 (o Google Books).
 - **Pendências antigas:**
   - testar num celular de verdade a barra (S2-02), o menu de compartilhar e a ficha do concluído;

@@ -12,7 +12,11 @@ vi.mock("next/link", () => ({
     </a>
   ),
 }));
-vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(window.location.search) }));
+// O id vem do endereço, como no Next: /backlog/<id>.
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(window.location.search),
+  useParams: () => ({ id: window.location.pathname.split("/")[2] }),
+}));
 
 afterEach(() => {
   window.history.replaceState(null, "", "/");
@@ -41,7 +45,7 @@ describe("VoltarAoBacklog", () => {
     expect(screen.getByRole("link", { name: "Backlog" })).toHaveAttribute("href", "/backlog?ano=2026");
   });
 
-  it("voltarAoBacklog_VindoDoInicio_VoltaAoInicio", () => {
+  it("voltarAoBacklog_VindoDoInicio_VoltaAoInicioComOCardNaAncora", () => {
     // Arrange: o card do Início abre a ficha com ?de=inicio (QL-08)
     window.history.replaceState(null, "", "/backlog/tmdb-serie-1?de=inicio");
 
@@ -49,7 +53,8 @@ describe("VoltarAoBacklog", () => {
     render(<VoltarAoBacklog />);
 
     // Assert
-    expect(screen.getByRole("link", { name: "Início" })).toHaveAttribute("href", "/inicio");
+    // O card na âncora: o Início devolve o foco a ele (o Início em lista, 14/12/2026)
+    expect(screen.getByRole("link", { name: "Início" })).toHaveAttribute("href", "/inicio#card-tmdb-serie-1");
     expect(screen.queryByRole("link", { name: "Backlog" })).toBeNull();
   });
 });
@@ -136,7 +141,7 @@ describe("VoltarAoBacklog com uma gravação a caminho", () => {
 
     // Assert
     expect(esperando).toBeInTheDocument();
-    expect(idas).toEqual(["/inicio"]);
+    expect(idas).toEqual(["/inicio#card-tmdb-filme-603"]);
   });
 
   it("voltarAoBacklog_AGravacaoFalha_FicaNaFichaEOLinkVolta", async () => {

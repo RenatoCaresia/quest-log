@@ -103,7 +103,7 @@ test("quem já tinha conquistas vê o aviso no Início, uma vez só", async ({ p
   await test.step("na visita seguinte, o aviso some, e as duas continuam no Perfil", async () => {
     await page.reload();
     // 500 XP de Matrix e 1.000 das duas conquistas: o nível já chegou, e o aviso não.
-    await expect(page.getByText("500 / 2.000 XP até o nível 3")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Seu nível" })).toContainText("Faltam 1.500 XP para o nível 3");
     await expect(page.getByText("Você já tinha")).toHaveCount(0);
     await page.goto("/perfil");
     await expect(page.getByRole("region", { name: "Conquistas" })).toContainText("2 de 10 desbloqueadas");

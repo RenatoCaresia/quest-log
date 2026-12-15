@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { concluirPelaFicha, contaComOsItens, esperarGravar, esperarOEfeitoDaFita, esperarOTitulo, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
 
-// O Início (QL-08, versão B de 08/12/2026): docs/features/ql-08-inicio-e-perfil.feature. A busca
+// O Início em lista (QL-08, decidido em 14/12/2026): docs/features/ql-08-inicio-e-perfil.feature. A busca
 // é simulada; os números do progresso vêm das fontes falsas (e2e/apoio/fontes-falsas.mjs), e
 // tudo grava no Supabase local.
 
@@ -15,10 +15,11 @@ const HADES: ItemDaBuscaFalsa = { id: "igdb-113112", midia: "jogo", titulo: "Had
 const SEM_PAGINAS: ItemDaBuscaFalsa = { id: "ol-OL28769034W", midia: "livro", titulo: "Livro sem páginas", tituloOriginal: null, ano: 2020, autoria: null, capa: null, nota: null };
 const MATRIX: ItemDaBuscaFalsa = { id: "tmdb-filme-603", midia: "filme", titulo: "Matrix", tituloOriginal: null, ano: 1999, autoria: null, capa: null, nota: null };
 
-const continueDeOndeParou = (page: Page) => page.getByRole("region", { name: "Continue de onde parou" });
-const cards = (page: Page) => continueDeOndeParou(page).getByRole("list").getByRole("link");
-/** O card pelo começo do nome que o leitor de tela ouve. */
-const card = (page: Page, nome: string) => continueDeOndeParou(page).getByRole("listitem").filter({ has: page.getByRole("link", { name: new RegExp(`^${nome}`) }) });
+const emAndamento = (page: Page) => page.getByRole("region", { name: "Em andamento" });
+const cards = (page: Page) => emAndamento(page).getByRole("list").getByRole("link");
+/** O card pelo começo do nome que o leitor de tela ouve: o título e a vírgula. */
+const card = (page: Page, titulo: string) => emAndamento(page).getByRole("listitem").filter({ has: page.getByRole("link", { name: new RegExp(`^${titulo},`) }) });
+const linkDoCard = (page: Page, titulo: string) => emAndamento(page).getByRole("link", { name: new RegExp(`^${titulo},`) });
 
 async function semViolacoes(page: Page) {
   await esperarOEfeitoDaFita(page);
@@ -58,6 +59,7 @@ async function voltarAoInicio(page: Page) {
   const conteudo = page.getByRole("main");
   await expect(conteudo.getByRole("button", { disabled: true })).toHaveCount(0);
   await conteudo.getByRole("link", { name: "Início" }).click();
+  // O card de onde a pessoa saiu vai na âncora, e o Início a tira depois de devolver o foco.
   await expect(page).toHaveURL(/\/inicio$/);
 }
 
@@ -70,24 +72,24 @@ async function comecarAProfeciaNoT1E3(page: Page) {
   await esperarGravar(page, () => page.getByRole("button", { name: "Salvar correção" }).click());
 }
 
-test("início: mostra os 4 títulos começados há mais tempo, e o Ver backlog mostra todos", async ({ page }) => {
+test("início: mostra primeiro o que avançou por último, e o Ver backlog mostra todos", async ({ page }) => {
   // A conta ganha 5 títulos e começa cada um, esperando o servidor: slow dá 90 s.
   test.slow();
   await contaComOsItens(page, [PROFECIA, DUNA, HADES]);
   await page.getByRole("link", { name: "Ir para o Início" }).click();
 
-  await test.step("sem nada em andamento, o Início convida a escolher algo da estante", async () => {
+  await test.step("sem nada em andamento, o Início convida a escolher na estante", async () => {
     await expect(page.getByRole("heading", { name: "Nada em andamento" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Escolher algo da minha estante" })).toHaveAttribute("href", "/backlog?status=quero");
-    await expect(page.getByRole("heading", { name: "Nível 1 · Aprendiz" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Escolher na estante" })).toHaveAttribute("href", "/backlog?status=quero");
+    await expect(page.getByRole("region", { name: "Seu nível" }).getByRole("link", { name: /^Perfil: nível 1, Aprendiz, 0 XP no total/ })).toBeVisible();
     await semViolacoes(page);
   });
 
   await test.step("começar cinco títulos, um depois do outro", async () => {
     await adicionarPelaBusca(page, SEM_PAGINAS);
     await adicionarPelaBusca(page, MATRIX);
-    await comecar(page, HADES, "Jogando");
     await comecarAProfeciaNoT1E3(page);
+    await comecar(page, HADES, "Jogando");
     await comecar(page, DUNA, "Lendo");
     await page.getByLabel("Em que página você está?").fill("120");
     await esperarGravar(page, () => page.getByRole("button", { name: "Salvar página" }).click());
@@ -95,67 +97,94 @@ test("início: mostra os 4 títulos começados há mais tempo, e o Ver backlog m
     await comecar(page, MATRIX, "Assistindo");
   });
 
-  await test.step("o Início mostra os 4 começados há mais tempo, nessa ordem, e o leitor de tela ouve onde parei", async () => {
+  await test.step("o Início mostra os 4 mais recentes, o primeiro em destaque, e o leitor de tela ouve onde parei", async () => {
     await page.goto("/inicio");
     await expect(cards(page)).toHaveText([
-      /^Hades, Jogando · desde /,
-      /^Duna: A Profecia, Último visto: T1 E3, Próximo: T1 E4, Assistindo · desde /,
-      /^Duna, Página 120 de 605, Lendo · desde /,
-      /^Livro sem páginas, Nenhuma página registrada, Lendo · desde /,
+      "Matrix, Filme, Assistindo",
+      "Livro sem páginas, Livro, Nenhuma página registrada",
+      "Duna, Livro, Página 120 de 605",
+      "Hades, Jogo, Jogando",
     ]);
-    const profecia = card(page, "Duna: A Profecia");
-    await expect(profecia.getByText("Último visto · T1 E3")).toBeVisible();
-    await expect(profecia.getByText("Próximo · T1 E4")).toBeVisible();
-    await expect(card(page, "Duna, Página").getByText("Página 120 de 605", { exact: true })).toBeVisible();
-    await expect(continueDeOndeParou(page).getByRole("button")).toHaveCount(0);
+    await expect(card(page, "Duna").getByText("Página 120 de 605", { exact: true })).toBeVisible();
+    await expect(emAndamento(page).getByRole("button")).toHaveCount(0);
     await semViolacoes(page);
   });
 
+  await test.step("um quinto título com o progresso salvo agora entra no topo", async () => {
+    await linkDoCard(page, "Matrix").focus();
+    await page.goto(`/backlog/${PROFECIA.id}?de=inicio`);
+    await esperarGravar(page, () => page.getByRole("button", { name: "Marcar T1 E4 como visto" }).click());
+    await voltarAoInicio(page);
+    await expect(cards(page)).toHaveText([
+      "Duna: A Profecia, Série, Próximo: T1 E5, Último visto: T1 E4",
+      "Matrix, Filme, Assistindo",
+      "Livro sem páginas, Livro, Nenhuma página registrada",
+      "Duna, Livro, Página 120 de 605",
+    ]);
+    await expect(card(page, "Duna: A Profecia").getByText("Último visto · T1 E4")).toBeVisible();
+    await expect(card(page, "Duna: A Profecia").getByText("Próximo · T1 E5")).toBeVisible();
+  });
+
   await test.step("Ver backlog mostra os 5 em andamento", async () => {
-    await continueDeOndeParou(page).getByRole("link", { name: "Ver backlog" }).click();
+    await emAndamento(page).getByRole("link", { name: "Ver backlog" }).click();
     await expect(page).toHaveURL(/\/backlog\?status=em_andamento$/);
     await expect(page.getByRole("list", { name: "Seu backlog" }).getByRole("listitem")).toHaveCount(5);
   });
 });
 
-test("início: o card abre a ficha, e voltar mostra o progresso e o nível novos", async ({ page }) => {
+test("início: abrir a ficha e voltar devolve o foco, e só o progresso salvo muda a ordem", async ({ page }) => {
   // Grava várias vezes esperando o servidor: slow dá 90 s.
   test.slow();
   await contaComOsItens(page, [PROFECIA, DUNA, HADES]);
+  await comecar(page, DUNA, "Lendo");
+  await page.getByLabel("Em que página você está?").fill("120");
+  await esperarGravar(page, () => page.getByRole("button", { name: "Salvar página" }).click());
   await comecarAProfeciaNoT1E3(page);
+  await comecar(page, HADES, "Jogando");
   await page.goto("/inicio");
+  const antes = ["Hades, Jogo, Jogando", "Duna: A Profecia, Série, Próximo: T1 E4", "Duna, Livro, Página 120 de 605"];
 
-  await test.step("marcar o próximo episódio pela ficha e voltar: o card mostra o novo", async () => {
-    await cards(page).filter({ hasText: /^Duna: A Profecia/ }).click();
-    await expect(page).toHaveURL(/\/backlog\/tmdb-serie-90228\?de=inicio$/);
-    await esperarGravar(page, () => page.getByRole("button", { name: "Marcar T1 E4 como visto" }).click());
+  await test.step("abrir Duna e voltar sem mudar nada: a ordem fica, e o foco volta ao card", async () => {
+    await expect(cards(page)).toHaveText(antes);
+    await linkDoCard(page, "Duna").click();
+    await expect(page).toHaveURL(/\/backlog\/ol-OL893414W\?de=inicio$/);
     await voltarAoInicio(page);
-    await expect(card(page, "Duna: A Profecia").getByText("Último visto · T1 E4")).toBeVisible();
-    await expect(card(page, "Duna: A Profecia").getByText("Próximo · T1 E5")).toBeVisible();
+    await expect(linkDoCard(page, "Duna")).toBeFocused();
+    await expect(cards(page)).toHaveText(antes);
+  });
+
+  await test.step("salvar a página 172 e voltar: Duna sobe para o destaque, e continua lá depois de recarregar", async () => {
+    await linkDoCard(page, "Duna").click();
+    await page.getByLabel("Em que página você está?").fill("172");
+    await esperarGravar(page, () => page.getByRole("button", { name: "Salvar página" }).click());
+    await voltarAoInicio(page);
+    await expect(linkDoCard(page, "Duna")).toBeFocused();
+    const esperado = ["Duna, Livro, Página 172 de 605", antes[0], antes[1]];
+    await expect(cards(page)).toHaveText(esperado);
+    await page.reload();
+    await expect(cards(page)).toHaveText(esperado);
+    await expect(card(page, "Duna").getByText("Página 172 de 605", { exact: true })).toBeVisible();
   });
 
   await test.step("marcar por engano e desfazer: o card volta ao de antes", async () => {
-    await cards(page).filter({ hasText: /^Duna: A Profecia/ }).click();
-    await esperarGravar(page, () => page.getByRole("button", { name: "Marcar T1 E5 como visto" }).click());
+    await linkDoCard(page, "Duna: A Profecia").click();
+    await esperarGravar(page, () => page.getByRole("button", { name: "Marcar T1 E4 como visto" }).click());
     await esperarGravar(page, () => page.getByRole("button", { name: "Desfazer" }).click());
     await voltarAoInicio(page);
-    await expect(card(page, "Duna: A Profecia").getByText("Último visto · T1 E4")).toBeVisible();
+    await expect(linkDoCard(page, "Duna: A Profecia")).toHaveText(/Próximo: T1 E4/);
   });
 
   await test.step("concluir pela ficha tira a série do Início, e o nível sobe", async () => {
-    await cards(page).filter({ hasText: /^Duna: A Profecia/ }).click();
+    await linkDoCard(page, "Duna: A Profecia").click();
     await esperarGravar(page, () => concluirPelaFicha(page, "Marcar como assistida"));
     await voltarAoInicio(page);
-    await expect(page.getByRole("heading", { name: "Nada em andamento" })).toBeVisible();
-    // Era o último em andamento: o aviso de para onde ela foi vem junto
-    // (docs/features/ql-04-concluir-e-avaliar.feature).
-    const aviso = page.getByRole("status").filter({ hasText: "Duna: A Profecia foi para Concluídos" });
-    await expect(aviso.getByRole("link", { name: "Ver nos concluídos" })).toHaveAttribute("href", "/backlog?status=concluido");
-    // O chip da barra também mostra o XP: a conferência fica na caixa do nível. São 1.500 da
+    await expect(linkDoCard(page, "Duna: A Profecia")).toHaveCount(0);
+    await expect(cards(page)).toHaveCount(2);
+    // O chip da barra também mostra o XP: a conferência fica no cartão do nível. São 1.500 da
     // série e 500 do Primeiro Passo, a primeira conclusão da conta (QL-06).
-    const nivel = page.getByRole("region", { name: "Nível 2 · Aprendiz" });
-    await expect(nivel.getByText("2.000 XP", { exact: true })).toBeVisible();
-    await expect(nivel.getByRole("progressbar", { name: "XP até o nível 3" })).toHaveAttribute("aria-valuetext", "1.000 / 2.000 XP até o nível 3");
+    const nivel = page.getByRole("region", { name: "Seu nível" });
+    await expect(nivel.getByRole("link", { name: /^Perfil: nível 2, Aprendiz, 2\.000 XP no total\. Faltam 1\.000 XP para o nível 3/ })).toBeVisible();
+    await expect(nivel.getByText("2.000 XP no total", { exact: true })).toBeVisible();
     await semViolacoes(page);
   });
 });

@@ -43,7 +43,15 @@ describe("QuestsNoInicio", () => {
     const cartoes = within(screen.getByRole("region", { name: "Quests" })).getAllByRole("listitem");
     expect(cartoes).toHaveLength(2);
     expect(cartoes[1]).toHaveTextContent("Ler 24 livros5 / 24Até 31 de dezembro, às 23:59+18.000 XP");
-    expect(cartoes[1].querySelector(".barra-da-quest > span")).toHaveStyle({ width: "21%" });
+    expect(cartoes[1].querySelector(".barra-do-inicio > span")).toHaveStyle({ width: "21%" });
+  });
+
+  it("questsNoInicio_ComQuests_VerTodasAbreAsQuests", () => {
+    // Act
+    render(<QuestsNoInicio quests={[JOGOS]} />);
+
+    // Assert
+    expect(screen.getByRole("link", { name: "Ver todas" })).toHaveAttribute("href", "/quests");
   });
 
   it("questsNoInicio_Nenhuma_ConvidaACriarUmaQuest", () => {
@@ -55,5 +63,6 @@ describe("QuestsNoInicio", () => {
     expect(regiao.getByText("Nenhuma quest ativa")).toBeInTheDocument();
     expect(regiao.getByRole("link", { name: "Criar uma quest" })).toHaveAttribute("href", "/quests");
     expect(regiao.queryByRole("list")).toBeNull();
+    expect(regiao.queryByRole("link", { name: "Ver todas" })).toBeNull();
   });
 });
