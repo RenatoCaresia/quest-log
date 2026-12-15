@@ -62,6 +62,19 @@ test("progresso: o livro mostra a página perto do título, desfaz, pergunta na 
     await expect(doLivro(page).getByText("A página vai de 1 a 605.")).toBeVisible();
   });
 
+  await test.step("os atalhos somam no campo, sem gravar, e tocar no número troca tudo", async () => {
+    const campo = doLivro(page).getByLabel(PAGINA);
+    await campo.fill("100");
+    await doLivro(page).getByRole("button", { name: "+10 páginas" }).click();
+    await doLivro(page).getByRole("button", { name: "Avançar 1 página" }).click();
+    await expect(campo).toHaveValue("111");
+    await expect(doLivro(page).getByRole("button", { name: "Salvar página 111" })).toBeVisible();
+    await expect(ficha(page).getByText("Nenhuma página registrada")).toBeVisible();
+    await campo.click();
+    await page.keyboard.type("90");
+    await expect(campo).toHaveValue("90");
+  });
+
   await test.step("a página 120 fica gravada, logo abaixo do título, com a barra em 19%", async () => {
     await preencher(doLivro(page), { [PAGINA]: "120" }, "Salvar página");
     await expect(doLivro(page).getByText("Página 120 de 605 salva.")).toBeVisible();

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { StatusDoItem } from "@/domain/backlog/status";
 import type { ProgressoDoItem } from "@/domain/progresso/progresso";
-import { progressoDoCard, textoDaBarra, textoDoProgresso } from "./tela";
+import { progressoDoCard, somarPaginas, textoDaBarra, textoDoAvanco, textoDoProgresso } from "./tela";
 
 const livro = (pagina: number | null, totalDePaginas: number | null): ProgressoDoItem => ({ midia: "livro", pagina, totalDePaginas });
 const serie = (onde: { temporada: number; episodio: number } | null): ProgressoDoItem => ({ midia: "serie", onde, episodios: [10, 8] });
@@ -18,6 +18,42 @@ describe("textoDoProgresso", () => {
   ])("textoDoProgresso_%s", (_cenario, progresso, esperado) => {
     // Act
     const texto = textoDoProgresso(progresso);
+
+    // Assert
+    expect(texto).toBe(esperado);
+  });
+});
+
+describe("somarPaginas", () => {
+  it.each<[string, string, number, number | null, number | null, number]>([
+    ["SomaNoDigitado", "130", 5, 120, 352, 135],
+    ["DaSegundaParaAPrimeira", "2", -1, 120, 352, 1],
+    ["NaPrimeira_NaoVolta", "1", -1, 120, 352, 1],
+    ["AteAPenultima", "346", 5, 120, 352, 351],
+    ["AteAUltima", "347", 5, 120, 352, 352],
+    ["NaoPassaDaUltima", "348", 5, 120, 352, 352],
+    ["SemOTotal_NaoPassaDe10000", "9999", 5, 40, null, 10_000],
+    ["CampoVazio_SomaNaSalva", "", 10, 120, 352, 130],
+    ["CampoVazioSemPagina_SomaDoZero", "", 10, null, 352, 10],
+    ["NumeroQuebrado_SomaNaSalva", "12.5", 10, 120, 352, 130],
+  ])("somarPaginas_%s", (_cenario, digitada, soma, salva, total, esperado) => {
+    // Act
+    const pagina = somarPaginas(digitada, soma, salva, total);
+
+    // Assert
+    expect(pagina).toBe(esperado);
+  });
+});
+
+describe("textoDoAvanco", () => {
+  it.each([
+    [1, "+1 página desde a última vez"],
+    [17, "+17 páginas desde a última vez"],
+    [-1, "−1 página desde a última vez"],
+    [-1200, "−1.200 páginas desde a última vez"],
+  ])("textoDoAvanco_%i", (avanco, esperado) => {
+    // Act
+    const texto = textoDoAvanco(avanco);
 
     // Assert
     expect(texto).toBe(esperado);
