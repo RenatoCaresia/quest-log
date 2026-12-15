@@ -48,6 +48,22 @@ async function interceptarAsGravacoes(page: Page, acao: "atrasar" | "derrubar" |
   });
 }
 
+/**
+ * Segura as gravações até o teste soltá-las, para conferir o que a tela mostra enquanto elas estão
+ * a caminho sem depender de um atraso fixo: no celular, rolar até o "← Backlog" pode levar mais
+ * de 1 s. Solta derrubando ou deixando seguir.
+ */
+async function segurarAsGravacoes(page: Page) {
+  let soltar!: (acao: "derrubar" | "seguir") => void;
+  const solta = new Promise<"derrubar" | "seguir">((resolver) => (soltar = resolver));
+  await page.route("**/*", async (rota) => {
+    const pedido = rota.request();
+    if (pedido.method() !== "POST" || !("next-action" in pedido.headers())) return rota.fallback();
+    return (await solta) === "derrubar" ? rota.abort("failed") : rota.fallback();
+  });
+  return soltar;
+}
+
 test("concluir: o filme é marcado como assistido, mostra o XP e a nota 4,5 fica salva ao recarregar", async ({ page }) => {
   test.slow();
   await matrixAssistindo(page);
@@ -299,13 +315,13 @@ test("volta: com a nota a caminho, o ← Backlog avisa que está salvando, fica 
   const salvando = page.getByRole("main").getByRole("link", { name: "Salvando antes de voltar…" });
 
   await test.step("a nota falha enquanto espero: fico na ficha, com o erro", async () => {
-    await interceptarAsGravacoes(page, "atrasar e derrubar");
+    const soltar = await segurarAsGravacoes(page);
     await nota(page).getByRole("radio", { name: "4 estrelas e meia" }).check();
     await voltar.click();
     await expect(salvando).toHaveAttribute("aria-busy", "true");
     await expect(page.getByRole("status").filter({ hasText: "Salvando antes de voltar…" })).toBeAttached();
-    // O erro chega depois do atraso de 1,5 s das gravações, como o "Nota salva" do teste acima.
-    await expect(nota(page).getByText("Não deu para salvar a sua nota.")).toBeVisible({ timeout: 10_000 });
+    soltar("derrubar");
+    await expect(nota(page).getByText("Não deu para salvar a sua nota.")).toBeVisible();
     await expect(voltar).toBeVisible();
     await expect(page).toHaveURL(/\/backlog\/tmdb-filme-603$/);
     await semViolacoes(page);
@@ -313,12 +329,14 @@ test("volta: com a nota a caminho, o ← Backlog avisa que está salvando, fica 
 
   await test.step("com a nota a caminho, o segundo toque não faz nada, e a volta vem quando ela grava", async () => {
     await page.unrouteAll({ behavior: "wait" });
-    await interceptarAsGravacoes(page, "atrasar");
+    const soltar = await segurarAsGravacoes(page);
     await nota(page).getByRole("radio", { name: "4 estrelas", exact: true }).check();
     await voltar.click();
     await salvando.click();
-    // A volta soma o atraso de 1,5 s, a gravação e a navegação, que espera a página nova do
-    // servidor: com a suíte inteira rodando, passa dos 5 s de costume.
+    await expect(page).toHaveURL(/\/backlog\/tmdb-filme-603$/);
+    soltar("seguir");
+    // A volta soma a gravação e a navegação, que espera a página nova do servidor: com a suíte
+    // inteira rodando, passa dos 5 s de costume.
     await expect(page).toHaveURL(/\/backlog$/, { timeout: 15_000 });
     await expect(page.getByRole("link", { name: /^Matrix, filme/ })).toBeVisible();
   });
