@@ -69,4 +69,24 @@ describe("ordemDaRetomada", () => {
     expect(umaOrdem.map((um) => um.id)).toEqual(["duna", "ruptura"]);
     expect(outraOrdem.map((um) => um.id)).toEqual(["duna", "ruptura"]);
   });
+
+  // Os mutantes que sobreviveram ao desempate (14/12/2026): com só dois itens, o sort compara
+  // num sentido só. Com três, chegando em cada uma das seis ordens, todos os sentidos contam.
+  it.each([
+    [["duna", "hades", "ruptura"]],
+    [["duna", "ruptura", "hades"]],
+    [["hades", "duna", "ruptura"]],
+    [["hades", "ruptura", "duna"]],
+    [["ruptura", "duna", "hades"]],
+    [["ruptura", "hades", "duna"]],
+  ])("ordemDaRetomada_TresNoMesmoInstanteChegandoEm%j_DesempataPeloId", (chegada) => {
+    // Arrange
+    const itens = chegada.map((id) => item(id, "2026-11-20T15:00:00Z"));
+
+    // Act
+    const ordem = ordemDaRetomada(itens, {});
+
+    // Assert
+    expect(ordem.map((um) => um.id)).toEqual(["duna", "hades", "ruptura"]);
+  });
 });
