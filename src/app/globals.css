@@ -1292,10 +1292,12 @@ body {
     outline-offset: 2px;
   }
 
-  /* A ficha. No celular, a capa flutua à esquerda e o texto fica na coluna ao lado dela; só a
-     "Sua nota" desce para baixo da capa, com a largura toda, para cada meia estrela ter 24 px
-     (P6 da revisão, decidido em 09/12/2026). O texto empilha com margens, e não com flex: a
-     nota só passa por baixo da capa dentro do mesmo fluxo dela. No computador, duas colunas. */
+  /* A ficha. No celular, a capa flutua à esquerda e o texto fica na coluna ao lado dela. No item
+     concluído, o resultado, a "Sua nota", o botão do card e o "Mudar status" descem para baixo
+     da capa, com a largura toda: cada meia estrela tem 24 px (P6 da revisão, 09/12/2026), e o
+     aviso da quest e o botão do card não quebram em várias linhas (revisão das jornadas novas,
+     14/12/2026). O texto empilha com margens, e não com flex: o que desce só passa por baixo da
+     capa dentro do mesmo fluxo dela. No computador, duas colunas. */
   .pagina-do-item {
     display: flow-root;
   }
@@ -1310,7 +1312,8 @@ body {
     margin-left: calc(120px + var(--espaco-6));
   }
 
-  .pagina-do-item .dar-nota {
+  .pagina-do-item .concluir-e-avaliar,
+  .pagina-do-item .concluir-e-avaliar ~ * {
     clear: left;
     margin-left: calc(-120px - var(--espaco-6));
   }
@@ -1342,7 +1345,8 @@ body {
       gap: var(--espaco-4);
     }
 
-    .pagina-do-item .dar-nota {
+    .pagina-do-item .concluir-e-avaliar,
+    .pagina-do-item .concluir-e-avaliar ~ * {
       clear: none;
       margin-left: 0;
     }

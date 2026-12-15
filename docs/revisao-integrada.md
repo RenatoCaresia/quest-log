@@ -62,6 +62,42 @@ O relatório, com as capturas, está numa página privada do Renato. Das 50 conf
   - a espera do "← Backlog" numa rede de verdade;
   - o celular físico (S2-02).
 
+## As jornadas novas: o resultado (14/12/2026)
+
+Com a QL-09, as histórias do MVP estão entregues. A segunda rodada percorreu, juntas, as telas que vieram depois da primeira: as conquistas, as quests e as metas, o Início completo, o Perfil e o card de story. Rodou no celular emulado, no notebook e no computador, com uma conta nova em cada um, no Supabase local e com o build.
+
+As tarefas:
+
+1. **Progredir.** Criar a quest "Concluir 1 filme em 7 dias" e a meta de 1 livro no ano. Concluir Matrix, ver o aviso e seguir pelo "Ver em Quests". Ler Duna até a página 120 e concluir.
+2. **Acompanhar.** Marcar dois episódios de Duna: A Profecia. Ir do Início ao Perfil pela faixa de resumo e conferir os números com o Backlog. Desmarcar Matrix e conferir tudo de novo.
+3. **Compartilhar.** Dar 4,5 a Duna e gerar o card com a nota ainda gravando. Gerar com o servidor falhando e tentar de novo. Gerar o card de um título longo.
+
+**O que funciona nas três larguras:**
+
+- **Progredir:**
+  - a quest e a meta aparecem no Início;
+  - Matrix dá +500 XP, o nível 2, a quest (+250 XP), o Primeiro Passo e a Missão Cumprida, e o "Ver em Quests" leva à quest completada;
+  - Duna completa a meta (+750 XP) e chega ao nível 3;
+  - o Perfil mostra 2 de 10 conquistas, com os placares certos.
+- **Acompanhar:**
+  - a faixa do Início, o Perfil e o Backlog contam o mesmo: 3 itens, 2 concluídos, 120 páginas e 2 episódios;
+  - desmarcar Matrix avisa que tira 750 XP, a quest volta a ficar ativa, as conquistas ficam (regra de 10/12/2026), e os números se recontam.
+- **Compartilhar:**
+  - com a nota ainda gravando, o card espera e sai com 4,5 estrelas;
+  - a falha mostra o aviso, e o "tentar de novo" gera o card e tira o aviso;
+  - o título longo cabe em 3 linhas, com reticências, e o nome do arquivo para em 60 letras;
+  - o botão some ao desmarcar a conclusão;
+  - no computador, o Tab vai da nota ao botão do card e depois ao "Mudar status".
+
+**Ajuste, no celular:** depois de concluir, o resultado e o botão do card ficavam na coluna estreita ao lado da capa, enquanto a "Sua nota" ocupava a largura toda (P6). "Quest completada: Concluir 1 filme em 7 dias · +250 XP" quebrava em 6 linhas, o "Compartilhar nos stories" quebrava em duas, e o "Ver no Perfil" e o botão do card ficavam abaixo da dobra. Corrigido em 14/12/2026: no item concluído, o resultado, a nota, o botão do card e o "Mudar status" descem para baixo da capa, com a largura toda (decisão na [QL-04](backlog/QL-04.md)).
+
+**Para conferir na prévia:**
+
+- o tempo do card: no build local, com três testes ao mesmo tempo e a nota segurada por 2,5 s, ele levou de 5,6 a 9,6 s;
+- o card de um item com capa, que as fontes falsas não têm.
+
+**Depende de uma pessoa:** o menu de compartilhar de um celular de verdade e a barra (S2-02).
+
 ## A entrega
 
 Uma página privada com os resultados por plataforma. Para cada problema: a tarefa afetada, os passos para reproduzir, o ajuste recomendado e o ambiente do teste, com capturas quando ajudam a decidir a correção.
