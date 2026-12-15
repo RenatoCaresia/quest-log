@@ -1,0 +1,142 @@
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { Activity, type ComponentProps } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { AcoesDoBacklog } from "@/lib/backlog/na-busca";
+import type { RespostaDaBusca } from "@/lib/busca/buscar";
+import type { PedirBusca } from "@/lib/busca/espera";
+import { BarraDeFitas } from "../BarraDeFitas";
+import { BuscaDoApp } from "../BuscaDoApp";
+import { BUSCA_DUNA } from "./resultados-de-teste";
+import { TelaDeBusca } from "./TelaDeBusca";
+
+const navegacao = vi.hoisted(() => ({ caminho: "/busca", push: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => navegacao.caminho,
+  useRouter: () => ({ push: navegacao.push }),
+}));
+vi.mock("@/lib/backlog/acoes", () => ({ adicionarAoBacklog: vi.fn(), tirarDoBacklog: vi.fn() }));
+vi.mock("next/link", () => ({
+  // O jsdom não troca de página: o clique chega ao onClick do Link, e a navegação para aí.
+  default: ({ href, children, onClick, prefetch, ...resto }: ComponentProps<"a"> & { href: string; prefetch?: boolean }) => (
+    <a
+      href={href}
+      data-prefetch={prefetch}
+      {...resto}
+      onClick={(evento) => {
+        onClick?.(evento);
+        evento.preventDefault();
+      }}
+    >
+      {children}
+    </a>
+  ),
+}));
+
+const COM_O_LIVRO: RespostaDaBusca = { ...BUSCA_DUNA, noBacklog: { "ol-OL893415W": "em_andamento" } };
+const LIVRO = "Duna, livro, Frank Herbert · 1965, no backlog · Lendo: abrir a ficha";
+const ADICIONAR_O_FILME = "Adicionar Duna (filme) ao backlog";
+
+async function buscar(pedir = vi.fn<PedirBusca>().mockResolvedValue(COM_O_LIVRO)) {
+  const acoes: AcoesDoBacklog = {
+    adicionar: vi.fn<AcoesDoBacklog["adicionar"]>().mockResolvedValue({ resultado: "adicionado" }),
+    tirar: vi.fn<AcoesDoBacklog["tirar"]>().mockResolvedValue(true),
+  };
+  // Sem matchMedia, o jsdom tem a largura do celular.
+  const app = () => (
+    <BuscaDoApp>
+      <Activity mode={navegacao.caminho === "/busca" ? "visible" : "hidden"}>
+        <TelaDeBusca pedir={pedir} pedirEmAlta={async () => ({ fileiras: [], foraDoAr: [] })} acoes={acoes} />
+      </Activity>
+      <BarraDeFitas />
+    </BuscaDoApp>
+  );
+  const { rerender } = render(app());
+  await userEvent.type(screen.getByRole("searchbox", { name: "Buscar filme, série, jogo ou livro" }), "duna");
+  await screen.findByRole("list", { name: "Fitas encontradas" });
+  return {
+    navegar: (caminho: string) => {
+      navegacao.caminho = caminho;
+      act(() => rerender(app()));
+    },
+  };
+}
+
+const linhas = () => within(screen.getByRole("list", { name: "Fitas encontradas" })).getAllByRole("listitem");
+
+// Critérios em docs/features/ql-02-busca.feature ("no celular, a lista rola e o campo fica parado").
+describe("ResultadosNoCelular", () => {
+  beforeEach(() => {
+    navegacao.caminho = "/busca";
+    window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+  });
+
+  it("linhas_OSalvoAbreAFichaEONaoSalvoSoAdiciona", async () => {
+    // Arrange e Act
+    await buscar();
+    const [filme, , livro] = linhas();
+
+    // Assert
+    expect(within(livro).getByRole("link", { name: LIVRO })).toHaveAttribute("href", "/backlog/ol-OL893415W?de=busca");
+    expect(within(filme).queryByRole("link")).toBeNull();
+    expect(within(filme).getAllByRole("button").map((botao) => botao.getAttribute("aria-label"))).toEqual([ADICIONAR_O_FILME]);
+    expect(within(filme).getByText("Filme")).toBeInTheDocument();
+  });
+
+  it("filtros_LivrosEDepoisTudo_MostraOsLivrosEVoltaTodos", async () => {
+    // Arrange
+    await buscar();
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Livros: 2 resultados" }));
+    const soLivros = linhas().length;
+    await userEvent.click(screen.getByRole("button", { name: "Tudo: 4 resultados" }));
+
+    // Assert
+    expect({ soLivros, todos: linhas().length }).toEqual({ soLivros: 2, todos: 4 });
+  });
+
+  it("adicionarEDesfazer_OFocoFicaNoTitulo", async () => {
+    // Arrange
+    await buscar();
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: ADICIONAR_O_FILME }));
+    const depoisDeAdicionar = document.activeElement?.querySelector(".sr-only")?.textContent;
+    await userEvent.click(screen.getByRole("button", { name: "Desfazer" }));
+
+    // Assert
+    expect(depoisDeAdicionar).toBe("Duna, filme, 2021, no backlog · Quero: abrir a ficha");
+    expect(screen.getByRole("button", { name: ADICIONAR_O_FILME })).toHaveFocus();
+  });
+
+  it("voltarDaFicha_MesmoFiltroMesmaPosicaoEMesmoFoco", async () => {
+    // Arrange
+    const { navegar } = await buscar();
+    await userEvent.click(screen.getByRole("button", { name: "Livros: 2 resultados" }));
+    vi.stubGlobal("scrollY", 240);
+    await userEvent.click(screen.getByRole("link", { name: LIVRO }));
+    vi.unstubAllGlobals();
+
+    // Act
+    navegar("/backlog/ol-OL893415W");
+    act(() => (document.activeElement as HTMLElement).blur());
+    navegar("/busca");
+
+    // Assert
+    expect(await screen.findByRole("link", { name: LIVRO })).toHaveFocus();
+    expect(window.scrollTo).toHaveBeenLastCalledWith(0, 240);
+    expect(screen.getByRole("button", { name: "Livros: 2 resultados" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("fechar_AbertaPeloEndereco_VaiParaOInicio", async () => {
+    // Arrange
+    await buscar();
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Fechar a Busca" }));
+
+    // Assert
+    expect(navegacao.push).toHaveBeenLastCalledWith("/inicio");
+  });
+});
