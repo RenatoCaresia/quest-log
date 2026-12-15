@@ -1,6 +1,6 @@
 // Os ícones das mídias, cheios, no estilo de um selo: a Linha D, desenhada pelo Renato
-// (docs/acabamento.md, 15/12/2026). Desenhados em 24 × 24, com fill-rule="evenodd". O Início em
-// lista é o primeiro a usá-los; o resto do app troca na rodada dos ícones.
+// (docs/acabamento.md, 15/12/2026). Desenhados em 24 × 24, com fill-rule="evenodd". São
+// os de todo lugar que identifica a mídia.
 import type { Midia } from "@/lib/busca/resultado";
 
 const CAMINHOS = {

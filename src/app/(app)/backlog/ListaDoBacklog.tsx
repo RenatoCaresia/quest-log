@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { Icone } from "@/components/Icone";
+import { IconeDaMidia } from "@/components/IconeDaMidia";
 import { barraDoProgresso } from "@/domain/progresso/progresso";
 import { linhaDoProgressoNoCard, type ItemDoBacklog } from "@/lib/backlog/lista";
 import { linhaQueSeVe } from "@/lib/inicio/tela";
@@ -56,12 +56,12 @@ export function ListaDoBacklog({ itens, consulta = "" }: { itens: readonly ItemD
               <span aria-hidden="true" className="item-do-backlog-texto">
                 <span className="item-do-backlog-titulo">{item.titulo}</span>
                 <span className="item-do-backlog-meta">
-                  <Icone nome={info.icone} tamanho={18} />
+                  <IconeDaMidia midia={item.midia} tamanho={18} />
                   {item.ano ? `${info.nome} · ${item.ano}` : info.nome}
                 </span>
               </span>
               <span aria-hidden="true" className="item-do-backlog-status">
-                <Icone nome={info.icone} tamanho={16} />
+                <IconeDaMidia midia={item.midia} tamanho={16} />
                 <StatusComData item={item} emDuasPartes />
               </span>
               <ProgressoNoCard item={item} />
