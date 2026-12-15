@@ -341,7 +341,7 @@ describe("Progresso, a pergunta no fim", () => {
     // Assert
     const pergunta = within(screen.getByRole("region", { name: "Página 352 é a última. Terminou?" }));
     expect(pergunta.getByRole("heading")).toHaveFocus();
-    expect(pergunta.getByRole("button", { name: "Marcar como lido · +1.500 XP" })).toBeInTheDocument();
+    expect(pergunta.getByRole("button", { name: "Confirmar +1.500 XP" })).toBeInTheDocument();
     expect(pergunta.getByRole("button", { name: "Só salvar a página" })).toBeInTheDocument();
   });
 
@@ -351,7 +351,7 @@ describe("Progresso, a pergunta no fim", () => {
     await preencher(regiao(), { "Em que página você está?": "352" }, "Salvar página");
 
     // Act
-    await userEvent.click(screen.getByRole("button", { name: "Marcar como lido · +1.500 XP" }));
+    await userEvent.click(screen.getByRole("button", { name: "Confirmar +1.500 XP" }));
 
     // Assert
     expect(registrarPagina).toHaveBeenCalledWith(ID, 352, 352);
@@ -384,7 +384,7 @@ describe("Progresso, a pergunta no fim", () => {
     // Assert
     expect(maisUm).not.toHaveBeenCalled();
     expect(screen.getByRole("heading", { name: "T2 E8 é o último episódio. Terminou?" })).toHaveFocus();
-    expect(screen.getByRole("button", { name: "Marcar como assistida · +1.500 XP" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Confirmar +1.500 XP" })).toBeInTheDocument();
   });
 
   it("progresso_SoMarcarOEpisodio_GravaEContinua", async () => {

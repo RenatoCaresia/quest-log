@@ -30,10 +30,10 @@ function desenhar(midia: Midia = "filme", titulo = "Matrix", resposta: RespostaD
 // Critérios em docs/features/ql-04-concluir-e-avaliar.feature.
 describe("ConcluirEAvaliar, o botão de cada mídia", () => {
   it.each<[Midia, string, string, string, string]>([
-    ["filme", "Matrix", "Marcar como assistido", "Marcar Matrix como assistido?", "Marcar como assistido · +500 XP"],
-    ["jogo", "Hades", "Marcar como jogado", "Marcar Hades como jogado?", "Marcar como jogado · +2.000 XP"],
-    ["serie", "Ruptura", "Marcar como assistida", "Marcar Ruptura como assistida?", "Marcar como assistida · +1.500 XP"],
-    ["livro", "Duna", "Marcar como lido", "Marcar Duna como lido?", "Marcar como lido · +1.500 XP"],
+    ["filme", "Matrix", "Marcar como assistido", "Marcar Matrix como assistido?", "Confirmar +500 XP"],
+    ["jogo", "Hades", "Marcar como jogado", "Marcar Hades como jogado?", "Confirmar +2.000 XP"],
+    ["serie", "Ruptura", "Marcar como assistida", "Marcar Ruptura como assistida?", "Confirmar +1.500 XP"],
+    ["livro", "Duna", "Marcar como lido", "Marcar Duna como lido?", "Confirmar +1.500 XP"],
   ])("concluirEAvaliar_%s_PerguntaComOXpAntes", async (midia, titulo, botao, pergunta, confirmar) => {
     // Arrange
     const { concluir } = desenhar(midia, titulo);
@@ -91,7 +91,7 @@ describe("ConcluirEAvaliar, o botão de cada mídia", () => {
     await userEvent.click(screen.getByRole("button", { name: "Marcar como assistido" }));
 
     // Act
-    await userEvent.click(screen.getByRole("button", { name: "Marcar como assistido · +500 XP" }));
+    await userEvent.click(screen.getByRole("button", { name: "Confirmar +500 XP" }));
 
     // Assert: a pergunta continua, para tentar de novo
     expect(await screen.findByRole("alert")).toHaveTextContent("Não deu para concluir agora. Tente de novo.");
@@ -112,7 +112,7 @@ describe("ConcluirEAvaliar, sem rede", () => {
     await userEvent.click(screen.getByRole("button", { name: "Marcar como assistido" }));
 
     // Act
-    await userEvent.click(screen.getByRole("button", { name: "Marcar como assistido · +500 XP" }));
+    await userEvent.click(screen.getByRole("button", { name: "Confirmar +500 XP" }));
 
     // Assert
     expect(await screen.findByRole("alert")).toHaveTextContent("Não deu para concluir agora. Tente de novo.");
@@ -149,7 +149,7 @@ describe("ConcluirEAvaliar, depois de confirmar", () => {
     await userEvent.click(screen.getByRole("button", { name: "Marcar como assistido" }));
 
     // Act
-    await userEvent.click(screen.getByRole("button", { name: "Marcar como assistido · +500 XP" }));
+    await userEvent.click(screen.getByRole("button", { name: "Confirmar +500 XP" }));
     chegaConcluido();
 
     // Assert: o leitor de tela ouve o XP do filme, o nível e a conquista, como aparecem
@@ -166,7 +166,7 @@ describe("ConcluirEAvaliar, depois de confirmar", () => {
     await userEvent.click(screen.getByRole("button", { name: "Marcar como assistido" }));
 
     // Act
-    await userEvent.click(screen.getByRole("button", { name: "Marcar como assistido · +500 XP" }));
+    await userEvent.click(screen.getByRole("button", { name: "Confirmar +500 XP" }));
     chegaConcluido();
 
     // Assert
@@ -180,7 +180,7 @@ describe("ConcluirEAvaliar, depois de confirmar", () => {
     await userEvent.click(screen.getByRole("button", { name: "Marcar como assistido" }));
 
     // Act
-    await userEvent.click(screen.getByRole("button", { name: "Marcar como assistido · +500 XP" }));
+    await userEvent.click(screen.getByRole("button", { name: "Confirmar +500 XP" }));
     chegaConcluido();
 
     // Assert
