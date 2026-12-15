@@ -1,13 +1,29 @@
 import type { CSSProperties } from "react";
 import { Icone } from "@/components/Icone";
+import { IconeDaMidia } from "@/components/IconeDaMidia";
 import type { Midia } from "@/lib/busca/resultado";
-import { rotuloDoFiltro, type UnidadeDoFiltro } from "@/lib/busca/tela";
+import { nomesDaFileira, quantosResultados, rotuloDoFiltro, type UnidadeDoFiltro } from "@/lib/busca/tela";
 import { INFO_DAS_MIDIAS, MIDIAS } from "./midias";
 
-// Peças que a tela de busca do celular e a prateleira do computador usam igual.
+// Peças da Busca, do Backlog e das barras do computador e do celular.
 
-/** O nome do campo de busca da estante do computador e da barra do celular. */
+/** O nome do campo de busca da barra do computador e da barra do celular. */
 export const NOME_DO_CAMPO = "Buscar filme, série, jogo ou livro";
+
+// O campo mora na barra do computador, e a lista, na página: o foco passa de um para o outro.
+export const ID_DO_CAMPO_DO_COMPUTADOR = "campo-do-computador";
+export const CLASSE_DA_LINHA = "resultado-da-busca-escolher";
+
+export function focarNoCampoDoComputador() {
+  document.getElementById(ID_DO_CAMPO_DO_COMPUTADOR)?.focus();
+}
+
+/** Leva o foco para o título que está na prévia. Devolve false se não há nenhum na tela. */
+export function focarNaLinhaEmDestaque(): boolean {
+  const linha = document.querySelector<HTMLElement>(`.${CLASSE_DA_LINHA}[aria-current]`);
+  linha?.focus();
+  return linha !== null;
+}
 
 type PropsDosFiltros = {
   contagem: Record<Midia, number>;
@@ -49,6 +65,65 @@ export function FiltrosDeMidia({ contagem, foraDoAr, filtro, aoEscolher, unidade
           </button>
         );
       })}
+    </div>
+  );
+}
+
+type PropsDosFiltrosDaBusca = Omit<PropsDosFiltros, "aoEscolher" | "unidade"> & { aoEscolher: (filtro: Midia | null) => void };
+
+/** Os filtros da página do computador, com o nome por extenso e o "Tudo" (15/12/2026). */
+export function FiltrosDaBusca({ contagem, foraDoAr, filtro, aoEscolher }: PropsDosFiltrosDaBusca) {
+  const total = MIDIAS.reduce((soma, midia) => soma + contagem[midia], 0);
+  return (
+    <div role="group" aria-label="Filtrar por mídia" className="filtros-da-busca">
+      <button
+        type="button"
+        className="filtro-da-busca filtro-da-busca-tudo"
+        aria-pressed={filtro === null}
+        onClick={() => aoEscolher(null)}
+      >
+        <span className="sr-only">{`Tudo: ${quantosResultados(total)}`}</span>
+        <span aria-hidden="true">Tudo</span>
+        <span aria-hidden="true" className="filtro-da-busca-numero">
+          {total}
+        </span>
+      </button>
+      {MIDIAS.map((midia) => {
+        const fora = foraDoAr.includes(midia);
+        return (
+          <button
+            key={midia}
+            type="button"
+            className="filtro-da-busca"
+            aria-pressed={filtro === midia}
+            disabled={fora || contagem[midia] === 0}
+            style={{ "--cor-da-midia": INFO_DAS_MIDIAS[midia].cor } as CSSProperties}
+            onClick={() => aoEscolher(midia)}
+          >
+            <IconeDaMidia midia={midia} tamanho={20} className="filtro-da-busca-icone" />
+            <span className="sr-only">{rotuloDoFiltro(midia, contagem[midia], fora)}</span>
+            <span aria-hidden="true">{nomesDaFileira(midia).titulo}</span>
+            <span aria-hidden="true" className="filtro-da-busca-numero">
+              {fora ? "!" : contagem[midia]}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** O lugar dos resultados enquanto a busca não responde: os do termo de antes já saíram. */
+export function ResultadosCarregando() {
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="m-0 text-item text-texto-2">Rebobinando a fita…</p>
+      <div aria-hidden="true" className="resultados-carregando">
+        <span />
+        <span />
+        <span />
+        <span />
+      </div>
     </div>
   );
 }

@@ -146,6 +146,96 @@ describe("criarBuscaComEspera", () => {
     });
   });
 
+  // Bug do relatório de UX: a lista de antes continuava clicável até a busca nova responder.
+  it("digitar_OutroTermoComAListaNaTela_BuscandoNaHoraSemEsperarOs300ms", async () => {
+    // Arrange
+    const { busca, pedir, estados, avancar } = montar();
+    busca.digitar("matrix");
+    await avancar(300);
+
+    // Act
+    busca.digitar("duna");
+
+    // Assert: a lista sai já, e o pedido continua esperando a pessoa parar de digitar
+    expect({ ultimo: estados.at(-1), pedidos: vi.mocked(pedir).mock.calls.length }).toEqual({
+      ultimo: { fase: "buscando", termo: "duna" },
+      pedidos: 1,
+    });
+  });
+
+  it("confirmar_AntesDos300ms_PedeNaHoraEUmaVezSo", async () => {
+    // Arrange
+    const { busca, pedir, avancar } = montar();
+    busca.digitar("duna");
+
+    // Act
+    busca.confirmar();
+    await avancar(300);
+
+    // Assert
+    expect(vi.mocked(pedir).mock.calls.map(([termo]) => termo)).toEqual(["duna"]);
+  });
+
+  it("confirmar_ComABuscaJaFeita_NaoPedeDeNovo", async () => {
+    // Arrange
+    const { busca, pedir, avancar } = montar();
+    busca.digitar("duna");
+    await avancar(300);
+
+    // Act
+    busca.confirmar();
+    await avancar(300);
+
+    // Assert
+    expect(vi.mocked(pedir).mock.calls.length).toBe(1);
+  });
+
+  it("retomar_ComAListaNaTela_AtualizaSemTirarALista", async () => {
+    // Arrange: a pessoa abriu uma ficha, e o Next guardou a Busca escondida
+    const { busca, estados, avancar } = montar();
+    busca.digitar("duna");
+    await avancar(300);
+    busca.parar();
+    const antes = estados.length;
+
+    // Act
+    busca.retomar();
+    await avancar(0);
+
+    // Assert: nenhum "buscando" no caminho
+    expect(estados.slice(antes)).toEqual([{ fase: "pronta", termo: "duna", resposta: VAZIA, atualizada: true }]);
+  });
+
+  it("retomar_AtualizacaoFalha_AListaContinua", async () => {
+    // Arrange
+    const pedir = vi.fn<PedirBusca>().mockResolvedValueOnce(VAZIA).mockRejectedValue(new TypeError("Failed to fetch"));
+    const { busca, estados, avancar } = montar(pedir);
+    busca.digitar("duna");
+    await avancar(300);
+    busca.parar();
+
+    // Act
+    busca.retomar();
+    await avancar(0);
+
+    // Assert
+    expect(estados.at(-1)).toEqual({ fase: "pronta", termo: "duna", resposta: VAZIA });
+  });
+
+  it("retomar_BuscaParadaAntesDeResponder_Recomeca", async () => {
+    // Arrange: o modo estrito do React monta, desmonta e monta a tela de novo
+    const { busca, estados, avancar } = montar();
+    busca.digitar("duna");
+    busca.parar();
+
+    // Act
+    busca.retomar();
+    await avancar(300);
+
+    // Assert
+    expect(estados.at(-1)).toEqual({ fase: "pronta", termo: "duna", resposta: VAZIA });
+  });
+
   it("digitar_SoUmEspacoNoFim_NaoBuscaDeNovo", async () => {
     // Arrange
     const { busca, pedir, avancar } = montar();

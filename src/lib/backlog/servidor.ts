@@ -3,9 +3,11 @@
 import { ordemDaRetomada } from "@/domain/backlog/retomada";
 import type { StatusDoItem } from "@/domain/backlog/status";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
+import type { NoBacklogDaBusca } from "@/lib/busca/rota";
 import type { NumerosDoProgresso } from "@/lib/progresso/numeros";
 import type { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { itemParaGravar, resultadoDeAdicionar, type ResultadoDeAdicionar } from "./adicionar";
+import { backlogDaBusca } from "./na-busca";
 import { COLUNAS_DA_LISTA, itemDaLinha, type ItemDoBacklog, type LinhaDoBacklog } from "./lista";
 
 type Cliente = Awaited<ReturnType<typeof criarClienteDoServidor>>;
@@ -44,6 +46,13 @@ export async function statusNoBacklog(supabase: Cliente, ids: string[]): Promise
   if (error) throw new Error(`o backlog não respondeu (${error.code})`);
   const linhas = (data ?? []) as Pick<LinhaDoBacklog, "id_na_fonte" | "status">[];
   return Object.fromEntries(linhas.map((linha) => [linha.id_na_fonte, linha.status]));
+}
+
+/** O status e o progresso de cada resultado da busca que já está no backlog, numa consulta só. */
+export async function consultarBacklogDaBusca(supabase: Cliente, ids: string[]): Promise<NoBacklogDaBusca> {
+  const { data, error } = await supabase.from(TABELA).select(COLUNAS_DA_LISTA).in("id_na_fonte", ids);
+  if (error) throw new Error(`o backlog não respondeu (${error.code})`);
+  return backlogDaBusca(((data ?? []) as LinhaDoBacklog[]).map(itemDaLinha));
 }
 
 /** O backlog de quem entrou, do mais recente para o mais antigo; null se o banco não respondeu. */

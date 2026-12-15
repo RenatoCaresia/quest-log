@@ -1,5 +1,6 @@
 // A regra da rota /api/busca (QL-02): só quem entrou busca.
 import type { StatusDoItem } from "@/domain/backlog/status";
+import type { ProgressoDoItem } from "@/domain/progresso/progresso";
 import { buscar, type Fontes, type RespostaDaBusca } from "./buscar";
 import { verEmAlta, type FontesDoEmAlta, type RespostaDoEmAlta } from "./emAlta";
 
@@ -9,22 +10,24 @@ export type PedidoDeBusca = {
   termo: string | null;
   /** Uma função, e não as fontes prontas: sem login, nem as fontes são montadas. */
   fontes: () => Fontes;
-  /** O status no backlog de quem buscou, para cada id de resultado que já está lá (QL-03). */
-  statusNoBacklog?: (ids: string[]) => Promise<Record<string, StatusDoItem>>;
+  /** O status (QL-03) e o progresso, no backlog de quem buscou, de cada resultado que já está lá. */
+  consultarBacklog?: (ids: string[]) => Promise<NoBacklogDaBusca>;
 };
+
+export type NoBacklogDaBusca = { noBacklog: Record<string, StatusDoItem>; progressos: Record<string, ProgressoDoItem> };
 
 export type RespostaDaRota = { status: number; corpo: RespostaDaBusca | { erro: string } };
 
 export async function responderBusca(pedido: PedidoDeBusca): Promise<RespostaDaRota> {
   if (!pedido.logado) return { status: 401, corpo: { erro: "Entre na sua conta para buscar." } };
   const resposta = await buscar(pedido.termo ?? "", pedido.fontes());
-  if (!pedido.statusNoBacklog || resposta.resultados.length === 0) return { status: 200, corpo: resposta };
+  if (!pedido.consultarBacklog || resposta.resultados.length === 0) return { status: 200, corpo: resposta };
   // Buscar vale mais que o selo: se o banco falhar, as capas só mostram "Adicionar". E, se
   // alguém adicionar o que já estava lá, a regra do banco avisa (ResultadoDeAdicionar "ja_estava").
-  const noBacklog = await pedido
-    .statusNoBacklog(resposta.resultados.map((resultado) => resultado.id))
-    .catch(() => ({}));
-  return { status: 200, corpo: { ...resposta, noBacklog } };
+  const doBacklog = await pedido
+    .consultarBacklog(resposta.resultados.map((resultado) => resultado.id))
+    .catch(() => ({ noBacklog: {}, progressos: {} }));
+  return { status: 200, corpo: { ...resposta, ...doBacklog } };
 }
 
 export type PedidoDoEmAlta = {

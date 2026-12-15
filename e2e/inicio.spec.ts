@@ -28,7 +28,7 @@ async function semViolacoes(page: Page) {
   expect(violations).toEqual([]);
 }
 
-/** Adiciona pela Busca, que no celular tem o campo na página e no computador abre a lista por cima. */
+/** Adiciona pela Busca, com o campo na barra de baixo, no celular, ou na de cima, no computador. */
 async function adicionarPelaBusca(page: Page, item: ItemDaBuscaFalsa) {
   const midia = { livro: "livro", serie: "série", jogo: "jogo", filme: "filme" }[item.midia];
   const botao = `Adicionar ${item.titulo} (${midia}) ao backlog`;
@@ -39,8 +39,8 @@ async function adicionarPelaBusca(page: Page, item: ItemDaBuscaFalsa) {
     await page.getByRole("searchbox", { name: "Filme, série, jogo ou livro" }).fill("duna");
     await esperarGravar(page, () => page.getByRole("list", { name: "Fitas encontradas" }).getByRole("button", { name: botao }).click());
   } else {
-    await page.getByRole("combobox", { name: "Buscar filme, série, jogo ou livro" }).fill("duna");
-    await esperarGravar(page, () => page.getByRole("dialog", { name: "Resultados da busca" }).getByRole("button", { name: botao }).click());
+    await page.getByRole("searchbox", { name: "Buscar filme, série, jogo ou livro" }).fill("duna");
+    await esperarGravar(page, () => page.getByRole("list", { name: "Fitas encontradas" }).getByRole("button", { name: botao }).click());
   }
 }
 

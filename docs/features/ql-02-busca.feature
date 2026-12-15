@@ -1,5 +1,5 @@
 # language: pt
-# Critérios da QL-02, escritos com o Renato em 03/12/2026.
+# Critérios da QL-02, escritos com o Renato em 03/12/2026. A página do computador é de 15/12/2026.
 # Adicionar ao backlog a partir da busca é da QL-03; o que está em alta com a busca vazia é da QL-11.
 
 Funcionalidade: Buscar filmes, séries, jogos e livros num campo só
@@ -221,20 +221,59 @@ Funcionalidade: Buscar filmes, séries, jogos e livros num campo só
       Dado que estou no celular e busquei "duna"
       Então vejo pelo menos 6 resultados sem rolar a tela
 
-  Regra: no computador, os resultados descem da barra num painel de 2 colunas
+  Regra: no computador, a Busca é uma página, com a lista à esquerda e a prévia à direita
+    # Decidido em 15/12/2026. Até aqui, os resultados desciam da barra num painel flutuante.
 
-    Cenário: Até 12 resultados no painel
-      Dado que estou no computador
-      Quando busco algo com mais de 12 resultados
-      Então vejo os 12 primeiros, em 2 colunas, e o botão "Ver todas as 14"
+    Cenário: O campo da barra abre a página
+      Dado que estou no computador, em qualquer tela
+      Quando clico no campo de busca, digito nele ou aperto Enter
+      Então a página da Busca abre, com o foco no campo
+      E só passar pelo campo com o Tab não troca de tela
 
-    Cenário: Buscar só com o teclado
-      Dado que estou no computador e busquei "duna"
-      Quando aperto a seta para baixo no campo
-      Então o foco vai para o primeiro resultado
-      E as setas para os lados andam entre as colunas, e para cima e para baixo entre as linhas
-      E a seta para cima na primeira linha volta para o campo
-      E o Esc fecha a busca
+    Cenário: A prévia segue o mouse parado e o teclado
+      Dado que busquei "duna"
+      Então a prévia mostra o primeiro resultado
+      E ela troca quando o mouse para sobre outro resultado ou o foco chega a ele
+      E não troca quando o mouse só atravessa a lista
+
+    Esquema do Cenário: Escolher um resultado, com um clique ou com o Enter
+      # A ficha só existe para o que já está no backlog.
+      Dado que <título> <situação>
+      Quando escolho esse resultado
+      Então <o que acontece>
+
+      Exemplos:
+        | título         | situação                     | o que acontece                                               |
+        | o livro "Duna" | está no meu backlog          | a ficha dele abre                                            |
+        | o filme "Duna" | não está no meu backlog      | ele fica preso na prévia, mesmo com o mouse sobre outro      |
+
+    Cenário: Andar pelos resultados com o teclado
+      Dado que busquei "duna"
+      Então as setas andam do campo para a lista e pela lista
+      E o Enter no campo só busca na hora, sem adicionar nem abrir nada
+      E o Esc na lista volta ao campo, e no campo fecha a Busca
+
+    Cenário: Filtrar no computador
+      Dado que busquei "duna"
+      Quando escolho "Livros"
+      Então vejo só os livros, e as quantidades dos filtros continuam as da busca inteira
+      E o "Tudo" volta a mostrar todos
+
+    Cenário: Voltar da ficha e fechar a Busca
+      Dado que filtrei a busca e abri a ficha de um resultado
+      Quando escolho "← Busca"
+      Então a Busca está com o mesmo termo, o filtro, a posição e o foco
+      E, ao fechar, volto à tela de onde abri a Busca, ou ao Início se cheguei pelo endereço
+
+  Regra: mudar o que busco tira da tela os resultados de antes
+    # Até 15/12/2026, eles continuavam clicáveis até a busca nova responder, e dava para adicionar
+    # o título errado. Vale no celular e no computador.
+
+    Cenário: Trocar o termo com resultados na tela
+      Dado que busquei "matrix" e vejo os resultados
+      Quando troco o campo para "duna"
+      Então os resultados de "matrix" somem na hora, e o filtro volta para todos
+      E uma resposta atrasada de "matrix" não aparece
 
   Regra: a busca funciona com o leitor de tela
 

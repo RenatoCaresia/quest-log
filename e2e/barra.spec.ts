@@ -184,6 +184,10 @@ test("barra: quem pede menos movimento troca de tela sem o efeito", async ({ pag
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize(CELULAR);
   await criarContaConfirmada(page);
+  // O app manda o fuso assim que o JavaScript assume a página: antes disso, um toque se perde.
+  const carregada = page.waitForResponse((resposta) => new URL(resposta.url()).pathname === "/api/fuso");
+  await page.goto("/inicio");
+  await carregada;
 
   await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Backlog" }).click();
   await expect(page).toHaveURL(/\/backlog$/);

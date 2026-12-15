@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ALTURA_DO_CAMPO } from "@/lib/navegacao/barra";
 import { BarraDeFitas } from "./BarraDeFitas";
-import { BuscaDoCelular, useBuscaDoCelular } from "./BuscaDoCelular";
+import { BuscaDoApp, useBuscaDoApp } from "./BuscaDoApp";
 
 // A página aberta e a troca de página vêm do Next; aqui o teste decide quais são.
 const navegacao = vi.hoisted(() => ({ caminho: "/inicio", push: vi.fn() }));
@@ -182,14 +182,14 @@ describe("BarraDeFitas, os carretéis", () => {
 
 /** O termo que chegou à Busca pelo campo da barra, para conferir o que a barra entrega. */
 function TermoDaBusca() {
-  return <output aria-label="Termo da busca">{useBuscaDoCelular()?.termo}</output>;
+  return <output aria-label="Termo da busca">{useBuscaDoApp()?.termo}</output>;
 }
 
 const barraComABusca = () => (
-  <BuscaDoCelular>
+  <BuscaDoApp>
     <BarraDeFitas />
     <TermoDaBusca />
-  </BuscaDoCelular>
+  </BuscaDoApp>
 );
 
 /** A gaveta com o campo de busca, e quantos px dela estão à vista. */

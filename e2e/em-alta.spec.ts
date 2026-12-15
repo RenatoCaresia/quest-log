@@ -107,24 +107,12 @@ test("em alta: no celular, as fileiras na busca vazia, adicionar e buscar no lug
   });
 });
 
-test("em alta: no computador, o atalho do painel vazio leva à Busca", async ({ page }) => {
+test("em alta: no computador, o campo vazio da barra leva à Busca", async ({ page }) => {
   await page.setViewportSize(COMPUTADOR);
   await criarContaConfirmada(page);
-  const campo = page.getByRole("combobox", { name: "Buscar filme, série, jogo ou livro" });
 
   await test.step("com o clique no campo vazio", async () => {
-    await campo.click();
-    await page.getByRole("link", { name: "Ver o que está em alta →" }).click();
-    await expect(page).toHaveURL(/\/busca$/);
-    await expect(page.getByRole("list", { name: /em alta$/ })).toHaveCount(4);
-  });
-
-  await test.step("com a seta para baixo e o Enter", async () => {
-    await page.goto("/inicio");
-    await campo.focus();
-    await page.keyboard.press("ArrowDown");
-    await expect(page.getByRole("link", { name: "Ver o que está em alta →" })).toBeFocused();
-    await page.keyboard.press("Enter");
+    await page.getByRole("searchbox", { name: "Buscar filme, série, jogo ou livro" }).click();
     await expect(page).toHaveURL(/\/busca$/);
     await expect(page.getByRole("list", { name: /em alta$/ })).toHaveCount(4);
   });

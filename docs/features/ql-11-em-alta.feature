@@ -82,18 +82,18 @@ Funcionalidade: Ver o que está em alta quando abro a busca
       Então vejo o aviso "Não deu para ver o que está em alta agora."
       E o campo de busca continua funcionando
 
-  Regra: no computador, o painel vazio leva ao "Em alta"
+  Regra: no computador, o campo vazio da barra leva ao "Em alta"
+    # Até 15/12/2026, o campo vazio abria um painel com o atalho "Ver o que está em alta".
 
-    Cenário: O atalho no painel
-      Dado que estou no computador
-      Quando clico no campo da estante, sem digitar nada
-      Então o painel mostra "Ver o que está em alta"
-      E ao escolher, vou para a página Busca, com as quatro fileiras
+    Esquema do Cenário: Abrir a Busca sem digitar nada
+      Dado que estou no computador, no Início
+      Quando <ação>
+      Então vou para a página da Busca, com as quatro fileiras
 
-    Cenário: O atalho pelo teclado
-      Dado que estou no computador, com o foco no campo da estante vazio
-      Quando aperto a seta para baixo e depois o Enter
-      Então vou para a página Busca, com as quatro fileiras
+      Exemplos:
+        | ação                                              |
+        | clico no campo de busca da barra, sem digitar nada |
+        | aperto Enter no campo de busca da barra, vazio     |
 
   Regra: o primeiro acesso também mostra o "Em alta"
 

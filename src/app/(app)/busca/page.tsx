@@ -17,7 +17,7 @@ export default function PaginaBusca({ searchParams }: PageProps<"/busca">) {
   );
 }
 
-/** O "Ver todas" da prateleira do computador chega aqui com o termo no ?q=. */
+/** Um link guardado pode trazer o termo no ?q=. */
 async function TermoDoEndereco({ searchParams }: Pick<PageProps<"/busca">, "searchParams">) {
   const { q } = await searchParams;
   return <BuscarOTermoDoEndereco termo={typeof q === "string" ? q : ""} />;

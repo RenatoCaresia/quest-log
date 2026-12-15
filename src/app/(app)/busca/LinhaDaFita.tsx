@@ -34,8 +34,6 @@ type Props = {
   aoAdicionar: (resultado: ResultadoDaBusca) => void;
   /** A posição na lista, para as linhas entrarem uma depois da outra. */
   posicao: number;
-  /** No painel do computador, a ação mostra o texto e é o que recebe o foco das setas. */
-  noPainel?: boolean;
 };
 
 /**
@@ -44,7 +42,7 @@ type Props = {
  * adaptação, como no Dom Casmurro (decidido em 09/12/2026, na QL-11). A cor nunca aparece sozinha: o ícone e o nome da
  * mídia (para o leitor de tela) vão junto. À direita, o "Adicionar" ou o selo do backlog (QL-03).
  */
-export function LinhaDaFita({ resultado, status, aoAdicionar, posicao, noPainel }: Props) {
+export function LinhaDaFita({ resultado, status, aoAdicionar, posicao }: Props) {
   const info = INFO_DAS_MIDIAS[resultado.midia];
   const estilo = { "--cor-da-midia": info.cor, animationDelay: `${Math.min(posicao, 12) * 30}ms` } as CSSProperties;
 
@@ -64,7 +62,7 @@ export function LinhaDaFita({ resultado, status, aoAdicionar, posicao, noPainel 
           )}
         </span>
       </span>
-      <AcaoDaLinha resultado={resultado} status={status} aoAdicionar={aoAdicionar} noPainel={noPainel} />
+      <AcaoDaLinha resultado={resultado} status={status} aoAdicionar={aoAdicionar} />
     </li>
   );
 }
@@ -97,22 +95,18 @@ function NotaDaLinha({ nota }: { nota: number | null }) {
   );
 }
 
-type PropsDaAcao = Pick<Props, "resultado" | "status" | "aoAdicionar" | "noPainel"> & {
+type PropsDaAcao = Pick<Props, "resultado" | "status" | "aoAdicionar"> & {
   /** Embaixo da capa, numa fileira do "Em alta" (QL-11): com o texto, na largura do card. */
   naFileira?: boolean;
 };
 
 /**
  * O "Adicionar", ou o selo que leva ao Backlog. No celular, só o ícone, com o nome completo para
- * o leitor de tela; no painel do computador e nas fileiras do "Em alta", com o texto, que está
- * dentro do nome (WCAG 2.5.3).
+ * o leitor de tela; nas fileiras do "Em alta" e a partir de 768 px, com o texto, que está dentro
+ * do nome (WCAG 2.5.3).
  */
-export function AcaoDaLinha({ resultado, status, aoAdicionar, noPainel, naFileira }: PropsDaAcao) {
-  // O texto aparece no painel e, a partir de 768 px, também na lista da página de Busca.
-  const comTexto =
-    noPainel || naFileira
-      ? `linha-acao linha-acao-com-texto${naFileira ? " linha-acao-na-fileira" : ""}`
-      : "linha-acao";
+export function AcaoDaLinha({ resultado, status, aoAdicionar, naFileira }: PropsDaAcao) {
+  const comTexto = naFileira ? "linha-acao linha-acao-com-texto linha-acao-na-fileira" : "linha-acao";
 
   if (status) {
     return (
@@ -120,11 +114,10 @@ export function AcaoDaLinha({ resultado, status, aoAdicionar, noPainel, naFileir
         href="/backlog"
         className={`${comTexto} linha-acao-selo`}
         aria-label={rotuloDoSelo(resultado, status)}
-        data-capa={noPainel || undefined}
         // O selo aparece antes de o servidor gravar: o link espera a gravação voltar.
         onClick={(evento) => esperarGravarAntesDeIr(evento)}
       >
-        <Icone nome="certo" tamanho={noPainel ? 16 : 20} />
+        <Icone nome="certo" tamanho={20} />
         <span className="linha-acao-texto">{nomeDoStatus(status, resultado.midia)}</span>
       </Link>
     );
@@ -135,10 +128,9 @@ export function AcaoDaLinha({ resultado, status, aoAdicionar, noPainel, naFileir
       type="button"
       className={`${comTexto} linha-acao-adicionar`}
       aria-label={rotuloDoAdicionar(resultado)}
-      data-capa={noPainel || undefined}
       onClick={() => aoAdicionar(resultado)}
     >
-      <Icone nome="mais" tamanho={noPainel ? 16 : 20} />
+      <Icone nome="mais" tamanho={20} />
       <span className="linha-acao-texto">Adicionar</span>
     </button>
   );

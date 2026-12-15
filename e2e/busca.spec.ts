@@ -24,8 +24,11 @@ const DUNA = [
   resultado("ol-OL893526W", "livro", "O Messias de Duna", { autoria: "Frank Herbert", ano: 1969, nota: 3.9 }),
 ];
 
-/** Responde no lugar de /api/busca: "duna" com os jogos fora do ar, "filmes" com 14 filmes. */
-async function simularABusca(page: Page) {
+/**
+ * Responde no lugar de /api/busca: "duna" com os jogos fora do ar, "filmes" com 14 filmes. O
+ * `noBacklog` é lido a cada resposta: o teste anota nele o que salvou, como o servidor faria.
+ */
+async function simularABusca(page: Page, noBacklog: Record<string, string> = {}) {
   const termos: string[] = [];
   await page.route("**/api/busca?**", async (rota) => {
     const termo = new URL(rota.request().url()).searchParams.get("q") ?? "";
@@ -34,7 +37,7 @@ async function simularABusca(page: Page) {
       termo === "filmes"
         ? Array.from({ length: 14 }, (_, i) => resultado(`tmdb-filme-${i + 1}`, "filme", `Filme ${i + 1}`))
         : DUNA;
-    await rota.fulfill({ json: { resultados, foraDoAr: termo === "duna" ? ["jogo"] : [] } });
+    await rota.fulfill({ json: { resultados, foraDoAr: termo === "duna" ? ["jogo"] : [], noBacklog } });
   });
   return termos;
 }
@@ -68,7 +71,7 @@ test("busca: o campo chega uma vez só, e o que foi digitado não se perde", asy
 
   const html = await (await page.request.get("/busca")).text();
 
-  expect(html.match(/id="campo-da-tela-de-busca"/g) ?? []).toHaveLength(1);
+  expect(html.match(/id="campo-do-computador"/g) ?? []).toHaveLength(1);
 });
 
 test("busca: no celular, a lista compacta, os filtros e o aviso", async ({ page }) => {
@@ -120,45 +123,70 @@ test("busca: no celular, a lista compacta, os filtros e o aviso", async ({ page 
   });
 });
 
-test("busca: no computador, o painel desce da estante", async ({ page }) => {
+test("busca: no computador, a página com a prévia, do campo à ficha e de volta", async ({ page }) => {
   await page.setViewportSize(COMPUTADOR);
   await criarContaConfirmada(page);
-  await simularABusca(page);
-  const campo = page.getByRole("combobox", { name: "Buscar filme, série, jogo ou livro" });
-  const painel = page.getByRole("dialog", { name: "Resultados da busca" });
+  const noBacklog: Record<string, string> = {};
+  await simularABusca(page, noBacklog);
+  await page.goto("/quests");
+  const campo = page.getByRole("searchbox", { name: "Buscar filme, série, jogo ou livro" });
+  const lista = page.getByRole("list", { name: "Fitas encontradas" });
+  const previa = page.getByRole("region", { name: "Prévia" });
+  const oitavo = lista.getByRole("button", { name: "Filme 8, filme, sem nota: ver na prévia" });
 
-  await test.step("digitar abre o painel com até 12 resultados e o Ver todas", async () => {
-    await campo.fill("filmes");
-    await expect(painel.getByRole("button", { name: /^Adicionar Filme \d+/ })).toHaveCount(12);
-    await expect(painel.getByRole("link", { name: "Ver todas as 14 →" })).toBeVisible();
+  await test.step("digitar no campo abre a página, com o foco nele", async () => {
+    await campo.pressSequentially("filmes", { delay: 60 });
+    await expect(page).toHaveURL(/\/busca$/);
+    await expect(lista.getByRole("listitem")).toHaveCount(14);
+    await expect(campo).toBeFocused();
+    await expect(previa.getByRole("heading", { name: "Filme 1", exact: true })).toBeVisible();
   });
 
-  await test.step("sem problemas de acessibilidade com o painel aberto", async () => {
+  await test.step("as setas andam pela lista e levam a prévia, e o Tab vai para ela", async () => {
+    for (let vez = 0; vez < 8; vez++) await page.keyboard.press("ArrowDown");
+    await expect(oitavo).toBeFocused();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await expect(previa.getByRole("button", { name: "Adicionar ao backlog" })).toBeFocused();
+    await expect(previa.getByRole("heading", { name: "Filme 8" })).toBeVisible();
+  });
+
+  await test.step("sem problemas de acessibilidade", async () => {
     await esperarAsCapasEntrarem(page);
     const analise = await new AxeBuilder({ page }).analyze();
     expect(analise.violations).toEqual([]);
   });
 
-  await test.step("as setas andam pela grade de 2 colunas, e o Esc fecha", async () => {
-    await campo.press("ArrowDown");
-    await expect(painel.getByRole("button", { name: "Adicionar Filme 1 (filme) ao backlog" })).toBeFocused();
-    await page.keyboard.press("ArrowRight");
-    await expect(painel.getByRole("button", { name: "Adicionar Filme 2 (filme) ao backlog" })).toBeFocused();
-    await page.keyboard.press("ArrowDown");
-    await expect(painel.getByRole("button", { name: "Adicionar Filme 4 (filme) ao backlog" })).toBeFocused();
-    await page.keyboard.press("ArrowUp");
-    await page.keyboard.press("ArrowUp");
-    await expect(campo).toBeFocused();
-    await page.keyboard.press("Escape");
-    await expect(painel).toBeHidden();
-    await expect(campo).toBeFocused();
+  await test.step("adicionar pela prévia, abrir a ficha e voltar à mesma posição", async () => {
+    await esperarGravar(page, () => page.keyboard.press("Enter"));
+    noBacklog["tmdb-filme-8"] = "quero";
+    await expect(previa.getByRole("link", { name: "Abrir ficha" })).toBeFocused();
+    // No meio da lista: no fim da página, a densidade do celular arredonda a posição em 2 px.
+    const antes = 500;
+    await page.evaluate((y) => window.scrollTo(0, y), antes);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(antes);
+    await page.keyboard.press("Enter");
+    await page.getByRole("link", { name: "Busca", exact: true }).click();
+    await expect(page).toHaveURL(/\/busca$/);
+    await expect(lista.getByRole("link", { name: "Filme 8, filme, no backlog · Quero: abrir a ficha" })).toBeFocused();
+    await expect(campo).toHaveValue("filmes");
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(antes);
   });
 
-  await test.step("o Ver todas abre a página de Busca com todas as fitas", async () => {
-    await campo.click();
-    await painel.getByRole("link", { name: "Ver todas as 14 →" }).click();
-    await expect(page).toHaveURL(/\/busca\?q=filmes$/);
-    await expect(page.getByRole("list", { name: "Fitas encontradas" }).getByRole("button", { name: /^Adicionar/ })).toHaveCount(14);
+  await test.step("mudar a largura da janela não perde a busca", async () => {
+    await page.setViewportSize(CELULAR);
+    await expect(page.getByRole("searchbox", { name: "Buscar filme, série, jogo ou livro" })).toHaveValue("filmes");
+    await page.setViewportSize(COMPUTADOR);
+    await expect(campo).toHaveValue("filmes");
+  });
+
+  await test.step("o Esc volta da lista para o campo e fecha a Busca, na tela de onde ela abriu", async () => {
+    await campo.press("ArrowDown");
+    await page.keyboard.press("Escape");
+    await expect(campo).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page).toHaveURL(/\/quests$/);
+    await expect(campo).toHaveValue("");
   });
 });
 
@@ -184,11 +212,18 @@ for (const [tela, tamanho] of [
         await page.getByRole("searchbox", { name: "Filme, série, jogo ou livro" }).fill("duna");
         await esperarGravar(page, () => page.getByRole("list", { name: "Fitas encontradas" }).getByRole("button", { name: "Adicionar Duna (filme) ao backlog" }).click());
       } else {
-        await page.getByRole("combobox", { name: "Buscar filme, série, jogo ou livro" }).fill("duna");
-        await esperarGravar(page, () => page.getByRole("dialog", { name: "Resultados da busca" }).getByRole("button", { name: "Adicionar Duna (filme) ao backlog" }).click());
+        await page.getByRole("searchbox", { name: "Buscar filme, série, jogo ou livro" }).fill("duna");
+        await esperarGravar(page, () => page.getByRole("list", { name: "Fitas encontradas" }).getByRole("button", { name: "Adicionar Duna (filme) ao backlog" }).click());
       }
       await expect(page.getByText("Duna entrou no backlog como Quero.").first()).toBeVisible();
-      await expect(page.getByRole("link", { name: "Duna (filme), no backlog · Quero: ver o backlog" }).first()).toBeVisible();
+      if (tela === "celular") {
+        // Bug visto em 15/12/2026: com o campo em cima das fitas, a barra cobria metade do aviso.
+        const aviso = await page.locator(".aviso-do-backlog").boundingBox();
+        const barra = await page.getByRole("navigation", { name: "Principal" }).locator(".aparelho").boundingBox();
+        expect(aviso!.y + aviso!.height).toBeLessThanOrEqual(barra!.y);
+      }
+      const salvo = tela === "celular" ? "Duna (filme), no backlog · Quero: ver o backlog" : "Duna, filme, 2021, no backlog · Quero: abrir a ficha";
+      await expect(page.getByRole("link", { name: salvo })).toBeVisible();
     });
 
     await test.step("o filme aparece no Backlog como Quero", async () => {

@@ -20,6 +20,8 @@ export function VoltarAoBacklog() {
   const parametros = useSearchParams();
   const { id } = useParams<{ id: string }>();
   if (parametros.get("de") === "inicio") return <LinkDeVolta href={`/inicio#${ANCORA_DO_CARD}${encodeURIComponent(id)}`} destino="Início" />;
+  // A Busca guarda o termo, o filtro, a posição e o foco (BuscaDoApp): a volta não sobe a página.
+  if (parametros.get("de") === "busca") return <LinkDeVolta href="/busca" destino="Busca" scroll={false} />;
   return <LinkDoBacklog consulta={consultaDosFiltros(filtrosDoEndereco(parametros))} />;
 }
 
@@ -32,7 +34,7 @@ export function LinkDoBacklog({ consulta = "" }: { consulta?: string }) {
  * quando ela termina; se falhar, fica na ficha, que mostra o erro (P3 da revisão integrada,
  * docs/features/ql-04-concluir-e-avaliar.feature). O que abre outra aba segue na hora.
  */
-function LinkDeVolta({ href, destino }: { href: string; destino: string }) {
+function LinkDeVolta({ href, destino, scroll }: { href: string; destino: string; scroll?: false }) {
   const [esperando, setEsperando] = useState(false);
   // O segundo toque chega antes de a tela mudar: a ref já sabe que está esperando.
   const esperandoAgora = useRef(false);
@@ -58,7 +60,7 @@ function LinkDeVolta({ href, destino }: { href: string; destino: string }) {
 
   return (
     <>
-      <Link href={href} className="voltar-ao-backlog" aria-busy={esperando || undefined} onClick={aoClicar}>
+      <Link href={href} scroll={scroll} className="voltar-ao-backlog" aria-busy={esperando || undefined} onClick={aoClicar}>
         {esperando ? (
           SALVANDO_ANTES_DE_VOLTAR
         ) : (
