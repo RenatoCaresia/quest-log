@@ -26,6 +26,19 @@ export async function sair(page: Page) {
   await page.getByRole("button", { name: "Sair" }).click();
 }
 
+const SERVIDORES_DE_CAPAS = /^https:\/\/(image\.tmdb\.org|images\.igdb\.com|covers\.openlibrary\.org)\//;
+const CAPA_DE_MENTIRA = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 3"><rect width="2" height="3" fill="#333"/></svg>';
+
+/**
+ * As capas não vêm da internet. Com a Open Library lenta, as do "Em alta" ocupavam a fila de rede
+ * do navegador, o pré-carregamento do Next esperava atrás delas, e um clique levava mais de 5 s
+ * para trocar de tela: era o teste que às vezes falhava (15/12/2026). Uma rota do próprio teste,
+ * registrada depois, continua valendo primeiro.
+ */
+async function simularAsCapas(page: Page) {
+  await page.route(SERVIDORES_DE_CAPAS, (rota) => rota.fulfill({ contentType: "image/svg+xml", body: CAPA_DE_MENTIRA }));
+}
+
 /**
  * Cria uma conta pela tela e confirma pelo link do e-mail. A conta nova passa pelo primeiro
  * acesso (S2-01): por padrão o teste escolhe "Agora não" e termina logado, no Início; com
@@ -36,6 +49,7 @@ export async function criarContaConfirmada(
   email = emailNovo(),
   { primeiroAcesso = "pular" }: { primeiroAcesso?: "pular" | "ficar" } = {},
 ) {
+  await simularAsCapas(page);
   await page.goto("/criar-conta");
   await preencherEEnviar(page, email, "Criar conta");
   await expect(page.getByRole("heading", { name: "Confirme seu e-mail" })).toBeVisible();

@@ -121,6 +121,7 @@ Antes de implementar cada funcionalidade, escrevemos juntos os cenários em `doc
 ## Ponta a ponta e acessibilidade
 
 - Poucos testes, só para os fluxos principais: cadastrar, adicionar item, concluir item e ver o XP subir.
+- As capas do TMDB, do IGDB e da Open Library são de mentira (`simularAsCapas`, em `e2e/apoio/conta.ts`): uma capa lenta prendia a troca de tela e derrubava o teste.
 - Cada fluxo roda o axe e falha se encontrar problemas de contraste, capas sem texto alternativo ou elementos inacessíveis pelo teclado.
 
 Como funciona (desde a S1-03):
