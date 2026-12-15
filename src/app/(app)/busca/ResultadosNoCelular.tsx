@@ -1,0 +1,121 @@
+"use client";
+
+import Link from "next/link";
+import { useRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { Icone } from "@/components/Icone";
+import type { StatusDoItem } from "@/domain/backlog/status";
+import type { Midia, ResultadoDaBusca } from "@/lib/busca/resultado";
+import { contarPorMidia, quantosResultados, rotuloDaLinha, rotuloDoAdicionar } from "@/lib/busca/tela";
+import { CapaPequena } from "./LinhaDaFita";
+import { vibrarAoAdicionar } from "./ListaDeFitas";
+import { INFO_DAS_MIDIAS } from "./midias";
+import { FiltrosDaBusca } from "./PecasDaBusca";
+import { enderecoDaFicha, idDaLinha, TextoDoResultado, useFichaDaBusca, useFocoQueFica } from "./PecasDoResultado";
+
+type Props = {
+  resultados: readonly ResultadoDaBusca[];
+  foraDoAr: readonly Midia[];
+  filtro: Midia | null;
+  aoFiltrar: (filtro: Midia | null) => void;
+  statusDe: (id: string) => StatusDoItem | null;
+  aoAdicionar: (resultado: ResultadoDaBusca) => void;
+  /** O aviso de fonte fora do ar ou a prateleira vazia, em cima da lista. */
+  avisos: ReactNode;
+  /** A dica dos livros, embaixo dela. */
+  dica: ReactNode;
+};
+
+/**
+ * Os resultados na Busca do celular (QL-02, 15/12/2026): os filtros com o "Tudo" e uma linha por
+ * título, com a mídia por escrito. Tocar num título que está no backlog abre a ficha. Num que não
+ * está, só o "+" faz alguma coisa: a ficha ainda não existe, e aqui não há a prévia do computador.
+ */
+export function ResultadosNoCelular({ resultados, foraDoAr, filtro, aoFiltrar, statusDe, aoAdicionar, avisos, dica }: Props) {
+  const irParaAFicha = useFichaDaBusca(filtro);
+  const visiveis = filtro ? resultados.filter((resultado) => resultado.midia === filtro) : resultados;
+
+  return (
+    <div className="busca-no-celular">
+      {resultados.length > 0 && (
+        <>
+          <FiltrosDaBusca contagem={contarPorMidia(resultados)} foraDoAr={foraDoAr} filtro={filtro} aoEscolher={aoFiltrar} />
+          <p className="m-0 text-detalhe text-texto-2">{quantosResultados(visiveis.length)}</p>
+        </>
+      )}
+      {avisos}
+      {visiveis.length > 0 && (
+        <ul aria-label="Fitas encontradas" className="resultados-da-busca">
+          {visiveis.map((resultado) => (
+            <Linha
+              key={resultado.id}
+              resultado={resultado}
+              status={statusDe(resultado.id)}
+              aoAdicionar={() => {
+                vibrarAoAdicionar();
+                aoAdicionar(resultado);
+              }}
+              aoAbrir={irParaAFicha}
+            />
+          ))}
+        </ul>
+      )}
+      {dica}
+    </div>
+  );
+}
+
+type PropsDaLinha = {
+  resultado: ResultadoDaBusca;
+  status: StatusDoItem | null;
+  aoAdicionar: () => void;
+  aoAbrir: (evento: MouseEvent<HTMLAnchorElement>, id: string) => void;
+};
+
+function Linha({ resultado, status, aoAdicionar, aoAbrir }: PropsDaLinha) {
+  const ficha = useRef<HTMLAnchorElement>(null);
+  const { aoFocar, aoSair } = useFocoQueFica(status !== null, ficha);
+
+  return (
+    <li
+      className="resultado-da-busca"
+      style={{ "--cor-da-midia": INFO_DAS_MIDIAS[resultado.midia].cor } as CSSProperties}
+      onFocus={aoFocar}
+      onBlur={aoSair}
+    >
+      {status ? (
+        <Link
+          id={idDaLinha(resultado.id)}
+          ref={ficha}
+          href={enderecoDaFicha(resultado.id)}
+          // Uma busca pode trazer dezenas de salvos, e o que acabou de entrar nem foi gravado.
+          prefetch={false}
+          className="resultado-da-busca-escolher"
+          onClick={(evento) => aoAbrir(evento, resultado.id)}
+        >
+          <span className="sr-only">{rotuloDaLinha(resultado, status)}</span>
+          <CapaPequena resultado={resultado} />
+          <TextoDoResultado resultado={resultado} status={status} soVisual />
+          <span aria-hidden="true" className="resultado-da-busca-seta">
+            <Icone nome="avancar" tamanho={16} />
+          </span>
+        </Link>
+      ) : (
+        <>
+          <div className="resultado-da-busca-escolher resultado-da-busca-parado">
+            <CapaPequena resultado={resultado} />
+            <TextoDoResultado resultado={resultado} status={null} />
+          </div>
+          <button
+            type="button"
+            className="resultado-da-busca-adicionar"
+            data-adicionar={resultado.id}
+            aria-label={rotuloDoAdicionar(resultado)}
+            onClick={aoAdicionar}
+          >
+            <Icone nome="mais" tamanho={20} />
+          </button>
+        </>
+      )}
+    </li>
+  );
+}

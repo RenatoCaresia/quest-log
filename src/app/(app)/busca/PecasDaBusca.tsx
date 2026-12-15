@@ -71,7 +71,7 @@ export function FiltrosDeMidia({ contagem, foraDoAr, filtro, aoEscolher, unidade
 
 type PropsDosFiltrosDaBusca = Omit<PropsDosFiltros, "aoEscolher" | "unidade"> & { aoEscolher: (filtro: Midia | null) => void };
 
-/** Os filtros da página do computador, com o nome por extenso e o "Tudo" (15/12/2026). */
+/** Os filtros da página da Busca, com o "Tudo" (15/12/2026). No celular, só o ícone e o número. */
 export function FiltrosDaBusca({ contagem, foraDoAr, filtro, aoEscolher }: PropsDosFiltrosDaBusca) {
   const total = MIDIAS.reduce((soma, midia) => soma + contagem[midia], 0);
   return (
@@ -102,7 +102,9 @@ export function FiltrosDaBusca({ contagem, foraDoAr, filtro, aoEscolher }: Props
           >
             <IconeDaMidia midia={midia} tamanho={20} className="filtro-da-busca-icone" />
             <span className="sr-only">{rotuloDoFiltro(midia, contagem[midia], fora)}</span>
-            <span aria-hidden="true">{nomesDaFileira(midia).titulo}</span>
+            <span aria-hidden="true" className="filtro-da-busca-nome">
+              {nomesDaFileira(midia).titulo}
+            </span>
             <span aria-hidden="true" className="filtro-da-busca-numero">
               {fora ? "!" : contagem[midia]}
             </span>

@@ -366,6 +366,11 @@ body {
     transition: height 0.28s cubic-bezier(0.3, 1.3, 0.5, 1);
   }
 
+  /* O contorno do foco passa da gaveta. Fechada, ela não recebe o foco. */
+  .gaveta-da-busca:has(input:focus-visible) {
+    overflow: visible;
+  }
+
   .gaveta-da-busca[data-arrastando] {
     transition: none;
   }
@@ -394,8 +399,8 @@ body {
     display: none;
   }
 
-  .aparelho[data-so-o-campo] .campo-da-barra.campo-de-busca {
-    margin-top: var(--espaco-2);
+  .aparelho[data-so-o-campo] {
+    padding-top: var(--espaco-2);
   }
 
   /* A frente do aparelho: a fita inserida some atrás dela até a metade. */
@@ -3095,8 +3100,9 @@ body {
     position: fixed;
     z-index: 30;
     inset-inline: 16px;
-    /* Na Busca, o campo fica aberto em cima das fitas, e a barra toma uns 190 px. */
-    bottom: calc(200px + max(12px, env(safe-area-inset-bottom)));
+    /* Na Busca, o campo fica aberto em cima das fitas, e a barra toma uns 190 px. Com o teclado
+       aberto, o aviso fica em cima do campo, que está em cima do teclado. */
+    bottom: var(--fim-coberto, calc(200px + max(12px, env(safe-area-inset-bottom))));
     display: flex;
     justify-content: center;
     pointer-events: none;
@@ -3172,6 +3178,14 @@ body {
     line-height: 1.4;
     box-shadow: 0 16px 32px rgb(0 0 0 / 0.55);
     pointer-events: auto;
+  }
+
+  /* No celular, os botões ficam embaixo do texto: lado a lado, ele quebrava em quatro linhas. */
+  @media (width < 48rem) {
+    .aviso-do-backlog-lugar:not(.aviso-do-backlog-na-barra) .aviso-do-backlog {
+      padding-block: var(--espaco-3) var(--espaco-1);
+      row-gap: 0;
+    }
   }
 
   .aviso-do-backlog[data-tipo="adicionado"] {
@@ -3310,9 +3324,23 @@ body {
     color: var(--color-fundo);
   }
 
-  /* ---------- Busca no computador: a lista e a prévia (QL-02, 15/12/2026) ---------- */
+  /* ---------- A página da Busca: a lista e, no computador, a prévia (QL-02, 15/12/2026) ---------- */
+  /* No celular, sobra embaixo o espaço da barra com o campo aberto, ou o do teclado
+     com o campo em cima dele (--fim-coberto, que a barra informa): o último resultado nunca fica atrás. */
+  @media (width < 48rem) {
+    .tela-de-busca {
+      padding-bottom: max(var(--espaco-8), calc(var(--fim-coberto, 0px) - 180px));
+    }
+  }
+
+  .busca-no-celular {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+  }
+
   .fechar-a-busca {
-    display: none;
+    display: flex;
     width: 44px;
     height: 44px;
     flex: none;
@@ -3323,12 +3351,6 @@ body {
     background: var(--color-superficie);
     color: var(--color-creme);
     cursor: pointer;
-  }
-
-  @media (width >= 48rem) {
-    .fechar-a-busca {
-      display: flex;
-    }
   }
 
   .fechar-a-busca:hover {
@@ -3390,6 +3412,29 @@ body {
     font-size: var(--text-detalhe);
     font-weight: 700;
     cursor: pointer;
+  }
+
+  /* No celular, os cinco numa fileira só, até em 320 px: o ícone e o número, com o nome para o
+     leitor de tela. */
+  @media (width < 48rem) {
+    .filtros-da-busca {
+      display: grid;
+      grid-template-columns: auto repeat(4, minmax(44px, 1fr));
+      gap: 6px;
+    }
+
+    .filtro-da-busca {
+      gap: var(--espaco-1);
+      padding: 0 var(--espaco-1);
+    }
+
+    .filtro-da-busca-tudo {
+      padding: 0 var(--espaco-2);
+    }
+
+    .filtro-da-busca-nome {
+      display: none;
+    }
   }
 
   .filtro-da-busca:hover:not(:disabled) {
@@ -3470,6 +3515,41 @@ body {
   .resultado-da-busca .capa-pequena {
     width: 48px;
     height: 72px;
+  }
+
+  .resultado-da-busca-parado {
+    cursor: default;
+  }
+
+  /* No celular, uma linha mais baixa: cabem pelo menos 6 acima da barra num de 390 × 844. */
+  @media (width < 48rem) {
+    .resultado-da-busca-escolher {
+      gap: var(--espaco-3);
+      padding: var(--espaco-1) var(--espaco-2);
+    }
+
+    .resultado-da-busca .capa-pequena {
+      width: 40px;
+      height: 60px;
+    }
+
+    .resultado-da-busca .resultado-da-busca-texto {
+      gap: 2px;
+    }
+
+    .resultado-da-busca .resultado-da-busca-adicionar {
+      width: 44px;
+      justify-content: center;
+      margin-right: var(--espaco-2);
+      padding: 0;
+    }
+  }
+
+  .resultado-da-busca-seta {
+    display: flex;
+    width: 44px;
+    flex: none;
+    justify-content: center;
   }
 
   .resultado-da-busca-texto {
@@ -3974,6 +4054,7 @@ body {
     }
 
     /* O selo do backlog chega com um pulinho (QL-03). */
+    .busca-no-celular .resultado-da-busca-status,
     .linha-acao-selo {
       animation: capa-pulinho 0.3s ease-out;
     }
