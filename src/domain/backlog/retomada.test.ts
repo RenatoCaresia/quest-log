@@ -28,4 +28,45 @@ describe("ordemDaRetomada", () => {
     // Assert
     expect(ordem.map((um) => um.id)).toEqual(["ruptura", "duna", "hollow"]);
   });
+
+  // Valores-limite do avanço da Ruptura em relação à data da Duna (20/11, 15:00): um milissegundo
+  // antes, o mesmo instante e um depois.
+  it.each([
+    ["2026-11-20T14:59:59.999Z", ["duna", "ruptura"]],
+    ["2026-11-20T15:00:00.001Z", ["ruptura", "duna"]],
+  ])("ordemDaRetomada_AvancoDaRupturaEm%s_ODaDataMaisRecenteVemPrimeiro", (avanco, esperado) => {
+    // Arrange
+    const itens = [item("ruptura", "2026-11-12T15:00:00Z"), item("duna", "2026-11-20T15:00:00Z")];
+
+    // Act
+    const ordem = ordemDaRetomada(itens, { ruptura: avanco });
+
+    // Assert
+    expect(ordem.map((um) => um.id)).toEqual(esperado);
+  });
+
+  it("ordemDaRetomada_AvancoAntesDaRetomada_ValeARetomada", () => {
+    // Arrange: a Duna foi pausada e retomada hoje; a página salva antes da pausa não conta
+    const itens = [item("ruptura", "2026-12-10T15:00:00Z"), item("duna", "2026-12-14T15:00:00Z")];
+
+    // Act
+    const ordem = ordemDaRetomada(itens, { duna: "2026-11-01T15:00:00Z", ruptura: "2026-12-12T15:00:00Z" });
+
+    // Assert
+    expect(ordem.map((um) => um.id)).toEqual(["duna", "ruptura"]);
+  });
+
+  it("ordemDaRetomada_MesmoInstante_DesempataPeloIdEmQualquerOrdemDeChegada", () => {
+    // Arrange: a Ruptura avançou no mesmo instante em que a Duna começou
+    const itens = [item("ruptura", "2026-11-12T15:00:00Z"), item("duna", "2026-11-20T15:00:00Z")];
+    const avancos = { ruptura: "2026-11-20T15:00:00Z" };
+
+    // Act
+    const umaOrdem = ordemDaRetomada(itens, avancos);
+    const outraOrdem = ordemDaRetomada([...itens].reverse(), avancos);
+
+    // Assert
+    expect(umaOrdem.map((um) => um.id)).toEqual(["duna", "ruptura"]);
+    expect(outraOrdem.map((um) => um.id)).toEqual(["duna", "ruptura"]);
+  });
 });
