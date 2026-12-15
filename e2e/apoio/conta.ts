@@ -40,6 +40,20 @@ async function simularAsCapas(page: Page) {
 }
 
 /**
+ * Espera o Início responder ao toque. O "Agora não" abre o Início num carregamento completo, e o
+ * endereço muda antes de o CSS e o JavaScript chegarem: sem o CSS, as duas barras aparecem, e sem o
+ * JavaScript, um toque não faz nada. Era o teste que às vezes falhava num computador lento
+ * (15/12/2026). O React marca cada elemento que já assumiu com uma propriedade "__react…".
+ */
+async function esperarOInicioResponder(page: Page) {
+  await page.waitForLoadState("load");
+  await page.waitForFunction(() => {
+    const linha = document.querySelector(".linha-da-busca");
+    return linha !== null && Object.keys(linha).some((chave) => chave.startsWith("__react"));
+  });
+}
+
+/**
  * Cria uma conta pela tela e confirma pelo link do e-mail. A conta nova passa pelo primeiro
  * acesso (S2-01): por padrão o teste escolhe "Agora não" e termina logado, no Início; com
  * { primeiroAcesso: "ficar" }, termina no primeiro acesso, sem nada no backlog.
@@ -59,6 +73,7 @@ export async function criarContaConfirmada(
   if (primeiroAcesso === "pular") {
     await page.getByRole("button", { name: "Agora não" }).click();
     await expect(page).toHaveURL(/\/inicio$/);
+    await esperarOInicioResponder(page);
   }
   return email;
 }

@@ -195,12 +195,12 @@ Os valores de XP, níveis e conquistas vêm de [`regras-do-jogo.md`](regras-do-j
 - Botões e alvos de toque têm no mínimo 44 px. Os do protótipo têm 48 px.
 - **Ícones das mídias:** cheios, no estilo de um selo, a Linha D, desenhada pelo Renato (15/12/2026): a claquete, a TV com antena, o controle de Super Nintendo e três livros em pé. Ficam em todo lugar que identifica a mídia, incluindo o card de story e as placas Cinéfilo, Seriador, Leitor e Zerador. O controle muda com o tamanho (`src/lib/icones-das-midias.ts`).
 - **Os outros ícones:** de traço, com 2,75 px de espessura (num quadro de 24 px) e pontas e cantos arredondados. Era 2 px até 04/12/2026, quando o Renato pediu linhas um pouco mais grossas.
-- **Símbolos das páginas:** escolhidos pelo Renato em 04/12/2026, os mesmos no celular e no computador.
+- **Símbolos das páginas:** escolhidos pelo Renato, os mesmos no celular e no computador. O do Backlog é de 15/12/2026 (antes, eram três linhas, que se misturavam com a pauta da etiqueta da fita); os outros, de 04/12/2026.
 
 | Página | Símbolo |
 | --- | --- |
 | Início | A casa com a porta em arco |
-| Backlog | Três linhas, a última mais curta (o de antes, só mais grosso) |
+| Backlog | Três lombadas numa prateleira, a última inclinada |
 | Busca | A lupa com o ▶ dentro da lente |
 | Quests | O alvo com a flecha cravada |
 | Perfil | O cartão do jogador, uma pessoa dentro de um cartão, como o da locadora |
