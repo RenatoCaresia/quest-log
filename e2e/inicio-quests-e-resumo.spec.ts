@@ -48,6 +48,7 @@ test("início: a quest e a meta ativas aparecem com a barra, a quest antes, e to
 
   await test.step("criar uma quest de 2 filmes em 7 dias e a meta de 24 livros", async () => {
     await page.goto("/quests");
+    await page.getByRole("button", { name: "+ Nova quest" }).click();
     await page.locator(".opcao-de-midia", { hasText: /^Filme$/ }).click();
     const contador = page.getByRole("group", { name: "Quantidade" });
     // A quantidade começa em 3: o − desce até 2.

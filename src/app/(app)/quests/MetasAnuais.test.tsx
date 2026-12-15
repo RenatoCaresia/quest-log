@@ -68,7 +68,8 @@ describe("MetasAnuais", () => {
     expect(within(meta).getByText(LIVROS.andamentoFalado)).toHaveClass("sr-only");
     expect(within(meta).getByText("5 / 24").closest("[aria-hidden]")).toHaveAttribute("aria-hidden", "true");
     expect(within(meta).getByText("1.830 páginas lidas")).toHaveAttribute("aria-hidden", "true");
-    expect(within(meta).getByText("Ativa").closest("[aria-hidden]")).toHaveAttribute("aria-hidden", "true");
+    expect(within(meta).queryByText("Ativa")).not.toBeInTheDocument();
+    expect(within(daMeta("Ler 12 livros")).getByText("Completada").closest("[aria-hidden]")).toHaveAttribute("aria-hidden", "true");
   });
 
   it("MetasAnuais_AtivaECompletada_SoAAtivaTemOApagar", () => {

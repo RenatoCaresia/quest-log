@@ -24,7 +24,7 @@ function desenhar({ midia = "livro", ano = 2026, concluidos = 5, dica = "Você j
   return { criar, usuario: userEvent.setup() };
 }
 
-/** Abre o formulário e digita a quantidade. */
+/** Abre a janela e digita a quantidade. */
 async function digitar(usuario: ReturnType<typeof userEvent.setup>, quantidade: string, nome = "livros", ano = 2026) {
   await usuario.click(screen.getByRole("button", { name: `+ Criar meta de ${nome} de ${ano}` }));
   const campo = screen.getByLabelText(`Quantidade de ${nome} em ${ano}`);
@@ -50,11 +50,12 @@ describe("CriarMeta, o lugar vazio", () => {
     const campo = await digitar(usuario, "");
 
     // Assert
+    expect(screen.getByRole("dialog", { name: "Meta de livros de 2026" })).toBeVisible();
     expect(campo).toHaveFocus();
     expect(campo).toHaveAccessibleDescription("Você já leu 5 livros em 2026. A meta vai de 6 a 100.");
   });
 
-  it("CriarMeta_Cancelar_OFocoVoltaAoBotao", async () => {
+  it("CriarMeta_Cancelar_FechaSemCriar", async () => {
     // Arrange
     const { criar, usuario } = desenhar();
     await digitar(usuario, "24");
@@ -64,8 +65,18 @@ describe("CriarMeta, o lugar vazio", () => {
 
     // Assert
     expect(criar).not.toHaveBeenCalled();
-    // O foco volta no quadro seguinte, depois de o botão voltar à tela.
-    await vi.waitFor(() => expect(screen.getByRole("button", { name: "+ Criar meta de livros de 2026" })).toHaveFocus());
+    // Quem devolve o foco ao botão é o <dialog> do navegador: está no Playwright.
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  // Decidido em 15/12/2026: o lugar vazio ocupa uma linha, e a dica só aparece quando diz algo novo.
+  it("CriarMeta_NadaConcluidoNoAno_SoOBotao", () => {
+    // Act
+    desenhar({ midia: "jogo", concluidos: 0, dica: "De 1 a 100 jogos." });
+
+    // Assert
+    expect(screen.getByRole("button", { name: "+ Criar meta de jogos de 2026" })).toBeVisible();
+    expect(screen.queryByText("De 1 a 100 jogos.")).not.toBeInTheDocument();
   });
 });
 
@@ -121,6 +132,7 @@ describe("CriarMeta, criar", () => {
 
     // Assert
     expect(criar).toHaveBeenCalledWith({ midia: "livro", quantidade: 24, ano: 2026 });
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     await vi.waitFor(() => expect(screen.getByRole("heading", { name: "Metas anuais · 2026" })).toHaveFocus());
   });
 

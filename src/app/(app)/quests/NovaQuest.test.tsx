@@ -8,18 +8,77 @@ vi.mock("@/lib/quests/acoes", () => ({ criarSideQuest: vi.fn() }));
 // Critérios em docs/features/ql-07-quests-e-metas.feature. Hoje é 10 de dezembro de 2026, em São Paulo.
 const AGORA = "2026-12-10T15:00:00.000Z";
 
-function desenhar({ ativas = 0, resposta = {} as { erro?: string } } = {}) {
-  const criar = vi.fn().mockResolvedValue(resposta);
-  render(<NovaQuest ativas={ativas} fuso="America/Sao_Paulo" agora={AGORA} criar={criar} />);
-  return { criar, usuario: userEvent.setup() };
+/** Desenha a "+ Nova quest" embaixo do título da lista, e abre a janela. */
+async function abrir({ ativas = 0, criar = vi.fn().mockResolvedValue({}) } = {}) {
+  const usuario = userEvent.setup();
+  const tela = (quantas: number) => (
+    <>
+      <h2 id="titulo-das-side-quests" tabIndex={-1}>
+        Side quests
+      </h2>
+      <NovaQuest ativas={quantas} fuso="America/Sao_Paulo" agora={AGORA} criar={criar} />
+    </>
+  );
+  const { rerender } = render(tela(ativas));
+  await usuario.click(screen.getByRole("button", { name: "+ Nova quest" }));
+  return { criar, usuario, ficarCom: (quantas: number) => rerender(tela(quantas)) };
 }
 
 const resumo = () => screen.getByText(/^Concluir /).closest("div");
 
-describe("NovaQuest, o resumo", () => {
-  it("NovaQuest_Comeco_TresJogosEmTrintaDias", () => {
+// Decidido em 15/12/2026: criar uma quest abre uma janela, no lugar da coluna ao lado da lista.
+describe("NovaQuest, a janela", () => {
+  it("NovaQuest_Fechada_SoOBotao", () => {
     // Act
-    desenhar();
+    render(<NovaQuest ativas={2} fuso="America/Sao_Paulo" agora={AGORA} />);
+
+    // Assert
+    expect(screen.getByRole("button", { name: "+ Nova quest" })).toBeVisible();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("NovaQuest_Abrir_OFocoVaiParaAMidiaMarcada", async () => {
+    // Act
+    await abrir();
+
+    // Assert
+    expect(screen.getByRole("dialog", { name: "Nova quest" })).toBeVisible();
+    expect(screen.getByRole("radio", { name: "Jogo" })).toHaveFocus();
+  });
+
+  it("NovaQuest_CancelarEAbrirDeNovo_ComecaDoZero", async () => {
+    // Arrange
+    const { criar, usuario } = await abrir();
+    await usuario.click(screen.getByRole("radio", { name: "Livro" }));
+
+    // Act
+    await usuario.click(screen.getByRole("button", { name: "Cancelar" }));
+
+    // Assert
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(criar).not.toHaveBeenCalled();
+    await usuario.click(screen.getByRole("button", { name: "+ Nova quest" }));
+    expect(screen.getByRole("radio", { name: "Jogo" })).toBeChecked();
+  });
+
+  it.each([
+    [2, true],
+    [3, false],
+    [4, false],
+  ])("NovaQuest_%iAtivas_OBotaoSoAbaixoDoLimite", (ativas, temBotao) => {
+    // Act: desfazer uma completada pode deixar 4 ativas
+    render(<NovaQuest ativas={ativas} fuso="America/Sao_Paulo" agora={AGORA} />);
+
+    // Assert
+    expect(screen.queryAllByRole("button", { name: "+ Nova quest" })).toHaveLength(temBotao ? 1 : 0);
+    expect(screen.queryAllByText("Você já tem 3 quests ativas. Complete ou desista de uma para criar outra.")).toHaveLength(temBotao ? 0 : 1);
+  });
+});
+
+describe("NovaQuest, o resumo", () => {
+  it("NovaQuest_Comeco_TresJogosEmTrintaDias", async () => {
+    // Act
+    await abrir();
 
     // Assert
     expect(screen.getByRole("radio", { name: "Jogo" })).toBeChecked();
@@ -30,7 +89,7 @@ describe("NovaQuest, o resumo", () => {
 
   it("NovaQuest_UmaSerieEmUmDia_ORusumoAcompanha", async () => {
     // Arrange
-    const { usuario } = desenhar();
+    const { usuario } = await abrir();
 
     // Act
     await usuario.click(screen.getByRole("radio", { name: "Série" }));
@@ -47,7 +106,7 @@ describe("NovaQuest, o resumo", () => {
 
   it("NovaQuest_QualquerMidia_RecompensaACalcular", async () => {
     // Arrange
-    const { usuario } = desenhar();
+    const { usuario } = await abrir();
 
     // Act
     await usuario.click(screen.getByRole("radio", { name: "Qualquer uma" }));
@@ -62,7 +121,7 @@ describe("NovaQuest, o resumo", () => {
     [10, "Aumentar a quantidade"],
   ])("NovaQuest_Quantidade%i_ParaNoLimite", async (limite, botao) => {
     // Arrange
-    const { usuario } = desenhar();
+    const { usuario } = await abrir();
 
     // Act: de 3 até o limite, e uma vez a mais
     for (let i = 0; i < Math.abs(limite - 3) + 1; i++) await usuario.click(screen.getByRole("button", { name: botao }));
@@ -74,16 +133,18 @@ describe("NovaQuest, o resumo", () => {
 });
 
 describe("NovaQuest, criar", () => {
-  it("NovaQuest_Criar_EnviaAQuestEAvisa", async () => {
+  it("NovaQuest_Criar_FechaAJanelaAvisaEOFocoVaiParaALista", async () => {
     // Arrange
-    const { criar, usuario } = desenhar();
+    const { criar, usuario } = await abrir();
 
     // Act
     await usuario.click(screen.getByRole("button", { name: "Criar quest" }));
 
     // Assert
     expect(criar).toHaveBeenCalledWith({ midia: "jogo", quantidade: 3, dias: 30 });
-    expect(await screen.findByText("Quest criada: Concluir 3 jogos em 30 dias.")).toBeVisible();
+    await vi.waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Quest criada: Concluir 3 jogos em 30 dias."));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Side quests" })).toHaveFocus();
   });
 
   it.each([
@@ -93,7 +154,7 @@ describe("NovaQuest, criar", () => {
     ["1.5", "O prazo vai de 1 a 90 dias."],
   ])("NovaQuest_Prazo%s_NaoEnviaEExplica", async (prazo, mensagem) => {
     // Arrange
-    const { criar, usuario } = desenhar();
+    const { criar, usuario } = await abrir();
     const campo = screen.getByLabelText("Prazo em dias");
 
     // Act
@@ -110,9 +171,10 @@ describe("NovaQuest, criar", () => {
   it.each([
     [2, true],
     [3, false],
-  ])("NovaQuest_%iAtivas_CriaSoAbaixoDoLimite", async (ativas, cria) => {
-    // Arrange
-    const { criar, usuario } = desenhar({ ativas });
+  ])("NovaQuest_%iAtivasComAJanelaAberta_CriaSoAbaixoDoLimite", async (ativas, cria) => {
+    // Arrange: a lista mudou com a janela já aberta
+    const { criar, usuario, ficarCom } = await abrir();
+    ficarCom(ativas);
 
     // Act
     await usuario.click(screen.getByRole("button", { name: "Criar quest" }));
@@ -124,23 +186,24 @@ describe("NovaQuest, criar", () => {
 
   it("NovaQuest_OBancoRecusa_MostraOErroDele", async () => {
     // Arrange: outra aba criou a 3ª quest antes
-    const { usuario } = desenhar({ resposta: { erro: "Você já tem 3 quests ativas. Complete ou desista de uma para criar outra." } });
+    const criar = vi.fn().mockResolvedValue({ erro: "Você já tem 3 quests ativas. Complete ou desista de uma para criar outra." });
+    const { usuario } = await abrir({ criar });
 
     // Act
     await usuario.click(screen.getByRole("button", { name: "Criar quest" }));
 
     // Assert
     expect(await screen.findByRole("alert")).toHaveTextContent("Você já tem 3 quests ativas.");
+    expect(screen.getByRole("dialog", { name: "Nova quest" })).toBeVisible();
     expect(screen.queryByText(/Quest criada/)).not.toBeInTheDocument();
   });
 
   it("NovaQuest_SemRede_NaoDeuParaCriar", async () => {
     // Arrange
-    const criar = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
-    render(<NovaQuest ativas={0} fuso="America/Sao_Paulo" agora={AGORA} criar={criar} />);
+    const { usuario } = await abrir({ criar: vi.fn().mockRejectedValue(new TypeError("Failed to fetch")) });
 
     // Act
-    await userEvent.click(screen.getByRole("button", { name: "Criar quest" }));
+    await usuario.click(screen.getByRole("button", { name: "Criar quest" }));
 
     // Assert
     expect(await screen.findByRole("alert")).toHaveTextContent("Não deu para criar a quest agora. Tente de novo.");
