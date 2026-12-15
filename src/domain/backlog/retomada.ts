@@ -8,6 +8,8 @@ export type ItemDaRetomada = { id: string; statusDesde: string };
  * `ultimosAvancos` traz, por id, quando o último progresso foi salvo.
  */
 export function ordemDaRetomada<T extends ItemDaRetomada>(itens: readonly T[], ultimosAvancos: Readonly<Record<string, string>>): T[] {
+  // O que vale é o mais recente entre o início (ou a retomada) e o último progresso salvo: um
+  // progresso de antes de uma pausa não passa na frente da retomada.
   const quando = (item: T) => Math.max(Date.parse(item.statusDesde), Date.parse(ultimosAvancos[item.id] ?? item.statusDesde));
   // No mesmo instante, o id desempata: a ordem não depende de como o banco devolveu os itens.
   return [...itens].sort((um, outro) => quando(outro) - quando(um) || (um.id < outro.id ? -1 : um.id > outro.id ? 1 : 0));
