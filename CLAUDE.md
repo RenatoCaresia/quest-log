@@ -171,7 +171,8 @@ Cada sprint tem um arquivo em `docs/sprints/` (decidido em 15/12/2026, na retros
 - **Rodadas de acabamento:** as ideias de design em `docs/acabamento.md`. A revisão integrada fecha a rodada da Busca e do Backlog com a tarefa Encontrar.
 - **Sprint 6 (acabamento), em andamento:**
   - **O Início em lista** (a opção B do modelo, aprovada em 14/12/2026): "Em andamento" com o mais recente em destaque, na ordem do que avançou por último (a data de início ou a do último progresso salvo), e o nível, as quests e o resumo ao lado no computador. As decisões em `docs/backlog/QL-08.md`.
-  - **A Busca do computador numa página, com a prévia ao lado** (15/12/2026): substitui o painel que descia da barra. As decisões em `docs/backlog/QL-02.md`. Falta o layout novo do celular, do mesmo modelo.
+  - **A Busca do computador numa página, com a prévia ao lado** (15/12/2026): substitui o painel que descia da barra. As decisões em `docs/backlog/QL-02.md`.
+  - **A Busca do celular, do mesmo modelo** (15/12/2026): os filtros com o "Tudo", a mídia por escrito, a ficha ao tocar num título salvo e o botão de fechar.
 - **Depois do MVP:** as ideias das issues #54 a #67, a #112 (escolher a edição de um livro) e a #121 (o Google Books).
 - **Pendências antigas:**
   - testar num celular de verdade a barra (S2-02), o menu de compartilhar e a ficha do concluído;

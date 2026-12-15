@@ -121,6 +121,27 @@ test("busca: no celular, a lista compacta, os filtros e o aviso", async ({ page 
       .evaluateAll((linhas, topoDaBarra) => linhas.filter((linha) => linha.getBoundingClientRect().bottom <= topoDaBarra).length, barra?.y ?? 0);
     expect(naTela).toBeGreaterThanOrEqual(6);
   });
+
+  await test.step("no fim da lista, o último resultado fica acima do campo, que não saiu do lugar", async () => {
+    const aparelho = page.locator(".aparelho");
+    const antes = await aparelho.boundingBox();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const ultimo = await lista.getByRole("listitem").last().boundingBox();
+    const depois = await aparelho.boundingBox();
+    expect(depois).toEqual(antes);
+    expect(ultimo!.y + ultimo!.height).toBeLessThanOrEqual(depois!.y);
+  });
+
+  await test.step("em 320 px, os cinco filtros numa fileira, com 44 px, e nada rola para o lado", async () => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    const filtros = await page
+      .getByRole("group", { name: "Filtrar por mídia" })
+      .getByRole("button")
+      .evaluateAll((botoes) => botoes.map((botao) => botao.getBoundingClientRect()).map(({ top, width, height }) => ({ top, cabe: width >= 44 && height >= 44 })));
+    expect(new Set(filtros.map(({ top }) => top)).size).toBe(1);
+    expect(filtros.map(({ cabe }) => cabe)).toEqual([true, true, true, true, true]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  });
 });
 
 test("busca: no computador, a página com a prévia, do campo à ficha e de volta", async ({ page }) => {
@@ -222,8 +243,7 @@ for (const [tela, tamanho] of [
         const barra = await page.getByRole("navigation", { name: "Principal" }).locator(".aparelho").boundingBox();
         expect(aviso!.y + aviso!.height).toBeLessThanOrEqual(barra!.y);
       }
-      const salvo = tela === "celular" ? "Duna (filme), no backlog · Quero: ver o backlog" : "Duna, filme, 2021, no backlog · Quero: abrir a ficha";
-      await expect(page.getByRole("link", { name: salvo })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Duna, filme, 2021, no backlog · Quero: abrir a ficha" })).toBeVisible();
     });
 
     await test.step("o filme aparece no Backlog como Quero", async () => {

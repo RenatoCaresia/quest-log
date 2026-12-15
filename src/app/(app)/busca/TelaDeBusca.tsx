@@ -24,6 +24,7 @@ import { EmAlta } from "./EmAlta";
 import { ListaDeFitas } from "./ListaDeFitas";
 import { MIDIAS } from "./midias";
 import { AvisoDaBusca, DicaDosLivros, FiltrosDeMidia, LupaComEco, PrateleiraVazia, ResultadosCarregando, TEXTOS_DA_BUSCA } from "./PecasDaBusca";
+import { ResultadosNoCelular } from "./ResultadosNoCelular";
 import { ResultadosNoComputador } from "./ResultadosNoComputador";
 
 type Props = {
@@ -66,8 +67,8 @@ export function BuscarOTermoDoEndereco({ termo }: { termo: string }) {
 }
 
 /**
- * A tela de Busca (QL-02). O campo fica na barra do app: no celular, esta tela mostra os filtros
- * e a lista compacta de fitas; no computador, a lista com a prévia ao lado (15/12/2026). Dentro
+ * A tela de Busca (QL-02). O campo fica na barra do app, embaixo no celular e em cima no
+ * computador, que tem também a prévia do título ao lado da lista (15/12/2026). Dentro
  * do primeiro acesso, que não tem a barra, o campo é dela. Critérios em
  * docs/features/ql-02-busca.feature.
  */
@@ -147,11 +148,11 @@ export function TelaDeBusca({
   const todasForaDoAr = foraDoAr.length === MIDIAS.length;
   const dica = dicaDosLivros(resultados, foraDoAr);
 
-  /** Desfazer tira da tela o botão em foco: no computador, ele vai para o "Adicionar" do título. */
+  /** Desfazer tira da tela o botão em foco: ele vai para o "Adicionar" do título. */
   function desfazer() {
     const id = backlog.estado.aviso?.resultado.id;
     flushSync(() => backlog.desfazer());
-    if (noComputador && id) document.querySelector<HTMLElement>(`[data-adicionar="${CSS.escape(id)}"]`)?.focus();
+    if (buscaDoApp && id) document.querySelector<HTMLElement>(`[data-adicionar="${CSS.escape(id)}"]`)?.focus();
   }
 
   function tentar() {
@@ -159,8 +160,25 @@ export function TelaDeBusca({
     tentarDeNovo();
   }
 
+  // Iguais na lista do celular e na do computador.
+  const daLista = resposta && {
+    resultados,
+    foraDoAr,
+    filtro,
+    aoFiltrar: setFiltro,
+    statusDe: (id: string) => statusNaTela(id, resposta.noBacklog, backlog.estado.marcas),
+    aoAdicionar: backlog.adicionar,
+    avisos: (
+      <>
+        {aviso && <AvisoDaBusca texto={aviso} aoTentar={tentar} />}
+        {!todasForaDoAr && resultados.length === 0 && <PrateleiraVazia {...TEXTOS_DA_BUSCA.nada} />}
+      </>
+    ),
+    dica: dica && <DicaDosLivros texto={dica} />,
+  };
+
   return (
-    <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-4">
+    <div className={`mx-auto flex w-full max-w-[1160px] flex-col gap-4 ${buscaDoApp ? "tela-de-busca max-md:-mx-2 max-md:-mt-8 max-md:w-auto max-md:gap-3" : ""}`}>
       {!dentroDeOutraTela && (
         <div className="flex items-center justify-between gap-4">
           <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-0.5px] md:text-titulo md:tracking-[-1px]">
@@ -229,26 +247,11 @@ export function TelaDeBusca({
 
       {estado.fase === "buscando" && <ResultadosCarregando />}
 
-      {resposta && noComputador && (
-        <ResultadosNoComputador
-          resultados={resultados}
-          foraDoAr={foraDoAr}
-          filtro={filtro}
-          aoFiltrar={setFiltro}
-          statusDe={(id) => statusNaTela(id, resposta.noBacklog, backlog.estado.marcas)}
-          progressos={resposta.progressos}
-          aoAdicionar={backlog.adicionar}
-          avisos={
-            <>
-              {aviso && <AvisoDaBusca texto={aviso} aoTentar={tentar} />}
-              {!todasForaDoAr && resultados.length === 0 && <PrateleiraVazia {...TEXTOS_DA_BUSCA.nada} />}
-            </>
-          }
-          dica={dica && <DicaDosLivros texto={dica} />}
-        />
-      )}
+      {daLista && buscaDoApp && !noComputador && <ResultadosNoCelular {...daLista} />}
+      {daLista && noComputador && <ResultadosNoComputador {...daLista} progressos={resposta.progressos} />}
 
-      {resposta && !noComputador && (
+      {/* No primeiro acesso, a lista compacta, sem sair da tela. */}
+      {resposta && !buscaDoApp && (
         <div className="flex flex-col gap-3">
           {resultados.length > 0 && (
             <div className="flex flex-wrap items-center gap-3 pt-1">

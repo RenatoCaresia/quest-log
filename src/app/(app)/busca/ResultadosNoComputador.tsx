@@ -3,7 +3,6 @@
 import Link from "next/link";
 import {
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -11,26 +10,30 @@ import {
   type MouseEvent,
   type PointerEvent,
   type ReactNode,
-  type RefObject,
 } from "react";
 import { Icone } from "@/components/Icone";
 import { IconeDaMidia } from "@/components/IconeDaMidia";
 import type { StatusDoItem } from "@/domain/backlog/status";
 import type { ProgressoDoItem } from "@/domain/progresso/progresso";
-import { esperarGravarAntesDeIr } from "@/lib/backlog/gravacoes";
 import type { Midia, ResultadoDaBusca } from "@/lib/busca/resultado";
-import { contarPorMidia, detalheDaCapa, notaNaCapa, quantosResultados, rotuloDaLinha, rotuloDoAdicionar, seloDoBacklog } from "@/lib/busca/tela";
+import { contarPorMidia, detalheDaCapa, quantosResultados, rotuloDaLinha, rotuloDoAdicionar, seloDoBacklog } from "@/lib/busca/tela";
 import { destinoNaLista } from "@/lib/busca/teclas";
 import { cardDoInicio, linhaQueSeVe } from "@/lib/inicio/tela";
-import { useBuscaDoApp } from "../BuscaDoApp";
 import { CapaPequena } from "./LinhaDaFita";
 import { INFO_DAS_MIDIAS } from "./midias";
 import { CLASSE_DA_LINHA, FiltrosDaBusca, focarNoCampoDoComputador } from "./PecasDaBusca";
+import {
+  enderecoDaFicha,
+  idDaLinha,
+  MidiaComIcone,
+  notaDoPublico,
+  TextoDoResultado,
+  useFichaDaBusca,
+  useFocoQueFica,
+} from "./PecasDoResultado";
 
 /** Quanto o mouse fica parado numa linha até a prévia trocar: só atravessar a lista não troca. */
 export const PARADA_DO_MOUSE = 80;
-
-const idDaLinha = (id: string) => `fita-${id}`;
 
 type Props = {
   resultados: readonly ResultadoDaBusca[];
@@ -52,24 +55,13 @@ type Props = {
  * título que está no backlog abre a ficha, e um que não está o prende na prévia.
  */
 export function ResultadosNoComputador({ resultados, foraDoAr, filtro, aoFiltrar, statusDe, progressos, aoAdicionar, avisos, dica }: Props) {
-  const busca = useBuscaDoApp();
+  const irParaAFicha = useFichaDaBusca(filtro);
   const [escolha, setEscolha] = useState<{ id: string; preso: boolean } | null>(null);
   const parada = useRef<ReturnType<typeof setTimeout>>(undefined);
   const visiveis = filtro ? resultados.filter((resultado) => resultado.midia === filtro) : resultados;
   const naPrevia = visiveis.find((resultado) => resultado.id === escolha?.id) ?? visiveis[0];
 
-  // A volta da ficha: a lista na mesma posição, com o foco de onde a pessoa saiu. O efeito roda
-  // quando a lista aparece, e de novo quando o Next mostra a que ele tinha guardado.
-  useEffect(() => {
-    const saida = busca?.voltarALista();
-    if (saida) {
-      document.getElementById(idDaLinha(saida.id))?.focus({ preventScroll: true });
-      window.scrollTo(0, saida.rolagem);
-    }
-    return () => clearTimeout(parada.current);
-    // Só quando a lista aparece.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  useEffect(() => () => clearTimeout(parada.current), []);
 
   function mostrar(id: string, preso = false) {
     clearTimeout(parada.current);
@@ -91,14 +83,6 @@ export function ResultadosNoComputador({ resultados, foraDoAr, filtro, aoFiltrar
     evento.preventDefault();
     if (destino === "campo") focarNoCampoDoComputador();
     else document.getElementById(idDaLinha(visiveis[destino].id))?.focus();
-  }
-
-  function irParaAFicha(evento: MouseEvent<HTMLAnchorElement>, id: string) {
-    // Em outra aba ou janela, esta tela não muda.
-    if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
-    // Acabou de adicionar: a ficha só existe depois que o servidor gravar.
-    esperarGravarAntesDeIr(evento);
-    if (!evento.defaultPrevented) busca?.sairParaAFicha({ id, filtro, rolagem: window.scrollY });
   }
 
   return (
@@ -165,27 +149,6 @@ export function ResultadosNoComputador({ resultados, foraDoAr, filtro, aoFiltrar
   );
 }
 
-/**
- * Adicionar e desfazer trocam o botão por um link, e o foco se perderia com ele. Se o foco estava
- * nesta parte da tela, ele passa para o que ficou no lugar.
- */
-function useFocoQueFica(salvo: boolean, alvo: RefObject<HTMLElement | null>) {
-  const temFoco = useRef(false);
-  const antes = useRef(salvo);
-  useLayoutEffect(() => {
-    if (antes.current === salvo) return;
-    antes.current = salvo;
-    if (temFoco.current) alvo.current?.focus();
-  }, [alvo, salvo]);
-  function aoFocar() {
-    temFoco.current = true;
-  }
-  function aoSair() {
-    temFoco.current = false;
-  }
-  return { aoFocar, aoSair };
-}
-
 type AoAbrir = (evento: MouseEvent<HTMLAnchorElement>, id: string) => void;
 
 type PropsDaLinha = {
@@ -207,7 +170,6 @@ function Linha({ resultado, status, naPrevia, aoMostrar, aoMoverOMouse, aoTirarO
   const info = INFO_DAS_MIDIAS[resultado.midia];
   const escolher = useRef<HTMLElement | null>(null);
   const { aoFocar, aoSair } = useFocoQueFica(status !== null, escolher);
-  const detalhe = detalheDaCapa(resultado);
   const comum = {
     id: idDaLinha(resultado.id),
     className: CLASSE_DA_LINHA,
@@ -219,20 +181,7 @@ function Linha({ resultado, status, naPrevia, aoMostrar, aoMoverOMouse, aoTirarO
     <>
       <span className="sr-only">{rotuloDaLinha(resultado, status)}</span>
       <CapaPequena resultado={resultado} />
-      <span aria-hidden="true" className="resultado-da-busca-texto">
-        <span className="resultado-da-busca-titulo">{resultado.titulo}</span>
-        <span className="resultado-da-busca-meta">
-          <MidiaComIcone midia={resultado.midia} />
-          {detalhe && <span>{detalhe}</span>}
-          {!status && <span>{notaDoPublico(resultado.nota)}</span>}
-        </span>
-        {status && (
-          <span className="resultado-da-busca-status">
-            <Icone nome="certo" tamanho={14} />
-            {seloDoBacklog(status, resultado.midia)}
-          </span>
-        )}
-      </span>
+      <TextoDoResultado resultado={resultado} status={status} soVisual />
     </>
   );
 
@@ -371,23 +320,4 @@ function Previa({ resultado, status, progresso, aoAdicionar, aoAbrir }: PropsDaP
       </div>
     </section>
   );
-}
-
-function MidiaComIcone({ midia }: { midia: Midia }) {
-  return (
-    <span className="midia-da-busca">
-      <IconeDaMidia midia={midia} tamanho={16} />
-      {INFO_DAS_MIDIAS[midia].nome}
-    </span>
-  );
-}
-
-/** "nota 3,9" ou "sem nota": a nota do público, que a fonte manda. */
-function notaDoPublico(nota: number | null): string {
-  return nota === null ? notaNaCapa(nota) : `nota ${notaNaCapa(nota)}`;
-}
-
-/** A ficha sabe que a pessoa veio da Busca, e volta para ela. */
-function enderecoDaFicha(id: string): string {
-  return `/backlog/${id}?de=busca`;
 }

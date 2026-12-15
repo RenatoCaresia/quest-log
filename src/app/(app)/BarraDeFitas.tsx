@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  useEffect,
   useId,
   useRef,
   useState,
   useSyncExternalStore,
   type CSSProperties,
+  type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
 } from "react";
@@ -31,6 +33,9 @@ import { INFO_DAS_TELAS } from "./telas";
 
 type Gesto = { x0: number; arrastando: boolean };
 type GestoDaLinha = { y0: number; comeco: number; arrastando: boolean };
+
+/** A barra só com o campo, em cima do teclado, com o espaço em volta dele. */
+const ALTURA_SO_DO_CAMPO = 88;
 
 /** Vibração curta no Android. O iPhone não deixa sites vibrarem, então lá não acontece nada. */
 function vibrar(padrao: number | number[]) {
@@ -99,6 +104,17 @@ export function BarraDeFitas() {
   const [campoFocado, setCampoFocado] = useState(false);
   const teclado = useAlturaDoTeclado();
   const soOCampo = campoFocado && teclado > 0;
+
+  // O teclado e o campo em cima dele tampam o fim da página: a Busca deixa esse espaço depois do
+  // último resultado, e o aviso de adicionar sobe junto (globals.css).
+  useEffect(() => {
+    if (!soOCampo) return;
+    const raiz = document.documentElement;
+    raiz.style.setProperty("--fim-coberto", `${teclado + ALTURA_SO_DO_CAMPO}px`);
+    return () => {
+      raiz.style.removeProperty("--fim-coberto");
+    };
+  }, [soOCampo, teclado]);
 
   function comecar(evento: PointerEvent<HTMLDivElement>) {
     gesto.current = { x0: evento.clientX, arrastando: false };
@@ -209,6 +225,13 @@ export function BarraDeFitas() {
     if (!naBusca) router.push(INFO_DAS_TELAS.busca.href);
   }
 
+  /** A tecla de buscar do teclado busca na hora e guarda o teclado, para a lista aparecer inteira. */
+  function confirmar(evento: KeyboardEvent<HTMLInputElement>) {
+    if (evento.key !== "Enter" || evento.nativeEvent.isComposing) return;
+    busca?.confirmar();
+    evento.currentTarget.blur();
+  }
+
   const aVista = puxado ?? (campoAberto ? ALTURA_DO_CAMPO : 0);
 
   return (
@@ -268,6 +291,7 @@ export function BarraDeFitas() {
               placeholder={NOME_DO_CAMPO}
               onFocus={focarOCampo}
               onBlur={() => setCampoFocado(false)}
+              onKeyDown={confirmar}
               onChange={(evento) => busca?.digitar(evento.target.value)}
             />
           </label>

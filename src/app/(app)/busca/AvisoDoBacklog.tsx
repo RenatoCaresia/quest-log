@@ -23,6 +23,8 @@ type Props = {
  * A região de status existe sempre, para o leitor de tela anunciar cada aviso novo.
  */
 export function AvisoDoBacklog({ aviso, aoDesfazer, aoTentarDeNovo, aoFechar, aoSegurar, aoSoltar, naBarra = false }: Props) {
+  // Por cima da página do celular, o texto fica numa linha e os botões na de baixo.
+  const texto = naBarra ? "flex-1" : "flex-1 max-md:basis-[calc(100%-40px)]";
   return (
     <div
       role="status"
@@ -39,7 +41,7 @@ export function AvisoDoBacklog({ aviso, aoDesfazer, aoTentarDeNovo, aoFechar, ao
           <Icone nome={aviso.tipo === "adicionado" ? "certo" : "alerta"} tamanho={18} className="shrink-0" />
           {aviso.tipo === "adicionado" && (
             <>
-              <span className="flex-1">{avisoDeAdicionado(aviso.resultado.titulo)}</span>
+              <span className={texto}>{avisoDeAdicionado(aviso.resultado.titulo)}</span>
               <button type="button" className="aviso-do-backlog-botao" onClick={aoDesfazer}>
                 Desfazer
               </button>
@@ -51,7 +53,7 @@ export function AvisoDoBacklog({ aviso, aoDesfazer, aoTentarDeNovo, aoFechar, ao
           )}
           {aviso.tipo === "nao_adicionou" && (
             <>
-              <span className="flex-1">Não deu para adicionar agora.</span>
+              <span className={texto}>Não deu para adicionar agora.</span>
               <button type="button" className="aviso-do-backlog-botao" onClick={() => aoTentarDeNovo(aviso.resultado)}>
                 Tentar de novo
               </button>
@@ -62,7 +64,7 @@ export function AvisoDoBacklog({ aviso, aoDesfazer, aoTentarDeNovo, aoFechar, ao
           )}
           {aviso.tipo === "nao_desfez" && (
             <>
-              <span className="flex-1">Não deu para desfazer agora. {aviso.resultado.titulo} continua no backlog.</span>
+              <span className={texto}>Não deu para desfazer agora. {aviso.resultado.titulo} continua no backlog.</span>
               <button type="button" className="aviso-do-backlog-botao" onClick={aoFechar}>
                 Fechar
               </button>

@@ -182,7 +182,13 @@ describe("BarraDeFitas, os carretéis", () => {
 
 /** O termo que chegou à Busca pelo campo da barra, para conferir o que a barra entrega. */
 function TermoDaBusca() {
-  return <output aria-label="Termo da busca">{useBuscaDoApp()?.termo}</output>;
+  const busca = useBuscaDoApp();
+  return (
+    <>
+      <output aria-label="Termo da busca">{busca?.termo}</output>
+      <output aria-label="Confirmações">{busca?.confirmacoes}</output>
+    </>
+  );
 }
 
 const barraComABusca = () => (
@@ -434,6 +440,24 @@ describe("BarraDeFitas, com o teclado aberto", () => {
     // Assert
     expect(container.querySelector(".aparelho")).toHaveAttribute("data-so-o-campo");
     expect(screen.getByRole("navigation", { name: "Principal" })).toHaveStyle({ transform: "translateY(-300px)" });
+    // A Busca e o aviso de adicionar contam com o teclado e com o campo em cima dele.
+    expect(document.documentElement.style.getPropertyValue("--fim-coberto")).toBe("388px");
+  });
+
+  it("barraDeFitas_TeclaDeBuscar_BuscaNaHoraEGuardaOTeclado", () => {
+    // Arrange
+    areaVisivel(500);
+    render(barraComABusca());
+    const campo = screen.getByRole("searchbox", { name: "Buscar filme, série, jogo ou livro" });
+    act(() => campo.focus());
+
+    // Act
+    fireEvent.keyDown(campo, { key: "Enter" });
+
+    // Assert
+    expect(campo).not.toHaveFocus();
+    expect(screen.getByRole("status", { name: "Confirmações" })).toHaveTextContent("1");
+    expect(document.documentElement.style.getPropertyValue("--fim-coberto")).toBe("");
   });
 
   it("barraDeFitas_TecladoFecha_AsFitasVoltam", () => {
