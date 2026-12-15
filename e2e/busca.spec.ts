@@ -275,29 +275,27 @@ for (const [tela, tamanho] of [
         expect(capa.width).toBeGreaterThan(100);
         expect(titulo.y).toBeGreaterThanOrEqual(capa.y + capa.height);
         expect(status.y).toBeGreaterThanOrEqual(titulo.y + titulo.height);
-        expect(await tamanhoDoSimbolo(".capa-vhs-selo")).toBe(18);
         expect(await tamanhoDoSimbolo(".item-do-backlog-status")).toBe(16);
       }
     });
 
     // "A capa responde ao toque no celular": encostar sobe e inclina a capa; soltar a devolve.
-    // No computador, o mesmo acontece com o mouse em cima. Nada sai de dentro do estojo.
+    // No computador, o mesmo acontece com o mouse em cima.
     // Desde a QL-04 o card abre a página do item, então o dedo sai da capa antes de soltar,
     // como quem desiste do toque: assim nada abre, e dá para ver a capa voltar.
     await test.step(tela === "celular" ? "a capa sobe e inclina com o dedo" : "a capa sobe e inclina com o mouse", async () => {
       const item = page.getByRole("list", { name: "Seu backlog" }).getByRole("listitem").first();
-      const estojo = item.locator(".capa-vhs-estojo");
+      const arte = item.locator(".capa-vhs");
       const posicao = () =>
-        estojo.evaluate((elemento) => {
+        arte.evaluate((elemento) => {
           const matriz = new DOMMatrix(getComputedStyle(elemento).transform);
           return { sobe: Math.round(matriz.m42), inclina: matriz.m12 < 0 };
         });
-      const caixa = await estojo.boundingBox();
+      const caixa = await arte.boundingBox();
       if (!caixa) throw new Error("a capa não apareceu");
       await page.mouse.move(caixa.x + caixa.width / 2, caixa.y + caixa.height / 2);
       if (tela === "celular") await page.mouse.down();
       await expect.poll(posicao).toEqual({ sobe: -3, inclina: true });
-      await expect(item.locator(".capa-vhs-fita")).toHaveCount(0);
       await page.mouse.move(0, 0);
       if (tela === "celular") await page.mouse.up();
       await expect.poll(posicao).toEqual({ sobe: 0, inclina: false });

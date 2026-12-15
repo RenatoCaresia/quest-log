@@ -73,7 +73,7 @@ describe("EmAndamentoNoInicio", () => {
     // Assert
     const card = screen.getAllByRole("listitem")[1];
     expect(card.querySelector(".capa-do-inicio img")).toHaveAttribute("src", "https://capas.exemplo/duna.jpg");
-    expect(card.querySelector(".capa-vhs-lombada")).toBeNull();
+    expect(card.querySelector(".capa-vhs")).toBeNull();
   });
 
   it("emAndamentoNoInicio_Card_AbreAFichaVindoDoInicio", () => {

@@ -62,13 +62,14 @@ describe("ListaDoBacklog", () => {
     expect(metas).toEqual(["Livro · 1965", "Filme"]);
   });
 
-  it("listaDoBacklog_Capa_SemAFitaSaindoPorCima", () => {
+  it("listaDoBacklog_Capa_SoAArteSemLombadaNemSelo", () => {
     // Act
     render(<ListaDoBacklog itens={ITENS} />);
 
-    // Assert: desde 04/12/2026 a capa só se mexe; nada sai do estojo
-    expect(document.querySelectorAll(".capa-vhs-estojo")).toHaveLength(2);
-    expect(document.querySelector(".capa-vhs-fita")).toBeNull();
+    // Assert: desde 15/12/2026, a capa é só a arte (aqui, o símbolo, porque falta a imagem)
+    const capas = [...document.querySelectorAll(".capa-vhs")];
+    expect(capas).toHaveLength(2);
+    expect(capas.map((capa) => [...capa.children].map((parte) => parte.tagName))).toEqual([["svg"], ["svg"]]);
   });
 
   it("listaDoBacklog_ConcluidoComNotaEFavorito_EstrelasECoracaoAceso", () => {
