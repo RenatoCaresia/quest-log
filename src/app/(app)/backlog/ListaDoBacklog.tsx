@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import type { CSSProperties, MouseEvent } from "react";
 import { IconeDaMidia } from "@/components/IconeDaMidia";
 import { barraDoProgresso } from "@/domain/progresso/progresso";
 import { linhaDoProgressoNoCard, type ItemDoBacklog } from "@/lib/backlog/lista";
@@ -13,14 +13,21 @@ import { Coracao } from "./Coracao";
 import { Estrelas } from "./Estrelas";
 import { RotuloComData, StatusComData } from "./StatusComData";
 
+type Props = {
+  itens: readonly ItemDoBacklog[];
+  consulta?: string;
+  /** Guarda o ponto da lista, para a volta da ficha. */
+  aoAbrirAFicha?: (evento: MouseEvent<HTMLAnchorElement>, id: string, posicao: number) => void;
+};
+
 /**
  * A lista do Backlog (QL-03): o que a pessoa adicionou, do mais recente para o mais antigo.
  * No celular, uma linha por item, como a da busca, com o status à direita; no computador, uma
- * grade de capas VHS pequenas, com o título e o status embaixo. É um desenho só, que o CSS
+ * grade de capas, com o título e o status embaixo. É um desenho só, que o CSS
  * arruma em cada tela. Cada card abre a página do item (QL-04), onde o status muda, levando
  * os filtros do endereço (`consulta`), para o "voltar" da página do item encontrá-los ligados.
  */
-export function ListaDoBacklog({ itens, consulta = "" }: { itens: readonly ItemDoBacklog[]; consulta?: string }) {
+export function ListaDoBacklog({ itens, consulta = "", aoAbrirAFicha }: Props) {
   if (itens.length === 0) {
     return (
       <div className="flex flex-col items-center gap-2">
@@ -47,7 +54,12 @@ export function ListaDoBacklog({ itens, consulta = "" }: { itens: readonly ItemD
             <li key={item.id} className="item-do-backlog" data-em-andamento={item.status === "em_andamento" || undefined} style={estilo}>
               {/* O desenho é só visual; o link tem o nome do item, com o status, e cobre o card
                   inteiro pelo CSS. Assim o coração (QL-04) fica por cima, sem botão dentro de link. */}
-              <Link href={`/backlog/${item.id}${consulta}`} className="item-do-backlog-link">
+              <Link
+                href={`/backlog/${item.id}${consulta}`}
+                className="item-do-backlog-link"
+                data-card={item.id}
+                onClick={(evento) => aoAbrirAFicha?.(evento, item.id, posicao)}
+              >
                 <span className="sr-only">
                   <RotuloComData item={item} />
                 </span>

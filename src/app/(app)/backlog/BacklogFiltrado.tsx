@@ -1,22 +1,25 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { anosDeConclusao, contarPorStatus, filtrarBacklog, type FiltrosDoBacklog as Filtros } from "@/domain/backlog/filtros";
+import { anosDeConclusao, contarPorStatus, filtrarBacklog, SEM_FILTROS, type FiltrosDoBacklog as Filtros } from "@/domain/backlog/filtros";
 import { consultaDosFiltros, filtrosDoEndereco } from "@/lib/backlog/filtros-no-endereco";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
 import { contarPorMidia } from "@/lib/busca/tela";
 import { useFuso } from "@/lib/fuso";
 import { FiltrosDoBacklog } from "./FiltrosDoBacklog";
 import { ListaDoBacklog } from "./ListaDoBacklog";
+import { useVoltaDaFicha } from "./useVoltaDaFicha";
 
 /**
  * O Backlog com os filtros (QL-04). Os filtros ficam no endereço e mudam com replaceState, que
  * o Next.js integra ao roteador: a lista se refaz na hora, sem pedir nada ao servidor, e a volta
- * da página do item encontra os filtros ligados. O ano é contado no fuso de quem usa.
+ * da página do item encontra os filtros ligados, e a lista no mesmo ponto. O ano é contado no fuso
+ * de quem usa.
  */
 export function BacklogFiltrado({ itens }: { itens: readonly ItemDoBacklog[] }) {
   const filtros = filtrosDoEndereco(useSearchParams());
   const fuso = useFuso();
+  const { area, aoAbrirAFicha } = useVoltaDaFicha<HTMLDivElement>();
 
   // Sem nada no backlog, não há o que filtrar: a lista convida a buscar.
   if (itens.length === 0) return <ListaDoBacklog itens={itens} />;
@@ -34,22 +37,31 @@ export function BacklogFiltrado({ itens }: { itens: readonly ItemDoBacklog[] }) 
     window.history.replaceState(null, "", `/backlog${consultaDosFiltros({ ...atuais, ...mudanca })}`);
   }
 
+  function limpar() {
+    mudar(SEM_FILTROS);
+    // O botão some com a lista vazia: o foco vai para o primeiro filtro, que fica.
+    area.current?.querySelector<HTMLElement>(".filtro-da-busca-tudo")?.focus();
+  }
+
   return (
-    <div className="flex flex-col gap-4">
+    <div ref={area} className="flex flex-col gap-4">
       <FiltrosDoBacklog
         filtros={filtros}
         contagemPorMidia={contagemPorMidia}
         contagemPorStatus={contagemPorStatus}
         anos={anosDeConclusao(itens, fuso)}
+        resumo={resumo(visiveis.length, itens.length)}
         aoMudar={mudar}
       />
-      <p role="status" className="m-0 text-detalhe text-texto-2">
-        {resumo(visiveis.length, itens.length)}
-      </p>
       {visiveis.length > 0 ? (
-        <ListaDoBacklog itens={visiveis} consulta={consulta} />
+        <ListaDoBacklog itens={visiveis} consulta={consulta} aoAbrirAFicha={aoAbrirAFicha} />
       ) : (
-        <p className="nada-com-filtros">Nada por aqui com esses filtros.</p>
+        <div className="nada-com-filtros">
+          <p className="m-0">Nada por aqui com esses filtros.</p>
+          <button type="button" className="botao botao-secundario" onClick={limpar}>
+            Limpar filtros
+          </button>
+        </div>
       )}
     </div>
   );

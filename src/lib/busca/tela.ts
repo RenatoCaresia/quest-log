@@ -112,9 +112,9 @@ export function rotuloDaLinha(resultado: ResultadoDaBusca, status: StatusDoItem 
   return `${partes}: ${status ? "abrir a ficha" : "ver na prévia"}`;
 }
 
-/** "14 resultados", em cima da lista do computador. */
-export function quantosResultados(total: number): string {
-  return total === 1 ? "1 resultado" : `${total} resultados`;
+/** "14 resultados", em cima da lista do computador; "9 itens", no Backlog. */
+export function quantosResultados(total: number, [singular, plural]: UnidadeDoFiltro = ["resultado", "resultados"]): string {
+  return `${total} ${total === 1 ? singular : plural}`;
 }
 
 /** O aviso depois de adicionar, que o leitor de tela também anuncia. */
