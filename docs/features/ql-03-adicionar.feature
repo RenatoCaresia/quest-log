@@ -44,7 +44,7 @@ Funcionalidade: Adicionar um resultado da busca ao meu backlog
       Dado que o <titulo> já está no meu backlog como <status>
       Quando busco "duna"
       Então o resultado mostra o selo "No backlog · <selo>" no lugar do botão "Adicionar"
-      E o selo leva ao meu backlog
+      E tocar no resultado abre a ficha dele (no primeiro acesso, o selo leva ao meu backlog)
 
       Exemplos:
         | titulo                   | status       | selo       |
@@ -133,7 +133,7 @@ Funcionalidade: Adicionar um resultado da busca ao meu backlog
     Cenário: O leitor de tela sabe o que aconteceu
       Quando adiciono o filme "Duna"
       Então o leitor de tela anuncia "Duna entrou no backlog como Quero."
-      E o selo do resultado passa a se chamar "Duna (filme), no backlog · Quero: ver o backlog"
+      E o resultado passa a se chamar "Duna, filme, 2021, no backlog · Quero: abrir a ficha"
 
   Regra: uma falha ao adicionar não passa em silêncio
 

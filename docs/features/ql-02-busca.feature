@@ -215,11 +215,33 @@ Funcionalidade: Buscar filmes, séries, jogos e livros num campo só
       Quando busco "duna"
       Então vejo o aviso de que não deu para buscar agora, com "Tentar de novo"
 
-  Regra: no celular, os resultados são uma lista compacta
+  Regra: no celular, a lista rola, e o campo e as fitas ficam parados embaixo
+    # O layout novo é de 15/12/2026.
 
     Cenário: Mais resultados na tela
       Dado que estou no celular e busquei "duna"
       Então vejo pelo menos 6 resultados sem rolar a tela
+
+    Cenário: Rolar até o fim
+      Dado que estou no celular e a busca trouxe mais resultados do que cabem na tela
+      Quando rolo até o fim, com o teclado aberto ou fechado
+      Então vejo o último resultado inteiro, acima do campo, que não saiu do lugar
+
+    Esquema do Cenário: Tocar num resultado no celular
+      Dado que estou no celular e <título> <situação>
+      Quando toco nele
+      Então <o que acontece>
+
+      Exemplos:
+        | título         | situação                | o que acontece                                 |
+        | o livro "Duna" | está no meu backlog     | a ficha dele abre, e o "← Busca" devolve a lista como estava |
+        | o filme "Duna" | não está no meu backlog | nada: só o "+" adiciona                        |
+
+    Cenário: Filtrar, buscar na hora e fechar no celular
+      Dado que estou no celular e busquei "duna"
+      Então os filtros têm o "Tudo" e as quatro mídias, com as quantidades
+      E a tecla de buscar do teclado busca na hora e guarda o teclado
+      E o botão de fechar volta à tela de onde abri a Busca
 
   Regra: no computador, a Busca é uma página, com a lista à esquerda e a prévia à direita
     # Decidido em 15/12/2026. Até aqui, os resultados desciam da barra num painel flutuante.
