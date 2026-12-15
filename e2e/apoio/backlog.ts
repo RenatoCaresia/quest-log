@@ -112,7 +112,7 @@ export async function mudarStatusPara(page: Page, opcao: string) {
 export async function concluirPelaFicha(page: Page, botao: string) {
   await page.getByRole("button", { name: botao, exact: true }).click();
   const pergunta = page.getByRole("region", { name: /^Marcar .* como .*\?$/ });
-  await pergunta.getByRole("button", { name: new RegExp(`^${botao} · \\+`) }).click();
+  await pergunta.getByRole("button", { name: /^Confirmar \+/ }).click();
 }
 
 /** Desmarca a conclusão pela página do item, confirmando na pergunta (QL-05), e espera gravar. */

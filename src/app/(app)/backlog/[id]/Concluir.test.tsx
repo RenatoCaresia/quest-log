@@ -131,7 +131,7 @@ describe("ConcluirEAvaliar, depois de confirmar", () => {
     await userEvent.click(screen.getByRole("button", { name: /^Marcar como/ }));
 
     // Act
-    await userEvent.click(screen.getByRole("button", { name: /· \+/ }));
+    await userEvent.click(screen.getByRole("button", { name: /^Confirmar \+/ }));
     chegaConcluido();
 
     // Assert: o foco vai para o resultado, e o leitor de tela ouve o XP junto
