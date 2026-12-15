@@ -13,7 +13,7 @@ import {
 } from "@/domain/quests/metas";
 import { diaNoFuso, type ItemParaQuests } from "@/domain/quests/side-quests";
 import type { Midia } from "@/lib/busca/resultado";
-import { dataDoDia, minuscula, xp, type QuestCompletada } from "./tela";
+import { dataDoDia, prazoDaAtiva, xp, type QuestCompletada } from "./tela";
 
 /** Uma meta anual de quem entrou, com o andamento de agora. */
 export type MetaDeQuemEntrou = {
@@ -88,7 +88,7 @@ export type CartaoDaMeta = {
   recompensa: string;
   /** Só na meta de livros: "1.830 páginas lidas" no ano dela. */
   paginas: string | null;
-  /** "ativa, 5 de 24, até 31 de dezembro, às 23:59, recompensa de 18.000 XP, 1.830 páginas lidas". */
+  /** "ativa, 5 de 24, faltam 21 dias, até 31 de dezembro, recompensa de 18.000 XP, 1.830 páginas lidas". */
   andamentoFalado: string;
 };
 
@@ -172,12 +172,12 @@ function cartao(meta: MetaDeQuemEntrou, paginasNoAno: number, relogio: Relogio):
       andamentoFalado: `falhou, ${atual} de ${pedidos}, terminou em ${dia}, você não perdeu XP, sem recompensa${comPaginas}`,
     };
   }
-  const prazo = ultimoDia === diaNoFuso(relogio.agora, relogio.fuso) ? "Termina hoje, às 23:59" : `Até ${dataDoDia(ultimoDia, relogio)}, às 23:59`;
+  const prazo = prazoDaAtiva(ultimoDia, relogio);
   return {
     ...base,
-    prazo,
+    prazo: prazo.escrito,
     recompensa: `+${xp(andamento.recompensa)}`,
-    andamentoFalado: `ativa, ${atual} de ${pedidos}, ${minuscula(prazo)}, recompensa de ${xp(andamento.recompensa)}${comPaginas}`,
+    andamentoFalado: `ativa, ${atual} de ${pedidos}, ${prazo.falado}, recompensa de ${xp(andamento.recompensa)}${comPaginas}`,
   };
 }
 

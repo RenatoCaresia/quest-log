@@ -4,6 +4,7 @@ import type { Relogio } from "@/domain/backlog/texto-do-status";
 import { xpDeConcluir } from "@/domain/progressao/xp";
 import {
   diaNoFuso,
+  diasQueFaltam,
   QUESTS_ATIVAS_NO_MAXIMO,
   recompensaDaNovaQuest,
   ultimoDiaDeUmaNovaQuest,
@@ -40,7 +41,7 @@ export type CartaoDaQuest = {
   fracao: number;
   prazo: string;
   recompensa: string;
-  /** "ativa, 1 de 3, até 8 de janeiro de 2027, recompensa de 3.000 XP". */
+  /** "ativa, 1 de 3, faltam 29 dias, até 8 de janeiro de 2027, recompensa de 3.000 XP". */
   andamentoFalado: string;
 };
 
@@ -129,10 +130,10 @@ function cartao(quest: QuestDeQuemEntrou, relogio: Relogio): CartaoDaQuest {
       andamentoFalado: `falhou, ${atual} de ${meta}, terminou em ${dia}, você não perdeu XP, sem recompensa`,
     };
   }
-  const prazo = ultimoDia === diaNoFuso(relogio.agora, relogio.fuso) ? "Termina hoje, às 23:59" : `Até ${dataDoDia(ultimoDia, relogio)}`;
+  const prazo = prazoDaAtiva(ultimoDia, relogio);
   const recompensa = andamento.recompensa === null ? "Recompensa a calcular" : `+${xp(andamento.recompensa)}`;
   const recompensaFalada = andamento.recompensa === null ? "recompensa a calcular" : `recompensa de ${xp(andamento.recompensa)}`;
-  return { ...base, prazo, recompensa, andamentoFalado: `ativa, ${atual} de ${meta}, ${minuscula(prazo)}, ${recompensaFalada}` };
+  return { ...base, prazo: prazo.escrito, recompensa, andamentoFalado: `ativa, ${atual} de ${meta}, ${prazo.falado}, ${recompensaFalada}` };
 }
 
 /** "Recompensa: +3.000 XP"; com qualquer mídia, "Recompensa: a calcular". */
@@ -188,6 +189,14 @@ export function dataDoDia(dia: string, relogio: Relogio): string {
     .replace(/^1 de/, "1º de");
 }
 
-export function minuscula(texto: string): string {
-  return texto.charAt(0).toLowerCase() + texto.slice(1);
+/**
+ * O prazo de uma quest ou de uma meta ativa, sem contar hoje (decidido em 15/12/2026):
+ * "Faltam 29 dias · até 8 de janeiro de 2027" e, no último dia, "Termina hoje, às 23:59".
+ */
+export function prazoDaAtiva(ultimoDia: string, relogio: Relogio): { escrito: string; falado: string } {
+  const dias = diasQueFaltam(relogio, ultimoDia);
+  if (dias === 0) return { escrito: "Termina hoje, às 23:59", falado: "termina hoje, às 23:59" };
+  const faltam = dias === 1 ? "alta 1 dia" : `altam ${dias} dias`;
+  const ate = `até ${dataDoDia(ultimoDia, relogio)}`;
+  return { escrito: `F${faltam} · ${ate}`, falado: `f${faltam}, ${ate}` };
 }
