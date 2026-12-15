@@ -1443,89 +1443,7 @@ body {
     background-color: var(--cor-da-midia, var(--color-creme));
   }
 
-  /* "Continue de onde parou" no Início (QL-08, versão B de 08/12/2026): no celular, um card
-     por linha; no computador, lado a lado. Cada card tem a capa à esquerda e, em destaque,
-     onde a pessoa parou, na cor da mídia. */
-  .cards-do-inicio {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--espaco-3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  @media (width >= 48rem) {
-    .cards-do-inicio {
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: var(--espaco-4);
-    }
-  }
-
-  .card-do-inicio {
-    position: relative;
-    display: grid;
-    grid-template-columns: 76px minmax(0, 1fr);
-    align-items: center;
-    gap: var(--espaco-4);
-    padding: var(--espaco-3);
-    border-radius: 16px;
-    background-color: var(--color-superficie);
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .card-do-inicio-link {
-    position: absolute;
-    z-index: 1;
-    border-radius: 16px;
-    inset: 0;
-  }
-
-  .card-do-inicio-link:focus-visible {
-    outline: 3px solid var(--color-creme);
-    outline-offset: 3px;
-  }
-
-  .card-do-inicio-texto {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: var(--espaco-1);
-  }
-
-  .card-do-inicio-titulo {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    color: var(--color-creme);
-    font-size: var(--text-corpo);
-    font-weight: 700;
-    line-height: 1.25;
-    overflow-wrap: anywhere;
-  }
-
-  .card-do-inicio-onde {
-    color: var(--cor-da-midia);
-    font-size: var(--text-item);
-    font-weight: 700;
-  }
-
-  .card-do-inicio-proximo {
-    color: var(--color-creme);
-    font-size: var(--text-detalhe);
-  }
-
-  .card-do-inicio .progresso-barra {
-    margin: var(--espaco-1) 0;
-  }
-
-  .card-do-inicio-status {
-    color: var(--color-texto-2);
-    font-size: var(--text-detalhe);
-  }
-
-  /* O nível no Início: o número no quadrado das fitas, como no chip da barra, e a barra até o próximo. */
+  /* O nível no Perfil: o número no quadrado das fitas, como no chip da barra, e a barra até o próximo. */
   .nivel-no-inicio {
     display: flex;
     max-width: 560px;
@@ -1878,55 +1796,553 @@ body {
   }
 
   /* O nome do lugar, na cor da mídia, como uma etiqueta. */
-  /* ---------- Início: as quests e a faixa de resumo (QL-08) ---------- */
-  .quests-no-inicio {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: var(--espaco-4);
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  /* O aviso da volta, vazio, fica fora do fluxo: a região de status continua lá para o leitor de
+     tela, mas não abre um vão entre o título e a lista. */
+  .pagina-do-inicio > [role="status"]:empty {
+    position: absolute;
   }
 
-  .quest-no-inicio {
-    position: relative;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .quest-no-inicio:hover,
-  .faixa-de-resumo:hover {
-    border-color: var(--color-creme);
-  }
-
-  .faixa-de-resumo {
-    position: relative;
+  /* ---------- O Início em lista (QL-08, decidido em 14/12/2026) ----------
+     No celular, uma coluna: em andamento, quests, nível e resumo. No computador, duas colunas,
+     cerca de 61% e 39%: à esquerda, o que está em andamento; à direita, o nível. As quests e o
+     resumo mudam de lugar com o que há na tela (arranjoDoInicio, em src/lib/inicio/tela.ts). */
+  .inicio-em-lista {
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
+    flex-direction: column;
+    gap: var(--espaco-6);
+  }
+
+  .inicio-andamento,
+  .inicio-quests,
+  .inicio-nivel,
+  .inicio-resumo {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+  }
+
+  .inicio-nivel:empty {
+    display: none;
+  }
+
+  @media (width >= 48rem) {
+    .inicio-em-lista {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--espaco-3) var(--espaco-4);
+    }
+
+    .inicio-andamento {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .inicio-nivel {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    /* Com pouco em andamento ou sem quest: as quests embaixo do que está em andamento, e o
+       resumo embaixo do nível. */
+    .inicio-em-lista[data-quests="principal"] .inicio-quests {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .inicio-em-lista[data-quests="principal"] .inicio-resumo {
+      grid-column: 2;
+      grid-row: 2;
+    }
+
+    /* Com mais coisa: a lateral com o nível, as quests e o resumo, e o fim do resumo alinhado
+       ao último card da lista. */
+    .inicio-em-lista[data-quests="lateral"] {
+      grid-template-rows: auto auto 1fr;
+    }
+
+    .inicio-em-lista[data-quests="lateral"] .inicio-andamento {
+      grid-row: 1 / span 3;
+    }
+
+    .inicio-em-lista[data-quests="lateral"] .inicio-quests {
+      grid-column: 2;
+      grid-row: 2;
+    }
+
+    .inicio-em-lista[data-quests="lateral"] .inicio-resumo {
+      grid-column: 2;
+      grid-row: 3;
+    }
+
+    /* Os números do resumo dentro do cartão do nível: o cartão próprio sai. */
+    .inicio-em-lista[data-resumo-no-nivel] {
+      grid-template-rows: auto 1fr;
+    }
+
+    .inicio-em-lista[data-resumo-no-nivel] .inicio-andamento {
+      grid-row: 1 / span 2;
+    }
+
+    .inicio-em-lista[data-resumo-no-nivel] .inicio-resumo {
+      display: none;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .inicio-em-lista {
+      grid-template-columns: minmax(0, 1.56fr) minmax(0, 1fr);
+      column-gap: var(--espaco-6);
+    }
+  }
+
+  .secao-do-inicio {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  /* O título da seção e o link ao lado, na mesma altura nas duas colunas: assim o nível fica
+     alinhado ao primeiro card. */
+  .cabecalho-do-inicio {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
     justify-content: space-between;
-    gap: var(--espaco-4) var(--espaco-8);
-    padding: var(--espaco-6);
-    border: 2px solid var(--color-superficie);
+    gap: var(--espaco-4);
+    margin-bottom: var(--espaco-1);
+  }
+
+  /* O resumo não tem link no cabeçalho: ele pode ser mais baixo, e a lateral termina junto da lista. */
+  .inicio-resumo .cabecalho-do-inicio {
+    min-height: 32px;
+  }
+
+  .link-do-inicio {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: var(--espaco-1);
+    color: var(--color-texto-2);
+    font-size: var(--text-detalhe);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .link-do-inicio:hover {
+    color: var(--color-creme);
+  }
+
+  .cartao-do-inicio {
+    position: relative;
+    flex: 1;
+    padding: var(--espaco-4);
+    border: 1px solid var(--color-borda);
     border-radius: 16px;
     background-color: var(--color-superficie);
     -webkit-tap-highlight-color: transparent;
   }
 
-  .numeros-do-resumo {
+  @media (width >= 48rem) {
+    .cartao-do-inicio {
+      padding: var(--espaco-6);
+    }
+  }
+
+  .convite-do-inicio {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--espaco-4) var(--espaco-8);
+    min-height: 212px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--espaco-3);
+  }
+
+  /* O link que cobre o card, a quest, o nível e o resumo: o desenho é só visual. */
+  .card-do-inicio-link {
+    position: absolute;
+    z-index: 1;
+    border-radius: 16px;
+    inset: 0;
+  }
+
+  .card-do-inicio-link:focus-visible {
+    outline: 3px solid var(--color-creme);
+    outline-offset: 3px;
+  }
+
+  /* A barra fina, na cor da mídia: o trilho escuro e o preenchimento. */
+  .barra-do-inicio {
+    display: block;
+    height: 5px;
+    overflow: hidden;
+    border-radius: 999px;
+    background-color: var(--color-borda-forte);
+  }
+
+  .barra-do-inicio > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background-color: var(--cor-da-midia, var(--color-creme));
+  }
+
+  /* ---------- Os cards do que está em andamento ---------- */
+  .lista-do-inicio {
+    display: grid;
+    gap: var(--espaco-3);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .numero-do-resumo {
-    font-size: var(--text-titulo-celular);
+  .card-do-inicio {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-3);
+    padding: var(--espaco-3);
+    border: 1px solid var(--color-borda);
+    border-radius: 16px;
+    background-color: var(--color-superficie);
+    transition: border-color 0.18s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .card-do-inicio:hover,
+  .quest-do-inicio:hover,
+  .nivel-do-inicio:hover,
+  .resumo-do-inicio:hover {
+    border-color: color-mix(in srgb, var(--cor-da-midia, var(--cor-da-quest, var(--color-creme))) 50%, var(--color-borda-forte));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .card-do-inicio:active {
+      transform: translateY(2px);
+    }
+  }
+
+  /* O primeiro: a capa maior e o fundo tingido pela cor da mídia, sem brilho. */
+  .card-do-inicio[data-destaque] {
+    gap: var(--espaco-4);
+    padding: var(--espaco-4) var(--espaco-3);
+    border-color: color-mix(in srgb, var(--cor-da-midia) 22%, #20182a);
+    background: linear-gradient(105deg, color-mix(in srgb, var(--cor-da-midia) 10%, #120e19), #17111f 63%);
+  }
+
+  /* A capa real, sem lombada nem selo: o tipo já está escrito ao lado. Sem capa, o ícone da mídia. */
+  .capa-do-inicio {
+    display: flex;
+    width: 48px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    aspect-ratio: 2 / 3;
+    border: 1px solid #ffffff0d;
+    border-radius: 6px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--cor-da-midia) 55%, #120e19), #120e19);
+    box-shadow: 0 4px 10px #0007;
+    color: var(--color-fundo);
+  }
+
+  .capa-do-inicio img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .card-do-inicio[data-destaque] .capa-do-inicio {
+    width: 92px;
+  }
+
+  .card-do-inicio-texto {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--espaco-1);
+  }
+
+  .card-do-inicio-midia {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--cor-da-midia);
+    font-size: var(--text-rotulo);
     font-weight: 700;
-    line-height: 1.1;
-    letter-spacing: -1px;
+  }
+
+  .card-do-inicio-titulo {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    color: var(--color-creme);
+    font-size: var(--text-corpo);
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .card-do-inicio[data-destaque] .card-do-inicio-titulo {
+    font-size: var(--text-subtitulo);
+  }
+
+  .card-do-inicio-onde {
+    color: var(--color-creme);
+    font-size: var(--text-item);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .card-do-inicio-abaixo {
+    color: var(--color-texto-2);
+    font-size: var(--text-detalhe);
+  }
+
+  .card-do-inicio .barra-do-inicio {
+    margin-top: var(--espaco-2);
+  }
+
+  .card-do-inicio-seta {
+    flex: none;
+    color: var(--color-texto-2);
+  }
+
+  @media (width < 22.5rem) {
+    .card-do-inicio[data-destaque] .capa-do-inicio {
+      width: 72px;
+    }
+  }
+
+  @media (width >= 48rem) {
+    .card-do-inicio {
+      gap: var(--espaco-4);
+      padding: var(--espaco-3) var(--espaco-4);
+    }
+
+    .card-do-inicio[data-destaque] {
+      min-height: 148px;
+      gap: var(--espaco-6);
+      padding: var(--espaco-4);
+    }
+
+    .card-do-inicio[data-destaque] .capa-do-inicio {
+      width: 76px;
+    }
+
+    .card-do-inicio[data-destaque] .card-do-inicio-titulo {
+      font-size: var(--text-titulo-celular);
+      line-height: 1.1;
+    }
+
+    .card-do-inicio[data-destaque] .card-do-inicio-onde {
+      font-size: var(--text-corpo);
+    }
+
+    .card-do-inicio[data-destaque] .barra-do-inicio {
+      margin-top: var(--espaco-3);
+    }
+  }
+
+  /* No computador largo, a linha compacta em duas colunas: o tipo e o título à esquerda, onde
+     parou e a barra à direita. */
+  @media (width >= 64rem) {
+    .card-do-inicio:not([data-destaque]) .capa-do-inicio {
+      width: 40px;
+    }
+
+    .card-do-inicio:not([data-destaque]) .card-do-inicio-texto {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(145px, 42%);
+      align-items: center;
+      column-gap: var(--espaco-6);
+    }
+
+    .card-do-inicio:not([data-destaque]) .card-do-inicio-midia {
+      grid-area: 1 / 1;
+    }
+
+    .card-do-inicio:not([data-destaque]) .card-do-inicio-titulo {
+      grid-area: 2 / 1;
+    }
+
+    .card-do-inicio:not([data-destaque]) .card-do-inicio-onde {
+      grid-area: 1 / 2;
+      font-size: var(--text-detalhe);
+    }
+
+    .card-do-inicio:not([data-destaque]) .barra-do-inicio {
+      grid-area: 2 / 2;
+      margin: 0;
+    }
+
+    .card-do-inicio:not([data-destaque], [data-com-barra]) .card-do-inicio-onde {
+      grid-row: 1 / 3;
+    }
+  }
+
+  /* ---------- O nível e o resumo ---------- */
+  .nivel-do-inicio {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--espaco-4);
+  }
+
+  /* No computador, o nível tem a altura do primeiro card, ao lado dele. */
+  @media (width >= 48rem) {
+    .nivel-do-inicio {
+      min-height: 148px;
+      padding-block: var(--espaco-4);
+    }
+  }
+
+  .nivel-do-inicio-numero {
+    display: flex;
+    width: 48px;
+    height: 48px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: var(--espaco-2);
+    border: 2px solid var(--color-creme);
+    border-radius: 12px;
+    background-color: var(--color-superficie-2);
+    font-size: var(--text-subtitulo);
+    font-weight: 700;
+    box-shadow:
+      0 2px 0 var(--color-filme),
+      0 4px 0 var(--color-serie),
+      0 6px 0 var(--color-jogo),
+      0 8px 0 var(--color-livro);
+  }
+
+  .barra-do-nivel {
+    height: 7px;
+  }
+
+  .numeros-do-inicio {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espaco-4);
+    margin: 0;
+    padding: 0;
+    color: var(--color-texto-2);
+    font-size: var(--text-detalhe);
+    list-style: none;
+  }
+
+  .numeros-do-inicio strong {
+    display: block;
+    color: var(--color-creme);
+    font-size: var(--text-subtitulo);
     font-variant-numeric: tabular-nums;
+  }
+
+  .resumo-do-inicio {
+    display: flex;
+    align-items: center;
+  }
+
+  .resumo-do-inicio .numeros-do-inicio {
+    flex: 1;
+  }
+
+  /* No computador largo, o número e a legenda na mesma linha, para o resumo terminar junto da lista. */
+  @media (width >= 64rem) {
+    .resumo-do-inicio {
+      padding-block: var(--espaco-3);
+    }
+
+    .resumo-do-inicio .numeros-do-inicio {
+      gap: var(--espaco-2) var(--espaco-4);
+    }
+
+    .resumo-do-inicio .numeros-do-inicio strong {
+      display: inline;
+      margin-right: var(--espaco-1);
+      font-size: var(--text-corpo);
+    }
+  }
+
+  /* Dentro do nível, só no computador e com o arranjo que pede: os números menores, numa faixa. */
+  .numeros-no-nivel {
+    display: none;
+    padding-top: var(--espaco-4);
+    border-top: 1px solid var(--color-borda-forte);
+  }
+
+  .numeros-no-nivel strong {
+    display: inline;
+    margin-right: var(--espaco-1);
+    font-size: var(--text-corpo);
+  }
+
+  @media (width >= 48rem) {
+    .inicio-em-lista[data-resumo-no-nivel] .numeros-no-nivel {
+      display: grid;
+    }
+  }
+
+  /* ---------- As quests ---------- */
+  .quests-do-inicio {
+    display: grid;
+    flex: 1;
+    gap: var(--espaco-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (width >= 48rem) {
+    .inicio-em-lista[data-quests="principal"] .quests-do-inicio:not([data-uma]) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .quest-do-inicio {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--espaco-3);
+    padding: var(--espaco-4);
+    border: 1px solid var(--color-borda-forte);
+    border-radius: 16px;
+    --cor-da-midia: var(--cor-da-quest);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (width >= 48rem) {
+    .quest-do-inicio {
+      padding: var(--espaco-4) var(--espaco-6);
+    }
+  }
+
+  .quest-do-inicio-topo,
+  .quest-do-inicio-prazo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--espaco-1) var(--espaco-3);
+  }
+
+  .quest-do-inicio-topo {
+    font-size: var(--text-item);
+  }
+
+  .quest-do-inicio-placar {
+    color: var(--cor-da-quest);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .quest-do-inicio-prazo {
+    color: var(--color-texto-2);
+    font-size: var(--text-detalhe);
   }
 
   /* ---------- Perfil: os números (QL-08) ---------- */

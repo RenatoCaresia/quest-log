@@ -1,5 +1,6 @@
 // O backlog no banco (QL-03). Só roda no servidor: usa a sessão dos cookies, e o RLS do
 // banco garante que cada pessoa só mexe no próprio backlog (supabase/tests/database/).
+import { ordemDaRetomada } from "@/domain/backlog/retomada";
 import type { StatusDoItem } from "@/domain/backlog/status";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
 import type { NumerosDoProgresso } from "@/lib/progresso/numeros";
@@ -56,21 +57,43 @@ export async function listarBacklog(supabase: Cliente): Promise<ItemDoBacklog[] 
 }
 
 /**
- * Os itens em andamento do Início (QL-08): do começado há mais tempo para o mais recente, até
- * `limite`. null se o banco não respondeu.
+ * Quantos eventos de progresso o Início lê para achar o último avanço de cada item em andamento.
+ * Os mais recentes vêm primeiro: um item que não aparece neles avançou antes de todos esses, e
+ * vale a data do início ou da retomada dele.
+ */
+const EVENTOS_PARA_A_RETOMADA = 500;
+
+/**
+ * Os itens em andamento do Início (QL-08, o Início em lista de 14/12/2026): do começado, retomado
+ * ou avançado por último para o mais antigo, até `limite`. A ordem vem de todos os que estão em
+ * andamento, antes do limite. O avanço é o último progresso salvo (eventos_de_progresso): abrir a
+ * ficha, favoritar ou dar nota não mudam a ordem. null se o banco não respondeu.
  */
 export async function listarEmAndamento(supabase: Cliente, limite: number): Promise<ItemDoBacklog[] | null> {
-  const { data, error } = await supabase
-    .from(TABELA)
-    .select(COLUNAS_DA_LISTA)
-    .eq("status", "em_andamento")
-    .order("status_desde", { ascending: true })
-    .limit(limite);
+  const { data, error } = await supabase.from(TABELA).select(COLUNAS_DA_LISTA).eq("status", "em_andamento");
   if (error) {
     console.error("[Backlog] não deu para listar o que está em andamento", { codigo: error.code });
     return null;
   }
-  return ((data ?? []) as LinhaDoBacklog[]).map(itemDaLinha);
+  const itens = ((data ?? []) as LinhaDoBacklog[]).map(itemDaLinha);
+  if (itens.length <= 1) return itens;
+
+  const eventos = await supabase
+    .from("eventos_de_progresso")
+    .select("id_na_fonte, criado_em")
+    .in(
+      "id_na_fonte",
+      itens.map((item) => item.id),
+    )
+    .order("criado_em", { ascending: false })
+    .limit(EVENTOS_PARA_A_RETOMADA);
+  // Sem os eventos, o Início abre na ordem do início ou da retomada, em vez de falhar.
+  if (eventos.error) console.error("[Backlog] não deu para ler os avanços do que está em andamento", { codigo: eventos.error.code });
+  const ultimosAvancos: Record<string, string> = {};
+  for (const evento of (eventos.data ?? []) as { id_na_fonte: string; criado_em: string }[]) {
+    ultimosAvancos[evento.id_na_fonte] ??= evento.criado_em;
+  }
+  return ordemDaRetomada(itens, ultimosAvancos).slice(0, limite);
 }
 
 /** Quantos itens há no backlog de quem entrou, sem trazer os itens; null se o banco não respondeu. */
@@ -91,6 +114,19 @@ export async function contarConcluidos(supabase: Cliente): Promise<number | null
     .eq("status", "concluido");
   if (error) {
     console.error("[Backlog] não deu para contar os concluídos", { codigo: error.code });
+    return null;
+  }
+  return count ?? 0;
+}
+
+/** Quantos itens de quem entrou estão em Quero: o Início sem nada em andamento convida a começar um; null se o banco falhou. */
+export async function contarQuero(supabase: Cliente): Promise<number | null> {
+  const { count, error } = await supabase
+    .from(TABELA)
+    .select("id_na_fonte", { count: "exact", head: true })
+    .eq("status", "quero");
+  if (error) {
+    console.error("[Backlog] não deu para contar o que está em Quero", { codigo: error.code });
     return null;
   }
   return count ?? 0;

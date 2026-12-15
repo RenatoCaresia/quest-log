@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useRef, useState, type MouseEvent } from "react";
 import { consultaDosFiltros, filtrosDoEndereco } from "@/lib/backlog/filtros-no-endereco";
 import { gravacoesDoBacklog } from "@/lib/backlog/gravacoes";
+import { ANCORA_DO_CARD } from "@/lib/inicio/tela";
 
 /** O que o link mostra enquanto espera uma gravação da ficha voltar do servidor. */
 export const SALVANDO_ANTES_DE_VOLTAR = "Salvando antes de voltar…";
@@ -12,11 +13,13 @@ export const SALVANDO_ANTES_DE_VOLTAR = "Salvando antes de voltar…";
 /**
  * O "← Backlog" da página do item. O card leva os filtros do Backlog no endereço, e a volta
  * os devolve, ligados como estavam (decisão de 06/12/2026). Só passam os filtros que existem.
- * Quem veio do card do Início (`?de=inicio`, QL-08) volta para o Início.
+ * Quem veio do card do Início (`?de=inicio`, QL-08) volta para o Início, com o card na âncora,
+ * para o foco voltar a ele (o Início em lista, 14/12/2026).
  */
 export function VoltarAoBacklog() {
   const parametros = useSearchParams();
-  if (parametros.get("de") === "inicio") return <LinkDeVolta href="/inicio" destino="Início" />;
+  const { id } = useParams<{ id: string }>();
+  if (parametros.get("de") === "inicio") return <LinkDeVolta href={`/inicio#${ANCORA_DO_CARD}${encodeURIComponent(id)}`} destino="Início" />;
   return <LinkDoBacklog consulta={consultaDosFiltros(filtrosDoEndereco(parametros))} />;
 }
 
