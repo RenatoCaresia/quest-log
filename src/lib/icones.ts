@@ -1,10 +1,12 @@
 // Desenhos dos ícones de traço (viewBox 24 × 24), os mesmos dos wireframes.
 // Regras em docs/identidade-visual.md: traço de 2,75 px e pontas arredondadas. Os símbolos
-// das páginas (Início, Busca, Quests e Perfil) foram escolhidos pelo Renato em 04/12/2026.
+// das páginas foram escolhidos pelo Renato: Início, Busca, Quests e Perfil em 04/12/2026, e o
+// Backlog em 15/12/2026.
 export const icones = {
   // A casa com a porta em arco.
   inicio: "M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19zM10 20.5V16a2 2 0 0 1 4 0v4.5",
-  backlog: "M4 6h16M4 12h16M4 18h10",
+  // Três lombadas numa prateleira, a última inclinada.
+  backlog: "M5 4v12.5M10 4v12.5M15 5l4 11.5M3 20.5h18",
   // O alvo com a flecha cravada.
   quests: "M19 12a7 7 0 1 1-7-7M15 12a3 3 0 1 1-3-3M12 12l8-8M20 4h-3.5M20 4v3.5",
   // A lupa com o ▶ dentro da lente.
