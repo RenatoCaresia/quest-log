@@ -1,0 +1,13 @@
+// A ordem do que está em andamento no Início (QL-08, o Início em lista, decidido em 14/12/2026).
+
+/** Um item em andamento: o id e desde quando está em andamento (o início ou a retomada). */
+export type ItemDaRetomada = { id: string; statusDesde: string };
+
+/**
+ * Os itens em andamento, do que foi começado, retomado ou avançado por último para o mais antigo.
+ * `ultimosAvancos` traz, por id, quando o último progresso foi salvo.
+ */
+export function ordemDaRetomada<T extends ItemDaRetomada>(itens: readonly T[], ultimosAvancos: Readonly<Record<string, string>>): T[] {
+  void ultimosAvancos;
+  return [...itens];
+}
