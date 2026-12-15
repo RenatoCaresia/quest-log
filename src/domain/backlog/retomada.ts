@@ -12,5 +12,6 @@ export function ordemDaRetomada<T extends ItemDaRetomada>(itens: readonly T[], u
   // progresso de antes de uma pausa não passa na frente da retomada.
   const quando = (item: T) => Math.max(Date.parse(item.statusDesde), Date.parse(ultimosAvancos[item.id] ?? item.statusDesde));
   // No mesmo instante, o id desempata: a ordem não depende de como o banco devolveu os itens.
-  return [...itens].sort((um, outro) => quando(outro) - quando(um) || (um.id < outro.id ? -1 : um.id > outro.id ? 1 : 0));
+  // Dois itens nunca têm o mesmo id no backlog de uma pessoa, e por isso não há o empate do id.
+  return [...itens].sort((um, outro) => quando(outro) - quando(um) || (um.id < outro.id ? -1 : 1));
 }
