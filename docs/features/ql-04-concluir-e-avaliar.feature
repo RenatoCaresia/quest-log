@@ -66,6 +66,65 @@ Funcionalidade: Concluir e avaliar pela ficha
       Então vejo "Não deu para concluir agora. Tente de novo."
       E Matrix continua em andamento, sem XP a mais
 
+  # Decidido em 15/12/2026, com um protótipo (docs/backlog/QL-05.md). Vale para as quatro mídias, pelo
+  # botão da ficha ou pela pergunta do fim do progresso. Concluir pela lista de status continua com o
+  # aviso parado. As regras de XP e de nível não mudam.
+  Regra: concluir comemora, sem travar a ficha
+
+    Cenário: O XP enche a barra do nível
+      Dado o filme Matrix em andamento, numa conta com 3.700 XP
+      Quando confirmo a conclusão
+      Então o símbolo do filme bate na caixa, e a luz passa pela capa
+      E o número sobe até "+500 XP", junto com a barra do nível 3
+      E a barra mostra em creme o que eu já tinha e, na cor do filme, o que entrou agora
+      E vejo "Faltam 1.800 XP para o nível 4"
+
+    Cenário: Subir de nível
+      Dado o filme Matrix em andamento, numa conta com 9.700 XP
+      Quando confirmo a conclusão
+      Então a barra do nível 4 enche, o número 5 passa por cima da tela e pousa na caixa
+      E vejo "Você chegou ao nível 5", "Aventureiro" e "Faltam 4.800 XP para o nível 6"
+
+    Cenário: Quests, metas e conquistas chegam uma a uma
+      Dado que concluir Matrix completa uma quest e desbloqueia a Missão Cumprida
+      Quando confirmo a conclusão
+      Então cada uma bate na caixa na sua vez, e o XP dela entra na mesma barra
+      E no fim vejo "Ver em Quests" e "Ver no Perfil"
+
+    Cenário: A primeira nota soma na mesma barra
+      Dado que acabei de concluir Matrix
+      Quando dou 4 estrelas e meia, mesmo no meio da comemoração
+      Então as estrelas acendem uma a uma
+      E os 200 XP entram na barra, depois do que ainda faltava comemorar
+
+    Cenário: O som vem ligado e se desliga ali mesmo
+      Dado que acabei de concluir Matrix
+      Então cada momento toca notas de um piano elétrico
+      Quando toco em "Som da comemoração", no canto da caixa
+      Então o som para, e este aparelho lembra da escolha nas próximas vezes
+
+    Cenário: Com o movimento reduzido
+      Dado que o meu aparelho pede menos movimento
+      Quando confirmo a conclusão
+      Então o XP, a barra, o nível e as conquistas já aparecem prontos
+      E nada passa por cima da tela, e só o som acompanha
+
+    Cenário: O leitor de tela não espera a animação
+      Quando confirmo a conclusão
+      Então o foco vai para "Filme concluído"
+      E o leitor de tela ouve de uma vez o XP, o nível e as conquistas
+
+    Cenário: Sair no meio e voltar
+      Dado que a comemoração de Matrix ainda está acontecendo
+      Quando toco em "← Backlog" e depois volto à ficha
+      Então nada passa por cima do Backlog
+      E a ficha mostra o resultado pronto, sem tocar de novo
+
+    Cenário: Concluir de novo sem ganhar XP
+      Dado um filme que já deu o XP dele
+      Quando confirmo a conclusão
+      Então vejo só "Filme concluído", sem número nem barra
+
   Regra: a nota é opcional, e "Sua nota" fica separada da "Nota do público"
 
     Cenário: A nota aparece logo depois de concluir, sem obrigar
@@ -171,7 +230,7 @@ Funcionalidade: Concluir e avaliar pela ficha
       Quando aperto Tab até "Confirmar +500 XP" e aperto Enter
       Então o foco vai para "Filme concluído"
       Quando aperto Tab até as estrelas e uso as setas até 4 estrelas e meia
-      Então o número mostra "4,5" e a nota é salva
+      Então o número mostra "4,5" e a nota é salva, mesmo com o mouse parado em outra estrela
       E o foco é visível em cada passo
 
   Regra: na volta, fica claro para onde o título foi

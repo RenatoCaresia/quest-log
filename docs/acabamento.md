@@ -6,6 +6,8 @@ Cada item diz de onde veio e o que já está decidido.
 
 ## A comemoração de concluir (QL-05)
 
+**Feito em 15/12/2026:** a animação e o som, o piano elétrico, escolhidos pelo Renato num protótipo ([QL-05](backlog/QL-05.md)).
+
 No MVP, concluir e dar a primeira nota mostram um aviso simples na página do item ("+1.500 XP" e, se subir, "Você chegou ao nível 2"). Para o acabamento, o momento completo de [Resposta a cada ação](identidade-visual.md#resposta-a-cada-ação):
 
 - o XP subindo na hora e a barra enchendo;
