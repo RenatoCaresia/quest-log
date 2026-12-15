@@ -4,11 +4,14 @@ import { useId, useOptimistic, useRef, useState, useTransition, type PointerEven
 import { NOTA_MAXIMA, NOTA_MINIMA, textoDaNota } from "@/domain/backlog/nota";
 import { XP_DA_NOTA } from "@/domain/progressao/xp";
 import { darNotaAoItem } from "@/lib/backlog/acoes";
+import { animar, semMovimento } from "@/lib/animacao";
 import { gravarNaFicha } from "@/lib/backlog/gravacoes";
 import { notaNaPosicao, numeroDaNota } from "@/lib/backlog/nota-na-tela";
 import { avisoDeXp, type AvisoDeXp } from "@/lib/progressao/tela";
+import { INTERVALO_DAS_ESTRELAS_MS, liberarOSom, som } from "@/lib/som/som";
+import { vibrar } from "@/lib/vibrar";
 import { Estrelas } from "../Estrelas";
-import { TextoDoXp } from "./AvisoDeXp";
+import { TextoDoXp, useConclusao } from "./AvisoDeXp";
 
 type Props = {
   idNaFonte: string;
@@ -25,6 +28,21 @@ export const ERRO_DA_NOTA_NA_FICHA = "Não deu para salvar a sua nota.";
 /** O que aconteceu com a última nota escolhida. */
 type Resultado = { tipo: "salva"; aviso: AvisoDeXp | null } | { tipo: "falhou"; nota: number };
 
+/** As estrelas escolhidas crescem uma a uma, cada uma com a sua nota do piano se for para tocar. */
+function acenderAsEstrelas(tocado: Element, quantas: number, comSom: boolean) {
+  if (!semMovimento()) vibrar(12);
+  const estrelas = Array.from(tocado.closest(".dar-nota")?.querySelectorAll(".estrela") ?? []).slice(0, quantas);
+  estrelas.forEach((estrela, i) =>
+    animar(estrela, [{ transform: "none" }, { transform: "scale(1.22)", offset: 0.4 }, { transform: "none" }], {
+      duration: 260,
+      delay: i * INTERVALO_DAS_ESTRELAS_MS,
+    }),
+  );
+  if (!comSom) return;
+  liberarOSom();
+  som.estrelas(quantas);
+}
+
 /**
  * "Sua nota", de um item concluído (QL-04, ajustada em 08/12/2026 em
  * docs/features/ql-04-concluir-e-avaliar.feature): dez opções, de meia a 5 estrelas. É um
@@ -32,6 +50,10 @@ type Resultado = { tipo: "salva"; aviso: AvisoDeXp | null } | { tipo: "falhou"; 
  * o dedo pela faixa das estrelas, e soltar grava. O número fica ao lado ("4,5"), e "Salvando…"
  * aparece até o servidor confirmar. É opcional, e não tem a opção "sem nota": depois da
  * primeira, dá para trocar, mas não tirar (decidido em 06/12/2026). A primeira nota dá XP.
+ *
+ * As estrelas escolhidas acendem uma a uma. Logo depois de concluir, cada uma toca uma nota do
+ * piano, e o XP entra na barra da comemoração; fora dela, o botão do som não está na tela, e as
+ * estrelas acendem em silêncio.
  */
 export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
   const [mostrada, mostrar] = useOptimistic(nota);
@@ -39,11 +61,16 @@ export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
   const [resultado, setResultado] = useState<Resultado | null>(null);
   const [salvando, iniciar] = useTransition();
   const nome = useId();
+  const { conclusao, somarANota } = useConclusao();
   const arrastando = useRef(false);
   // Depois de soltar o dedo, o navegador ainda manda um clique, que marcaria o rádio de novo.
   const ignorarCliqueAte = useRef(0);
 
-  function escolher(nova: number) {
+  /** Grava a nota. O que foi tocado (a faixa, o rádio ou o botão) diz quais estrelas acendem. */
+  function escolher(nova: number, tocado: Element) {
+    acenderAsEstrelas(tocado, Math.ceil(nova / 2), conclusao !== null);
+    // Com o teclado, o mouse pode estar parado em cima de outra estrela: vale a escolhida.
+    setPrevia(null);
     setResultado(null);
     iniciar(async () => {
       await gravarNaFicha(async () => {
@@ -54,6 +81,7 @@ export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
           setResultado({ tipo: "falhou", nota: nova });
           return false;
         }
+        if (resposta.xp) somarANota(resposta.xp);
         setResultado({ tipo: "salva", aviso: resposta.xp ? avisoDeXp(resposta.xp.antes, resposta.xp.depois, resposta.xp.conquistas, resposta.xp.quests, resposta.xp.metas) : null });
         return true;
       });
@@ -84,7 +112,7 @@ export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
     const nova = notaNoDedo(evento);
     setPrevia(null);
     ignorarCliqueAte.current = Date.now() + 500;
-    if (nova !== mostrada || resultado?.tipo === "falhou") escolher(nova);
+    if (nova !== mostrada || resultado?.tipo === "falhou") escolher(nova, evento.currentTarget);
   }
 
   function aoCancelar() {
@@ -124,7 +152,7 @@ export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
                   value={opcao}
                   className="dar-nota-radio"
                   checked={(falhou ?? mostrada) === opcao}
-                  onChange={() => escolher(opcao)}
+                  onChange={(evento) => escolher(opcao, evento.currentTarget)}
                 />
                 <span className="sr-only">{textoDaNota(opcao)}</span>
               </label>
@@ -152,7 +180,7 @@ export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
         ) : null}
       </div>
       {falhou !== null && !salvando && (
-        <button type="button" className="botao botao-secundario self-start" onClick={() => escolher(falhou)}>
+        <button type="button" className="botao botao-secundario self-start" onClick={(evento) => escolher(falhou, evento.currentTarget)}>
           Tentar novamente
         </button>
       )}

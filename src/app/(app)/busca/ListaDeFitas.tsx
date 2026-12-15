@@ -1,5 +1,6 @@
 import type { StatusDoItem } from "@/domain/backlog/status";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
+import { vibrar } from "@/lib/vibrar";
 import { LinhaDaFita } from "./LinhaDaFita";
 
 type Props = {
@@ -9,12 +10,9 @@ type Props = {
   aoAdicionar: (resultado: ResultadoDaBusca) => void;
 };
 
-/**
- * Um toque marcante quando um item entra no backlog (QL-03): vibração curta no Android. O
- * iPhone não deixa sites vibrarem, então lá não acontece nada.
- */
+/** Um toque marcante quando um item entra no backlog (QL-03). */
 export function vibrarAoAdicionar() {
-  if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate([10, 40, 18]);
+  vibrar([10, 40, 18]);
 }
 
 /**
