@@ -5,6 +5,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useRef, useState, type MouseEvent } from "react";
 import { consultaDosFiltros, filtrosDoEndereco } from "@/lib/backlog/filtros-no-endereco";
 import { gravacoesDoBacklog } from "@/lib/backlog/gravacoes";
+import { voltaDaFicha } from "@/lib/backlog/volta-da-ficha";
 import { ANCORA_DO_CARD } from "@/lib/inicio/tela";
 
 /** O que o link mostra enquanto espera uma gravação da ficha voltar do servidor. */
@@ -12,7 +13,8 @@ export const SALVANDO_ANTES_DE_VOLTAR = "Salvando antes de voltar…";
 
 /**
  * O "← Backlog" da página do item. O card leva os filtros do Backlog no endereço, e a volta
- * os devolve, ligados como estavam (decisão de 06/12/2026). Só passam os filtros que existem.
+ * os devolve, ligados como estavam (decisão de 06/12/2026), com a lista no mesmo ponto (15/12/2026).
+ * Só passam os filtros que existem.
  * Quem veio do card do Início (`?de=inicio`, QL-08) volta para o Início, com o card na âncora,
  * para o foco voltar a ele (o Início em lista, 14/12/2026).
  */
@@ -26,7 +28,8 @@ export function VoltarAoBacklog() {
 }
 
 export function LinkDoBacklog({ consulta = "" }: { consulta?: string }) {
-  return <LinkDeVolta href={`/backlog${consulta}`} destino="Backlog" />;
+  // Com um ponto para onde voltar, o Backlog rola até ele: o Next não sobe a página antes.
+  return <LinkDeVolta href={`/backlog${consulta}`} destino="Backlog" scroll={!voltaDaFicha.temSaida()} aoVoltar={voltaDaFicha.voltar} />;
 }
 
 /**
@@ -34,7 +37,9 @@ export function LinkDoBacklog({ consulta = "" }: { consulta?: string }) {
  * quando ela termina; se falhar, fica na ficha, que mostra o erro (P3 da revisão integrada,
  * docs/features/ql-04-concluir-e-avaliar.feature). O que abre outra aba segue na hora.
  */
-function LinkDeVolta({ href, destino, scroll }: { href: string; destino: string; scroll?: false }) {
+type PropsDaVolta = { href: string; destino: string; scroll?: boolean; /** A volta começou, nesta mesma aba. */ aoVoltar?: () => void };
+
+function LinkDeVolta({ href, destino, scroll, aoVoltar }: PropsDaVolta) {
   const [esperando, setEsperando] = useState(false);
   // O segundo toque chega antes de a tela mudar: a ref já sabe que está esperando.
   const esperandoAgora = useRef(false);
@@ -44,8 +49,11 @@ function LinkDeVolta({ href, destino, scroll }: { href: string; destino: string;
       evento.preventDefault();
       return;
     }
-    if (!gravacoesDoBacklog.pendente() || evento.button !== 0) return;
-    if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+    if (evento.button !== 0 || evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+    if (!gravacoesDoBacklog.pendente()) {
+      aoVoltar?.();
+      return;
+    }
     evento.preventDefault();
     const link = evento.currentTarget;
     esperandoAgora.current = true;

@@ -6,7 +6,8 @@ import type { FiltrosDoBacklog as Filtros } from "@/domain/backlog/filtros";
 import { STATUS, type StatusDoItem } from "@/domain/backlog/status";
 import type { Midia } from "@/lib/busca/resultado";
 import { proximoFiltro } from "@/lib/busca/tela";
-import { FiltrosDeMidia } from "../busca/PecasDaBusca";
+import { FiltrosDaBusca } from "../busca/PecasDaBusca";
+import { AnosDaFolha, MenuDoAno } from "./EscolherAno";
 
 type Props = {
   filtros: Filtros;
@@ -16,6 +17,8 @@ type Props = {
   contagemPorStatus: Record<StatusDoItem | "todos", number>;
   /** Os anos de "Concluídos em", do mais novo ao mais antigo. */
   anos: readonly number[];
+  /** Quantos itens estão na tela: "3 de 8 itens". */
+  resumo: string;
   /** Só o que mudou: quem guarda os filtros junta com os que já estão ligados. */
   aoMudar: (mudanca: Partial<Filtros>) => void;
 };
@@ -32,14 +35,14 @@ const ROTULOS: Record<StatusDoItem, string> = {
 /**
  * Os filtros do Backlog (QL-04): mídia, status, favoritos e "Concluídos em", que se somam. No
  * computador, o status fica em abas (W-05); no celular, numa folha "Mostrar", com o ano
- * embaixo (celular 05 e decisão de 06/12/2026).
+ * embaixo (celular 05 e decisão de 06/12/2026), e o botão que a abre diz os dois.
  */
-export function FiltrosDoBacklog({ filtros, contagemPorMidia, contagemPorStatus, anos, aoMudar }: Props) {
+export function FiltrosDoBacklog({ filtros, contagemPorMidia, contagemPorStatus, anos, resumo, aoMudar }: Props) {
   const folha = useRef<HTMLDialogElement>(null);
   const [aberta, setAberta] = useState(false);
   const idDoTitulo = useId();
   const mudar = aoMudar;
-  const statusAtual = filtros.status ? ROTULOS[filtros.status] : "Todos os itens";
+  const statusAtual = [filtros.status ? ROTULOS[filtros.status] : "Todos os itens", filtros.ano].filter((parte) => parte !== null).join(" · ");
 
   function abrirFolha() {
     folha.current?.showModal();
@@ -80,26 +83,28 @@ export function FiltrosDoBacklog({ filtros, contagemPorMidia, contagemPorStatus,
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <FiltrosDeMidia
-          contagem={contagemPorMidia}
-          foraDoAr={[]}
-          filtro={filtros.midia}
-          unidade={["item", "itens"]}
-          aoEscolher={(midia) => mudar({ midia: proximoFiltro(filtros.midia, midia) })}
-        />
-        <button
-          type="button"
-          className="filtro-de-midia filtro-de-favoritos"
-          aria-pressed={filtros.soFavoritos}
-          aria-label="Só favoritos"
-          style={{ "--cor-da-midia": "var(--color-ametista)" } as CSSProperties}
-          onClick={() => mudar({ soFavoritos: !filtros.soFavoritos })}
-        >
-          <Icone nome="coracao" tamanho={22} />
-        </button>
-        <CampoDoAno ano={filtros.ano} anos={anos} aoEscolher={(ano) => mudar({ ano })} className="ml-auto hidden md:flex" />
-      </div>
+      <FiltrosDaBusca
+        contagem={contagemPorMidia}
+        foraDoAr={[]}
+        filtro={filtros.midia}
+        unidade={["item", "itens"]}
+        aoEscolher={(midia) => mudar({ midia: midia && proximoFiltro(filtros.midia, midia) })}
+      />
+      {/* Com o nome escrito, para não se confundir com o coração de cada card. */}
+      <button
+        type="button"
+        className="filtro-da-busca filtro-de-favoritos"
+        aria-pressed={filtros.soFavoritos}
+        style={{ "--cor-da-midia": "var(--color-ametista)" } as CSSProperties}
+        onClick={() => mudar({ soFavoritos: !filtros.soFavoritos })}
+      >
+        <Icone nome="coracao" tamanho={18} className="filtro-da-busca-icone" />
+        Só favoritos
+      </button>
+      <MenuDoAno ano={filtros.ano} anos={anos} aoEscolher={(ano) => mudar({ ano })} className="hidden md:block" />
+      <p role="status" className="resumo-do-backlog">
+        {resumo}
+      </p>
 
       {/* A folha do celular. O <dialog> nativo prende o foco, fecha com Esc e devolve o foco
           ao botão que abriu. Tocar fora dela também fecha. */}
@@ -145,32 +150,12 @@ export function FiltrosDoBacklog({ filtros, contagemPorMidia, contagemPorStatus,
               );
             })}
           </ul>
-          <CampoDoAno ano={filtros.ano} anos={anos} aoEscolher={(ano) => mudar({ ano })} className="flex" />
+          <AnosDaFolha ano={filtros.ano} anos={anos} aoEscolher={(ano) => mudar({ ano })} />
           <button type="button" className="botao botao-secundario" onClick={fecharFolha}>
             Fechar
           </button>
         </div>
       </dialog>
     </div>
-  );
-}
-
-type PropsDoAno = { ano: number | null; anos: readonly number[]; aoEscolher: (ano: number | null) => void; className: string };
-
-/** "Concluídos em": qualquer ano ou um dos anos com conclusões (e o do endereço, se for outro). */
-function CampoDoAno({ ano, anos, aoEscolher, className }: PropsDoAno) {
-  const opcoes = ano === null || anos.includes(ano) ? anos : [...anos, ano].sort((a, b) => b - a);
-  return (
-    <label className={`campo-do-ano ${className}`}>
-      Concluídos em
-      <select value={ano ?? ""} onChange={(evento) => aoEscolher(evento.target.value ? Number(evento.target.value) : null)}>
-        <option value="">Qualquer ano</option>
-        {opcoes.map((cada) => (
-          <option key={cada} value={cada}>
-            {cada}
-          </option>
-        ))}
-      </select>
-    </label>
   );
 }

@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
+import { voltaDaFicha } from "@/lib/backlog/volta-da-ficha";
 import { BacklogFiltrado } from "./BacklogFiltrado";
 
 vi.mock("@/lib/backlog/acoes", () => ({ marcarFavoritoDoItem: vi.fn() }));
@@ -57,6 +58,8 @@ function titulosNaTela(): string[] {
 }
 
 afterEach(() => {
+  vi.restoreAllMocks();
+  voltaDaFicha.chegar();
   window.history.replaceState(null, "", "/");
 });
 
@@ -171,23 +174,108 @@ describe("BacklogFiltrado", () => {
     // Act
     abrirEm("/backlog");
 
-    // Assert: o mesmo campo está nas abas do computador e na folha do celular
-    const [campo] = screen.getAllByRole("combobox", { name: "Concluídos em" });
-    expect(within(campo).getAllByRole("option").map((opcao) => opcao.textContent)).toEqual(["Qualquer ano", "2026", "2025"]);
+    // Assert: os mesmos anos no menu do computador e na folha do celular
+    const anos = ["Qualquer ano", "2026", "2025"];
+    fireEvent.click(screen.getByRole("button", { name: "Concluídos em Qualquer ano" }));
+    expect(screen.getAllByRole("option").map((opcao) => opcao.textContent)).toEqual(anos);
+    fireEvent.click(screen.getByRole("button", { name: "Mostrar: Todos os itens" }));
+    const naFolha = within(screen.getByRole("dialog", { name: "Mostrar" })).getByRole("group", { name: "Concluídos em" });
+    expect(within(naFolha).getAllByRole("button").map((opcao) => opcao.textContent)).toEqual(anos);
   });
 
   it("backlogFiltrado_ConcluidosEm2025_MostraSoOQueFoiConcluidoEm2025", () => {
     // Arrange
     const { rerender } = abrirEm("/backlog");
-    const [campo] = screen.getAllByRole("combobox", { name: "Concluídos em" });
+    fireEvent.click(screen.getByRole("button", { name: "Concluídos em Qualquer ano" }));
 
     // Act
-    fireEvent.change(campo, { target: { value: "2025" } });
+    fireEvent.click(screen.getByRole("option", { name: "2025" }));
+    rerender(<BacklogFiltrado itens={ITENS} />);
+
+    // Assert: o menu fecha, e os dois botões, o do computador e o do celular, dizem o ano
+    expect(window.location.search).toBe("?ano=2025");
+    expect(titulosNaTela()).toEqual(["Hades"]);
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Concluídos em 2025" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Mostrar: Todos os itens · 2025" })).toBeInTheDocument();
+  });
+
+  it("backlogFiltrado_MenuDoAnoPeloTeclado_AndaEscolheEFechaComEsc", () => {
+    // Arrange: ao abrir, o foco vai para o escolhido
+    abrirEm("/backlog");
+    const botao = screen.getByRole("button", { name: "Concluídos em Qualquer ano" });
+    fireEvent.keyDown(botao, { key: "ArrowDown" });
+    expect(screen.getByRole("option", { name: "Qualquer ano" })).toHaveFocus();
+
+    // Act, Assert: as setas andam, sem passar do fim
+    const lista = screen.getByRole("listbox", { name: "Concluídos em" });
+    for (const esperado of ["2026", "2025", "2025"]) {
+      fireEvent.keyDown(lista, { key: "ArrowDown" });
+      expect(screen.getByRole("option", { name: esperado })).toHaveFocus();
+    }
+
+    // Esc fecha sem escolher, e o foco volta ao botão
+    fireEvent.keyDown(lista, { key: "Escape" });
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(botao).toHaveFocus();
+    expect(window.location.search).toBe("");
+
+    // Enter escolhe o que tem o foco
+    fireEvent.click(botao);
+    fireEvent.keyDown(screen.getByRole("listbox"), { key: "End" });
+    fireEvent.keyDown(screen.getByRole("listbox"), { key: "Enter" });
+    expect(window.location.search).toBe("?ano=2025");
+  });
+
+  it("backlogFiltrado_ApertarForaDoMenuDoAno_Fecha", () => {
+    // Arrange
+    abrirEm("/backlog");
+    fireEvent.click(screen.getByRole("button", { name: "Concluídos em Qualquer ano" }));
+
+    // Act
+    fireEvent.pointerDown(document.body);
+
+    // Assert
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+  });
+
+  it("backlogFiltrado_AnoNaFolhaDoCelular_FiltraSemFecharAFolha", () => {
+    // Arrange
+    abrirEm("/backlog");
+    fireEvent.click(screen.getByRole("button", { name: "Mostrar: Todos os itens" }));
+    const folha = screen.getByRole("dialog", { name: "Mostrar" });
+
+    // Act
+    fireEvent.click(within(folha).getByRole("button", { name: "2026" }));
+
+    // Assert: dá para escolher também o status
+    expect(window.location.search).toBe("?ano=2026");
+    expect(folha).toHaveAttribute("open");
+  });
+
+  it("backlogFiltrado_Tudo_TiraSoOFiltroDeMidia", () => {
+    // Arrange
+    abrirEm("/backlog?midia=livro&status=concluido");
+
+    // Act
+    fireEvent.click(screen.getByRole("button", { name: "Tudo: 2 itens" }));
+
+    // Assert
+    expect(window.location.search).toBe("?status=concluido");
+  });
+
+  it("backlogFiltrado_LimparFiltros_MostraTudoELevaOFocoAoPrimeiroFiltro", () => {
+    // Arrange
+    const { rerender } = abrirEm("/backlog?midia=livro&status=quero&ano=2026&favoritos=1");
+
+    // Act
+    fireEvent.click(screen.getByRole("button", { name: "Limpar filtros" }));
     rerender(<BacklogFiltrado itens={ITENS} />);
 
     // Assert
-    expect(window.location.search).toBe("?ano=2025");
-    expect(titulosNaTela()).toEqual(["Hades"]);
+    expect(window.location.search).toBe("");
+    expect(titulosNaTela()).toEqual(["Duna", "O Hobbit", "Hades"]);
+    expect(screen.getByRole("button", { name: "Tudo: 3 itens" })).toHaveFocus();
   });
 
   it("backlogFiltrado_CombinacaoSemNenhumItem_DizQueNaoHaNada", () => {
@@ -214,6 +302,69 @@ describe("BacklogFiltrado", () => {
 
     // Assert
     expect(screen.getByRole("link", { name: /^Duna, livro/ })).toHaveAttribute("href", "/backlog/ol-1?midia=livro&favoritos=1");
+  });
+
+  it("backlogFiltrado_VoltaDaFicha_DevolveARolagemEOFocoDoCard", () => {
+    // Arrange: a 240 px do alto, a pessoa abre O Hobbit e volta
+    window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+    vi.spyOn(window, "scrollY", "get").mockReturnValue(240);
+    const { unmount } = abrirEm("/backlog");
+    fireEvent.click(screen.getByRole("link", { name: /^O Hobbit/ }));
+    unmount();
+    voltaDaFicha.voltar();
+
+    // Act
+    abrirEm("/backlog");
+
+    // Assert: no jsdom, todo card fica a 0 px do alto da página
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 240);
+    expect(screen.getByRole("link", { name: /^O Hobbit/ })).toHaveFocus();
+  });
+
+  it("backlogFiltrado_VoltarDoNavegador_TambemDevolveOPonto", () => {
+    // Arrange: a mesma entrada do histórico, com a marca de onde a pessoa saiu
+    window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+    vi.spyOn(window, "scrollY", "get").mockReturnValue(240);
+    const { unmount } = abrirEm("/backlog");
+    fireEvent.click(screen.getByRole("link", { name: /^O Hobbit/ }));
+    unmount();
+
+    // Act
+    render(<BacklogFiltrado itens={ITENS} />);
+
+    // Assert
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 240);
+    expect(screen.getByRole("link", { name: /^O Hobbit/ })).toHaveFocus();
+  });
+
+  it("backlogFiltrado_VoltaComAObraForaDoFiltro_FocoNaQueFicouNoLugar", () => {
+    // Arrange
+    window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+    const { unmount } = abrirEm("/backlog?midia=livro");
+    fireEvent.click(screen.getByRole("link", { name: /^O Hobbit/ }));
+    unmount();
+    voltaDaFicha.voltar();
+
+    // Act: O Hobbit era o segundo e o último, e saiu da lista
+    abrirEm("/backlog?midia=livro", [DUNA, HADES]);
+
+    // Assert
+    expect(screen.getByRole("link", { name: /^Duna/ })).toHaveFocus();
+  });
+
+  it("backlogFiltrado_ChegarPelaBarraDoApp_ComecaDoAlto", () => {
+    // Arrange: saiu para a ficha, e de lá foi embora por outro caminho
+    window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+    const { unmount } = abrirEm("/backlog");
+    fireEvent.click(screen.getByRole("link", { name: /^O Hobbit/ }));
+    unmount();
+
+    // Act
+    abrirEm("/backlog");
+
+    // Assert
+    expect(window.scrollTo).not.toHaveBeenCalled();
+    expect(document.body).toHaveFocus();
   });
 
   it("backlogFiltrado_BacklogVazio_ConvidaABuscarSemMostrarOsFiltros", () => {

@@ -123,13 +123,13 @@ As cores das telas são Início `#FF4D3D`, Backlog `#FF5CC0`, Busca `#2FE3EE`, Q
 
 O Quest Log é um projeto da Astralyze, a empresa do Renato. Desde 04/12/2026, a logo da Astralyze é o selo redondo "ASTRALYZE · SINCE 2026", com a estrela cadente e o rastro em vermelho, laranja, amarelo e verde-água (a fonte de verdade é o brand book "Astralyze — Brand book", no canvas). No app, ela aparece como assinatura, só na página de entrar (desde 05/12/2026): a versão simplificada do selo, sem o anel e com "ASTRALYZE" pequeno embaixo, que fica mais reconhecível em 40 px (`public/astralyze.png`), e "Um projeto **Astralyze**" ao lado. O selo é decorativo para o leitor de tela, porque o nome já está no texto.
 
-### Capa VHS
+### A capa
 
-Desde 04/12/2026, a capa VHS do Backlog é um estojo com a lombada na cor da mídia e a arte, iluminado como uma capa de papelão sob uma lâmpada (a opção B, escolhida pelo Renato): luz quente vindo de cima, os cantos mais escuros e nenhum reflexo. A lombada recebe a mesma luz. Não há linhas de CRT na capa.
+Desde 15/12/2026, a capa é só a arte, com os cantos arredondados (8 px no computador e 6 px no celular) e o brilho da cor da mídia embaixo. O Renato pediu o visual mais limpo: saíram a lombada, as bordas do estojo e o selo no canto, porque o símbolo da mídia já está no texto do card. Ficou a luz de 04/12/2026, a de uma lâmpada em cima da capa (a opção B, escolhida por ele): quente, vindo do alto, com os cantos mais escuros e nenhum reflexo.
 
-- **Movimento:** com o mouse em cima (computador) ou o dedo encostado (celular), a capa sobe 3 px e inclina um pouco, e a luz fica mais forte, como se ela chegasse perto da lâmpada. Nada sai de dentro do estojo.
-- **Computador:** uma grade de capas, com o selo da mídia no canto de cima e o título e o status embaixo.
-- **Celular:** uma lista, com o estojo de 76 px à esquerda e, à direita, o título, a mídia com o ano (com o símbolo) e o status na cor da mídia. Sem o selo, porque o símbolo já está ao lado do ano.
+- **Movimento:** com o mouse em cima (computador) ou o dedo encostado (celular), a capa sobe 3 px e inclina um pouco, e a luz fica mais forte, como se ela chegasse perto da lâmpada.
+- **Computador:** uma grade de capas, com o título e o status, com o símbolo da mídia, embaixo.
+- **Celular:** uma lista, com a capa de 76 px à esquerda e, à direita, o título, a mídia com o ano (com o símbolo) e o status na cor da mídia.
 
 ### Troca de tela
 

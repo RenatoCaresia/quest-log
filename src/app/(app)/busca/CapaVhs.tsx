@@ -2,31 +2,22 @@ import { IconeDaMidia } from "@/components/IconeDaMidia";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
 
 /**
- * A capa de fita VHS, no desenho novo (04/12/2026): o estojo com a arte limpa, sem texto em
- * cima, a lombada na cor da mídia e um selo com o ícone dela (só no computador). A capa tem
- * a luz de um estojo de papelão sob uma lâmpada, feita no CSS. É só o desenho: quem usa põe
- * o título e a mídia no texto ao lado ou embaixo. A cor vem de --cor-da-midia, no elemento
- * de fora.
+ * A capa de uma mídia: só a arte, com a luz de uma lâmpada em cima, feita no CSS. Desde
+ * 15/12/2026, sem a lombada, as bordas e o selo da fita VHS. É só o desenho: quem usa põe o
+ * título e a mídia, com o símbolo, no texto ao lado ou embaixo. A cor vem de --cor-da-midia, no
+ * elemento de fora.
  */
 export function CapaVhs({ resultado }: { resultado: Pick<ResultadoDaBusca, "midia" | "capa"> }) {
   return (
     <span aria-hidden="true" className="capa-vhs">
-      <span className="capa-vhs-estojo">
-        <span className="capa-vhs-lombada" />
-        <span className="capa-vhs-arte">
-          {resultado.capa ? (
-            // As fontes já mandam a capa pronta. Passar pelo otimizador de imagens do Next só
-            // gastaria a cota da Vercel a cada visita.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={resultado.capa} alt="" loading="lazy" decoding="async" draggable={false} />
-          ) : (
-            <IconeDaMidia midia={resultado.midia} tamanho={34} />
-          )}
-        </span>
-        <span className="capa-vhs-selo">
-          <IconeDaMidia midia={resultado.midia} tamanho={18} />
-        </span>
-      </span>
+      {resultado.capa ? (
+        // As fontes já mandam a capa pronta. Passar pelo otimizador de imagens do Next só
+        // gastaria a cota da Vercel a cada visita.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={resultado.capa} alt="" loading="lazy" decoding="async" draggable={false} />
+      ) : (
+        <IconeDaMidia midia={resultado.midia} tamanho={34} />
+      )}
     </span>
   );
 }

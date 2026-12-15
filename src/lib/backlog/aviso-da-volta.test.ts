@@ -1,12 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  ENDERECO_DOS_CONCLUIDOS,
-  esquecerConcluido,
-  guardarConcluido,
-  textoDoAvisoDaVolta,
-  tirarConcluido,
-  type Guarda,
-} from "./aviso-da-volta";
+import { avisoDaVolta, guardarMudanca, tirarMudanca, type Guarda, type MudancaDeStatus } from "./aviso-da-volta";
 
 /** Uma sessão de navegador de mentira, só com o que o aviso usa. */
 function sessao(): Guarda & { valores: Map<string, string> } {
@@ -19,92 +12,68 @@ function sessao(): Guarda & { valores: Map<string, string> } {
   };
 }
 
-const MATRIX = { id: "tmdb-filme-603", titulo: "Matrix" };
-const DUNA = { id: "ol-OL893414W", titulo: "Duna" };
+const MATRIX: MudancaDeStatus = { titulo: "Matrix", status: "concluido" };
+const DUNA: MudancaDeStatus = { titulo: "Duna", status: "pausado" };
 
 describe("o aviso da volta", () => {
-  it("tirarConcluido_DepoisDeGuardar_DevolveOTitulo", () => {
+  it("tirarMudanca_DepoisDeGuardar_DevolveOTitulo", () => {
     // Arrange
     const guarda = sessao();
-    guardarConcluido(MATRIX, guarda);
+    guardarMudanca(MATRIX, guarda);
 
     // Act
-    const concluido = tirarConcluido(guarda);
+    const mudanca = tirarMudanca(guarda);
 
     // Assert
-    expect(concluido).toEqual(MATRIX);
+    expect(mudanca).toEqual(MATRIX);
   });
 
-  it("tirarConcluido_DuasVezes_ASegundaNaoTemNada", () => {
+  it("tirarMudanca_DuasVezes_ASegundaNaoTemNada", () => {
     // Arrange: o aviso aparece uma vez só.
     const guarda = sessao();
-    guardarConcluido(MATRIX, guarda);
-    tirarConcluido(guarda);
+    guardarMudanca(MATRIX, guarda);
+    tirarMudanca(guarda);
 
     // Act
-    const deNovo = tirarConcluido(guarda);
+    const deNovo = tirarMudanca(guarda);
 
     // Assert
     expect(deNovo).toBeNull();
     expect(guarda.valores.size).toBe(0);
   });
 
-  it("tirarConcluido_SemNadaGuardado_Nada", () => {
+  it("tirarMudanca_SemNadaGuardado_Nada", () => {
     // Arrange, Act
-    const concluido = tirarConcluido(sessao());
+    const mudanca = tirarMudanca(sessao());
 
     // Assert
-    expect(concluido).toBeNull();
+    expect(mudanca).toBeNull();
   });
 
-  it("guardarConcluido_OutroTitulo_FicaSoOUltimo", () => {
+  it("guardarMudanca_OutroTitulo_FicaSoOUltimo", () => {
     // Arrange
     const guarda = sessao();
-    guardarConcluido(MATRIX, guarda);
+    guardarMudanca(MATRIX, guarda);
 
     // Act
-    guardarConcluido(DUNA, guarda);
+    guardarMudanca(DUNA, guarda);
 
     // Assert
-    expect(tirarConcluido(guarda)).toEqual(DUNA);
+    expect(tirarMudanca(guarda)).toEqual(DUNA);
   });
 
-  it("esquecerConcluido_OMesmoTitulo_NaoHaMaisAviso", () => {
-    // Arrange: a conclusão foi desfeita antes da volta.
-    const guarda = sessao();
-    guardarConcluido(MATRIX, guarda);
-
-    // Act
-    esquecerConcluido(MATRIX.id, guarda);
-
-    // Assert
-    expect(tirarConcluido(guarda)).toBeNull();
-  });
-
-  it("esquecerConcluido_OutroTitulo_OAvisoContinua", () => {
-    // Arrange
-    const guarda = sessao();
-    guardarConcluido(MATRIX, guarda);
-
-    // Act
-    esquecerConcluido(DUNA.id, guarda);
-
-    // Assert
-    expect(tirarConcluido(guarda)).toEqual(MATRIX);
-  });
-
-  it.each(["não é JSON", "null", "42", '{"id":"tmdb-filme-603"}', '{"id":603,"titulo":"Matrix"}'])(
-    "tirarConcluido_ValorEstranho_%s_Nada",
+  it.each(["não é JSON", "null", "42", '{"titulo":"Matrix"}', '{"titulo":603,"status":"concluido"}', '{"titulo":"Matrix","status":"visto"}'])(
+    "tirarMudanca_ValorEstranho_%s_Nada",
     (valor) => {
       // Arrange
       const guarda = sessao();
-      guarda.valores.set("quest-log:concluido-agora", valor);
+      guarda.valores.set("quest-log:mudou-de-status", valor);
 
       // Act
-      const concluido = tirarConcluido(guarda);
+      const mudanca = tirarMudanca(guarda);
 
       // Assert
-      expect(concluido).toBeNull();
+      expect(mudanca).toBeNull();
     },
   );
 
@@ -123,33 +92,39 @@ describe("o aviso da volta", () => {
     };
 
     // Act
-    const guardar = () => guardarConcluido(MATRIX, bloqueada);
-    const esquecer = () => esquecerConcluido(MATRIX.id, bloqueada);
+    const guardar = () => guardarMudanca(MATRIX, bloqueada);
 
     // Assert
     expect(guardar).not.toThrow();
-    expect(esquecer).not.toThrow();
-    expect(tirarConcluido(bloqueada)).toBeNull();
+    expect(tirarMudanca(bloqueada)).toBeNull();
   });
 
   it("guardarETirar_SemSessao_NadaQuebra", () => {
     // Arrange, Act: no servidor, não há sessão.
-    guardarConcluido(MATRIX, null);
+    guardarMudanca(MATRIX, null);
 
     // Assert
-    expect(tirarConcluido(null)).toBeNull();
+    expect(tirarMudanca(null)).toBeNull();
   });
 
-  it("textoDoAvisoDaVolta_Matrix_FoiParaConcluidos", () => {
-    // Arrange, Act
-    const texto = textoDoAvisoDaVolta("Matrix");
+  // Concluir avisa sempre; os outros, só quando a obra saiu do filtro de status (15/12/2026).
+  it.each([
+    ["concluido", null, "Matrix foi para Concluídos"],
+    ["concluido", "em_andamento", "Matrix foi para Concluídos"],
+    ["concluido", "concluido", "Matrix foi para Concluídos"],
+    ["pausado", "em_andamento", "Matrix foi para Pausados"],
+    ["pausado", "pausado", null],
+    ["pausado", null, null],
+    ["abandonado", "quero", "Matrix foi para Abandonados"],
+    ["quero", "abandonado", "Matrix foi para Quero"],
+    ["em_andamento", "quero", "Matrix foi para Em andamento"],
+    ["em_andamento", "em_andamento", null],
+  ] as const)("avisoDaVolta_Para_%s_ComOFiltro_%s_%s", (status, filtro, esperado) => {
+    // Act
+    const aviso = avisoDaVolta({ titulo: "Matrix", status }, filtro);
 
     // Assert
-    expect(texto).toBe("Matrix foi para Concluídos");
-  });
-
-  it("ENDERECO_DOS_CONCLUIDOS_OBacklogFiltradoPorConcluido", () => {
-    // Assert
-    expect(ENDERECO_DOS_CONCLUIDOS).toBe("/backlog?status=concluido");
+    expect(aviso?.texto ?? null).toBe(esperado);
+    if (aviso) expect(aviso.href).toBe(`/backlog?status=${status}`);
   });
 });

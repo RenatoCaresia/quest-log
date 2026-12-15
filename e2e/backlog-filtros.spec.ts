@@ -22,15 +22,16 @@ async function escolherStatus(page: Page, status: string, quantos: number) {
   }
 }
 
-/** Escolhe o ano de "Concluídos em": na linha dos filtros no computador, na folha no celular. */
+/** Escolhe o ano de "Concluídos em": no menu da linha dos filtros no computador, na folha no celular. */
 async function escolherAno(page: Page, ano: string) {
   if (noCelular()) {
     await page.getByRole("button", { name: /^Mostrar: / }).click();
     const folha = page.getByRole("dialog", { name: "Mostrar" });
-    await folha.getByRole("combobox", { name: "Concluídos em" }).selectOption(ano);
+    await folha.getByRole("group", { name: "Concluídos em" }).getByRole("button", { name: ano }).click();
     await folha.getByRole("button", { name: "Fechar" }).click();
   } else {
-    await page.getByRole("combobox", { name: "Concluídos em" }).selectOption(ano);
+    await page.getByRole("button", { name: /^Concluídos em / }).click();
+    await page.getByRole("listbox", { name: "Concluídos em" }).getByRole("option", { name: ano }).click();
   }
 }
 
@@ -84,8 +85,16 @@ test("backlog: os filtros de mídia, status, favoritos e ano se combinam e volta
     expect(axe.violations.map((violacao) => violacao.id)).toEqual([]);
   });
 
+  await test.step("Limpar filtros mostra tudo de novo", async () => {
+    await page.getByRole("button", { name: "Limpar filtros" }).click();
+    await expect(page).toHaveURL(/\/backlog$/);
+    await expect(cards(page)).toHaveCount(2);
+    await expect(page.getByRole("button", { name: "Tudo: 2 itens" })).toBeFocused();
+  });
+
   await test.step("só favoritos, sem os outros filtros, mostra o Hades", async () => {
-    await page.goto("/backlog?favoritos=1");
+    await page.getByRole("button", { name: "Só favoritos" }).click();
+    await expect(page).toHaveURL(/\/backlog\?favoritos=1$/);
     await expect(cards(page)).toHaveCount(1);
     await expect(page.getByRole("link", { name: /^Hades, jogo/ })).toBeVisible();
   });

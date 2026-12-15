@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Activity, StrictMode, type ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AvisoDaVolta, LembrarConclusao } from "./AvisoDaVolta";
+import { AvisoDaVolta, LembrarMudanca } from "./AvisoDaVolta";
 
 vi.mock("next/link", () => ({
   default: ({ href, children, ...resto }: ComponentProps<"a"> & { href: string }) => (
@@ -11,8 +11,8 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-const CHAVE = "quest-log:concluido-agora";
-const MATRIX = { id: "tmdb-filme-603", titulo: "Matrix" };
+const CHAVE = "quest-log:mudou-de-status";
+const MATRIX = { titulo: "Matrix", status: "concluido" };
 const guardado = () => window.sessionStorage.getItem(CHAVE);
 /** Deixa passar o resto da passada do React: duas visitas não acontecem na mesma. */
 const umInstante = () => new Promise((pronto) => setTimeout(pronto));
@@ -26,65 +26,68 @@ function NaPagina({ modo }: { modo: "visible" | "hidden" }) {
   );
 }
 
-afterEach(() => window.sessionStorage.clear());
+afterEach(() => {
+  window.sessionStorage.clear();
+  window.history.replaceState(null, "", "/");
+});
 
-describe("LembrarConclusao", () => {
-  it("LembrarConclusao_EmAndamentoParaConcluido_GuardaOTitulo", () => {
+describe("LembrarMudanca", () => {
+  it("LembrarMudanca_EmAndamentoParaConcluido_GuardaOTitulo", () => {
     // Arrange
-    const { rerender } = render(<LembrarConclusao {...MATRIX} status="em_andamento" />);
+    const { rerender } = render(<LembrarMudanca titulo="Matrix" status="em_andamento" />);
 
     // Act: o servidor confirmou a conclusão, e a ficha recebe o status novo.
-    rerender(<LembrarConclusao {...MATRIX} status="concluido" />);
+    rerender(<LembrarMudanca titulo="Matrix" status="concluido" />);
 
     // Assert
     expect(JSON.parse(guardado()!)).toEqual(MATRIX);
   });
 
-  it("LembrarConclusao_DeQueroParaConcluido_TambemGuarda", () => {
+  it("LembrarMudanca_DeQueroParaConcluido_TambemGuarda", () => {
     // Arrange: concluir pela lista de status, sem passar por Assistindo.
-    const { rerender } = render(<LembrarConclusao {...MATRIX} status="quero" />);
+    const { rerender } = render(<LembrarMudanca titulo="Matrix" status="quero" />);
 
     // Act
-    rerender(<LembrarConclusao {...MATRIX} status="concluido" />);
+    rerender(<LembrarMudanca titulo="Matrix" status="concluido" />);
 
     // Assert
     expect(JSON.parse(guardado()!)).toEqual(MATRIX);
   });
 
-  it("LembrarConclusao_FichaQueJaAbreConcluida_NaoGuarda", () => {
+  it("LembrarMudanca_FichaQueJaAbreConcluida_NaoGuarda", () => {
     // Arrange, Act: abrir a ficha de um título concluído antes não é concluir agora.
-    render(<LembrarConclusao {...MATRIX} status="concluido" />);
+    render(<LembrarMudanca titulo="Matrix" status="concluido" />);
 
     // Assert
     expect(guardado()).toBeNull();
   });
 
-  it("LembrarConclusao_OutraMudanca_NaoGuarda", () => {
+  it("LembrarMudanca_OutroStatus_GuardaOStatusNovo", () => {
     // Arrange
-    const { rerender } = render(<LembrarConclusao {...MATRIX} status="quero" />);
+    const { rerender } = render(<LembrarMudanca titulo="Matrix" status="quero" />);
 
     // Act
-    rerender(<LembrarConclusao {...MATRIX} status="em_andamento" />);
+    rerender(<LembrarMudanca titulo="Matrix" status="em_andamento" />);
 
     // Assert
-    expect(guardado()).toBeNull();
+    expect(JSON.parse(guardado()!)).toEqual({ titulo: "Matrix", status: "em_andamento" });
   });
 
-  it("LembrarConclusao_DesfazerAConclusaoAntesDaVolta_Esquece", () => {
+  it("LembrarMudanca_DesfazerAConclusaoAntesDaVolta_NaoDizQueFoiParaConcluidos", () => {
     // Arrange
-    const { rerender } = render(<LembrarConclusao {...MATRIX} status="em_andamento" />);
-    rerender(<LembrarConclusao {...MATRIX} status="concluido" />);
+    const { rerender } = render(<LembrarMudanca titulo="Matrix" status="em_andamento" />);
+    rerender(<LembrarMudanca titulo="Matrix" status="concluido" />);
 
     // Act: "Desmarcar conclusão" volta para Assistindo.
-    rerender(<LembrarConclusao {...MATRIX} status="em_andamento" />);
+    rerender(<LembrarMudanca titulo="Matrix" status="em_andamento" />);
 
     // Assert
-    expect(guardado()).toBeNull();
+    expect(JSON.parse(guardado()!)).toEqual({ titulo: "Matrix", status: "em_andamento" });
   });
 
-  it("LembrarConclusao_NaoMostraNada", () => {
+  it("LembrarMudanca_NaoMostraNada", () => {
     // Arrange, Act
-    const { container } = render(<LembrarConclusao {...MATRIX} status="concluido" />);
+    const { container } = render(<LembrarMudanca titulo="Matrix" status="concluido" />);
 
     // Assert
     expect(container).toBeEmptyDOMElement();
@@ -167,6 +170,31 @@ describe("AvisoDaVolta", () => {
     render(<AvisoDaVolta />);
 
     // Assert: a região existe vazia, para o leitor de tela anunciar quando o aviso entra.
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+
+  it("AvisoDaVolta_ObraQueSaiuDoFiltro_DizParaOndeElaFoi", () => {
+    // Arrange: aberto pelo filtro Em andamento, Matrix foi pausado
+    window.history.replaceState(null, "", "/backlog?status=em_andamento");
+    window.sessionStorage.setItem(CHAVE, JSON.stringify({ titulo: "Matrix", status: "pausado" }));
+
+    // Act
+    render(<AvisoDaVolta />);
+
+    // Assert
+    expect(screen.getByRole("status")).toHaveTextContent("Matrix foi para Pausados");
+    expect(screen.getByRole("link", { name: "Ver nos pausados" })).toHaveAttribute("href", "/backlog?status=pausado");
+  });
+
+  it("AvisoDaVolta_FecharOAviso_OAvisoSai", () => {
+    // Arrange
+    window.sessionStorage.setItem(CHAVE, JSON.stringify(MATRIX));
+    render(<AvisoDaVolta />);
+
+    // Act
+    fireEvent.click(screen.getByRole("button", { name: "Fechar o aviso" }));
+
+    // Assert
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 

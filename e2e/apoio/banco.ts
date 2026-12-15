@@ -29,3 +29,17 @@ export function tornarRetroativas(email: string) {
      where usuario_id = (select id from auth.users where email = '${email}');
   `);
 }
+
+/**
+ * Enche o Backlog de uma conta com filmes em andamento ("Filme 01", "Filme 02"…), para a lista
+ * rolar. Pela tela, um por um, levaria minutos. O "Filme 01" é o mais recente, então vem primeiro.
+ */
+export function encherOBacklog(email: string, quantos: number) {
+  if (!/^[\w.+-]+@[\w.-]+$/.test(email)) throw new Error(`e-mail inesperado: ${email}`);
+  noBancoLocal(`
+    insert into public.itens_do_backlog (usuario_id, id_na_fonte, midia, titulo, ano, status, adicionado_em)
+    select u.id, 'tmdb-filme-' || (900000 + n), 'filme', 'Filme ' || lpad(n::text, 2, '0'), 2020, 'em_andamento', now() - n * interval '1 hour'
+      from auth.users u, generate_series(1, ${Math.trunc(quantos)}) n
+     where u.email = '${email}';
+  `);
+}

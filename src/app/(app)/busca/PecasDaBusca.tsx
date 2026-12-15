@@ -69,10 +69,13 @@ export function FiltrosDeMidia({ contagem, foraDoAr, filtro, aoEscolher, unidade
   );
 }
 
-type PropsDosFiltrosDaBusca = Omit<PropsDosFiltros, "aoEscolher" | "unidade"> & { aoEscolher: (filtro: Midia | null) => void };
+type PropsDosFiltrosDaBusca = Omit<PropsDosFiltros, "aoEscolher"> & { aoEscolher: (filtro: Midia | null) => void };
 
-/** Os filtros da página da Busca, com o "Tudo" (15/12/2026). No celular, só o ícone e o número. */
-export function FiltrosDaBusca({ contagem, foraDoAr, filtro, aoEscolher }: PropsDosFiltrosDaBusca) {
+/**
+ * Os filtros da página da Busca e do Backlog, com o "Tudo" (15/12/2026). No celular, só o ícone e o
+ * número. A mídia sem nenhum item fica desligada, menos a escolhida, que sempre dá para desmarcar.
+ */
+export function FiltrosDaBusca({ contagem, foraDoAr, filtro, aoEscolher, unidade }: PropsDosFiltrosDaBusca) {
   const total = MIDIAS.reduce((soma, midia) => soma + contagem[midia], 0);
   return (
     <div role="group" aria-label="Filtrar por mídia" className="filtros-da-busca">
@@ -82,7 +85,7 @@ export function FiltrosDaBusca({ contagem, foraDoAr, filtro, aoEscolher }: Props
         aria-pressed={filtro === null}
         onClick={() => aoEscolher(null)}
       >
-        <span className="sr-only">{`Tudo: ${quantosResultados(total)}`}</span>
+        <span className="sr-only">{`Tudo: ${quantosResultados(total, unidade)}`}</span>
         <span aria-hidden="true">Tudo</span>
         <span aria-hidden="true" className="filtro-da-busca-numero">
           {total}
@@ -96,12 +99,12 @@ export function FiltrosDaBusca({ contagem, foraDoAr, filtro, aoEscolher }: Props
             type="button"
             className="filtro-da-busca"
             aria-pressed={filtro === midia}
-            disabled={fora || contagem[midia] === 0}
+            disabled={fora || (contagem[midia] === 0 && filtro !== midia)}
             style={{ "--cor-da-midia": INFO_DAS_MIDIAS[midia].cor } as CSSProperties}
             onClick={() => aoEscolher(midia)}
           >
             <IconeDaMidia midia={midia} tamanho={20} className="filtro-da-busca-icone" />
-            <span className="sr-only">{rotuloDoFiltro(midia, contagem[midia], fora)}</span>
+            <span className="sr-only">{rotuloDoFiltro(midia, contagem[midia], fora, unidade)}</span>
             <span aria-hidden="true" className="filtro-da-busca-nome">
               {nomesDaFileira(midia).titulo}
             </span>

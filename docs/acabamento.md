@@ -32,6 +32,8 @@ Para desenhar e prototipar no celular antes de codar.
 
 ## Busca e Backlog: escolher a obra certa e voltar ao mesmo ponto (ideia do Renato, 08/12/2026)
 
+**Feito em 15/12/2026:** os filtros do Backlog, a lista vazia e a volta da ficha ([QL-04](backlog/QL-04.md)). Falta a parte dos cards, que segue com o item abaixo, "O card do Backlog: antes e depois".
+
 Duas tarefas: escolher a obra certa entre resultados parecidos e voltar ao mesmo ponto da estante depois de abrir uma ficha.
 
 Na fileira de filtros do Backlog, sem perder os ícones e os contadores:
