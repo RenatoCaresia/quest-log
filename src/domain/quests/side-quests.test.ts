@@ -3,6 +3,7 @@ import type { StatusDoItem } from "@/domain/backlog/status";
 import type { Midia } from "@/lib/busca/resultado";
 import {
   andamentoDaQuest,
+  diasQueFaltam,
   problemaDaNovaQuest,
   recompensaDaNovaQuest,
   ultimoDiaDeUmaNovaQuest,
@@ -409,5 +410,15 @@ describe("xpQueAQuestPerde", () => {
 
     // Assert
     expect(perde).toBe(esperado);
+  });
+});
+
+describe("diasQueFaltam", () => {
+  it("diasQueFaltam_De10DeDezembroA8DeJaneiro_29SemContarHoje", () => {
+    // Act
+    const dias = diasQueFaltam(HOJE, "2027-01-08");
+
+    // Assert
+    expect(dias).toBe(29);
   });
 });
