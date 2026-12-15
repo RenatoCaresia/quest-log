@@ -35,3 +35,7 @@ Junto veio um princípio para o app todo: cada ação tem uma resposta na tela, 
 3. O bug da URL do Supabase na prévia vira teste: a configuração recusa uma URL que não seja da API.
 4. Ideia nova vira issue com o label `ideia`, e o planejamento reserva um tempo para elas.
 5. Rotina depois de cada merge: `git switch main`, `git pull` e, só para branches que existem no computador, `git branch -d <branch>`.
+
+## Revisão e retrospectiva
+
+A Sprint 2 não teve uma revisão própria: as Sprints 2 a 5 correram em fluxo contínuo. A retrospectiva das quatro está em [sprint-5.md](sprint-5.md#retrospectiva-das-sprints-2-a-5).
