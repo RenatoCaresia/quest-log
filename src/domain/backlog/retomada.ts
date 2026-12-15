@@ -9,5 +9,5 @@ export type ItemDaRetomada = { id: string; statusDesde: string };
  */
 export function ordemDaRetomada<T extends ItemDaRetomada>(itens: readonly T[], ultimosAvancos: Readonly<Record<string, string>>): T[] {
   void ultimosAvancos;
-  return [...itens];
+  return [...itens].sort((um, outro) => Date.parse(outro.statusDesde) - Date.parse(um.statusDesde));
 }
