@@ -144,6 +144,7 @@ Rode o que a mudança toca antes de subir. O CI confere tudo de novo em cada PR.
 - **Sprint 5, em andamento:**
   - **QL-08 (Início e Perfil):** concluída em 14/12/2026, em cinco PRs: a primeira fatia do Início (#108), os cenários do resto (#147), os números do Perfil no domínio e no banco, com as páginas e os episódios desde sempre como a soma dos anos (#148), a tela do Perfil (#149) e, no Início, as quests e as metas ativas e a faixa de resumo.
   - **QL-09 (card de story):** concluída em 14/12/2026, em três PRs: o Gherkin (#151), o card gerado no servidor, sem XP, nível nem conquista (#152), e o botão na ficha do concluído, com o menu do aparelho no celular e o download no computador.
+- **Revisão integrada das jornadas novas** (Progredir, Acompanhar e Compartilhar), feita em 14/12/2026 (`docs/revisao-integrada.md`). O único ajuste, o item concluído no celular com o resultado e o botão do card na coluna estreita, foi corrigido no mesmo dia: tudo o que vem depois do status desce para baixo da capa.
 - **Rodadas de acabamento:** as ideias de design em `docs/acabamento.md`. A revisão integrada fecha a rodada da Busca e do Backlog com a tarefa Encontrar.
 - **Depois do MVP:** as ideias das issues #54 a #67 e a #112 (escolher a edição de um livro).
 - **Pendências antigas:**
