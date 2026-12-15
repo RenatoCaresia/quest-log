@@ -6,7 +6,7 @@ import type { CartaoDaQuest } from "@/lib/quests/tela";
 import type { AnoDasMetas } from "@/lib/quests/tela-das-metas";
 
 /** Uma quest ou uma meta ativa no Início, com o que a tela de Quests mostra dela. */
-export type QuestNoInicio = Pick<CartaoDaQuest, "id" | "titulo" | "placar" | "fracao" | "prazo" | "recompensa" | "andamentoFalado"> & {
+export type QuestNoInicio = Pick<CartaoDaQuest, "id" | "titulo" | "placar" | "fracao" | "prazo" | "ate" | "recompensa" | "andamentoFalado"> & {
   /** A mídia da cor da barra; null na quest de qualquer mídia. */
   midia: Midia | null;
 };
@@ -21,7 +21,7 @@ export function questsNoInicio(ativas: readonly CartaoDaQuest[], anos: readonly 
     lugar.meta !== null && lugar.meta.estado === "ativa" ? [lugar.meta] : [],
   );
   return [...ativas.filter((quest) => quest.estado === "ativa"), ...metas].map(
-    ({ id, titulo, midia, placar, fracao, prazo, recompensa, andamentoFalado }) => ({ id, titulo, midia, placar, fracao, prazo, recompensa, andamentoFalado }),
+    ({ id, titulo, midia, placar, fracao, prazo, ate, recompensa, andamentoFalado }) => ({ id, titulo, midia, placar, fracao, prazo, ate, recompensa, andamentoFalado }),
   );
 }
 

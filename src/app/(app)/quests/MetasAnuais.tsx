@@ -83,6 +83,7 @@ function Cartao({ meta, ano }: { meta: CartaoDaMeta; ano: number }) {
       <div aria-hidden="true" className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-item text-texto-2">
         <span>{meta.prazo}</span>
         <span className="recompensa-da-quest">{meta.recompensa}</span>
+        {meta.ate && <span className="basis-full">{meta.ate}</span>}
       </div>
       {(meta.paginas || meta.estado === "ativa") && (
         <div className="acoes-da-quest">

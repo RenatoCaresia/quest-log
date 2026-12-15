@@ -85,6 +85,8 @@ export type CartaoDaMeta = {
   /** Quanto da barra está cheio, de 0 a 1: cheia na completada, mesmo em "31 / 30". */
   fracao: number;
   prazo: string;
+  /** Só na ativa, embaixo da contagem: "até 31 de dezembro". */
+  ate: string | null;
   recompensa: string;
   /** Só na meta de livros: "1.830 páginas lidas" no ano dela. */
   paginas: string | null;
@@ -149,6 +151,7 @@ function cartao(meta: MetaDeQuemEntrou, paginasNoAno: number, relogio: Relogio):
     placar: `${atual} / ${pedidos}`,
     fracao: Math.min(atual / pedidos, 1),
     paginas,
+    ate: null,
   };
   const comPaginas = paginas === null ? "" : `, ${paginas}`;
   // O último dia é 31 de dezembro, o que acaba no instante do fim do ano.
@@ -176,6 +179,7 @@ function cartao(meta: MetaDeQuemEntrou, paginasNoAno: number, relogio: Relogio):
   return {
     ...base,
     prazo: prazo.escrito,
+    ate: prazo.ate,
     recompensa: `+${xp(andamento.recompensa)}`,
     andamentoFalado: `ativa, ${atual} de ${pedidos}, ${prazo.falado}, recompensa de ${xp(andamento.recompensa)}${comPaginas}`,
   };
