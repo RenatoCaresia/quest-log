@@ -9,5 +9,6 @@ export type ItemDaRetomada = { id: string; statusDesde: string };
  */
 export function ordemDaRetomada<T extends ItemDaRetomada>(itens: readonly T[], ultimosAvancos: Readonly<Record<string, string>>): T[] {
   const quando = (item: T) => Math.max(Date.parse(item.statusDesde), Date.parse(ultimosAvancos[item.id] ?? item.statusDesde));
-  return [...itens].sort((um, outro) => quando(outro) - quando(um));
+  // No mesmo instante, o id desempata: a ordem não depende de como o banco devolveu os itens.
+  return [...itens].sort((um, outro) => quando(outro) - quando(um) || (um.id < outro.id ? -1 : um.id > outro.id ? 1 : 0));
 }
