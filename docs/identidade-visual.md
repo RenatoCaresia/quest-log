@@ -65,11 +65,12 @@ A identidade foi desenhada para fundo escuro. Os contrastes abaixo foram medidos
 | Superfície | `#14111C` | Cards | — |
 | Superfície 2 | `#1E1A29` | Cards dentro de cards, trilhas | — |
 | Borda | `#2A2438` | Divisórias e bordas decorativas | 1,35:1 |
-| Borda forte | `#3A3150` | Botão secundário, conquista bloqueada | 1,66:1 |
+| Borda forte | `#3A3150` | Conquista bloqueada, caixas e o trilho das barras | 1,66:1 |
+| Borda clara | `#75698F` | Botão secundário (15/12/2026) | 4:1 (3,7:1 sobre a superfície) |
 | Creme | `#F4EBD0` | Texto principal, logo, botão principal | 16,9:1 |
 | Texto 2 | `#A69FB8` | Texto secundário e rótulos | 7,9:1 (7,3:1 sobre a superfície) |
 
-As bordas não passam de 3:1, então servem só para decoração. A borda de um campo de formulário, que o usuário precisa enxergar para usar, fica em Texto 2 (`#A69FB8`).
+A Borda e a Borda forte não passam de 3:1, então servem só para decoração. A borda de um campo de formulário, que o usuário precisa enxergar para usar, fica em Texto 2 (`#A69FB8`).
 
 ### Marca
 
@@ -128,8 +129,9 @@ O Quest Log é um projeto da Astralyze, a empresa do Renato. Desde 04/12/2026, a
 Desde 15/12/2026, a capa é só a arte, com os cantos arredondados (8 px no computador e 6 px no celular) e o brilho da cor da mídia embaixo. O Renato pediu o visual mais limpo: saíram a lombada, as bordas do estojo e o selo no canto, porque o símbolo da mídia já está no texto do card. Ficou a luz de 04/12/2026, a de uma lâmpada em cima da capa (a opção B, escolhida por ele): quente, vindo do alto, com os cantos mais escuros e nenhum reflexo.
 
 - **Movimento:** com o mouse em cima (computador) ou o dedo encostado (celular), a capa sobe 3 px e inclina um pouco, e a luz fica mais forte, como se ela chegasse perto da lâmpada.
-- **Computador:** uma grade de capas, com o título e o status, com o símbolo da mídia, embaixo.
-- **Celular:** uma lista, com a capa de 76 px à esquerda e, à direita, o título, a mídia com o ano (com o símbolo) e o status na cor da mídia.
+- **O card do Backlog** (a comparação de 15/12/2026): o status, com o símbolo e na cor da mídia, e o coração na mesma linha; o título; onde a pessoa parou, com a barra, ou a nota, com o número; e a data em Texto 2. Nele, o neon do coração e das estrelas e a sombra embaixo da capa são mais suaves.
+- **Computador:** uma grade de capas, com o texto embaixo.
+- **Celular:** uma lista, com a capa de 76 px à esquerda e o texto à direita, com o nome da mídia junto da data.
 
 ### Troca de tela
 
@@ -189,7 +191,7 @@ Os valores de XP, níveis e conquistas vêm de [`regras-do-jogo.md`](regras-do-j
 - **Selo de mídia:** fundo na cor da mídia, com ícone e nome em caixa alta em `#08060D`.
 - **Nota:** estrelas amarelas, com meia estrela, e com o mesmo brilho neon do coração dos favoritos (Renato, 2026-12-02): recheio amarelo, contorno creme quase branco (`#FFF3C2`) e um brilho amarelo em volta. A meia estrela brilha mais fraco, e a estrela vazia não brilha.
 - **Botão principal:** fundo creme, texto `#08060D` em bold e caixa alta, eco embaixo.
-- **Botão secundário:** fundo transparente, borda `#3A3150` de 2 px e texto creme.
+- **Botão secundário:** fundo transparente, borda `#75698F` de 2 px e texto creme. Até 15/12/2026, a borda era a `#3A3150`, que quase sumia no fundo.
 - Botões e alvos de toque têm no mínimo 44 px. Os do protótipo têm 48 px.
 - **Ícones das mídias:** cheios, no estilo de um selo, a Linha D, desenhada pelo Renato (15/12/2026): a claquete, a TV com antena, o controle de Super Nintendo e três livros em pé. Ficam em todo lugar que identifica a mídia, incluindo o card de story e as placas Cinéfilo, Seriador, Leitor e Zerador. O controle muda com o tamanho (`src/lib/icones-das-midias.ts`).
 - **Os outros ícones:** de traço, com 2,75 px de espessura (num quadro de 24 px) e pontas e cantos arredondados. Era 2 px até 04/12/2026, quando o Renato pediu linhas um pouco mais grossas.
@@ -209,7 +211,7 @@ Os elementos clicáveis respondem ao mouse, ao teclado e ao toque como objetos f
 
 | Estado | Botão principal | Botão secundário | Card clicável |
 | --- | --- | --- | --- |
-| Repouso | Eco de 3 px (vermelho) e 6 px (ciano) | Borda `#3A3150` | Borda `#2A2438` |
+| Repouso | Eco de 3 px (vermelho) e 6 px (ciano) | Borda `#75698F` | Borda `#2A2438` |
 | Mouse em cima ou foco pelo teclado | Sobe 2 px, e o eco cresce para 5 px e 10 px | Sobe 2 px, e a borda fica creme | Sobe 2 px, e a borda fica creme |
 | Clique | Afunda 3 px e leva o eco junto: o eco volta ao tamanho de repouso, mas nunca some | Afunda 2 px | Sem efeito de clique |
 
@@ -250,6 +252,7 @@ Os tokens estão no `src/app/globals.css`. Cada cor vira classe do Tailwind, com
   --color-superficie-2: #1E1A29;
   --color-borda: #2A2438;
   --color-borda-forte: #3A3150;
+  --color-borda-clara: #75698F;
   --color-creme: #F4EBD0;
   --color-texto-2: #A69FB8;
   --color-estrela: #FFCB2E;
