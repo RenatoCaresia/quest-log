@@ -129,6 +129,7 @@ Cada conquista é desbloqueada uma única vez, com data. As regras dependem de c
 - Desmarcar um item que contou para uma quest já completada estorna a recompensa da quest, e ela volta a ficar ativa, ou vira "falhou" se o prazo já passou. Decidido em 2026-12-01.
 - **Tirar do backlog** um item que contou para uma quest completada faz o mesmo que desmarcar a conclusão: estorna a recompensa. Concluir de novo, ainda no prazo, completa a quest outra vez, então no total a recompensa conta uma vez. Decidido em 2026-12-10.
 - **Hoje conta como o 1º dia do prazo:** uma quest de 30 dias criada em 10/12 vai até 08/01, às 23:59; uma de 1 dia vai até hoje, às 23:59. O prazo vai de 1 a 90 dias. Decidido em 2026-12-10.
+- **A contagem do que falta não inclui hoje,** nas quests e nas metas: no penúltimo dia, "Falta 1 dia", e no último, "Termina hoje". O prazo não muda. Decidido em 2026-12-15.
 - **Uma conclusão conta para todas as quests ativas em que ela cabe** (ex.: um filme avança "Concluir 2 filmes" e "Concluir 3 itens"), e também para a meta do ano daquela mídia. Decidido em 2026-12-10.
 - **Desistir:** dá para desistir de uma quest ativa. Ela sai da lista, sem XP, e libera a vaga. As completadas e as que falharam não têm "Desistir". Decidido em 2026-12-10.
 - **O limite de 3 vale para criar:** uma quest completada que volta a ficar ativa (um item desmarcado) continua lá, mesmo passando de 3; até ficar com menos de 3, não dá para criar outra. Decidido em 2026-12-10.
