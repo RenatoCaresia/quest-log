@@ -73,6 +73,8 @@ Rever o acabamento do Backlog sem redesenhar a identidade: o fundo escuro, os t�
 
 ## A tela de Quests (QL-07)
 
+**Feito em 15/12/2026:** a janela de criar, as quests lado a lado, o histórico recolhido e as metas à vista ([QL-07](backlog/QL-07.md)). Falta a contagem do que falta, abaixo.
+
 No MVP, os cartões das side quests e das metas usam o cartão, a barra e o selo que já existem, e o prazo aparece como uma data ("Até 31 de dezembro, às 23:59"). Para o acabamento, do wireframe 07:
 
 - a contagem do que falta ("Faltam 20 dias") junto da data, nas side quests e nas metas.

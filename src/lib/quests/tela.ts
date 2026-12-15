@@ -11,6 +11,8 @@ import {
   type NovaSideQuest,
   type ProblemaDaNovaQuest,
 } from "@/domain/quests/side-quests";
+import { SEM_FILTROS } from "@/domain/backlog/filtros";
+import { consultaDosFiltros } from "@/lib/backlog/filtros-no-endereco";
 import type { Midia } from "@/lib/busca/resultado";
 
 /** Uma side quest de quem entrou, com o andamento de agora. */
@@ -66,6 +68,24 @@ export const ID_DO_TITULO_DAS_QUESTS = "titulo-das-side-quests";
 /** "Side quests · 2 de 3 ativas". */
 export function cabecalhoDasQuests(ativas: number): string {
   return `Side quests · ${ativas} de ${QUESTS_ATIVAS_NO_MAXIMO} ativas`;
+}
+
+/** O histórico das quests que terminaram, recolhido. O "Ver em Quests" do aviso de XP o abre. */
+export const ID_DO_HISTORICO = "historico";
+
+/** "Histórico · 8 encerradas". */
+export function tituloDoHistorico(quantas: number): string {
+  return `Histórico · ${quantas} ${quantas === 1 ? "encerrada" : "encerradas"}`;
+}
+
+const ESCOLHER: Record<Midia, string> = { filme: "Escolher um filme", serie: "Escolher uma série", livro: "Escolher um livro", jogo: "Escolher um jogo" };
+
+/** O próximo passo de uma quest ativa: o Backlog, com o que a pessoa quer ver, ler ou jogar da mídia dela. */
+export function escolherParaAQuest(midia: Midia | null): { texto: string; href: string } {
+  return {
+    texto: midia === null ? "Escolher no Backlog" : ESCOLHER[midia],
+    href: `/backlog${consultaDosFiltros({ ...SEM_FILTROS, midia, status: "quero" })}`,
+  };
 }
 
 /**
@@ -148,6 +168,11 @@ export const ERRO_DE_DESISTIR = "Não deu para desistir da quest agora. Tente de
 /** "Quest completada: Concluir 3 jogos em 30 dias", no aviso de XP. */
 export function textoDaQuestCompletada(titulo: string): string {
   return `Quest completada: ${titulo}`;
+}
+
+/** Para onde vai o "Ver em Quests" do aviso: com uma quest completada, o histórico abre; a meta já está à vista. */
+export function ondeVerOQueCompletou(textos: readonly string[]): string {
+  return textos.some((texto) => texto.startsWith(textoDaQuestCompletada(""))) ? `/quests#${ID_DO_HISTORICO}` : "/quests";
 }
 
 /** "8 de janeiro", de um dia como "2027-01-08", com o ano só quando não é o de agora; "1º de" no dia 1. */

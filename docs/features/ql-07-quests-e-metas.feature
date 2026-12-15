@@ -68,6 +68,19 @@ Funcionalidade: Side quests e metas anuais
         | 2      | a quest é criada, e fico com 3 ativas                                              |
         | 3      | a quest não é criada: "Você já tem 3 quests ativas. Complete ou desista de uma para criar outra." |
 
+    # Decidido em 15/12/2026: antes, o formulário ficava numa coluna ao lado da lista.
+    Cenário: Criar abre uma janela
+      Dado que tenho menos de 3 quests ativas
+      Quando toco em "+ Nova quest"
+      Então a janela "Nova quest" abre, com o foco na mídia marcada
+      E "Cancelar", o Esc e um toque fora dela fecham sem criar, com o foco de volta no botão
+      E, ao criar, ela fecha, e o foco vai para "Side quests · 1 de 3 ativas"
+
+    Cenário: Sem vaga, o porquê fica no lugar do botão
+      Dado que tenho 3 quests ativas
+      Quando abro a tela de Quests
+      Então vejo "Você já tem 3 quests ativas. Complete ou desista de uma para criar outra.", sem "+ Nova quest"
+
     Cenário: As completadas e as que falharam não ocupam vaga
       Dado que tenho 2 quests ativas, 4 completadas e 1 que falhou
       Quando crio uma quest
@@ -204,14 +217,33 @@ Funcionalidade: Side quests e metas anuais
       Dado que tenho uma quest completada e uma que falhou
       Então nenhuma das duas tem "Desistir"
 
-  Regra: a tela de Quests mostra as ativas em cima, e as que terminaram embaixo
+  Regra: a tela de Quests mostra as ativas em cima, e as que terminaram recolhidas no histórico
 
     Cenário: A ordem das quests
       Dado que tenho 3 quests ativas, 2 completadas e 1 que falhou
       Quando abro a tela de Quests
       Então vejo "Side quests · 3 de 3 ativas"
       E vejo as ativas em cima, do prazo mais perto para o mais longe
-      E vejo embaixo as completadas e a que falhou, da que terminou mais recente para a mais antiga
+      E vejo embaixo "Histórico · 3 encerradas", recolhido
+      E ao abrir, vejo as completadas e a que falhou, da que terminou mais recente para a mais antiga
+
+    Cenário: Depois de completar uma quest, o histórico já chega aberto
+      Dado que acabei de completar a quest "Concluir 1 filme em 7 dias" na ficha de Matrix
+      Quando toco em "Ver em Quests"
+      Então o histórico está aberto, com a quest completada
+
+    Esquema do Cenário: O próximo passo de uma quest ativa
+      Dado que tenho uma quest ativa de <midia>
+      Quando toco em "<botao>"
+      Então vejo o Backlog com os itens em "Quero" <filtro>
+
+      Exemplos:
+        | midia          | botao               | filtro            |
+        | filmes         | Escolher um filme   | só de filmes      |
+        | séries         | Escolher uma série  | só de séries      |
+        | livros         | Escolher um livro   | só de livros      |
+        | jogos          | Escolher um jogo    | só de jogos       |
+        | qualquer mídia | Escolher no Backlog | de todas as mídias |
 
     Cenário: O último dia da quest
       Dado que tenho uma quest ativa que termina hoje
@@ -277,8 +309,9 @@ Funcionalidade: Side quests e metas anuais
     Cenário: Uma meta por mídia em cada ano
       Dado que tenho a meta "Ler 24 livros" de 2026
       Quando abro a tela de Quests
-      Então o lugar dos livros de 2026 mostra a meta, sem "Criar meta"
-      E os lugares de filmes, séries e jogos de 2026 mostram "Criar meta"
+      Então o lugar dos livros de 2026 mostra a meta, sem "+ Criar"
+      E os lugares de filmes, séries e jogos de 2026 mostram "+ Criar", numa linha só
+      E "+ Criar" abre a janela da meta, com o foco na quantidade
 
     Cenário: As metas ficam fora do limite de quests
       Dado que tenho 3 quests ativas
@@ -293,7 +326,7 @@ Funcionalidade: Side quests e metas anuais
       Exemplos:
         | hoje                | resultado                                                     |
         | 30 de novembro de 2026 | vejo só as metas de 2026                                   |
-        | 1º de dezembro de 2026 | vejo as metas de 2026 e, embaixo, as de 2027, com "Criar meta" |
+        | 1º de dezembro de 2026 | vejo as metas de 2026 e, embaixo, as de 2027, com "+ Criar" |
 
     Cenário: A meta do ano seguinte começa do zero
       Dado que hoje é 10 de dezembro de 2026 e concluí 20 livros em 2026
@@ -320,15 +353,15 @@ Funcionalidade: Side quests e metas anuais
       Dado que a meta "Ler 24 livros" de 2026 terminou com 20 / 24
       Quando abro a tela de Quests em 1º de janeiro de 2027
       Então a meta de 2026 aparece como "Falhou", com 20 / 24, sem perder XP
-      E os lugares das metas de 2027 mostram "Criar meta"
+      E os lugares das metas de 2027 mostram "+ Criar"
 
     Cenário: As metas dos anos passados ficam embaixo
       Dado que hoje é 10 de janeiro de 2027
       E que tive em 2026 a meta "Ler 24 livros", que falhou com 20 / 24, e a "Assistir 30 filmes", completada com 31 / 30
       E que tive em 2025 a meta "Jogar 5 jogos", completada
       Quando abro a tela de Quests
-      Então vejo primeiro as metas de 2027, com "Criar meta" nos quatro lugares
-      E, embaixo, as de 2026 e depois as de 2025, só com as metas que tive, sem "Criar meta" nem "Apagar"
+      Então vejo primeiro as metas de 2027, com "+ Criar" nos quatro lugares
+      E, embaixo, as de 2026 e depois as de 2025, só com as metas que tive, sem "+ Criar" nem "Apagar"
 
     Cenário: Desfazer uma meta completada
       Dado que completei a meta "Assistir 30 filmes" de 2026, com 30 / 30
@@ -342,7 +375,7 @@ Funcionalidade: Side quests e metas anuais
     Cenário: Apagar uma meta
       Dado que tenho a meta "Ler 24 livros" de 2026, com 5 / 24
       Quando apago a meta e confirmo
-      Então o lugar dos livros de 2026 volta a mostrar "Criar meta", sem XP
+      Então o lugar dos livros de 2026 volta a mostrar "+ Criar", sem XP
       E a meta nova precisa pedir mais de 5 livros
 
     Cenário: A meta completada não sai

@@ -37,11 +37,11 @@ export function ApagarMeta({ id, titulo, ano, apagar = apagarMetaAnual }: Props)
   }
 
   return (
-    <div className="flex flex-col items-start gap-3">
+    <>
       {perguntando ? (
         <Pergunta titulo={titulo} ocupado={apagando} aoConfirmar={confirmar} aoRecusar={cancelar} />
       ) : (
-        <button ref={botao} type="button" className="botao botao-secundario" onClick={() => setPerguntando(true)}>
+        <button ref={botao} type="button" className="botao-texto" onClick={() => setPerguntando(true)}>
           Apagar{" "}
           <span className="sr-only">a meta {titulo}</span>
         </button>
@@ -51,7 +51,7 @@ export function ApagarMeta({ id, titulo, ano, apagar = apagarMetaAnual }: Props)
           {erro}
         </p>
       )}
-    </div>
+    </>
   );
 }
 

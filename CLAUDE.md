@@ -176,6 +176,7 @@ Cada sprint tem um arquivo em `docs/sprints/` (decidido em 15/12/2026, na retros
   - **A Busca do celular, do mesmo modelo** (15/12/2026): os filtros com o "Tudo", a mídia por escrito, a ficha ao tocar num título salvo e o botão de fechar.
   - **O Backlog, primeira parte** (15/12/2026): a capa só com a arte e a luz, sem a lombada, os filtros da Busca com "Tudo", o menu de anos, "Limpar filtros" e a volta da ficha ao mesmo ponto. As decisões em `docs/backlog/QL-04.md`. Falta a comparação do card, antes e depois, para o Renato escolher.
   - **A ficha no celular com a largura toda** (15/12/2026): ao lado da capa, só o título e os dados; o progresso, a pergunta, o XP, a nota e os botões ficam embaixo, em qualquer status, e a barra do progresso voltou a aparecer. As decisões em `docs/backlog/QL-04.md`.
+  - **A tela de Quests, mais limpa** (15/12/2026): criar uma quest ou uma meta abre uma janela, as ativas ficam lado a lado, as encerradas recolhidas em "Histórico", e as metas logo abaixo. As decisões em `docs/backlog/QL-07.md`.
 - **Depois do MVP:** as ideias das issues #54 a #67, a #112 (escolher a edição de um livro) e a #121 (o Google Books).
 - **Pendências antigas:**
   - testar num celular de verdade a barra (S2-02), o menu de compartilhar e a ficha do concluído;

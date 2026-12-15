@@ -35,11 +35,11 @@ export function Desistir({ id, titulo, desistir = desistirDaSideQuest }: { id: s
   }
 
   return (
-    <div className="flex flex-col items-start gap-3">
+    <>
       {perguntando ? (
         <Pergunta titulo={titulo} ocupado={desistindo} aoConfirmar={confirmar} aoRecusar={cancelar} />
       ) : (
-        <button ref={botao} type="button" className="botao botao-secundario" onClick={() => setPerguntando(true)}>
+        <button ref={botao} type="button" className="botao-texto" onClick={() => setPerguntando(true)}>
           Desistir{" "}
           <span className="sr-only">de {titulo}</span>
         </button>
@@ -49,7 +49,7 @@ export function Desistir({ id, titulo, desistir = desistirDaSideQuest }: { id: s
           {erro}
         </p>
       )}
-    </div>
+    </>
   );
 }
 

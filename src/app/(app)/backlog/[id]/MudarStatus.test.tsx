@@ -240,7 +240,7 @@ describe("MudarStatus, o aviso de XP", () => {
     expect(within(quest).getByText("·")).toHaveAttribute("aria-hidden", "true");
     const regiao = quest.closest("[role=status]");
     expect(within(regiao as HTMLElement).getByText("+500 XP", { selector: ".aviso-de-xp-numero" })).toBeVisible();
-    expect(within(regiao as HTMLElement).getByRole("link", { name: "Ver em Quests" })).toHaveAttribute("href", "/quests");
+    expect(within(regiao as HTMLElement).getByRole("link", { name: "Ver em Quests" })).toHaveAttribute("href", "/quests#historico");
     expect(within(regiao as HTMLElement).getByText(/Missão Cumprida/)).toBeVisible();
   });
 

@@ -28,8 +28,13 @@ async function semViolacoes(page: Page) {
 /** O cartão de uma quest, pelo título que o leitor de tela ouve. */
 const cartao = (page: Page, titulo: string) => page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: titulo, level: 3, exact: true }) });
 
-/** Monta a quest na Nova quest: a mídia, a quantidade pelo − e pelo +, e o prazo. */
+/** A janela de criar uma quest. */
+const janela = (page: Page) => page.getByRole("dialog", { name: "Nova quest" });
+
+/** Abre a Nova quest e a monta: a mídia, a quantidade pelo − e pelo +, e o prazo. */
 async function montarQuest(page: Page, midia: string, quantidade: number, dias: string) {
+  await page.getByRole("button", { name: "+ Nova quest" }).click();
+  await expect(janela(page)).toBeVisible();
   await page.locator(".opcao-de-midia", { hasText: new RegExp(`^${midia}$`) }).click();
   const contador = page.getByRole("group", { name: "Quantidade" });
   const atual = Number(await contador.locator("output").textContent());
@@ -42,6 +47,7 @@ async function montarQuest(page: Page, midia: string, quantidade: number, dias: 
 async function criarQuest(page: Page, midia: string, quantidade: number, dias: string) {
   await montarQuest(page, midia, quantidade, dias);
   await esperarGravar(page, () => page.getByRole("button", { name: "Criar quest" }).click());
+  await expect(janela(page)).toHaveCount(0);
 }
 
 test("completar a primeira quest dá a recompensa e a Missão Cumprida, no aviso e na tela de Quests", async ({ page }) => {
@@ -57,16 +63,26 @@ test("completar a primeira quest dá a recompensa e a Missão Cumprida, no aviso
     await expect(resumo).toContainText(new RegExp(`Vai até ${DATA}, às 23:59`));
     await expect(resumo).toContainText("Recompensa: +250 XP");
     await expect(resumo).toContainText("Metade do XP dos itens pedidos: 1 × 500 ÷ 2.");
+    await semViolacoes(page);
+  });
+
+  await test.step("o Esc fecha a janela sem criar, e o foco volta ao botão", async () => {
+    await page.keyboard.press("Escape");
+    await expect(janela(page)).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "+ Nova quest" })).toBeFocused();
+    await montarQuest(page, "Filme", 1, "7");
   });
 
   await test.step("criar põe a quest na lista, ativa, com o andamento para o leitor de tela", async () => {
     await esperarGravar(page, () => page.getByRole("button", { name: "Criar quest" }).click());
     await expect(page.getByRole("status").filter({ hasText: "Quest criada" })).toHaveText("Quest criada: Concluir 1 filme em 7 dias.");
-    await expect(page.getByRole("heading", { name: "Side quests · 1 de 3 ativas" })).toBeVisible();
+    await expect(janela(page)).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Side quests · 1 de 3 ativas" })).toBeFocused();
     const quest = cartao(page, "Concluir 1 filme em 7 dias");
     await expect(quest.locator(".sr-only").first()).toHaveText(new RegExp(`^ativa, 0 de 1, até ${DATA}, recompensa de 250 XP$`));
     await expect(quest).toContainText("0 / 1");
     await expect(quest).toContainText("+250 XP");
+    await expect(quest.getByRole("link", { name: "Escolher um filme" })).toHaveAttribute("href", "/backlog?midia=filme&status=quero");
     await semViolacoes(page);
   });
 
@@ -84,16 +100,23 @@ test("completar a primeira quest dá a recompensa e a Missão Cumprida, no aviso
     await semViolacoes(page);
   });
 
-  await test.step("a quest fica embaixo, completada, com a recompensa recebida", async () => {
+  await test.step("pelo Ver em Quests, o histórico chega aberto, com a quest completada e a recompensa", async () => {
     await page.getByRole("link", { name: "Ver em Quests" }).click();
-    await expect(page).toHaveURL(/\/quests$/);
+    await expect(page).toHaveURL(/\/quests#historico$/);
     await expect(page.getByRole("heading", { name: "Side quests · 0 de 3 ativas" })).toBeVisible();
     const quest = cartao(page, "Concluir 1 filme em 7 dias");
+    await expect(quest).toBeVisible();
     await expect(quest.locator(".sr-only").first()).toHaveText(new RegExp(`^completada, 1 de 1, em ${DATA}, 250 XP recebidos$`));
     await expect(quest).toContainText(new RegExp(`Completada em ${DATA}`));
     await expect(quest).toContainText("+250 XP recebidos");
     await expect(quest.getByRole("button", { name: /Desistir/ })).toHaveCount(0);
     await semViolacoes(page);
+  });
+
+  await test.step("sem o atalho, o histórico começa recolhido", async () => {
+    await page.goto("/quests");
+    await expect(page.getByText("Histórico · 1 encerrada")).toBeVisible();
+    await expect(cartao(page, "Concluir 1 filme em 7 dias")).toBeHidden();
   });
 
   await test.step("desmarcar Matrix avisa que a quest também seria desfeita", async () => {
@@ -114,10 +137,11 @@ test("o prazo vai de 1 a 90 dias, cabem 3 quests ativas, e desistir libera a vag
     await montarQuest(page, "Jogo", 3, "91");
     await page.getByRole("button", { name: "Criar quest" }).click();
     await expect(page.getByLabel("Prazo em dias")).toHaveAccessibleDescription("De 1 a 90 dias. Hoje conta como o 1º dia. O prazo vai de 1 a 90 dias.");
-    await expect(page.getByRole("heading", { name: "Side quests · 0 de 3 ativas" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Side quests · 0 de 3 ativas", includeHidden: true })).toBeVisible();
+    await page.getByRole("button", { name: "Cancelar" }).click();
   });
 
-  await test.step("com 3 ativas, a 4ª não é criada", async () => {
+  await test.step("com 3 ativas, o porquê fica no lugar do botão", async () => {
     await criarQuest(page, "Jogo", 3, "30");
     await criarQuest(page, "Série", 1, "10");
     await criarQuest(page, "Qualquer uma", 3, "1");
@@ -126,8 +150,8 @@ test("o prazo vai de 1 a 90 dias, cabem 3 quests ativas, e desistir libera a vag
     await expect(page.getByRole("heading", { level: 3 })).toHaveText(["Concluir 3 itens em 1 dia", "Concluir 1 série em 10 dias", "Concluir 3 jogos em 30 dias"]);
     await expect(cartao(page, "Concluir 3 itens em 1 dia")).toContainText("Termina hoje, às 23:59");
     await expect(cartao(page, "Concluir 3 itens em 1 dia")).toContainText("Recompensa a calcular");
-    await page.getByRole("button", { name: "Criar quest" }).click();
-    await expect(page.getByRole("region", { name: "Nova quest" }).getByRole("alert")).toHaveText("Você já tem 3 quests ativas. Complete ou desista de uma para criar outra.");
+    await expect(page.getByText("Você já tem 3 quests ativas. Complete ou desista de uma para criar outra.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "+ Nova quest" })).toHaveCount(0);
     await semViolacoes(page);
   });
 

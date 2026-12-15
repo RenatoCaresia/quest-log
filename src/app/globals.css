@@ -1583,20 +1583,151 @@ body {
     outline-offset: 2px;
   }
 
-  /* ---------- Quests (QL-07): a lista e a nova quest, lado a lado no computador ---------- */
-  .quests-lado-a-lado {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--espaco-10);
-    align-items: flex-start;
-  }
-
+  /* ---------- Quests (QL-07): as ativas lado a lado, e o histórico recolhido (15/12/2026) ---------- */
   .lista-de-quests {
     display: flex;
-    flex: 999 1 560px;
     flex-direction: column;
     gap: var(--espaco-4);
     min-width: 0;
+  }
+
+  .topo-das-quests {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-4);
+  }
+
+  /* Num celular, o título quebra em duas partes iguais, e o botão fica inteiro. */
+  .topo-das-quests > h2 {
+    text-wrap: balance;
+  }
+
+  .topo-das-quests > .botao {
+    flex: none;
+  }
+
+  @media (width < 48rem) {
+    .topo-das-quests > .botao {
+      padding: 0 var(--espaco-4);
+      letter-spacing: 1px;
+    }
+
+    /* Sem vaga, o porquê tem várias palavras: fica embaixo do título. */
+    .topo-das-quests:not(:has(> .botao)) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--espaco-2);
+    }
+  }
+
+  /* Uma quest ocupa a linha toda; duas ou três dividem a linha no computador. */
+  .quests-ativas,
+  .quests-encerradas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    /* Quando um cartão cresce, com a pergunta de desistir, os vizinhos não esticam vazios. */
+    align-items: start;
+    gap: var(--espaco-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .quests-encerradas {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    padding-top: var(--espaco-4);
+  }
+
+  .nenhuma-quest {
+    margin: 0;
+    padding: var(--espaco-6) var(--espaco-4);
+    border: 2px dashed var(--color-borda-forte);
+    border-radius: 16px;
+    color: var(--color-texto-2);
+    line-height: 1.6;
+    text-align: center;
+  }
+
+  /* O próximo passo à esquerda, e o desistir, discreto, à direita. A pergunta ocupa a linha toda. */
+  .acoes-da-quest {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-2);
+  }
+
+  .acoes-da-quest > .botao {
+    padding: 0 var(--espaco-3);
+    letter-spacing: 1px;
+  }
+
+  /* A folga do toque sai para fora, e o texto termina na mesma margem da recompensa. */
+  .acoes-da-quest > .botao-texto {
+    margin-right: calc(-1 * var(--espaco-3));
+    margin-left: auto;
+    color: var(--color-texto-2);
+  }
+
+  .acoes-da-quest > :is(.pergunta-de-concluir, p) {
+    flex: 1 0 100%;
+    box-sizing: border-box;
+  }
+
+  .historico-de-quests > summary {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+    padding: 0 var(--espaco-4);
+    border-radius: 12px;
+    background: var(--color-superficie);
+    color: var(--color-texto-2);
+    font-size: var(--text-item);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .historico-de-quests > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .historico-de-quests[open] > summary svg {
+    transform: rotate(180deg);
+  }
+
+  .historico-de-quests > summary:focus-visible {
+    outline: 2px solid var(--color-jogo);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    .historico-de-quests > summary:hover {
+      color: var(--color-creme);
+    }
+  }
+
+  /* A janela de criar: a folha de confirmar, com mais ar e um pouco mais larga no computador. */
+  .janela-de-criar .folha-mostrar-conteudo {
+    gap: var(--espaco-4);
+    padding: var(--espaco-6) var(--espaco-4);
+  }
+
+  .janela-de-criar .campo-dica {
+    font-size: var(--text-detalhe);
+  }
+
+  @media (width >= 48rem) {
+    .folha-mostrar.folha-de-confirmar.janela-de-criar {
+      max-width: 520px;
+    }
+
+    .folha-mostrar.folha-de-confirmar.janela-de-criar .folha-mostrar-conteudo {
+      gap: var(--espaco-6);
+      padding: var(--espaco-6);
+    }
   }
 
   .lista-de-quests h2:focus-visible {
@@ -1605,12 +1736,12 @@ body {
     outline-offset: 4px;
   }
 
-  /* Uma quest: a ativa com a borda, as que terminaram mais apagadas, embaixo. */
+  /* Uma quest: a ativa com a borda, as que terminaram mais apagadas, no histórico. */
   .cartao-da-quest {
     display: flex;
     flex-direction: column;
     gap: var(--espaco-3);
-    padding: var(--espaco-6);
+    padding: var(--espaco-4);
     border: 2px solid var(--color-borda-forte);
     border-radius: 16px;
   }
@@ -1622,6 +1753,7 @@ body {
 
   .selo-da-quest {
     display: inline-flex;
+    flex: none;
     align-items: center;
     height: 26px;
     padding: 0 10px;
@@ -1674,18 +1806,6 @@ body {
 
   .cartao-da-quest[data-estado="falhou"] .recompensa-da-quest {
     color: var(--color-texto-2);
-  }
-
-  .nova-quest {
-    display: flex;
-    flex: 1 1 360px;
-    flex-direction: column;
-    gap: var(--espaco-6);
-    min-width: 0;
-    box-sizing: border-box;
-    padding: var(--espaco-6);
-    border-radius: 16px;
-    background: var(--color-superficie);
   }
 
   /* A mídia da nova quest: um rádio de verdade, com cara de pílula. */
@@ -1766,7 +1886,7 @@ body {
   .metas-anuais {
     display: flex;
     flex-direction: column;
-    gap: var(--espaco-10);
+    gap: var(--espaco-8);
   }
 
   .metas-anuais h2:focus-visible {
@@ -1777,23 +1897,40 @@ body {
 
   .metas-do-ano {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: var(--espaco-4);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    align-items: start;
+    gap: var(--espaco-3);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  /* O lugar sem meta: tracejado, com o "Criar meta" embaixo. */
+  /* O lugar sem meta, numa linha só: o nome da mídia e o "Criar". De onde a meta começa, quando já
+     há algo concluído no ano, fica embaixo. */
   .lugar-vazio-da-meta {
     display: flex;
-    flex-direction: column;
-    gap: var(--espaco-3);
-    min-height: 168px;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-2) var(--espaco-3);
     box-sizing: border-box;
-    padding: var(--espaco-6);
+    padding: var(--espaco-3) var(--espaco-4);
     border: 2px dashed var(--color-borda-forte);
     border-radius: 16px;
+  }
+
+  .lugar-vazio-da-meta > .nome-do-lugar {
+    align-self: center;
+  }
+
+  .lugar-vazio-da-meta > .botao {
+    padding: 0 var(--espaco-4);
+    letter-spacing: 1px;
+  }
+
+  .lugar-vazio-da-meta > p {
+    flex: 1 0 100%;
   }
 
   /* O nome do lugar, na cor da mídia, como uma etiqueta. */
