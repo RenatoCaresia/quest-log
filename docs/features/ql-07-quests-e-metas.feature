@@ -245,15 +245,30 @@ Funcionalidade: Side quests e metas anuais
         | jogos          | Escolher um jogo    | só de jogos       |
         | qualquer mídia | Escolher no Backlog | de todas as mídias |
 
-    Cenário: O último dia da quest
-      Dado que tenho uma quest ativa que termina hoje
+    # Decidido em 15/12/2026: a contagem não inclui hoje. Vale para as quests e para as metas.
+    Esquema do Cenário: Quantos dias faltam
+      Dado que hoje é 10 de dezembro de 2026
+      E que tenho uma quest ativa que vai até <ultimo dia>
       Quando abro a tela de Quests
-      Então vejo "Termina hoje, às 23:59"
+      Então vejo "<contagem>" e, embaixo, "<data>"
+
+      Exemplos:
+        | ultimo dia              | contagem       | data                      |
+        | 10 de dezembro          | Termina hoje   | às 23:59                  |
+        | 11 de dezembro          | Falta 1 dia    | até 11 de dezembro        |
+        | 12 de dezembro          | Faltam 2 dias  | até 12 de dezembro        |
+        | 8 de janeiro de 2027    | Faltam 29 dias | até 8 de janeiro de 2027  |
+
+    Cenário: A contagem de uma meta
+      Dado que hoje é 10 de dezembro de 2026
+      E que tenho uma meta ativa de 2026
+      Quando abro a tela de Quests
+      Então vejo "Faltam 21 dias" e, embaixo, "até 31 de dezembro"
 
     Cenário: O leitor de tela ouve o andamento de cada quest
       Dado que tenho a quest "Concluir 3 jogos em 30 dias", com 1 / 3
       Quando o leitor de tela passa pela quest
-      Então ele ouve "Concluir 3 jogos em 30 dias, ativa, 1 de 3, até 8 de janeiro de 2027, recompensa de 3.000 XP"
+      Então ele ouve "Concluir 3 jogos em 30 dias, ativa, 1 de 3, faltam 29 dias, até 8 de janeiro de 2027, recompensa de 3.000 XP"
 
   Regra: uma meta anual por mídia, que conta tudo o que foi concluído no ano
 

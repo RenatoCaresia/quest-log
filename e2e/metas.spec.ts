@@ -19,8 +19,8 @@ const MATRIX: ItemDaBuscaFalsa = { id: "tmdb-filme-603", midia: "filme", titulo:
 // também o seguinte.
 const ANO = new Date().getFullYear();
 const EM_DEZEMBRO = new Date().getMonth() === 11;
-// "até 31 de dezembro, às 23:59", ou "termina hoje, às 23:59" em 31 de dezembro.
-const PRAZO = "(?:até 31 de dezembro|termina hoje), às 23:59";
+// "faltam 16 dias, até 31 de dezembro", ou "termina hoje, às 23:59" em 31 de dezembro.
+const PRAZO = String.raw`(?:faltam? \d+ dias?, até 31 de dezembro|termina hoje, às 23:59)`;
 
 async function semViolacoes(page: Page) {
   await esperarOEfeitoDaFita(page);

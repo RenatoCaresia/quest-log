@@ -10,10 +10,10 @@ vi.mock("@/lib/quests/acoes", () => ({ desistirDaSideQuest, criarSideQuest: vi.f
 // Critérios em docs/features/ql-07-quests-e-metas.feature ("A tela de Quests" e "Desistir").
 function cartao(id: string, titulo: string, estado: CartaoDaQuest["estado"], andamentoFalado: string): CartaoDaQuest {
   const selo = { ativa: "Ativa", completada: "Completada", falhou: "Falhou" }[estado];
-  return { id, titulo, midia: "jogo", estado, selo, placar: "1 / 3", fracao: 1 / 3, prazo: "Até 8 de janeiro de 2027", recompensa: "+3.000 XP", andamentoFalado };
+  return { id, titulo, midia: "jogo", estado, selo, placar: "1 / 3", fracao: 1 / 3, prazo: "Faltam 29 dias", ate: "até 8 de janeiro de 2027", recompensa: "+3.000 XP", andamentoFalado };
 }
 
-const ATIVA = cartao("jogos", "Concluir 3 jogos em 30 dias", "ativa", "ativa, 1 de 3, até 8 de janeiro de 2027, recompensa de 3.000 XP");
+const ATIVA = cartao("jogos", "Concluir 3 jogos em 30 dias", "ativa", "ativa, 1 de 3, faltam 29 dias, até 8 de janeiro de 2027, recompensa de 3.000 XP");
 const COMPLETADA = cartao("filmes", "Concluir 2 filmes em 7 dias", "completada", "completada, 2 de 2, em 10 de dezembro, 500 XP recebidos");
 const FALHOU = cartao("livros", "Concluir 2 livros em 14 dias", "falhou", "falhou, 1 de 2, terminou em 9 de dezembro, você não perdeu XP, sem recompensa");
 
@@ -88,7 +88,7 @@ describe("ListaDeQuests", () => {
 
     // Assert: o que se vê fica escondido do leitor de tela, que ouve a frase
     const quest = daQuest("Concluir 3 jogos em 30 dias");
-    expect(within(quest).getByText("ativa, 1 de 3, até 8 de janeiro de 2027, recompensa de 3.000 XP")).toHaveClass("sr-only");
+    expect(within(quest).getByText("ativa, 1 de 3, faltam 29 dias, até 8 de janeiro de 2027, recompensa de 3.000 XP")).toHaveClass("sr-only");
     expect(within(quest).getByText("1 / 3").closest("[aria-hidden]")).toHaveAttribute("aria-hidden", "true");
   });
 

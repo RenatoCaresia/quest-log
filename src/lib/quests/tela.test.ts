@@ -83,16 +83,18 @@ describe("questsNaTela, cada quest", () => {
       selo: "Ativa",
       placar: "1 / 3",
       fracao: 1 / 3,
-      prazo: "Até 8 de janeiro de 2027",
+      prazo: "Faltam 29 dias",
+      ate: "até 8 de janeiro de 2027",
       recompensa: "+3.000 XP",
-      andamentoFalado: "ativa, 1 de 3, até 8 de janeiro de 2027, recompensa de 3.000 XP",
+      andamentoFalado: "ativa, 1 de 3, faltam 29 dias, até 8 de janeiro de 2027, recompensa de 3.000 XP",
     });
   });
 
   it.each([
-    ["TerminaHoje", "2026-12-11T03:00:00Z", "Termina hoje, às 23:59", "termina hoje, às 23:59"],
-    ["TerminaAmanha", "2026-12-12T03:00:00Z", "Até 11 de dezembro", "até 11 de dezembro"],
-  ])("questsNaTela_%s_OPrazo", (_caso, terminaEm, prazo, falado) => {
+    ["TerminaHoje", "2026-12-11T03:00:00Z", "Termina hoje", "às 23:59", "termina hoje, às 23:59"],
+    ["TerminaAmanha", "2026-12-12T03:00:00Z", "Falta 1 dia", "até 11 de dezembro", "falta 1 dia, até 11 de dezembro"],
+    ["TerminaEmDoisDias", "2026-12-13T03:00:00Z", "Faltam 2 dias", "até 12 de dezembro", "faltam 2 dias, até 12 de dezembro"],
+  ])("questsNaTela_%s_OPrazo", (_caso, terminaEm, prazo, ate, falado) => {
     // Arrange
     const umFilme = quest("filme", { midia: "filme", quantidade: 1, dias: 1 }, terminaEm, { estado: "ativa", recompensa: 250 });
 
@@ -100,7 +102,7 @@ describe("questsNaTela, cada quest", () => {
     const [cartao] = questsNaTela([umFilme], HOJE).ativas;
 
     // Assert
-    expect(cartao.prazo).toBe(prazo);
+    expect(cartao).toMatchObject({ prazo, ate });
     expect(cartao.andamentoFalado).toBe(`ativa, 0 de 1, ${falado}, recompensa de 250 XP`);
   });
 
@@ -113,7 +115,7 @@ describe("questsNaTela, cada quest", () => {
 
     // Assert
     expect(cartao.recompensa).toBe("Recompensa a calcular");
-    expect(cartao.andamentoFalado).toBe("ativa, 0 de 3, até 8 de janeiro de 2027, recompensa a calcular");
+    expect(cartao.andamentoFalado).toBe("ativa, 0 de 3, faltam 29 dias, até 8 de janeiro de 2027, recompensa a calcular");
   });
 
   it("questsNaTela_Completada_ADataEOXpRecebido", () => {

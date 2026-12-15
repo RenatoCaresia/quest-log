@@ -10,8 +10,8 @@ import { criarContaConfirmada } from "./apoio/conta";
 const ANO = new Date().getFullYear();
 // "até 8 de janeiro" ou "até 8 de janeiro de 2027": as datas dependem do dia em que o teste roda.
 const DATA = String.raw`até \d{1,2}º? de [a-zç]+(?: de \d{4})?`;
-// "até 31 de dezembro, às 23:59", ou "termina hoje, às 23:59" em 31 de dezembro.
-const PRAZO_DA_META = "(?:até 31 de dezembro|termina hoje), às 23:59";
+// "faltam 16 dias, até 31 de dezembro", ou "termina hoje, às 23:59" em 31 de dezembro.
+const PRAZO_DA_META = String.raw`(?:faltam? \d+ dias?, até 31 de dezembro|termina hoje, às 23:59)`;
 
 const quests = (page: Page) => page.getByRole("region", { name: "Quests" });
 const resumo = (page: Page) => page.getByRole("region", { name: "Seu resumo" });
@@ -65,7 +65,7 @@ test("início: a quest e a meta ativas aparecem com a barra, a quest antes, e to
     await page.goto("/inicio");
     const links = quests(page).getByRole("list").getByRole("link");
     await expect(links).toHaveCount(2);
-    await expect(links.nth(0)).toHaveAccessibleName(new RegExp(`^Concluir 2 filmes em 7 dias, ativa, 0 de 2, ${DATA}, recompensa de 500 XP$`));
+    await expect(links.nth(0)).toHaveAccessibleName(new RegExp(`^Concluir 2 filmes em 7 dias, ativa, 0 de 2, faltam 6 dias, ${DATA}, recompensa de 500 XP$`));
     await expect(links.nth(1)).toHaveAccessibleName(new RegExp(`^Ler 24 livros, ativa, 0 de 24, ${PRAZO_DA_META}, recompensa de [\\d.]+ XP, 0 páginas lidas$`));
     await expect(quests(page).getByRole("listitem").nth(0)).toContainText("0 / 2");
     await expect(quests(page).getByRole("listitem").nth(1)).toContainText("0 / 24");

@@ -88,9 +88,10 @@ function Ativa({ quest }: { quest: CartaoDaQuest }) {
         </div>
         <span className="placar-da-quest">{quest.placar}</span>
       </div>
-      <div aria-hidden="true" className="flex flex-wrap justify-between gap-3 text-item text-texto-2">
+      <div aria-hidden="true" className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-item text-texto-2">
         <span>{quest.prazo}</span>
         <span className="recompensa-da-quest">{quest.recompensa}</span>
+        <span className="basis-full">{quest.ate}</span>
       </div>
       <div className="acoes-da-quest">
         <Link href={escolher.href} className="botao botao-secundario no-underline">

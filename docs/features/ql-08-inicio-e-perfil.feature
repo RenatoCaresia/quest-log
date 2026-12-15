@@ -192,7 +192,7 @@ Funcionalidade: Início e Perfil
       Quando abro o Início
       Então vejo, em "Quests", as duas quests e a meta, cada uma com a barra, o prazo e a recompensa
       E as quests vêm do prazo mais perto para o mais longe, como na tela de Quests, e a meta vem depois delas
-      E cada quest mostra o prazo, como "Termina hoje, às 23:59" no último dia
+      E cada uma mostra quantos dias faltam e até quando vai, como na tela de Quests
       E o link "Ver todas" abre a tela de Quests
 
     Cenário: Tocar numa quest abre a tela de Quests
@@ -226,7 +226,7 @@ Funcionalidade: Início e Perfil
     Cenário: O leitor de tela ouve o mesmo que na tela de Quests
       Dado que tenho a quest "Concluir 3 jogos em 30 dias", com 1 / 3
       Quando o leitor de tela passa pela quest no Início
-      Então ele ouve "Concluir 3 jogos em 30 dias, ativa, 1 de 3, até 8 de janeiro de 2027, recompensa de 3.000 XP"
+      Então ele ouve "Concluir 3 jogos em 30 dias, ativa, 1 de 3, faltam 29 dias, até 8 de janeiro de 2027, recompensa de 3.000 XP"
 
   Regra: "Seu resumo" leva ao Perfil
 

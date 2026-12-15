@@ -4,6 +4,7 @@ import type { Relogio } from "@/domain/backlog/texto-do-status";
 import { xpDeConcluir } from "@/domain/progressao/xp";
 import {
   diaNoFuso,
+  diasQueFaltam,
   QUESTS_ATIVAS_NO_MAXIMO,
   recompensaDaNovaQuest,
   ultimoDiaDeUmaNovaQuest,
@@ -39,8 +40,10 @@ export type CartaoDaQuest = {
   /** Quanto da barra está cheio, de 0 a 1. */
   fracao: number;
   prazo: string;
+  /** Só na ativa, embaixo da contagem: "até 8 de janeiro de 2027". */
+  ate: string | null;
   recompensa: string;
-  /** "ativa, 1 de 3, até 8 de janeiro de 2027, recompensa de 3.000 XP". */
+  /** "ativa, 1 de 3, faltam 29 dias, até 8 de janeiro de 2027, recompensa de 3.000 XP". */
   andamentoFalado: string;
 };
 
@@ -112,6 +115,7 @@ function cartao(quest: QuestDeQuemEntrou, relogio: Relogio): CartaoDaQuest {
     selo: SELOS[estado],
     placar: `${atual} / ${meta}`,
     fracao: atual / meta,
+    ate: null,
   };
   // O último dia é o que acaba no instante do fim do prazo.
   const ultimoDia = diaNoFuso(new Date(Date.parse(quest.terminaEm) - 1), relogio.fuso);
@@ -129,10 +133,10 @@ function cartao(quest: QuestDeQuemEntrou, relogio: Relogio): CartaoDaQuest {
       andamentoFalado: `falhou, ${atual} de ${meta}, terminou em ${dia}, você não perdeu XP, sem recompensa`,
     };
   }
-  const prazo = ultimoDia === diaNoFuso(relogio.agora, relogio.fuso) ? "Termina hoje, às 23:59" : `Até ${dataDoDia(ultimoDia, relogio)}`;
+  const prazo = prazoDaAtiva(ultimoDia, relogio);
   const recompensa = andamento.recompensa === null ? "Recompensa a calcular" : `+${xp(andamento.recompensa)}`;
   const recompensaFalada = andamento.recompensa === null ? "recompensa a calcular" : `recompensa de ${xp(andamento.recompensa)}`;
-  return { ...base, prazo, recompensa, andamentoFalado: `ativa, ${atual} de ${meta}, ${minuscula(prazo)}, ${recompensaFalada}` };
+  return { ...base, prazo: prazo.escrito, ate: prazo.ate, recompensa, andamentoFalado: `ativa, ${atual} de ${meta}, ${prazo.falado}, ${recompensaFalada}` };
 }
 
 /** "Recompensa: +3.000 XP"; com qualquer mídia, "Recompensa: a calcular". */
@@ -188,6 +192,14 @@ export function dataDoDia(dia: string, relogio: Relogio): string {
     .replace(/^1 de/, "1º de");
 }
 
-export function minuscula(texto: string): string {
-  return texto.charAt(0).toLowerCase() + texto.slice(1);
+/**
+ * O prazo de uma quest ou de uma meta ativa, sem contar hoje (decidido em 15/12/2026):
+ * "Faltam 29 dias", com "até 8 de janeiro de 2027" embaixo, e, no último dia, "Termina hoje" e
+ * "às 23:59". O leitor de tela ouve os dois juntos.
+ */
+export function prazoDaAtiva(ultimoDia: string, relogio: Relogio): { escrito: string; ate: string; falado: string } {
+  const dias = diasQueFaltam(relogio, ultimoDia);
+  const escrito = dias === 0 ? "Termina hoje" : dias === 1 ? "Falta 1 dia" : `Faltam ${dias} dias`;
+  const ate = dias === 0 ? "às 23:59" : `até ${dataDoDia(ultimoDia, relogio)}`;
+  return { escrito, ate, falado: `${escrito.toLowerCase()}, ${ate}` };
 }

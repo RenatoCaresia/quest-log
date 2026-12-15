@@ -62,6 +62,7 @@ function Cartao({ quest }: { quest: QuestNoInicio }) {
       <span aria-hidden="true" className="quest-do-inicio-prazo">
         <span>{quest.prazo}</span>
         <span className="font-bold text-creme">{quest.recompensa}</span>
+        <span className="basis-full">{quest.ate}</span>
       </span>
     </li>
   );

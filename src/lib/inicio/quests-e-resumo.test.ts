@@ -14,9 +14,9 @@ function quest(id: string, estado: CartaoDaQuest["estado"]): CartaoDaQuest {
     selo: "Ativa",
     placar: "1 / 3",
     fracao: 1 / 3,
-    prazo: "Até 8 de janeiro de 2027",
+    prazo: "Faltam 29 dias", ate: "até 8 de janeiro de 2027",
     recompensa: "+3.000 XP",
-    andamentoFalado: "ativa, 1 de 3, até 8 de janeiro de 2027, recompensa de 3.000 XP",
+    andamentoFalado: "ativa, 1 de 3, faltam 29 dias, até 8 de janeiro de 2027, recompensa de 3.000 XP",
   };
 }
 
@@ -29,10 +29,10 @@ function meta(id: string, estado: CartaoDaMeta["estado"], midia: CartaoDaMeta["m
     selo: "Ativa",
     placar: "5 / 24",
     fracao: 5 / 24,
-    prazo: "Até 31 de dezembro, às 23:59",
+    prazo: "Faltam 21 dias", ate: "até 31 de dezembro",
     recompensa: "+18.000 XP",
     paginas: null,
-    andamentoFalado: "ativa, 5 de 24, até 31 de dezembro, às 23:59, recompensa de 18.000 XP",
+    andamentoFalado: "ativa, 5 de 24, faltam 21 dias, até 31 de dezembro, recompensa de 18.000 XP",
   };
 }
 
@@ -57,9 +57,9 @@ describe("questsNoInicio", () => {
       midia: "jogo",
       placar: "1 / 3",
       fracao: 1 / 3,
-      prazo: "Até 8 de janeiro de 2027",
+      prazo: "Faltam 29 dias", ate: "até 8 de janeiro de 2027",
       recompensa: "+3.000 XP",
-      andamentoFalado: "ativa, 1 de 3, até 8 de janeiro de 2027, recompensa de 3.000 XP",
+      andamentoFalado: "ativa, 1 de 3, faltam 29 dias, até 8 de janeiro de 2027, recompensa de 3.000 XP",
     });
   });
 

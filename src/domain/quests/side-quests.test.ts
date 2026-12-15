@@ -3,6 +3,7 @@ import type { StatusDoItem } from "@/domain/backlog/status";
 import type { Midia } from "@/lib/busca/resultado";
 import {
   andamentoDaQuest,
+  diasQueFaltam,
   problemaDaNovaQuest,
   recompensaDaNovaQuest,
   ultimoDiaDeUmaNovaQuest,
@@ -409,5 +410,33 @@ describe("xpQueAQuestPerde", () => {
 
     // Assert
     expect(perde).toBe(esperado);
+  });
+});
+
+describe("diasQueFaltam", () => {
+  it("diasQueFaltam_De10DeDezembroA8DeJaneiro_29SemContarHoje", () => {
+    // Act
+    const dias = diasQueFaltam(HOJE, "2027-01-08");
+
+    // Assert
+    expect(dias).toBe(29);
+  });
+
+  // O último dia, um antes e dois antes; e 23:59 e meia-noite de quem usa, que em UTC já são o dia seguinte.
+  it.each<[string, string, string, number]>([
+    ["2026-12-10T15:00:00.000Z", FUSO, "2026-12-10", 0],
+    ["2026-12-10T15:00:00.000Z", FUSO, "2026-12-11", 1],
+    ["2026-12-10T15:00:00.000Z", FUSO, "2026-12-12", 2],
+    ["2026-12-11T02:59:59.999Z", FUSO, "2026-12-11", 1],
+    ["2026-12-11T03:00:00.000Z", FUSO, "2026-12-11", 0],
+    ["2026-12-10T23:30:00.000Z", "Asia/Tokyo", "2026-12-12", 1],
+    // O relógio muda de hora em Nova York em 14 de março: os dias continuam inteiros.
+    ["2027-03-13T17:00:00.000Z", "America/New_York", "2027-03-15", 2],
+  ])("diasQueFaltam_As%sEm%sAte%s_%i", (agora, fuso, ultimoDia, esperado) => {
+    // Act
+    const dias = diasQueFaltam({ agora: new Date(agora), fuso }, ultimoDia);
+
+    // Assert
+    expect(dias).toBe(esperado);
   });
 });
