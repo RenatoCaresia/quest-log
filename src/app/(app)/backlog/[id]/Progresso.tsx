@@ -448,8 +448,8 @@ function FormularioDeCampos({
     <form noValidate onSubmit={aoEnviar} className="flex flex-col gap-2">
       <div className="flex flex-wrap items-end gap-3">
         {campos.map((campo, posicao) => (
-          // Os campos encolhem até caber na caixa: num celular de 360 px, a caixa fica na coluna ao
-          // lado da capa, mais estreita que os 192 px que o campo largo pede quando há espaço.
+          // Os campos encolhem até caber na caixa, mesmo quando ela tem menos que os 192 px que o
+          // campo largo pede.
           <div key={campo.rotulo} className={campo.largo ? "campo min-w-0 flex-[1_1_12rem]" : "campo w-40 max-w-full min-w-0"}>
             <label htmlFor={`${prefixo}-${posicao}`} className="campo-rotulo">
               {campo.rotulo}

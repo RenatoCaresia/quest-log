@@ -1267,63 +1267,68 @@ body {
     outline-offset: 2px;
   }
 
-  /* A ficha. No celular, a capa flutua à esquerda e o texto fica na coluna ao lado dela. No item
-     concluído, o resultado, a "Sua nota", o botão do card e o "Mudar status" descem para baixo
-     da capa, com a largura toda: cada meia estrela tem 24 px (P6 da revisão, 09/12/2026), e o
-     aviso da quest e o botão do card não quebram em várias linhas (revisão das jornadas novas,
-     14/12/2026). O texto empilha com margens, e não com flex: o que desce só passa por baixo da
-     capa dentro do mesmo fluxo dela. No computador, duas colunas. */
+  /* A ficha. No celular, a capa de 96 px com o título ao lado, e embaixo dela, com a largura toda,
+     o progresso, a pergunta, o XP, a nota e os botões, em qualquer status (decidido em 15/12/2026;
+     antes, só o item concluído descia). No computador, duas colunas: a capa à esquerda, e o topo e
+     o corpo à direita. A segunda linha fica com a sobra da capa, para não abrir um vão entre os dois. */
   .pagina-do-item {
-    display: flow-root;
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: var(--espaco-4);
   }
 
-  .pagina-do-item-capa {
-    float: left;
-    width: 120px;
-  }
-
-  .pagina-do-item-texto {
+  .pagina-do-item-topo,
+  .pagina-do-item-corpo {
+    display: flex;
     min-width: 0;
-    margin-left: calc(120px + var(--espaco-6));
+    flex-direction: column;
+    gap: var(--espaco-2);
   }
 
-  .pagina-do-item .concluir-e-avaliar,
-  .pagina-do-item .concluir-e-avaliar ~ * {
-    clear: left;
-    margin-left: calc(-120px - var(--espaco-6));
+  .pagina-do-item-corpo {
+    grid-column: 1 / -1;
+    gap: var(--espaco-4);
+  }
+
+  .concluir-e-avaliar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--espaco-4);
+  }
+
+  /* No celular, a ação principal ocupa a linha, e as letras ficam mais juntas: "Marcar T2 E10 como
+     visto" cabe numa linha só a partir de 360 px. */
+  @media (width < 48rem) {
+    .pagina-do-item-corpo .botao {
+      padding: 0 var(--espaco-4);
+      letter-spacing: 1px;
+    }
+
+    .pagina-do-item-corpo .botao-principal {
+      width: 100%;
+    }
   }
 
   @media (width >= 48rem) {
     .pagina-do-item {
-      display: grid;
       grid-template-columns: 200px minmax(0, 1fr);
-      align-items: start;
-      gap: var(--espaco-10);
+      gap: var(--espaco-3) var(--espaco-10);
     }
 
     .pagina-do-item-capa {
-      float: none;
-      width: auto;
+      grid-row: 1 / span 2;
     }
 
-    .pagina-do-item-texto {
-      display: flex;
-      flex-direction: column;
+    .pagina-do-item-topo,
+    .pagina-do-item-corpo {
       gap: var(--espaco-3);
-      margin-left: 0;
     }
 
-    .concluir-e-avaliar {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      gap: var(--espaco-4);
-    }
-
-    .pagina-do-item .concluir-e-avaliar,
-    .pagina-do-item .concluir-e-avaliar ~ * {
-      clear: none;
-      margin-left: 0;
+    .pagina-do-item-corpo {
+      grid-column: 2;
     }
   }
 
@@ -1348,6 +1353,17 @@ body {
     color: var(--cor-da-midia, var(--color-creme));
   }
 
+  /* O texto do botão começa na margem da caixa, e não 12 px para dentro. */
+  .progresso > .botao-texto {
+    margin-left: calc(-1 * var(--espaco-3));
+  }
+
+  /* As regiões de status existem sempre, para o leitor de tela; vazias, não abrem um vão. */
+  .progresso > [role="status"]:empty,
+  .pagina-do-item-corpo > [role="status"]:empty {
+    position: absolute;
+  }
+
   /* O aviso do último registro, com o Desfazer ao lado. */
   .aviso-de-registro {
     display: flex;
@@ -1365,11 +1381,19 @@ body {
   /* Antes de concluir, a ficha pergunta: uma caixa com a borda da cor da mídia. */
   .pergunta-de-concluir {
     display: flex;
+    align-self: stretch;
     flex-direction: column;
     gap: var(--espaco-3);
     padding: var(--espaco-4);
     border: 2px solid var(--cor-da-midia, var(--color-borda-forte));
     border-radius: 16px;
+  }
+
+  /* No celular, a barra de fitas cobre o pé da tela: a pergunta para acima dela. */
+  @media (width < 48rem) {
+    .pergunta-de-concluir {
+      scroll-margin-bottom: 196px;
+    }
   }
 
   .pergunta-de-concluir :is(h2, h3, h4):focus-visible {
@@ -1402,8 +1426,10 @@ body {
     cursor: default;
   }
 
+  /* Numa linha, a barra ocupa a sobra. Numa coluna, o "flex: 1" encolhia a altura dela a zero, e o
+     avanço sumia: a base é a própria altura. */
   .progresso-barra {
-    flex: 1;
+    flex: 1 0 auto;
     height: 8px;
     overflow: hidden;
     border: 1px solid var(--color-borda-forte);
@@ -4397,15 +4423,3 @@ body {
   }
 }
 
-/* O espaço entre os itens da ficha no celular, fora das camadas: os textos da coluna usam o
-   m-0 do Tailwind, que fica numa camada acima de components e zeraria esta margem. No
-   computador, a coluna é flex, e o espaço vem do gap. */
-@media (width < 48rem) {
-  .pagina-do-item-texto > * + * {
-    margin-top: var(--espaco-3);
-  }
-
-  .concluir-e-avaliar > * + * {
-    margin-top: var(--espaco-4);
-  }
-}

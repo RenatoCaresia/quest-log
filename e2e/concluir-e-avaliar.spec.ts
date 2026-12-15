@@ -78,7 +78,7 @@ test("concluir: o filme é marcado como assistido, mostra o XP e a nota 4,5 fica
 
   // A primeira conclusão da conta também desbloqueia o Primeiro Passo (QL-06), com os seus +500 XP.
   await test.step("confirmar mostra Filme concluído, +500 XP e o Primeiro Passo no lugar do botão", async () => {
-    await esperarGravar(page, () => page.getByRole("button", { name: "Marcar como assistido · +500 XP" }).click());
+    await esperarGravar(page, () => page.getByRole("button", { name: "Confirmar +500 XP" }).click());
     const resultado = page.getByRole("heading", { name: "Filme concluído" });
     await expect(resultado).toBeFocused();
     await expect(resultado).toHaveAccessibleDescription("+500 XP, Você chegou ao nível 2, Conquista desbloqueada: Primeiro Passo, +500 XP");
@@ -107,7 +107,7 @@ test("concluir: o filme é marcado como assistido, mostra o XP e a nota 4,5 fica
 test("concluir: se a nota não grava, a conclusão fica, e Tentar novamente grava a mesma nota", async ({ page }) => {
   test.slow();
   await matrixAssistindo(page);
-  await esperarGravar(page, () => page.getByRole("button", { name: "Marcar como assistido", exact: true }).click().then(() => page.getByRole("button", { name: "Marcar como assistido · +500 XP" }).click()));
+  await esperarGravar(page, () => page.getByRole("button", { name: "Marcar como assistido", exact: true }).click().then(() => page.getByRole("button", { name: "Confirmar +500 XP" }).click()));
 
   await test.step("sem conseguir gravar, a ficha avisa junto das estrelas", async () => {
     await interceptarAsGravacoes(page, "derrubar");
@@ -164,7 +164,7 @@ test("concluir: na volta ao Backlog, o aviso diz para onde Matrix foi, uma vez s
     await page.getByRole("link", { name: /^Matrix, filme/ }).click();
     await expect(page).toHaveURL(/\/backlog\/tmdb-filme-603\?status=em_andamento$/);
     await page.getByRole("button", { name: "Marcar como assistido", exact: true }).click();
-    await esperarGravar(page, () => page.getByRole("button", { name: "Marcar como assistido · +500 XP" }).click());
+    await esperarGravar(page, () => page.getByRole("button", { name: "Confirmar +500 XP" }).click());
     await expect(page.getByRole("heading", { name: "Filme concluído" })).toBeVisible();
   });
 
@@ -234,7 +234,7 @@ test("concluir: no computador, concluir e dar nota só com o teclado", async ({ 
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "Marcar Matrix como assistido?" })).toBeFocused();
 
-  const confirmar = page.getByRole("button", { name: "Marcar como assistido · +500 XP" });
+  const confirmar = page.getByRole("button", { name: "Confirmar +500 XP" });
   await tabAte(page, confirmar);
   await contornoVisivel(confirmar);
   await esperarGravar(page, () => page.keyboard.press("Enter"));
@@ -309,7 +309,7 @@ test("volta: com a nota a caminho, o ← Backlog avisa que está salvando, fica 
   test.slow();
   await matrixAssistindo(page);
   await page.getByRole("button", { name: "Marcar como assistido", exact: true }).click();
-  await esperarGravar(page, () => page.getByRole("button", { name: "Marcar como assistido · +500 XP" }).click());
+  await esperarGravar(page, () => page.getByRole("button", { name: "Confirmar +500 XP" }).click());
   // O "← Backlog" da página, e não o da barra do app.
   const voltar = page.getByRole("main").getByRole("link", { name: "Backlog", exact: true });
   const salvando = page.getByRole("main").getByRole("link", { name: "Salvando antes de voltar…" });
@@ -410,9 +410,22 @@ test("concluir: no celular, logo depois de concluir, o resultado, a nota, o card
   };
   const capa = await caixa(ficha.locator(".pagina-do-item-capa"));
 
-  await test.step("em andamento, o Marcar como assistido continua na coluna ao lado da capa", async () => {
+  // Decidido em 15/12/2026: antes, só o item concluído descia para baixo da capa.
+  await test.step("em andamento, o Marcar como assistido já fica abaixo da capa, com a largura toda e numa linha só", async () => {
     const marcar = await caixa(page.getByRole("button", { name: "Marcar como assistido", exact: true }));
-    expect(marcar.x).toBeGreaterThanOrEqual(capa.x + capa.width);
+    expect(marcar.y).toBeGreaterThanOrEqual(capa.y + capa.height);
+    expect(marcar.width).toBeCloseTo((await caixa(ficha)).width, 0);
+    expect(marcar.height).toBe(48);
+  });
+
+  await test.step("a pergunta aparece inteira, com os dois botões acima da barra de fitas", async () => {
+    await page.getByRole("button", { name: "Marcar como assistido", exact: true }).click();
+    const barra = await caixa(page.getByRole("navigation", { name: "Principal" }).filter({ visible: true }));
+    const confirmar = await caixa(page.getByRole("button", { name: "Confirmar +500 XP" }));
+    const cancelar = await caixa(page.getByRole("button", { name: "Cancelar" }));
+    expect(confirmar.height).toBe(48);
+    expect(cancelar.y + cancelar.height).toBeLessThanOrEqual(barra.y);
+    await page.getByRole("button", { name: "Cancelar" }).click();
   });
 
   await test.step("concluído, cada parte começa na margem da ficha, abaixo da capa", async () => {

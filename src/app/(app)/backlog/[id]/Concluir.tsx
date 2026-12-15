@@ -20,9 +20,9 @@ export function rotuloDeConcluir(midia: Midia): string {
   return `Marcar como ${PARTICIPIO[midia]}`;
 }
 
-/** O botão que confirma, com o XP que o item vale: "Marcar como assistido · +500 XP". */
+/** O botão que confirma, com o XP que o item vale: "Confirmar +500 XP". O verbo está na pergunta, logo acima. */
 export function rotuloDeConfirmar(midia: Midia): string {
-  return `${rotuloDeConcluir(midia)} · +${xpDeConcluir(midia).toLocaleString("pt-BR")} XP`;
+  return `Confirmar +${xpDeConcluir(midia).toLocaleString("pt-BR")} XP`;
 }
 
 /** A pergunta antes de concluir: "Marcar Matrix como assistido?". */
@@ -182,12 +182,17 @@ export function PerguntaDeConcluir({
   aoRecusar: () => void;
 }) {
   const idDoTitulo = useId();
+  const caixa = useRef<HTMLElement>(null);
   const cabecalho = useRef<HTMLHeadingElement>(null);
-  useEffect(() => cabecalho.current?.focus(), []);
+  useEffect(() => {
+    cabecalho.current?.focus();
+    // O foco só rola até o título: no celular, os dois botões ficariam atrás da barra de fitas.
+    caixa.current?.scrollIntoView({ block: "nearest" });
+  }, []);
   const Titulo = nivel === 2 ? "h2" : "h3";
 
   return (
-    <section aria-labelledby={idDoTitulo} className="pergunta-de-concluir">
+    <section ref={caixa} aria-labelledby={idDoTitulo} className="pergunta-de-concluir">
       <Titulo ref={cabecalho} id={idDoTitulo} tabIndex={-1} className="m-0 text-subtitulo font-bold">
         {titulo}
       </Titulo>

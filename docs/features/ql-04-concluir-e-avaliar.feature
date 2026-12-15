@@ -30,7 +30,7 @@ Funcionalidade: Concluir e avaliar pela ficha
       Dado o filme Matrix em andamento
       Quando toco em "Marcar como assistido"
       Então vejo a pergunta "Marcar Matrix como assistido?"
-      E os botões "Marcar como assistido · +500 XP" e "Cancelar"
+      E os botões "Confirmar +500 XP" e "Cancelar"
 
     Cenário: Cancelar não muda nada
       Dado a pergunta "Marcar Matrix como assistido?" aberta
@@ -41,7 +41,7 @@ Funcionalidade: Concluir e avaliar pela ficha
     Cenário: Na última página ou no último episódio, a pergunta usa o mesmo verbo
       Dado uma série em andamento no penúltimo episódio
       Quando marco o último episódio como visto
-      Então a pergunta do fim oferece "Marcar como assistida · +1.500 XP" e "Só marcar o episódio"
+      Então a pergunta do fim oferece "Confirmar +1.500 XP" e "Só marcar o episódio"
 
   Regra: depois de confirmar, o resultado aparece onde estava a ação
 
@@ -62,7 +62,7 @@ Funcionalidade: Concluir e avaliar pela ficha
     Cenário: Se a conclusão falha, nada muda
       Dado o filme Matrix em andamento
       E que o servidor não consegue gravar
-      Quando confirmo "Marcar como assistido · +500 XP"
+      Quando confirmo "Confirmar +500 XP"
       Então vejo "Não deu para concluir agora. Tente de novo."
       E Matrix continua em andamento, sem XP a mais
 
@@ -144,6 +144,20 @@ Funcionalidade: Concluir e avaliar pela ficha
       E cada meia estrela tem pelo menos 24 px de largura
       E o rótulo e o título continuam ao lado da capa
 
+    # Decidido em 15/12/2026: antes, só o item concluído descia para baixo da capa.
+    Cenário: No celular, tudo o que se faz na ficha usa a largura toda
+      Dado a série Ruptura em "Assistindo", em T2 E9, num celular de 360 px
+      Quando abro a ficha
+      Então o título, o ano e a nota do público ficam ao lado da capa
+      E o status, o progresso e os botões ficam embaixo dela, com a largura toda
+      E "Marcar T2 E10 como visto" cabe numa linha só
+      E a barra mostra o quanto já vi
+
+    Cenário: No celular, a pergunta aparece inteira
+      Dado o filme Matrix em andamento, no celular
+      Quando toco em "Marcar como assistido"
+      Então a pergunta, "Confirmar +500 XP" e "Cancelar" ficam acima da barra de fitas
+
     Cenário: No computador, a nota continua ao lado da capa
       Quando abro a ficha de Matrix, concluído, no computador
       Então a "Sua nota" fica na coluna ao lado da capa, como antes
@@ -154,7 +168,7 @@ Funcionalidade: Concluir e avaliar pela ficha
       Dado o filme Matrix em andamento, no computador
       Quando chego com Tab em "Marcar como assistido" e aperto Enter
       Então o foco vai para a pergunta "Marcar Matrix como assistido?"
-      Quando aperto Tab até "Marcar como assistido · +500 XP" e aperto Enter
+      Quando aperto Tab até "Confirmar +500 XP" e aperto Enter
       Então o foco vai para "Filme concluído"
       Quando aperto Tab até as estrelas e uso as setas até 4 estrelas e meia
       Então o número mostra "4,5" e a nota é salva

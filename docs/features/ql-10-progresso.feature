@@ -219,11 +219,11 @@ Funcionalidade: Acompanhar o progresso dentro do item
       Dado uma série em "Assistindo", em T2 E7, com 2 temporadas, de 10 e 8 episódios
       Quando toco em "Marcar T2 E8 como visto"
       Então a ficha pergunta "T2 E8 é o último episódio. Terminou?"
-      E oferece "Concluir série · +1.500 XP" e "Só marcar o episódio"
+      E oferece "Confirmar +1.500 XP" e "Só marcar o episódio"
 
     Cenário: Concluir na pergunta
       Dado que a ficha pergunta se terminei a série
-      Quando toco em "Concluir série · +1.500 XP"
+      Quando toco em "Confirmar +1.500 XP"
       Então a série fica concluída, no último episódio
       E ganho 1.500 XP, como em docs/features/ql-05-xp-e-niveis.feature
 
@@ -237,7 +237,7 @@ Funcionalidade: Acompanhar o progresso dentro do item
       Dado um livro em "Lendo", na página 340 de 352
       Quando salvo a página 352
       Então a ficha pergunta "Página 352 é a última. Terminou?"
-      E oferece "Concluir livro · +1.500 XP" e "Só salvar a página"
+      E oferece "Confirmar +1.500 XP" e "Só salvar a página"
 
   Regra: concluir pela ficha pede confirmação
 

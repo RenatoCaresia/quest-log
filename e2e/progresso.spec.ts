@@ -69,6 +69,10 @@ test("progresso: o livro mostra a página perto do título, desfaz, pergunta na 
     await expect(ficha(page).getByText("Página 120 de 605", { exact: true })).toBeVisible();
     await expect(doLivro(page).getByLabel(PAGINA)).toHaveValue("120");
     await expect(doLivro(page).getByRole("progressbar", { name: "Páginas lidas" })).toHaveAttribute("aria-valuenow", "19");
+    // O trilho encolhia a zero de altura, e o avanço não aparecia (15/12/2026).
+    const barra = doLivro(page).getByRole("progressbar", { name: "Páginas lidas" });
+    expect((await barra.boundingBox())?.height).toBe(8);
+    expect((await barra.locator(".progresso-barra-cheia").boundingBox())?.height).toBeGreaterThanOrEqual(6);
     await semViolacoes(page);
   });
 
@@ -85,7 +89,7 @@ test("progresso: o livro mostra a página perto do título, desfaz, pergunta na 
     await preencher(doLivro(page), { [PAGINA]: "605" }, "Salvar página", { grava: false });
     const pergunta = page.getByRole("region", { name: "Página 605 é a última. Terminou?" });
     await expect(pergunta.getByRole("heading")).toBeFocused();
-    await expect(pergunta.getByRole("button", { name: "Marcar como lido · +1.500 XP" })).toBeVisible();
+    await expect(pergunta.getByRole("button", { name: "Confirmar +1.500 XP" })).toBeVisible();
     await semViolacoes(page);
     await esperarGravar(page, () => pergunta.getByRole("button", { name: "Só salvar a página" }).click());
     await page.reload();
@@ -108,7 +112,7 @@ test("progresso: o livro mostra a página perto do título, desfaz, pergunta na 
 
 /** Na pergunta que já está aberta, confirma a conclusão do livro. */
 async function concluirPelaFichaNaPergunta(page: Page) {
-  await page.getByRole("region", { name: "Marcar Duna como lido?" }).getByRole("button", { name: "Marcar como lido · +1.500 XP" }).click();
+  await page.getByRole("region", { name: "Marcar Duna como lido?" }).getByRole("button", { name: "Confirmar +1.500 XP" }).click();
 }
 
 test("progresso: o livro sem o número na fonte registra só a página, e o total não fica menor que ela", async ({ page }) => {
@@ -185,7 +189,7 @@ test("progresso: a série mostra o último visto, marca o próximo, desfaz, corr
     await preencher(daSerie(page), { Temporada: "2", Episódio: "7" }, "Salvar correção");
     await daSerie(page).getByRole("button", { name: "Marcar T2 E8 como visto" }).click();
     const pergunta = page.getByRole("region", { name: "T2 E8 é o último episódio. Terminou?" });
-    await expect(pergunta.getByRole("button", { name: "Marcar como assistida · +1.500 XP" })).toBeVisible();
+    await expect(pergunta.getByRole("button", { name: "Confirmar +1.500 XP" })).toBeVisible();
     await semViolacoes(page);
     await esperarGravar(page, () => pergunta.getByRole("button", { name: "Só marcar o episódio" }).click());
     await expect(daSerie(page).getByText("Você viu o último episódio")).toBeVisible();
@@ -210,6 +214,29 @@ test("progresso: a série mostra o último visto, marca o próximo, desfaz, corr
     expect((cheia?.width ?? 0) / (trilho?.width ?? 1)).toBeGreaterThan(0.95);
     await semViolacoes(page);
   });
+});
+
+// Da revisão de UX de 14/12/2026: ao lado da capa, o botão quebrava em quatro linhas. Decidido em
+// 15/12/2026: tudo o que se faz na ficha fica abaixo da capa, com a largura toda.
+test("progresso: num celular de 360 px, o episódio se marca num botão de uma linha, abaixo da capa", async ({ page }) => {
+  test.slow();
+  await page.setViewportSize({ width: 360, height: 800 });
+  await contaComOsItens(page, [PROFECIA]);
+  await page.goto(`/backlog/${PROFECIA.id}`);
+  await esperarGravar(page, () => mudarStatusPara(page, "Assistindo"));
+  const marcar = daSerie(page).getByRole("button", { name: "Marcar T1 E1 como visto" });
+  await expect(marcar).toBeVisible();
+  const [inteira, capa, caixa, botao] = await Promise.all([
+    ficha(page).boundingBox(),
+    ficha(page).locator(".pagina-do-item-capa").boundingBox(),
+    daSerie(page).boundingBox(),
+    marcar.boundingBox(),
+  ]);
+  if (!inteira || !capa || !caixa || !botao) throw new Error("A ficha não apareceu inteira.");
+  expect(caixa.y).toBeGreaterThanOrEqual(capa.y + capa.height);
+  expect(caixa.width).toBeCloseTo(inteira.width, 0);
+  expect(botao.height).toBe(48);
+  await semViolacoes(page);
 });
 
 // Achado na revisão do P6, em 09/12/2026: num celular de 360 px, o campo da página passava da caixa

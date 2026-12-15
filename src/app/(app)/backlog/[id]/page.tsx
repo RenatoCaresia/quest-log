@@ -71,7 +71,7 @@ async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "pa
       <div className="pagina-do-item-capa">
         <CapaVhs resultado={item} />
       </div>
-      <div className="pagina-do-item-texto">
+      <div className="pagina-do-item-topo">
         <p className="m-0 text-rotulo font-bold tracking-[3px] uppercase" style={{ color: info.cor }}>
           {info.nome}
         </p>
@@ -86,6 +86,9 @@ async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "pa
         <Suspense fallback={<LinhaDaNotaDoPublico nota="buscando" midia={item.midia} />}>
           <NotaDoPublico id={item.id} midia={item.midia} />
         </Suspense>
+      </div>
+      {/* No celular, tudo daqui em diante fica embaixo da capa, com a largura toda. */}
+      <div className="pagina-do-item-corpo">
         {/* A nota, o status e concluir mostram o XP que deram ou tiraram no mesmo aviso (QL-05). */}
         <AvisoDeXpDaPagina>
           {/* A página do livro, logo abaixo do título, ou o último episódio visto da série, com o
