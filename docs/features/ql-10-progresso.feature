@@ -98,6 +98,22 @@ Funcionalidade: Acompanhar o progresso dentro do item
       Quando informo a página 120
       Então vejo "Página 120 de 352" e a barra de progresso em 34%
 
+    Cenário: Avançar com os atalhos
+      Dado um livro em "Lendo", na página 120 de 605
+      Quando toco em "+10", em "+5" e duas vezes no "+"
+      Então o campo mostra 137, com "+17 páginas desde a última vez"
+      E nada é gravado até eu tocar em "Salvar página 137"
+
+    Cenário: Os atalhos param no começo e no fim
+      Dado um livro em "Lendo", na página 590 de 605
+      Quando toco em "+20"
+      Então o campo mostra 605, e só posso voltar
+
+    Cenário: Digitar por cima
+      Dado um livro em "Lendo", na página 120 de 605
+      Quando toco no número e digito 137
+      Então o campo mostra 137, sem eu apagar o 120
+
     Esquema do Cenário: Valores-limite da página
       Dado um livro em "Lendo", com 352 páginas
       Quando informo a página <pagina>

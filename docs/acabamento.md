@@ -21,6 +21,8 @@ Para desenhar e prototipar no celular antes de codar.
 
 ## O progresso na página do item (QL-10)
 
+**Decidido em 15/12/2026, num [protótipo](https://claude.ai/artifact/3887Svatqj5qpBLNvNY2xa):** a barra continua como está, e a página do livro ganhou atalhos (−, +, +5, +10, +20 e +50), com o aviso do número recusado logo embaixo do campo. Escolher o episódio em listas ou numa grade está em aberto.
+
 No MVP, o progresso usa os campos e os botões que já existem e uma barra simples, na cor da mídia, com o número ao lado ("34%"). Para o acabamento:
 
 - a barra com a cara das fitas VHS (um contador de fita, por exemplo), sem perder o número ao lado;

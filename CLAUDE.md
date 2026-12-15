@@ -180,6 +180,7 @@ Cada sprint tem um arquivo em `docs/sprints/` (decidido em 15/12/2026, na retros
   - **O card do Backlog e a borda do botão secundário** (15/12/2026): escolhidos na comparação, antes e depois. O status com o coração, o título, onde parou ou a nota e, por último, a data, na mesma ordem nas duas telas, e a borda mais clara no app inteiro. As decisões em `docs/backlog/QL-04.md`.
   - **A comemoração de concluir** (15/12/2026): a animação e o som, o piano elétrico, escolhidos num protótipo. O XP, o nível, as quests, as metas, as conquistas e a primeira nota entram na mesma barra, e o som vem ligado, com o botão na caixa. As decisões em `docs/backlog/QL-05.md`.
   - **"Faltam 29 dias" nas quests e nas metas** (15/12/2026): sem contar hoje, com a data embaixo, na tela de Quests e no Início. As decisões em `docs/backlog/QL-07.md`.
+  - **Os atalhos de página na ficha do livro** (15/12/2026): o −, o + e +5, +10, +20 e +50 somam no campo, e o botão grava. A barra do progresso continua como estava. As decisões em `docs/backlog/QL-10.md`.
 - **Depois do MVP:** as ideias das issues #54 a #67, a #112 (escolher a edição de um livro) e a #121 (o Google Books).
 - **Pendências antigas:**
   - testar num celular de verdade a barra (S2-02), o menu de compartilhar e a ficha do concluído;
