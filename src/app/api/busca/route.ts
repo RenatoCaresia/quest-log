@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { statusNoBacklog } from "@/lib/backlog/servidor";
+import { consultarBacklogDaBusca } from "@/lib/backlog/servidor";
 import { fontesDaBusca } from "@/lib/busca/fontes/servidor";
 import { responderBusca } from "@/lib/busca/rota";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
@@ -16,8 +16,8 @@ export async function GET(request: NextRequest) {
     logado: Boolean(data?.claims),
     termo: request.nextUrl.searchParams.get("q"),
     fontes: fontesDaBusca,
-    // O que já está no backlog de quem buscou, para a capa mostrar o selo (QL-03).
-    statusNoBacklog: (ids) => statusNoBacklog(supabase, ids),
+    // O que já está no backlog de quem buscou, para o selo (QL-03) e a prévia do computador.
+    consultarBacklog: (ids) => consultarBacklogDaBusca(supabase, ids),
   });
   return NextResponse.json(corpo, { status });
 }

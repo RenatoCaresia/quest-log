@@ -104,6 +104,19 @@ export function rotuloDoSelo({ titulo, midia }: Pick<ResultadoDaBusca, "titulo" 
   return `${titulo} (${SINGULARES[midia]}), ${seloDoBacklog(status, midia).replace("No", "no")}: ver o backlog`;
 }
 
+/** O nome de uma linha da página do computador: o que se vê nela e o que acontece ao escolher. */
+export function rotuloDaLinha(resultado: ResultadoDaBusca, status: StatusDoItem | null): string {
+  const { titulo, midia, nota } = resultado;
+  const estado = status ? seloDoBacklog(status, midia).replace("No", "no") : nota === null ? "sem nota" : `nota ${notaNaCapa(nota)}`;
+  const partes = [titulo, SINGULARES[midia], detalheDaCapa(resultado), estado].filter(Boolean).join(", ");
+  return `${partes}: ${status ? "abrir a ficha" : "ver na prévia"}`;
+}
+
+/** "14 resultados", em cima da lista do computador. */
+export function quantosResultados(total: number): string {
+  return total === 1 ? "1 resultado" : `${total} resultados`;
+}
+
 /** O aviso depois de adicionar, que o leitor de tela também anuncia. */
 export function avisoDeAdicionado(titulo: string): string {
   return `${titulo} entrou no backlog como Quero.`;

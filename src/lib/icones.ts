@@ -30,6 +30,8 @@ export const icones = {
   abrir: "M6 9l6 6 6-6",
   // A seta para a direita dos cards do Início, que abrem a ficha, e do "Ver backlog".
   avancar: "M9 5l7 7-7 7",
+  // O X do "Fechar a Busca" (QL-02).
+  fechar: "M6 6l12 12M18 6L6 18",
   // As placas das conquistas (QL-06), do wireframe do Perfil: a bandeira do Primeiro Passo, o
   // raio do Maratonista, a estrela do Crítico, o mapa da Missão Cumprida e a porta do Desapego.
   bandeira: "M5 21V4M5 4h11l-2 4 2 4H5",

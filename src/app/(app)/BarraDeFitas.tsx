@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  useEffect,
   useId,
   useRef,
   useState,
@@ -26,7 +25,7 @@ import {
 } from "@/lib/navegacao/barra";
 import { alturaDoTeclado } from "@/lib/navegacao/teclado";
 import { LupaComEco, NOME_DO_CAMPO } from "./busca/PecasDaBusca";
-import { useBuscaDoCelular } from "./BuscaDoCelular";
+import { useBuscaDoApp, useCampoDaBusca } from "./BuscaDoApp";
 import { CarretelVhs } from "./CarretelVhs";
 import { INFO_DAS_TELAS } from "./telas";
 
@@ -72,7 +71,7 @@ export function BarraDeFitas() {
   const router = useRouter();
   const atual = telaDaRota(caminho);
   const naBusca = atual === "busca";
-  const busca = useBuscaDoCelular();
+  const busca = useBuscaDoApp();
 
   const [erguida, setErguida] = useState<Tela | null>(null);
   const gesto = useRef<Gesto | null>(null);
@@ -92,7 +91,7 @@ export function BarraDeFitas() {
   const [puxado, setPuxado] = useState<number | null>(null);
   const gestoDaLinha = useRef<GestoDaLinha | null>(null);
   const ignorarCliqueDaLinha = useRef(false);
-  const campo = useRef<HTMLInputElement>(null);
+  const campo = useCampoDaBusca();
   const idDoCampo = useId();
   const idDaDica = useId();
 
@@ -100,25 +99,6 @@ export function BarraDeFitas() {
   const [campoFocado, setCampoFocado] = useState(false);
   const teclado = useAlturaDoTeclado();
   const soOCampo = campoFocado && teclado > 0;
-
-  // Sair da Busca limpa o campo, e a volta começa com o que está em alta.
-  const telaAnterior = useRef(atual);
-  useEffect(() => {
-    if (telaAnterior.current === "busca" && atual !== "busca" && campo.current) {
-      campo.current.value = "";
-      busca?.digitar("");
-    }
-    telaAnterior.current = atual;
-  }, [atual, busca]);
-
-  // Num celular mais lento, dá para digitar na Busca antes de o JavaScript carregar: o texto fica
-  // no campo, mas ninguém ouviu. Quando a barra carrega, ela entrega o que já estiver lá.
-  useEffect(() => {
-    const digitado = campo.current?.value ?? "";
-    if (digitado) busca?.digitar(digitado);
-    // Só uma vez, ao carregar.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   function comecar(evento: PointerEvent<HTMLDivElement>) {
     gesto.current = { x0: evento.clientX, arrastando: false };

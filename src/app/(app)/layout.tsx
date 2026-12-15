@@ -4,7 +4,7 @@ import { Suspense, type ReactNode } from "react";
 import { Icone } from "@/components/Icone";
 import { sair } from "./acoes";
 import { BarraDeFitas } from "./BarraDeFitas";
-import { BuscaDoCelular } from "./BuscaDoCelular";
+import { BuscaDoApp } from "./BuscaDoApp";
 import { ChipDoPerfil, ChipDoPerfilCarregando } from "./ChipDoPerfil";
 import { EfeitoDeTroca } from "./EfeitoDeTroca";
 import { Estante } from "./Estante";
@@ -15,7 +15,8 @@ import { GuardarOFuso } from "./GuardarOFuso";
 // (o "md" do Tailwind) a estante fica em cima.
 export default function LayoutDoApp({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <>
+    // O campo de busca mora na barra, em cima ou embaixo, e entrega o que foi digitado à Busca.
+    <BuscaDoApp>
       <header className="relative z-10 hidden min-h-[92px] flex-wrap items-center gap-x-8 gap-y-4 border-b border-borda bg-[#0b0812] px-10 py-4 md:flex">
         <Link
           href="/inicio"
@@ -44,15 +45,12 @@ export default function LayoutDoApp({ children }: Readonly<{ children: ReactNode
           }
         />
       </header>
-      {/* No celular, o campo de busca mora na barra de fitas e entrega o que foi digitado à Busca. */}
-      <BuscaDoCelular>
-        <EfeitoDeTroca>
-          {/* Embaixo, no celular, sobra espaço para a barra de fitas não cobrir o fim da página. */}
-          <main className="flex flex-1 flex-col px-6 pt-12 pb-[196px] md:px-10 md:pb-12">{children}</main>
-        </EfeitoDeTroca>
-        <BarraDeFitas />
-      </BuscaDoCelular>
+      <EfeitoDeTroca>
+        {/* Embaixo, no celular, sobra espaço para a barra de fitas não cobrir o fim da página. */}
+        <main className="flex flex-1 flex-col px-6 pt-12 pb-[196px] md:px-10 md:pb-12">{children}</main>
+      </EfeitoDeTroca>
+      <BarraDeFitas />
       <GuardarOFuso />
-    </>
+    </BuscaDoApp>
   );
 }

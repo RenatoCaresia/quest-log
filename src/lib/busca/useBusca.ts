@@ -17,29 +17,21 @@ type OpcoesDoGancho = {
 };
 
 /**
- * A busca para os componentes: em que fase ela está, a última resposta (que continua na
- * tela enquanto a próxima não chega) e o que a pessoa pode fazer. As regras de esperar,
- * cancelar e tentar de novo estão em espera.ts, testadas sem o React.
+ * A busca para os componentes: em que fase ela está, a resposta do termo de agora (a de antes sai
+ * da tela assim que o termo muda) e o que a pessoa pode fazer. As regras de esperar, cancelar,
+ * retomar e tentar de novo estão em espera.ts, testadas sem o React.
  */
 export function useBusca({ termoInicial = "", pedir = pedirNaRota }: OpcoesDoGancho = {}) {
   const [estado, setEstado] = useState<EstadoDaBusca>({ fase: "curta" });
-  const [resposta, setResposta] = useState<RespostaDaBusca | null>(null);
-  const [busca] = useState(() =>
-    criarBuscaComEspera({
-      pedir,
-      aoMudar: (novo) => {
-        setEstado(novo);
-        if (novo.fase === "pronta") setResposta(novo.resposta);
-        if (novo.fase === "curta") setResposta(null);
-      },
-    }),
-  );
+  const [busca] = useState(() => criarBuscaComEspera({ pedir, aoMudar: setEstado }));
 
   useEffect(() => {
+    busca.retomar();
     if (termoInicial) busca.digitar(termoInicial);
     // Saiu da tela: nada de pedido esperando nem resposta chegando depois.
     return () => busca.parar();
   }, [busca, termoInicial]);
 
-  return { estado, resposta, digitar: busca.digitar, tentarDeNovo: busca.tentarDeNovo };
+  const resposta = estado.fase === "pronta" ? estado.resposta : null;
+  return { estado, resposta, digitar: busca.digitar, confirmar: busca.confirmar, tentarDeNovo: busca.tentarDeNovo };
 }

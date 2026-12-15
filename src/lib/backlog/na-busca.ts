@@ -4,8 +4,11 @@
 import type { StatusDoItem } from "@/domain/backlog/status";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
 import { agendarDeVerdade, type Agendar } from "@/lib/busca/espera";
+import type { NoBacklogDaBusca } from "@/lib/busca/rota";
+import { progressoDoCard } from "@/lib/progresso/tela";
 import type { ResultadoDeAdicionar } from "./adicionar";
 import { gravacoesDoBacklog } from "./gravacoes";
+import type { ItemDoBacklog } from "./lista";
 
 /** Quanto tempo o aviso com o "Desfazer" fica na tela (decisão da QL-03). */
 export const TEMPO_DO_AVISO = 5000;
@@ -90,6 +93,13 @@ export function criarBacklogDaBusca({ acoes, aoMudar, agendar = agendarDeVerdade
     fecharAviso() {
       mudar({ aviso: null });
     },
+    /**
+     * A busca acabou de ser pedida de novo, na volta da ficha: o que ela diz do backlog é mais
+     * novo que o marcado aqui. Com uma gravação a caminho, a marca ainda vale.
+     */
+    esquecerMarcas() {
+      if (!gravacoes.pendente()) mudar({ marcas: {} });
+    },
     desfazer() {
       if (estado.aviso?.tipo !== "adicionado") return;
       const { resultado } = estado.aviso;
@@ -102,6 +112,17 @@ export function criarBacklogDaBusca({ acoes, aoMudar, agendar = agendarDeVerdade
       })();
     },
   };
+}
+
+/** O status e o progresso que a busca leva à tela, pelo id; o progresso, nos mesmos status da ficha. */
+export function backlogDaBusca(itens: readonly Pick<ItemDoBacklog, "id" | "status" | "progresso">[]): NoBacklogDaBusca {
+  const doBacklog: NoBacklogDaBusca = { noBacklog: {}, progressos: {} };
+  for (const item of itens) {
+    doBacklog.noBacklog[item.id] = item.status;
+    const progresso = progressoDoCard(item);
+    if (progresso) doBacklog.progressos[item.id] = progresso;
+  }
+  return doBacklog;
 }
 
 /** O status que a capa mostra: o que mudou nesta tela vale mais que o que a busca disse. */
