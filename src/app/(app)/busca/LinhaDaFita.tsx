@@ -52,7 +52,7 @@ export function LinhaDaFita({ resultado, status, aoAdicionar, posicao }: Props) 
       <span className="linha-da-fita-texto">
         <span className="linha-da-fita-titulo">{resultado.titulo}</span>
         <span className="linha-da-fita-meta">
-          <Icone nome={info.icone} tamanho={14} className="linha-da-fita-icone" />
+          <IconeDaMidia midia={resultado.midia} tamanho={14} className="linha-da-fita-icone" />
           <span className="sr-only">{nomeDaMidia(resultado.midia)}</span>
           <Etiqueta autoria={resultado.autoria} ano={resultado.ano} />
           {status ? (

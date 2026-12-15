@@ -1,5 +1,5 @@
 import { useId, type CSSProperties } from "react";
-import { Icone } from "@/components/Icone";
+import { IconeDaMidia } from "@/components/IconeDaMidia";
 import type { StatusDoItem } from "@/domain/backlog/status";
 import type { RespostaDoEmAlta } from "@/lib/busca/emAlta";
 import type { Midia, ResultadoDaBusca } from "@/lib/busca/resultado";
@@ -96,7 +96,7 @@ function CardDoEmAlta({ resultado, status, aoAdicionar }: PropsDoCard) {
       <CapaVhs resultado={resultado} />
       <span className="card-em-alta-titulo">{resultado.titulo}</span>
       <span className="card-em-alta-meta">
-        <Icone nome={info.icone} tamanho={14} className="shrink-0" />
+        <IconeDaMidia midia={resultado.midia} tamanho={14} className="shrink-0" />
         <span className="sr-only">{nomeDaMidia(resultado.midia)}</span>
         {detalhe && <span className="card-em-alta-detalhe">{detalhe}</span>}
       </span>

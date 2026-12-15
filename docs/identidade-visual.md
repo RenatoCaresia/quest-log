@@ -191,7 +191,8 @@ Os valores de XP, níveis e conquistas vêm de [`regras-do-jogo.md`](regras-do-j
 - **Botão principal:** fundo creme, texto `#08060D` em bold e caixa alta, eco embaixo.
 - **Botão secundário:** fundo transparente, borda `#3A3150` de 2 px e texto creme.
 - Botões e alvos de toque têm no mínimo 44 px. Os do protótipo têm 48 px.
-- **Ícones:** de traço, com 2,75 px de espessura (num quadro de 24 px) e pontas e cantos arredondados. Era 2 px até 04/12/2026, quando o Renato pediu linhas um pouco mais grossas.
+- **Ícones das mídias:** cheios, no estilo de um selo, a Linha D, desenhada pelo Renato (15/12/2026): a claquete, a TV com antena, o controle de Super Nintendo e três livros em pé. Ficam em todo lugar que identifica a mídia, incluindo o card de story e as placas Cinéfilo, Seriador, Leitor e Zerador. O controle muda com o tamanho (`src/lib/icones-das-midias.ts`).
+- **Os outros ícones:** de traço, com 2,75 px de espessura (num quadro de 24 px) e pontas e cantos arredondados. Era 2 px até 04/12/2026, quando o Renato pediu linhas um pouco mais grossas.
 - **Símbolos das páginas:** escolhidos pelo Renato em 04/12/2026, os mesmos no celular e no computador.
 
 | Página | Símbolo |

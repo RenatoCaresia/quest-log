@@ -1,6 +1,5 @@
-import { Icone } from "@/components/Icone";
+import { IconeDaMidia } from "@/components/IconeDaMidia";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
-import { INFO_DAS_MIDIAS } from "./midias";
 
 /**
  * A capa de fita VHS, no desenho novo (04/12/2026): o estojo com a arte limpa, sem texto em
@@ -10,8 +9,6 @@ import { INFO_DAS_MIDIAS } from "./midias";
  * de fora.
  */
 export function CapaVhs({ resultado }: { resultado: Pick<ResultadoDaBusca, "midia" | "capa"> }) {
-  const info = INFO_DAS_MIDIAS[resultado.midia];
-
   return (
     <span aria-hidden="true" className="capa-vhs">
       <span className="capa-vhs-estojo">
@@ -23,11 +20,11 @@ export function CapaVhs({ resultado }: { resultado: Pick<ResultadoDaBusca, "midi
             // eslint-disable-next-line @next/next/no-img-element
             <img src={resultado.capa} alt="" loading="lazy" decoding="async" draggable={false} />
           ) : (
-            <Icone nome={info.icone} tamanho={34} />
+            <IconeDaMidia midia={resultado.midia} tamanho={34} />
           )}
         </span>
         <span className="capa-vhs-selo">
-          <Icone nome={info.icone} tamanho={18} />
+          <IconeDaMidia midia={resultado.midia} tamanho={18} />
         </span>
       </span>
     </span>

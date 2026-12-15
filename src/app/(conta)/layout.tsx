@@ -1,16 +1,16 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { Icone } from "@/components/Icone";
+import { IconeDaMidia } from "@/components/IconeDaMidia";
 import { AssinaturaNaEntrada } from "./AssinaturaNaEntrada";
-import type { NomeDoIcone } from "@/lib/icones";
+import type { Midia } from "@/lib/busca/resultado";
 
 // Telas de conta (wireframe W-01): apresentação à esquerda, formulário à direita.
 // No celular, a apresentação fica em cima.
-const midias: { nome: string; icone: NomeDoIcone; fundo: string }[] = [
-  { nome: "FILME", icone: "claquete", fundo: "bg-filme" },
-  { nome: "SÉRIE", icone: "tv", fundo: "bg-serie" },
-  { nome: "JOGO", icone: "controle", fundo: "bg-jogo" },
-  { nome: "LIVRO", icone: "livro", fundo: "bg-livro" },
+const midias: { nome: string; midia: Midia; fundo: string }[] = [
+  { nome: "FILME", midia: "filme", fundo: "bg-filme" },
+  { nome: "SÉRIE", midia: "serie", fundo: "bg-serie" },
+  { nome: "JOGO", midia: "jogo", fundo: "bg-jogo" },
+  { nome: "LIVRO", midia: "livro", fundo: "bg-livro" },
 ];
 
 export default function LayoutDaConta({ children }: Readonly<{ children: ReactNode }>) {
@@ -26,13 +26,13 @@ export default function LayoutDaConta({ children }: Readonly<{ children: ReactNo
             sobe de nível e desbloqueia conquistas.
           </p>
           <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-            {midias.map((midia) => (
+            {midias.map(({ nome, midia, fundo }) => (
               <li
-                key={midia.nome}
-                className={`inline-flex h-8 items-center gap-2 rounded-lg px-3 text-xs font-bold tracking-[2px] text-fundo ${midia.fundo}`}
+                key={midia}
+                className={`inline-flex h-8 items-center gap-2 rounded-lg px-3 text-xs font-bold tracking-[2px] text-fundo ${fundo}`}
               >
-                <Icone nome={midia.icone} tamanho={16} />
-                {midia.nome}
+                <IconeDaMidia midia={midia} tamanho={16} />
+                {nome}
               </li>
             ))}
           </ul>

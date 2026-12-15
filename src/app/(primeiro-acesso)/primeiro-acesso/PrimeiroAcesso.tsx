@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Icone } from "@/components/Icone";
+import { IconeDaMidia } from "@/components/IconeDaMidia";
 import { faltamNoPrimeiroAcesso, ITENS_DO_PRIMEIRO_ACESSO } from "@/domain/conta/primeiro-acesso";
 import { acoesQueAnotam } from "@/lib/backlog/anotar";
 import type { AcoesDoBacklog } from "@/lib/backlog/na-busca";
@@ -133,7 +133,7 @@ function Vagas({ itens }: { itens: ItemDaVaga[] }) {
               className="flex h-10 w-8 shrink-0 items-center justify-center rounded-md text-fundo"
               style={{ background: midia.cor }}
             >
-              <Icone nome={midia.icone} tamanho={16} />
+              <IconeDaMidia midia={item.midia} tamanho={16} />
             </span>
             <span className="flex min-w-0 flex-col gap-1">
               <span className="truncate text-detalhe font-bold md:text-item">{item.titulo}</span>
