@@ -69,6 +69,13 @@ npm run test:mutacao        # o Stryker nas regras de src/domain/ (uns 7 minutos
 
 Rode o que a mudança toca antes de subir. O CI confere tudo de novo em cada PR.
 
+## Sprints
+
+Cada sprint tem um arquivo em `docs/sprints/` (decidido em 15/12/2026, na retrospectiva das Sprints 2 a 5):
+
+- **Antes de começar:** o período, a meta e os itens, escritos com o Renato.
+- **No fim:** a revisão (o que foi entregue e o que ficou para depois) e a retrospectiva, no mesmo arquivo, sem acumular sprints.
+
 ## Commits, PRs e prévias
 
 - **Prefixos dos commits:** `red:`, `green:`, `refactor:`, `test:`, `feat:`, `fix:`, `docs:`, `ci:`, `chore:`.
@@ -122,7 +129,7 @@ Rode o que a mudança toca antes de subir. O CI confere tudo de novo em cada PR.
 ## Onde paramos (atualize ao fechar cada história)
 
 - **Sprints 0 a 2:** concluídas.
-- **Sprint 3, em andamento:**
+- **Sprint 3, concluída** (`docs/sprints/sprint-3.md`):
   - **QL-04 (gerenciar o backlog):** concluída em 07/12/2026, em três PRs: status e página do item (#93), nota e favorito (#94) e os filtros (#96).
   - **QL-05 (XP e níveis):** concluída em 07/12/2026, em dois PRs: o domínio e o banco (#101) e a tela (#102).
   - **QL-10 (progresso dentro do item):** concluída em 07/12/2026, em dois PRs: o domínio e o banco (#103) e a tela, com os números do TMDB e da Open Library e o progresso no card (#104).
@@ -136,20 +143,20 @@ Rode o que a mudança toca antes de subir. O CI confere tudo de novo em cada PR.
   - **O "Salvando antes de voltar…" na ficha** (P3 da revisão, decidido em 09/12/2026): com uma gravação a caminho, o "← Backlog" e o "← Início" esperam com o aviso; se ela falhar, a pessoa fica na ficha (#124).
   - **A meia estrela no celular** (P6 da revisão, decidido em 09/12/2026): a "Sua nota" fica abaixo da capa, com a largura toda, e cada meia estrela tem 24 px (#125).
   - **Achado no P6:** num celular de 360 px, o campo da página do livro passava da caixa do progresso e alargava a tela. Corrigido em 14/12/2026: os campos encolhem até caber.
-- **Sprint 4, em andamento:**
+- **Sprint 4, concluída** (`docs/sprints/sprint-4.md`):
   - **QL-06 (conquistas):** concluída em 10/12/2026, em quatro PRs: o Gherkin (#131), o domínio e o banco, com as retroativas e o fuso na conta (#132), a tela, com o aviso junto do XP e as placas no Perfil (#133), e o aviso das retroativas no Início, uma vez só (#134).
   - **QL-07 (side quests e metas):** concluída em 11/12/2026, em cinco PRs: o Gherkin (#135), as side quests no domínio e no banco (#136), a tela das side quests (#138), as metas anuais no domínio e no banco (#139) e a tela das metas, com as páginas lidas no ano e os anos passados embaixo (#140).
   - **A fita nova da barra do celular** (desenhada pelo Renato, 11/12/2026): a carcaça da foto e os carretéis do pacote `quest-log-vhs-360`, que giram só na fita da tela atual (#141).
   - **Quatro fitas e a linha da busca no celular** (decidido em 14/12/2026): o Gherkin (#144) e a barra, com o campo que abre com um toque ou um arrasto na linha e leva à Busca.
-- **Sprint 5, em andamento:**
+- **Sprint 5, concluída** (`docs/sprints/sprint-5.md`), com a retrospectiva das Sprints 2 a 5 (15/12/2026):
   - **QL-08 (Início e Perfil):** concluída em 14/12/2026, em cinco PRs: a primeira fatia do Início (#108), os cenários do resto (#147), os números do Perfil no domínio e no banco, com as páginas e os episódios desde sempre como a soma dos anos (#148), a tela do Perfil (#149) e, no Início, as quests e as metas ativas e a faixa de resumo.
   - **QL-09 (card de story):** concluída em 14/12/2026, em três PRs: o Gherkin (#151), o card gerado no servidor, sem XP, nível nem conquista (#152), e o botão na ficha do concluído, com o menu do aparelho no celular e o download no computador.
-- **Revisão integrada das jornadas novas** (Progredir, Acompanhar e Compartilhar), feita em 14/12/2026 (`docs/revisao-integrada.md`). O único ajuste, o item concluído no celular com o resultado e o botão do card na coluna estreita, foi corrigido no mesmo dia: tudo o que vem depois do status desce para baixo da capa.
+  - **Revisão integrada das jornadas novas** (Progredir, Acompanhar e Compartilhar), feita em 14/12/2026 (`docs/revisao-integrada.md`). O único ajuste, o item concluído no celular com o resultado e o botão do card na coluna estreita, foi corrigido no mesmo dia: tudo o que vem depois do status desce para baixo da capa (#154).
+- **O MVP está entregue:** as 11 histórias, de QL-01 a QL-11. A próxima sprint começa pelo planejamento, em `docs/sprints/`.
 - **Rodadas de acabamento:** as ideias de design em `docs/acabamento.md`. A revisão integrada fecha a rodada da Busca e do Backlog com a tarefa Encontrar.
 - **Sprint 6 (acabamento), em andamento:**
   - **O Início em lista** (a opção B do modelo, aprovada em 14/12/2026): "Em andamento" com o mais recente em destaque, na ordem do que avançou por último (a data de início ou a do último progresso salvo), e o nível, as quests e o resumo ao lado no computador. As decisões em `docs/backlog/QL-08.md`.
-- **Depois do MVP:** as ideias das issues #54 a #67 e a #112 (escolher a edição de um livro).
+- **Depois do MVP:** as ideias das issues #54 a #67, a #112 (escolher a edição de um livro) e a #121 (o Google Books).
 - **Pendências antigas:**
-  - testar a barra (S2-02) num celular de verdade;
-  - as ações da retrospectiva;
+  - testar num celular de verdade a barra (S2-02), o menu de compartilhar e a ficha do concluído;
   - atualizar a CLI do Supabase (v3.5). Na v3.4, o `supabase link` com o staging grava em `supabase/.temp/rest-version` uma versão do PostgREST (v17.1) que não existe como imagem, e o Supabase local não sobe: apague esse arquivo.
