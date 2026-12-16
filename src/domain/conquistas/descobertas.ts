@@ -27,7 +27,7 @@ export function daMaisRecente<T extends DescobertaNaColecao>(descobertas: readon
       Date.parse(b.em) - Date.parse(a.em) ||
       RARIDADES.indexOf(b.raridade) - RARIDADES.indexOf(a.raridade) ||
       b.xp - a.xp ||
-      (a.id < b.id ? -1 : 1),
+      a.id.localeCompare(b.id),
   );
 }
 
