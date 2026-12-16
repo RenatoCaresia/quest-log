@@ -8,7 +8,7 @@ import { som } from "@/lib/som/som";
 import { AvisoDeXpDaPagina, useXpDaFicha } from "./AvisoDeXp";
 import { DarNota } from "./DarNota";
 
-vi.mock("@/lib/backlog/acoes", () => ({ darNotaAoItem: vi.fn(), mudarStatusDoItem: vi.fn() }));
+vi.mock("@/lib/backlog/acoes", () => ({ darNotaAoItem: vi.fn(), mudarStatusDoItem: vi.fn(), verDeNovoOItem: vi.fn(), desfazerVerDeNovoDoItem: vi.fn() }));
 
 function grupo() {
   return within(screen.getByRole("group", { name: "Sua nota" }));
