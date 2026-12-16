@@ -17,7 +17,8 @@ const DE_CADA: Record<Raridade, { raridade: Raridade; xp: number }> = { incomum:
 const cena = (mudanca: Partial<CenaDaDescoberta>): CenaDaDescoberta => ({ antes: 106_000, acao: 500, premios: [], descobertas: [DOIS_FAROIS], ...mudanca });
 
 const caminho = ({ barra }: Partitura) => barra.map(({ de, ate }) => [de, ate]);
-const tipos = ({ momentos }: Partitura) => momentos.map(({ tipo }) => tipo);
+/** A ordem dos momentos, sem os da estrela, que seguem a música. */
+const tipos = ({ momentos }: Partitura) => momentos.map(({ tipo }) => tipo).filter((tipo) => tipo !== "pulso" && tipo !== "juntar");
 
 /** As raridades, com e sem XP da ação, com e sem prêmios, longe de um nível, em cima dele e do zero. */
 const combinacoes = RARIDADES.flatMap((raridade) =>

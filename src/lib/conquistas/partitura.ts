@@ -5,7 +5,7 @@
 import type { Raridade } from "@/domain/conquistas/descobertas";
 import { calcularNivel } from "@/domain/progressao/nivel";
 import { trechosDoXp } from "@/lib/progressao/comemoracao";
-import type { NotaDaFrase } from "@/lib/som/frases";
+import { FRASES, type NotaDaFrase } from "@/lib/som/frases";
 
 /** O que a ação deu, na ordem em que entra na barra. */
 export type CenaDaDescoberta = {
@@ -62,6 +62,9 @@ const SUBIDA = 1.32;
 const CONTAR = { em: 0.2, fim: 0.82 };
 const FIM_DO_ECO = CONTAR.fim + 0.225;
 
+/** A nota de cada nível do meio do caminho; depois da quarta, recomeça. */
+const DEGRAUS = ["Bb4", "C5", "D5", "F5"];
+
 const soma = (parcelas: readonly number[]) => parcelas.reduce((total, xp) => total + xp, 0);
 
 export function montarPartitura({ antes, acao, premios, descobertas, continuaDe }: CenaDaDescoberta): Partitura {
@@ -88,6 +91,7 @@ export function montarPartitura({ antes, acao, premios, descobertas, continuaDe 
       const nivel = trecho.nivel + 1;
       if (nivel < ultimoNivel) {
         p.momentos.push({ em: t, tipo: "degrau" });
+        p.notas.push({ nome: DEGRAUS[(p.niveis.length - 1) % DEGRAUS.length], forca: 0.4, em: t });
         p.niveis.push({ em: t, nivel });
         t += 0.1;
         dura = 0.26;
@@ -99,6 +103,11 @@ export function montarPartitura({ antes, acao, premios, descobertas, continuaDe 
       p.momentos.push({ em: tema, tipo: "nivel", nivel, pousa, naTelinha: emenda });
       if (emenda) p.momentos.push({ em: pousa - 0.36, tipo: "telinha" });
       p.niveis.push({ em: pousa, nivel });
+      // Na emenda, quem resolve o tema é a conquista: a mão solta as teclas dele quando ela chega.
+      const solta = emenda ? pousa + (longa ? 0.02 : raridade === "rara" ? -0.06 : 0.42) : undefined;
+      p.notas.push(...aPartirDe(tema, FRASES.nivel).map((nota) => (solta === undefined ? nota : { ...nota, ate: solta })));
+      p.encaixes.push({ em: pousa, volume: emenda ? 0.35 : 0.5 });
+      if (!emenda) p.notas.push(...aPartirDe(pousa, FRASES.pouso));
       emendou = emenda;
       t = pousa;
       dura = 0.42;
@@ -107,6 +116,8 @@ export function montarPartitura({ antes, acao, premios, descobertas, continuaDe 
 
   if (acao > 0 && continuaDe === undefined) {
     p.momentos.push({ em: 0, tipo: "carimbo" }, { em: CONTAR.fim, tipo: "eco" });
+    p.notas.push(...FRASES.carimbo, ...FRASES.eco.map((nota, i) => ({ ...nota, em: CONTAR.fim + i * 0.075 })));
+    p.encaixes.push({ em: 0, volume: 0.5 });
     p.contar = { ...CONTAR, de: 0, ate: acao };
     t = CONTAR.em;
   }
@@ -114,6 +125,8 @@ export function montarPartitura({ antes, acao, premios, descobertas, continuaDe 
   premios.forEach((premio, i) => {
     t = i === 0 && p.contar ? Math.max(t, FIM_DO_ECO) + 0.18 : t + 0.26;
     p.momentos.push({ em: t, tipo: "premio" });
+    p.notas.push(...aPartirDe(t, FRASES.premios[((continuaDe ?? 0) + i) % FRASES.premios.length]));
+    p.encaixes.push({ em: t, volume: 0.3 });
     encher(xp + premio, 0.42, i === premios.length - 1);
   });
 
@@ -124,10 +137,117 @@ export function montarPartitura({ antes, acao, premios, descobertas, continuaDe 
     // Na curta, a telinha abre um instante antes da primeira nota.
     if (!longa) t += 0.26;
   }
-  p.auge = t + { incomum: 0.42, rara: 0.48, epica: emendou ? 1.12 : 2.12, lendaria: 3.58 }[raridade];
+  p.auge = DESCOBERTA[raridade](p, t, emendou);
   // Sem um nível no caminho, o XP da conquista entra aos poucos e chega junto com a estrela.
   if (xp < depois) p.barra.push({ em: t, fim: p.auge, de: xp, ate: depois });
   p.momentos.push({ em: p.auge, tipo: "auge" });
+  p.momentos.sort((a, b) => a.em - b.em);
   p.fim = p.auge + (raridade === "lendaria" ? 1.6 : 1.1);
   return p;
+}
+
+/** Uma frase inteira, a partir de um instante. */
+const aPartirDe = (em: number, notas: readonly NotaDaFrase[]): NotaDaFrase[] => notas.map((nota) => ({ ...nota, em: em + nota.em }));
+
+/** Um acorde, com as notas quase juntas, como uma mão no teclado. */
+function acorde(nomes: string[], forca: number, em: number, ate?: number): NotaDaFrase[] {
+  return nomes.map((nome, i) => ({ nome, forca: forca - i * 0.035, em: em + i * 0.014, ate }));
+}
+
+/** O motivo do segredo: três notas que sobem, a última fora do tom, e o pouso em duas ou três. */
+type Motivo = { sobe: [string, string, string]; pouso: string[]; forca: number; em: number; passo: number; pousa: number; ate?: number };
+
+function motivo({ sobe, pouso, forca, em, passo, pousa, ate }: Motivo): NotaDaFrase[] {
+  return [
+    ...sobe.map((nome, i) => ({ nome, forca: forca * (0.86 + i * 0.07), em: em + i * passo, ate: i === 2 ? pousa + 0.03 : ate })),
+    ...pouso.map((nome, i) => ({ nome, forca: forca * (1.08 - i * 0.07), em: pousa + i * 0.02, ate })),
+  ];
+}
+
+const SEGREDO: Motivo["sobe"] = ["Bb4", "F5", "A5"];
+
+/**
+ * A música de cada raridade (o protótipo aprovado pelo Renato em 16/12/2026), escrita aqui em mi
+ * bemol, o tom da comemoração. Cada uma começa num instante e devolve o do auge, quando a estrela se
+ * revela. `emendou`: o tema do nível acabou de tocar e já vale como a primeira parte.
+ */
+const DESCOBERTA: Record<Raridade, (p: Partitura, em: number, emendou: boolean) => number> = {
+  /** O motivo, uma vez, curto. */
+  incomum(p, em) {
+    const pousa = em + 0.42;
+    p.momentos.push({ em, tipo: "pulso", forca: 0.22 });
+    p.notas.push(...motivo({ sobe: SEGREDO, pouso: ["G5", "D6"], forca: 0.42, em, passo: 0.13, pousa }), ...acorde(["Eb3", "Bb3", "G4"], 0.42, pousa));
+    p.encaixes.push({ em: pousa, volume: 0.3 });
+    return pousa;
+  },
+
+  /** O motivo uma quarta acima: a estrela acende a cada nota, e duas notas leves seguem a luz que passa. */
+  rara(p, em) {
+    const passo = 0.15;
+    const pousa = em + 0.48;
+    for (let i = 0; i < 3; i++) p.momentos.push({ em: em + i * passo, tipo: "pulso", forca: 0.22 + i * 0.16 });
+    p.notas.push(
+      ...acorde(["Ab3", "Eb4"], 0.3, em, pousa - 0.06),
+      ...motivo({ sobe: ["Eb5", "Bb5", "D6"], pouso: ["C6", "G6"], forca: 0.38, em, passo, pousa, ate: pousa + 0.3 }),
+      ...acorde(["Eb3", "Bb3", "G4"], 0.42, pousa),
+      { nome: "Bb5", forca: 0.36, em: pousa + 0.3 },
+      { nome: "F6", forca: 0.3, em: pousa + 0.43 },
+    );
+    p.encaixes.push({ em: pousa, volume: 0.35 });
+    return pousa;
+  },
+
+  /** O motivo no quarto grau, a espera, e ele de novo, em casa. */
+  epica(p, em, emendou) {
+    let t = em;
+    p.momentos.push({ em: t, tipo: "pulso", forca: 0.4 });
+    if (!emendou) {
+      p.notas.push(
+        ...acorde(["Ab2", "Eb3", "G3", "C4"], 0.42, t, t + 1),
+        ...motivo({ sobe: ["Eb4", "Bb4", "D5"], pouso: ["C5", "G5"], forca: 0.4, em: t + 0.06, passo: 0.16, pousa: t + 0.56, ate: t + 1.05 }),
+      );
+      t += 1;
+      p.momentos.push({ em: t, tipo: "pulso", forca: 0.65 });
+    }
+    const auge = t + 1.12;
+    p.notas.push(
+      ...acorde(["Bb2", "F3", "C4", "F4"], 0.4, t, auge),
+      ...motivo({ sobe: SEGREDO, pouso: ["G5", "D6", "Bb5"], forca: 0.46, em: auge - 0.5, passo: 0.16, pousa: auge }),
+      ...acorde(["Eb2", "Bb2", "G3", "D4"], 0.5, auge),
+      { nome: "F6", forca: 0.26, em: auge + 0.34 },
+      { nome: "Bb6", forca: 0.24, em: auge + 0.47 },
+    );
+    puxarAFita(p, ["Bb3", "F4"], auge, 0.85);
+    p.encaixes.push({ em: auge, volume: 0.5 });
+    return auge;
+  },
+
+  /** O motivo sobe três degraus (dó bemol, ré bemol, mi bemol), com um silêncio antes do último. */
+  lendaria(p, em) {
+    const segundo = em + 1.04;
+    const espera = segundo + 1.04;
+    const auge = espera + 1.5;
+    p.momentos.push({ em, tipo: "pulso", forca: 0.3 }, { em: segundo, tipo: "pulso", forca: 0.55 }, { em: espera, tipo: "pulso", forca: 0.12 });
+    p.notas.push(
+      ...acorde(["Cb3", "Gb3", "Bb3", "Eb4"], 0.42, em, segundo),
+      ...motivo({ sobe: ["Gb4", "Db5", "F5"], pouso: ["Eb5", "Bb5"], forca: 0.38, em: em + 0.08, passo: 0.17, pousa: em + 0.6, ate: segundo }),
+      ...acorde(["Db3", "Ab3", "C4", "F4"], 0.46, segundo, espera),
+      ...motivo({ sobe: ["Ab4", "Eb5", "G5"], pouso: ["F5", "C6"], forca: 0.42, em: segundo + 0.08, passo: 0.17, pousa: segundo + 0.6, ate: espera }),
+      // A espera: só uma quinta grave, quase nada, e a fita puxada ao contrário.
+      ...acorde(["Bb2", "F3"], 0.3, espera, auge - 0.1),
+      ...motivo({ sobe: SEGREDO, pouso: ["G5", "D6", "Bb5"], forca: 0.45, em: auge - 0.62, passo: 0.18, pousa: auge }),
+      ...acorde(["Eb2", "Bb2", "Eb3", "G3", "D4"], 0.46, auge),
+      // A poeira dourada cai depois do acorde, cada vez mais leve.
+      ...["D7", "Bb6", "F6", "D6"].map((nome, i) => ({ nome, forca: 0.27 - i * 0.02, em: auge + 0.42 + i * 0.13 })),
+    );
+    puxarAFita(p, ["Bb2", "F3", "C4", "F4"], auge, 1.25);
+    p.encaixes.push({ em: auge, volume: 0.55 });
+    return auge;
+  },
+};
+
+/** A fita volta ao contrário até o auge, e a poeira se junta com ela. */
+function puxarAFita(p: Partitura, nomes: string[], auge: number, dura: number) {
+  p.puxadas.push({ nomes, forca: 0.42, fim: auge, dura });
+  p.momentos.push({ em: auge - dura, tipo: "juntar", dura });
 }
