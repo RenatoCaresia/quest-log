@@ -2,7 +2,7 @@
 import { autoresSemRepeticao } from "../autores";
 import type { FonteDaBusca } from "../buscar";
 import { notaDoPublico } from "../nota";
-import { temAVer } from "../relevancia";
+import { palavras, temAVer } from "../relevancia";
 import { EM_ALTA_POR_MIDIA, POR_FONTE, type FonteDoEmAlta, type ResultadoDaBusca } from "../resultado";
 import { pedirJson, TEMPO_LIMITE } from "./pedir";
 
@@ -48,12 +48,20 @@ export function converterLivrosDaOpenLibrary(
 
 /**
  * O título que aparece e o original: a obra fica guardada pelo título original ("三体"), e a edição
- * em português, quando existe, dá o título daqui ("O Problema dos Três Corpos").
+ * em português, quando existe, dá o título daqui ("O Problema dos Três Corpos"). Se um título só
+ * completa o outro ("O Senhor dos Anéis: As Duas Torres"), fica o da obra, sem original.
  */
 function titulosDoLivro(livro: LivroDaOpenLibrary): Pick<ResultadoDaBusca, "titulo" | "tituloOriginal"> {
   const edicao = livro.editions?.docs[0];
-  if (!edicao?.title || !edicao.language?.includes("por")) return { titulo: livro.title, tituloOriginal: null };
-  return { titulo: edicao.title, tituloOriginal: livro.title };
+  const emPortugues = edicao?.language?.includes("por") ? edicao.title?.trim() : undefined;
+  if (!emPortugues || umCompletaOOutro(emPortugues, livro.title)) return { titulo: livro.title, tituloOriginal: null };
+  return { titulo: emPortugues, tituloOriginal: livro.title };
+}
+
+/** Se os dois títulos começam com as mesmas palavras, e um deles só acrescenta o resto. */
+function umCompletaOOutro(um: string, outro: string): boolean {
+  const [curto, longo] = [palavras(um), palavras(outro)].sort((a, b) => a.length - b.length);
+  return curto.length > 0 && curto.every((palavra, posicao) => palavra === longo[posicao]);
 }
 
 function paraResultado(livro: LivroDaOpenLibrary): ResultadoDaBusca {
