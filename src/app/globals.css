@@ -1407,6 +1407,102 @@ body {
     opacity: 0.4;
   }
 
+  /* Corrigir o episódio (15/12/2026): as temporadas numa fileira e os episódios em quadrados. O
+     rádio cobre o quadrado, invisível, e recebe o toque, as setas e o foco. */
+  .escolher-episodio {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .escolher-episodio legend {
+    margin-bottom: var(--espaco-2);
+    padding: 0;
+  }
+
+  /* Os 4 px em volta são o espaço do contorno do foco, que a rolagem cortaria. */
+  .temporadas-da-serie,
+  .episodios-da-temporada {
+    position: relative;
+    gap: var(--espaco-2);
+    margin: calc(-1 * var(--espaco-1));
+    padding: var(--espaco-1);
+  }
+
+  .temporadas-da-serie {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  /* Quatro fileiras e um pedaço da quinta, que mostra que há mais para rolar. */
+  .episodios-da-temporada {
+    display: grid;
+    max-height: 252px;
+    grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+    overflow-y: auto;
+  }
+
+  .escolher-episodio label {
+    position: relative;
+    flex: none;
+  }
+
+  .escolher-episodio input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .escolher-episodio span {
+    display: flex;
+    height: 48px;
+    box-sizing: border-box;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 var(--espaco-3);
+    border: 2px solid var(--color-borda-clara);
+    border-radius: 10px;
+    font-size: var(--text-corpo);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .temporadas-da-serie span {
+    min-width: 48px;
+  }
+
+  .episodios-da-temporada span {
+    padding: 0;
+  }
+
+  .temporadas-da-serie input:checked + span {
+    border-color: var(--color-creme);
+    background-color: var(--color-creme);
+    color: var(--color-fundo);
+  }
+
+  .episodios-da-temporada [data-visto] span {
+    border-color: var(--cor-da-midia);
+    background-color: color-mix(in srgb, var(--cor-da-midia) 18%, transparent);
+  }
+
+  .episodios-da-temporada input:checked + span {
+    background-color: var(--cor-da-midia);
+    color: var(--color-fundo);
+  }
+
+  .escolher-episodio input:focus-visible + span {
+    outline: 3px solid var(--color-jogo);
+    outline-offset: 1px;
+  }
+
   /* O aviso do último registro, com o Desfazer ao lado. */
   .aviso-de-registro {
     display: flex;

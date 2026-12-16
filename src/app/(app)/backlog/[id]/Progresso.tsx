@@ -1,10 +1,9 @@
 "use client";
 
-import { useId, useOptimistic, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useOptimistic, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { PAGINAS_NO_MAXIMO, paginaValida, totalValido } from "@/domain/progresso/livro";
 import { barraDoProgresso, chegouAoFim, progressoNoStatus, type ProgressoDoItem } from "@/domain/progresso/progresso";
 import {
-  episodioValido,
   episodiosVistos,
   maisUmEpisodio,
   totalDeEpisodios,
@@ -24,6 +23,7 @@ import type { ItemDoBacklog } from "@/lib/backlog/lista";
 import { somarPaginas, textoDaBarra, textoDoAvanco, textoDoEpisodio, textoDoProgresso } from "@/lib/progresso/tela";
 import { useConclusao } from "./AvisoDeXp";
 import { PerguntaDeConcluir, rotuloDeConfirmar } from "./Concluir";
+import { EscolherEpisodio } from "./EscolherEpisodio";
 
 /** No app, as Server Actions; nos testes, de mentira. */
 type Acoes = {
@@ -371,8 +371,8 @@ function problemaDaPagina(pagina: number, total: number | null, mudouOTotal: boo
 }
 
 /**
- * Corrigir o episódio, para trás ou para a frente. Os campos começam no último visto. Sem os
- * episódios do TMDB, quem confere é o servidor.
+ * Corrigir o episódio, para trás ou para a frente, a partir do último visto: numa grade, com os
+ * episódios do TMDB. Sem eles não há o que mostrar: a pessoa digita, e quem confere é o servidor.
  */
 function FormularioDoEpisodio({
   onde,
@@ -387,43 +387,58 @@ function FormularioDoEpisodio({
   cancelar: () => void;
   salvar: (onde: Episodio) => void;
 }) {
+  const [escolha, setEscolha] = useState(onde);
   const [temporada, setTemporada] = useState(onde?.temporada.toString() ?? "");
   const [episodio, setEpisodio] = useState(onde?.episodio.toString() ?? "");
+  const pergunta = useRef<HTMLParagraphElement>(null);
+
+  // O botão que abriu saiu da tela: o foco vem para a pergunta.
+  useEffect(() => pergunta.current?.focus({ preventScroll: true }), []);
+
+  const botaoDeCancelar = (
+    <button type="button" className="botao-texto" onClick={cancelar}>
+      Cancelar
+    </button>
+  );
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="m-0 text-item font-bold">Qual foi o último episódio que você viu?</p>
-      <FormularioDeCampos
-        campos={[
-          { rotulo: "Temporada", valor: temporada, mudar: setTemporada },
-          { rotulo: "Episódio", valor: episodio, mudar: setEpisodio },
-        ]}
-        botao="Salvar correção"
-        gravando={gravando}
-        depois={
-          <button type="button" className="botao-texto" onClick={cancelar}>
-            Cancelar
-          </button>
-        }
-        enviar={() => {
-          const novo = { temporada: Number(temporada), episodio: Number(episodio) };
-          const problema = episodios.length > 0 ? problemaDoEpisodio(novo, episodios) : null;
-          if (problema) return problema;
-          salvar(novo);
-          return null;
-        }}
-      />
+      <p ref={pergunta} tabIndex={-1} className="m-0 text-item font-bold outline-none">
+        Qual foi o último episódio que você viu?
+      </p>
+      {episodios.length > 0 ? (
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={(evento) => {
+            evento.preventDefault();
+            if (escolha) salvar(escolha);
+          }}
+        >
+          <EscolherEpisodio episodios={episodios} escolha={escolha} aoEscolher={setEscolha} />
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="submit" className="botao botao-secundario" disabled={gravando || escolha === null}>
+              {escolha ? `Salvar ${textoDoEpisodio(escolha)}` : "Salvar episódio"}
+            </button>
+            {botaoDeCancelar}
+          </div>
+        </form>
+      ) : (
+        <FormularioDeCampos
+          campos={[
+            { rotulo: "Temporada", valor: temporada, mudar: setTemporada },
+            { rotulo: "Episódio", valor: episodio, mudar: setEpisodio },
+          ]}
+          botao="Salvar correção"
+          gravando={gravando}
+          depois={botaoDeCancelar}
+          enviar={() => {
+            salvar({ temporada: Number(temporada), episodio: Number(episodio) });
+            return null;
+          }}
+        />
+      )}
     </div>
   );
-}
-
-function problemaDoEpisodio(onde: Episodio, episodios: EpisodiosPorTemporada): Problema | null {
-  if (episodioValido(onde, episodios)) return null;
-  const quantos: number | undefined = episodios[onde.temporada - 1];
-  if (!Number.isInteger(onde.temporada) || quantos === undefined) {
-    return { campo: 0, texto: `A temporada vai de 1 a ${episodios.length}.` };
-  }
-  return { campo: 1, texto: `A temporada ${onde.temporada} vai do episódio 1 ao ${quantos}.` };
 }
 
 type Campo = { rotulo: string; valor: string; mudar: (valor: string) => void; atalhos?: Atalhos };
