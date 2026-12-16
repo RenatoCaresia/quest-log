@@ -12,6 +12,8 @@ type Props = {
   /** O quadrado do nível na caixa, para onde o número vai. */
   destino: RefObject<HTMLElement | null>;
   aoPousar: () => void;
+  /** A telinha da conquista, se já está aberta: ela cobre a página, e o número passa por dentro dela. */
+  dentro?: HTMLElement;
 };
 
 /**
@@ -20,7 +22,7 @@ type Props = {
  * só desenho e não recebe toque: dá para dar a nota ou sair da tela no meio. O leitor de tela ouve
  * o nível no resultado.
  */
-export function SubidaDeNivel({ nivel, cor, destino, aoPousar }: Props) {
+export function SubidaDeNivel({ nivel, cor, destino, aoPousar, dentro }: Props) {
   const camada = useRef<HTMLDivElement>(null);
   const pousar = useRef(aoPousar);
 
@@ -53,7 +55,7 @@ export function SubidaDeNivel({ nivel, cor, destino, aoPousar }: Props) {
       </div>
       <div className="faixa-de-tracking" />
     </div>,
-    document.body,
+    dentro ?? document.body,
   );
 }
 

@@ -41,6 +41,11 @@ export function colecaoNaTela(descobertas: readonly Descoberta[], relogio: Relog
   }));
 }
 
+/** O título da telinha: "Conquista desbloqueada" ou "2 conquistas desbloqueadas". */
+export function rotuloDaDescoberta(quantas: number): string {
+  return quantas === 1 ? "Conquista desbloqueada" : `${quantas.toLocaleString("pt-BR")} conquistas desbloqueadas`;
+}
+
 /** "1 descoberta", ao lado do título da seção no Perfil. */
 export function textoDaQuantidade(quantas: number): string {
   return `${quantas.toLocaleString("pt-BR")} ${quantas === 1 ? "descoberta" : "descobertas"}`;
