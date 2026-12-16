@@ -3,7 +3,7 @@ import { RARIDADES, type Raridade } from "@/domain/conquistas/descobertas";
 import { calcularNivel, xpParaAlcancarNivel } from "@/domain/progressao/nivel";
 import { FRASES } from "@/lib/som/frases";
 import { teclaDaNota } from "@/lib/som/piano";
-import { montarPartitura, type CenaDaDescoberta, type Partitura } from "./partitura";
+import { estadoEm, montarPartitura, musicaParada, type CenaDaDescoberta, type Partitura } from "./partitura";
 
 // Critérios em docs/features/ql-06-conquistas.feature. As conquistas são as inventadas de lá.
 const LUZ_ACESA = { raridade: "incomum", xp: 500 } as const;
@@ -288,5 +288,102 @@ describe("montarPartitura, a música", () => {
       expect(em).toBeLessThan(fim);
     }
     for (const { em } of encaixes) expect(em).toBeGreaterThanOrEqual(0);
+  });
+});
+
+// A tela pergunta onde tudo está a cada quadro: um quadro perdido não perde nada.
+describe("estadoEm", () => {
+  const completa = montarPartitura(cena({ antes: 115_000, premios: [250], descobertas: [ULTIMO_FAROL] }));
+  const quando = (tipo: string) => completa.momentos.find((momento) => momento.tipo === tipo)!.em;
+
+  it.each([
+    ["NoComeco", 0, { acao: 0, cores: 0, xp: 115_000, nivel: 15, premios: 0 }],
+    ["UmInstanteAntesDeContar", 0.199, { acao: 0, cores: 0, xp: 115_000, nivel: 15, premios: 0 }],
+    ["OXpDaAcaoChegou", 0.82, { acao: 500, cores: 1, xp: 115_500, nivel: 15, premios: 0 }],
+    ["AsQuatroCoresDoEco", 1.05, { acao: 500, cores: 4, xp: 115_500, nivel: 15, premios: 0 }],
+    ["AQuestAcabouDeBater", quando("premio"), { acao: 500, cores: 4, xp: 115_500, nivel: 15, premios: 1 }],
+    ["OXpDaQuestEntrou", quando("premio") + 0.42, { acao: 500, cores: 4, xp: 115_750, nivel: 15, premios: 1 }],
+    ["NoFim", completa.fim, { acao: 500, cores: 4, xp: 120_750, nivel: 16, premios: 1 }],
+    ["MuitoDepois", 99, { acao: 500, cores: 4, xp: 120_750, nivel: 16, premios: 1 }],
+  ])("estadoEm_%s_MostraOQueJaEntrou", (_cenario, t, esperado) => {
+    // Act
+    const estado = estadoEm(completa, t);
+
+    // Assert
+    expect(estado).toEqual(esperado);
+  });
+
+  it("estadoEm_NoMeioDaContagem_RapidoNoComecoEDevagarNoFim", () => {
+    // Act: a metade do tempo de 0 a 500
+    const { acao, xp } = estadoEm(completa, 0.51);
+
+    // Assert: já passou da metade, como em toda comemoração
+    expect(acao).toBe(405);
+    expect(xp).toBe(115_405);
+  });
+
+  it("estadoEm_ONumeroDoNivel_TrocaQuandoPousa", () => {
+    // Arrange
+    const { em } = completa.niveis[1];
+
+    // Act
+    const [antes, depois] = [estadoEm(completa, em - 0.001), estadoEm(completa, em)];
+
+    // Assert: até ele pousar, a barra fica cheia no nível antigo
+    expect(antes).toMatchObject({ nivel: 15, xp: 120_000 });
+    expect(depois).toMatchObject({ nivel: 16, xp: 120_000 });
+  });
+
+  it("estadoEm_ANotaNoMeioDaCena_NaoMexeNoXpDaConclusao", () => {
+    // Act
+    const estado = estadoEm(montarPartitura(cena({ acao: 200, premios: [250], continuaDe: 1 })), 99);
+
+    // Assert: os prêmios que já estavam na caixa continuam nela
+    expect(estado).toEqual({ xp: 107_450, nivel: 15, premios: 2 });
+  });
+});
+
+// O cenário "Com o movimento reduzido": tudo já aparece pronto, e o som toca.
+describe("musicaParada", () => {
+  const nomes = (notas: { nome: string }[]) => notas.map(({ nome }) => nome).join(" ");
+
+  it.each(RARIDADES)("musicaParada_%s_OCarimboOEcoEARevelacaoDela", (raridade) => {
+    // Act
+    const { notas, encaixes, fim } = musicaParada(cena({ descobertas: [DE_CADA[raridade]] }));
+
+    // Assert: o mesmo pouso da cena inteira, sem a espera
+    const inteira = montarPartitura(cena({ descobertas: [DE_CADA[raridade]] }));
+    const noAuge = inteira.notas.filter(({ em }) => em >= inteira.auge);
+    expect(nomes(notas)).toMatch(new RegExp(`^${nomes([...FRASES.carimbo, ...FRASES.eco])}`));
+    expect(nomes(notas)).toContain(nomes(noAuge));
+    expect(encaixes).toHaveLength(2);
+    expect(fim).toBeLessThanOrEqual(inteira.fim);
+  });
+
+  it("musicaParada_ComQuestENivel_OsParesAntesDaConquistaESemOTema", () => {
+    // Act
+    const { notas, encaixes } = musicaParada(cena({ antes: 119_000, premios: [250, 500] }));
+
+    // Assert: sem o número passando pela tela, quem resolve a frase é a conquista
+    expect(nomes(notas)).toContain(nomes([...FRASES.eco, ...FRASES.premios[0], ...FRASES.premios[1], { nome: "Bb4" }]));
+    expect(nomes(notas)).not.toContain(nomes(FRASES.nivel));
+    expect(encaixes).toHaveLength(4);
+  });
+
+  it("musicaParada_SoADescoberta_SemOCarimbo", () => {
+    // Act
+    const { notas } = musicaParada(cena({ acao: 0 }));
+
+    // Assert
+    expect(notas[0]).toMatchObject({ nome: "Bb4" });
+    expect(notas[0].em).toBeLessThan(0.1);
+  });
+
+  it("musicaParada_ANotaNoMeioDaCena_SemOCarimbo", () => {
+    // Act
+    const { notas } = musicaParada(cena({ acao: 200, continuaDe: 1 }));
+
+    // Assert
+    expect(notas[0]).toMatchObject({ nome: "Bb4" });
   });
 });

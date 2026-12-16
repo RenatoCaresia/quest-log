@@ -251,3 +251,17 @@ function puxarAFita(p: Partitura, nomes: string[], auge: number, dura: number) {
   p.puxadas.push({ nomes, forca: 0.42, fim: auge, dura });
   p.momentos.push({ em: auge - dura, tipo: "juntar", dura });
 }
+
+/** O que a caixa e a telinha mostram num instante. `acao` e `cores` só existem quando a cena conta o XP da ação. */
+export type Estado = { xp: number; nivel: number; premios: number; acao?: number; cores?: number };
+
+export function estadoEm(p: Partitura, t: number): Estado {
+  void t;
+  return { xp: 0, nivel: p.niveis[0].nivel, premios: 0 };
+}
+
+/** Com a tela parada, o resultado já está lá: só a música, que conta o mesmo sem esperar as animações. */
+export function musicaParada(cena: CenaDaDescoberta): Musica & { fim: number } {
+  void cena;
+  return { notas: [], encaixes: [], puxadas: [], fim: 0 };
+}
