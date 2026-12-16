@@ -84,7 +84,7 @@ Funcionalidade: Concluir e avaliar pela ficha
       Então a barra do nível 4 enche, o número 5 passa por cima da tela e pousa na caixa
       E vejo "Você chegou ao nível 5", "Aventureiro" e "Faltam 4.800 XP para o nível 6"
 
-    # As conquistas secretas entram nesta cena na etapa 4 da Sprint 7 (ql-06-conquistas.feature).
+    # Quando a ação também descobre uma conquista, a cena continua até a telinha: ql-06-conquistas.feature.
     Cenário: Quests e metas chegam uma a uma
       Dado que concluir Matrix completa uma quest e a meta do ano
       Quando confirmo a conclusão

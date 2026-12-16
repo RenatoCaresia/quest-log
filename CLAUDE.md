@@ -187,7 +187,9 @@ Cada sprint tem um arquivo em `docs/sprints/` (decidido em 15/12/2026, na retros
   - **O protótipo audiovisual:** aprovado em 16/12/2026. As decisões em `docs/backlog/QL-06.md`.
   - **O motor no banco:** pronto em 16/12/2026, sem nenhuma conquista ativa. Uma conclusão nova entra pelo gatilho `terminar_e_descobrir`, que precisa ser o último em ordem alfabética.
   - **A troca no Perfil (etapa 3):** pronta em 16/12/2026, num PR que **espera o primeiro grupo do catálogo** para ser juntado. As dez antigas saíram do banco e das telas, com o XP guardado, e entraram a seção abaixo do nível, a coleção em `/perfil/conquistas` e o detalhe. Sem nenhuma descoberta, nada na tela fala em conquistas, nem nos avisos de erro.
-  - **A seguir:** a descoberta na ficha (etapa 4), que usa `mudar_item` e fecha a leitura de `public.conquistas`.
+  - **A descoberta na ficha (etapa 4):** pronta em 16/12/2026, num PR em cima do da etapa 3, que também espera. O status e a nota gravam por `mudar_item`, e a cena inteira, com a telinha, segue o relógio da música (`src/lib/conquistas/partitura.ts`). Na produção: a migration da etapa 3, o PR dela publicado, a migration da etapa 4 e o PR dela, nessa ordem.
+  - **Para testar a descoberta na prévia:** as conquistas inventadas de `supabase/exemplos/`, só no staging.
+  - **A seguir:** o primeiro grupo do catálogo, em privado, com a simulação de XP, e as outras regras (etapa 5).
 - **O livro com o título em português na busca** (decidido em 16/12/2026): a edição em português da Open Library dá o título, e o original aparece na prévia e na ficha. O Google Books (#121) fica para depois das conquistas. As decisões em `docs/backlog/QL-02.md`.
 - **Depois do MVP:** as ideias das issues #54 a #67, a #112 (escolher a edição de um livro) e a #121 (o Google Books).
 - **Pendências antigas:**

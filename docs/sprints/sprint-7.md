@@ -42,7 +42,13 @@ Cada etapa é um PR, menos a 1, que é só um protótipo, e a 6, que é privada.
    - A leitura de `public.conquistas` continua aberta, cada um só com as próprias, porque o app publicado ainda a lê até o PR ser juntado. Ela fecha na migration da etapa 4.
    - **Na produção, a migration e o PR entram juntos:** o Início publicado chama uma função que a migration apaga. Entre uma coisa e outra, o aviso das retroativas só deixa de ser marcado como visto; nada quebra nem se perde.
    - O app ainda não descobre nada, porque nenhuma conquista está ligada. Na prévia, a seção só aparece para quem tiver uma descoberta no banco.
-4. **A descoberta na ficha**, com a partitura nascida de TDD: o som de cada raridade, a telinha da conquista, a mesma para as quatro raridades, e todos os caminhos que gravam.
+4. **A descoberta na ficha** (pronta em 16/12/2026; o PR vem depois do da etapa 3), com a partitura nascida de TDD: o som de cada raridade, a telinha da conquista, a mesma para as quatro raridades, e todos os caminhos que gravam.
+   - O status e a nota gravam por `mudar_item`, e a comemoração mostra só o que aquela gravação deu. Antes, a ficha lia o XP antes e depois, e o de outra aba podia entrar na conta.
+   - A partitura (`src/lib/conquistas/partitura.ts`) calcula a cena inteira antes de começar: cada nota, cada degrau da barra e a hora da estrela. O som é marcado de uma vez, e a tela segue o relógio dele: num aparelho lento, a imagem perde quadros, mas não sai do tempo.
+   - Sem descoberta, a comemoração é a de antes, com o mesmo som e os mesmos tempos.
+   - A migration fecha a leitura de `public.conquistas`: o registro das antigas fica guardado, e só o banco o vê.
+   - **Na produção, a ordem importa:** a migration da etapa 3, o PR dela publicado, a migration desta etapa e só então este PR. O app publicado antes da etapa 3 ainda lê a tabela que esta migration fecha, e este grava pela função que o motor criou.
+   - Para testar na prévia, há conquistas inventadas em `supabase/exemplos/`, só para o staging, com outro arquivo que as apaga.
 5. **As outras regras:** anos, contagens, sequências, janelas de dias, pares e franquias, temporadas e o "Assisti de novo".
 6. **O catálogo, em privado:** o importador confere, liga cada obra ao id da fonte e faz um relatório por conquista. Ler, ligar, validar e ativar são passos separados.
 7. **O que a pessoa já tinha visto:** primeiro uma simulação, com o XP que cada conta ganharia; depois do OK do Renato, as descobertas e o aviso único no Início.
