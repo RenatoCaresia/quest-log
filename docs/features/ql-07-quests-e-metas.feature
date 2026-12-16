@@ -1,6 +1,6 @@
 # language: pt
 # Critérios da QL-07, escritos com o Renato em 10/12/2026. As regras estão em
-# docs/regras-do-jogo.md (Side quests e Metas anuais); o XP é da QL-05, e a Missão Cumprida, da QL-06.
+# docs/regras-do-jogo.md (Side quests e Metas anuais); o XP é da QL-05.
 # Os dias e os prazos seguem o fuso guardado na conta. Nos exemplos, hoje é 10 de dezembro de 2026.
 
 Funcionalidade: Side quests e metas anuais
@@ -138,16 +138,11 @@ Funcionalidade: Side quests e metas anuais
       Então a quest é completada
       E ganho 1.500 XP pela quest, a metade de 500 + 500 + 2.000
 
-    Cenário: A primeira quest completada desbloqueia a Missão Cumprida
+    # As dez conquistas antigas saíram em 16/12/2026, e a Missão Cumprida era uma delas.
+    Cenário: Completar a primeira quest dá só a recompensa dela
       Dado que nunca completei uma side quest
       Quando completo a quest "Concluir 2 filmes em 7 dias"
-      Então desbloqueio a Missão Cumprida, com +500 XP
-      E o aviso de XP mostra a quest e a conquista
-
-    Cenário: Completar uma meta não desbloqueia a Missão Cumprida
-      Dado que nunca completei uma side quest
-      Quando completo a meta "Ler 24 livros"
-      Então a Missão Cumprida continua trancada
+      Então ganho o XP do filme e os 500 XP da quest, sem nenhuma conquista
 
   Regra: o prazo vencido sem completar faz a quest falhar, sem perder XP
 
@@ -199,11 +194,6 @@ Funcionalidade: Side quests e metas anuais
       Quando desmarco a conclusão de um item que contou para a completada
       Então fico com 4 quests ativas
       E não posso criar outra até ter menos de 3
-
-    Cenário: A Missão Cumprida fica, mesmo que a quest seja desfeita
-      Dado que a minha primeira quest completada me deu a Missão Cumprida
-      Quando desmarco a conclusão de um item que contou para ela
-      Então a Missão Cumprida continua desbloqueada, com os 500 XP
 
   Regra: dá para desistir de uma quest ativa
 

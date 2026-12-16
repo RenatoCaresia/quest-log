@@ -304,16 +304,18 @@ Funcionalidade: Início e Perfil
       Dado que não tenho nenhum título no backlog
       Quando abro o Perfil
       Então vejo 0 em cada mídia e em cada status, "sem nota" em cada mídia e 0 páginas e episódios
-      E vejo as dez conquistas, todas bloqueadas
+      E nada fala em conquistas, que só aparecem depois da primeira descoberta (ql-06-conquistas.feature)
 
     Cenário: O leitor de tela ouve o mesmo que se vê
       Dado que tenho 20 filmes no backlog, 15 concluídos, 6 em 2026 e a média das notas 3,8
       Quando o leitor de tela passa pelos filmes no Perfil
       Então ele ouve "Filmes: 20 no backlog, 15 concluídos, 6 em 2026, nota 3,8"
 
-  Regra: o Perfil continua com as conquistas e, no celular, com o Sair
+  Regra: o Perfil mostra as conquistas descobertas e, no celular, o Sair
 
+    # Mudou em 16/12/2026, com as conquistas secretas: antes, elas ficavam no fim.
     Cenário: A ordem do Perfil
+      Dado que já descobri uma conquista
       Quando abro o Perfil
-      Então vejo, de cima para baixo, o nível, os números de cada mídia, os de cada status, as páginas e os episódios, e as conquistas
+      Então vejo, de cima para baixo, o nível, as conquistas, os números de cada mídia, os de cada status e as páginas e os episódios
       E, no celular, o "Sair" fica no fim

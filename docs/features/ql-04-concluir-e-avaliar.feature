@@ -84,11 +84,12 @@ Funcionalidade: Concluir e avaliar pela ficha
       Então a barra do nível 4 enche, o número 5 passa por cima da tela e pousa na caixa
       E vejo "Você chegou ao nível 5", "Aventureiro" e "Faltam 4.800 XP para o nível 6"
 
-    Cenário: Quests, metas e conquistas chegam uma a uma
-      Dado que concluir Matrix completa uma quest e desbloqueia a Missão Cumprida
+    # As conquistas secretas entram nesta cena na etapa 4 da Sprint 7 (ql-06-conquistas.feature).
+    Cenário: Quests e metas chegam uma a uma
+      Dado que concluir Matrix completa uma quest e a meta do ano
       Quando confirmo a conclusão
       Então cada uma bate na caixa na sua vez, e o XP dela entra na mesma barra
-      E no fim vejo "Ver em Quests" e "Ver no Perfil"
+      E no fim vejo "Ver em Quests"
 
     Cenário: A primeira nota soma na mesma barra
       Dado que acabei de concluir Matrix
@@ -107,7 +108,6 @@ Funcionalidade: Concluir e avaliar pela ficha
         | concluo pelo botão "Marcar como assistido"                 | Filme concluído  |
         | escolho "Concluído" na lista de status                     | Filme concluído  |
         | dou a primeira nota a um filme concluído outro dia         | Primeira nota    |
-        | abandono pela primeira vez, o que desbloqueia o Desapego   | Filme abandonado |
 
     Cenário: As estrelas tocam em todo toque
       Dado um filme já concluído, com 4 estrelas e meia
@@ -128,13 +128,13 @@ Funcionalidade: Concluir e avaliar pela ficha
     Cenário: Com o movimento reduzido
       Dado que o meu aparelho pede menos movimento
       Quando confirmo a conclusão
-      Então o XP, a barra, o nível e as conquistas já aparecem prontos
+      Então o XP, a barra, o nível, as quests e as metas já aparecem prontos
       E nada passa por cima da tela, e só o som acompanha
 
     Cenário: O leitor de tela não espera a animação
       Quando confirmo a conclusão
       Então o foco vai para "Filme concluído"
-      E o leitor de tela ouve de uma vez o XP, o nível e as conquistas
+      E o leitor de tela ouve de uma vez o XP, o nível, as quests e as metas
 
     Cenário: Sair no meio e voltar
       Dado que a comemoração de Matrix ainda está acontecendo
