@@ -32,7 +32,7 @@ Cada etapa é um PR, menos a 1, que é só um protótipo, e a 6, que é privada.
    - o movimento reduzido e o som desligado.
 2. **O motor no banco**, com o pgTAP antes: as tabelas privadas, a descoberta e o XP na mesma transação, a chave única por conta, o resultado da ação e três tipos de regra (combinação, data e mídias diferentes). Entra sem nenhuma conquista ativa, então nada muda para quem usa.
 3. **A troca no Perfil:** as dez saem de todos os caminhos, com o histórico e o XP guardados no banco, e entram a seção nova, a coleção e o detalhe. Os cenários da QL-04, da QL-07 e da QL-08 que citam as dez mudam aqui.
-4. **A descoberta na ficha**, com a partitura nascida de TDD: os três sons, o aviso pequeno, o painel do centro e todos os caminhos que gravam.
+4. **A descoberta na ficha**, com a partitura nascida de TDD: os três sons, a telinha da conquista, a mesma para as quatro raridades, e todos os caminhos que gravam.
 5. **As outras regras:** anos, contagens, sequências, janelas de dias, pares e franquias, temporadas e o "Assisti de novo".
 6. **O catálogo, em privado:** o importador confere, liga cada obra ao id da fonte e faz um relatório por conquista. Ler, ligar, validar e ativar são passos separados.
 7. **O que a pessoa já tinha visto:** primeiro uma simulação, com o XP que cada conta ganharia; depois do OK do Renato, as descobertas e o aviso único no Início.

@@ -204,7 +204,7 @@ Funcionalidade: Descobrir conquistas secretas
       E a barra passa por 115.500, enche em 120.000, e o nível 16 aparece no meio do caminho
       E a barra para em 120.500, com "500 de 16.000 XP" no nível 16
       E a estrela dourada se revela junto com o fim da música
-      E o painel mostra "+5.000 XP" na conquista e "+5.500 XP no total", uma vez só
+      E a telinha mostra "+5.000 XP" na conquista e "+5.500 XP no total", uma vez só
 
     Cenário: Uma música, do começo ao fim
       Quando uma ação me faz concluir, subir de nível e descobrir
@@ -249,43 +249,38 @@ Funcionalidade: Descobrir conquistas secretas
 
   Regra: quanto mais rara, maior a revelação
 
-    # Três sons para as quatro raridades. A estrela tem sempre uma cor só, a da raridade, sem as
-    # camadas coloridas embaixo dela (pedido do Renato em 16/12/2026).
+    # Três sons para as quatro raridades, e a mesma telinha para todas. A estrela tem sempre uma cor
+    # só, a da raridade, e o desenho em curvas, com as pontas arredondadas (Renato, 16/12/2026).
     Esquema do Cenário: A revelação de cada raridade
       Quando descubro uma conquista <raridade>
-      Então ela chega <onde>, com <destaque>
+      Então ela se revela na telinha, no centro, com <destaque>
       E ouço <som>
 
       Exemplos:
-        | raridade | onde                  | destaque                                            | som                                |
-        | Incomum  | num aviso pequeno     | uma estrela verde, com um pulso curto               | o som curto da descoberta          |
-        | Rara     | num aviso pequeno     | uma estrela azul maior e uma luz que passa          | o mesmo som curto da Incomum       |
-        | Épica    | num painel no centro  | a estrela roxa, um brilho e poucas partículas       | a composição da Épica              |
-        | Lendária | num painel no centro  | o brilho que cresce e um anel dourado, uma vez só   | a composição mais marcante de todas |
+        | raridade | destaque                                                            | som                                 |
+        | Incomum  | uma estrela verde, com um pulso curto                               | o som curto da descoberta           |
+        | Rara     | uma estrela azul maior, que acende a cada nota, e uma luz que passa | o mesmo som curto da Incomum        |
+        | Épica    | a estrela roxa, um brilho e poucas partículas                       | a composição da Épica               |
+        | Lendária | o brilho que cresce e um anel dourado, uma vez só                   | a composição mais marcante de todas |
 
-    Cenário: O aviso pequeno não atrapalha
+    Cenário: A telinha da conquista
       Dado que descobri Dois Faróis
-      Então o aviso mostra "Conquista desbloqueada", o nome, a raridade e o XP, sem tirar o foco de onde estou
-      E ele some em cerca de 6 segundos, espera enquanto o ponteiro ou o foco está nele, e fecha no X
-      E tocar nele abre o detalhe
-
-    Cenário: O painel do centro
-      Dado que descobri O Último Farol
-      Então o painel mostra "Conquista desbloqueada", a estrela, a raridade com o XP, o nome, a frase, "Como desbloqueei?" e "Continuar"
-      E ele fecha no "Continuar", no X, no Escape ou com um toque fora
+      Então a telinha mostra "Conquista desbloqueada", a estrela, a raridade com o XP, o nome, a frase, "Como desbloqueei?" e "Continuar"
+      E ela fecha no "Continuar", no X, no Escape ou com um toque fora
+      E o segundo toque de quem tocou duas vezes em concluir não a fecha
       E o foco volta para a ficha, onde a primeira nota me espera
 
     Cenário: Várias de uma vez, uma comemoração só
       Dado que estou em 12 de agosto e só falta Farol de Sal para Dois Faróis
       Quando concluo Farol de Sal
       Então ganho 2.000 XP: 500 do filme, 500 de Luz Acesa e 1.000 de Dois Faróis
-      E vejo um aviso só, com "2 conquistas desbloqueadas" e "+1.500 XP"
-      E tocar nele mostra as duas, cada uma com o nome, o XP e a combinação
+      E vejo uma telinha só, com "2 conquistas desbloqueadas" e "+1.500 XP"
+      E ela mostra as duas, cada uma com o nome, o XP e a frase, e "Como desbloqueei?" abre as combinações
 
     Cenário: A mais rara conduz
       Dado que uma ação descobre uma Incomum, uma Rara e uma Lendária
       Então a cena, as cores e o som são os da Lendária
-      E o painel diz que foram 3 conquistas, com a soma do XP e o caminho para ver cada uma
+      E a telinha diz que foram 3 conquistas, com a soma do XP e o caminho para ver cada uma
 
     Cenário: O empate tem sempre a mesma ordem
       Dado que uma ação descobre duas conquistas Épicas
@@ -301,7 +296,7 @@ Funcionalidade: Descobrir conquistas secretas
 
       Exemplos:
         | interrupção                           |
-        | fecho o painel                        |
+        | fecho a telinha                       |
         | saio da ficha                         |
         | troco de aplicativo                   |
 
@@ -313,7 +308,7 @@ Funcionalidade: Descobrir conquistas secretas
     Cenário: Com o movimento reduzido
       Dado que o meu aparelho pede menos movimento
       Quando concluo, subo de nível e descubro O Último Farol
-      Então a barra, o nível e o painel já aparecem prontos, sem partículas, anel nem luz
+      Então a barra, o nível e a telinha já aparecem prontos, sem partículas, anel nem luz
       E o som toca, como eu escolhi neste aparelho
 
     Cenário: O leitor de tela
