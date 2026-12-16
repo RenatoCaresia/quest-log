@@ -4,7 +4,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(45);
+select plan(48);
 
 select has_function('public', 'ver_de_novo', array['text'], 'rever tem uma função que registra a sessão');
 select function_privs_are('public', 'ver_de_novo', array['text'], 'authenticated', array['EXECUTE'], 'quem entrou chama');
@@ -157,6 +157,21 @@ select is(
   jsonb_build_object('nova', false, 'dia', pg_temp.hoje(), 'antes', 1000, 'depois', 1000, 'eventos', '[]'::jsonb, 'descobertas', '[]'::jsonb),
   'o segundo toque diz que a de hoje já estava lá');
 reset role;
+
+-- Rever não mexe no item, e as quests e as metas, que olham a primeira conclusão, não avançam.
+select pg_temp.entrar_como('ana@teste.quest');
+select public.desfazer_ver_de_novo('tmdb-filme-990000003', pg_temp.hoje());
+select public.criar_side_quest('filme', 1, 7);
+select public.criar_meta_anual('filme', 5, extract(year from pg_temp.hoje())::integer);
+reset role;
+create temporary table o_item as select to_jsonb(item) as antes from public.itens_do_backlog item where usuario_id = pg_temp.ana() and id_na_fonte = 'tmdb-filme-990000003';
+select pg_temp.entrar_como('ana@teste.quest');
+select is(public.ver_de_novo('tmdb-filme-990000003') -> 'eventos', '[]', 'rever um filme não completa a quest de um filme');
+reset role;
+select is((select count(*) from public.eventos_de_xp where usuario_id = pg_temp.ana() and motivo in ('quest', 'meta')), 0::bigint, 'nem dá o XP dela, nem o da meta');
+select is(
+  (select to_jsonb(item) from public.itens_do_backlog item where usuario_id = pg_temp.ana() and id_na_fonte = 'tmdb-filme-990000003'),
+  (select antes from o_item), 'e a data da conclusão e o resto do item continuam iguais');
 
 -- ---------- Desfazer ----------
 
