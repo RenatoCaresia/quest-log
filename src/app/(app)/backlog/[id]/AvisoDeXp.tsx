@@ -20,26 +20,37 @@ type XpNaFicha = {
   conclusao: ConclusaoDeAgora | null;
   /** A primeira nota, quando não há uma conclusão de agora em cuja barra somar. */
   daNota: MudancaDeXp | null;
+  /** O que o "Assisti de novo" descobriu: ele não dá XP de outro jeito (QL-06). */
+  deNovo: MudancaDeXp | null;
   daLista: (MudancaDaLista & { xp: MudancaDeXp }) | null;
   /** O XP que saiu, ao desmarcar a conclusão. */
   perda: AvisoDeXp | null;
 };
 
-const NADA: XpNaFicha = { conclusao: null, daNota: null, daLista: null, perda: null };
+const NADA: XpNaFicha = { conclusao: null, daNota: null, deNovo: null, daLista: null, perda: null };
 
 const deuXp = (xp: MudancaDeXp | null) => xp !== null && xp.depois > xp.antes;
 
-type ValorDoXp = Pick<XpNaFicha, "conclusao" | "daNota"> & {
+type ValorDoXp = Pick<XpNaFicha, "conclusao" | "daNota" | "deNovo"> & {
   mostrarConclusao: (xp?: MudancaDeXp) => void;
   mostrarNota: (xp: MudancaDeXp) => void;
+  mostrarDeNovo: (xp: MudancaDeXp) => void;
   mostrarMudanca: (xp: MudancaDeXp, mudanca: MudancaDaLista) => void;
 };
 
-const XpDaFicha = createContext<ValorDoXp>({ conclusao: null, daNota: null, mostrarConclusao: () => {}, mostrarNota: () => {}, mostrarMudanca: () => {} });
+const XpDaFicha = createContext<ValorDoXp>({
+  conclusao: null,
+  daNota: null,
+  deNovo: null,
+  mostrarConclusao: () => {},
+  mostrarNota: () => {},
+  mostrarDeNovo: () => {},
+  mostrarMudanca: () => {},
+});
 
 /**
  * O XP das ações na ficha. Quem conclui (o botão "Marcar como …", a pergunta do fim do progresso ou
- * a lista de status), dá a nota ou muda o status avisa aqui, e a ficha comemora.
+ * a lista de status), dá a nota, vê de novo ou muda o status avisa aqui, e a ficha comemora.
  */
 export function useXpDaFicha() {
   return useContext(XpDaFicha);
@@ -48,17 +59,20 @@ export function useXpDaFicha() {
 /**
  * O XP na página do item (QL-05). Ganhar comemora sempre, com a barra, o nível e o som, por qualquer
  * caminho (decidido em 16/12/2026, em docs/features/ql-04-concluir-e-avaliar.feature): concluir, no
- * lugar do botão; a primeira nota, junto das estrelas; e as outras mudanças de status, aqui embaixo.
+ * lugar do botão; a primeira nota, junto das estrelas; o que rever descobre, embaixo do botão dele; e
+ * as outras mudanças de status, aqui embaixo.
  * Perder, ao desmarcar a conclusão, mostra um aviso parado e em silêncio: "−1.500 XP" e, se for o
  * caso, "Você voltou ao nível 1". Uma mudança que não mexe no XP (ir de Quero para Lendo) apaga o
  * que houver. A região de status existe sempre, para o leitor de tela anunciar cada aviso novo.
  */
 export function AvisoDeXpDaPagina({ children }: { children: ReactNode }) {
-  const [{ conclusao, daNota, daLista, perda }, setXp] = useState(NADA);
+  const [{ conclusao, daNota, deNovo, daLista, perda }, setXp] = useState(NADA);
   const mostrarConclusao = useCallback((xp?: MudancaDeXp) => setXp({ ...NADA, conclusao: { xp: xp ?? null, nota: null } }), []);
   const mostrarMudanca = useCallback((xp: MudancaDeXp, mudanca: MudancaDaLista) => {
     setXp(deuXp(xp) ? { ...NADA, daLista: { ...mudanca, xp } } : { ...NADA, perda: avisoDeXp(xp.antes, xp.depois) });
   }, []);
+  // Sem descoberta, rever não dá XP, e o que a ficha já mostra continua.
+  const mostrarDeNovo = useCallback((xp: MudancaDeXp) => deuXp(xp) && setXp({ ...NADA, deNovo: xp }), []);
   const mostrarNota = useCallback((xp: MudancaDeXp) => {
     // Só a primeira nota dá XP: trocar não mexe na barra.
     if (!deuXp(xp)) return;
@@ -69,8 +83,8 @@ export function AvisoDeXpDaPagina({ children }: { children: ReactNode }) {
     );
   }, []);
   const valor = useMemo(
-    () => ({ conclusao, daNota, mostrarConclusao, mostrarNota, mostrarMudanca }),
-    [conclusao, daNota, mostrarConclusao, mostrarNota, mostrarMudanca],
+    () => ({ conclusao, daNota, deNovo, mostrarConclusao, mostrarNota, mostrarDeNovo, mostrarMudanca }),
+    [conclusao, daNota, deNovo, mostrarConclusao, mostrarNota, mostrarDeNovo, mostrarMudanca],
   );
 
   return (

@@ -201,6 +201,14 @@ export async function darNota(supabase: Cliente, idNaFonte: string, nota: number
   return mudarItemMedindoOXp(supabase, idNaFonte, { nota });
 }
 
+/** Tira a sessão de um dia, no "Desfazer" do "Assisti de novo" (QL-06). Devolve se o banco respondeu. */
+export async function desfazerVerDeNovo(supabase: Cliente, idNaFonte: string, dia: string): Promise<boolean> {
+  const { error } = await supabase.rpc("desfazer_ver_de_novo", { item: idNaFonte, dia_da_sessao: dia });
+  if (error) console.error("[Backlog] não deu para desfazer a sessão", { codigo: error.code });
+  // Se ela já não estava lá (outra aba desfez), está como a pessoa pediu.
+  return !error;
+}
+
 /** Marca ou desmarca o favorito (QL-04), em qualquer status. */
 export async function marcarFavorito(supabase: Cliente, idNaFonte: string, favorito: boolean): Promise<boolean> {
   return atualizar(supabase, idNaFonte, { favorito }, "o favorito");
