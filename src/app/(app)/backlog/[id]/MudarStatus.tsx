@@ -1,14 +1,16 @@
 "use client";
 
 import { useId, useRef, useState, useTransition } from "react";
-import { nomeDoStatus, rotuloDaMudanca, statusPossiveis } from "@/domain/backlog/status";
+import { nomeDoStatus, rotuloDaMudanca, statusPossiveis, type StatusDoItem } from "@/domain/backlog/status";
 import { mudarStatusDoItem } from "@/lib/backlog/acoes";
 import { gravarNaFicha } from "@/lib/backlog/gravacoes";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
+import type { Midia } from "@/lib/busca/resultado";
 import { perguntaDeDesmarcar } from "@/lib/progressao/tela";
 import type { QuestCompletada } from "@/lib/quests/tela";
 import type { MetaCompletada } from "@/lib/quests/tela-das-metas";
-import { useMostrarXp } from "./AvisoDeXp";
+import { calcularAsNotas, liberarOSom } from "@/lib/som/som";
+import { useXpDaFicha } from "./AvisoDeXp";
 
 type Props = {
   item: Pick<ItemDoBacklog, "id" | "status" | "midia" | "nota">;
@@ -20,17 +22,25 @@ type Props = {
   mudar?: typeof mudarStatusDoItem;
 };
 
+const ABANDONADO: Record<Midia, string> = { filme: "Filme abandonado", serie: "Série abandonada", livro: "Livro abandonado", jogo: "Jogo abandonado" };
+
+/** O título da comemoração quando a mudança dá XP, como a primeira vez que a pessoa abandona um item. */
+function tituloDaMudanca(para: StatusDoItem, midia: Midia): string {
+  return para === "abandonado" ? ABANDONADO[midia] : nomeDoStatus(para, midia);
+}
+
 /**
  * A lista de status da página do item (QL-04): só as transições da tabela das regras do
  * jogo aparecem. Quem decide de verdade é o banco; a tela só não oferece o que ele recusaria.
- * Desmarcar a conclusão pede confirmação antes, com o XP que sai (QL-05).
+ * Desmarcar a conclusão pede confirmação antes, com o XP que sai (QL-05). Se a mudança dá XP, a ficha
+ * comemora como em qualquer outro caminho (decidido em 16/12/2026).
  */
 export function MudarStatus({ item, questsDesfeitas = [], metaDesfeita = null, mudar = mudarStatusDoItem }: Props) {
   const [aberta, setAberta] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState("");
   const [mudando, iniciar] = useTransition();
-  const mostrarXp = useMostrarXp();
+  const { mostrarConclusao, mostrarMudanca } = useXpDaFicha();
   const idDaLista = useId();
   const idDoTitulo = useId();
   const idDaPergunta = useId();
@@ -42,6 +52,8 @@ export function MudarStatus({ item, questsDesfeitas = [], metaDesfeita = null, m
 
   function escolher(para: (typeof item)["status"]) {
     setErro(null);
+    // O navegador só libera o som dentro de um toque; o XP vem depois, com a resposta.
+    liberarOSom();
     iniciar(async () => {
       await gravarNaFicha(async () => {
         const resposta = await mudar(item.id, para);
@@ -53,7 +65,8 @@ export function MudarStatus({ item, questsDesfeitas = [], metaDesfeita = null, m
         // A opção escolhida sai da tela com a lista: o foco volta ao botão que a abriu.
         botao.current?.focus();
         setAviso(`Status mudado para ${nomeDoStatus(para, item.midia)}.`);
-        if (resposta.xp) mostrarXp(resposta.xp);
+        if (para === "concluido") mostrarConclusao(resposta.xp);
+        else if (resposta.xp) mostrarMudanca(resposta.xp, { midia: item.midia, titulo: tituloDaMudanca(para, item.midia) });
         return true;
       });
     });
@@ -73,7 +86,10 @@ export function MudarStatus({ item, questsDesfeitas = [], metaDesfeita = null, m
         className="botao botao-secundario"
         aria-expanded={aberta}
         aria-controls={idDaLista}
-        onClick={() => setAberta((antes) => !antes)}
+        onClick={() => {
+          calcularAsNotas();
+          setAberta((antes) => !antes);
+        }}
       >
         Mudar status
       </button>

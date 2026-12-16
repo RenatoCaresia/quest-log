@@ -81,7 +81,8 @@ describe("ganhar XP na ficha comemora sempre", () => {
   // O celular só libera o som dentro do toque: esperar a resposta do servidor seria tarde demais.
   it("ficha_EscolheConcluidoNaLista_OSomSeLiberaAntesDeOServidorResponder", async () => {
     // Arrange
-    const mudar = vi.fn(() => new Promise<never>(() => {}));
+    let responder!: (resposta: object) => void;
+    const mudar = vi.fn(() => new Promise<object>((resolver) => (responder = resolver)));
     render(
       <AvisoDeXpDaPagina>
         <MudarStatus item={{ id: "tmdb-filme-603", midia: "filme", status: "quero", nota: null }} mudar={mudar} />
@@ -94,6 +95,7 @@ describe("ganhar XP na ficha comemora sempre", () => {
     // Assert
     expect(audio.liberarOSom).toHaveBeenCalled();
     expect(vi.mocked(audio.liberarOSom).mock.invocationCallOrder[0]).toBeLessThan(mudar.mock.invocationCallOrder[0]);
+    await act(async () => responder({}));
   });
 
   it("ficha_PrimeiraNotaDepois_OFocoFicaNasEstrelas", async () => {
@@ -106,7 +108,8 @@ describe("ganhar XP na ficha comemora sempre", () => {
     // Assert: quem usa o teclado continua nas estrelas, e o leitor de tela ouve tudo na situação
     await screen.findByRole("heading", { name: "Primeira nota" });
     expect(screen.getByRole("radio", { name: "4 estrelas e meia" })).toHaveFocus();
-    expect(within(screen.getByRole("group", { name: "Sua nota" })).getByRole("status")).toHaveTextContent("Nota salva+200 XP, Você chegou ao nível 2");
+    const situacao = within(screen.getByRole("group", { name: "Sua nota" })).getByRole("status");
+    await waitFor(() => expect(situacao).toHaveTextContent("Nota salva+200 XP, Você chegou ao nível 2"));
   });
 
   it("ficha_DesmarcarAConclusao_AvisoParadoSemSom", async () => {

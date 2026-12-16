@@ -140,7 +140,7 @@ test("comemoração: o nível novo passa pela tela, a nota soma na mesma barra, 
   });
 
   await test.step("sem som, a primeira nota soma 200 XP na mesma barra, em silêncio", async () => {
-    const som = comemoracao.getByRole("button", { name: "Som da comemoração" });
+    const som = comemoracao.getByRole("button", { name: "Som", exact: true });
     await expect(som).toHaveAttribute("aria-pressed", "true");
     const lado = (await som.boundingBox())!;
     expect([lado.width, lado.height]).toEqual([44, 44]);

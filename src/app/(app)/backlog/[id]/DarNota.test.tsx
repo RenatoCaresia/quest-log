@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RespostaDaMudanca } from "@/lib/backlog/acoes";
 import { gravacoesDoBacklog } from "@/lib/backlog/gravacoes";
 import { som } from "@/lib/som/som";
-import { AvisoDeXpDaPagina, useConclusao } from "./AvisoDeXp";
+import { AvisoDeXpDaPagina, useXpDaFicha } from "./AvisoDeXp";
 import { DarNota } from "./DarNota";
 
 vi.mock("@/lib/backlog/acoes", () => ({ darNotaAoItem: vi.fn(), mudarStatusDoItem: vi.fn() }));
@@ -104,7 +104,7 @@ describe("DarNota, salvar a nota", () => {
     // Arrange: a ficha de um filme concluído agora, de 3.700 para 4.200 XP
     const dar = vi.fn().mockResolvedValue({ xp: { antes: 4200, depois: 4400 } });
     function FilmeConcluidoAgora() {
-      const { conclusao, mostrarConclusao } = useConclusao();
+      const { conclusao, mostrarConclusao } = useXpDaFicha();
       useEffect(() => mostrarConclusao({ antes: 3700, depois: 4200 }), [mostrarConclusao]);
       return <p>{conclusao?.nota ? `barra em ${conclusao.nota.depois}` : "sem a nota"}</p>;
     }
@@ -146,7 +146,7 @@ describe("DarNota, salvar a nota", () => {
     await userEvent.click(grupo().getByRole("radio", { name: "4 estrelas e meia" }));
 
     // Assert
-    await vi.waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Nota salva+200 XP, Você chegou ao nível 2, Conquista desbloqueada: Crítico, +500 XP"));
+    await vi.waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Nota salva+200 XP, Conquista desbloqueada: Crítico, +500 XP"));
   });
 
   it("darNota_TrocaANota_NotaSalvaSemXp", async () => {

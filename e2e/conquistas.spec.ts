@@ -70,10 +70,12 @@ test("abandonar pela primeira vez desbloqueia o Desapego, sem XP da ação", asy
   await page.goto(`/backlog/${HADES.id}`);
 
   await esperarGravar(page, () => mudarStatusPara(page, "Abandonado"));
-  const aviso = page.getByRole("status").filter({ has: page.locator(".aviso-de-xp") });
-  await expect(aviso.getByRole("listitem")).toHaveText("Conquista desbloqueada: Desapego · , +500 XP");
-  await expect(aviso.locator(".aviso-de-xp-linha")).toHaveCount(0);
-  await expect(aviso.getByRole("link", { name: "Ver no Perfil" })).toBeVisible();
+  const comemoracao = page.locator(".comemoracao");
+  await expect(comemoracao.getByRole("heading", { name: "Jogo abandonado" })).toHaveAccessibleDescription("Conquista desbloqueada: Desapego, +500 XP");
+  await expect(comemoracao.locator(".comemoracao-premio")).toHaveText("Conquista desbloqueadaDesapego+500 XP");
+  await expect(comemoracao.locator(".comemoracao-xp")).toHaveCount(0);
+  await expect(comemoracao.getByRole("link", { name: "Ver no Perfil" })).toBeVisible();
+  await expect(comemoracao).not.toHaveAttribute("data-animando", "true");
   await semViolacoes(page);
 });
 

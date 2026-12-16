@@ -1,5 +1,5 @@
-// O som da comemoração de concluir (QL-05). Ele é um enfeite: sem Web Audio, com o som desligado
-// ou se algo falhar, a comemoração segue igual, em silêncio.
+// O som da ficha (QL-05): as estrelas da nota e a comemoração de cada ganho de XP. Ele é um enfeite:
+// sem Web Audio, com o som desligado ou se algo falhar, a tela segue igual, em silêncio.
 import { FRASES, NOTAS_DAS_FRASES } from "./frases";
 import { Motor } from "./motor";
 import { somLigado } from "./preferencia";
@@ -11,33 +11,56 @@ export const INTERVALO_DAS_ESTRELAS_MS = 55;
 
 let aparelho: { audio: AudioContext; motor: Motor } | null = null;
 let descanso: ReturnType<typeof setTimeout> | undefined;
+/** As notas que ficaram prontas antes do primeiro toque, quando ainda não há áudio. */
+const prontas = new Map<string, Float32Array<ArrayBuffer>>();
+let calculando = false;
 
 function falhou(erro: unknown): void {
   console.error("[Som] a comemoração segue sem som", erro);
 }
 
-/** Monta o áudio e calcula as notas, enquanto a pessoa lê a pergunta de concluir. */
-export function prepararOSom(): void {
-  if (aparelho || !somLigado() || typeof AudioContext === "undefined") return;
+/**
+ * Calcula as notas num worker, uma vez só, assim que a tela pode vir a tocar: ao abrir a ficha de um
+ * concluído, a lista de status ou a pergunta de concluir. Não mexe no áudio do aparelho, que o
+ * navegador só libera num toque.
+ */
+export function calcularAsNotas(): void {
+  if (calculando || !somLigado() || typeof Worker === "undefined") return;
+  calculando = true;
   try {
-    const audio = new AudioContext();
-    const motor = new Motor(audio);
-    aparelho = { audio, motor };
     const worker = new Worker(new URL("./piano.worker.ts", import.meta.url), { type: "module" });
-    worker.onmessage = ({ data: [nome, onda] }: MessageEvent<[string, Float32Array<ArrayBuffer>]>) => motor.guardar(nome, onda);
+    worker.onmessage = ({ data: [nome, onda] }: MessageEvent<[string, Float32Array<ArrayBuffer>]>) => {
+      if (aparelho) aparelho.motor.guardar(nome, onda);
+      else prontas.set(nome, onda);
+    };
     worker.postMessage(NOTAS_DAS_FRASES);
   } catch (erro) {
     falhou(erro);
   }
 }
 
+function montarOAudio(): void {
+  if (aparelho || typeof AudioContext === "undefined") return;
+  try {
+    const audio = new AudioContext();
+    const motor = new Motor(audio);
+    for (const [nome, onda] of prontas) motor.guardar(nome, onda);
+    prontas.clear();
+    aparelho = { audio, motor };
+  } catch (erro) {
+    falhou(erro);
+  }
+}
+
 /**
- * Acorda o áudio. O navegador só deixa dentro de um toque ou de uma tecla, então quem chama é o
- * botão que confirma, antes de o servidor responder, e a escolha da nota.
+ * Acorda o áudio, que começa parado, descansa depois de um tempo quieto e, no iPhone, também para
+ * quando chega uma ligação ou a pessoa troca de app. O navegador só deixa acordar dentro de um toque
+ * ou de uma tecla: toda ação que pode dar XP chama isto no toque, antes de o servidor responder.
  */
 export function liberarOSom(): void {
   if (!somLigado()) return;
-  prepararOSom();
+  calcularAsNotas();
+  montarOAudio();
   if (!aparelho) return;
   const { audio } = aparelho;
   if (audio.state !== "running") audio.resume().catch(falhou);
@@ -46,16 +69,16 @@ export function liberarOSom(): void {
 }
 
 function tocar(acao: (motor: Motor) => void): void {
-  if (!aparelho || !somLigado()) return;
+  if (!somLigado()) return;
   try {
     liberarOSom();
-    acao(aparelho.motor);
+    if (aparelho) acao(aparelho.motor);
   } catch (erro) {
     falhou(erro);
   }
 }
 
-/** Os momentos da comemoração. `em` é daqui a quantos segundos. */
+/** Os momentos da comemoração e as estrelas. `em` é daqui a quantos segundos. */
 export const som = {
   /** Cala o que ainda toca, mesmo com o som acabando de ser desligado. */
   calar: () => aparelho?.motor.nova(),

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { StatusDoItem } from "@/domain/backlog/status";
 import type { ProgressoDoItem } from "@/domain/progresso/progresso";
 import type { RespostaDaMudanca, RespostaDoProgresso } from "@/lib/backlog/acoes";
-import { AvisoDeXpDaPagina, useConclusao } from "./AvisoDeXp";
+import { AvisoDeXpDaPagina, useXpDaFicha } from "./AvisoDeXp";
 import { Progresso } from "./Progresso";
 
 vi.mock("@/lib/backlog/acoes", () => ({
@@ -38,7 +38,7 @@ function itemCom(progresso: ProgressoDoItem | null, status: StatusDoItem) {
 
 /** A conclusão de agora, que a ficha mostra no lugar do botão (ConcluirEAvaliar). */
 function ConclusaoDeAgora() {
-  const { conclusao } = useConclusao();
+  const { conclusao } = useXpDaFicha();
   return conclusao ? <p data-testid="conclusao">{conclusao.xp ? `+${(conclusao.xp.depois - conclusao.xp.antes).toLocaleString("pt-BR")} XP` : "concluído, sem XP"}</p> : null;
 }
 
