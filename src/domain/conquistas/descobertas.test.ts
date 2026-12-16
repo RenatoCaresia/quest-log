@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daMaisRecente, type DescobertaNaColecao } from "./descobertas";
+import { contarPorRaridade, daMaisRecente, daRaridade, type DescobertaNaColecao } from "./descobertas";
 
 // Critérios em docs/features/ql-06-conquistas.feature. As descobertas são inventadas.
 const descoberta = (id: string, em: string, extra: Partial<DescobertaNaColecao> = {}): DescobertaNaColecao => ({
@@ -57,5 +57,38 @@ describe("daMaisRecente", () => {
 
     // Assert: o banco pode devolver as duas em qualquer ordem
     expect(ordens).toEqual([["a", "b"], ["a", "b"]]);
+  });
+});
+
+const DUAS_INCOMUNS_E_UMA_LENDARIA = [
+  descoberta("luz", "2026-08-12T15:00:00+00:00"),
+  descoberta("ultimo", "2026-08-11T15:00:00+00:00", { raridade: "lendaria", xp: 5000 }),
+  descoberta("farois", "2026-08-10T15:00:00+00:00", { xp: 1000 }),
+];
+
+// O cenário "Depois da primeira descoberta": as quatro raridades aparecem, mesmo zeradas.
+describe("contarPorRaridade", () => {
+  it("contarPorRaridade_DuasIncomunsEUmaLendaria_AsQuatroComOsZeros", () => {
+    // Act
+    const contagem = contarPorRaridade(DUAS_INCOMUNS_E_UMA_LENDARIA);
+
+    // Assert
+    expect(contagem).toEqual({ incomum: 2, rara: 0, epica: 0, lendaria: 1 });
+  });
+});
+
+// O cenário "Filtrar por raridade".
+describe("daRaridade", () => {
+  it.each<[string, Parameters<typeof daRaridade>[1], string[]]>([
+    ["Incomum_SoAsDuas", "incomum", ["luz", "farois"]],
+    ["Lendaria_SoAUma", "lendaria", ["ultimo"]],
+    ["SemNenhuma_Vazia", "epica", []],
+    ["SemFiltro_Todas", null, ["luz", "ultimo", "farois"]],
+  ])("daRaridade_%s", (_caso, raridade, esperadas) => {
+    // Act
+    const filtradas = daRaridade(DUAS_INCOMUNS_E_UMA_LENDARIA, raridade);
+
+    // Assert
+    expect(ids(filtradas as DescobertaNaColecao[])).toEqual(esperadas);
   });
 });
