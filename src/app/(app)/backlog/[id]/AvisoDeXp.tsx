@@ -90,7 +90,7 @@ function ComemoracaoDaLista({ midia, titulo, xp }: MudancaDaLista & { xp: Mudanc
 /** "−1.500 XP" e, se for o caso, "Você voltou ao nível 1". */
 function XpQueSaiu({ aviso }: { aviso: AvisoDeXp }) {
   return (
-    <div className="aviso-de-xp" data-sinal="perdeu">
+    <div className="aviso-de-xp">
       <p className="aviso-de-xp-linha">
         <strong className="aviso-de-xp-numero">{aviso.xp}</strong>
         {/* A vírgula escondida separa as duas partes para o leitor de tela. */}

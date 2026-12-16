@@ -161,7 +161,7 @@ function Premios({ premios, chegaram }: { premios: PremioDaComemoracao[]; chegar
         ))}
       </ul>
       <div className="comemoracao-links">
-        <Link href={ondeVerOQueCompletou(premios.map(({ rotulo, nome }) => `${rotulo}: ${nome}`))} className="aviso-de-conquistas-link">
+        <Link href={ondeVerOQueCompletou(premios.map(({ rotulo, nome }) => `${rotulo}: ${nome}`))} className="link-solto">
           Ver em Quests
         </Link>
       </div>
