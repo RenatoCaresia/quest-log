@@ -182,7 +182,11 @@ Cada sprint tem um arquivo em `docs/sprints/` (decidido em 15/12/2026, na retros
   - **"Faltam 29 dias" nas quests e nas metas** (15/12/2026): sem contar hoje, com a data embaixo, na tela de Quests e no Início. As decisões em `docs/backlog/QL-07.md`.
   - **O progresso na ficha, os atalhos de página e a grade dos episódios** (15/12/2026): "Corrigir episódio" abre as temporadas e os episódios, com os vistos marcados. No livro, o −, o + e +5, +10, +20 e +50 somam no campo, e o botão grava. A barra do progresso continua como estava. As decisões em `docs/backlog/QL-10.md`.
   - **O som e a animação, sempre** (16/12/2026): todo ganho de XP na ficha comemora, por qualquer caminho, e as estrelas tocam em todo toque, com o botão do som na linha de "Sua nota". Um jeito novo de ganhar XP entra em `comemorar-sempre.test.tsx` e em `e2e/som-e-comemoracao.spec.ts`. As decisões em `docs/backlog/QL-05.md`.
-- **Sprint 7, a planejar:** abre direto com as conquistas secretas (decidido em 16/12/2026), que esperam a lista e os níveis do Renato (`docs/backlog/QL-06.md`). Antes do código, o planejamento em `docs/sprints/sprint-7.md` e o Gherkin.
+- **Sprint 7 (as conquistas secretas), em andamento** (`docs/sprints/sprint-7.md`): sete etapas, com os cenários aprovados em 16/12/2026.
+  - **O catálogo é privado e este repositório é público:** nomes, frases, condições, códigos, obras, datas e quantidades verdadeiras nunca entram em commit, PR, teste, log nem documento. Aqui, só exemplos inventados.
+  - **O protótipo audiovisual:** aprovado em 16/12/2026. As decisões em `docs/backlog/QL-06.md`.
+  - **O motor no banco:** pronto em 16/12/2026, sem nenhuma conquista ativa. Uma conclusão nova entra pelo gatilho `terminar_e_descobrir`, que precisa ser o último em ordem alfabética.
+  - **A seguir:** a troca no Perfil (etapa 3). As dez conquistas antigas valem até lá.
 - **Depois do MVP:** as ideias das issues #54 a #67, a #112 (escolher a edição de um livro) e a #121 (o Google Books).
 - **Pendências antigas:**
   - a tarefa Encontrar da revisão integrada, que fecha a rodada da Busca e do Backlog;
