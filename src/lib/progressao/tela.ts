@@ -61,14 +61,7 @@ export function frasesDoAviso(aviso: AvisoDeXp): string {
 /** O que deu o XP da ação: concluir o item, ou a primeira nota. */
 type DeQue = EstadoDoItem["midia"] | "nota";
 
-/** De onde veio o XP de uma ação que descobriu uma conquista, e quanto deu tudo junto. */
-export function somaDaAcao(mudanca: MudancaDeXp, deQue: DeQue): { parcelas: string; total: string } | null {
-  void mudanca;
-  void deQue;
-  return { parcelas: "", total: "" };
-}
-
-const DA_MIDIA: Record<EstadoDoItem["midia"], string> = { filme: "do filme", serie: "da série", livro: "do livro", jogo: "do jogo" };
+const DO_QUE: Record<DeQue, string> = { nota: "da nota", filme: "do filme", serie: "da série", livro: "do livro", jogo: "do jogo" };
 
 /**
  * A pergunta antes de desmarcar a conclusão, com o XP que sai: o do item e o das quests e da meta
@@ -84,11 +77,32 @@ export function perguntaDeDesmarcar(
   const xp = (valor: number) => valor.toLocaleString("pt-BR");
   const doItem = xpDoItem(item);
   const dasQuests = quests.reduce((soma, quest) => soma + quest.xp, 0);
-  const partes = [`${xp(doItem)} ${DA_MIDIA[item.midia]}`];
+  const partes = [`${xp(doItem)} ${DO_QUE[item.midia]}`];
   if (quests.length === 1) partes.push(`${xp(dasQuests)} da quest "${quests[0].titulo}"`);
   if (quests.length > 1) partes.push(`${xp(dasQuests)} de ${quests.length} quests`);
   if (meta) partes.push(`${xp(meta.xp)} da meta "${meta.titulo}"`);
   const total = doItem + dasQuests + (meta?.xp ?? 0);
   if (partes.length === 1) return `Desmarcar a conclusão tira ${xp(total)} XP.`;
-  return `Desmarcar a conclusão tira ${xp(total)} XP: ${partes.slice(0, -1).join(", ")} e ${partes.at(-1)}.`;
+  return `Desmarcar a conclusão tira ${xp(total)} XP: ${enumerar(partes)}.`;
+}
+
+/** "500 do filme, 250 da quest e 1.000 da conquista". */
+const enumerar = (partes: string[]) => `${partes.slice(0, -1).join(", ")} e ${partes.at(-1)}`;
+
+/**
+ * De onde veio o XP de uma ação que descobriu uma conquista, e quanto deu tudo junto, para a telinha
+ * (QL-06): "500 do filme e 5.000 da conquista", "+5.500 XP". null quando ele veio só da conquista,
+ * que já mostra o número dela.
+ */
+export function somaDaAcao({ antes, depois, quests = [], metas = [], descobertas = [] }: MudancaDeXp, deQue: DeQue): { parcelas: string; total: string } | null {
+  const somar = (recompensas: readonly { xp: number }[]) => recompensas.reduce((soma, { xp }) => soma + xp, 0);
+  const parcelas = [
+    { xp: depois - antes - somar([...quests, ...metas, ...descobertas]), deOnde: DO_QUE[deQue] },
+    { xp: somar(quests), deOnde: quests.length === 1 ? "da quest" : "das quests" },
+    { xp: somar(metas), deOnde: metas.length === 1 ? "da meta" : "das metas" },
+    { xp: somar(descobertas), deOnde: descobertas.length === 1 ? "da conquista" : "das conquistas" },
+  ]
+    .filter(({ xp }) => xp > 0)
+    .map(({ xp, deOnde }) => `${xp.toLocaleString("pt-BR")} ${deOnde}`);
+  return parcelas.length > 1 ? { parcelas: enumerar(parcelas), total: `+${(depois - antes).toLocaleString("pt-BR")} XP` } : null;
 }
