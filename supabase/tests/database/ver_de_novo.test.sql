@@ -4,7 +4,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(30);
+select plan(45);
 
 select has_function('public', 'ver_de_novo', array['text'], 'rever tem uma função que registra a sessão');
 select function_privs_are('public', 'ver_de_novo', array['text'], 'authenticated', array['EXECUTE'], 'quem entrou chama');
@@ -128,6 +128,7 @@ select is((select count(*) from public.sessoes where usuario_id = pg_temp.ana() 
 delete from public.descobertas where usuario_id = pg_temp.ana();
 delete from public.eventos_de_xp where usuario_id = pg_temp.ana() and motivo = 'descoberta';
 delete from public.sessoes where usuario_id = pg_temp.ana() and de_novo;
+update public.sessoes set em = '2026-05-10 15:00Z', dia = '2026-05-10' where usuario_id = pg_temp.ana();
 update segredos.conquistas set ativa = false;
 
 -- ---------- O que não é rever ----------
@@ -140,6 +141,50 @@ select pg_temp.entrar_como('bruno@teste.quest');
 select is(public.ver_de_novo('tmdb-filme-990000001'), null, 'o Bruno não revê pela conta da Ana');
 reset role;
 select is((select count(*) from public.sessoes where de_novo and usuario_id in (pg_temp.ana(), 'b0b0b0b0-0000-4000-8000-00000000000b')), 0::bigint, 'e nada disso vira sessão');
+
+-- ---------- O resultado da ação ----------
+
+select function_privs_are('public', 'desfazer_ver_de_novo', array['text', 'date'], 'authenticated', array['EXECUTE'], 'quem entrou desfaz');
+select function_privs_are('public', 'desfazer_ver_de_novo', array['text', 'date'], 'anon', array[]::text[], 'quem não entrou não desfaz');
+
+select pg_temp.entrar_como('ana@teste.quest');
+select is(
+  public.ver_de_novo('tmdb-filme-990000003'),
+  jsonb_build_object('nova', true, 'dia', pg_temp.hoje(), 'antes', 1000, 'depois', 1000, 'eventos', '[]'::jsonb, 'descobertas', '[]'::jsonb),
+  'num dia comum, a sessão entra sem XP');
+select is(
+  public.ver_de_novo('tmdb-filme-990000003'),
+  jsonb_build_object('nova', false, 'dia', pg_temp.hoje(), 'antes', 1000, 'depois', 1000, 'eventos', '[]'::jsonb, 'descobertas', '[]'::jsonb),
+  'o segundo toque diz que a de hoje já estava lá');
+reset role;
+
+-- ---------- Desfazer ----------
+
+select pg_temp.entrar_como('bruno@teste.quest');
+select is(public.desfazer_ver_de_novo('tmdb-filme-990000003', pg_temp.hoje()), false, 'o Bruno não desfaz a sessão da Ana');
+reset role;
+select pg_temp.entrar_como('ana@teste.quest');
+select is(public.desfazer_ver_de_novo('tmdb-filme-990000003', '2026-05-10'), false, 'a primeira sessão não se desfaz por aqui');
+select is(public.desfazer_ver_de_novo('tmdb-filme-990000003', pg_temp.hoje()), true, 'a Ana desfaz a de hoje');
+select is(public.desfazer_ver_de_novo('tmdb-filme-990000003', pg_temp.hoje()), false, 'uma vez só');
+reset role;
+select is(pg_temp.sessoes(), '10/05', 'e só a primeira continua');
+
+-- A descoberta, com o XP dela, e o Desfazer depois.
+update segredos.conquistas set ativa = true, dia = extract(day from pg_temp.hoje()), mes = extract(month from pg_temp.hoje()) where codigo = 'teste-luz';
+create temporary table resultado (valor jsonb);
+grant all on resultado to authenticated;
+select pg_temp.entrar_como('ana@teste.quest');
+insert into resultado select public.ver_de_novo('tmdb-filme-990000003');
+select is((select valor - 'eventos' - 'descobertas' from resultado),
+  jsonb_build_object('nova', true, 'dia', pg_temp.hoje(), 'antes', 1000, 'depois', 1500), 'no dia certo, o XP sobe só o da conquista');
+select is((select jsonb_path_query_array(valor, '$.eventos[*].motivo') from resultado), '["descoberta"]', 'sem a parcela do filme');
+select is((select valor #>> '{descobertas,0,nome}' from resultado), 'Luz Acesa', 'e a conquista vem com o que a telinha mostra');
+select is(public.ver_de_novo('tmdb-filme-990000003') -> 'descobertas', '[]', 'o segundo toque não a conta de novo');
+select public.desfazer_ver_de_novo('tmdb-filme-990000003', pg_temp.hoje());
+reset role;
+select is(pg_temp.da_ana(), array['Luz Acesa'], 'desfazer a sessão não desfaz a descoberta');
+select is((select sum(xp) from public.eventos_de_xp where usuario_id = pg_temp.ana()), 1500::bigint, 'nem o XP dela');
 
 -- ---------- Ninguém grava sessão por fora ----------
 
