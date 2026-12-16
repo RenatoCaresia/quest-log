@@ -24,9 +24,13 @@ const API = "https://openlibrary.org/search.json";
 const OPEN_LIBRARY = "https://openlibrary.org";
 /**
  * Só os campos que a busca usa: a resposta completa da Open Library é bem maior. A edição
- * ("editions") é a que combina com a busca, para a regra das palavras buscadas.
+ * ("editions") é a que combina com a busca, para a regra das palavras buscadas e o título em
+ * português. Ela só diz a língua se a língua for pedida.
  */
-const CAMPOS = "key,title,author_name,first_publish_year,cover_i,ratings_average,ratings_count,editions";
+const CAMPOS =
+  "key,title,author_name,first_publish_year,cover_i,ratings_average,ratings_count,editions,editions.key,editions.title,editions.language";
+/** Entre as edições, prefere a em português. Não muda quais livros aparecem nem a ordem deles. */
+const LINGUA = "pt";
 const CAPA = "https://covers.openlibrary.org/b/id";
 /** Pede o dobro dos que mostra: alguns livros saem pela regra das palavras buscadas. */
 const PEDIDOS = POR_FONTE * 2;
@@ -86,7 +90,7 @@ export function converterLivrosEmAltaDaOpenLibrary(resposta: { works: LivroDaOpe
 /** A busca de livros da Open Library, pronta para o orquestrador. */
 export function fonteDeLivrosDaOpenLibrary(email: string, tempoLimite = TEMPO_LIMITE): FonteDaBusca {
   return async (termo) => {
-    const parametros = new URLSearchParams({ q: termo, fields: CAMPOS, limit: String(PEDIDOS) });
+    const parametros = new URLSearchParams({ q: termo, fields: CAMPOS, lang: LINGUA, limit: String(PEDIDOS) });
     const resposta = await pedirJson<{ docs: LivroDaOpenLibrary[] }>(`${API}?${parametros}`, {
       headers: { "User-Agent": `QuestLog/0.1 (${email})`, accept: "application/json" },
     }, tempoLimite);
