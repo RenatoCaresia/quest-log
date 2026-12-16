@@ -9,7 +9,7 @@ function acorde(nomes: string[], forca: number, em = 0): NotaDaFrase[] {
   return nomes.map((nome, i) => ({ nome, forca: forca - i * 0.06, em: em + i * 0.012 }));
 }
 
-/** Duas notas em seguida, a segunda mais forte: cada quest e cada conquista que bate na caixa. */
+/** Duas notas em seguida, a segunda mais forte: cada quest e cada meta que bate na caixa. */
 function par(primeira: string, segunda: string): NotaDaFrase[] {
   return [
     { nome: primeira, forca: 0.34, em: 0.03 },

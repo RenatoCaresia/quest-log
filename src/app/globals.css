@@ -2757,6 +2757,17 @@ body {
     color: var(--color-texto-2);
   }
 
+  /* Num celular de 320 px, "Incomum" encostaria na borda. */
+  @media (width < 22.5rem) {
+    .raridades {
+      gap: var(--espaco-1);
+    }
+
+    .raridade > .text-detalhe {
+      font-size: var(--text-rotulo);
+    }
+  }
+
   .raridade[data-vazia] .estrela-da-conquista {
     opacity: 0.35;
   }

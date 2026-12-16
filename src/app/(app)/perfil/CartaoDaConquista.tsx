@@ -21,7 +21,12 @@ export function CartaoDaConquista({ conquista, rotulo }: { conquista: ConquistaN
         <EstrelaDaConquista raridade={raridade} tamanho={40} />
         <span className="cartao-da-conquista-textos">
           {/* Os espaços separam as partes para o leitor de tela. */}
-          {rotulo && <span className="text-detalhe text-texto-2">{rotulo}</span>} <span className="text-corpo font-bold">{nome}</span>{" "}
+          {rotulo && (
+            <>
+              <span className="text-detalhe text-texto-2">{rotulo}</span>{" "}
+            </>
+          )}
+          <span className="text-corpo font-bold">{nome}</span>{" "}
           <span className="text-detalhe text-texto-2">
             {NOME_DA_RARIDADE[raridade].uma} · {data}
           </span>
