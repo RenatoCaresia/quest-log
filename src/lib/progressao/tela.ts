@@ -4,6 +4,7 @@ import { mudancaDeNivel } from "@/domain/progressao/nivel";
 import { xpDoItem, type EstadoDoItem } from "@/domain/progressao/xp";
 import { textoDaQuestCompletada, type QuestCompletada } from "@/lib/quests/tela";
 import { textoDaMetaCompletada, type MetaCompletada } from "@/lib/quests/tela-das-metas";
+import type { MudancaDeXp } from "./servidor";
 
 /**
  * O aviso depois de uma mudança no XP: o XP da ação, que entrou ou saiu (null quando ele veio todo
@@ -55,6 +56,16 @@ export function avisoDeXp(
 export function frasesDoAviso(aviso: AvisoDeXp): string {
   const recompensas = aviso.recompensas.map(({ texto, xp }) => `${texto}, ${xp}`);
   return [aviso.xp, aviso.nivel, ...recompensas].filter(Boolean).join(", ");
+}
+
+/** O que deu o XP da ação: concluir o item, ou a primeira nota. */
+type DeQue = EstadoDoItem["midia"] | "nota";
+
+/** De onde veio o XP de uma ação que descobriu uma conquista, e quanto deu tudo junto. */
+export function somaDaAcao(mudanca: MudancaDeXp, deQue: DeQue): { parcelas: string; total: string } | null {
+  void mudanca;
+  void deQue;
+  return { parcelas: "", total: "" };
 }
 
 const DA_MIDIA: Record<EstadoDoItem["midia"], string> = { filme: "do filme", serie: "da série", livro: "do livro", jogo: "do jogo" };

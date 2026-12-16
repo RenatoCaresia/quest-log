@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { EstadoDoItem } from "@/domain/progressao/xp";
-import { avisoDeXp, frasesDoAviso, perguntaDeDesmarcar } from "./tela";
+import { avisoDeXp, frasesDoAviso, perguntaDeDesmarcar, somaDaAcao } from "./tela";
 
 // Critérios em docs/features/ql-05-xp-e-niveis.feature ("Subir de nível ao concluir" e
 // "Voltar de nível ao desmarcar"). O sinal de menos é o U+2212, e não o hífen.
@@ -234,5 +234,35 @@ describe("perguntaDeDesmarcar, com a meta", () => {
 
     // Assert
     expect(pergunta).toBe(esperada);
+  });
+});
+
+// O cenário "A cena completa" de docs/features/ql-06-conquistas.feature: a telinha soma tudo uma vez só.
+describe("somaDaAcao", () => {
+  const conquista = (xp: number) => ({ id: String(xp), nome: "Dois Faróis", frase: "Um pisca. O outro responde.", raridade: "incomum" as const, xp, obras: [] });
+  const quest = (xp: number) => ({ titulo: "Concluir 1 filme em 7 dias", xp });
+  const meta = (xp: number) => ({ titulo: "Assistir 2 filmes", xp });
+
+  it.each<[string, Parameters<typeof somaDaAcao>, ReturnType<typeof somaDaAcao>]>([
+    ["OFilmeEAConquista", [{ antes: 115_000, depois: 120_500, descobertas: [conquista(5000)] }, "filme"], { parcelas: "500 do filme e 5.000 da conquista", total: "+5.500 XP" }],
+    ["ANotaEAConquista", [{ antes: 0, depois: 1200, descobertas: [conquista(1000)] }, "nota"], { parcelas: "200 da nota e 1.000 da conquista", total: "+1.200 XP" }],
+    ["DuasConquistas", [{ antes: 0, depois: 2000, descobertas: [conquista(1000), conquista(500)] }, "filme"], { parcelas: "500 do filme e 1.500 das conquistas", total: "+2.000 XP" }],
+    [
+      "ComUmaQuestEUmaMeta",
+      [{ antes: 0, depois: 3250, quests: [quest(250)], metas: [meta(1500)], descobertas: [conquista(1000)] }, "filme"],
+      { parcelas: "500 do filme, 250 da quest, 1.500 da meta e 1.000 da conquista", total: "+3.250 XP" },
+    ],
+    [
+      "ComDuasQuestsEDuasMetas",
+      [{ antes: 0, depois: 4500, quests: [quest(250), quest(250)], metas: [meta(1000), meta(1500)], descobertas: [conquista(1000)] }, "filme"],
+      { parcelas: "500 do filme, 500 das quests, 2.500 das metas e 1.000 da conquista", total: "+4.500 XP" },
+    ],
+    ["SoAConquista_ONumeroJaEstaNela", [{ antes: 0, depois: 1000, descobertas: [conquista(1000)] }, "filme"], null],
+  ])("somaDaAcao_%s", (_caso, [mudanca, deQue], esperada) => {
+    // Act
+    const soma = somaDaAcao(mudanca, deQue);
+
+    // Assert
+    expect(soma).toEqual(esperada);
   });
 });
