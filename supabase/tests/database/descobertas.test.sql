@@ -5,7 +5,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(122);
+select plan(117);
 
 insert into auth.users (id, email) values
   ('a0a0a0a0-0000-4000-8000-00000000000a', 'ana@teste.quest'),
@@ -97,7 +97,7 @@ select pg_temp.parte('teste-farol', 2, 'vidro');
 select pg_temp.parte('teste-farol', 3, 'ceu');
 
 -- Adiciona a obra, se ela não está no backlog, e muda o status, como o app faz: entrando como a pessoa.
-create function pg_temp.mudar(email text, nome_da_obra text, variadic status_novos text[]) returns void language plpgsql as $$
+create function pg_temp.mudar(email text, nome_da_obra text, variadic status_novos text[] default '{}') returns void language plpgsql as $$
 declare
   obra obras;
   para text;
