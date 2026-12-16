@@ -340,6 +340,33 @@ test("ver o backlog logo depois de adicionar mostra o item", async ({ page }) =>
 
 // A Open Library nem sempre tem a edição brasileira (QL-02, "sem nenhum livro, a busca sugere o
 // título original ou o autor"): "A Memory Called Empire" só tem as edições em inglês.
+test("busca: o livro em português mostra o título original na prévia e na ficha", async ({ page }) => {
+  await page.setViewportSize(COMPUTADOR);
+  await criarContaConfirmada(page);
+  const livro = { ...resultado("ol-OL8479867W", "livro", "O nome do vento", { autoria: "Patrick Rothfuss", ano: 2007 }), tituloOriginal: "The Name of the Wind" };
+  await page.route("**/api/busca?**", (rota) => rota.fulfill({ json: { resultados: [livro], foraDoAr: [], noBacklog: {} } }));
+  await page.goto("/busca");
+  await page.getByRole("searchbox", { name: "Buscar filme, série, jogo ou livro" }).fill("o nome do vento");
+  const previa = page.getByRole("region", { name: "Prévia" });
+  const original = page.getByText("Título original: The Name of the Wind");
+
+  await test.step("na prévia, abaixo do autor, e não na lista", async () => {
+    await expect(previa.getByRole("heading", { name: "O nome do vento" })).toBeVisible();
+    await expect(previa.getByText("Título original: The Name of the Wind")).toBeVisible();
+    await expect(page.getByRole("list", { name: "Fitas encontradas" })).not.toContainText("The Name of the Wind");
+  });
+
+  await test.step("na ficha, depois de adicionar, também no celular", async () => {
+    await esperarGravar(page, () => previa.getByRole("button", { name: "Adicionar ao backlog" }).click());
+    await page.goto("/backlog/ol-OL8479867W");
+    await expect(page.getByRole("heading", { name: "O nome do vento", level: 1 })).toBeVisible();
+    await expect(original).toBeVisible();
+    await page.setViewportSize(CELULAR);
+    await expect(original).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+});
+
 test("busca: sem nenhum livro, a dica leva ao título original ou ao autor", async ({ page }) => {
   await page.setViewportSize(CELULAR);
   await criarContaConfirmada(page);

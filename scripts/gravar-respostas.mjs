@@ -4,6 +4,7 @@
 // Só as respostas do progresso (QL-10):  npm run respostas:gravar -- progresso
 // Só as da nota do público na ficha:  npm run respostas:gravar -- nota
 // Só as do que está em alta na busca vazia (QL-11):  npm run respostas:gravar -- em-alta
+// Só as dos livros com o título em português (QL-02):  npm run respostas:gravar -- titulo-em-portugues
 // Lê as chaves do .env.local, faz algumas buscas em cada API e salva as respostas em
 // tests/fixtures/. Os testes usam esses arquivos como mocks: nunca chamam a API real,
 // mas recebem dados com o formato real, campos faltando incluídos.
@@ -152,6 +153,22 @@ async function gravarOpenLibrary() {
   await salvar("openlibrary/livros-grande-sertao.json", await buscar("Grande Sertão Veredas"));
 }
 
+// O título em português dos livros (QL-02, 16/12/2026), com o pedido de hoje do app: a edição em
+// português, quando existe, e a língua dela. Uma obra de título original em chinês e uma busca pelo
+// autor, com edições em várias línguas.
+async function gravarTituloEmPortugues() {
+  const email = exigir("OPEN_LIBRARY_CONTACT_EMAIL");
+  const campos =
+    "key,title,author_name,first_publish_year,cover_i,ratings_average,ratings_count,number_of_pages_median,editions,editions.key,editions.title,editions.language";
+  const buscar = (termo) =>
+    buscarJson(`https://openlibrary.org/search.json?q=${encodeURIComponent(termo)}&fields=${campos}&lang=pt&limit=20`, {
+      headers: { "User-Agent": `QuestLog/0.1 (${email})`, accept: "application/json" },
+    });
+  await salvar("openlibrary/livros-tres-corpos.json", await buscar("o problema dos três corpos"));
+  await esperar(400);
+  await salvar("openlibrary/livros-patrick-rothfuss.json", await buscar("patrick rothfuss"));
+}
+
 // O progresso dentro do item (QL-10): os episódios de cada temporada de uma série e o número
 // de páginas de um livro, que o app busca quando a pessoa começa.
 async function gravarProgresso() {
@@ -281,12 +298,13 @@ async function gravarEmAlta() {
   );
 }
 
-// Com "progresso", "nota" ou "em-alta" (npm run respostas:gravar -- nota), grava só aquelas
+// Com "progresso", "nota", "em-alta" ou "titulo-em-portugues" (npm run respostas:gravar -- nota), grava só aquelas
 // respostas, sem mexer nas da busca.
 const SO_UMA = {
   progresso: [["TMDB e Open Library (progresso)", gravarProgresso]],
   nota: [["TMDB, IGDB e Open Library (nota do público)", gravarNotaDoPublico]],
   "em-alta": [["TMDB, IGDB e Open Library (em alta)", gravarEmAlta]],
+  "titulo-em-portugues": [["Open Library (título em português)", gravarTituloEmPortugues]],
 };
 const fontes = SO_UMA[process.argv[2]] ?? [
   ["TMDB (filmes e séries)", gravarTmdb],
