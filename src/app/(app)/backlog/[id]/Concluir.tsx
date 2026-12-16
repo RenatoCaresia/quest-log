@@ -6,8 +6,9 @@ import { darNotaAoItem, mudarStatusDoItem } from "@/lib/backlog/acoes";
 import { gravarNaFicha } from "@/lib/backlog/gravacoes";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
 import type { Midia } from "@/lib/busca/resultado";
-import { liberarOSom, prepararOSom } from "@/lib/som/som";
-import { useConclusao } from "./AvisoDeXp";
+import { calcularAsNotas, liberarOSom } from "@/lib/som/som";
+import { useXpDaFicha } from "./AvisoDeXp";
+import { BotaoDoSom } from "./BotaoDoSom";
 import { Comemoracao } from "./Comemoracao";
 import { CompartilharNosStories } from "./CompartilharNosStories";
 import { DarNota } from "./DarNota";
@@ -53,17 +54,22 @@ type Acoes = {
 /**
  * O fim do item na ficha (docs/features/ql-04-concluir-e-avaliar.feature): em andamento, o
  * "Marcar como …", que pergunta antes; concluído, a nota, opcional, e o card de story (QL-09). Logo
- * depois de concluir, a comemoração aparece no lugar do botão, acima da nota. É um componente só nos
+ * depois de concluir, a comemoração aparece no lugar do botão, acima da nota. A primeira nota dada
+ * mais tarde tem a dela, logo abaixo, para as estrelas não saírem do lugar. É um componente só nos
  * dois status, para a conclusão de agora continuar na tela quando o item vira concluído.
  */
 export function ConcluirEAvaliar({ item, concluir, dar }: Acoes & { item: Pick<ItemDoBacklog, "id" | "midia" | "titulo" | "status" | "nota"> }) {
-  const { conclusao } = useConclusao();
+  const { conclusao, daNota } = useXpDaFicha();
   if (item.status === "em_andamento") return <Concluir item={item} concluir={concluir} />;
   if (item.status !== "concluido") return null;
   return (
     <div className="concluir-e-avaliar">
       {conclusao && <Comemoracao midia={item.midia} titulo={textoDeConcluido(item.midia)} conclusao={conclusao} />}
-      <DarNota idNaFonte={item.id} nota={item.nota} dar={dar} />
+      <div className="relative">
+        <DarNota idNaFonte={item.id} nota={item.nota} dar={dar} />
+        {!conclusao && !daNota && <BotaoDoSom />}
+      </div>
+      {daNota && <Comemoracao midia={item.midia} titulo="Primeira nota" conclusao={{ xp: daNota, nota: null }} daNota comBotaoDoSom={!conclusao} />}
       <CompartilharNosStories idNaFonte={item.id} titulo={item.titulo} />
     </div>
   );
@@ -74,7 +80,7 @@ export function Concluir({ item, concluir = mudarStatusDoItem }: { item: Pick<It
   const [perguntando, setPerguntando] = useState(false);
   const [erro, setErro] = useState("");
   const [concluindo, iniciar] = useTransition();
-  const { mostrarConclusao } = useConclusao();
+  const { mostrarConclusao } = useXpDaFicha();
   const botao = useRef<HTMLButtonElement>(null);
 
   function confirmar() {
@@ -164,7 +170,7 @@ export function PerguntaDeConcluir({
     // O foco só rola até o título: no celular, os dois botões ficariam atrás da barra de fitas.
     caixa.current?.scrollIntoView({ block: "nearest" });
     // As notas do piano são calculadas enquanto a pessoa lê a pergunta.
-    prepararOSom();
+    calcularAsNotas();
   }, []);
 
   function confirmar() {

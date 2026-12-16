@@ -40,17 +40,17 @@ async function simularAsCapas(page: Page) {
 }
 
 /**
- * Espera o Início responder ao toque. O "Agora não" abre o Início num carregamento completo, e o
- * endereço muda antes de o CSS e o JavaScript chegarem: sem o CSS, as duas barras aparecem, e sem o
- * JavaScript, um toque não faz nada. Era o teste que às vezes falhava num computador lento
- * (15/12/2026). O React marca cada elemento que já assumiu com uma propriedade "__react…".
+ * Espera um elemento responder ao toque, depois de um carregamento completo: o endereço muda antes
+ * de o CSS e o JavaScript chegarem. Sem o CSS, as duas barras aparecem, e sem o JavaScript, um toque
+ * não faz nada. Era o teste que às vezes falhava num computador lento (15/12/2026). O React marca
+ * cada elemento que já assumiu com uma propriedade "__react…".
  */
-async function esperarOInicioResponder(page: Page) {
+export async function esperarResponder(page: Page, seletor: string) {
   await page.waitForLoadState("load");
-  await page.waitForFunction(() => {
-    const linha = document.querySelector(".linha-da-busca");
-    return linha !== null && Object.keys(linha).some((chave) => chave.startsWith("__react"));
-  });
+  await page.waitForFunction((procurado) => {
+    const elemento = document.querySelector(procurado);
+    return elemento !== null && Object.keys(elemento).some((chave) => chave.startsWith("__react"));
+  }, seletor);
 }
 
 /**
@@ -73,7 +73,8 @@ export async function criarContaConfirmada(
   if (primeiroAcesso === "pular") {
     await page.getByRole("button", { name: "Agora não" }).click();
     await expect(page).toHaveURL(/\/inicio$/);
-    await esperarOInicioResponder(page);
+    // O "Agora não" abre o Início num carregamento completo.
+    await esperarResponder(page, ".linha-da-busca");
   }
   return email;
 }

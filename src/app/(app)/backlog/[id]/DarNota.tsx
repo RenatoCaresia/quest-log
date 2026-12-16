@@ -1,17 +1,17 @@
 "use client";
 
-import { useId, useOptimistic, useRef, useState, useTransition, type PointerEvent } from "react";
+import { useEffect, useId, useOptimistic, useRef, useState, useTransition, type PointerEvent } from "react";
 import { NOTA_MAXIMA, NOTA_MINIMA, textoDaNota } from "@/domain/backlog/nota";
 import { XP_DA_NOTA } from "@/domain/progressao/xp";
 import { darNotaAoItem } from "@/lib/backlog/acoes";
 import { animar, semMovimento } from "@/lib/animacao";
 import { gravarNaFicha } from "@/lib/backlog/gravacoes";
 import { notaNaPosicao, numeroDaNota } from "@/lib/backlog/nota-na-tela";
-import { avisoDeXp, type AvisoDeXp } from "@/lib/progressao/tela";
-import { INTERVALO_DAS_ESTRELAS_MS, liberarOSom, som } from "@/lib/som/som";
+import { avisoDeXp, frasesDoAviso, type AvisoDeXp } from "@/lib/progressao/tela";
+import { calcularAsNotas, INTERVALO_DAS_ESTRELAS_MS, liberarOSom, som } from "@/lib/som/som";
 import { vibrar } from "@/lib/vibrar";
 import { Estrelas } from "../Estrelas";
-import { TextoDoXp, useConclusao } from "./AvisoDeXp";
+import { useXpDaFicha } from "./AvisoDeXp";
 
 type Props = {
   idNaFonte: string;
@@ -28,8 +28,9 @@ export const ERRO_DA_NOTA_NA_FICHA = "Não deu para salvar a sua nota.";
 /** O que aconteceu com a última nota escolhida. */
 type Resultado = { tipo: "salva"; aviso: AvisoDeXp | null } | { tipo: "falhou"; nota: number };
 
-/** As estrelas escolhidas crescem uma a uma, cada uma com a sua nota do piano se for para tocar. */
-function acenderAsEstrelas(tocado: Element, quantas: number, comSom: boolean) {
+/** As estrelas da nota crescem uma a uma, cada uma com a sua nota do piano. */
+function acenderAsEstrelas(tocado: Element, nota: number) {
+  const quantas = Math.ceil(nota / 2);
   if (!semMovimento()) vibrar(12);
   const estrelas = Array.from(tocado.closest(".dar-nota")?.querySelectorAll(".estrela") ?? []).slice(0, quantas);
   estrelas.forEach((estrela, i) =>
@@ -38,8 +39,6 @@ function acenderAsEstrelas(tocado: Element, quantas: number, comSom: boolean) {
       delay: i * INTERVALO_DAS_ESTRELAS_MS,
     }),
   );
-  if (!comSom) return;
-  liberarOSom();
   som.estrelas(quantas);
 }
 
@@ -51,9 +50,9 @@ function acenderAsEstrelas(tocado: Element, quantas: number, comSom: boolean) {
  * aparece até o servidor confirmar. É opcional, e não tem a opção "sem nota": depois da
  * primeira, dá para trocar, mas não tirar (decidido em 06/12/2026). A primeira nota dá XP.
  *
- * As estrelas escolhidas acendem uma a uma. Logo depois de concluir, cada uma toca uma nota do
- * piano, e o XP entra na barra da comemoração; fora dela, o botão do som não está na tela, e as
- * estrelas acendem em silêncio.
+ * As estrelas acendem uma a uma, e cada uma toca uma nota do piano, em todo toque: na primeira nota,
+ * ao trocar e também ao tocar de novo na mesma, que não grava nada (decidido em 16/12/2026). O XP da
+ * primeira nota enche a barra da comemoração, e o leitor de tela o ouve aqui, junto do "Nota salva".
  */
 export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
   const [mostrada, mostrar] = useOptimistic(nota);
@@ -61,14 +60,19 @@ export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
   const [resultado, setResultado] = useState<Resultado | null>(null);
   const [salvando, iniciar] = useTransition();
   const nome = useId();
-  const { conclusao, somarANota } = useConclusao();
+  const { mostrarNota } = useXpDaFicha();
   const arrastando = useRef(false);
   // Depois de soltar o dedo, o navegador ainda manda um clique, que marcaria o rádio de novo.
   const ignorarCliqueAte = useRef(0);
+  const falhou = resultado?.tipo === "falhou" ? resultado.nota : null;
+  const marcada = falhou ?? mostrada;
+  const desenhada = previa ?? marcada;
+
+  useEffect(calcularAsNotas, []);
 
   /** Grava a nota. O que foi tocado (a faixa, o rádio ou o botão) diz quais estrelas acendem. */
   function escolher(nova: number, tocado: Element) {
-    acenderAsEstrelas(tocado, Math.ceil(nova / 2), conclusao !== null);
+    acenderAsEstrelas(tocado, nova);
     // Com o teclado, o mouse pode estar parado em cima de outra estrela: vale a escolhida.
     setPrevia(null);
     setResultado(null);
@@ -81,11 +85,17 @@ export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
           setResultado({ tipo: "falhou", nota: nova });
           return false;
         }
-        if (resposta.xp) somarANota(resposta.xp);
+        if (resposta.xp) mostrarNota(resposta.xp);
         setResultado({ tipo: "salva", aviso: resposta.xp ? avisoDeXp(resposta.xp.antes, resposta.xp.depois, resposta.xp.conquistas, resposta.xp.quests, resposta.xp.metas) : null });
         return true;
       });
     });
+  }
+
+  /** Tocou na nota que já estava marcada: as estrelas respondem, e só a que não gravou tenta de novo. */
+  function repetir(mesma: number, tocado: Element) {
+    if (resultado?.tipo === "falhou") escolher(mesma, tocado);
+    else acenderAsEstrelas(tocado, mesma);
   }
 
   function notaNoDedo(evento: PointerEvent<HTMLDivElement>): number {
@@ -112,7 +122,8 @@ export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
     const nova = notaNoDedo(evento);
     setPrevia(null);
     ignorarCliqueAte.current = Date.now() + 500;
-    if (nova !== mostrada || resultado?.tipo === "falhou") escolher(nova, evento.currentTarget);
+    if (nova === marcada) repetir(nova, evento.currentTarget);
+    else escolher(nova, evento.currentTarget);
   }
 
   function aoCancelar() {
@@ -121,8 +132,6 @@ export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
     setPrevia(null);
   }
 
-  const falhou = resultado?.tipo === "falhou" ? resultado.nota : null;
-  const desenhada = previa ?? falhou ?? mostrada;
   return (
     <fieldset className="dar-nota">
       <legend className="dar-nota-titulo">Sua nota</legend>
@@ -134,6 +143,8 @@ export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
           onPointerMove={aoDeslizar}
           onPointerUp={aoSoltar}
           onPointerCancel={aoCancelar}
+          // Alguns iPhones só liberam o som no fim do toque, e não ao soltar a faixa.
+          onTouchEnd={liberarOSom}
           onClickCapture={(evento) => {
             if (Date.now() < ignorarCliqueAte.current) {
               evento.preventDefault();
@@ -151,8 +162,10 @@ export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
                   name={nome}
                   value={opcao}
                   className="dar-nota-radio"
-                  checked={(falhou ?? mostrada) === opcao}
+                  checked={marcada === opcao}
                   onChange={(evento) => escolher(opcao, evento.currentTarget)}
+                  // Clicar no rádio já marcado não muda nada, e o navegador só manda o clique.
+                  onClick={(evento) => marcada === opcao && repetir(opcao, evento.currentTarget)}
                 />
                 <span className="sr-only">{textoDaNota(opcao)}</span>
               </label>
@@ -171,7 +184,7 @@ export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
         ) : resultado?.tipo === "salva" ? (
           <>
             <span>Nota salva</span>
-            {resultado.aviso && <TextoDoXp aviso={resultado.aviso} />}
+            {resultado.aviso && <XpDaNota aviso={resultado.aviso} />}
           </>
         ) : resultado?.tipo === "falhou" ? (
           <span className="text-filme">{ERRO_DA_NOTA_NA_FICHA}</span>
@@ -185,5 +198,16 @@ export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
         </button>
       )}
     </fieldset>
+  );
+}
+
+/** "+200 XP" ao lado de "Nota salva". O nível e as conquistas estão na comemoração; aqui, só se ouvem. */
+function XpDaNota({ aviso }: { aviso: AvisoDeXp }) {
+  const resto = frasesDoAviso({ ...aviso, xp: null });
+  return (
+    <span className="dar-nota-xp">
+      <strong>{aviso.xp}</strong>
+      {resto && <span className="sr-only">, {resto}</span>}
+    </span>
   );
 }

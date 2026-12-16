@@ -21,7 +21,7 @@ import {
 import { gravarNaFicha } from "@/lib/backlog/gravacoes";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
 import { somarPaginas, textoDaBarra, textoDoAvanco, textoDoEpisodio, textoDoProgresso } from "@/lib/progresso/tela";
-import { useConclusao } from "./AvisoDeXp";
+import { useXpDaFicha } from "./AvisoDeXp";
 import { PerguntaDeConcluir, rotuloDeConfirmar } from "./Concluir";
 import { EscolherEpisodio } from "./EscolherEpisodio";
 
@@ -81,7 +81,7 @@ function ProgressoQueAparece({
   const [pergunta, setPergunta] = useState<Gravacao | null>(null);
   const [corrigindo, setCorrigindo] = useState(false);
   const [gravando, iniciar] = useTransition();
-  const { mostrarConclusao } = useConclusao();
+  const { mostrarConclusao } = useXpDaFicha();
   const idDoTitulo = useId();
 
   // Os campos do livro guardam o que a pessoa digitou. Eles não voltam ao progresso do banco

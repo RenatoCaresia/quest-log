@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { Icone, TRACO_DOS_ICONES } from "@/components/Icone";
+import { Icone } from "@/components/Icone";
 import { IconeDaMidia } from "@/components/IconeDaMidia";
 import { PlacaDeConquista } from "@/components/PlacaDeConquista";
 import { calcularNivel, tituloDoNivel } from "@/domain/progressao/nivel";
@@ -12,11 +12,11 @@ import { CONQUISTAS_NA_TELA } from "@/lib/conquistas/tela";
 import { barraDoNivel, planoDaComemoracao, trechosDoXp, type PlanoDaComemoracao, type PremioDaComemoracao } from "@/lib/progressao/comemoracao";
 import { avisoDeXp, frasesDoAviso } from "@/lib/progressao/tela";
 import { ondeVerOQueCompletou } from "@/lib/quests/tela";
-import { escolherSom, useSomLigado } from "@/lib/som/preferencia";
-import { liberarOSom, som } from "@/lib/som/som";
+import { som } from "@/lib/som/som";
 import { vibrar } from "@/lib/vibrar";
 import { INFO_DAS_MIDIAS } from "../../busca/midias";
 import type { ConclusaoDeAgora } from "./AvisoDeXp";
+import { BotaoDoSom } from "./BotaoDoSom";
 import { CORES_DO_ECO, ecoDoNumero } from "./eco-do-numero";
 import { SubidaDeNivel } from "./SubidaDeNivel";
 
@@ -38,30 +38,45 @@ type Cena = {
 type Subida = { nivel: number; aoPousar: () => void };
 
 /** O que o roteiro e a nota dividem: o XP em que a barra está e a fila de quem vai enchê-la. */
-type Palco = { sinal: AbortSignal; xp: number; fila: Promise<void>; encherABarra: (ate: number, ms: number) => Promise<void> };
+type Palco = { sinal: AbortSignal; xp: number; fila: Promise<void>; somarANota: (nota: PlanoDaComemoracao, jaChegaram: number) => Promise<void> };
+
+type Props = {
+  midia: Midia;
+  titulo: string;
+  conclusao: ConclusaoDeAgora;
+  /** Veio das estrelas: o foco continua nelas, e a última nota delas termina de soar. */
+  daNota?: boolean;
+  /** Um botão de som só na tela: a caixa da nota não o repete quando outra já o tem. */
+  comBotaoDoSom?: boolean;
+};
 
 const ANTES = (plano: PlanoDaComemoracao): Cena => ({ acao: 0, cores: 0, xp: plano.antes, nivel: calcularNivel(plano.antes), premios: 0 });
 
 /**
- * A comemoração de concluir (QL-05, o protótipo aprovado pelo Renato em 15/12/2026), no lugar do
- * botão: o símbolo da mídia bate, o XP sobe e enche a barra do nível, o nível novo passa pela tela,
- * e cada quest, meta e conquista chega com o seu XP. A primeira nota soma os 200 XP na mesma barra.
+ * A comemoração de ganhar XP (QL-05, o protótipo aprovado pelo Renato em 15/12/2026): o símbolo da
+ * mídia bate, o XP sobe e enche a barra do nível, o nível novo passa pela tela, e cada quest, meta e
+ * conquista chega com o seu XP. Logo depois de concluir, a primeira nota soma na mesma barra. Vale
+ * para todo ganho de XP na ficha, por qualquer caminho (decidido em 16/12/2026).
  *
  * O foco vai para "Filme concluído", e o leitor de tela ouve tudo de uma vez, numa frase pronta; a
  * parte que se mexe é só desenho. Com o movimento reduzido, tudo já aparece pronto.
  */
-export function Comemoracao({ midia, titulo, conclusao }: { midia: Midia; titulo: string; conclusao: ConclusaoDeAgora }) {
+export function Comemoracao({ midia, titulo, conclusao, daNota = false, comBotaoDoSom = true }: Props) {
   const caixa = useRef<HTMLElement>(null);
   const cabecalho = useRef<HTMLHeadingElement>(null);
   const quadroDoNivel = useRef<HTMLSpanElement>(null);
   const idDasFrases = useId();
   const plano = useMemo(() => (conclusao.xp ? planoDaComemoracao(conclusao.xp) : null), [conclusao.xp]);
-  const { cena, subida, animando } = useCenas(plano, conclusao.nota?.depois ?? null, caixa, quadroDoNivel);
+  const nota = useMemo(() => (conclusao.nota ? planoDaComemoracao(conclusao.nota) : null), [conclusao.nota]);
+  const premios = [...(plano?.premios ?? []), ...(nota?.premios ?? [])];
+  const { cena, subida, animando } = useCenas(plano, nota, !daNota, caixa, quadroDoNivel);
 
-  useEffect(() => cabecalho.current?.focus({ preventScroll: true }), []);
+  useEffect(() => {
+    if (!daNota) cabecalho.current?.focus({ preventScroll: true });
+  }, [daNota]);
 
   const aviso = conclusao.xp && avisoDeXp(conclusao.xp.antes, conclusao.xp.depois, conclusao.xp.conquistas, conclusao.xp.quests, conclusao.xp.metas);
-  const xpNoFim = conclusao.nota?.depois ?? plano?.depois ?? 0;
+  const xpNoFim = nota?.depois ?? plano?.depois ?? 0;
   return (
     <section ref={caixa} className="comemoracao" data-animando={animando || undefined}>
       <div className="comemoracao-topo">
@@ -72,7 +87,7 @@ export function Comemoracao({ midia, titulo, conclusao }: { midia: Midia; titulo
           {titulo}
         </h2>
       </div>
-      <BotaoDoSom />
+      {comBotaoDoSom && <BotaoDoSom />}
       {aviso && (
         <p id={idDasFrases} className="sr-only">
           {frasesDoAviso(aviso)}
@@ -93,7 +108,7 @@ export function Comemoracao({ midia, titulo, conclusao }: { midia: Midia; titulo
           <p className="sr-only">{nivelEmPalavras(xpNoFim)}</p>
         </>
       )}
-      {plano && plano.premios.length > 0 && <Premios premios={plano.premios} chegaram={cena.premios} />}
+      {premios.length > 0 && <Premios premios={premios} chegaram={cena.premios} />}
       {subida && <SubidaDeNivel key={subida.nivel} {...subida} cor={INFO_DAS_MIDIAS[midia].cor} destino={quadroDoNivel} />}
     </section>
   );
@@ -164,27 +179,6 @@ function Premios({ premios, chegaram }: { premios: PremioDaComemoracao[]; chegar
   );
 }
 
-/** Liga e desliga o som, ali mesmo onde ele toca. A escolha fica guardada no aparelho. */
-function BotaoDoSom() {
-  const ligado = useSomLigado();
-  function trocar() {
-    escolherSom(!ligado);
-    som.calar();
-    if (!ligado) {
-      liberarOSom();
-      som.aviso();
-    }
-  }
-  return (
-    <button type="button" className="comemoracao-som" aria-label="Som da comemoração" aria-pressed={ligado} onClick={trocar}>
-      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={TRACO_DOS_ICONES} strokeLinejoin="round" strokeLinecap="round">
-        <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" />
-        <path d={ligado ? "M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.5a8 8 0 0 1 0 11" : "M16 9.8l4.5 4.4M20.5 9.8L16 14.2"} />
-      </svg>
-    </button>
-  );
-}
-
 /**
  * O roteiro da comemoração, do carimbo ao último prêmio, e depois a nota, que espera a vez dela.
  * Sem movimento, a cena do fim aparece de uma vez, só com o som. Na volta à ficha, também, e em
@@ -192,7 +186,8 @@ function BotaoDoSom() {
  */
 function useCenas(
   plano: PlanoDaComemoracao | null,
-  xpComANota: number | null,
+  nota: PlanoDaComemoracao | null,
+  calarAntes: boolean,
   caixa: RefObject<HTMLElement | null>,
   quadroDoNivel: RefObject<HTMLElement | null>,
 ) {
@@ -202,7 +197,7 @@ function useCenas(
   const [animando, setAnimando] = useState(!parada);
   const [saiu, setSaiu] = useState(false);
   const comecou = useRef(false);
-  const notaSomada = useRef<number | null>(null);
+  const notaSomada = useRef<PlanoDaComemoracao | null>(null);
   const palco = useRef<Palco | null>(null);
 
   useLayoutEffect(() => {
@@ -219,7 +214,7 @@ function useCenas(
     async function roteiro() {
       comecou.current = true;
       ficha.scrollIntoView({ block: "nearest", behavior: parada ? "auto" : "smooth" });
-      som.calar();
+      if (calarAntes) som.calar();
       som.carimbo();
       if (parada) return tocarParado(plano);
       vibrar(25);
@@ -231,8 +226,14 @@ function useCenas(
 
       await espera(200, sinal);
       await Promise.all([subirOXp(plano), encherABarra(plano.antes + plano.acao, 620)]);
-      for (const [i, premio] of plano.premios.entries()) {
-        await espera(i === 0 ? 180 : 260, sinal);
+      await baterOsPremios(plano.premios, 0);
+    }
+
+    /** Cada quest, meta e conquista bate na caixa na sua vez, e o XP dela entra na barra. */
+    async function baterOsPremios(premios: PremioDaComemoracao[], jaChegaram: number) {
+      for (const [vez, premio] of premios.entries()) {
+        const i = jaChegaram + vez;
+        await espera(vez === 0 ? 180 : 260, sinal);
         mudar({ premios: i + 1 });
         const linha = ficha.querySelectorAll(".comemoracao-premio")[i];
         if (acompanha) linha.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -273,7 +274,12 @@ function useCenas(
       }
     }
 
-    palco.current = { sinal, xp: plano?.antes ?? 0, fila: Promise.resolve(), encherABarra };
+    async function somarANota({ antes, acao, premios }: PlanoDaComemoracao, jaChegaram: number) {
+      await encherABarra(antes + acao, 420);
+      await baterOsPremios(premios, jaChegaram);
+    }
+
+    palco.current = { sinal, xp: plano?.antes ?? 0, fila: Promise.resolve(), somarANota };
     // Começa logo depois do efeito, ainda antes de a tela aparecer: em desenvolvimento, o React o
     // desfaz e refaz na hora, e só o segundo vale.
     palco.current.fila = Promise.resolve().then(() => naVez(roteiro, sinal, setAnimando));
@@ -281,24 +287,27 @@ function useCenas(
       parar.abort();
       if (comecou.current) setSaiu(true);
     };
-  }, [plano, parada, caixa, quadroDoNivel]);
+  }, [plano, parada, calarAntes, caixa, quadroDoNivel]);
 
   // A nota pode chegar no meio da comemoração: o XP dela espera o fim.
   useEffect(() => {
-    if (xpComANota === null || xpComANota === notaSomada.current || !plano || !palco.current) return;
-    notaSomada.current = xpComANota;
-    const { sinal, fila, encherABarra } = palco.current;
+    if (!nota || nota === notaSomada.current || !plano || !palco.current) return;
+    notaSomada.current = nota;
+    const { sinal, fila, somarANota } = palco.current;
     if (parada) {
-      if (calcularNivel(xpComANota) > calcularNivel(plano.depois)) som.pouso();
+      // As estrelas já tocaram: o som conta só o que veio a mais.
+      if (calcularNivel(nota.depois) > calcularNivel(nota.antes)) som.pouso(0.4);
+      nota.premios.forEach((_, i) => som.premio(plano.premios.length + i, 0.6 + i * 0.4));
       return;
     }
-    palco.current.fila = fila.then(() => naVez(() => encherABarra(xpComANota, 420), sinal, setAnimando));
-  }, [xpComANota, plano, parada]);
+    palco.current.fila = fila.then(() => naVez(() => somarANota(nota, plano.premios.length), sinal, setAnimando));
+  }, [nota, plano, parada]);
 
   if (!parada && !saiu) return { cena, subida, animando };
   if (!plano) return { cena, subida: null, animando: false };
-  const xp = xpComANota ?? plano.depois;
-  return { cena: { acao: plano.acao, cores: CORES_DO_ECO.length, xp, nivel: calcularNivel(xp), premios: plano.premios.length }, subida: null, animando: false };
+  const xp = nota?.depois ?? plano.depois;
+  const premios = plano.premios.length + (nota?.premios.length ?? 0);
+  return { cena: { acao: plano.acao, cores: CORES_DO_ECO.length, xp, nivel: calcularNivel(xp), premios }, subida: null, animando: false };
 }
 
 /** Roda uma parte do roteiro. Sair da tela no meio para tudo, sem erro. */

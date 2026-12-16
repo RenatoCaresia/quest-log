@@ -7,7 +7,7 @@ import { concluirPelaFicha, contaComDuna, esperarGravar, esperarOTitulo, mudarSt
 
 const REGRAS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
-/** O aviso de XP da página do item: a região de status que mostra "+1.500 XP". */
+/** O aviso do XP que saiu, na página do item: a região de status que mostra "−1.700 XP". */
 const avisoDeXp = (page: Page) => page.getByRole("status").filter({ has: page.locator(".aviso-de-xp") });
 
 /** No computador, o chip do perfil diz o nível e o XP; no celular, ele não aparece. */
@@ -40,8 +40,11 @@ test("xp: concluir e dar a primeira nota dão XP, e desmarcar pede confirmação
   // O primeiro livro concluído da conta também desbloqueia o Primeiro Passo (QL-06), com +500 XP.
   await test.step("concluir o primeiro livro dá 1.500 XP e os 500 do Primeiro Passo, e leva ao nível 2", async () => {
     await esperarGravar(page, () => mudarStatusPara(page, "Concluído"));
-    await expect(avisoDeXp(page).locator(".aviso-de-xp-linha")).toHaveText("+1.500 XP, Você chegou ao nível 2");
-    await expect(avisoDeXp(page).getByRole("listitem")).toHaveText("Conquista desbloqueada: Primeiro Passo · , +500 XP");
+    // Pela lista de status, a comemoração é a mesma do botão (decidido em 16/12/2026).
+    const resultado = page.getByRole("heading", { name: "Livro concluído" });
+    await expect(resultado).toBeFocused();
+    await expect(resultado).toHaveAccessibleDescription("+1.500 XP, Você chegou ao nível 2, Conquista desbloqueada: Primeiro Passo, +500 XP");
+    await expect(page.locator(".comemoracao")).not.toHaveAttribute("data-animando", "true");
     await conferirOChip(page, 2, "2.000");
     await semViolacoes(page);
   });

@@ -140,7 +140,7 @@ test("comemoração: o nível novo passa pela tela, a nota soma na mesma barra, 
   });
 
   await test.step("sem som, a primeira nota soma 200 XP na mesma barra, em silêncio", async () => {
-    const som = comemoracao.getByRole("button", { name: "Som da comemoração" });
+    const som = comemoracao.getByRole("button", { name: "Som", exact: true });
     await expect(som).toHaveAttribute("aria-pressed", "true");
     const lado = (await som.boundingBox())!;
     expect([lado.width, lado.height]).toEqual([44, 44]);
@@ -333,6 +333,10 @@ test("concluir: no celular, deslizar o dedo pelas estrelas dá meia estrela", as
   await page.mouse.move(0, 0);
   const faixa = page.locator(".dar-nota-estrelas");
   await expect(nota(page).locator(".dar-nota-numero")).toHaveText("");
+  // A comemoração rola a tela e deixa as estrelas atrás da barra de fitas: espera o fim e vai até elas.
+  await expect(page.locator(".comemoracao")).toBeVisible();
+  await expect(page.locator(".comemoracao")).not.toHaveAttribute("data-animando", "true");
+  await faixa.evaluate((estrelas) => estrelas.scrollIntoView({ block: "center", behavior: "instant" }));
   const caixa = await faixa.boundingBox();
   if (!caixa) throw new Error("A faixa das estrelas não apareceu.");
 

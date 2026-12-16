@@ -4,7 +4,8 @@ import { useEffect } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RespostaDaMudanca } from "@/lib/backlog/acoes";
 import { gravacoesDoBacklog } from "@/lib/backlog/gravacoes";
-import { AvisoDeXpDaPagina, useConclusao } from "./AvisoDeXp";
+import { som } from "@/lib/som/som";
+import { AvisoDeXpDaPagina, useXpDaFicha } from "./AvisoDeXp";
 import { DarNota } from "./DarNota";
 
 vi.mock("@/lib/backlog/acoes", () => ({ darNotaAoItem: vi.fn(), mudarStatusDoItem: vi.fn() }));
@@ -103,7 +104,7 @@ describe("DarNota, salvar a nota", () => {
     // Arrange: a ficha de um filme concluído agora, de 3.700 para 4.200 XP
     const dar = vi.fn().mockResolvedValue({ xp: { antes: 4200, depois: 4400 } });
     function FilmeConcluidoAgora() {
-      const { conclusao, mostrarConclusao } = useConclusao();
+      const { conclusao, mostrarConclusao } = useXpDaFicha();
       useEffect(() => mostrarConclusao({ antes: 3700, depois: 4200 }), [mostrarConclusao]);
       return <p>{conclusao?.nota ? `barra em ${conclusao.nota.depois}` : "sem a nota"}</p>;
     }
@@ -136,7 +137,7 @@ describe("DarNota, salvar a nota", () => {
     expect(await screen.findByText("4,5")).toBeInTheDocument();
   });
 
-  it("darNota_DecimaNota_OCriticoJuntoDaNota", async () => {
+  it("darNota_DecimaNota_OLeitorDeTelaOuveOCritico", async () => {
     // Arrange: 200 XP da nota e 500 do Crítico (docs/features/ql-06-conquistas.feature)
     const dar = vi.fn().mockResolvedValue({ xp: { antes: 1500, depois: 2200, conquistas: ["critico"] } });
     render(<DarNota idNaFonte="tmdb-filme-603" nota={null} dar={dar} />);
@@ -145,8 +146,7 @@ describe("DarNota, salvar a nota", () => {
     await userEvent.click(grupo().getByRole("radio", { name: "4 estrelas e meia" }));
 
     // Assert
-    await vi.waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Nota salva+200 XPConquista desbloqueada: Crítico"));
-    expect(within(screen.getByRole("status")).getByRole("link", { name: "Ver no Perfil" })).toHaveAttribute("href", "/perfil");
+    await vi.waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Nota salva+200 XP, Conquista desbloqueada: Crítico, +500 XP"));
   });
 
   it("darNota_TrocaANota_NotaSalvaSemXp", async () => {
@@ -226,6 +226,66 @@ describe("DarNota, salvar a nota", () => {
     expect(dar).toHaveBeenNthCalledWith(2, "tmdb-filme-603", 9);
     await vi.waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Nota salva+200 XP"));
     expect(screen.queryByRole("button", { name: "Tentar novamente" })).not.toBeInTheDocument();
+  });
+});
+
+// A regra "ganhar XP comemora sempre" de docs/features/ql-04-concluir-e-avaliar.feature, pedida pelo
+// Renato em 16/12/2026: as estrelas respondem a cada toque, e não só logo depois de concluir.
+describe("DarNota, o som das estrelas", () => {
+  const estrelas = vi.spyOn(som, "estrelas");
+  afterEach(() => estrelas.mockClear());
+
+  it("darNota_ItemConcluidoHaTempos_AsEstrelasTocam", async () => {
+    // Arrange: a ficha aberta já concluída, sem comemoração na tela
+    render(<DarNota idNaFonte="tmdb-filme-603" nota={6} dar={vi.fn().mockResolvedValue({})} />);
+
+    // Act
+    await userEvent.click(grupo().getByRole("radio", { name: "4 estrelas e meia" }));
+
+    // Assert: a meia estrela também é uma estrela
+    expect(estrelas).toHaveBeenCalledExactlyOnceWith(5);
+  });
+
+  it("darNota_MesmaNotaComOMouse_TocamSemGravarDeNovo", async () => {
+    // Arrange
+    const dar = vi.fn().mockResolvedValue({});
+    render(<DarNota idNaFonte="tmdb-filme-603" nota={9} dar={dar} />);
+
+    // Act
+    await userEvent.click(grupo().getByRole("radio", { name: "4 estrelas e meia" }));
+
+    // Assert
+    expect(estrelas).toHaveBeenCalledExactlyOnceWith(5);
+    expect(dar).not.toHaveBeenCalled();
+  });
+
+  it("darNota_MesmaNotaComODedo_TocamSemGravarDeNovo", () => {
+    // Arrange
+    const dar = vi.fn().mockResolvedValue({});
+    render(<DarNota idNaFonte="tmdb-filme-603" nota={9} dar={dar} />);
+    const noDedo = { pointerType: "touch", pointerId: 1, clientX: 305 };
+
+    // Act
+    fireEvent.pointerDown(faixa(), noDedo);
+    fireEvent.pointerUp(faixa(), noDedo);
+
+    // Assert
+    expect(estrelas).toHaveBeenCalledExactlyOnceWith(5);
+    expect(dar).not.toHaveBeenCalled();
+  });
+
+  it("darNota_NotaNaoSalvaTocadaDeNovoComOMouse_Grava", async () => {
+    // Arrange: a nota falhou, e a estrela dela ficou marcada
+    const dar = vi.fn().mockResolvedValueOnce({ erro: "Não deu para salvar a nota agora. Tente de novo." }).mockResolvedValue({});
+    render(<DarNota idNaFonte="tmdb-filme-603" nota={null} dar={dar} />);
+    await userEvent.click(grupo().getByRole("radio", { name: "4 estrelas e meia" }));
+    await screen.findByRole("button", { name: "Tentar novamente" });
+
+    // Act
+    await userEvent.click(grupo().getByRole("radio", { name: "4 estrelas e meia" }));
+
+    // Assert
+    expect(dar).toHaveBeenCalledTimes(2);
   });
 });
 

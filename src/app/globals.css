@@ -1650,7 +1650,7 @@ body {
     opacity: 0.6;
   }
 
-  /* O aviso de XP da página do item (QL-05), de quem muda o status pela lista: parado. */
+  /* O aviso parado: o XP que saiu, na página do item (QL-05), e as conquistas retroativas, no Início. */
   .aviso-de-xp {
     display: flex;
     flex-direction: column;
@@ -1683,28 +1683,7 @@ body {
     margin: 0;
   }
 
-  /* As conquistas que a ação desbloqueou (QL-06), cada uma com a placa pequena. */
-  .aviso-de-conquistas {
-    display: flex;
-    flex-direction: column;
-    gap: var(--espaco-3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .aviso-de-conquista {
-    display: flex;
-    align-items: center;
-    gap: var(--espaco-3);
-  }
-
-  /* O alvo de Quests, na cor da tela de Quests, no lugar da placa. */
-  .aviso-de-quest svg {
-    flex-shrink: 0;
-    color: var(--color-livro);
-  }
-
+  /* O "Ver no Perfil" e o "Ver em Quests", na comemoração e no aviso das retroativas. */
   .aviso-de-conquistas-link {
     display: inline-flex;
     align-self: flex-start;
@@ -3406,15 +3385,9 @@ body {
     font-size: var(--text-detalhe);
   }
 
-  .dar-nota-situacao .aviso-de-xp {
-    padding: var(--espaco-1) var(--espaco-3);
-  }
-
-  /* Só o "+200 XP", sem nível nem conquista, dispensa a caixa. */
-  .dar-nota-situacao .aviso-de-xp:not(:has(li, span)) {
-    padding: 0;
-    border: 0;
-    background: none;
+  .dar-nota-xp {
+    color: var(--color-creme);
+    font-size: var(--text-corpo);
   }
 
   @keyframes xp-da-nota {
@@ -3425,7 +3398,8 @@ body {
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .dar-nota-situacao .aviso-de-xp {
+    .dar-nota-xp {
+      display: inline-block;
       animation: xp-da-nota 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
     }
   }
@@ -3484,7 +3458,7 @@ body {
     color: var(--cor-da-midia);
   }
 
-  .comemoracao-som {
+  .botao-do-som {
     position: absolute;
     top: var(--espaco-2);
     right: var(--espaco-2);
@@ -3501,11 +3475,17 @@ body {
     cursor: pointer;
   }
 
-  .comemoracao-som:hover {
+  /* Junto das estrelas, na linha de "Sua nota": sobe um pouco, para não encostar na faixa delas. */
+  .dar-nota + .botao-do-som {
+    top: calc(-1 * var(--espaco-4));
+    right: 0;
+  }
+
+  .botao-do-som:hover {
     color: var(--color-creme);
   }
 
-  .comemoracao-som:focus-visible {
+  .botao-do-som:focus-visible {
     outline: 3px solid var(--color-creme);
     outline-offset: -3px;
   }

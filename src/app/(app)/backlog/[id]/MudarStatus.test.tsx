@@ -1,14 +1,17 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { StatusDoItem } from "@/domain/backlog/status";
 import type { RespostaDaMudanca } from "@/lib/backlog/acoes";
 import { AvisoDeXpDaPagina } from "./AvisoDeXp";
+import { ConcluirEAvaliar } from "./Concluir";
 import { MudarStatus } from "./MudarStatus";
 
-vi.mock("@/lib/backlog/acoes", () => ({ mudarStatusDoItem: vi.fn() }));
+vi.mock("@/lib/backlog/acoes", () => ({ darNotaAoItem: vi.fn(), mudarStatusDoItem: vi.fn() }));
+vi.mock("./CompartilharNosStories", () => ({ CompartilharNosStories: () => null }));
 
-/** O MudarStatus de Duna, um livro, dentro do aviso de XP da página, como no app. */
+/** O MudarStatus de Duna, um livro, com o XP da página em volta. */
 function desenhar(status: StatusDoItem, resposta: RespostaDaMudanca = {}, nota: number | null = null) {
   const mudar = vi.fn().mockResolvedValue(resposta);
   render(
@@ -16,6 +19,27 @@ function desenhar(status: StatusDoItem, resposta: RespostaDaMudanca = {}, nota: 
       <MudarStatus item={{ id: "ol-OL893415W", status, midia: "livro", nota }} mudar={mudar} />
     </AvisoDeXpDaPagina>,
   );
+  return { mudar };
+}
+
+/** A ficha de Duna em Quero: ao mudar, o status novo chega junto com a resposta, como no app. */
+function desenharAFicha(resposta: RespostaDaMudanca) {
+  const mudar = vi.fn().mockResolvedValue(resposta);
+  function Ficha() {
+    const [status, setStatus] = useState<StatusDoItem>("quero");
+    const item = { id: "ol-OL893415W", titulo: "Duna", status, midia: "livro" as const, nota: null };
+    const mudarNaFicha = (id: string, para: StatusDoItem) => {
+      setStatus(para);
+      return mudar(id, para);
+    };
+    return (
+      <AvisoDeXpDaPagina>
+        <ConcluirEAvaliar item={item} />
+        <MudarStatus item={item} mudar={mudarNaFicha} />
+      </AvisoDeXpDaPagina>
+    );
+  }
+  render(<Ficha />);
   return { mudar };
 }
 
@@ -195,21 +219,23 @@ describe("MudarStatus, desmarcar a conclusão", () => {
 });
 
 // Critérios em docs/features/ql-05-xp-e-niveis.feature ("concluir um item dá o XP da mídia dele").
-describe("MudarStatus, o aviso de XP", () => {
-  it("mudarStatus_Conclui_AvisaOXpEONivelNaRegiaoDeStatus", async () => {
+// Ganhar XP comemora como em qualquer outro caminho (comemorar-sempre.test.tsx); perder, só avisa.
+describe("MudarStatus, o XP da mudança", () => {
+  it("mudarStatus_Conclui_OFocoNoResultadoComOXpEONivel", async () => {
     // Arrange: de 500 para 2.000 XP, do nível 1 para o 2
-    desenhar("quero", { xp: { antes: 500, depois: 2000 } });
+    desenharAFicha({ xp: { antes: 500, depois: 2000 } });
     const lista = await abrirALista();
 
     // Act
     await userEvent.click(lista.getByRole("button", { name: "Concluído" }));
 
-    // Assert: o leitor de tela anuncia o mesmo que se vê
-    const aviso = await screen.findByText("+1.500 XP");
-    expect(aviso.closest("[role=status]")).toHaveTextContent("+1.500 XP, Você chegou ao nível 2");
+    // Assert: o leitor de tela lê o resultado com o mesmo que se vê
+    const resultado = await screen.findByRole("heading", { name: "Livro concluído" });
+    expect(resultado).toHaveFocus();
+    expect(resultado).toHaveAccessibleDescription("+1.500 XP, Você chegou ao nível 2");
   });
 
-  it("mudarStatus_AbandonaPelaPrimeiraVez_AvisaODesapegoSemXpDaAcao", async () => {
+  it("mudarStatus_AbandonaPelaPrimeiraVez_ComemoraODesapegoSemXpDaAcao", async () => {
     // Arrange: abandonar não dá XP; os 500 são do Desapego (docs/features/ql-06-conquistas.feature)
     desenhar("em_andamento", { xp: { antes: 600, depois: 1100, conquistas: ["desapego"] } });
     const lista = await abrirALista();
@@ -218,61 +244,59 @@ describe("MudarStatus, o aviso de XP", () => {
     await userEvent.click(lista.getByRole("button", { name: "Abandonado" }));
 
     // Assert
-    const conquista = await screen.findByRole("listitem");
-    const regiao = conquista.closest("[role=status]");
-    expect(regiao).toHaveTextContent(/^Você chegou ao nível 2Conquista desbloqueada: Desapego · , \+500 XPVer no Perfil$/);
-    expect(within(conquista).getByText("·")).toHaveAttribute("aria-hidden", "true");
+    const resultado = await screen.findByRole("heading", { name: "Livro abandonado" });
+    expect(resultado).toHaveFocus();
+    expect(resultado).toHaveAccessibleDescription("Você chegou ao nível 2, Conquista desbloqueada: Desapego, +500 XP");
+    expect(document.querySelector(".comemoracao-xp")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ver no Perfil" })).toHaveAttribute("href", "/perfil");
   });
 
-  it("mudarStatus_ConcluiECompletaUmaQuest_AvisaAQuestComOVerEmQuests", async () => {
-    // Arrange: 500 de Duna, 500 da quest e 500 da Missão Cumprida (docs/features/ql-07-quests-e-metas.feature)
-    desenhar("quero", {
-      xp: { antes: 3500, depois: 5000, conquistas: ["missao-cumprida"], quests: [{ titulo: "Concluir 2 filmes em 7 dias", xp: 500 }] },
+  it("mudarStatus_ConcluiECompletaUmaQuest_AQuestNaCaixaComOVerEmQuests", async () => {
+    // Arrange: 1.500 de Duna, 500 da quest e 500 da Missão Cumprida (docs/features/ql-07-quests-e-metas.feature)
+    desenharAFicha({
+      xp: { antes: 3500, depois: 6000, conquistas: ["missao-cumprida"], quests: [{ titulo: "Concluir 2 livros em 7 dias", xp: 500 }] },
     });
     const lista = await abrirALista();
 
     // Act
     await userEvent.click(lista.getByRole("button", { name: "Concluído" }));
 
-    // Assert: o número é o XP do filme; a quest e a conquista vêm embaixo, cada uma com o seu
-    const quest = (await screen.findByText(/^Quest completada/)).closest("li") as HTMLElement;
-    expect(quest).toHaveTextContent("Quest completada: Concluir 2 filmes em 7 dias · , +500 XP");
-    expect(within(quest).getByText("·")).toHaveAttribute("aria-hidden", "true");
-    const regiao = quest.closest("[role=status]");
-    expect(within(regiao as HTMLElement).getByText("+500 XP", { selector: ".aviso-de-xp-numero" })).toBeVisible();
-    expect(within(regiao as HTMLElement).getByRole("link", { name: "Ver em Quests" })).toHaveAttribute("href", "/quests#historico");
-    expect(within(regiao as HTMLElement).getByText(/Missão Cumprida/)).toBeVisible();
+    // Assert: o número é o XP do livro; a quest e a conquista vêm embaixo, cada uma com o seu
+    await screen.findByRole("heading", { name: "Livro concluído" });
+    expect(document.querySelector(".comemoracao-xp")).toHaveTextContent("+1.500 XP");
+    const premios = [...document.querySelectorAll(".comemoracao-premio")].map((premio) => premio.textContent);
+    expect(premios).toEqual(["Quest completadaConcluir 2 livros em 7 dias+500 XP", "Conquista desbloqueadaMissão Cumprida+500 XP"]);
+    expect(screen.getByRole("link", { name: "Ver em Quests" })).toHaveAttribute("href", "/quests#historico");
   });
 
-  it("mudarStatus_ConcluiECompletaAMeta_AvisaAMetaComOVerEmQuests", async () => {
-    // Arrange: 500 do filme e 7.500 da meta (docs/features/ql-07-quests-e-metas.feature)
-    desenhar("quero", { xp: { antes: 50000, depois: 58000, metas: [{ titulo: "Assistir 30 filmes", xp: 7500 }] } });
+  it("mudarStatus_ConcluiECompletaAMeta_AMetaNaCaixaComOVerEmQuests", async () => {
+    // Arrange: 1.500 do livro e 7.500 da meta (docs/features/ql-07-quests-e-metas.feature)
+    desenharAFicha({ xp: { antes: 50000, depois: 59000, metas: [{ titulo: "Ler 10 livros", xp: 7500 }] } });
     const lista = await abrirALista();
 
     // Act
     await userEvent.click(lista.getByRole("button", { name: "Concluído" }));
 
     // Assert
-    const meta = (await screen.findByText(/^Meta completada/)).closest("li") as HTMLElement;
-    expect(meta).toHaveTextContent("Meta completada: Assistir 30 filmes · , +7.500 XP");
-    const regiao = meta.closest("[role=status]");
-    expect(within(regiao as HTMLElement).getByText("+500 XP", { selector: ".aviso-de-xp-numero" })).toBeVisible();
-    expect(within(regiao as HTMLElement).getByRole("link", { name: "Ver em Quests" })).toHaveAttribute("href", "/quests");
+    await screen.findByRole("heading", { name: "Livro concluído" });
+    expect(document.querySelector(".comemoracao-xp")).toHaveTextContent("+1.500 XP");
+    expect(document.querySelector(".comemoracao-premio")).toHaveTextContent("Meta completadaLer 10 livros+7.500 XP");
+    expect(screen.getByRole("link", { name: "Ver em Quests" })).toHaveAttribute("href", "/quests");
   });
 
-  it("mudarStatus_MudaSemMexerNoXp_ApagaOAvisoAnterior", async () => {
-    // Arrange: concluir deu XP; depois, uma mudança que não mexe no XP
-    const { mudar } = desenhar("quero", { xp: { antes: 0, depois: 1500 } });
-    await userEvent.click((await abrirALista()).getByRole("button", { name: "Concluído" }));
-    await screen.findByText("+1.500 XP");
-    mudar.mockResolvedValue({ xp: { antes: 1500, depois: 1500 } });
+  it("mudarStatus_MudaSemMexerNoXp_ApagaAComemoracaoAnterior", async () => {
+    // Arrange: abandonar deu o Desapego; depois, uma mudança que não mexe no XP
+    const { mudar } = desenharAFicha({ xp: { antes: 0, depois: 500, conquistas: ["desapego"] } });
+    await userEvent.click((await abrirALista()).getByRole("button", { name: "Abandonado" }));
+    await screen.findByRole("heading", { name: "Livro abandonado" });
+    mudar.mockResolvedValue({ xp: { antes: 500, depois: 500 } });
 
     // Act
-    await userEvent.click((await abrirALista()).getByRole("button", { name: "Abandonado" }));
+    await userEvent.click((await abrirALista()).getByRole("button", { name: "Quero" }));
 
-    // Assert: o aviso mostra sempre a última mudança
-    await screen.findByText("Status mudado para Abandonado.");
-    expect(screen.queryByText("+1.500 XP")).not.toBeInTheDocument();
+    // Assert: a ficha mostra sempre a última mudança
+    await screen.findByText("Status mudado para Quero.");
+    expect(screen.queryByRole("heading", { name: "Livro abandonado" })).not.toBeInTheDocument();
   });
 
   it("mudarStatus_SemOXpNaResposta_MudaSemAviso", async () => {
