@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { esperarOEfeitoDaFita, esperarOTitulo } from "./apoio/backlog";
 import { darConquistasAntigas, darDescobertas } from "./apoio/banco";
 import { criarContaConfirmada } from "./apoio/conta";
 
@@ -20,6 +21,8 @@ const QUATRO = [
 ] as const;
 
 async function semViolacoes(page: Page) {
+  await esperarOEfeitoDaFita(page);
+  await esperarOTitulo(page);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
 }

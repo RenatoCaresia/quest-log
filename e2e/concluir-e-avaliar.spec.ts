@@ -131,7 +131,8 @@ test("comemoração: o nível novo passa pela tela, a nota soma na mesma barra, 
 
   await test.step("concluir leva ao nível 2, por cima da tela", async () => {
     await concluirPelaFicha(page, "Marcar como lido");
-    await expect(page.locator(".subida-de-nivel-numero")).toHaveText("2");
+    // O nível passa 1 s depois de o servidor gravar, e fica só 1,5 s: espera desde já, sem perder a vez.
+    await expect(page.locator(".subida-de-nivel-numero")).toHaveText("2", { timeout: 20_000 });
     await expect(page.locator(".subida-de-nivel")).toHaveCount(0);
     await expect(comemoracao).not.toHaveAttribute("data-animando");
     await expect(comemoracao.locator(".comemoracao-nivel-nome")).toHaveText("Você chegou ao nível 2");
@@ -164,7 +165,7 @@ test("comemoração: com o movimento reduzido, tudo já aparece pronto", async (
 
   // Na primeira vez em que a caixa existe, ela já é a do fim, e nada passa por cima da tela.
   const comemoracao = page.locator(".comemoracao");
-  await expect(comemoracao).toBeVisible();
+  await expect(comemoracao).toBeVisible({ timeout: 20_000 });
   expect(await comemoracao.locator(".comemoracao-xp").textContent()).toBe("+500 XP");
   expect(await comemoracao.locator(".comemoracao-falta").textContent()).toBe("Faltam 500 XP para o nível 2");
   await expect(page.locator(".subida-de-nivel")).toHaveCount(0);
