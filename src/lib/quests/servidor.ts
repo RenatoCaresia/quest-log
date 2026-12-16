@@ -72,23 +72,6 @@ export async function itensParaQuests(supabase: Cliente): Promise<ItemComId[] | 
   }));
 }
 
-/** A soma do XP de cada recompensa de quem entrou, pelo id: das quests ou das metas. null se o banco não respondeu. */
-export async function xpPorRecompensa(supabase: Cliente, motivo: "quest" | "meta"): Promise<Map<string, number> | null> {
-  const { data, error } = await supabase.from("eventos_de_xp").select("id_na_fonte, xp").eq("motivo", motivo);
-  if (error) {
-    console.error("[Quests] não deu para ler o XP das recompensas", { motivo, codigo: error.code });
-    return null;
-  }
-  const porId = new Map<string, number>();
-  for (const evento of data ?? []) porId.set(evento.id_na_fonte, (porId.get(evento.id_na_fonte) ?? 0) + evento.xp);
-  return porId;
-}
-
-/** Os ids que passaram a dar XP entre as duas medidas: as recompensas que a mudança completou. */
-export function idsQueCompletaram(antes: ReadonlyMap<string, number>, depois: ReadonlyMap<string, number>): string[] {
-  return [...depois].filter(([id, xp]) => xp > 0 && (antes.get(id) ?? 0) <= 0).map(([id]) => id);
-}
-
 /** As side quests de quem entrou, com o andamento no instante dado. null se o banco não respondeu. */
 export async function questsDeQuemEntrou(supabase: Cliente, agora: Date): Promise<QuestDeQuemEntrou[] | null> {
   const lido = await lerQuestsEItens(supabase);
@@ -110,27 +93,17 @@ export async function questsDesfeitasAoDesmarcar(supabase: Cliente, idNaFonte: s
     .filter((quest) => quest.xp > 0);
 }
 
-/** O XP que cada quest de quem entrou já deu, pelo id da quest. null se o banco não respondeu. */
-export function xpDasQuests(supabase: Cliente): Promise<Map<string, number> | null> {
-  return xpPorRecompensa(supabase, "quest");
-}
-
-/**
- * As quests que passaram a dar XP entre as duas medidas: as que a mudança completou. O banco
- * grava a recompensa ao completar e a estorna ao desfazer, então a quest completada é a que tem
- * XP agora e não tinha antes. Sem os títulos, o aviso fica sem as quests.
- */
-export async function questsQueCompletaram(
-  supabase: Cliente,
-  antes: ReadonlyMap<string, number>,
-  depois: ReadonlyMap<string, number>,
-): Promise<QuestCompletada[]> {
-  const ids = idsQueCompletaram(antes, depois);
-  if (ids.length === 0) return [];
-  const { data, error } = await supabase.from("side_quests").select("id, midia, quantidade, dias, criada_em").in("id", ids).order("criada_em");
+/** As quests que a mudança completou, com o título e o XP de cada uma. Sem os títulos, o aviso fica sem elas. */
+export async function questsCompletadas(supabase: Cliente, xpPorQuest: ReadonlyMap<string, number>): Promise<QuestCompletada[]> {
+  if (xpPorQuest.size === 0) return [];
+  const { data, error } = await supabase
+    .from("side_quests")
+    .select("id, midia, quantidade, dias, criada_em")
+    .in("id", [...xpPorQuest.keys()])
+    .order("criada_em");
   if (error) {
     console.error("[Quests] não deu para ler as quests completadas", { codigo: error.code });
     return [];
   }
-  return (data ?? []).map((quest) => ({ titulo: tituloDaQuest(quest), xp: depois.get(quest.id) ?? 0 }));
+  return (data ?? []).map((quest) => ({ titulo: tituloDaQuest(quest), xp: xpPorQuest.get(quest.id) ?? 0 }));
 }

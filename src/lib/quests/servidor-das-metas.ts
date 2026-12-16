@@ -3,7 +3,7 @@
 // próprio banco, num gatilho (supabase/migrations/20261211120000_metas_anuais.sql); a tela faz a
 // mesma conta do andamento, pelas regras de src/domain/quests/metas.ts.
 import { andamentoDaMeta, xpQueAMetaPerde, type MetaAnual } from "@/domain/quests/metas";
-import { idsQueCompletaram, itensParaQuests, xpPorRecompensa, type Cliente, type ItemComId } from "./servidor";
+import { itensParaQuests, type Cliente, type ItemComId } from "./servidor";
 import { tituloDaMeta, type MetaCompletada, type MetaDeQuemEntrou } from "./tela-das-metas";
 
 type MetaDoBanco = Omit<MetaDeQuemEntrou, "andamento"> & { meta: MetaAnual };
@@ -78,26 +78,13 @@ export async function metaDesfeitaAoDesmarcar(supabase: Cliente, idNaFonte: stri
   );
 }
 
-/** O XP que cada meta de quem entrou já deu, pelo id da meta. null se o banco não respondeu. */
-export function xpDasMetas(supabase: Cliente): Promise<Map<string, number> | null> {
-  return xpPorRecompensa(supabase, "meta");
-}
-
-/**
- * As metas que passaram a dar XP entre as duas medidas: as que a mudança completou. Sem os
- * títulos, o aviso fica sem as metas.
- */
-export async function metasQueCompletaram(
-  supabase: Cliente,
-  antes: ReadonlyMap<string, number>,
-  depois: ReadonlyMap<string, number>,
-): Promise<MetaCompletada[]> {
-  const ids = idsQueCompletaram(antes, depois);
-  if (ids.length === 0) return [];
-  const { data, error } = await supabase.from("metas_anuais").select("id, midia, quantidade, ano").in("id", ids).order("ano");
+/** As metas que a mudança completou, com o título e o XP de cada uma. Sem os títulos, o aviso fica sem elas. */
+export async function metasCompletadas(supabase: Cliente, xpPorMeta: ReadonlyMap<string, number>): Promise<MetaCompletada[]> {
+  if (xpPorMeta.size === 0) return [];
+  const { data, error } = await supabase.from("metas_anuais").select("id, midia, quantidade, ano").in("id", [...xpPorMeta.keys()]).order("ano");
   if (error) {
     console.error("[Metas] não deu para ler as metas completadas", { codigo: error.code });
     return [];
   }
-  return (data ?? []).map((meta) => ({ titulo: tituloDaMeta(meta), xp: depois.get(meta.id) ?? 0 }));
+  return (data ?? []).map((meta) => ({ titulo: tituloDaMeta(meta), xp: xpPorMeta.get(meta.id) ?? 0 }));
 }
