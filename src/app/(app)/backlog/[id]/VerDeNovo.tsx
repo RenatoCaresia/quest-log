@@ -17,7 +17,8 @@ const DE_NOVO: Record<Midia, { botao: string; titulo: string }> = {
 };
 
 /** Quando o pedido nem chega ao servidor, para a tela, é a mesma falha. */
-const SEM_REDE = { erro: "Não deu para registrar agora. Tente de novo." };
+const NAO_REGISTROU = { erro: "Não deu para registrar agora. Tente de novo." };
+const NAO_DESFEZ = { erro: "Não deu para desfazer agora. Tente de novo." };
 
 type Props = {
   item: Pick<ItemDoBacklog, "id" | "midia">;
@@ -50,9 +51,9 @@ export function VerDeNovo({ item, rever = verDeNovoOItem, desfazer = desfazerVer
     liberarOSom();
     iniciar(async () => {
       await gravarNaFicha(async () => {
-        const { sessao, erro: falha }: RespostaDeRever = await rever(item.id).catch(() => SEM_REDE);
+        const { sessao, erro: falha }: RespostaDeRever = await rever(item.id).catch(() => NAO_REGISTROU);
         if (!sessao) {
-          setErro(falha ?? SEM_REDE.erro);
+          setErro(falha ?? NAO_REGISTROU.erro);
           return false;
         }
         const descobriu = sessao.xp.depois > sessao.xp.antes;
@@ -60,7 +61,7 @@ export function VerDeNovo({ item, rever = verDeNovoOItem, desfazer = desfazerVer
         if (descobriu) setRegistro(null);
         else if (sessao.nova) setRegistro({ aviso: "A sessão de hoje foi registrada.", dia: sessao.dia });
         // A que nasceu nesta ficha ainda dá para desfazer.
-        else setRegistro((antes) => ({ aviso: "A sessão de hoje já está registrada.", dia: antes?.dia ?? null }));
+        else setRegistro((antes) => ({ aviso: "A sessão de hoje já está registrada.", dia: antes?.dia === sessao.dia ? sessao.dia : null }));
         return true;
       });
     });
@@ -71,7 +72,7 @@ export function VerDeNovo({ item, rever = verDeNovoOItem, desfazer = desfazerVer
     setErro("");
     iniciar(async () => {
       await gravarNaFicha(async () => {
-        const { erro: falha } = await desfazer(item.id, dia).catch(() => SEM_REDE);
+        const { erro: falha } = await desfazer(item.id, dia).catch(() => NAO_DESFEZ);
         if (falha) {
           setErro(falha);
           return false;
