@@ -86,19 +86,100 @@ $$;
 
 revoke all on all functions in schema segredos from public, anon, authenticated;
 
--- O que o app chama. Roda como o dono das tabelas (security definer), porque o app não grava
--- sessões: a conta é a de quem entrou, e o dia, o do relógio do banco.
-create function public.ver_de_novo(item text) returns jsonb
-language plpgsql security definer set search_path = '' as $$
+-- ---------- O resultado da ação ----------
+
+-- O XP de antes, o de depois e só o que a gravação de agora deu a quem entrou. Saiu de mudar_item,
+-- que continua igual para o app, porque agora rever também devolve o resultado. Chamada sozinha, por
+-- fora, não mostra nada além do saldo de quem chamou: nenhum evento é da transação dela.
+create function public.resultado_da_acao(ultimo_de_antes bigint) returns jsonb
+language sql stable set search_path = '' as $$
+  with desta_acao as (
+    select id, motivo, xp, id_na_fonte
+      from public.eventos_de_xp
+     where usuario_id = (select auth.uid()) and id > ultimo_de_antes and transacao = pg_current_xact_id()
+  ),
+  saldo as (
+    select public.xp_total() as depois, coalesce((select sum(xp) from desta_acao), 0) as ganho
+  )
+  select jsonb_build_object(
+           'antes', saldo.depois - saldo.ganho,
+           'depois', saldo.depois,
+           'eventos', coalesce(
+             (select jsonb_agg(jsonb_build_object('motivo', motivo, 'xp', xp, 'origem', id_na_fonte) order by id) from desta_acao), '[]'),
+           'descobertas', coalesce(
+             (select jsonb_agg(
+                       jsonb_build_object('id', descoberta.id, 'nome', descoberta.nome, 'frase', descoberta.frase,
+                                          'raridade', descoberta.raridade, 'xp', descoberta.xp, 'obras', descoberta.obras)
+                       order by evento.id)
+                from desta_acao evento
+                join public.descobertas descoberta on descoberta.id::text = evento.id_na_fonte
+               where evento.motivo = 'descoberta'), '[]'))
+    from saldo
+$$;
+
+revoke all on function public.resultado_da_acao(bigint) from public, anon;
+grant execute on function public.resultado_da_acao(bigint) to authenticated;
+
+create or replace function public.mudar_item(item text, mudancas jsonb) returns jsonb
+language plpgsql set search_path = '' as $$
 declare
-  nova boolean := segredos.registrar_de_novo((select auth.uid()), item, now());
+  dono uuid := (select auth.uid());
+  campos text;
+  mudados integer;
+  ultimo_de_antes bigint;
 begin
-  if nova is null then
+  select string_agg(format('%1$I = mudanca.%1$I', campo), ', ') into campos from jsonb_object_keys(mudancas) as campo;
+  if campos is null then
+    raise exception 'sem-mudanca' using errcode = '22023';
+  end if;
+
+  select coalesce(max(id), 0) into ultimo_de_antes from public.eventos_de_xp where usuario_id = dono;
+
+  execute format(
+    'update public.itens_do_backlog alvo set %s from jsonb_populate_record(null::public.itens_do_backlog, $1) as mudanca
+      where alvo.usuario_id = $2 and alvo.id_na_fonte = $3', campos)
+    using mudancas, dono, item;
+  get diagnostics mudados = row_count;
+  if mudados = 0 then
     return null;
   end if;
-  return jsonb_build_object('nova', nova);
+
+  return public.resultado_da_acao(ultimo_de_antes);
 end;
 $$;
 
-revoke all on function public.ver_de_novo(text) from public, anon;
-grant execute on function public.ver_de_novo(text) to authenticated;
+-- ---------- O que o app chama ----------
+
+-- Rever. Roda como o dono das tabelas (security definer), porque o app não grava sessões: a conta é
+-- a de quem entrou, e o dia, o do relógio do banco. Devolve o resultado da ação, com "nova" (false se
+-- a sessão de hoje já estava registrada) e o dia dela, ou null, se a obra não está concluída.
+create function public.ver_de_novo(item text) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  dono uuid := (select auth.uid());
+  ultimo_de_antes bigint;
+  nova boolean;
+begin
+  select coalesce(max(id), 0) into ultimo_de_antes from public.eventos_de_xp where usuario_id = dono;
+  nova := segredos.registrar_de_novo(dono, item, now());
+  if nova is null then
+    return null;
+  end if;
+  return public.resultado_da_acao(ultimo_de_antes)
+    || jsonb_build_object('nova', nova, 'dia', (now() at time zone public.fuso_da_conta(dono))::date);
+end;
+$$;
+
+-- O "Desfazer": tira a sessão daquele dia. A primeira, a da conclusão, só sai com a conta, e uma
+-- descoberta que a sessão deu continua com a pessoa (docs/regras-do-jogo.md). Devolve se tirou.
+create function public.desfazer_ver_de_novo(item text, dia_da_sessao date) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.sessoes
+   where usuario_id = (select auth.uid()) and id_na_fonte = item and dia = dia_da_sessao and de_novo;
+  return found;
+end;
+$$;
+
+revoke all on function public.ver_de_novo(text), public.desfazer_ver_de_novo(text, date) from public, anon;
+grant execute on function public.ver_de_novo(text), public.desfazer_ver_de_novo(text, date) to authenticated;
