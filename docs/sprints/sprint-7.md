@@ -6,9 +6,9 @@
 
 O catálogo é privado: este repositório é público, e nele só entram o motor, o importador e exemplos inventados. Nomes, frases, condições, códigos, obras e quantidades não aparecem em commit, PR, teste, log nem documento.
 
-## Como está hoje, e o que muda
+## Como estava, e o que muda
 
-| Parte | Hoje | Impacto |
+| Parte | Antes da sprint | Impacto |
 | --- | --- | --- |
 | Regras | As dez ficam escritas no banco (`conquistas_cumpridas`) e de novo em `src/domain/conquistas/` | O motor lê as condições de tabelas privadas e fica só no banco: a tela não pode conhecer uma regra secreta |
 | Gatilhos | Três caminhos desbloqueiam: o item, o fuso da conta e as side quests | Os três param de conceder; um novo confere só as regras que a mudança toca |
@@ -37,7 +37,11 @@ Cada etapa é um PR, menos a 1, que é só um protótipo, e a 6, que é privada.
    - `mudar_item` grava e devolve só o XP e as descobertas daquela gravação. O app passa a usá-la na etapa 4.
    - Duas abas que concluem ao mesmo tempo as duas metades de uma combinação esperam uma pela outra. Conferido com duas conexões de verdade, porque o pgTAP roda numa só.
    - Cada conclusão confere só as conquistas que ela pode completar, e o tempo não cresce com o histórico da pessoa.
-3. **A troca no Perfil:** as dez saem de todos os caminhos, com o histórico e o XP guardados no banco, e entram a seção nova, a coleção e o detalhe. Os cenários da QL-04, da QL-07 e da QL-08 que citam as dez mudam aqui.
+3. **A troca no Perfil** (pronta em 16/12/2026; o PR espera o primeiro grupo do catálogo para ser juntado): as dez saem de todos os caminhos, com o histórico e o XP guardados no banco, e entram a seção nova, a coleção e o detalhe. Os cenários da QL-04, da QL-07 e da QL-08 que citavam as dez mudaram junto.
+   - A migration tira os gatilhos e as funções das dez e não toca em nenhum evento de XP. O saldo das 1.428 contas do banco local, 1.317 delas com conquistas antigas, ficou idêntico antes e depois.
+   - A leitura de `public.conquistas` continua aberta, cada um só com as próprias, porque o app publicado ainda a lê até o PR ser juntado. Ela fecha na migration da etapa 4.
+   - **Na produção, a migration e o PR entram juntos:** o Início publicado chama uma função que a migration apaga. Entre uma coisa e outra, o aviso das retroativas só deixa de ser marcado como visto; nada quebra nem se perde.
+   - O app ainda não descobre nada, porque nenhuma conquista está ligada. Na prévia, a seção só aparece para quem tiver uma descoberta no banco.
 4. **A descoberta na ficha**, com a partitura nascida de TDD: o som de cada raridade, a telinha da conquista, a mesma para as quatro raridades, e todos os caminhos que gravam.
 5. **As outras regras:** anos, contagens, sequências, janelas de dias, pares e franquias, temporadas e o "Assisti de novo".
 6. **O catálogo, em privado:** o importador confere, liga cada obra ao id da fonte e faz um relatório por conquista. Ler, ligar, validar e ativar são passos separados.

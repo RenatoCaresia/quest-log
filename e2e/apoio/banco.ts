@@ -1,32 +1,79 @@
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+const CLI_DO_SUPABASE = join(process.cwd(), "node_modules", "supabase", "dist", "supabase.js");
+
 /**
  * Roda SQL no Supabase local, como o dono do banco, para preparar o que o app não cria pela tela.
- * Só o local: a CLI v3 só vai a um projeto do Supabase com --remote.
+ * Só o local: a CLI v3 só vai a um projeto do Supabase com --remote. A CLI manda um comando só por
+ * arquivo, então tudo vai dentro de um bloco, que também vale inteiro ou não vale nada. Ela roda
+ * direto, sem o npx: são 2 s em vez de quase 5 por chamada, e o tempo entra no limite do teste.
  */
 function noBancoLocal(sql: string) {
   const pasta = mkdtempSync(join(tmpdir(), "quest-log-e2e-"));
   const arquivo = join(pasta, "preparar.sql");
-  writeFileSync(arquivo, sql);
+  writeFileSync(arquivo, `do $preparar$ begin\n${sql}\nend $preparar$;`);
   try {
-    execSync(`npx supabase db query --file "${arquivo}"`, { stdio: "pipe" });
+    execFileSync(process.execPath, [CLI_DO_SUPABASE, "db", "query", "--file", arquivo], { stdio: "pipe" });
   } finally {
     rmSync(pasta, { recursive: true, force: true });
   }
 }
 
-/**
- * Faz das conquistas de uma conta retroativas, ainda sem o aviso, como as que o acerto da
- * migration das conquistas deu a quem já usava o app (QL-06). Pelo app, elas não nascem mais.
- */
-export function tornarRetroativas(email: string) {
+/** O id da conta, em SQL. O e-mail vem de `emailNovo`; conferir evita montar um SQL torto. */
+function contaDe(email: string) {
   if (!/^[\w.+-]+@[\w.-]+$/.test(email)) throw new Error(`e-mail inesperado: ${email}`);
+  return `(select id from auth.users where email = '${email}')`;
+}
+
+// As conquistas de teste (QL-06), todas inventadas: o catálogo verdadeiro é privado. Ficam no banco
+// local sempre desligadas, então nenhuma ação de outro teste as descobre, e com a ordem negativa,
+// para não disputar o lugar com as dos testes do banco.
+const CONQUISTAS_DE_TESTE = {
+  "Luz Acesa": { ordem: -1, raridade: "incomum", xp: 500, frase: "Alguém deixou uma luz acesa.", obras: [["filme", "Céu de Vidro"]] },
+  "Dois Faróis": { ordem: -2, raridade: "incomum", xp: 1000, frase: "Um de zinco, um de sal.", obras: [["filme", "Farol de Zinco"], ["filme", "Farol de Sal"]] },
+  "Três Portas": { ordem: -3, raridade: "rara", xp: 1500, frase: "Todas davam para o mesmo lugar.", obras: [["filme", "Porta Norte"], ["livro", "Porta Sul"], ["jogo", "Porta Leste"]] },
+  "O Último Farol": { ordem: -4, raridade: "lendaria", xp: 5000, frase: "Depois dele, só o mar.", obras: [["serie", "Ilha de Vidro"], ["livro", "Vidro"], ["filme", "Céu de Vidro"]] },
+} as const;
+
+/**
+ * Dá a uma ou mais contas descobertas já feitas, com o XP, como o motor as grava. O app ainda não
+ * descobre nada: nenhuma conquista está ligada. `em` é o instante de cada uma (ISO 8601).
+ */
+export function darDescobertas(...contas: { email: string; descobertas: { nome: keyof typeof CONQUISTAS_DE_TESTE; em: string }[] }[]) {
+  noBancoLocal(
+    contas
+      .flatMap(({ email, descobertas }) => descobertas.map((descoberta) => ({ conta: contaDe(email), ...descoberta })))
+      .map(({ conta, nome, em }) => {
+        const { ordem, raridade, xp, frase, obras } = CONQUISTAS_DE_TESTE[nome];
+        const asObras = JSON.stringify(obras.map(([midia, titulo], i) => ({ id: `tmdb-filme-${990000900 + i}`, midia, titulo })));
+        return `
+          insert into segredos.conquistas (codigo, ordem, lote, nome, frase, raridade, xp, regra, partes)
+          values ('e2e${ordem}', ${ordem}, 'e2e', '${nome}', '${frase}', '${raridade}', ${xp}, 'combinacao', ${obras.length})
+          on conflict do nothing;
+          with nova as (
+            insert into public.descobertas (usuario_id, conquista_id, nome, frase, raridade, xp, obras, descoberta_em)
+            select ${conta}, id, nome, frase, raridade, xp, '${asObras}'::jsonb, '${new Date(em).toISOString()}'
+              from segredos.conquistas where codigo = 'e2e${ordem}'
+            returning usuario_id, id, xp, descoberta_em
+          )
+          insert into public.eventos_de_xp (usuario_id, id_na_fonte, motivo, xp, criado_em)
+          select usuario_id, id::text, 'descoberta', xp, descoberta_em from nova;`;
+      })
+      .join("\n"),
+  );
+}
+
+/** Dá a uma conta duas das dez conquistas antigas, com os 500 XP de cada uma, como antes da troca (QL-06). */
+export function darConquistasAntigas(email: string) {
+  const conta = contaDe(email);
   noBancoLocal(`
-    update public.conquistas set retroativa = true, retroativa_vista = false
-     where usuario_id = (select id from auth.users where email = '${email}');
+    insert into public.conquistas (usuario_id, conquista, desbloqueada_em)
+    select ${conta}, conquista, now() from unnest(array['primeiro-passo', 'desapego']) conquista;
+    insert into public.eventos_de_xp (usuario_id, id_na_fonte, motivo, xp)
+    select ${conta}, conquista, 'conquista', 500 from unnest(array['primeiro-passo', 'desapego']) conquista;
   `);
 }
 
@@ -35,11 +82,10 @@ export function tornarRetroativas(email: string) {
  * rolar. Pela tela, um por um, levaria minutos. O "Filme 01" é o mais recente, então vem primeiro.
  */
 export function encherOBacklog(email: string, quantos: number) {
-  if (!/^[\w.+-]+@[\w.-]+$/.test(email)) throw new Error(`e-mail inesperado: ${email}`);
+  const conta = contaDe(email);
   noBancoLocal(`
     insert into public.itens_do_backlog (usuario_id, id_na_fonte, midia, titulo, ano, status, adicionado_em)
-    select u.id, 'tmdb-filme-' || (900000 + n), 'filme', 'Filme ' || lpad(n::text, 2, '0'), 2020, 'em_andamento', now() - n * interval '1 hour'
-      from auth.users u, generate_series(1, ${Math.trunc(quantos)}) n
-     where u.email = '${email}';
+    select ${conta}, 'tmdb-filme-' || (900000 + n), 'filme', 'Filme ' || lpad(n::text, 2, '0'), 2020, 'em_andamento', now() - n * interval '1 hour'
+      from generate_series(1, ${Math.trunc(quantos)}) n;
   `);
 }

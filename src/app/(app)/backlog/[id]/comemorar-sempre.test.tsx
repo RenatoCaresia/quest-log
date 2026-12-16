@@ -60,7 +60,6 @@ describe("ganhar XP na ficha comemora sempre", () => {
     ["ConcluirPelaListaDePausado", "pausado", () => pelaLista("Concluído"), "Filme concluído", { antes: 800, depois: 1300 }],
     ["ConcluirPelaListaDeAbandonado", "abandonado", () => pelaLista("Concluído"), "Filme concluído", { antes: 800, depois: 1300 }],
     ["PrimeiraNotaDepois", "concluido", darANota, "Primeira nota", { antes: 800, depois: 1000 }],
-    ["AbandonarComConquista", "em_andamento", () => pelaLista("Abandonado"), "Filme abandonado", { antes: 800, depois: 1300, conquistas: ["desapego"] }],
   ])("ficha_%s_ABarraONivelNovoEOSom", async (_cenario, comeca, agir, titulo, xp) => {
     // Arrange: 800 XP, no nível 1; a ação leva ao nível 2, que começa em 1.000
     render(<Ficha comeca={comeca} nota={null} xp={xp} />);

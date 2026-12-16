@@ -1,5 +1,5 @@
-// O fuso de quem usa, guardado na conta (QL-06): os dias do Maratonista e as datas das
-// conquistas seguem ele, e os prazos das quests (QL-07) também vão seguir. O app manda o fuso
+// O fuso de quem usa, guardado na conta (QL-06): as datas das conquistas e os prazos das quests e
+// das metas (QL-07) seguem ele. O app manda o fuso
 // do navegador a cada vez que abre; o banco confere de novo se ele existe.
 
 /** O fuso de quem ainda não tem um guardado, como o banco (fuso_da_conta). */

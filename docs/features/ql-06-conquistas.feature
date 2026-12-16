@@ -1,6 +1,7 @@
 # language: pt
 # Critérios das conquistas secretas, aprovados pelo Renato em 16/12/2026. Substituem os das dez
-# conquistas de 10/12/2026, que continuam no histórico do Git e no app até a troca (Sprint 7).
+# conquistas de 10/12/2026, que continuam no histórico do Git. O que já vale no app, etapa por etapa,
+# está em docs/sprints/sprint-7.md.
 #
 # O catálogo verdadeiro é privado e nunca entra neste repositório. Aqui e nos testes, tudo é
 # inventado: as obras, as conquistas, as datas e as combinações. O catálogo de teste:

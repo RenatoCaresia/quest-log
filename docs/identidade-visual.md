@@ -65,7 +65,7 @@ A identidade foi desenhada para fundo escuro. Os contrastes abaixo foram medidos
 | Superfície | `#14111C` | Cards | — |
 | Superfície 2 | `#1E1A29` | Cards dentro de cards, trilhas | — |
 | Borda | `#2A2438` | Divisórias e bordas decorativas | 1,35:1 |
-| Borda forte | `#3A3150` | Conquista bloqueada, caixas e o trilho das barras | 1,66:1 |
+| Borda forte | `#3A3150` | Caixas e o trilho das barras | 1,66:1 |
 | Borda clara | `#75698F` | Botão secundário (15/12/2026) | 4:1 (3,7:1 sobre a superfície) |
 | Creme | `#F4EBD0` | Texto principal, logo, botão principal | 16,9:1 |
 | Texto 2 | `#A69FB8` | Texto secundário e rótulos | 7,9:1 (7,3:1 sobre a superfície) |
@@ -77,7 +77,7 @@ A Borda e a Borda forte não passam de 3:1, então servem só para decoração. 
 | Nome | Hex | Uso | Contraste |
 | --- | --- | --- | --- |
 | Creme | `#F4EBD0` | A cor principal: logo, botões e números | 16,9:1 |
-| Estrela | `#FFCB2E` | Notas e ícones de conquista | 13,3:1 |
+| Estrela | `#FFCB2E` | Notas | 13,3:1 |
 | Favorito | `#A06BFF` | Coração dos favoritos (roxo ametista) | 5,8:1 (5,4:1 sobre a superfície) |
 
 **O coração dos favoritos é roxo, não amarelo** (Renato, 2026-12-02). O amarelo fica só para as estrelas, como a estrela do logo, e o roxo é uma cor que nenhuma mídia usa. O Renato escolheu o ametista (`#A06BFF`) entre três tons testados no wireframe de celular do Backlog; os outros eram o ultravioleta (`#8B5CFF`) e a lavanda neon (`#C38BFF`). O coração de um item que não é favorito fica só com o contorno em Texto 2. O favorito brilha como neon: o recheio é ametista, o contorno é um lilás quase branco (`#E4D6FF`), como o tubo de um letreiro, e um brilho roxo em volta o destaca no fundo escuro. Ao favoritar, ele acende piscando, como um letreiro ligando; quem pede para reduzir movimento vê o coração já aceso, sem piscar.
@@ -95,6 +95,17 @@ As quatro cores das camadas do logo são o código das mídias. Elas também for
 
 - A cor da mídia **nunca aparece sozinha**: sempre vem com o ícone e o nome. Filme e série têm claridade parecida e se confundem sem isso.
 - Texto escuro (`#08060D`) sobre essas cores tem o mesmo contraste da tabela. Os selos de mídia usam essa combinação.
+
+### Raridades
+
+As quatro raridades das conquistas (QL-06), aprovadas no protótipo em 16/12/2026. A cor nunca vai sozinha: o nome da raridade está sempre escrito.
+
+| Raridade | Hex | Contraste |
+| --- | --- | --- |
+| Incomum | `#67E3A2` | 12,6:1 (11,6:1 sobre a superfície) |
+| Rara | `#54C9FF` | 10,7:1 (9,9:1) |
+| Épica | `#C197FF` | 8,8:1 (8,1:1) |
+| Lendária | `#FFCA40` | 13,2:1 (12,2:1) |
 
 ## O eco
 
@@ -188,14 +199,14 @@ Os valores de XP, níveis e conquistas vêm de [`regras-do-jogo.md`](regras-do-j
 - **Barra de XP:** segmentada, com o degradê vermelho → rosa → ciano → verde sobre uma trilha `#2A2438`. Embaixo, o progresso no nível: "5.500 / 12.000 XP até o nível 13".
 - **Selo de nível:** quadrado de cantos arredondados, borda creme, número em bold e eco.
 - **Título do nível:** Aprendiz, Aventureiro, Veterano ou Lenda, conforme a tabela de níveis.
-- **Conquista desbloqueada (placa):** quadrado de 72 px com cantos de 18 px, borda de 3 px e ícone próprio na cor da conquista, com uma sombra sólida embaixo no tom escuro da mesma cor. A cor é a da mídia (Cinéfilo em vermelho, Seriador em rosa, Leitor em verde, Zerador em ciano); as gerais são creme, e a de notas (Crítico) é estrela. O Multiverso, que junta as quatro mídias, é a única com o eco completo. O nível da conquista (I, II, III) fica num selo no canto, e a data aparece pequena em Texto 2. Escolhida pelo Renato em 01/12/2026.
-- **Conquista bloqueada:** a mesma placa com borda `#3A3150`, ícone em Texto 2 e sem sombra, com uma barra de progresso na cor da conquista e o placar ("4 / 5").
+- **Conquista descoberta:** uma estrela de quatro pontas, de uma cor só, a da raridade, em curvas lisas e finas (`EstrelaDaConquista`). Escolhida pelo Renato em 16/12/2026, no lugar das placas de 01/12/2026. A raridade está sempre escrita ao lado.
+- **A que ainda não foi descoberta não aparece:** sem cadeado, silhueta nem placar.
 - **Selo de mídia:** fundo na cor da mídia, com ícone e nome em caixa alta em `#08060D`.
 - **Nota:** estrelas amarelas, com meia estrela, e com o mesmo brilho neon do coração dos favoritos (Renato, 2026-12-02): recheio amarelo, contorno creme quase branco (`#FFF3C2`) e um brilho amarelo em volta. A meia estrela brilha mais fraco, e a estrela vazia não brilha.
 - **Botão principal:** fundo creme, texto `#08060D` em bold e caixa alta, eco embaixo.
 - **Botão secundário:** fundo transparente, borda `#75698F` de 2 px e texto creme. Até 15/12/2026, a borda era a `#3A3150`, que quase sumia no fundo.
 - Botões e alvos de toque têm no mínimo 44 px. Os do protótipo têm 48 px.
-- **Ícones das mídias:** cheios, no estilo de um selo, a Linha D, desenhada pelo Renato (15/12/2026): a claquete, a TV com antena, o controle de Super Nintendo e três livros em pé. Ficam em todo lugar que identifica a mídia, incluindo o card de story e as placas Cinéfilo, Seriador, Leitor e Zerador. O controle muda com o tamanho (`src/lib/icones-das-midias.ts`).
+- **Ícones das mídias:** cheios, no estilo de um selo, a Linha D, desenhada pelo Renato (15/12/2026): a claquete, a TV com antena, o controle de Super Nintendo e três livros em pé. Ficam em todo lugar que identifica a mídia, incluindo o card de story e as obras de uma conquista. O controle muda com o tamanho (`src/lib/icones-das-midias.ts`).
 - **Os outros ícones:** de traço, com 2,75 px de espessura (num quadro de 24 px) e pontas e cantos arredondados. Era 2 px até 04/12/2026, quando o Renato pediu linhas um pouco mais grossas.
 - **Símbolos das páginas:** escolhidos pelo Renato, os mesmos no celular e no computador. O do Backlog é de 15/12/2026 (antes, eram três linhas, que se misturavam com a pauta da etiqueta da fita); os outros, de 04/12/2026.
 
@@ -245,7 +256,7 @@ A comemoração de concluir entrou em 15/12/2026, escolhida pelo Renato num prot
 
 - **O som é um piano elétrico**, com a batida de uma fita encaixando e o balanço leve de um videocassete: acordes abertos em mi bemol, uma nota para cada cor do eco e uma para cada estrela. Ele vem ligado, e o botão do alto-falante, no canto da caixa ou na linha de "Sua nota", desliga. Um som novo no app parte deste mesmo piano (`src/lib/som/`).
 - **O eco se abre:** o número para, e as quatro cores saem de baixo dele, uma de cada vez.
-- **O carimbo:** o símbolo da mídia, cada conquista e cada quest batem na caixa, um pouco maiores, e assentam.
+- **O carimbo:** o símbolo da mídia, cada quest e cada meta batem na caixa, um pouco maiores, e assentam.
 - **A subida de nível** é o único momento que passa por cima da tela, com as listras das quatro mídias, e não recebe toque.
 - **Todo ganho de XP comemora**, por qualquer caminho, e **as estrelas tocam em todo toque** (decidido em 16/12/2026). Só perder XP, ao desmarcar a conclusão, mostra um aviso parado e sem som.
 
@@ -268,6 +279,10 @@ Os tokens estão no `src/app/globals.css`. Cada cor vira classe do Tailwind, com
   --color-serie: #FF5CC0;
   --color-jogo: #2FE3EE;
   --color-livro: #46EE7E;
+  --color-incomum: #67E3A2;
+  --color-rara: #54C9FF;
+  --color-epica: #C197FF;
+  --color-lendaria: #FFCA40;
 }
 ```
 
@@ -275,7 +290,7 @@ O mesmo arquivo define utilitários para os efeitos da marca:
 
 | Classe | Efeito |
 | --- | --- |
-| `eco` | Eco do selo de nível e das medalhas |
+| `eco` | Eco do selo de nível |
 | `eco-botao` | Eco do botão principal |
 | `eco-numero` | Eco dos números grandes de XP |
 | `brilho` | Brilho de fósforo em títulos e números grandes |
@@ -283,5 +298,5 @@ O mesmo arquivo define utilitários para os efeitos da marca:
 
 ## Pendências
 
-- Animações (subir de nível, desbloquear conquista): ainda não definidas.
+- A revelação de cada conquista: aprovada no protótipo em 16/12/2026, entra na ficha na etapa 4 da [Sprint 7](sprints/sprint-7.md).
 - Tema claro: não existe por enquanto.

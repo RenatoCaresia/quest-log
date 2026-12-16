@@ -14,7 +14,7 @@ No MVP, concluir e dar a primeira nota mostram um aviso simples na página do it
 - a subida de nível com uma comemoração própria, com o eco, as cores das mídias e a textura de CRT;
 - o som curto e a vibração leve no celular, onde o aparelho deixar;
 - decidir se o som vem ligado ou desligado, e onde fica a opção de ligar e desligar;
-- o mesmo para desbloquear uma conquista (QL-06);
+- o mesmo para descobrir uma conquista (QL-06), que vem na etapa 4 da [Sprint 7](sprints/sprint-7.md);
 - com o reduzir movimento, o número e a barra já no valor novo, e a comemoração vira um aviso parado.
 
 Para desenhar e prototipar no celular antes de codar.

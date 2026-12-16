@@ -5,7 +5,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(60);
+select plan(57);
 
 insert into auth.users (id, email) values
   ('a0a0a0a0-0000-4000-8000-00000000000a', 'ana@teste.quest'),
@@ -35,7 +35,6 @@ begin
   delete from public.itens_do_backlog where usuario_id = 'a0a0a0a0-0000-4000-8000-00000000000a';
   alter table public.itens_do_backlog enable trigger user;
   delete from public.side_quests where usuario_id = 'a0a0a0a0-0000-4000-8000-00000000000a';
-  delete from public.conquistas where usuario_id = 'a0a0a0a0-0000-4000-8000-00000000000a';
   delete from public.eventos_de_xp where usuario_id = 'a0a0a0a0-0000-4000-8000-00000000000a';
   delete from public.contas where usuario_id = 'a0a0a0a0-0000-4000-8000-00000000000a';
 end;
@@ -267,15 +266,11 @@ select is(
   1,
   'a recompensa é um evento de XP só'
 );
-select ok(
-  exists (select 1 from public.conquistas where usuario_id = 'a0a0a0a0-0000-4000-8000-00000000000a' and conquista = 'missao-cumprida'),
-  'a primeira quest completada desbloqueia a Missão Cumprida'
-);
+-- Desde 16/12/2026, completar a primeira quest não dá mais uma conquista.
 select is(
-  (select coalesce(sum(xp), 0)::integer from public.eventos_de_xp
-    where usuario_id = 'a0a0a0a0-0000-4000-8000-00000000000a' and motivo = 'conquista' and id_na_fonte = 'missao-cumprida'),
-  500,
-  'a Missão Cumprida dá os seus 500 XP'
+  (select count(*)::integer from public.eventos_de_xp where usuario_id = 'a0a0a0a0-0000-4000-8000-00000000000a' and motivo = 'conquista'),
+  0,
+  'e nenhuma conquista vem junto'
 );
 
 -- Desfazer: desmarcar Matrix estorna a recompensa, e a quest volta a ficar ativa.
@@ -284,22 +279,12 @@ update public.itens_do_backlog set status = 'em_andamento' where id_na_fonte = '
 reset role;
 select is(pg_temp.xp_da_quest((select id from quests where nome = 'dois filmes')), 0, 'desmarcar Matrix estorna os 500 XP da quest');
 select is(pg_temp.andamento((select id from quests where nome = 'dois filmes')), 'ativa 1 500', 'a quest volta a ficar ativa, com 1 / 2');
-select ok(
-  exists (select 1 from public.conquistas where usuario_id = 'a0a0a0a0-0000-4000-8000-00000000000a' and conquista = 'missao-cumprida'),
-  'a Missão Cumprida fica, mesmo com a quest desfeita'
-);
 
 -- Concluir Matrix de novo, ainda no prazo, completa a quest outra vez: no total, os 500 XP uma vez.
 select pg_temp.entrar_como('ana@teste.quest');
 update public.itens_do_backlog set status = 'concluido' where id_na_fonte = 'tmdb-filme-603';
 reset role;
 select is(pg_temp.xp_da_quest((select id from quests where nome = 'dois filmes')), 500, 'concluir Matrix de novo devolve os 500 XP, uma vez');
-select is(
-  (select coalesce(sum(xp), 0)::integer from public.eventos_de_xp
-    where usuario_id = 'a0a0a0a0-0000-4000-8000-00000000000a' and motivo = 'conquista' and id_na_fonte = 'missao-cumprida'),
-  500,
-  'a Missão Cumprida não dá XP de novo'
-);
 
 -- Tirar Duna do backlog faz o mesmo que desmarcar.
 select pg_temp.entrar_como('ana@teste.quest');

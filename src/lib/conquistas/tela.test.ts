@@ -1,113 +1,113 @@
 import { describe, expect, it } from "vitest";
-import { CONQUISTAS, type Conquista } from "@/domain/conquistas/conquistas";
-import { avisoDasRetroativas, CONQUISTAS_NA_TELA, conquistasNoPerfil, nomeDaConquista } from "./tela";
+import type { Raridade } from "@/domain/conquistas/descobertas";
+import type { Descoberta } from "./servidor";
+import { colecaoNaTela, enderecoDaColecao, raridadeDoEndereco, resumoDaColecao, textoDaQuantidade } from "./tela";
 
-// Os nomes e as regras de docs/regras-do-jogo.md (Conquistas).
-describe("nomeDaConquista", () => {
-  it.each<[Conquista, string]>([
-    ["primeiro-passo", "Primeiro Passo"],
-    ["maratonista", "Maratonista"],
-    ["cinefilo-1", "Cinéfilo I"],
-    ["seriador-1", "Seriador I"],
-    ["leitor-1", "Leitor I"],
-    ["zerador-1", "Zerador I"],
-    ["multiverso", "Multiverso"],
-    ["critico", "Crítico"],
-    ["missao-cumprida", "Missão Cumprida"],
-    ["desapego", "Desapego"],
-  ])("nomeDaConquista_%s_%s", (conquista, nome) => {
-    // Act
-    const resultado = nomeDaConquista(conquista);
+// Critérios em docs/features/ql-06-conquistas.feature, regra "o Perfil guarda só o que eu descobri".
+// As conquistas e as obras são inventadas.
+const DOIS_FAROIS: Descoberta = {
+  id: "d-1",
+  nome: "Dois Faróis",
+  frase: "Um de zinco, um de sal.",
+  raridade: "incomum",
+  xp: 1000,
+  em: "2026-03-04T02:00:00+00:00",
+  obras: [
+    { midia: "filme", titulo: "Farol de Zinco" },
+    { midia: "filme", titulo: "Farol de Sal" },
+  ],
+};
+const RELOGIO = { agora: new Date("2026-12-16T15:00:00Z"), fuso: "America/Sao_Paulo" };
+
+describe("colecaoNaTela", () => {
+  it("colecaoNaTela_Descoberta_ADataNoFusoDaContaEOXpEscrito", () => {
+    // Act: 02h de 4 de março em UTC ainda é dia 3 em São Paulo
+    const [conquista] = colecaoNaTela([DOIS_FAROIS], RELOGIO);
 
     // Assert
-    expect(resultado).toBe(nome);
+    expect(conquista).toEqual({
+      id: "d-1",
+      nome: "Dois Faróis",
+      frase: "Um de zinco, um de sal.",
+      raridade: "incomum",
+      xp: "+1.000 XP",
+      data: "3 de março",
+      obras: DOIS_FAROIS.obras,
+    });
+  });
+
+  it("colecaoNaTela_DeOutroAno_ComOAno", () => {
+    // Act
+    const [conquista] = colecaoNaTela([{ ...DOIS_FAROIS, em: "2025-11-02T15:00:00+00:00" }], RELOGIO);
+
+    // Assert
+    expect(conquista.data).toBe("2 de novembro de 2025");
+  });
+
+  it("colecaoNaTela_ForaDeOrdem_AMaisRecentePrimeiro", () => {
+    // Act
+    const colecao = colecaoNaTela([DOIS_FAROIS, { ...DOIS_FAROIS, id: "d-2", nome: "Luz Acesa", em: "2026-08-12T15:00:00+00:00" }], RELOGIO);
+
+    // Assert
+    expect(colecao.map(({ nome }) => nome)).toEqual(["Luz Acesa", "Dois Faróis"]);
   });
 });
 
-describe("CONQUISTAS_NA_TELA", () => {
-  it("conquistasNaTela_Todas_CadaUmaComODesenhoDela", () => {
+describe("textoDaQuantidade", () => {
+  it.each([
+    [1, "1 descoberta"],
+    [2, "2 descobertas"],
+  ])("textoDaQuantidade_%i_%s", (quantas, esperado) => {
     // Act
-    const icones = CONQUISTAS.map((conquista) => CONQUISTAS_NA_TELA[conquista].icone);
+    const texto = textoDaQuantidade(quantas);
 
     // Assert
-    expect(new Set(icones).size).toBe(CONQUISTAS.length);
-  });
-
-  it.each<[Conquista, string]>([
-    ["cinefilo-1", "Concluir 10 filmes"],
-    ["missao-cumprida", "Completar a primeira side quest"],
-  ])("conquistasNaTela_%s_ARegraDoGherkin", (conquista, regra) => {
-    // Act
-    const resultado = CONQUISTAS_NA_TELA[conquista].regra;
-
-    // Assert
-    expect(resultado).toBe(regra);
+    expect(texto).toBe(esperado);
   });
 });
 
-// Critério "Desbloqueadas e trancadas" de docs/features/ql-06-conquistas.feature.
-describe("conquistasNoPerfil", () => {
-  const HOJE = { agora: new Date("2026-12-10T18:00:00.000Z"), fuso: "America/Sao_Paulo" };
-  const filme = (dia: number) => ({
-    midia: "filme" as const,
-    status: "concluido" as const,
-    statusDesde: `2026-12-0${dia}T15:00:00.000Z`,
-    avaliadoEm: null,
-  });
-
-  it("conquistasNoPerfil_PrimeiroPassoE4Filmes_DataDaDesbloqueadaEPlacarDasTrancadas", () => {
-    // Arrange: o Primeiro Passo às 23h de 3/12 em São Paulo, que já é 4/12 em UTC
-    const desbloqueadas = new Map<Conquista, string>([["primeiro-passo", "2026-12-04T02:00:00.000Z"]]);
-    const historico = { itens: [1, 2, 3, 4].map(filme), sideQuestsCompletadasEm: [] };
-
+describe("resumoDaColecao", () => {
+  it.each<[number, Raridade | null, string]>([
+    [4, null, "4 descobertas"],
+    [1, "incomum", "1 Incomum"],
+    [2, "incomum", "2 Incomuns"],
+    [3, "rara", "3 Raras"],
+    [0, "rara", "Nenhuma Rara descoberta até agora"],
+    [0, "epica", "Nenhuma Épica descoberta até agora"],
+    [2, "epica", "2 Épicas"],
+    [1, "lendaria", "1 Lendária"],
+    [2, "lendaria", "2 Lendárias"],
+  ])("resumoDaColecao_%iDe%s_%s", (quantas, raridade, esperado) => {
     // Act
-    const conquistas = conquistasNoPerfil(desbloqueadas, historico, HOJE);
+    const resumo = resumoDaColecao(quantas, raridade);
 
     // Assert
-    expect(conquistas.map((conquista) => conquista.conquista)).toEqual(CONQUISTAS);
-    expect(conquistas[0]).toEqual({ conquista: "primeiro-passo", data: "3 de dezembro", placar: null });
-    expect(conquistas[2]).toEqual({ conquista: "cinefilo-1", data: null, placar: { atual: 4, meta: 10 } });
-  });
-
-  it("conquistasNoPerfil_DesbloqueadaEmOutroAno_ComOAno", () => {
-    // Arrange
-    const desbloqueadas = new Map<Conquista, string>([["desapego", "2025-03-12T15:00:00.000Z"]]);
-
-    // Act
-    const conquistas = conquistasNoPerfil(desbloqueadas, { itens: [], sideQuestsCompletadasEm: [] }, HOJE);
-
-    // Assert
-    expect(conquistas.find((conquista) => conquista.conquista === "desapego")?.data).toBe("12 de março de 2025");
+    expect(resumo).toBe(esperado);
   });
 });
 
-// Critérios "As conquistas retroativas" e "O texto do aviso das retroativas" de
-// docs/features/ql-06-conquistas.feature.
-describe("avisoDasRetroativas", () => {
-  it("avisoDasRetroativas_Nenhuma_SemAviso", () => {
+describe("a raridade no endereço", () => {
+  it.each<[string, Raridade | null]>([
+    ["raridade=incomum", "incomum"],
+    ["raridade=lendaria", "lendaria"],
+    ["raridade=secreta", null],
+    ["", null],
+  ])("raridadeDoEndereco_%s_%s", (consulta, esperada) => {
     // Act
-    const aviso = avisoDasRetroativas([]);
+    const raridade = raridadeDoEndereco(new URLSearchParams(consulta));
 
     // Assert
-    expect(aviso).toBeNull();
+    expect(raridade).toBe(esperada);
   });
 
-  it.each<[string, Conquista[], string, string, string]>([
-    ["Uma", ["desapego"], "Você já tinha 1 conquista", "+500 XP", "Desapego"],
-    ["DuasForaDeOrdem", ["cinefilo-1", "primeiro-passo"], "Você já tinha 2 conquistas", "+1.000 XP", "Primeiro Passo e Cinéfilo I"],
-    ["Tres", ["critico", "maratonista", "primeiro-passo"], "Você já tinha 3 conquistas", "+1.500 XP", "Primeiro Passo, Maratonista e Crítico"],
-    [
-      "Dez",
-      [...CONQUISTAS],
-      "Você já tinha 10 conquistas",
-      "+5.000 XP",
-      "Primeiro Passo, Maratonista, Cinéfilo I, Seriador I, Leitor I, Zerador I, Multiverso, Crítico, Missão Cumprida e Desapego",
-    ],
-  ])("avisoDasRetroativas_%s_OTituloOXpEOsNomes", (_caso, retroativas, titulo, xp, nomes) => {
+  it.each<[Raridade | null, string]>([
+    ["epica", "/perfil/conquistas?raridade=epica"],
+    [null, "/perfil/conquistas"],
+  ])("enderecoDaColecao_%s_%s", (raridade, esperado) => {
     // Act
-    const aviso = avisoDasRetroativas(retroativas);
+    const endereco = enderecoDaColecao(raridade);
 
-    // Assert: as placas vêm na ordem das regras do jogo
-    expect(aviso).toEqual({ titulo, xp, nomes, conquistas: CONQUISTAS.filter((conquista) => retroativas.includes(conquista)) });
+    // Assert
+    expect(endereco).toBe(esperado);
   });
 });

@@ -8,8 +8,6 @@ import { anosDaNovaMeta } from "@/domain/quests/metas";
 import { contarBacklog, contarConcluidos, contarQuero, listarEmAndamento } from "@/lib/backlog/servidor";
 import { pulouOPrimeiroAcesso } from "@/lib/conta/primeiro-acesso";
 import { fusoDaConta } from "@/lib/conta/servidor";
-import { retroativasParaAvisar } from "@/lib/conquistas/servidor";
-import { avisoDasRetroativas } from "@/lib/conquistas/tela";
 import { questsNoInicio, resumoDoInicio } from "@/lib/inicio/quests-e-resumo";
 import { arranjoDoInicio, EM_ANDAMENTO_NO_INICIO } from "@/lib/inicio/tela";
 import { numerosDeQuemEntrou } from "@/lib/perfil/servidor";
@@ -20,7 +18,6 @@ import { questsNaTela } from "@/lib/quests/tela";
 import { metasNaTela } from "@/lib/quests/tela-das-metas";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { AvisoDaVolta } from "../backlog/AvisoDaVolta";
-import { AvisoDasRetroativas } from "./AvisoDasRetroativas";
 import { EmAndamentoNoInicio } from "./EmAndamentoNoInicio";
 import { QuestsNoInicio } from "./QuestsNoInicio";
 import { ResumoNoInicio } from "./ResumoNoInicio";
@@ -54,14 +51,13 @@ async function InicioDeQuemEntrou() {
   const agora = new Date();
   // getUser, e não getClaims: o "Agora não" muda os dados do usuário, e o token só traz os
   // dados novos quando é renovado. Ler do Supabase evita mandar a pessoa de volta.
-  const [{ data }, itens, concluidos, quero, emAndamento, xp, retroativas, fuso] = await Promise.all([
+  const [{ data }, itens, concluidos, quero, emAndamento, xp, fuso] = await Promise.all([
     supabase.auth.getUser(),
     contarBacklog(supabase),
     contarConcluidos(supabase),
     contarQuero(supabase),
     listarEmAndamento(supabase, EM_ANDAMENTO_NO_INICIO),
     xpTotal(supabase),
-    retroativasParaAvisar(supabase),
     fusoDaConta(supabase),
   ]);
   const pulou = pulouOPrimeiroAcesso(data.user?.user_metadata);
@@ -82,55 +78,49 @@ async function InicioDeQuemEntrou() {
   const resumo = numeros === null ? null : resumoDoInicio(numeros);
   const arranjo = arranjoDoInicio(emAndamento?.length ?? 0, naTela?.length ?? 0);
 
-  // As conquistas que o acerto deu a quem já cumpria as regras, uma vez só (QL-06).
-  const aviso = avisoDasRetroativas(retroativas);
-
   return (
-    <>
-      {aviso && <AvisoDasRetroativas aviso={aviso} />}
-      <div className="inicio-em-lista" data-quests={arranjo.quests} data-resumo-no-nivel={(arranjo.resumoNoNivel && resumo !== null) || undefined}>
-        <div className="inicio-andamento">
-          {emAndamento === null ? (
-            <p role="alert" className="aviso-da-busca m-0">
-              Não deu para abrir o que está em andamento agora. Recarregue a página.
-            </p>
-          ) : emAndamento.length > 0 ? (
-            <EmAndamentoNoInicio itens={emAndamento} />
-          ) : itens === 0 ? (
-            <Convite id="estante-vazia" titulo="Sua estante está vazia" texto="Encontre seu primeiro filme, série, jogo ou livro." href="/busca" botao="Buscar meu primeiro título" />
-          ) : quero === 0 ? (
-            <Convite id="nada-em-andamento" titulo="Nada em andamento" texto="Tudo em dia! Escolha outro título para começar." href="/busca" botao="Buscar outro título" />
-          ) : (
-            <Convite
-              id="nada-em-andamento"
-              titulo="Nada em andamento"
-              texto="Você já tem títulos salvos em Quero. Escolha um para começar."
-              href="/backlog?status=quero"
-              botao="Escolher na estante"
-            />
-          )}
-        </div>
-        <div className="inicio-quests">
-          {naTela === null ? (
-            <p role="alert" className="aviso-da-busca m-0">
-              Não deu para abrir as suas quests agora. Recarregue a página.
-            </p>
-          ) : (
-            <QuestsNoInicio quests={naTela} />
-          )}
-        </div>
-        <div className="inicio-nivel">{xp !== null && <SeuNivel xp={xp} resumo={arranjo.resumoNoNivel ? resumo : null} />}</div>
-        <div className="inicio-resumo">
-          {resumo === null ? (
-            <p role="alert" className="aviso-da-busca m-0">
-              Não deu para abrir o seu resumo agora. Recarregue a página.
-            </p>
-          ) : (
-            <ResumoNoInicio numeros={resumo} />
-          )}
-        </div>
+    <div className="inicio-em-lista" data-quests={arranjo.quests} data-resumo-no-nivel={(arranjo.resumoNoNivel && resumo !== null) || undefined}>
+      <div className="inicio-andamento">
+        {emAndamento === null ? (
+          <p role="alert" className="aviso-da-busca m-0">
+            Não deu para abrir o que está em andamento agora. Recarregue a página.
+          </p>
+        ) : emAndamento.length > 0 ? (
+          <EmAndamentoNoInicio itens={emAndamento} />
+        ) : itens === 0 ? (
+          <Convite id="estante-vazia" titulo="Sua estante está vazia" texto="Encontre seu primeiro filme, série, jogo ou livro." href="/busca" botao="Buscar meu primeiro título" />
+        ) : quero === 0 ? (
+          <Convite id="nada-em-andamento" titulo="Nada em andamento" texto="Tudo em dia! Escolha outro título para começar." href="/busca" botao="Buscar outro título" />
+        ) : (
+          <Convite
+            id="nada-em-andamento"
+            titulo="Nada em andamento"
+            texto="Você já tem títulos salvos em Quero. Escolha um para começar."
+            href="/backlog?status=quero"
+            botao="Escolher na estante"
+          />
+        )}
       </div>
-    </>
+      <div className="inicio-quests">
+        {naTela === null ? (
+          <p role="alert" className="aviso-da-busca m-0">
+            Não deu para abrir as suas quests agora. Recarregue a página.
+          </p>
+        ) : (
+          <QuestsNoInicio quests={naTela} />
+        )}
+      </div>
+      <div className="inicio-nivel">{xp !== null && <SeuNivel xp={xp} resumo={arranjo.resumoNoNivel ? resumo : null} />}</div>
+      <div className="inicio-resumo">
+        {resumo === null ? (
+          <p role="alert" className="aviso-da-busca m-0">
+            Não deu para abrir o seu resumo agora. Recarregue a página.
+          </p>
+        ) : (
+          <ResumoNoInicio numeros={resumo} />
+        )}
+      </div>
+    </div>
   );
 }
 

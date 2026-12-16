@@ -1,21 +1,24 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import {
-  concluirPelaFicha,
-  contaComOsItens,
-  esperarGravar,
-  esperarOEfeitoDaFita,
-  esperarOTitulo,
-  mudarStatusPara,
-  type ItemDaBuscaFalsa,
-} from "./apoio/backlog";
-import { tornarRetroativas } from "./apoio/banco";
+import { esperarOEfeitoDaFita, esperarOTitulo } from "./apoio/backlog";
+import { darConquistasAntigas, darDescobertas } from "./apoio/banco";
+import { criarContaConfirmada } from "./apoio/conta";
 
-// As conquistas (QL-06): docs/features/ql-06-conquistas.feature. A busca é simulada; o status, o
-// XP e as conquistas gravam no Supabase local, e quem desbloqueia é o banco, num gatilho.
+// As conquistas secretas no Perfil (QL-06): docs/features/ql-06-conquistas.feature, regras "nada conta
+// que existe um segredo antes da descoberta" e "o Perfil guarda só o que eu descobri". Tudo aqui é
+// inventado. O app ainda não descobre nada: as descobertas entram direto no banco local.
 
-const MATRIX: ItemDaBuscaFalsa = { id: "tmdb-filme-603", midia: "filme", titulo: "Matrix", tituloOriginal: null, ano: 1999, autoria: null, capa: null, nota: null };
-const HADES: ItemDaBuscaFalsa = { id: "igdb-113112", midia: "jogo", titulo: "Hades", tituloOriginal: null, ano: 2020, autoria: "Supergiant Games", capa: null, nota: null };
+const secao = (page: Page) => page.getByRole("region", { name: "Conquistas" });
+const lista = (page: Page) => page.getByRole("list", { name: "Conquistas descobertas" }).getByRole("listitem");
+const filtro = (page: Page, raridade: string) => page.getByRole("group", { name: "Filtrar por raridade" }).getByRole("button", { name: raridade });
+
+/** 4 descobertas, em 4 dias, com as duas Incomuns separadas. Ao meio-dia em São Paulo. */
+const QUATRO = [
+  { nome: "Dois Faróis", em: "2025-03-03T15:00:00Z" },
+  { nome: "Três Portas", em: "2025-05-20T15:00:00Z" },
+  { nome: "Luz Acesa", em: "2025-08-12T15:00:00Z" },
+  { nome: "O Último Farol", em: "2025-11-02T15:00:00Z" },
+] as const;
 
 async function semViolacoes(page: Page) {
   await esperarOEfeitoDaFita(page);
@@ -24,90 +27,113 @@ async function semViolacoes(page: Page) {
   expect(violations).toEqual([]);
 }
 
-/** O cartão de uma conquista no Perfil, pelo nome que o leitor de tela ouve. */
-const cartao = (page: Page, nome: string) => page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: nome, level: 3, exact: true }) });
+/** Nada na tela, no HTML nem no que o servidor mandou fala destas conquistas. */
+async function semPista(page: Page, nomes: readonly string[]) {
+  const html = await page.content();
+  for (const nome of nomes) expect(html).not.toContain(nome);
+}
 
-test("concluir o primeiro item desbloqueia o Primeiro Passo, no aviso e no Perfil", async ({ page }) => {
-  test.slow();
-  await contaComOsItens(page, [MATRIX]);
+test("conquistas: sem nenhuma descoberta, o Perfil não conta que elas existem, nem pelo endereço", async ({ page }) => {
+  await criarContaConfirmada(page);
 
-  await test.step("abrir o app guarda o fuso do navegador na conta", async () => {
-    const fuso = page.waitForResponse((resposta) => new URL(resposta.url()).pathname === "/api/fuso");
-    await page.goto(`/backlog/${MATRIX.id}`);
-    expect((await fuso).status()).toBe(200);
-    await esperarGravar(page, () => mudarStatusPara(page, "Assistindo"));
-  });
-
-  await test.step("o aviso mostra o XP do filme e o Primeiro Passo, com o Ver no Perfil", async () => {
-    await esperarGravar(page, () => concluirPelaFicha(page, "Marcar como assistido"));
-    const resultado = page.getByRole("heading", { name: "Filme concluído" });
-    await expect(resultado).toHaveAccessibleDescription("+500 XP, Você chegou ao nível 2, Conquista desbloqueada: Primeiro Passo, +500 XP");
-    const comemoracao = page.locator(".comemoracao");
-    await expect(comemoracao.locator(".comemoracao-xp")).toHaveText("+500 XP");
-    await expect(comemoracao.locator(".comemoracao-premio")).toHaveText("Conquista desbloqueadaPrimeiro Passo+500 XP");
-    await semViolacoes(page);
-  });
-
-  await test.step("o Perfil mostra o Primeiro Passo com a data e as outras nove trancadas, com o placar", async () => {
-    await page.getByRole("link", { name: "Ver no Perfil" }).click();
-    await expect(page).toHaveURL(/\/perfil$/);
-    await expect(page.getByRole("region", { name: "Conquistas" })).toContainText("1 de 10 desbloqueadas");
-    await expect(page.getByRole("region", { name: "Conquistas" }).getByRole("heading", { level: 3 })).toHaveCount(10);
-    await expect(cartao(page, "Primeiro Passo")).toContainText(/Desbloqueada em \d{1,2}º? de [a-zç]+$/);
-    await expect(cartao(page, "Cinéfilo I")).toContainText("Concluir 10 filmes");
-    await expect(cartao(page, "Cinéfilo I").getByText("1 / 10")).toBeVisible();
-    await expect(cartao(page, "Cinéfilo I")).toContainText("Trancada, 1 de 10");
-    await expect(cartao(page, "Maratonista").getByText("1 / 3")).toBeVisible();
-    await expect(cartao(page, "Multiverso").getByText("1 / 4")).toBeVisible();
-    await expect(cartao(page, "Missão Cumprida")).toContainText("Completar a primeira side quest");
-    await semViolacoes(page);
-  });
-});
-
-test("abandonar pela primeira vez desbloqueia o Desapego, sem XP da ação", async ({ page }) => {
-  test.slow();
-  await contaComOsItens(page, [HADES]);
-  await page.goto(`/backlog/${HADES.id}`);
-
-  await esperarGravar(page, () => mudarStatusPara(page, "Abandonado"));
-  const comemoracao = page.locator(".comemoracao");
-  await expect(comemoracao.getByRole("heading", { name: "Jogo abandonado" })).toHaveAccessibleDescription("Conquista desbloqueada: Desapego, +500 XP");
-  await expect(comemoracao.locator(".comemoracao-premio")).toHaveText("Conquista desbloqueadaDesapego+500 XP");
-  await expect(comemoracao.locator(".comemoracao-xp")).toHaveCount(0);
-  await expect(comemoracao.getByRole("link", { name: "Ver no Perfil" })).toBeVisible();
-  await expect(comemoracao).not.toHaveAttribute("data-animando", "true");
-  await semViolacoes(page);
-});
-
-test("quem já tinha conquistas vê o aviso no Início, uma vez só", async ({ page }) => {
-  test.slow();
-  const email = await contaComOsItens(page, [MATRIX, HADES]);
-  await page.goto(`/backlog/${MATRIX.id}`);
-  await esperarGravar(page, () => mudarStatusPara(page, "Concluído"));
-  await page.goto(`/backlog/${HADES.id}`);
-  await esperarGravar(page, () => mudarStatusPara(page, "Abandonado"));
-  // O Primeiro Passo e o Desapego viram retroativas, como as que o acerto deu a quem já usava o app.
-  tornarRetroativas(email);
-  const aviso = page.locator(".aviso-de-xp").filter({ hasText: "Você já tinha" });
-
-  await test.step("o Início mostra as duas, com o XP, as placas e o Ver no Perfil", async () => {
-    // Ao aparecer, o aviso conta como visto: espera o app avisar o servidor.
-    await esperarGravar(page, async () => {
-      await page.goto("/inicio");
-    });
-    await expect(aviso.getByText("Você já tinha 2 conquistas", { exact: true })).toBeVisible();
-    await expect(aviso.locator("p")).toHaveText("Você já tinha 2 conquistas, +1.000 XP: Primeiro Passo e Desapego");
-    await expect(aviso.locator(".placa")).toHaveCount(2);
-    await expect(aviso.getByRole("link", { name: "Ver no Perfil" })).toBeVisible();
-    await semViolacoes(page);
-  });
-
-  await test.step("na visita seguinte, o aviso some, e as duas continuam no Perfil", async () => {
-    await page.reload();
-    // 500 XP de Matrix e 1.000 das duas conquistas: o nível já chegou, e o aviso não.
-    await expect(page.getByRole("region", { name: "Seu nível" })).toContainText("Faltam 1.500 XP para o nível 3");
-    await expect(page.getByText("Você já tinha")).toHaveCount(0);
+  await test.step("o Perfil não tem a seção", async () => {
     await page.goto("/perfil");
-    await expect(page.getByRole("region", { name: "Conquistas" })).toContainText("2 de 10 desbloqueadas");
+    await expect(page.getByRole("region", { name: "Seus números" })).toBeVisible();
+    await expect(page.locator("main")).not.toContainText(/conquista|descobert/i);
   });
+
+  await test.step("quem adivinha o endereço da coleção vai para o Perfil", async () => {
+    await page.goto("/perfil/conquistas");
+    await expect(page).toHaveURL(/\/perfil$/);
+    await expect(page.getByRole("heading", { name: "Seu perfil" })).toBeVisible();
+    await expect(page.locator("main")).not.toContainText(/conquista|descobert/i);
+  });
+});
+
+test("conquistas: quem tinha as antigas continua com o XP, e elas não aparecem", async ({ page }) => {
+  darConquistasAntigas(await criarContaConfirmada(page));
+
+  await page.goto("/perfil");
+
+  // Os 1.000 XP das duas, que levam ao nível 2.
+  await expect(page.getByRole("heading", { name: "Nível 2 · Aprendiz" })).toBeVisible();
+  await expect(page.getByText("1.000 XP", { exact: true }).last()).toBeVisible();
+  await expect(secao(page)).toHaveCount(0);
+});
+
+test("conquistas: o Perfil, a coleção com o filtro e o detalhe mostram só o que a pessoa descobriu", async ({ page }) => {
+  test.slow();
+  darDescobertas({ email: await criarContaConfirmada(page), descobertas: [...QUATRO] });
+
+  await test.step("no Perfil, logo abaixo do nível: a quantidade, as raridades e a mais recente", async () => {
+    await page.goto("/perfil");
+    await expect(secao(page).getByText("4 descobertas")).toBeVisible();
+    await expect(secao(page).getByRole("list", { name: "Por raridade" }).getByRole("link")).toHaveText(["2 Incomum", "1 Rara", "0 Épica", "1 Lendária"]);
+    await expect(secao(page).getByRole("button")).toHaveAccessibleName("Mais recente O Último Farol Lendária · 2 de novembro de 2025 +5.000 XP");
+    const titulos = page.getByRole("main").getByRole("heading", { level: 2 });
+    await expect(titulos).toHaveText([/^Nível /, "Conquistas", "Seus números"]);
+    await semViolacoes(page);
+  });
+
+  await test.step("tocar em Incomum abre a coleção só com as duas", async () => {
+    await secao(page).getByRole("link", { name: "2 Incomum" }).click();
+    await expect(page).toHaveURL(/\/perfil\/conquistas\?raridade=incomum$/);
+    await expect(lista(page)).toHaveText([/^Luz Acesa/, /^Dois Faróis/]);
+    await expect(page.getByRole("status").filter({ hasText: "2 Incomuns" })).toBeVisible();
+    await semViolacoes(page);
+  });
+
+  await test.step("tocar em Épica diz que não há nenhuma, e Mostrar todas volta às quatro", async () => {
+    await filtro(page, "Épica").click();
+    await expect(page.getByText("Nenhuma Épica descoberta até agora")).toBeVisible();
+    await expect(lista(page)).toHaveCount(0);
+    await page.getByRole("button", { name: "Mostrar todas" }).click();
+    await expect(lista(page)).toHaveText([/^O Último Farol/, /^Luz Acesa/, /^Três Portas/, /^Dois Faróis/]);
+    await expect(filtro(page, "Épica")).toBeFocused();
+    await semViolacoes(page);
+  });
+
+  await test.step("o detalhe mostra a frase, a data, o XP e as obras, e fechar volta ao mesmo ponto", async () => {
+    const cartao = lista(page).getByRole("button", { name: /^Três Portas/ });
+    await cartao.scrollIntoViewIfNeeded();
+    const altura = await page.evaluate(() => window.scrollY);
+    await cartao.click();
+    const detalhe = page.getByRole("dialog", { name: "Três Portas" });
+    await expect(detalhe).toContainText("Todas davam para o mesmo lugar.");
+    await expect(detalhe).toContainText("Rara · +1.500 XP");
+    await expect(detalhe).toContainText("Descoberta em 20 de maio de 2025");
+    await expect(detalhe.getByRole("listitem")).toHaveText(["Porta Norte Filme", "Porta Sul Livro", "Porta Leste Jogo"]);
+    await semViolacoes(page);
+    await page.keyboard.press("Escape");
+    await expect(detalhe).toHaveCount(0);
+    await expect(cartao).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(altura);
+  });
+
+  await test.step("a volta leva ao Perfil", async () => {
+    await page.getByRole("link", { name: "Perfil", exact: true }).first().click();
+    await expect(page).toHaveURL(/\/perfil$/);
+  });
+});
+
+test("conquistas: cada conta só recebe as próprias descobertas", async ({ page, browser }) => {
+  test.slow();
+  // Ana descobriu as quatro; Bruno, só Dois Faróis.
+  const daAna = await criarContaConfirmada(page);
+  const outra = await browser.newContext();
+  const paginaDoBruno = await outra.newPage();
+  const doBruno = await criarContaConfirmada(paginaDoBruno);
+  darDescobertas({ email: daAna, descobertas: [...QUATRO] }, { email: doBruno, descobertas: [QUATRO[0]] });
+
+  await paginaDoBruno.goto("/perfil");
+  await expect(secao(paginaDoBruno).getByText("1 descoberta")).toBeVisible();
+  await semPista(paginaDoBruno, ["Três Portas", "Luz Acesa", "O Último Farol", "segredos"]);
+
+  await paginaDoBruno.goto("/perfil/conquistas");
+  await expect(lista(paginaDoBruno)).toHaveText([/^Dois Faróis/]);
+  await semPista(paginaDoBruno, ["Três Portas", "Luz Acesa", "O Último Farol", "segredos"]);
+  await outra.close();
+
+  await page.goto("/perfil");
+  await expect(secao(page).getByText("4 descobertas")).toBeVisible();
 });

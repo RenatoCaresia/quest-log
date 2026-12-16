@@ -1,95 +1,63 @@
-// O que a tela mostra de cada conquista (QL-06): o nome, a regra, a cor e o desenho da placa.
-// As regras estão em docs/regras-do-jogo.md (Conquistas); a placa é o formato A do wireframe do
-// Perfil, escolhido pelo Renato em 01/12/2026 (docs/identidade-visual.md).
+// O que a tela mostra das conquistas descobertas (QL-06, docs/features/ql-06-conquistas.feature,
+// regra "o Perfil guarda só o que eu descobri"). Nada aqui diz quantas faltam, nem que existem outras.
 import { dataNoFuso, type Relogio } from "@/domain/backlog/texto-do-status";
-import { CONQUISTAS, placar, type Conquista, type Historico, type Placar } from "@/domain/conquistas/conquistas";
-import { XP_DA_CONQUISTA } from "@/domain/progressao/xp";
+import { daMaisRecente, RARIDADES, type Raridade } from "@/domain/conquistas/descobertas";
 import type { Midia } from "@/lib/busca/resultado";
-import type { NomeDoIcone } from "@/lib/icones";
+import type { Descoberta } from "./servidor";
 
-/** A cor da placa: a da mídia; as gerais em creme; a das notas na cor da estrela. */
-export type CorDaConquista = "creme" | "filme" | "serie" | "livro" | "jogo" | "estrela";
+export const NOME_DA_RARIDADE: Record<Raridade, { uma: string; varias: string }> = {
+  incomum: { uma: "Incomum", varias: "Incomuns" },
+  rara: { uma: "Rara", varias: "Raras" },
+  epica: { uma: "Épica", varias: "Épicas" },
+  lendaria: { uma: "Lendária", varias: "Lendárias" },
+};
 
+/** Uma descoberta pronta para a tela, com a data e o XP já escritos. */
 export type ConquistaNaTela = {
+  id: string;
   nome: string;
-  /** O nível da conquista ("I"), que aparece no canto da placa. */
-  nivel: string | null;
-  regra: string;
-  cor: CorDaConquista;
-  /** O desenho da placa: o da mídia, um de traço ou o do Multiverso, com as quatro cores. */
-  icone: NomeDoIcone | Midia | "multiverso";
+  frase: string;
+  raridade: Raridade;
+  /** "+1.000 XP", o valor do dia em que foi descoberta. */
+  xp: string;
+  /** "3 de março", no fuso da conta. */
+  data: string;
+  obras: { midia: Midia; titulo: string }[];
 };
 
-/** As dez conquistas, na ordem das regras do jogo. */
-export const CONQUISTAS_NA_TELA: Record<Conquista, ConquistaNaTela> = {
-  "primeiro-passo": { nome: "Primeiro Passo", nivel: null, regra: "Concluir o primeiro item", cor: "creme", icone: "bandeira" },
-  maratonista: { nome: "Maratonista", nivel: null, regra: "Concluir 3 itens em 7 dias corridos", cor: "creme", icone: "raio" },
-  "cinefilo-1": { nome: "Cinéfilo", nivel: "I", regra: "Concluir 10 filmes", cor: "filme", icone: "filme" },
-  "seriador-1": { nome: "Seriador", nivel: "I", regra: "Concluir 5 séries", cor: "serie", icone: "serie" },
-  "leitor-1": { nome: "Leitor", nivel: "I", regra: "Concluir 5 livros", cor: "livro", icone: "livro" },
-  "zerador-1": { nome: "Zerador", nivel: "I", regra: "Concluir 5 jogos", cor: "jogo", icone: "jogo" },
-  multiverso: {
-    nome: "Multiverso",
-    nivel: null,
-    regra: "Ter ao menos 1 filme, 1 série, 1 livro e 1 jogo concluídos",
-    cor: "creme",
-    icone: "multiverso",
-  },
-  critico: { nome: "Crítico", nivel: null, regra: "Avaliar 10 itens", cor: "estrela", icone: "estrela" },
-  "missao-cumprida": { nome: "Missão Cumprida", nivel: null, regra: "Completar a primeira side quest", cor: "creme", icone: "mapa" },
-  desapego: { nome: "Desapego", nivel: null, regra: "Abandonar um item pela primeira vez", cor: "creme", icone: "porta" },
-};
-
-/** Uma conquista no Perfil: desbloqueada, com a data; trancada, com o placar. */
-export type ConquistaNoPerfil = {
-  conquista: Conquista;
-  /** "3 de dezembro", no fuso de quem usa; null quando trancada. */
-  data: string | null;
-  /** "4 / 10"; null quando desbloqueada. */
-  placar: Placar | null;
-};
-
-/**
- * As dez conquistas, na ordem das regras do jogo (docs/features/ql-06-conquistas.feature,
- * "Desbloqueadas e trancadas"). O placar segue o estado atual do backlog.
- */
-export function conquistasNoPerfil(
-  desbloqueadas: ReadonlyMap<Conquista, string>,
-  historico: Historico,
-  relogio: Relogio,
-): ConquistaNoPerfil[] {
-  return CONQUISTAS.map((conquista) => {
-    const em = desbloqueadas.get(conquista);
-    return em === undefined
-      ? { conquista, data: null, placar: placar(conquista, historico, relogio) }
-      : { conquista, data: dataNoFuso(new Date(em), relogio), placar: null };
-  });
+/** As descobertas na ordem da coleção, da mais recente à mais antiga. */
+export function colecaoNaTela(descobertas: readonly Descoberta[], relogio: Relogio): ConquistaNaTela[] {
+  return daMaisRecente(descobertas).map(({ id, nome, frase, raridade, xp, obras, em }) => ({
+    id,
+    nome,
+    frase,
+    raridade,
+    xp: `+${xp.toLocaleString("pt-BR")} XP`,
+    data: dataNoFuso(new Date(em), relogio),
+    obras,
+  }));
 }
 
-/** "Cinéfilo I": o nome com o nível, como nas regras do jogo. */
-export function nomeDaConquista(conquista: Conquista): string {
-  const { nome, nivel } = CONQUISTAS_NA_TELA[conquista];
-  return nivel ? `${nome} ${nivel}` : nome;
+/** "1 descoberta", ao lado do título da seção no Perfil. */
+export function textoDaQuantidade(quantas: number): string {
+  return `${quantas.toLocaleString("pt-BR")} ${quantas === 1 ? "descoberta" : "descobertas"}`;
 }
 
-/**
- * O aviso das retroativas no Início: "Você já tinha 2 conquistas", o XP que elas deram e, para o
- * leitor de tela, os nomes no lugar das placas ("Primeiro Passo e Cinéfilo I").
- */
-export type AvisoDasRetroativas = { titulo: string; xp: string; nomes: string; conquistas: Conquista[] };
+/** O que a coleção diz acima da lista: "4 descobertas", "2 Incomuns" ou "Nenhuma Épica descoberta até agora". */
+export function resumoDaColecao(quantas: number, raridade: Raridade | null): string {
+  if (raridade === null) return textoDaQuantidade(quantas);
+  const { uma, varias } = NOME_DA_RARIDADE[raridade];
+  if (quantas === 0) return `Nenhuma ${uma} descoberta até agora`;
+  return `${quantas.toLocaleString("pt-BR")} ${quantas === 1 ? uma : varias}`;
+}
 
-/**
- * O aviso das conquistas que o acerto deu a quem já cumpria as regras (docs/features/
- * ql-06-conquistas.feature), na ordem das regras do jogo; null sem nenhuma.
- */
-export function avisoDasRetroativas(retroativas: readonly Conquista[]): AvisoDasRetroativas | null {
-  const conquistas = CONQUISTAS.filter((conquista) => retroativas.includes(conquista));
-  const quantas = conquistas.length;
-  if (quantas === 0) return null;
-  return {
-    titulo: `Você já tinha ${quantas} ${quantas === 1 ? "conquista" : "conquistas"}`,
-    xp: `+${(quantas * XP_DA_CONQUISTA).toLocaleString("pt-BR")} XP`,
-    nomes: new Intl.ListFormat("pt-BR", { type: "conjunction" }).format(conquistas.map(nomeDaConquista)),
-    conquistas,
-  };
+/** A raridade que o endereço pede. Uma que não existe vale como "todas". */
+export function raridadeDoEndereco(parametros: Pick<URLSearchParams, "get">): Raridade | null {
+  const pedida = parametros.get("raridade");
+  return RARIDADES.find((raridade) => raridade === pedida) ?? null;
+}
+
+/** O endereço da coleção, com a raridade escolhida ou com todas. */
+export function enderecoDaColecao(raridade: Raridade | null = null): string {
+  return raridade === null ? "/perfil/conquistas" : `/perfil/conquistas?raridade=${raridade}`;
 }

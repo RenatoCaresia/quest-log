@@ -16,6 +16,11 @@
   --color-jogo: #2fe3ee;
   --color-livro: #46ee7e;
   --color-ametista: #a06bff;
+  /* As raridades das conquistas (QL-06), aprovadas no protótipo em 16/12/2026. */
+  --color-incomum: #67e3a2;
+  --color-rara: #54c9ff;
+  --color-epica: #c197ff;
+  --color-lendaria: #ffca40;
 
   /* A escala de tamanhos de texto (docs/principios-de-design.md, "Proporção"). Use estas
      classes (text-item, text-titulo…) no lugar de tamanhos soltos. */
@@ -1650,7 +1655,7 @@ body {
     opacity: 0.6;
   }
 
-  /* O aviso parado: o XP que saiu, na página do item (QL-05), e as conquistas retroativas, no Início. */
+  /* O aviso parado: o XP que saiu, na página do item (QL-05). */
   .aviso-de-xp {
     display: flex;
     flex-direction: column;
@@ -1663,10 +1668,6 @@ body {
     color: var(--color-creme);
     font-size: var(--text-item);
     line-height: 1.4;
-  }
-
-  .aviso-de-xp[data-sinal="ganhou"] {
-    border-color: var(--color-livro);
   }
 
   .aviso-de-xp-numero {
@@ -1683,8 +1684,8 @@ body {
     margin: 0;
   }
 
-  /* O "Ver no Perfil" e o "Ver em Quests", na comemoração e no aviso das retroativas. */
-  .aviso-de-conquistas-link {
+  /* Um link à parte, com o alvo de toque inteiro: o "Ver em Quests" da comemoração e o "Ver todas" do Perfil. */
+  .link-solto {
     display: inline-flex;
     align-self: flex-start;
     align-items: center;
@@ -1693,9 +1694,10 @@ body {
     font-weight: 700;
     text-decoration: underline;
     text-underline-offset: 4px;
+    cursor: pointer;
   }
 
-  .aviso-de-conquistas-link:focus-visible {
+  .link-solto:focus-visible {
     border-radius: 4px;
     outline: 2px solid var(--color-jogo);
     outline-offset: 2px;
@@ -2677,192 +2679,188 @@ body {
     text-transform: uppercase;
   }
 
-  /* As placas das retroativas, numa fileira, no aviso do Início (QL-06). */
-  .aviso-das-retroativas-placas {
+  /* As conquistas descobertas (QL-06), no Perfil e na coleção. A cor é a da raridade, que está
+     sempre escrita ao lado. */
+  [data-raridade="incomum"] {
+    --cor-da-raridade: var(--color-incomum);
+  }
+
+  [data-raridade="rara"] {
+    --cor-da-raridade: var(--color-rara);
+  }
+
+  [data-raridade="epica"] {
+    --cor-da-raridade: var(--color-epica);
+  }
+
+  [data-raridade="lendaria"] {
+    --cor-da-raridade: var(--color-lendaria);
+  }
+
+  .estrela-da-conquista {
+    flex: none;
+    fill: var(--cor-da-raridade);
+    stroke: var(--cor-da-raridade);
+    stroke-linejoin: round;
+    stroke-width: 5;
+  }
+
+  .topo-das-conquistas,
+  .resumo-da-colecao {
     display: flex;
+    min-height: 44px;
     flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--espaco-3);
+  }
+
+  .topo-das-conquistas .link-solto,
+  .resumo-da-colecao .link-solto {
+    align-self: center;
+    margin-left: auto;
+  }
+
+  .conquistas-no-perfil {
+    display: grid;
+    gap: var(--espaco-3);
+  }
+
+  .raridades {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--espaco-2);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  /* A placa de uma conquista (QL-06): o formato A do wireframe do Perfil. Desbloqueada, a borda
-     e o desenho na cor da conquista e a sombra no tom escuro dela; trancada, a borda apagada,
-     o desenho em Texto 2 e nenhuma sombra. */
-  .placa,
-  .conquista-no-perfil {
-    --cor-da-placa: var(--color-creme);
-    --tom-escuro-da-placa: #6e6754;
-  }
-
-  .placa {
-    position: relative;
+  .raridade {
     display: flex;
-    flex-shrink: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 96px;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 88px;
-    height: 88px;
+    gap: var(--espaco-2);
+    padding: var(--espaco-3) var(--espaco-1);
+    border: 1px solid var(--color-borda-forte);
+    border-radius: 12px;
+    background: var(--color-superficie);
+    color: var(--color-creme);
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
   }
 
-  :is(.placa, .conquista-no-perfil)[data-cor="filme"] {
-    --cor-da-placa: var(--color-filme);
-    --tom-escuro-da-placa: #7a2219;
-  }
-
-  :is(.placa, .conquista-no-perfil)[data-cor="serie"] {
-    --cor-da-placa: var(--color-serie);
-    --tom-escuro-da-placa: #7a2a5c;
-  }
-
-  :is(.placa, .conquista-no-perfil)[data-cor="livro"] {
-    --cor-da-placa: var(--color-livro);
-    --tom-escuro-da-placa: #1e6e3a;
-  }
-
-  :is(.placa, .conquista-no-perfil)[data-cor="jogo"] {
-    --cor-da-placa: var(--color-jogo);
-    --tom-escuro-da-placa: #156a70;
-  }
-
-  :is(.placa, .conquista-no-perfil)[data-cor="estrela"] {
-    --cor-da-placa: var(--color-estrela);
-    --tom-escuro-da-placa: #7a5f12;
-  }
-
-  .placa-quadro {
-    display: flex;
-    box-sizing: border-box;
-    align-items: center;
-    justify-content: center;
-    width: 72px;
-    height: 72px;
-    margin-bottom: var(--espaco-2);
-    border: 3px solid var(--color-borda-forte);
-    border-radius: 18px;
-    background: #0b0812;
+  .raridade[data-vazia] {
     color: var(--color-texto-2);
   }
 
-  .placa[data-desbloqueada] .placa-quadro {
-    border-color: var(--cor-da-placa);
-    color: var(--cor-da-placa);
-    box-shadow: 0 6px 0 var(--tom-escuro-da-placa);
+  /* Num celular de 320 px, "Incomum" encostaria na borda. */
+  @media (width < 22.5rem) {
+    .raridades {
+      gap: var(--espaco-1);
+    }
+
+    .raridade > .text-detalhe {
+      font-size: var(--text-rotulo);
+    }
   }
 
-  /* O Multiverso é a única com o eco das quatro cores, e um quadrado de cada mídia. */
-  .placa[data-desbloqueada][data-cor="multiverso"] .placa-quadro {
-    box-shadow:
-      0 4px 0 var(--color-filme),
-      0 8px 0 var(--color-serie),
-      0 12px 0 var(--color-jogo),
-      0 16px 0 var(--color-livro);
+  .raridade[data-vazia] .estrela-da-conquista {
+    opacity: 0.35;
   }
 
-  .placa[data-desbloqueada] .placa-multiverso-filme {
-    stroke: var(--color-filme);
+  .raridade:hover,
+  .cartao-da-conquista:hover {
+    border-color: var(--color-creme);
   }
 
-  .placa[data-desbloqueada] .placa-multiverso-serie {
-    stroke: var(--color-serie);
+  .raridade:focus-visible,
+  .cartao-da-conquista:focus-visible {
+    outline: 2px solid var(--color-jogo);
+    outline-offset: 2px;
   }
 
-  .placa[data-desbloqueada] .placa-multiverso-jogo {
-    stroke: var(--color-jogo);
+  /* A escolhida muda a borda, o traço de baixo e o fundo: não é só a cor. */
+  .raridade[aria-pressed="true"] {
+    border-color: var(--cor-da-raridade);
+    background: color-mix(in srgb, var(--cor-da-raridade) 14%, var(--color-superficie));
+    box-shadow: inset 0 -3px 0 var(--cor-da-raridade);
+    color: var(--color-creme);
   }
 
-  .placa[data-desbloqueada] .placa-multiverso-livro {
-    stroke: var(--color-livro);
-  }
-
-  /* O nível da conquista ("I"), no canto da placa desbloqueada. */
-  .placa-nivel {
-    position: absolute;
-    top: 0;
-    right: 0;
+  .cartao-da-conquista {
     display: flex;
-    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    min-height: 80px;
     align-items: center;
-    justify-content: center;
-    min-width: 26px;
-    height: 26px;
-    padding: 0 var(--espaco-1);
-    border: 2px solid var(--color-superficie);
-    border-radius: 8px;
-    background: var(--cor-da-placa);
-    color: var(--color-fundo);
-    font-size: var(--text-detalhe);
-    font-weight: 700;
+    gap: var(--espaco-3);
+    padding: var(--espaco-3) var(--espaco-4);
+    border: 1px solid var(--color-borda-forte);
+    border-radius: 12px;
+    background: var(--color-superficie);
+    color: var(--color-creme);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
   }
 
-  /* As dez conquistas no Perfil (QL-06): duas colunas no celular, e mais no computador. */
-  .conquistas-no-perfil {
+  .cartao-da-conquista-textos {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--espaco-1);
+    overflow-wrap: anywhere;
+  }
+
+  .colecao {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: var(--espaco-4);
+    gap: var(--espaco-2);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
   @media (width >= 48rem) {
-    .conquistas-no-perfil {
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    .conquistas-no-perfil,
+    .colecao {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--espaco-4);
+    }
+
+    .raridades {
+      gap: var(--espaco-3);
     }
   }
 
-  .conquista-no-perfil {
+  .obras-da-conquista {
     display: flex;
     flex-direction: column;
     gap: var(--espaco-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .obras-da-conquista li {
+    display: flex;
     align-items: center;
-    padding: var(--espaco-6) var(--espaco-4) var(--espaco-6);
-    border-radius: 16px;
-    background: var(--color-superficie);
-    text-align: center;
+    gap: var(--espaco-2);
   }
 
-  .conquista-no-perfil-barra {
-    width: 100%;
-    max-width: 140px;
-    height: 6px;
-    overflow: hidden;
-    border-radius: 3px;
-    background: var(--color-borda);
+  .obras-da-conquista-icone {
+    display: flex;
+    flex: none;
   }
 
-  .conquista-no-perfil-barra > span {
-    display: block;
-    height: 100%;
-    border-radius: 3px;
-    background: var(--cor-da-placa);
-  }
-
-  /* A placa pequena, no aviso de XP. */
-  .placa[data-pequena] {
-    width: 40px;
-    height: 48px;
-  }
-
-  .placa[data-pequena] .placa-quadro {
-    width: 40px;
-    height: 40px;
-    margin-bottom: var(--espaco-1);
-    border-width: 2px;
-    border-radius: 10px;
-  }
-
-  .placa[data-pequena][data-desbloqueada] .placa-quadro {
-    box-shadow: 0 3px 0 var(--tom-escuro-da-placa);
-  }
-
-  .placa[data-pequena][data-desbloqueada][data-cor="multiverso"] .placa-quadro {
-    box-shadow:
-      0 2px 0 var(--color-filme),
-      0 4px 0 var(--color-serie),
-      0 6px 0 var(--color-jogo),
-      0 8px 0 var(--color-livro);
+  .janela-de-criar h2:focus-visible {
+    border-radius: 4px;
+    outline: 2px solid var(--color-jogo);
+    outline-offset: 4px;
   }
 
   /* A confirmação de desmarcar usa a folha do celular; no computador, vira uma caixa no meio.
@@ -3595,8 +3593,9 @@ body {
     opacity: 0;
   }
 
-  /* A cor do anel: a da tela de Quests ou a da conquista (Comemoracao.tsx). */
+  /* A cor do desenho e do anel: a da tela de Quests. */
   .comemoracao-premio-desenho {
+    color: var(--color-livro);
     position: relative;
     display: flex;
     align-items: center;

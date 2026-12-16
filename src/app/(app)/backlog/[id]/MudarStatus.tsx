@@ -1,11 +1,10 @@
 "use client";
 
 import { useId, useRef, useState, useTransition } from "react";
-import { nomeDoStatus, rotuloDaMudanca, statusPossiveis, type StatusDoItem } from "@/domain/backlog/status";
+import { nomeDoStatus, rotuloDaMudanca, statusPossiveis } from "@/domain/backlog/status";
 import { mudarStatusDoItem } from "@/lib/backlog/acoes";
 import { gravarNaFicha } from "@/lib/backlog/gravacoes";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
-import type { Midia } from "@/lib/busca/resultado";
 import { perguntaDeDesmarcar } from "@/lib/progressao/tela";
 import type { QuestCompletada } from "@/lib/quests/tela";
 import type { MetaCompletada } from "@/lib/quests/tela-das-metas";
@@ -21,13 +20,6 @@ type Props = {
   /** No app, a Server Action; nos testes, de mentira. */
   mudar?: typeof mudarStatusDoItem;
 };
-
-const ABANDONADO: Record<Midia, string> = { filme: "Filme abandonado", serie: "Série abandonada", livro: "Livro abandonado", jogo: "Jogo abandonado" };
-
-/** O título da comemoração quando a mudança dá XP, como a primeira vez que a pessoa abandona um item. */
-function tituloDaMudanca(para: StatusDoItem, midia: Midia): string {
-  return para === "abandonado" ? ABANDONADO[midia] : nomeDoStatus(para, midia);
-}
 
 /**
  * A lista de status da página do item (QL-04): só as transições da tabela das regras do
@@ -66,7 +58,7 @@ export function MudarStatus({ item, questsDesfeitas = [], metaDesfeita = null, m
         botao.current?.focus();
         setAviso(`Status mudado para ${nomeDoStatus(para, item.midia)}.`);
         if (para === "concluido") mostrarConclusao(resposta.xp);
-        else if (resposta.xp) mostrarMudanca(resposta.xp, { midia: item.midia, titulo: tituloDaMudanca(para, item.midia) });
+        else if (resposta.xp) mostrarMudanca(resposta.xp, { midia: item.midia, titulo: nomeDoStatus(para, item.midia) });
         return true;
       });
     });

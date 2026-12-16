@@ -13,8 +13,8 @@ export async function fusoDaConta(supabase: Cliente): Promise<string> {
 }
 
 /**
- * Guarda o fuso na conta de quem entrou, só quando ele mudou: gravar faz o banco recontar as
- * conquistas no fuso novo (o Maratonista conta dias). false se o banco recusou.
+ * Guarda o fuso na conta de quem entrou, só quando ele mudou. O passado não muda: cada
+ * sessão guarda o dia em que foi registrada. false se o banco recusou.
  */
 export async function gravarFusoDaConta(supabase: Cliente, fuso: string): Promise<boolean> {
   const { data, error } = await supabase.from("contas").select("fuso").maybeSingle();

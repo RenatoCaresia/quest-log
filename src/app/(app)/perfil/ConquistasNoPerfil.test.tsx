@@ -1,70 +1,108 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import { CONQUISTAS } from "@/domain/conquistas/conquistas";
-import type { ConquistaNoPerfil } from "@/lib/conquistas/tela";
+import userEvent from "@testing-library/user-event";
+import type { ComponentProps } from "react";
+import { describe, expect, it, vi } from "vitest";
+import type { ConquistaNaTela } from "@/lib/conquistas/tela";
 import { ConquistasNoPerfil } from "./ConquistasNoPerfil";
 
-// Critério "Desbloqueadas e trancadas" de docs/features/ql-06-conquistas.feature.
-const CONQUISTAS_DA_ANA: ConquistaNoPerfil[] = CONQUISTAS.map((conquista) =>
-  conquista === "primeiro-passo"
-    ? { conquista, data: "3 de dezembro", placar: null }
-    : { conquista, data: null, placar: conquista === "cinefilo-1" ? { atual: 4, meta: 10 } : { atual: 0, meta: 1 } },
-);
+vi.mock("next/link", () => ({
+  default: ({ href, children, ...resto }: ComponentProps<"a"> & { href: string }) => (
+    <a href={href} {...resto}>
+      {children}
+    </a>
+  ),
+}));
 
-function cartao(nome: string) {
-  return within(screen.getByRole("heading", { name: nome, level: 3 }).closest("li")!);
-}
+// Inventada, como tudo o que é teste das conquistas.
+const DOIS_FAROIS: ConquistaNaTela = {
+  id: "d-1",
+  nome: "Dois Faróis",
+  frase: "Um de zinco, um de sal.",
+  raridade: "incomum",
+  xp: "+1.000 XP",
+  data: "3 de março",
+  obras: [
+    { midia: "filme", titulo: "Farol de Zinco" },
+    { midia: "livro", titulo: "Farol de Sal" },
+  ],
+};
 
+const desenhar = () => render(<ConquistasNoPerfil quantas={1} porRaridade={{ incomum: 1, rara: 0, epica: 0, lendaria: 0 }} maisRecente={DOIS_FAROIS} />);
+const abrirODetalhe = async () => {
+  await userEvent.click(screen.getByRole("button", { name: /Dois Faróis/ }));
+  return screen.getByRole("dialog", { name: "Dois Faróis" });
+};
+
+// O cenário "Depois da primeira descoberta" de docs/features/ql-06-conquistas.feature.
 describe("ConquistasNoPerfil", () => {
-  it("conquistasNoPerfil_DezConquistas_NaOrdemComQuantasJaDesbloqueou", () => {
+  it("conquistasNoPerfil_UmaDescoberta_AQuantidadeEOVerTodas", () => {
     // Act
-    render(<ConquistasNoPerfil conquistas={CONQUISTAS_DA_ANA} />);
+    desenhar();
 
     // Assert
-    const lista = screen.getByRole("list");
-    expect(within(lista).getAllByRole("heading", { level: 3 }).map((titulo) => titulo.textContent)).toEqual([
-      "Primeiro Passo",
-      "Maratonista",
-      "Cinéfilo I",
-      "Seriador I",
-      "Leitor I",
-      "Zerador I",
-      "Multiverso",
-      "Crítico",
-      "Missão Cumprida",
-      "Desapego",
-    ]);
-    expect(screen.getByRole("region", { name: "Conquistas" })).toHaveTextContent("1 de 10 desbloqueadas");
+    const secao = screen.getByRole("region", { name: "Conquistas" });
+    expect(within(secao).getByText("1 descoberta")).toBeInTheDocument();
+    expect(within(secao).getByRole("link", { name: "Ver todas as conquistas que você descobriu" })).toHaveAttribute("href", "/perfil/conquistas");
   });
 
-  it("conquistasNoPerfil_Desbloqueada_ADataComODesbloqueadaParaOLeitorDeTela", () => {
+  it("conquistasNoPerfil_UmaIncomum_AsQuatroRaridadesNaOrdemCadaUmaComOFiltro", () => {
     // Act
-    render(<ConquistasNoPerfil conquistas={CONQUISTAS_DA_ANA} />);
+    desenhar();
 
     // Assert
-    const primeiroPasso = cartao("Primeiro Passo");
-    expect(primeiroPasso.getByText("Concluir o primeiro item")).toBeVisible();
-    expect(primeiroPasso.getByText("3 de dezembro").closest("p")).toHaveTextContent("Desbloqueada em 3 de dezembro");
+    const raridades = within(screen.getByRole("list", { name: "Por raridade" })).getAllByRole("link");
+    expect(raridades.map((raridade) => raridade.textContent)).toEqual(["1 Incomum", "0 Rara", "0 Épica", "0 Lendária"]);
+    expect(raridades.map((raridade) => raridade.getAttribute("href"))).toEqual(
+      ["incomum", "rara", "epica", "lendaria"].map((raridade) => `/perfil/conquistas?raridade=${raridade}`),
+    );
   });
 
-  it("conquistasNoPerfil_Trancada_ARegraEOPlacar", () => {
+  it("conquistasNoPerfil_AMaisRecente_ONomeARaridadeEOXp", () => {
     // Act
-    render(<ConquistasNoPerfil conquistas={CONQUISTAS_DA_ANA} />);
-
-    // Assert: os olhos veem "4 / 10"; o leitor de tela ouve "Trancada, 4 de 10"
-    const cinefilo = cartao("Cinéfilo I");
-    expect(cinefilo.getByText("Concluir 10 filmes")).toBeVisible();
-    expect(cinefilo.getByText("4 / 10")).toHaveAttribute("aria-hidden", "true");
-    expect(cinefilo.getByText("Trancada, 4 de 10")).toHaveClass("sr-only");
-  });
-
-  it("conquistasNoPerfil_MissaoCumprida_TrancadaComARegraDasSideQuests", () => {
-    // Act
-    render(<ConquistasNoPerfil conquistas={CONQUISTAS_DA_ANA} />);
+    desenhar();
 
     // Assert
-    const missao = cartao("Missão Cumprida");
-    expect(missao.getByText("Completar a primeira side quest")).toBeVisible();
-    expect(missao.getByText("Trancada, 0 de 1")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Mais recente Dois Faróis Incomum · 3 de março +1.000 XP" })).toBeInTheDocument();
+  });
+});
+
+// O cenário "Rever uma descoberta".
+describe("o detalhe de uma conquista", () => {
+  it("detalhe_Aberto_AFraseADataOXpEAsObras", async () => {
+    // Arrange
+    desenhar();
+
+    // Act
+    const detalhe = await abrirODetalhe();
+
+    // Assert
+    expect(within(detalhe).getByText("Um de zinco, um de sal.")).toBeInTheDocument();
+    expect(within(detalhe).getByText("Incomum · +1.000 XP")).toBeInTheDocument();
+    expect(within(detalhe).getByText("Descoberta em 3 de março")).toBeInTheDocument();
+    expect(within(detalhe).getByRole("heading", { name: "As obras que você concluiu" })).toBeInTheDocument();
+    expect(within(detalhe).getAllByRole("listitem").map((obra) => obra.textContent)).toEqual(["Farol de Zinco Filme", "Farol de Sal Livro"]);
+  });
+
+  it("detalhe_Aberto_OFocoComecaNoNome", async () => {
+    // Arrange
+    desenhar();
+
+    // Act
+    const detalhe = await abrirODetalhe();
+
+    // Assert: uma lista comprida de obras abre do alto, e não no Fechar
+    expect(within(detalhe).getByRole("heading", { name: "Dois Faróis" })).toHaveFocus();
+  });
+
+  it("detalhe_Fechar_SaiDaTela", async () => {
+    // Arrange
+    desenhar();
+    const detalhe = await abrirODetalhe();
+
+    // Act
+    await userEvent.click(within(detalhe).getByRole("button", { name: "Fechar" }));
+
+    // Assert
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });

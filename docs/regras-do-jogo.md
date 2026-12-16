@@ -11,7 +11,7 @@ Esta é a fonte da verdade das regras de gamificação. Os valores abaixo foram 
 | Concluir um livro | 1.500 |
 | Concluir um jogo | 2.000 |
 | Dar nota a um item concluído | 200 |
-| Desbloquear uma conquista | 500 |
+| Descobrir uma conquista | De 500 a 5.000, [conforme a raridade](#conquistas-secretas) |
 | Completar uma side quest ou meta | Metade do XP base dos itens pedidos |
 | Abandonar ou pausar um item | 0, sem penalidade |
 | Adicionar um item ao backlog | 0 |
@@ -90,36 +90,9 @@ Os títulos abaixo são provisórios (ver "Para revisar depois").
 | 10 a 19 | Veterano |
 | 20 ou mais | Lenda |
 
-## Conquistas
-
-| Conquista | Regra |
-| --- | --- |
-| Primeiro Passo | Concluir o primeiro item |
-| Maratonista | Concluir 3 itens em 7 dias corridos |
-| Cinéfilo I | Concluir 10 filmes |
-| Seriador I | Concluir 5 séries |
-| Leitor I | Concluir 5 livros |
-| Zerador I | Concluir 5 jogos |
-| Multiverso | Ter ao menos 1 filme, 1 série, 1 livro e 1 jogo concluídos |
-| Crítico | Avaliar 10 itens |
-| Missão Cumprida | Completar a primeira side quest |
-| Desapego | Abandonar um item pela primeira vez |
-
-Cada conquista é desbloqueada uma única vez, com data. As regras dependem de conclusões, notas e quests, nunca de XP, para uma conquista não disparar outra em cadeia.
-
-- **Maratonista** usa uma janela móvel: 3 conclusões em quaisquer 7 dias corridos, contando o dia da conclusão. Entre a primeira e a terceira conclusão cabem no máximo 6 dias (ex.: dias 1, 4 e 7 valem; dias 1, 4 e 8 não). Os dias seguem o fuso do usuário. Decidido em 2026-12-01.
-- **Conquista desbloqueada fica para sempre**, com a data e os 500 XP, mesmo que a regra deixe de ser cumprida: desmarcar a conclusão ou tirar o item do backlog não a tranca de novo nem estorna o XP. Como cada conquista só é desbloqueada uma vez, isso não deixa acumular XP. Decidido em 2026-12-10.
-- **As contagens seguem o estado atual**, como o XP: o Cinéfilo I, o Seriador I, o Leitor I, o Zerador I e o Multiverso contam os itens concluídos agora, e o Crítico, os itens com nota agora. Um item concluído, desmarcado e concluído de novo conta uma vez. O Maratonista olha a data da conclusão atual de cada item, e itens diferentes. Decidido em 2026-12-10.
-- **Uma ação pode desbloquear mais de uma conquista** (o 10º filme que também é a 3ª conclusão da semana): cada uma dá os seus 500 XP.
-- **Retroativas:** quem já cumpria regras antes de as conquistas existirem ganha essas conquistas ao entrar, com os 500 XP de cada uma. A data é a do dia em que a regra foi cumprida, calculada pelas datas dos itens de agora (ex.: a do 10º filme concluído). Decidido em 2026-12-10.
-- **O aviso das retroativas:** o Início mostra, uma vez só, "Você já tinha N conquistas", com o XP que elas deram ("+1.000 XP"), as placas numa fileira e "Ver no Perfil". Ele conta como visto quando aparece: na visita seguinte, some. Decidido em 2026-12-10.
-- **O fuso de quem usa** fica guardado na conta: o app grava o do navegador quando a pessoa entra e quando ele muda. Até gravar, e nas conquistas retroativas, vale America/Sao_Paulo. Os prazos das side quests e das metas usam o mesmo fuso. Decidido em 2026-12-10.
-- **O placar de uma conquista trancada** (ex.: "4 / 10" no Cinéfilo I) conta o mesmo que a regra, pelo estado atual, e para na meta. O do Maratonista conta as conclusões de hoje e dos 6 dias antes, no fuso de quem usa: "2 / 3" quer dizer que mais uma conclusão nesses dias dá a conquista. Decidido em 2026-12-10.
-- **Missão Cumprida:** a regra entra com as outras conquistas (QL-06), mas ela só pode ser desbloqueada quando as side quests existirem (QL-07). Até lá, aparece trancada. Decidido em 2026-12-10.
-
 ## Conquistas secretas
 
-Aprovadas pelo Renato em 2026-12-16 ([cenários](features/ql-06-conquistas.feature)). Valem a partir da troca, na Sprint 7; até lá, vale a seção acima, que sai no mesmo PR. O catálogo é privado e fica fora deste repositório.
+Aprovadas pelo Renato em 2026-12-16 ([cenários](features/ql-06-conquistas.feature)). O catálogo é privado e fica fora deste repositório, que é público: aqui entram só as regras gerais.
 
 | Raridade | XP |
 | --- | --- |
@@ -136,7 +109,8 @@ Aprovadas pelo Renato em 2026-12-16 ([cenários](features/ql-06-conquistas.featu
 - **Uma temporada termina** quando o progresso passa do último episódio dela ou quando a série é concluída.
 - **Uma conquista não desbloqueia outra:** nenhuma depende de XP, de nível ou de outra conquista.
 - **Várias na mesma ação:** a mais rara conduz a apresentação; no empate, a de maior XP e, depois, a ordem do catálogo.
-- **As dez conquistas antigas** deixam de ser dadas e de aparecer. O histórico e o XP delas ficam.
+- **O fuso de quem usa** fica guardado na conta: o app grava o do navegador quando a pessoa entra e quando ele muda. Até gravar, vale America/Sao_Paulo. Os prazos das side quests e das metas usam o mesmo fuso. Decidido em 2026-12-10.
+- **As dez conquistas antigas**, de 2026-12-10, não são mais dadas nem aparecem. O histórico e os 500 XP de cada uma ficam com quem as tinha. As regras delas estão no histórico do Git deste arquivo.
 
 ## Side quests
 
@@ -155,7 +129,6 @@ Aprovadas pelo Renato em 2026-12-16 ([cenários](features/ql-06-conquistas.featu
 - **Desistir:** dá para desistir de uma quest ativa. Ela sai da lista, sem XP, e libera a vaga. As completadas e as que falharam não têm "Desistir". Decidido em 2026-12-10.
 - **O limite de 3 vale para criar:** uma quest completada que volta a ficar ativa (um item desmarcado) continua lá, mesmo passando de 3; até ficar com menos de 3, não dá para criar outra. Decidido em 2026-12-10.
 - **A tela de Quests** mostra as ativas em cima, do prazo mais perto para o mais longe, e embaixo todas as completadas e as que falharam, da mais recente para a mais antiga. Decidido em 2026-12-10.
-- **Missão Cumprida** vem da primeira side quest completada; completar uma meta não conta. Ela fica mesmo que a quest seja desfeita depois, como toda conquista.
 
 ## Metas anuais
 

@@ -23,35 +23,32 @@ describe("planoDaComemoracao", () => {
     expect(plano).toEqual({ antes: 3700, depois: 4200, acao: 500, premios: [] });
   });
 
-  it("planoDaComemoracao_ComTudo_QuestsMetasEConquistasNaOrdemCadaUmaComOSeuXp", () => {
-    // Arrange: 500 do filme, 250 da quest, 1.500 da meta e 500 de cada conquista
+  it("planoDaComemoracao_ComTudo_QuestsEMetasNaOrdemCadaUmaComOSeuXp", () => {
+    // Arrange: 500 do filme, 250 da quest e 1.500 da meta
     const mudanca = {
       antes: 0,
-      depois: 3250,
-      conquistas: ["missao-cumprida", "primeiro-passo"] as const,
+      depois: 2250,
       quests: [{ titulo: "Concluir 1 filme em 7 dias", xp: 250 }],
       metas: [{ titulo: "Assistir 6 filmes", xp: 1500 }],
     };
 
     // Act
-    const plano = planoDaComemoracao({ ...mudanca, conquistas: [...mudanca.conquistas] });
+    const plano = planoDaComemoracao(mudanca);
 
-    // Assert: as conquistas saem na ordem das regras, e não na que chegaram
+    // Assert
     expect(plano?.acao).toBe(500);
     expect(plano?.premios).toEqual([
-      { rotulo: "Quest completada", nome: "Concluir 1 filme em 7 dias", xp: 250, conquista: null },
-      { rotulo: "Meta completada", nome: "Assistir 6 filmes", xp: 1500, conquista: null },
-      { rotulo: "Conquista desbloqueada", nome: "Primeiro Passo", xp: 500, conquista: "primeiro-passo" },
-      { rotulo: "Conquista desbloqueada", nome: "Missão Cumprida", xp: 500, conquista: "missao-cumprida" },
+      { rotulo: "Quest completada", nome: "Concluir 1 filme em 7 dias", xp: 250 },
+      { rotulo: "Meta completada", nome: "Assistir 6 filmes", xp: 1500 },
     ]);
   });
 
-  it("planoDaComemoracao_SoUmaConquista_SemXpDaAcao", () => {
+  it("planoDaComemoracao_SoOPremio_SemXpDaAcao", () => {
     // Act
-    const plano = planoDaComemoracao({ antes: 1000, depois: 1500, conquistas: ["maratonista"] });
+    const plano = planoDaComemoracao({ antes: 1000, depois: 1500, quests: [{ titulo: "Concluir 1 filme em 7 dias", xp: 500 }] });
 
     // Assert
-    expect(plano).toMatchObject({ acao: 0, premios: [{ nome: "Maratonista", xp: 500 }] });
+    expect(plano).toMatchObject({ acao: 0, premios: [{ nome: "Concluir 1 filme em 7 dias", xp: 500 }] });
   });
 });
 
