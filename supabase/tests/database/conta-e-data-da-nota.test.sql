@@ -134,7 +134,7 @@ insert into public.conquistas (usuario_id, conquista, desbloqueada_em) values
   ('a0a0a0a0-0000-4000-8000-00000000000a', 'critico', '2026-11-11 12:00Z'),
   ('b0b0b0b0-0000-4000-8000-00000000000b', 'desapego', '2026-11-11 12:00Z');
 select pg_temp.entrar_como('bruno@teste.quest');
-select results_eq($$select conquista from public.conquistas$$, $$values ('desapego'::text)$$, 'cada um vê só o próprio registro');
+select throws_ok($$select * from public.conquistas$$, '42501', null, 'nem quem entrou lê as antigas: o app não as mostra mais (QL-06)');
 reset role;
 
 delete from auth.users where id = 'b0b0b0b0-0000-4000-8000-00000000000b';

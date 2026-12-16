@@ -4,7 +4,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(29);
+select plan(30);
 
 insert into auth.users (id, email) values
   ('a0a0a0a0-0000-4000-8000-00000000000a', 'ana@teste.quest'),
@@ -146,7 +146,7 @@ select is(
   'e é o último a rodar'
 );
 
--- ---------- O registro antigo só se lê ----------
+-- ---------- O registro antigo fica guardado, e só o banco o vê ----------
 
 select pg_temp.entrar_como('carla@teste.quest');
 select throws_ok(
@@ -155,6 +155,7 @@ select throws_ok(
 );
 select throws_ok($$update public.conquistas set desbloqueada_em = now()$$, '42501', null, 'nem muda uma');
 select throws_ok($$delete from public.conquistas$$, '42501', null, 'nem apaga uma');
+select throws_ok($$select conquista from public.conquistas$$, '42501', null, 'nem lê as próprias');
 reset role;
 delete from auth.users where id = 'c0c0c0c0-0000-4000-8000-00000000000c';
 select is(pg_temp.antigas_de('c0c0c0c0-0000-4000-8000-00000000000c'), '', 'apagar a conta leva o registro junto');
