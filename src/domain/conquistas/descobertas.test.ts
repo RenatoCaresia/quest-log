@@ -27,4 +27,35 @@ describe("daMaisRecente", () => {
     // Assert
     expect(ids(ordenadas)).toEqual(["dezembro", "agosto", "marco"]);
   });
+
+  // Uma ação pode descobrir várias, e todas ficam com o mesmo instante. A ordem é a da cena: "a mais
+  // rara conduz" e, na mesma raridade, a de maior XP.
+  it.each<[string, Partial<DescobertaNaColecao>, Partial<DescobertaNaColecao>]>([
+    ["ALendariaAntesDaEpica", { raridade: "lendaria", xp: 5000 }, { raridade: "epica", xp: 2500 }],
+    ["AEpicaAntesDaRara", { raridade: "epica", xp: 2500 }, { raridade: "rara", xp: 1500 }],
+    ["ARaraAntesDaIncomum", { raridade: "rara", xp: 1500 }, { raridade: "incomum", xp: 1000 }],
+    ["NaMesmaRaridade_ADeMaiorXp", { raridade: "incomum", xp: 1000 }, { raridade: "incomum", xp: 500 }],
+  ])("daMaisRecente_NoMesmoInstante_%s", (_caso, primeira, segunda) => {
+    // Arrange
+    const em = "2026-08-12T15:00:00+00:00";
+    const descobertas = [descoberta("a-segunda", em, segunda), descoberta("b-primeira", em, primeira)];
+
+    // Act
+    const ordenadas = daMaisRecente(descobertas);
+
+    // Assert
+    expect(ids(ordenadas)).toEqual(["b-primeira", "a-segunda"]);
+  });
+
+  it("daMaisRecente_TudoIgual_SempreNaMesmaOrdem", () => {
+    // Arrange
+    const em = "2026-08-12T15:00:00+00:00";
+    const [a, b] = [descoberta("a", em), descoberta("b", em)];
+
+    // Act
+    const ordens = [daMaisRecente([a, b]), daMaisRecente([b, a])].map(ids);
+
+    // Assert: o banco pode devolver as duas em qualquer ordem
+    expect(ordens).toEqual([["a", "b"], ["a", "b"]]);
+  });
 });
