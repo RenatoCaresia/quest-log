@@ -1,0 +1,435 @@
+{
+  "numFound": 153,
+  "start": 0,
+  "numFoundExact": true,
+  "num_found": 153,
+  "documentation_url": "https://openlibrary.org/dev/docs/api/search",
+  "q": "o problema dos três corpos",
+  "offset": null,
+  "docs": [
+    {
+      "author_name": [
+        "刘慈欣"
+      ],
+      "cover_i": 9157544,
+      "first_publish_year": 2008,
+      "key": "/works/OL17267881W",
+      "number_of_pages_median": 416,
+      "title": "三体",
+      "ratings_average": 3.9409091,
+      "ratings_count": 220,
+      "editions": {
+        "numFound": 46,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL62675112M",
+            "title": "O Problema dos Três Corpos",
+            "language": [
+              "por"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "author_name": [
+        "Edgar Paiva Nunes Cravo"
+      ],
+      "first_publish_year": 1991,
+      "key": "/works/OL46651816W",
+      "number_of_pages_median": 173,
+      "title": "Utilização da função de onda de Faddeev para o tratamento do problema coulombiano de três corpos",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL63304667M",
+            "title": "Utilização da função de onda de Faddeev para o tratamento do problema coulombiano de três corpos",
+            "language": [
+              "por"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "cover_i": 7878285,
+      "first_publish_year": 2016,
+      "key": "/works/OL17590248W",
+      "number_of_pages_median": 40,
+      "title": "O Caráter do Homem Reto",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL26193465M",
+            "title": "O Caráter do Homem Reto",
+            "language": [
+              "por"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "cover_i": 7888271,
+      "first_publish_year": 2016,
+      "key": "/works/OL17602785W",
+      "number_of_pages_median": 36,
+      "title": "O Engano do Coração",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL26206488M",
+            "title": "O Engano do Coração",
+            "language": [
+              "por"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "cover_i": 7840485,
+      "first_publish_year": 2016,
+      "key": "/works/OL17569461W",
+      "number_of_pages_median": 42,
+      "title": "O Deleite Espiritual dos Santos",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL26160110M",
+            "title": "O Deleite Espiritual dos Santos",
+            "language": [
+              "por"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "cover_i": 7438017,
+      "first_publish_year": 2016,
+      "key": "/works/OL17360186W",
+      "number_of_pages_median": 228,
+      "title": "Tudo Sobre o Significado e o Efeito do Evangelho",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL25938059M",
+            "title": "Tudo Sobre o Significado e o Efeito do Evangelho",
+            "language": [
+              "por"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "cover_i": 7437823,
+      "first_publish_year": 2016,
+      "key": "/works/OL17359947W",
+      "number_of_pages_median": 70,
+      "title": "O Cumprimento Total das Predições Minuciosas do 11º Capítulo de Daniel",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL25937817M",
+            "title": "O Cumprimento Total das Predições Minuciosas do 11º Capítulo de Daniel",
+            "language": [
+              "por"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "author_name": [
+        "Silvio Dutra"
+      ],
+      "cover_i": 7437070,
+      "first_publish_year": 2016,
+      "key": "/works/OL17359195W",
+      "number_of_pages_median": 147,
+      "title": "A Força que Vem do Altíssimo",
+      "editions": {
+        "numFound": 2,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL25937057M",
+            "title": "A Força que Vem do Altíssimo",
+            "language": [
+              "por"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "author_name": [
+        "Marlucy Alves Paraíso"
+      ],
+      "cover_i": 8612588,
+      "first_publish_year": 2019,
+      "key": "/works/OL19823044W",
+      "title": "Uma vida de professora que forma professoras/es e trabalha para o alargamento do possível no currículo",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL27013759M",
+            "title": "Uma vida de professora que forma professoras/es e trabalha para o alargamento do possível no currículo",
+            "language": [
+              "por"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "cover_i": 6998951,
+      "first_publish_year": 2001,
+      "key": "/works/OL16420052W",
+      "title": "Uma luz no fim do túnel",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL25154794M",
+            "title": "Uma luz no fim do túnel"
+          }
+        ]
+      }
+    },
+    {
+      "cover_i": 7438050,
+      "first_publish_year": 2015,
+      "key": "/works/OL17360210W",
+      "number_of_pages_median": 318,
+      "title": "Atos dos Apóstolos",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL25938083M",
+            "title": "Atos dos Apóstolos",
+            "language": [
+              "por"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "cover_i": 7438042,
+      "first_publish_year": 2016,
+      "key": "/works/OL17360201W",
+      "number_of_pages_median": 72,
+      "title": "Abrindo o Coração",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL25938074M",
+            "title": "Abrindo o Coração",
+            "language": [
+              "por"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "cover_i": 7912223,
+      "first_publish_year": 2017,
+      "key": "/works/OL17639811W",
+      "number_of_pages_median": 56,
+      "title": "O Bom Praticante",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL26245393M",
+            "title": "O Bom Praticante",
+            "language": [
+              "por"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "cover_i": 7438039,
+      "first_publish_year": 2016,
+      "key": "/works/OL17360198W",
+      "number_of_pages_median": 95,
+      "title": "Vitória Sobre o Desânimo",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL25938071M",
+            "title": "Vitória Sobre o Desânimo",
+            "language": [
+              "por"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "cover_i": 7437261,
+      "first_publish_year": 2016,
+      "key": "/works/OL17359371W",
+      "number_of_pages_median": 78,
+      "title": "A Mortificação Contínua do Pecado",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL25937229M",
+            "title": "A Mortificação Contínua do Pecado",
+            "language": [
+              "por"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "author_name": [
+        "Silvio Dutra"
+      ],
+      "cover_i": 7438061,
+      "first_publish_year": 2015,
+      "key": "/works/OL17360216W",
+      "number_of_pages_median": 146,
+      "title": "Crucificar o Ego para Viver",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL25938092M",
+            "title": "Crucificar o Ego para Viver",
+            "language": [
+              "por"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "cover_i": 7437824,
+      "first_publish_year": 2016,
+      "key": "/works/OL17359948W",
+      "number_of_pages_median": 162,
+      "title": "O Fogo Purificador da Provação",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL25937818M",
+            "title": "O Fogo Purificador da Provação",
+            "language": [
+              "por"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "cover_i": 7437826,
+      "first_publish_year": 2016,
+      "key": "/works/OL17359950W",
+      "number_of_pages_median": 70,
+      "title": "O Poder Real da Consolação",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL25937820M",
+            "title": "O Poder Real da Consolação"
+          }
+        ]
+      }
+    },
+    {
+      "cover_i": 7437772,
+      "first_publish_year": 2016,
+      "key": "/works/OL17359861W",
+      "number_of_pages_median": 329,
+      "title": "Jonathan Edwards e o Amor",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL25937723M",
+            "title": "Jonathan Edwards e o Amor",
+            "language": [
+              "por"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "cover_i": 8311508,
+      "first_publish_year": 2018,
+      "key": "/works/OL18139179W",
+      "title": "Desenhos Astrais. O Ciclo da Serpente.",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL26620649M",
+            "title": "Desenhos Astrais. O Ciclo da Serpente."
+          }
+        ]
+      }
+    }
+  ]
+}

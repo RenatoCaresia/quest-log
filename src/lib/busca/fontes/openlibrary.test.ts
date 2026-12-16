@@ -5,6 +5,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import buscaVazia from "../../../../tests/fixtures/openlibrary/busca-vazia.json";
 import livrosGrandeSertao from "../../../../tests/fixtures/openlibrary/livros-grande-sertao.json";
 import livrosDuna from "../../../../tests/fixtures/openlibrary/livros-duna.json";
+import livrosTresCorpos from "../../../../tests/fixtures/openlibrary/livros-tres-corpos.json";
 import { converterLivrosDaOpenLibrary, fonteDeLivrosDaOpenLibrary } from "./openlibrary";
 
 // O MSW responde no lugar da Open Library: nenhum teste chama a API real.
@@ -122,6 +123,24 @@ describe("converterLivrosDaOpenLibrary, respostas reais", () => {
     // (o autor vem da Open Library com os acentos decompostos, por isso o normalize)
     expect(primeiro).toMatchObject({ id: "ol-OL1756937W", titulo: "Grande sertão" });
     expect(primeiro?.autoria?.normalize("NFC")).toBe("João Guimarães Rosa");
+  });
+});
+
+// A regra "o livro aparece com o título em português, quando há uma edição" (QL-02, 16/12/2026).
+describe("converterLivrosDaOpenLibrary, o título em português", () => {
+  it("converterLivrosDaOpenLibrary_ObraEmChinesComEdicaoEmPortugues_TituloEmPortuguesEOOriginal", () => {
+    // Arrange: a resposta real, em que a obra se chama "三体"
+    const resposta = livrosTresCorpos;
+
+    // Act
+    const [primeiro] = converterLivrosDaOpenLibrary(resposta, "o problema dos três corpos");
+
+    // Assert
+    expect(primeiro).toMatchObject({
+      id: "ol-OL17267881W",
+      titulo: "O Problema dos Três Corpos",
+      tituloOriginal: "三体",
+    });
   });
 });
 
