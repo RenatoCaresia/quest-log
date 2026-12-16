@@ -14,6 +14,14 @@ export function detalheDaCapa({ autoria, ano }: Pick<ResultadoDaBusca, "autoria"
   return [autoria, ano].filter((parte) => parte !== null).join(" · ");
 }
 
+/**
+ * O título original de um livro que aparece em português, na prévia e na ficha: "Título original:
+ * The Name of the Wind". Null quando é o mesmo.
+ */
+export function linhaDoTituloOriginal({ midia, tituloOriginal }: Pick<ResultadoDaBusca, "midia" | "tituloOriginal">): string | null {
+  return midia === "livro" && tituloOriginal ? `Título original: ${tituloOriginal}` : null;
+}
+
 /** As mídias por extenso, para os avisos: "filmes e séries", "jogos". */
 export function midiasPorExtenso(midias: readonly Midia[]): string {
   return new Intl.ListFormat("pt-BR", { type: "conjunction" }).format(midias.map((midia) => PLURAIS[midia]));
