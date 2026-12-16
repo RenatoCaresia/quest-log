@@ -49,6 +49,8 @@ export type Partitura = Musica & {
   barra: Trecho[];
   /** O nível que a barra mostra, a partir de cada instante. */
   niveis: { em: number; nivel: number }[];
+  /** Quantos prêmios já estavam na caixa quando a cena começou. */
+  premiosDeAntes: number;
   /** O "+500 XP" da ação, que sobe de zero; null quando a cena continua outra. */
   contar: Trecho | null;
   /** Quando a estrela se revela. */
@@ -60,7 +62,9 @@ export type Partitura = Musica & {
 const SUBIDA = 1.32;
 /** O XP da ação sobe neste trecho, e as quatro cores do eco se abrem logo depois, como em toda comemoração. */
 const CONTAR = { em: 0.2, fim: 0.82 };
-const FIM_DO_ECO = CONTAR.fim + 0.225;
+const ENTRE_AS_CORES = 0.075;
+const CORES = 4;
+const FIM_DO_ECO = CONTAR.fim + (CORES - 1) * ENTRE_AS_CORES;
 
 /** A nota de cada nível do meio do caminho; depois da quarta, recomeça. */
 const DEGRAUS = ["Bb4", "C5", "D5", "F5"];
@@ -73,7 +77,7 @@ export function montarPartitura({ antes, acao, premios, descobertas, continuaDe 
   const semConquistas = antes + acao + soma(premios);
   const depois = semConquistas + soma(descobertas.map(({ xp }) => xp));
   const ultimoNivel = calcularNivel(depois);
-  const p: Partitura = { momentos: [], barra: [], niveis: [{ em: 0, nivel: calcularNivel(antes) }], contar: null, auge: 0, fim: 0, notas: [], encaixes: [], puxadas: [] };
+  const p: Partitura = { momentos: [], barra: [], niveis: [{ em: 0, nivel: calcularNivel(antes) }], premiosDeAntes: continuaDe ?? 0, contar: null, auge: 0, fim: 0, notas: [], encaixes: [], puxadas: [] };
   let t = 0.12;
   let xp = antes;
   /** O tema do nível termina na conquista, sem nada entre os dois: os dois são uma frase só. */
@@ -116,8 +120,7 @@ export function montarPartitura({ antes, acao, premios, descobertas, continuaDe 
 
   if (acao > 0 && continuaDe === undefined) {
     p.momentos.push({ em: 0, tipo: "carimbo" }, { em: CONTAR.fim, tipo: "eco" });
-    p.notas.push(...FRASES.carimbo, ...FRASES.eco.map((nota, i) => ({ ...nota, em: CONTAR.fim + i * 0.075 })));
-    p.encaixes.push({ em: 0, volume: 0.5 });
+    tocarAAcao(p, CONTAR.fim);
     p.contar = { ...CONTAR, de: 0, ate: acao };
     t = CONTAR.em;
   }
@@ -125,8 +128,7 @@ export function montarPartitura({ antes, acao, premios, descobertas, continuaDe 
   premios.forEach((premio, i) => {
     t = i === 0 && p.contar ? Math.max(t, FIM_DO_ECO) + 0.18 : t + 0.26;
     p.momentos.push({ em: t, tipo: "premio" });
-    p.notas.push(...aPartirDe(t, FRASES.premios[((continuaDe ?? 0) + i) % FRASES.premios.length]));
-    p.encaixes.push({ em: t, volume: 0.3 });
+    tocarOPremio(p, p.premiosDeAntes + i, t);
     encher(xp + premio, 0.42, i === premios.length - 1);
   });
 
@@ -137,13 +139,63 @@ export function montarPartitura({ antes, acao, premios, descobertas, continuaDe 
     // Na curta, a telinha abre um instante antes da primeira nota.
     if (!longa) t += 0.26;
   }
-  p.auge = DESCOBERTA[raridade](p, t, emendou);
+  p.auge = DESCOBERTA[raridade](p, t, emendou ? "emenda" : "inteira");
   // Sem um nível no caminho, o XP da conquista entra aos poucos e chega junto com a estrela.
   if (xp < depois) p.barra.push({ em: t, fim: p.auge, de: xp, ate: depois });
   p.momentos.push({ em: p.auge, tipo: "auge" });
   p.momentos.sort((a, b) => a.em - b.em);
   p.fim = p.auge + (raridade === "lendaria" ? 1.6 : 1.1);
   return p;
+}
+
+/** O que a caixa e a telinha mostram num instante. `acao` e `cores` só existem quando a cena conta o XP da ação. */
+export type Estado = { xp: number; nivel: number; premios: number; acao?: number; cores?: number };
+
+/** Onde tudo está num instante, em segundos: a tela pergunta a cada quadro, e um quadro perdido não perde nada. */
+export function estadoEm(p: Partitura, t: number): Estado {
+  const trecho = p.barra.findLast(({ em }) => em <= t);
+  const premios = p.premiosDeAntes + p.momentos.filter(({ tipo, em }) => tipo === "premio" && em <= t).length;
+  const estado = { xp: trecho ? valorEm(trecho, t) : p.barra[0].de, nivel: p.niveis.findLast(({ em }) => em <= t)!.nivel, premios };
+  if (!p.contar) return estado;
+  const cores = Math.floor((t - p.contar.fim) / ENTRE_AS_CORES + 1e-9) + 1;
+  return { ...estado, acao: valorEm(p.contar, t), cores: Math.min(CORES, Math.max(0, cores)) };
+}
+
+/** Rápido no começo e devagar no fim, como em toda comemoração (src/lib/animacao.ts). */
+function valorEm({ em, fim, de, ate }: Trecho, t: number): number {
+  const parte = Math.min(1, Math.max(0, (t - em) / (fim - em)));
+  return Math.round(de + (ate - de) * (1 - (1 - parte) ** 2.4));
+}
+
+/** Com a tela parada, o resultado já está lá: só a música, que conta o mesmo sem esperar as animações. */
+export function musicaParada({ acao, premios, descobertas, continuaDe }: CenaDaDescoberta): Musica & { fim: number } {
+  const p: Palco = { momentos: [], notas: [], encaixes: [], puxadas: [] };
+  let t = 0.06;
+  if (acao > 0 && continuaDe === undefined) {
+    tocarAAcao(p, 0.4);
+    t = 0.95;
+  }
+  for (const i of premios.keys()) {
+    tocarOPremio(p, (continuaDe ?? 0) + i, t);
+    t += 0.45;
+  }
+  const auge = DESCOBERTA[descobertas[0].raridade](p, t, "curta");
+  return { notas: p.notas, encaixes: p.encaixes, puxadas: p.puxadas, fim: auge + 1 };
+}
+
+/** Onde cada parte põe as suas notas e o que a estrela faz com elas. */
+type Palco = Musica & Pick<Partitura, "momentos">;
+
+/** O símbolo da mídia bate na caixa e, quando o XP chega, as quatro notas do eco. */
+function tocarAAcao(p: Palco, eco: number) {
+  p.notas.push(...FRASES.carimbo, ...FRASES.eco.map((nota, i) => ({ ...nota, em: eco + i * ENTRE_AS_CORES })));
+  p.encaixes.push({ em: 0, volume: 0.5 });
+}
+
+/** O par de notas de uma quest ou de uma meta, o mesmo de quando não há conquista. */
+function tocarOPremio(p: Palco, posicao: number, em: number) {
+  p.notas.push(...aPartirDe(em, FRASES.premios[posicao % FRASES.premios.length]));
+  p.encaixes.push({ em, volume: 0.3 });
 }
 
 /** Uma frase inteira, a partir de um instante. */
@@ -167,11 +219,17 @@ function motivo({ sobe, pouso, forca, em, passo, pousa, ate }: Motivo): NotaDaFr
 const SEGREDO: Motivo["sobe"] = ["Bb4", "F5", "A5"];
 
 /**
+ * Quanto da música tocar. Na emenda, o tema do nível acabou de soar e já vale como a primeira parte da
+ * Épica; com a tela parada, as duas maiores ficam só com o fim.
+ */
+type Versao = "inteira" | "emenda" | "curta";
+
+/**
  * A música de cada raridade (o protótipo aprovado pelo Renato em 16/12/2026), escrita aqui em mi
  * bemol, o tom da comemoração. Cada uma começa num instante e devolve o do auge, quando a estrela se
- * revela. `emendou`: o tema do nível acabou de tocar e já vale como a primeira parte.
+ * revela.
  */
-const DESCOBERTA: Record<Raridade, (p: Partitura, em: number, emendou: boolean) => number> = {
+const DESCOBERTA: Record<Raridade, (p: Palco, em: number, versao: Versao) => number> = {
   /** O motivo, uma vez, curto. */
   incomum(p, em) {
     const pousa = em + 0.42;
@@ -198,10 +256,10 @@ const DESCOBERTA: Record<Raridade, (p: Partitura, em: number, emendou: boolean) 
   },
 
   /** O motivo no quarto grau, a espera, e ele de novo, em casa. */
-  epica(p, em, emendou) {
+  epica(p, em, versao) {
     let t = em;
     p.momentos.push({ em: t, tipo: "pulso", forca: 0.4 });
-    if (!emendou) {
+    if (versao === "inteira") {
       p.notas.push(
         ...acorde(["Ab2", "Eb3", "G3", "C4"], 0.42, t, t + 1),
         ...motivo({ sobe: ["Eb4", "Bb4", "D5"], pouso: ["C5", "G5"], forca: 0.4, em: t + 0.06, passo: 0.16, pousa: t + 0.56, ate: t + 1.05 }),
@@ -223,16 +281,21 @@ const DESCOBERTA: Record<Raridade, (p: Partitura, em: number, emendou: boolean) 
   },
 
   /** O motivo sobe três degraus (dó bemol, ré bemol, mi bemol), com um silêncio antes do último. */
-  lendaria(p, em) {
+  lendaria(p, em, versao) {
     const segundo = em + 1.04;
-    const espera = segundo + 1.04;
+    const espera = versao === "curta" ? em : segundo + 1.04;
     const auge = espera + 1.5;
-    p.momentos.push({ em, tipo: "pulso", forca: 0.3 }, { em: segundo, tipo: "pulso", forca: 0.55 }, { em: espera, tipo: "pulso", forca: 0.12 });
+    if (versao !== "curta") {
+      p.momentos.push({ em, tipo: "pulso", forca: 0.3 }, { em: segundo, tipo: "pulso", forca: 0.55 });
+      p.notas.push(
+        ...acorde(["Cb3", "Gb3", "Bb3", "Eb4"], 0.42, em, segundo),
+        ...motivo({ sobe: ["Gb4", "Db5", "F5"], pouso: ["Eb5", "Bb5"], forca: 0.38, em: em + 0.08, passo: 0.17, pousa: em + 0.6, ate: segundo }),
+        ...acorde(["Db3", "Ab3", "C4", "F4"], 0.46, segundo, espera),
+        ...motivo({ sobe: ["Ab4", "Eb5", "G5"], pouso: ["F5", "C6"], forca: 0.42, em: segundo + 0.08, passo: 0.17, pousa: segundo + 0.6, ate: espera }),
+      );
+    }
+    p.momentos.push({ em: espera, tipo: "pulso", forca: 0.12 });
     p.notas.push(
-      ...acorde(["Cb3", "Gb3", "Bb3", "Eb4"], 0.42, em, segundo),
-      ...motivo({ sobe: ["Gb4", "Db5", "F5"], pouso: ["Eb5", "Bb5"], forca: 0.38, em: em + 0.08, passo: 0.17, pousa: em + 0.6, ate: segundo }),
-      ...acorde(["Db3", "Ab3", "C4", "F4"], 0.46, segundo, espera),
-      ...motivo({ sobe: ["Ab4", "Eb5", "G5"], pouso: ["F5", "C6"], forca: 0.42, em: segundo + 0.08, passo: 0.17, pousa: segundo + 0.6, ate: espera }),
       // A espera: só uma quinta grave, quase nada, e a fita puxada ao contrário.
       ...acorde(["Bb2", "F3"], 0.3, espera, auge - 0.1),
       ...motivo({ sobe: SEGREDO, pouso: ["G5", "D6", "Bb5"], forca: 0.45, em: auge - 0.62, passo: 0.18, pousa: auge }),
@@ -247,21 +310,7 @@ const DESCOBERTA: Record<Raridade, (p: Partitura, em: number, emendou: boolean) 
 };
 
 /** A fita volta ao contrário até o auge, e a poeira se junta com ela. */
-function puxarAFita(p: Partitura, nomes: string[], auge: number, dura: number) {
+function puxarAFita(p: Palco, nomes: string[], auge: number, dura: number) {
   p.puxadas.push({ nomes, forca: 0.42, fim: auge, dura });
   p.momentos.push({ em: auge - dura, tipo: "juntar", dura });
-}
-
-/** O que a caixa e a telinha mostram num instante. `acao` e `cores` só existem quando a cena conta o XP da ação. */
-export type Estado = { xp: number; nivel: number; premios: number; acao?: number; cores?: number };
-
-export function estadoEm(p: Partitura, t: number): Estado {
-  void t;
-  return { xp: 0, nivel: p.niveis[0].nivel, premios: 0 };
-}
-
-/** Com a tela parada, o resultado já está lá: só a música, que conta o mesmo sem esperar as animações. */
-export function musicaParada(cena: CenaDaDescoberta): Musica & { fim: number } {
-  void cena;
-  return { notas: [], encaixes: [], puxadas: [], fim: 0 };
 }
