@@ -4,11 +4,9 @@ import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Icone } from "@/components/Icone";
 import { IconeDaMidia } from "@/components/IconeDaMidia";
-import { PlacaDeConquista } from "@/components/PlacaDeConquista";
 import { calcularNivel, tituloDoNivel } from "@/domain/progressao/nivel";
 import { animar, contar, espera, semMovimento } from "@/lib/animacao";
 import type { Midia } from "@/lib/busca/resultado";
-import { CONQUISTAS_NA_TELA } from "@/lib/conquistas/tela";
 import { barraDoNivel, planoDaComemoracao, trechosDoXp, type PlanoDaComemoracao, type PremioDaComemoracao } from "@/lib/progressao/comemoracao";
 import { avisoDeXp, frasesDoAviso } from "@/lib/progressao/tela";
 import { ondeVerOQueCompletou } from "@/lib/quests/tela";
@@ -54,8 +52,8 @@ const ANTES = (plano: PlanoDaComemoracao): Cena => ({ acao: 0, cores: 0, xp: pla
 
 /**
  * A comemoração de ganhar XP (QL-05, o protótipo aprovado pelo Renato em 15/12/2026): o símbolo da
- * mídia bate, o XP sobe e enche a barra do nível, o nível novo passa pela tela, e cada quest, meta e
- * conquista chega com o seu XP. Logo depois de concluir, a primeira nota soma na mesma barra. Vale
+ * mídia bate, o XP sobe e enche a barra do nível, o nível novo passa pela tela, e cada quest e
+ * cada meta chega com o seu XP. Logo depois de concluir, a primeira nota soma na mesma barra. Vale
  * para todo ganho de XP na ficha, por qualquer caminho (decidido em 16/12/2026).
  *
  * O foco vai para "Filme concluído", e o leitor de tela ouve tudo de uma vez, numa frase pronta; a
@@ -75,7 +73,7 @@ export function Comemoracao({ midia, titulo, conclusao, daNota = false, comBotao
     if (!daNota) cabecalho.current?.focus({ preventScroll: true });
   }, [daNota]);
 
-  const aviso = conclusao.xp && avisoDeXp(conclusao.xp.antes, conclusao.xp.depois, conclusao.xp.conquistas, conclusao.xp.quests, conclusao.xp.metas);
+  const aviso = conclusao.xp && avisoDeXp(conclusao.xp.antes, conclusao.xp.depois, conclusao.xp.quests, conclusao.xp.metas);
   const xpNoFim = nota?.depois ?? plano?.depois ?? 0;
   return (
     <section ref={caixa} className="comemoracao" data-animando={animando || undefined}>
@@ -145,16 +143,15 @@ function NivelDaComemoracao({ cena, antes, quadro }: { cena: Cena; antes: number
   );
 }
 
-/** Cada quest, meta e conquista, com o desenho e o XP, e os links para ver mais. */
+/** Cada quest e cada meta, com o desenho e o XP, e o link para ver mais. */
 function Premios({ premios, chegaram }: { premios: PremioDaComemoracao[]; chegaram: number }) {
-  const completadas = premios.filter((premio) => premio.conquista === null);
   return (
     <>
       <ul aria-hidden="true" className="comemoracao-premios">
-        {premios.map(({ rotulo, nome, xp, conquista }, i) => (
+        {premios.map(({ rotulo, nome, xp }, i) => (
           <li key={`${rotulo} ${nome}`} className="comemoracao-premio" data-por-vir={i >= chegaram || undefined}>
-            <span className="comemoracao-premio-desenho" style={{ color: `var(--color-${conquista ? CONQUISTAS_NA_TELA[conquista].cor : "livro"})` }}>
-              {conquista ? <PlacaDeConquista conquista={conquista} desbloqueada /> : <Icone nome="quests" tamanho={44} />}
+            <span className="comemoracao-premio-desenho">
+              <Icone nome="quests" tamanho={44} />
               <span className="comemoracao-anel" />
             </span>
             <span className="comemoracao-premio-rotulo">{rotulo}</span>
@@ -164,16 +161,9 @@ function Premios({ premios, chegaram }: { premios: PremioDaComemoracao[]; chegar
         ))}
       </ul>
       <div className="comemoracao-links">
-        {completadas.length > 0 && (
-          <Link href={ondeVerOQueCompletou(completadas.map(({ rotulo, nome }) => `${rotulo}: ${nome}`))} className="aviso-de-conquistas-link">
-            Ver em Quests
-          </Link>
-        )}
-        {completadas.length < premios.length && (
-          <Link href="/perfil" className="aviso-de-conquistas-link">
-            Ver no Perfil
-          </Link>
-        )}
+        <Link href={ondeVerOQueCompletou(premios.map(({ rotulo, nome }) => `${rotulo}: ${nome}`))} className="aviso-de-conquistas-link">
+          Ver em Quests
+        </Link>
       </div>
     </>
   );
@@ -229,7 +219,7 @@ function useCenas(
       await baterOsPremios(plano.premios, 0);
     }
 
-    /** Cada quest, meta e conquista bate na caixa na sua vez, e o XP dela entra na barra. */
+    /** Cada quest e cada meta bate na caixa na sua vez, e o XP dela entra na barra. */
     async function baterOsPremios(premios: PremioDaComemoracao[], jaChegaram: number) {
       for (const [vez, premio] of premios.entries()) {
         const i = jaChegaram + vez;

@@ -3595,8 +3595,9 @@ body {
     opacity: 0;
   }
 
-  /* A cor do anel: a da tela de Quests ou a da conquista (Comemoracao.tsx). */
+  /* A cor do desenho e do anel: a da tela de Quests. */
   .comemoracao-premio-desenho {
+    color: var(--color-livro);
     position: relative;
     display: flex;
     align-items: center;

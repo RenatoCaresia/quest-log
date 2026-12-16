@@ -86,7 +86,7 @@ export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
           return false;
         }
         if (resposta.xp) mostrarNota(resposta.xp);
-        setResultado({ tipo: "salva", aviso: resposta.xp ? avisoDeXp(resposta.xp.antes, resposta.xp.depois, resposta.xp.conquistas, resposta.xp.quests, resposta.xp.metas) : null });
+        setResultado({ tipo: "salva", aviso: resposta.xp ? avisoDeXp(resposta.xp.antes, resposta.xp.depois, resposta.xp.quests, resposta.xp.metas) : null });
         return true;
       });
     });
@@ -201,7 +201,7 @@ export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
   );
 }
 
-/** "+200 XP" ao lado de "Nota salva". O nível e as conquistas estão na comemoração; aqui, só se ouvem. */
+/** "+200 XP" ao lado de "Nota salva". O nível, as quests e as metas estão na comemoração; aqui, só se ouvem. */
 function XpDaNota({ aviso }: { aviso: AvisoDeXp }) {
   const resto = frasesDoAviso({ ...aviso, xp: null });
   return (

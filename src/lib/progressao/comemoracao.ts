@@ -1,14 +1,11 @@
 // As contas da comemoração de concluir (QL-05, decidida em 15/12/2026): o que a ação deu, cada
 // prêmio com o seu XP e como a barra do nível enche. As regras estão em docs/regras-do-jogo.md, e
 // nenhuma muda aqui.
-import { CONQUISTAS, type Conquista } from "@/domain/conquistas/conquistas";
 import { calcularNivel, xpParaAlcancarNivel } from "@/domain/progressao/nivel";
-import { XP_DA_CONQUISTA } from "@/domain/progressao/xp";
-import { nomeDaConquista } from "@/lib/conquistas/tela";
 import type { MudancaDeXp } from "./servidor";
 
-/** Uma quest ou meta completada, ou uma conquista desbloqueada, com o seu XP. */
-export type PremioDaComemoracao = { rotulo: string; nome: string; xp: number; conquista: Conquista | null };
+/** Uma quest ou meta completada, com o seu XP. */
+export type PremioDaComemoracao = { rotulo: string; nome: string; xp: number };
 
 export type PlanoDaComemoracao = {
   /** O XP total antes e depois de concluir. */
@@ -16,22 +13,16 @@ export type PlanoDaComemoracao = {
   depois: number;
   /** O XP só de concluir, sem os prêmios. */
   acao: number;
-  /** As quests, as metas e as conquistas, na ordem em que aparecem. */
+  /** As quests e as metas, na ordem em que aparecem. */
   premios: PremioDaComemoracao[];
 };
 
 /** O que comemorar numa mudança de XP; null quando ela não deu XP (concluir de novo). */
-export function planoDaComemoracao({ antes, depois, conquistas = [], quests = [], metas = [] }: MudancaDeXp): PlanoDaComemoracao | null {
+export function planoDaComemoracao({ antes, depois, quests = [], metas = [] }: MudancaDeXp): PlanoDaComemoracao | null {
   if (depois <= antes) return null;
   const premios: PremioDaComemoracao[] = [
-    ...quests.map(({ titulo, xp }) => ({ rotulo: "Quest completada", nome: titulo, xp, conquista: null })),
-    ...metas.map(({ titulo, xp }) => ({ rotulo: "Meta completada", nome: titulo, xp, conquista: null })),
-    ...CONQUISTAS.filter((conquista) => conquistas.includes(conquista)).map((conquista) => ({
-      rotulo: "Conquista desbloqueada",
-      nome: nomeDaConquista(conquista),
-      xp: XP_DA_CONQUISTA,
-      conquista,
-    })),
+    ...quests.map(({ titulo, xp }) => ({ rotulo: "Quest completada", nome: titulo, xp })),
+    ...metas.map(({ titulo, xp }) => ({ rotulo: "Meta completada", nome: titulo, xp })),
   ];
   const dosPremios = premios.reduce((soma, premio) => soma + premio.xp, 0);
   return { antes, depois, acao: Math.max(0, depois - antes - dosPremios), premios };
