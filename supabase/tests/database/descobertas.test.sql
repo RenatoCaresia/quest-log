@@ -5,7 +5,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(129);
+select plan(135);
 
 insert into auth.users (id, email) values
   ('a0a0a0a0-0000-4000-8000-00000000000a', 'ana@teste.quest'),
@@ -499,6 +499,50 @@ select pg_temp.concluir_em('sul-de-bolso', '2026-01-10 12:00Z');
 select pg_temp.concluir_em('sul', '2026-02-10 12:00Z');
 select pg_temp.concluir_em('leste', '2026-04-10 12:00Z');
 select is(pg_temp.cumpre('teste-portas'), '["Porta Norte", "Porta Sul, edição de bolso", "Porta Leste"]', 'com duas edições lidas, vale a primeira');
+
+-- As mesmas obras em duas contas: cada uma só conta com o próprio backlog e as próprias sessões.
+create function pg_temp.o_bruno_viu_em(nome_da_obra text, instante timestamptz) returns void language plpgsql as $$
+declare
+  obra obras;
+  bruno uuid := 'b0b0b0b0-0000-4000-8000-00000000000b';
+begin
+  select * into strict obra from obras where nome = nome_da_obra;
+  alter table public.itens_do_backlog disable trigger user;
+  insert into public.itens_do_backlog (usuario_id, id_na_fonte, midia, titulo, status)
+    values (bruno, obra.id_na_fonte, obra.midia, obra.titulo, 'concluido')
+    on conflict (usuario_id, id_na_fonte) do update set status = 'concluido';
+  alter table public.itens_do_backlog enable trigger user;
+  delete from public.sessoes where usuario_id = bruno and id_na_fonte = obra.id_na_fonte;
+  insert into public.sessoes (usuario_id, id_na_fonte, em, dia, fuso)
+    values (bruno, obra.id_na_fonte, instante, (instante at time zone 'America/Sao_Paulo')::date, 'America/Sao_Paulo');
+end;
+$$;
+
+select pg_temp.recomecar();
+select pg_temp.concluir_em('norte', '2026-05-10 12:00Z');
+select pg_temp.o_bruno_viu_em('norte', '2026-08-12 12:00Z');
+select is(pg_temp.cumpre('teste-luz'), null, 'o dia em que o Bruno viu não vale para o mesmo filme da Ana');
+select pg_temp.concluir_em('ceu', '2026-08-12 12:00Z');
+select pg_temp.tirar('ceu');
+select pg_temp.o_bruno_viu_em('ceu', '2026-05-10 12:00Z');
+select is(pg_temp.cumpre('teste-luz'), null, 'o filme que a Ana tirou não conta, mesmo concluído no backlog do Bruno');
+select pg_temp.concluir_em('avulso', '2026-08-12 12:00Z');
+select is(pg_temp.cumpre('teste-luz'), '["Um Filme Qualquer"]', 'um concluído no dia conta');
+select pg_temp.mudar('ana@teste.quest', 'avulso', 'em_andamento');
+select is(pg_temp.cumpre('teste-luz'), null, 'e deixa de contar quando ela desmarca');
+select pg_temp.recomecar();
+select pg_temp.concluir('zinco');
+select pg_temp.tirar('zinco');
+select pg_temp.o_bruno_viu_em('zinco', '2026-05-10 12:00Z');
+select pg_temp.concluir('sal');
+select is(pg_temp.da_ana(), '{}', 'o farol que só o Bruno ainda tem não completa os da Ana');
+select pg_temp.recomecar();
+select pg_temp.concluir_em('norte', '2026-01-05 12:00Z');
+select pg_temp.concluir_em('sul-de-bolso', '2026-01-10 12:00Z');
+select pg_temp.concluir_em('sul', '2026-02-10 12:00Z');
+select pg_temp.concluir_em('leste', '2026-04-10 12:00Z');
+select pg_temp.o_bruno_viu_em('sul', '2025-01-10 12:00Z');
+select is(pg_temp.cumpre('teste-portas') ->> 1, 'Porta Sul, edição de bolso', 'a primeira edição é a que a Ana leu antes, e não a do Bruno');
 update segredos.conquistas set ativa = true where codigo = 'teste-hoje';
 
 -- ---------- Várias na mesma ação ----------
