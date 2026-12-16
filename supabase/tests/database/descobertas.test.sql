@@ -5,7 +5,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(117);
+select plan(129);
 
 insert into auth.users (id, email) values
   ('a0a0a0a0-0000-4000-8000-00000000000a', 'ana@teste.quest'),
@@ -455,6 +455,51 @@ update segredos.conquistas set ativa = true where codigo = 'teste-hoje';
 select pg_temp.recomecar();
 select pg_temp.concluir('zinco');
 select is(pg_temp.da_ana(), array['Hoje'], 'concluir pelo app, no dia certo, descobre');
+
+-- ---------- Uma conquista ligada depois ----------
+
+-- O histórico conta numa conferência à parte, com a data certa. Enquanto ela não roda, uma ação que
+-- não completa nada também não descobre nada: a descoberta teria a data e a obra erradas.
+update segredos.conquistas set ativa = false where lote = 'teste';
+select pg_temp.recomecar();
+select pg_temp.concluir_em('zinco', '2026-03-01 12:00Z');
+select pg_temp.concluir_em('sal', '2026-08-12 12:00Z');
+select segredos.descobrir(pg_temp.ana(), (select array_agg(id) from segredos.conquistas), now());
+select is(pg_temp.da_ana(), '{}', 'conferir uma conquista desligada não descobre');
+update segredos.conquistas set ativa = true where codigo in ('teste-luz', 'teste-farois');
+select pg_temp.concluir_em('avulso', '2026-08-13 12:00Z');
+select is(pg_temp.da_ana(), '{}', 'outra obra, em outro dia do mês, não descobre');
+select pg_temp.concluir_em('norte', '2026-09-12 12:00Z');
+select is(pg_temp.da_ana(), '{}', 'nem no mesmo dia de outro mês');
+select pg_temp.concluir_em('vidro', '2027-08-12 12:00Z');
+select is(pg_temp.da_ana(), '{}', 'nem uma obra de outra mídia, no dia certo');
+select pg_temp.concluir_em('avulso', '2027-08-12 12:00Z');
+select is(pg_temp.da_ana(), '{}', 'nem concluir de novo, no dia certo, o que já tinha sido visto');
+update public.itens_do_backlog set status = 'concluido' where usuario_id = pg_temp.ana() and id_na_fonte = 'tmdb-filme-990000003';
+select is(pg_temp.da_ana(), '{}', 'nem gravar outra vez um filme que já estava concluído');
+
+-- O que a pessoa cumpre, sem depender do que acabou de acontecer: a conta que a conferência usa.
+create function pg_temp.cumpre(codigo_da_conquista text) returns jsonb language sql as $$
+  select jsonb_path_query_array(obras, '$[*].titulo')
+    from segredos.cumpridas(pg_temp.ana(), array(select id from segredos.conquistas where codigo = codigo_da_conquista))
+$$;
+select is(pg_temp.cumpre('teste-farois'), '["Farol de Zinco", "Farol de Sal"]', 'ela cumpre Dois Faróis');
+select is(pg_temp.cumpre('teste-portas'), null, 'e não cumpre Três Portas, sem o jogo');
+select is(pg_temp.cumpre('teste-luz'), '["Farol de Sal"]', 'e cumpre Luz Acesa pelo filme de 12 de agosto');
+select pg_temp.recomecar();
+select pg_temp.concluir_em('vidro', '2026-08-12 12:00Z');
+select pg_temp.concluir_em('avulso', '2026-08-13 12:00Z');
+select pg_temp.concluir_em('norte', '2026-09-12 12:00Z');
+select is(pg_temp.cumpre('teste-luz'), null, 'um livro no dia, um filme no dia seguinte e outro no mês seguinte não cumprem');
+update segredos.conquistas set ativa = false where codigo = 'teste-luz';
+select pg_temp.concluir_em('sal', '2026-08-12 12:00Z');
+select pg_temp.concluir_em('zinco', '2028-08-12 12:00Z');
+select is(pg_temp.cumpre('teste-luz'), '["Farol de Sal"]', 'com dois filmes em 12 de agosto, vale o primeiro');
+select pg_temp.concluir_em('sul-de-bolso', '2026-01-10 12:00Z');
+select pg_temp.concluir_em('sul', '2026-02-10 12:00Z');
+select pg_temp.concluir_em('leste', '2026-04-10 12:00Z');
+select is(pg_temp.cumpre('teste-portas'), '["Porta Norte", "Porta Sul, edição de bolso", "Porta Leste"]', 'com duas edições lidas, vale a primeira');
+update segredos.conquistas set ativa = true where codigo = 'teste-hoje';
 
 -- ---------- Várias na mesma ação ----------
 
