@@ -1,0 +1,113 @@
+import { describe, expect, it } from "vitest";
+import type { Raridade } from "@/domain/conquistas/descobertas";
+import type { Descoberta } from "./servidor";
+import { colecaoNaTela, enderecoDaColecao, raridadeDoEndereco, resumoDaColecao, textoDaQuantidade } from "./tela";
+
+// Critérios em docs/features/ql-06-conquistas.feature, regra "o Perfil guarda só o que eu descobri".
+// As conquistas e as obras são inventadas.
+const DOIS_FAROIS: Descoberta = {
+  id: "d-1",
+  nome: "Dois Faróis",
+  frase: "Um de zinco, um de sal.",
+  raridade: "incomum",
+  xp: 1000,
+  em: "2026-03-04T02:00:00+00:00",
+  obras: [
+    { midia: "filme", titulo: "Farol de Zinco" },
+    { midia: "filme", titulo: "Farol de Sal" },
+  ],
+};
+const RELOGIO = { agora: new Date("2026-12-16T15:00:00Z"), fuso: "America/Sao_Paulo" };
+
+describe("colecaoNaTela", () => {
+  it("colecaoNaTela_Descoberta_ADataNoFusoDaContaEOXpEscrito", () => {
+    // Act: 02h de 4 de março em UTC ainda é dia 3 em São Paulo
+    const [conquista] = colecaoNaTela([DOIS_FAROIS], RELOGIO);
+
+    // Assert
+    expect(conquista).toEqual({
+      id: "d-1",
+      nome: "Dois Faróis",
+      frase: "Um de zinco, um de sal.",
+      raridade: "incomum",
+      xp: "+1.000 XP",
+      data: "3 de março",
+      obras: DOIS_FAROIS.obras,
+    });
+  });
+
+  it("colecaoNaTela_DeOutroAno_ComOAno", () => {
+    // Act
+    const [conquista] = colecaoNaTela([{ ...DOIS_FAROIS, em: "2025-11-02T15:00:00+00:00" }], RELOGIO);
+
+    // Assert
+    expect(conquista.data).toBe("2 de novembro de 2025");
+  });
+
+  it("colecaoNaTela_ForaDeOrdem_AMaisRecentePrimeiro", () => {
+    // Act
+    const colecao = colecaoNaTela([DOIS_FAROIS, { ...DOIS_FAROIS, id: "d-2", nome: "Luz Acesa", em: "2026-08-12T15:00:00+00:00" }], RELOGIO);
+
+    // Assert
+    expect(colecao.map(({ nome }) => nome)).toEqual(["Luz Acesa", "Dois Faróis"]);
+  });
+});
+
+describe("textoDaQuantidade", () => {
+  it.each([
+    [1, "1 descoberta"],
+    [2, "2 descobertas"],
+  ])("textoDaQuantidade_%i_%s", (quantas, esperado) => {
+    // Act
+    const texto = textoDaQuantidade(quantas);
+
+    // Assert
+    expect(texto).toBe(esperado);
+  });
+});
+
+describe("resumoDaColecao", () => {
+  it.each<[number, Raridade | null, string]>([
+    [4, null, "4 descobertas"],
+    [1, "incomum", "1 Incomum"],
+    [2, "incomum", "2 Incomuns"],
+    [3, "rara", "3 Raras"],
+    [0, "rara", "Nenhuma Rara descoberta até agora"],
+    [0, "epica", "Nenhuma Épica descoberta até agora"],
+    [2, "epica", "2 Épicas"],
+    [1, "lendaria", "1 Lendária"],
+    [2, "lendaria", "2 Lendárias"],
+  ])("resumoDaColecao_%iDe%s_%s", (quantas, raridade, esperado) => {
+    // Act
+    const resumo = resumoDaColecao(quantas, raridade);
+
+    // Assert
+    expect(resumo).toBe(esperado);
+  });
+});
+
+describe("a raridade no endereço", () => {
+  it.each<[string, Raridade | null]>([
+    ["raridade=incomum", "incomum"],
+    ["raridade=lendaria", "lendaria"],
+    ["raridade=secreta", null],
+    ["", null],
+  ])("raridadeDoEndereco_%s_%s", (consulta, esperada) => {
+    // Act
+    const raridade = raridadeDoEndereco(new URLSearchParams(consulta));
+
+    // Assert
+    expect(raridade).toBe(esperada);
+  });
+
+  it.each<[Raridade | null, string]>([
+    ["epica", "/perfil/conquistas?raridade=epica"],
+    [null, "/perfil/conquistas"],
+  ])("enderecoDaColecao_%s_%s", (raridade, esperado) => {
+    // Act
+    const endereco = enderecoDaColecao(raridade);
+
+    // Assert
+    expect(endereco).toBe(esperado);
+  });
+});

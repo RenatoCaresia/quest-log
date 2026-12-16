@@ -18,7 +18,7 @@ export function ConquistasNoPerfil({ quantas, porRaridade, maisRecente }: { quan
         </h2>
         <p className="m-0 text-item font-bold">{textoDaQuantidade(quantas)}</p>
         <Link href={enderecoDaColecao()} className="link-solto">
-          Ver todas<span className="sr-only"> as conquistas que você descobriu</span>
+          Ver todas <span className="sr-only">as conquistas que você descobriu</span>
         </Link>
       </div>
       <div className="conquistas-no-perfil">

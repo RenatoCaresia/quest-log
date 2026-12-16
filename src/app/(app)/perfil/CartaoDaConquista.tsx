@@ -20,12 +20,12 @@ export function CartaoDaConquista({ conquista, rotulo }: { conquista: ConquistaN
       <button type="button" className="cartao-da-conquista" aria-haspopup="dialog" onClick={() => setAberta(true)}>
         <EstrelaDaConquista raridade={raridade} tamanho={40} />
         <span className="cartao-da-conquista-textos">
-          {rotulo && <span className="text-detalhe text-texto-2">{rotulo} </span>}
-          <span className="text-corpo font-bold">{nome} </span>
+          {/* Os espaços separam as partes para o leitor de tela. */}
+          {rotulo && <span className="text-detalhe text-texto-2">{rotulo}</span>} <span className="text-corpo font-bold">{nome}</span>{" "}
           <span className="text-detalhe text-texto-2">
-            {NOME_DA_RARIDADE[raridade].uma} · {data}{" "}
+            {NOME_DA_RARIDADE[raridade].uma} · {data}
           </span>
-        </span>
+        </span>{" "}
         <strong className="text-item whitespace-nowrap">{xp}</strong>
       </button>
       {aberta && <DetalheDaConquista conquista={conquista} aoFechar={() => setAberta(false)} />}
