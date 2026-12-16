@@ -89,6 +89,6 @@ describe("daRaridade", () => {
     const filtradas = daRaridade(DUAS_INCOMUNS_E_UMA_LENDARIA, raridade);
 
     // Assert
-    expect(ids(filtradas as DescobertaNaColecao[])).toEqual(esperadas);
+    expect(ids(filtradas)).toEqual(esperadas);
   });
 });

@@ -33,10 +33,12 @@ export function daMaisRecente<T extends DescobertaNaColecao>(descobertas: readon
 
 /** Quantas descobertas há de cada raridade, contando as que não têm nenhuma. */
 export function contarPorRaridade(descobertas: readonly Pick<DescobertaNaColecao, "raridade">[]): Record<Raridade, number> {
-  return { incomum: descobertas.length, rara: 0, epica: 0, lendaria: 0 };
+  const contagem = { incomum: 0, rara: 0, epica: 0, lendaria: 0 };
+  for (const { raridade } of descobertas) contagem[raridade]++;
+  return contagem;
 }
 
 /** Só as descobertas de uma raridade; todas, sem nenhuma escolhida. */
 export function daRaridade<T extends Pick<DescobertaNaColecao, "raridade">>(descobertas: readonly T[], raridade: Raridade | null): T[] {
-  return raridade === null ? [] : [...descobertas];
+  return descobertas.filter((descoberta) => raridade === null || descoberta.raridade === raridade);
 }
