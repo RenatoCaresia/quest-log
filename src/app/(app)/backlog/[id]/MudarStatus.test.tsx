@@ -231,7 +231,8 @@ describe("MudarStatus, o XP da mudança", () => {
 
     // Assert: o leitor de tela lê o resultado com o mesmo que se vê
     const resultado = await screen.findByRole("heading", { name: "Livro concluído" });
-    expect(resultado).toHaveFocus();
+    // O foco chega num efeito, logo depois de o título aparecer.
+    await vi.waitFor(() => expect(resultado).toHaveFocus());
     expect(resultado).toHaveAccessibleDescription("+1.500 XP, Você chegou ao nível 2");
   });
 
