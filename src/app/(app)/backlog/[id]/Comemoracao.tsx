@@ -355,7 +355,9 @@ function useCenas(
       sinal.addEventListener("abort", interromper, ateOFim);
       telinha.dialogo.addEventListener("close", interromper, ateOFim);
       document.addEventListener("visibilitychange", () => document.hidden && interromper(), ateOFim);
-      if (sinal.aborted || document.hidden) interromper();
+      // Tudo isto também pode ter acontecido enquanto o aparelho liberava o som.
+      const fechouAntes = parada && !telinha.dialogo.open;
+      if (sinal.aborted || document.hidden || fechouAntes) interromper();
 
       let premio = continuaDe ?? 0;
       let pouso: { em: number; onde: RefObject<HTMLElement | null> } | null = null;

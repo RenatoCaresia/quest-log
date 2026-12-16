@@ -97,6 +97,23 @@ describe("TelinhaDaConquista, com a tela parada", () => {
     expect(naCaixa()).toHaveAccessibleName("2 conquistas Ver cada uma +2.500 XP");
   });
 
+  // O celular pode levar até 0,4 s para liberar o som, e a telinha já está na tela.
+  it("telinha_FechaAntesDeAMusicaComecar_AMusicaNaoToca", async () => {
+    // Arrange
+    let comecar!: (relogio: () => number) => void;
+    vi.spyOn(som, "musica").mockReturnValue(new Promise((resolver) => (comecar = resolver)));
+    desenhar(LENDARIA);
+    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Continuar" }));
+    const calar = vi.spyOn(som, "calar");
+
+    // Act
+    await act(async () => comecar(() => 0));
+
+    // Assert
+    expect(calar).toHaveBeenCalledTimes(1);
+    expect(telinha()).not.toBeInTheDocument();
+  });
+
   it("telinha_AbreDeNovoPelaCaixa_ParadaEEmSilencio", async () => {
     // Arrange
     const musica = vi.spyOn(som, "musica");
