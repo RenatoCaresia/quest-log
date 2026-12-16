@@ -4,7 +4,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(21);
+select plan(30);
 
 select has_function('public', 'ver_de_novo', array['text'], 'rever tem uma função que registra a sessão');
 select function_privs_are('public', 'ver_de_novo', array['text'], 'authenticated', array['EXECUTE'], 'quem entrou chama');
@@ -83,6 +83,52 @@ select throws_ok(
   $$ insert into public.sessoes (usuario_id, id_na_fonte, de_novo, em, dia, fuso)
      values (pg_temp.ana(), 'tmdb-filme-990000003', true, '2026-08-11 16:00Z', '2026-08-11', 'America/Sao_Paulo') $$,
   '23505', null, 'duas abas ao mesmo tempo também não: quem garante é a tabela');
+
+-- ---------- Rever na data certa ----------
+
+-- As conquistas de teste: um filme em 12 de agosto e os dois faróis.
+insert into segredos.conquistas (codigo, ordem, lote, nome, frase, raridade, xp, regra, partes, midia, dia, mes) values
+  ('teste-luz', 9001, 'teste', 'Luz Acesa', 'Era pra ser só mais uma noite de agosto.', 'incomum', 500, 'data', 0, 'filme', 12, 8),
+  ('teste-farois', 9002, 'teste', 'Dois Faróis', 'Um pisca. O outro responde.', 'incomum', 1000, 'combinacao', 2, null, null, null);
+insert into segredos.obras (conquista_id, parte, id_na_fonte)
+  select id, parte, item from segredos.conquistas, (values (1, 'tmdb-filme-990000001'), (2, 'tmdb-filme-990000003')) as farois (parte, item)
+   where codigo = 'teste-farois';
+update segredos.conquistas set ativa = true where codigo = 'teste-luz';
+create function pg_temp.da_ana() returns text[] language sql as $$
+  select coalesce(array_agg(nome order by nome), '{}') from public.descobertas where usuario_id = pg_temp.ana()
+$$;
+create temporary table xp_de_antes as select motivo, sum(xp) as xp from public.eventos_de_xp where usuario_id = pg_temp.ana() group by motivo;
+
+select pg_temp.rever_em('2026-08-13 03:00Z');
+select is(pg_temp.da_ana(), '{}', 'rever no dia 13 não descobre nada');
+select pg_temp.rever_em('2026-08-13 02:59:59Z');
+select is(pg_temp.da_ana(), array['Luz Acesa'], 'rever no dia 12 descobre');
+select results_eq(
+  $$ select obras, descoberta_em from public.descobertas where usuario_id = pg_temp.ana() $$,
+  $$ values ('[{"id": "tmdb-filme-990000003", "midia": "filme", "titulo": "Farol de Sal"}]'::jsonb, timestamptz '2026-08-13 02:59:59Z') $$,
+  'com a obra que a explica e a hora em que a pessoa viu');
+select results_eq(
+  $$ select motivo, sum(xp) from public.eventos_de_xp where usuario_id = pg_temp.ana() and motivo <> 'descoberta' group by motivo order by motivo $$,
+  $$ select motivo, xp from xp_de_antes order by motivo $$, 'e o filme não dá de novo o XP dele');
+select is((select sum(xp) from public.eventos_de_xp where usuario_id = pg_temp.ana() and motivo = 'descoberta'), 500::bigint, 'só o da conquista');
+select pg_temp.rever_em('2027-08-12 15:00Z');
+select is((select count(*) from public.descobertas where usuario_id = pg_temp.ana()), 1::bigint, 'no ano seguinte, ela não se repete');
+
+-- Uma sessão que já estava registrada não confere nada outra vez.
+delete from public.descobertas where usuario_id = pg_temp.ana();
+delete from public.eventos_de_xp where usuario_id = pg_temp.ana() and motivo = 'descoberta';
+select pg_temp.rever_em('2027-08-12 20:00Z');
+select is(pg_temp.da_ana(), '{}', 'o segundo toque do dia não descobre');
+
+-- Os dois faróis já estavam concluídos quando a conquista foi ligada: rever um deles confere a dele.
+update segredos.conquistas set ativa = (codigo = 'teste-farois') where codigo in ('teste-luz', 'teste-farois');
+select pg_temp.rever_em('2027-08-13 15:00Z');
+select is(pg_temp.da_ana(), array['Dois Faróis'], 'rever confere as combinações da obra, como concluir');
+select is((select count(*) from public.sessoes where usuario_id = pg_temp.ana() and id_na_fonte = 'tmdb-filme-990000003' and de_novo), 4::bigint, 'cada dia é uma sessão');
+delete from public.descobertas where usuario_id = pg_temp.ana();
+delete from public.eventos_de_xp where usuario_id = pg_temp.ana() and motivo = 'descoberta';
+delete from public.sessoes where usuario_id = pg_temp.ana() and de_novo;
+update segredos.conquistas set ativa = false;
 
 -- ---------- O que não é rever ----------
 
