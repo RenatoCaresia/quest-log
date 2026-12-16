@@ -6,8 +6,8 @@ Funcionalidade: Ganhar XP e subir de nível
 
   # Os valores estão em docs/regras-do-jogo.md. Decidido com o Renato em 07/12/2026: o XP
   # vale também para o que já estava concluído e avaliado antes dele; tirar um item do
-  # backlog estorna o XP dele; ao concluir pela lista de status, um aviso simples, sem som (a
-  # comemoração de concluir pela ficha, de 15/12/2026, está em ql-04-concluir-e-avaliar.feature);
+  # backlog estorna o XP dele; ganhar XP comemora, por qualquer caminho (a comemoração, de
+  # 15/12/2026, está em ql-04-concluir-e-avaliar.feature);
   # desmarcar a conclusão pede confirmação, com o XP que sai.
   # O XP aparece no chip do perfil, no computador. O Início e o Perfil chegam com a QL-08.
 

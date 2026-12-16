@@ -66,9 +66,8 @@ Funcionalidade: Concluir e avaliar pela ficha
       Então vejo "Não deu para concluir agora. Tente de novo."
       E Matrix continua em andamento, sem XP a mais
 
-  # Decidido em 15/12/2026, com um protótipo (docs/backlog/QL-05.md). Vale para as quatro mídias, pelo
-  # botão da ficha ou pela pergunta do fim do progresso. Concluir pela lista de status continua com o
-  # aviso parado. As regras de XP e de nível não mudam.
+  # Decidido em 15/12/2026, com um protótipo (docs/backlog/QL-05.md), e estendido em 16/12/2026 para
+  # todo ganho de XP na ficha, por qualquer caminho. As regras de XP e de nível não mudam.
   Regra: concluir comemora, sem travar a ficha
 
     Cenário: O XP enche a barra do nível
@@ -97,11 +96,34 @@ Funcionalidade: Concluir e avaliar pela ficha
       Então as estrelas acendem uma a uma
       E os 200 XP entram na barra, depois do que ainda faltava comemorar
 
+    Esquema do Cenário: Ganhar XP comemora sempre
+      Dado um filme numa conta com 800 XP
+      Quando <ação>
+      Então vejo "<título>" com a barra do nível enchendo, e o piano toca
+      E, quando o XP passa de 1.000, o número 2 passa por cima da tela e pousa na caixa
+
+      Exemplos:
+        | ação                                                       | título           |
+        | concluo pelo botão "Marcar como assistido"                 | Filme concluído  |
+        | escolho "Concluído" na lista de status                     | Filme concluído  |
+        | dou a primeira nota a um filme concluído outro dia         | Primeira nota    |
+        | abandono pela primeira vez, o que desbloqueia o Desapego   | Filme abandonado |
+
+    Cenário: As estrelas tocam em todo toque
+      Dado um filme já concluído, com 4 estrelas e meia
+      Quando troco a nota ou toco de novo na mesma
+      Então as estrelas acendem uma a uma, e cada uma toca uma nota
+      E tocar de novo na mesma nota não grava nada
+
+    Cenário: Perder XP não se comemora
+      Quando desmarco a conclusão de Matrix
+      Então vejo "−500 XP" num aviso parado, sem som
+
     Cenário: O som vem ligado e se desliga ali mesmo
-      Dado que acabei de concluir Matrix
-      Então cada momento toca notas de um piano elétrico
-      Quando toco em "Som da comemoração", no canto da caixa
+      Dado um filme concluído
+      Quando toco no botão "Som", junto das estrelas ou no canto da comemoração
       Então o som para, e este aparelho lembra da escolha nas próximas vezes
+      E as estrelas e a barra continuam a se mexer
 
     Cenário: Com o movimento reduzido
       Dado que o meu aparelho pede menos movimento

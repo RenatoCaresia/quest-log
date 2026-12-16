@@ -181,7 +181,8 @@ Cada sprint tem um arquivo em `docs/sprints/` (decidido em 15/12/2026, na retros
   - **A comemoração de concluir** (15/12/2026): a animação e o som, o piano elétrico, escolhidos num protótipo. O XP, o nível, as quests, as metas, as conquistas e a primeira nota entram na mesma barra, e o som vem ligado, com o botão na caixa. As decisões em `docs/backlog/QL-05.md`.
   - **"Faltam 29 dias" nas quests e nas metas** (15/12/2026): sem contar hoje, com a data embaixo, na tela de Quests e no Início. As decisões em `docs/backlog/QL-07.md`.
   - **O progresso na ficha, os atalhos de página e a grade dos episódios** (15/12/2026): "Corrigir episódio" abre as temporadas e os episódios, com os vistos marcados. No livro, o −, o + e +5, +10, +20 e +50 somam no campo, e o botão grava. A barra do progresso continua como estava. As decisões em `docs/backlog/QL-10.md`.
-- **Depois do MVP:** as ideias das issues #54 a #67, a #112 (escolher a edição de um livro) e a #121 (o Google Books).
+  - **O som e a animação, sempre** (16/12/2026): todo ganho de XP na ficha comemora, por qualquer caminho, e as estrelas tocam em todo toque, com o botão do som na linha de "Sua nota". Um jeito novo de ganhar XP entra em `comemorar-sempre.test.tsx` e em `e2e/som-e-comemoracao.spec.ts`. As decisões em `docs/backlog/QL-05.md`.
+- **Depois do MVP:** as conquistas secretas, ideia do Renato de 16/12/2026 que espera a lista e os níveis dele (`docs/backlog/QL-06.md`), e as ideias das issues #54 a #67, a #112 (escolher a edição de um livro) e a #121 (o Google Books).
 - **Pendências antigas:**
   - testar num celular de verdade a barra (S2-02), o menu de compartilhar e a ficha do concluído;
   - atualizar a CLI do Supabase (v3.5). Na v3.4, o `supabase link` com o staging grava em `supabase/.temp/rest-version` uma versão do PostgREST (v17.1) que não existe como imagem, e o Supabase local não sobe: apague esse arquivo.

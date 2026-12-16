@@ -1,4 +1,4 @@
-// O som da comemoração vem ligado, e o botão da caixa o desliga (decidido em 15/12/2026). A escolha
+// O som vem ligado, e o botão junto das estrelas ou na comemoração o desliga (QL-05). A escolha
 // fica no aparelho, e não na conta: quem tira o som no celular pode querer no computador.
 import { useSyncExternalStore } from "react";
 
