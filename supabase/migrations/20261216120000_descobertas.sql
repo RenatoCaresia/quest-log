@@ -100,6 +100,9 @@ create table public.sessoes (
 
 create unique index sessoes_uma_primeira_por_obra on public.sessoes (usuario_id, id_na_fonte) where not de_novo;
 
+-- As sessões de uma conta, na ordem em que aconteceram.
+create index sessoes_da_conta on public.sessoes (usuario_id, em, id);
+
 -- O gatilho da primeira migration já ligou o RLS; fica escrito aqui também, para quem lê. O app
 -- ainda não lê as sessões: a tela chega com o "Assisti de novo".
 alter table public.sessoes enable row level security;
@@ -146,46 +149,53 @@ create unique index eventos_de_xp_um_por_descoberta on public.eventos_de_xp (id_
 
 -- Das conquistas pedidas, as que a pessoa cumpre agora, com as obras que as explicam. Só conta o que
 -- está concluído agora. Não olha se a conquista está ativa: quem chama decide quais conferir.
+-- A consulta parte das obras de cada conquista, que são poucas, e não do histórico da pessoa: dentro
+-- de uma função, o Postgres planeja sem saber de quem é a conta, e cruzava todos os itens com todas
+-- as sessões.
 create function segredos.cumpridas(dono uuid, quais uuid[])
 returns table (conquista_id uuid, obras jsonb)
 language sql stable set search_path = '' as $$
-  with vistas as (
-    select sessao.id, sessao.id_na_fonte, sessao.de_novo, sessao.em, sessao.dia, item.midia,
-           jsonb_build_object('id', item.id_na_fonte, 'midia', item.midia, 'titulo', item.titulo) as obra
-      from public.itens_do_backlog item
-      join public.sessoes sessao on sessao.usuario_id = item.usuario_id and sessao.id_na_fonte = item.id_na_fonte
-     where item.usuario_id = dono and item.status = 'concluido'
-  ),
-  pedidas as (
+  with pedidas as (
     select * from segredos.conquistas where id = any (quais)
   ),
   -- Em cada parte, a primeira obra que a pessoa viu: duas edições contam uma vez.
   partes as (
-    select distinct on (pedida.id, obra.parte) pedida.id, obra.parte, vista.obra
+    select distinct on (pedida.id, obra.parte) pedida.id, obra.parte,
+           jsonb_build_object('id', item.id_na_fonte, 'midia', item.midia, 'titulo', item.titulo) as vista
       from pedidas pedida
       join segredos.obras obra on obra.conquista_id = pedida.id
-      join vistas vista on vista.id_na_fonte = obra.id_na_fonte and not vista.de_novo
+      join public.itens_do_backlog item
+        on item.usuario_id = dono and item.id_na_fonte = obra.id_na_fonte and item.status = 'concluido'
+      join public.sessoes sessao
+        on sessao.usuario_id = dono and sessao.id_na_fonte = obra.id_na_fonte and not sessao.de_novo
      where pedida.regra = 'combinacao'
-     order by pedida.id, obra.parte, vista.em, vista.id
+     order by pedida.id, obra.parte, sessao.em, sessao.id
   )
-  select pedida.id, jsonb_agg(parte.obra order by parte.parte)
+  select pedida.id, jsonb_agg(parte.vista order by parte.parte)
     from pedidas pedida
     join partes parte on parte.id = pedida.id
    group by pedida.id, pedida.partes
   having count(*) = pedida.partes
   union all
   -- Uma data: a primeira sessão no dia.
-  select pedida.id, jsonb_build_array(primeira.obra)
+  select pedida.id, jsonb_build_array(primeira.vista)
     from pedidas pedida
    cross join lateral (
-     select vista.obra
-       from vistas vista
-      where extract(month from vista.dia) = pedida.mes
-        and extract(day from vista.dia) = pedida.dia
-        and (vista.midia = pedida.midia
+     select jsonb_build_object('id', item.id_na_fonte, 'midia', item.midia, 'titulo', item.titulo) as vista
+       from public.sessoes sessao
+      -- O "offset 0" faz o Postgres procurar cada item pela chave única, sessão por sessão.
+      cross join lateral (
+        select * from public.itens_do_backlog
+         where usuario_id = dono and id_na_fonte = sessao.id_na_fonte and status = 'concluido'
+        offset 0
+      ) as item
+      where sessao.usuario_id = dono
+        and extract(month from sessao.dia) = pedida.mes
+        and extract(day from sessao.dia) = pedida.dia
+        and (item.midia = pedida.midia
              or exists (select 1 from segredos.obras obra
-                         where obra.conquista_id = pedida.id and obra.id_na_fonte = vista.id_na_fonte))
-      order by vista.em, vista.id
+                         where obra.conquista_id = pedida.id and obra.id_na_fonte = item.id_na_fonte))
+      order by sessao.em, sessao.id
       limit 1
    ) as primeira
    where pedida.regra = 'data'
