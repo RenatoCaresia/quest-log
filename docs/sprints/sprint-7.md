@@ -37,17 +37,18 @@ Cada etapa é um PR, menos a 1, que é só um protótipo, e a 6, que é privada.
    - `mudar_item` grava e devolve só o XP e as descobertas daquela gravação. O app passa a usá-la na etapa 4.
    - Duas abas que concluem ao mesmo tempo as duas metades de uma combinação esperam uma pela outra. Conferido com duas conexões de verdade, porque o pgTAP roda numa só.
    - Cada conclusão confere só as conquistas que ela pode completar, e o tempo não cresce com o histórico da pessoa.
-3. **A troca no Perfil** (pronta em 16/12/2026; o PR espera o primeiro grupo do catálogo para ser juntado): as dez saem de todos os caminhos, com o histórico e o XP guardados no banco, e entram a seção nova, a coleção e o detalhe. Os cenários da QL-04, da QL-07 e da QL-08 que citavam as dez mudaram junto.
+3. **A troca no Perfil** (concluída em 16/12/2026, #174): as dez saem de todos os caminhos, com o histórico e o XP guardados no banco, e entram a seção nova, a coleção e o detalhe. Os cenários da QL-04, da QL-07 e da QL-08 que citavam as dez mudaram junto.
    - A migration tira os gatilhos e as funções das dez e não toca em nenhum evento de XP. O saldo das 1.428 contas do banco local, 1.317 delas com conquistas antigas, ficou idêntico antes e depois.
    - A leitura de `public.conquistas` continua aberta, cada um só com as próprias, porque o app publicado ainda a lê até o PR ser juntado. Ela fecha na migration da etapa 4.
    - **Na produção, a migration e o PR entram juntos:** o Início publicado chama uma função que a migration apaga. Entre uma coisa e outra, o aviso das retroativas só deixa de ser marcado como visto; nada quebra nem se perde.
    - O app ainda não descobre nada, porque nenhuma conquista está ligada. Na prévia, a seção só aparece para quem tiver uma descoberta no banco.
-4. **A descoberta na ficha** (pronta em 16/12/2026; o PR vem depois do da etapa 3), com a partitura nascida de TDD: o som de cada raridade, a telinha da conquista, a mesma para as quatro raridades, e todos os caminhos que gravam.
+4. **A descoberta na ficha** (pronta em 16/12/2026), com a partitura nascida de TDD: o som de cada raridade, a telinha da conquista, a mesma para as quatro raridades, e todos os caminhos que gravam.
    - O status e a nota gravam por `mudar_item`, e a comemoração mostra só o que aquela gravação deu. Antes, a ficha lia o XP antes e depois, e o de outra aba podia entrar na conta.
    - A partitura (`src/lib/conquistas/partitura.ts`) calcula a cena inteira antes de começar: cada nota, cada degrau da barra e a hora da estrela. O som é marcado de uma vez, e a tela segue o relógio dele: num aparelho lento, a imagem perde quadros, mas não sai do tempo.
    - Sem descoberta, a comemoração é a de antes, com o mesmo som e os mesmos tempos.
    - A migration fecha a leitura de `public.conquistas`: o registro das antigas fica guardado, e só o banco o vê.
-   - **Na produção, a ordem importa:** a migration da etapa 3, o PR dela publicado, a migration desta etapa e só então este PR. O app publicado antes da etapa 3 ainda lê a tabela que esta migration fecha, e este grava pela função que o motor criou.
+   - Entra sem nenhuma conquista ativa: para quem usa, a ficha continua igual até o primeiro grupo do catálogo.
+   - **Na produção, a ordem importa:** a etapa 3 publicada, a migration desta etapa e só então o PR. O app de antes da etapa 3 ainda lê a tabela que esta migration fecha, e o desta etapa grava por `mudar_item`, que o motor criou.
    - Para testar na prévia, há conquistas inventadas em `supabase/exemplos/`, só para o staging, com outro arquivo que as apaga.
 5. **As outras regras:** anos, contagens, sequências, janelas de dias, pares e franquias, temporadas e o "Assisti de novo".
 6. **O catálogo, em privado:** o importador confere, liga cada obra ao id da fonte e faz um relatório por conquista. Ler, ligar, validar e ativar são passos separados.
