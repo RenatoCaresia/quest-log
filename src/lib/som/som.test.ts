@@ -147,8 +147,8 @@ describe("o som", () => {
     // Act
     const relogio = await modulo.som.musica(MUSICA);
 
-    // Assert: cala o que tocava antes e deixa 80 ms de folga
-    expect(tocadas).toEqual(["nova", "2 notas em 0.08", "encaixe", "Bb3 F4 ao contrário até 2.08"]);
+    // Assert: com 80 ms de folga, para nenhuma nota chegar atrasada
+    expect(tocadas).toEqual(["2 notas em 0.08", "encaixe", "Bb3 F4 ao contrário até 2.08"]);
     const [audio] = AudioDeMentira.criados;
     expect(relogio()).toBeCloseTo(-0.1);
     audio.currentTime += 1.5;

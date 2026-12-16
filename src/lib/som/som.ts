@@ -103,7 +103,6 @@ async function tocarMusica({ notas, encaixes, puxadas, fim }: Musica & { fim: nu
       if (audio.state !== "running") await Promise.race([audio.resume().catch(() => {}), new Promise((seguir) => setTimeout(seguir, 400))]);
       if (audio.state === "running") {
         const comeca = audio.currentTime + FOLGA;
-        motor.nova();
         motor.frase(notas, FOLGA);
         for (const { volume, em } of encaixes) motor.encaixe(volume, em + FOLGA);
         for (const puxada of puxadas) motor.puxar(puxada.nomes, puxada.forca, puxada.fim + FOLGA, puxada.dura);
