@@ -7,7 +7,8 @@ vi.mock("./motor", () => ({
     guardar = (nome: string) => guardadas.push(nome);
     nova = () => tocadas.push("nova");
     encaixe = () => tocadas.push("encaixe");
-    frase = () => tocadas.push("frase");
+    frase = (notas: { nome: string }[], em = 0) => tocadas.push(notas.length > 0 && em > 0 ? `${notas.length} notas em ${em}` : "frase");
+    puxar = (nomes: string[], _forca: number, fim: number) => tocadas.push(`${nomes.join(" ")} ao contrário até ${fim.toFixed(2)}`);
     estrelas = (notas: unknown[]) => tocadas.push(`${notas.length} estrelas`);
   },
 }));
@@ -16,6 +17,8 @@ vi.mock("./motor", () => ({
 class AudioDeMentira {
   static criados: AudioDeMentira[] = [];
   state: string = "suspended";
+  currentTime = 3;
+  outputLatency = 0.02;
   constructor() {
     AudioDeMentira.criados.push(this);
   }
@@ -130,6 +133,101 @@ describe("o som", () => {
     expect(AudioDeMentira.criados).toHaveLength(0);
     expect(WorkerDeMentira.criados).toHaveLength(0);
     expect(tocadas).toEqual([]);
+  });
+
+  // A cena da descoberta (QL-06): tudo é marcado de uma vez, e a imagem segue o que se ouve.
+  const MUSICA = {
+    notas: [{ nome: "Eb3", forca: 0.4, em: 0 }, { nome: "G4", forca: 0.4, em: 2 }],
+    encaixes: [{ em: 1, volume: 0.5 }],
+    puxadas: [{ nomes: ["Bb3", "F4"], forca: 0.4, fim: 2, dura: 1 }],
+    fim: 6,
+  };
+
+  it("musica_ComOAudioAcordado_MarcaTudoESegueORelogioDele", async () => {
+    // Act
+    const relogio = await modulo.som.musica(MUSICA);
+
+    // Assert: cala o que tocava antes e deixa 80 ms de folga
+    expect(tocadas).toEqual(["nova", "2 notas em 0.08", "encaixe", "Bb3 F4 ao contrário até 2.08"]);
+    const [audio] = AudioDeMentira.criados;
+    expect(relogio()).toBeCloseTo(-0.1);
+    audio.currentTime += 1.5;
+    expect(relogio()).toBeCloseTo(1.4);
+  });
+
+  it("musica_OAudioParaNoMeio_AImagemSegueSozinha", async () => {
+    // Arrange: uma ligação chega a 1,4 s do começo
+    const relogio = await modulo.som.musica(MUSICA);
+    const [audio] = AudioDeMentira.criados;
+    audio.currentTime += 1.5;
+    relogio();
+    audio.state = "interrupted";
+
+    // Act
+    const [antes] = [relogio()];
+    vi.advanceTimersByTime(500);
+
+    // Assert: nem trava nem dá um salto
+    expect(antes).toBeCloseTo(1.4);
+    expect(relogio()).toBeCloseTo(1.9);
+  });
+
+  it("musica_OAudioNaoAcorda_AImagemNaoEsperaParaSempre", async () => {
+    // Arrange: o navegador segura o áudio, porque ninguém tocou na tela
+    vi.stubGlobal("AudioContext", class extends AudioDeMentira {
+      resume = vi.fn(() => new Promise<undefined>(() => {}));
+    });
+
+    // Act
+    const pedido = modulo.som.musica(MUSICA);
+    await vi.advanceTimersByTimeAsync(400);
+    const relogio = await pedido;
+    vi.advanceTimersByTime(1000);
+
+    // Assert: a cena passa inteira, em silêncio
+    expect(tocadas).toEqual([]);
+    expect(relogio()).toBeCloseTo(1);
+  });
+
+  it("musica_Desligado_SoORelogio", async () => {
+    // Arrange
+    const { escolherSom } = await import("./preferencia");
+    escolherSom(false);
+
+    // Act
+    const relogio = await modulo.som.musica(MUSICA);
+    vi.advanceTimersByTime(2500);
+
+    // Assert
+    expect(AudioDeMentira.criados).toHaveLength(0);
+    expect(tocadas).toEqual([]);
+    expect(relogio()).toBeCloseTo(2.5);
+  });
+
+  it("musica_MaisLongaQueODescanso_OAudioSoDescansaDepoisDela", async () => {
+    // Act
+    await modulo.som.musica({ ...MUSICA, fim: 6 });
+    const [audio] = AudioDeMentira.criados;
+
+    // Assert: os dez segundos quietos contam a partir do fim
+    vi.advanceTimersByTime(15_999);
+    expect(audio.suspend).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(audio.suspend).toHaveBeenCalledTimes(1);
+  });
+
+  it("calcularAsNotas_DepoisDasDeSempre_AsDasDescobertas", async () => {
+    // Arrange
+    const { NOTAS_DAS_FRASES } = await import("./frases");
+
+    // Act
+    modulo.calcularAsNotas();
+
+    // Assert: as de toda comemoração primeiro, e nenhuma duas vezes
+    const [pedidas] = WorkerDeMentira.criados[0].postMessage.mock.calls[0] as [string[]];
+    expect(pedidas.slice(0, NOTAS_DAS_FRASES.length)).toEqual(NOTAS_DAS_FRASES);
+    expect(pedidas).toContain("D7");
+    expect(new Set(pedidas).size).toBe(pedidas.length);
   });
 
   it("som_DezSegundosQuieto_OAudioDescansa", () => {

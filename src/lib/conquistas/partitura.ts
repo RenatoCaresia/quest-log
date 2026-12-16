@@ -314,3 +314,6 @@ function puxarAFita(p: Palco, nomes: string[], auge: number, dura: number) {
   p.puxadas.push({ nomes, forca: 0.42, fim: auge, dura });
   p.momentos.push({ em: auge - dura, tipo: "juntar", dura });
 }
+
+/** As notas que só as conquistas tocam, para calcular antes. */
+export const NOTAS_DAS_DESCOBERTAS: readonly string[] = [];

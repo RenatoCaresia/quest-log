@@ -2,6 +2,7 @@
 // sem Web Audio, com o som desligado ou se algo falhar, a tela segue igual, em silêncio.
 import { FRASES, NOTAS_DAS_FRASES } from "./frases";
 import { Motor } from "./motor";
+import type { Musica } from "@/lib/conquistas/partitura";
 import { somLigado } from "./preferencia";
 
 /** Depois deste tempo sem tocar, o áudio do aparelho descansa. */
@@ -78,6 +79,14 @@ function tocar(acao: (motor: Motor) => void): void {
   }
 }
 
+/** Em que segundo da música a pessoa está. */
+export type Relogio = () => number;
+
+async function tocarMusica(musica: Musica & { fim: number }): Promise<Relogio> {
+  void musica;
+  return () => 0;
+}
+
 /** Os momentos da comemoração e as estrelas. `em` é daqui a quantos segundos. */
 export const som = {
   /** Cala o que ainda toca, mesmo com o som acabando de ser desligado. */
@@ -102,6 +111,7 @@ export const som = {
       motor.encaixe(0.3, em);
       motor.frase(FRASES.premios[posicao % FRASES.premios.length], em);
     }),
+  musica: tocarMusica,
   estrelas: (quantas: number) =>
     tocar((motor) => motor.estrelas(FRASES.estrelas.slice(0, quantas), INTERVALO_DAS_ESTRELAS_MS / 1000)),
 };

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { RARIDADES, type Raridade } from "@/domain/conquistas/descobertas";
 import { calcularNivel, xpParaAlcancarNivel } from "@/domain/progressao/nivel";
-import { FRASES } from "@/lib/som/frases";
+import { FRASES, NOTAS_DAS_FRASES } from "@/lib/som/frases";
 import { teclaDaNota } from "@/lib/som/piano";
-import { estadoEm, montarPartitura, musicaParada, type CenaDaDescoberta, type Partitura } from "./partitura";
+import { estadoEm, montarPartitura, musicaParada, NOTAS_DAS_DESCOBERTAS, type CenaDaDescoberta, type Partitura } from "./partitura";
 
 // Critérios em docs/features/ql-06-conquistas.feature. As conquistas são as inventadas de lá.
 const LUZ_ACESA = { raridade: "incomum", xp: 500 } as const;
@@ -274,7 +274,7 @@ describe("montarPartitura, a música", () => {
     expect(tres.auge).toBe(uma.auge);
   });
 
-  it.each(combinacoes)("montarPartitura_$nome_TodaNotaExisteETocaNaHora", ({ raridade, antes, acao, premios }) => {
+  it.each(combinacoes)("montarPartitura_TodaNotaExisteETocaNaHora_$nome", ({ raridade, antes, acao, premios }) => {
     // Act
     const { notas, encaixes, puxadas, fim } = montarPartitura({ antes, acao, premios, descobertas: [DE_CADA[raridade]] });
 
@@ -288,6 +288,9 @@ describe("montarPartitura, a música", () => {
       expect(em).toBeLessThan(fim);
     }
     for (const { em } of encaixes) expect(em).toBeGreaterThanOrEqual(0);
+    // Todas são calculadas antes de a pessoa concluir: no meio da cena, a conta faria a tela engasgar.
+    const prontas = new Set([...NOTAS_DAS_FRASES, ...NOTAS_DAS_DESCOBERTAS]);
+    expect([...notas.map((nota) => nota.nome), ...puxadas.flatMap(({ nomes }) => nomes)].filter((nome) => !prontas.has(nome))).toEqual([]);
   });
 });
 
