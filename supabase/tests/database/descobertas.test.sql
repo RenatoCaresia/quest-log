@@ -139,7 +139,6 @@ begin
   alter table public.itens_do_backlog enable trigger user;
   delete from public.descobertas where usuario_id = pg_temp.ana();
   delete from public.sessoes where usuario_id = pg_temp.ana();
-  delete from public.conquistas where usuario_id = pg_temp.ana();
   delete from public.eventos_de_xp where usuario_id = pg_temp.ana();
   delete from public.contas where usuario_id = pg_temp.ana();
 end;

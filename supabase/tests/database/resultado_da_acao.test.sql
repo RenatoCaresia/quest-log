@@ -26,14 +26,6 @@ begin
 end;
 $$;
 
--- As dez conquistas antigas já desbloqueadas, para os números daqui serem só os da ação.
-insert into public.conquistas (usuario_id, conquista, desbloqueada_em)
-  select conta.id, antiga, now()
-    from auth.users conta
-   cross join unnest(array['primeiro-passo', 'maratonista', 'cinefilo-1', 'seriador-1', 'leitor-1', 'zerador-1',
-                           'multiverso', 'critico', 'missao-cumprida', 'desapego']) as antiga
-   where conta.email in ('ana@teste.quest', 'bruno@teste.quest');
-
 -- Uma conquista de teste: os dois faróis.
 update segredos.conquistas set ativa = false;
 insert into segredos.conquistas (codigo, ordem, lote, nome, frase, raridade, xp, regra, partes) values

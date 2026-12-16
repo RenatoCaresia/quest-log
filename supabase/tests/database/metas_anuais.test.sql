@@ -5,7 +5,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(68);
+select plan(67);
 
 insert into auth.users (id, email) values
   ('a0a0a0a0-0000-4000-8000-00000000000a', 'ana@teste.quest'),
@@ -36,7 +36,6 @@ begin
   alter table public.itens_do_backlog enable trigger user;
   delete from public.metas_anuais where usuario_id = 'a0a0a0a0-0000-4000-8000-00000000000a';
   delete from public.side_quests where usuario_id = 'a0a0a0a0-0000-4000-8000-00000000000a';
-  delete from public.conquistas where usuario_id = 'a0a0a0a0-0000-4000-8000-00000000000a';
   delete from public.eventos_de_xp where usuario_id = 'a0a0a0a0-0000-4000-8000-00000000000a';
   delete from public.contas where usuario_id = 'a0a0a0a0-0000-4000-8000-00000000000a';
 end;
@@ -289,10 +288,6 @@ select is(
   (select count(*)::integer from public.eventos_de_xp where usuario_id = 'a0a0a0a0-0000-4000-8000-00000000000a' and motivo = 'meta'),
   1,
   'a recompensa é um evento de XP só'
-);
-select ok(
-  not exists (select 1 from public.conquistas where usuario_id = 'a0a0a0a0-0000-4000-8000-00000000000a' and conquista = 'missao-cumprida'),
-  'completar uma meta não desbloqueia a Missão Cumprida'
 );
 
 -- Desfazer: desmarcar Matrix estorna a recompensa, e a meta volta a ficar ativa.
