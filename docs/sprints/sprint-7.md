@@ -24,7 +24,7 @@ O catálogo é privado: este repositório é público, e nele só entram o motor
 
 Cada etapa é um PR, menos a 1, que é só um protótipo, e a 6, que é privada.
 
-1. **O protótipo audiovisual**, antes de qualquer tela definitiva. Uma prévia privada, com nomes inventados e sem gravar XP, para o Renato ouvir e comparar:
+1. **O protótipo audiovisual** (aprovado em 16/12/2026), antes de qualquer tela definitiva. Uma prévia privada, com nomes inventados e sem gravar XP, para o Renato ouvir e comparar:
    - a conclusão de hoje e só a subida de nível;
    - as quatro raridades separadas;
    - a conclusão, o nível e a Lendária numa cena só;
