@@ -81,7 +81,8 @@ async function preencher(caixa: ReturnType<typeof within>, campos: Record<string
     await userEvent.clear(campo);
     if (valor) await userEvent.type(campo, valor);
   }
-  await userEvent.click(caixa.getByRole("button", { name: botao }));
+  // O botão do livro diz também a página: "Salvar página 200".
+  await userEvent.click(caixa.getByRole("button", { name: new RegExp(`^${botao}`) }));
 }
 
 // Critérios em docs/features/ql-10-progresso.feature (versão B, 08/12/2026).
@@ -193,6 +194,64 @@ describe("Progresso, a ficha do livro", () => {
     const aviso = await regiao().findByText("Página 200 de 352 salva.");
     expect(aviso.closest("[role=status]")).toBeInTheDocument();
     expect(regiao().getByRole("button", { name: "Desfazer" })).toBeInTheDocument();
+  });
+
+  it("progresso_Atalhos_SomamNoCampoESoGravamNoBotao", async () => {
+    // Arrange
+    const { registrarPagina } = desenhar(livro(120, 352));
+
+    // Act
+    for (const nome of ["+10 páginas", "+5 páginas", "Avançar 1 página", "Avançar 1 página", "Avançar 1 página", "Voltar 1 página"]) {
+      await userEvent.click(regiao().getByRole("button", { name: nome }));
+    }
+
+    // Assert
+    expect(regiao().getByLabelText("Em que página você está?")).toHaveValue(137);
+    expect(regiao().getByText("+17 páginas desde a última vez")).toBeInTheDocument();
+    expect(registrarPagina).not.toHaveBeenCalled();
+    await userEvent.click(regiao().getByRole("button", { name: "Salvar página 137" }));
+    expect(registrarPagina).toHaveBeenCalledWith(ID, 137, 352);
+  });
+
+  it.each<[string, number, string[], string[]]>([
+    ["NaPrimeira_SoAvanca", 1, ["Voltar 1 página"], ["Avançar 1 página", "+5 páginas", "+50 páginas"]],
+    ["NaUltima_SoVolta", 352, ["Avançar 1 página", "+5 páginas", "+50 páginas"], ["Voltar 1 página"]],
+  ])("progresso_Atalhos%s", (_cenario, pagina, parados, ligados) => {
+    // Arrange
+    desenhar(livro(pagina, 352));
+
+    // Act
+    const botao = (nome: string) => regiao().getByRole("button", { name: nome });
+
+    // Assert
+    parados.forEach((nome) => expect(botao(nome)).toBeDisabled());
+    ligados.forEach((nome) => expect(botao(nome)).toBeEnabled());
+  });
+
+  it("progresso_AtalhoComOTotalCorrigido_ParaNoTotalNovo", async () => {
+    // Arrange
+    desenhar(livro(340, 352));
+    await userEvent.click(regiao().getByRole("button", { name: "Corrigir total de páginas" }));
+    await userEvent.clear(regiao().getByLabelText("Total de páginas"));
+    await userEvent.type(regiao().getByLabelText("Total de páginas"), "380");
+
+    // Act
+    await userEvent.click(regiao().getByRole("button", { name: "+50 páginas" }));
+
+    // Assert
+    expect(regiao().getByLabelText("Em que página você está?")).toHaveValue(380);
+  });
+
+  it("progresso_PrimeiroRegistro_SemDesdeAUltimaVez", async () => {
+    // Arrange
+    desenhar(livro(null, 352));
+
+    // Act
+    await userEvent.click(regiao().getByRole("button", { name: "+20 páginas" }));
+
+    // Assert
+    expect(regiao().getByRole("button", { name: "Salvar página 20" })).toBeInTheDocument();
+    expect(regiao().queryByText(/desde a última vez/)).not.toBeInTheDocument();
   });
 
   it("progresso_SoAPaginaSemOTotal_GravaComOTotalNulo", async () => {

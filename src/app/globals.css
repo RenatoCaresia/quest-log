@@ -1347,6 +1347,66 @@ body {
     position: absolute;
   }
 
+  /* A página do livro: o − e o + ao lado do número e, embaixo, os atalhos (15/12/2026). */
+  .passos-da-pagina {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) 52px;
+    gap: var(--espaco-2);
+  }
+
+  .passos-da-pagina .campo-input {
+    padding-inline: var(--espaco-1);
+    font-size: var(--text-subtitulo);
+    font-weight: 700;
+    text-align: center;
+    appearance: textfield;
+  }
+
+  .passos-da-pagina .campo-input::-webkit-inner-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
+  .atalhos-da-pagina {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--espaco-2);
+  }
+
+  .atalho-da-pagina {
+    min-height: 48px;
+    padding: 0;
+    border: 2px solid var(--color-borda-clara);
+    border-radius: 10px;
+    background: none;
+    color: var(--color-creme);
+    font-size: var(--text-corpo);
+    font-weight: 700;
+    cursor: pointer;
+    /* Toques rápidos somam, sem o zoom do toque duplo nem selecionar o texto. */
+    touch-action: manipulation;
+    user-select: none;
+  }
+
+  .passos-da-pagina .atalho-da-pagina {
+    font-size: var(--text-subtitulo);
+  }
+
+  .atalho-da-pagina:active:not(:disabled) {
+    border-color: var(--color-creme);
+    background-color: var(--color-superficie-2);
+  }
+
+  .atalho-da-pagina:focus-visible {
+    outline: 3px solid var(--color-jogo);
+    outline-offset: 2px;
+  }
+
+  .atalho-da-pagina:disabled {
+    cursor: default;
+    opacity: 0.4;
+  }
+
   /* O aviso do último registro, com o Desfazer ao lado. */
   .aviso-de-registro {
     display: flex;

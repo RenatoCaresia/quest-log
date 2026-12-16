@@ -21,7 +21,7 @@ import {
 } from "@/lib/backlog/acoes";
 import { gravarNaFicha } from "@/lib/backlog/gravacoes";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
-import { textoDaBarra, textoDoEpisodio, textoDoProgresso } from "@/lib/progresso/tela";
+import { somarPaginas, textoDaBarra, textoDoAvanco, textoDoEpisodio, textoDoProgresso } from "@/lib/progresso/tela";
 import { useConclusao } from "./AvisoDeXp";
 import { PerguntaDeConcluir, rotuloDeConfirmar } from "./Concluir";
 
@@ -201,6 +201,11 @@ function ProgressoQueAparece({
 
   if (mostrado.midia === "livro" && progresso.midia === "livro") {
     const mostrarTotal = progresso.totalDePaginas === null || corrigindo;
+    // O total que vale para os atalhos é o do campo, quando ele está aberto e certo.
+    const totalDigitado = total.trim() === "" ? null : Number(total);
+    const limite = totalDigitado === null || totalValido(totalDigitado, null) ? totalDigitado : progresso.totalDePaginas;
+    const digitada = Number(pagina);
+    const avanco = paginaValida(digitada, limite) ? digitada - (mostrado.pagina ?? 0) : 0;
     return (
       <>
         <p className="progresso-onde m-0 text-subtitulo font-bold">{textoDoProgresso(mostrado)}</p>
@@ -213,10 +218,21 @@ function ProgressoQueAparece({
           {muda && (
             <FormularioDeCampos
               campos={[
-                { rotulo: "Em que página você está?", valor: pagina, mudar: setPagina, largo: true },
+                {
+                  rotulo: "Em que página você está?",
+                  valor: pagina,
+                  mudar: setPagina,
+                  atalhos: {
+                    somar: (soma) => setPagina(somarPaginas(pagina, soma, mostrado.pagina, limite).toString()),
+                    noComeco: digitada <= 1,
+                    noFim: digitada >= (limite ?? PAGINAS_NO_MAXIMO),
+                    // No primeiro registro não há "a última vez".
+                    avanco: mostrado.pagina === null ? 0 : avanco,
+                  },
+                },
                 ...(mostrarTotal ? [{ rotulo: "Total de páginas", valor: total, mudar: setTotal }] : []),
               ]}
-              botao="Salvar página"
+              botao={avanco === 0 ? "Salvar página" : `Salvar página ${digitada.toLocaleString("pt-BR")}`}
               principal
               gravando={gravando}
               enviar={() => {
@@ -410,7 +426,18 @@ function problemaDoEpisodio(onde: Episodio, episodios: EpisodiosPorTemporada): P
   return { campo: 1, texto: `A temporada ${onde.temporada} vai do episódio 1 ao ${quantos}.` };
 }
 
-type Campo = { rotulo: string; valor: string; mudar: (valor: string) => void; largo?: boolean };
+type Campo = { rotulo: string; valor: string; mudar: (valor: string) => void; atalhos?: Atalhos };
+
+/** Os atalhos da página do livro: só mudam o campo, e quem grava é o botão (decidido em 15/12/2026). */
+type Atalhos = {
+  somar: (paginas: number) => void;
+  noComeco: boolean;
+  noFim: boolean;
+  /** Quantas páginas o campo anda desde a salva; 0 quando não anda. */
+  avanco: number;
+};
+
+const ATALHOS = [5, 10, 20, 50];
 
 /**
  * Números lado a lado e um botão. A tela confere antes de enviar e põe o aviso embaixo do
@@ -443,43 +470,80 @@ function FormularioDeCampos({
     if (novo) entradas.current[novo.campo]?.focus();
   }
 
+  const avisoDoProblema = problema && (
+    <p id={idDoProblema} className="campo-erro">
+      {problema.texto}
+    </p>
+  );
+
   return (
     // noValidate: os avisos são os da tela, em português e embaixo do campo.
     <form noValidate onSubmit={aoEnviar} className="flex flex-col gap-2">
       <div className="flex flex-wrap items-end gap-3">
         {campos.map((campo, posicao) => (
-          // Os campos encolhem até caber na caixa, mesmo quando ela tem menos que os 192 px que o
-          // campo largo pede.
-          <div key={campo.rotulo} className={campo.largo ? "campo min-w-0 flex-[1_1_12rem]" : "campo w-40 max-w-full min-w-0"}>
+          // O campo com os atalhos ocupa a linha toda; os outros encolhem até caber na caixa.
+          <div key={campo.rotulo} className={campo.atalhos ? "campo w-full min-w-0" : "campo w-40 max-w-full min-w-0"}>
             <label htmlFor={`${prefixo}-${posicao}`} className="campo-rotulo">
               {campo.rotulo}
             </label>
-            <input
-              ref={(entrada) => {
-                entradas.current[posicao] = entrada;
-              }}
-              id={`${prefixo}-${posicao}`}
-              type="number"
-              inputMode="numeric"
-              min={1}
-              className="campo-input w-full min-w-0"
-              value={campo.valor}
-              onChange={(evento) => campo.mudar(evento.target.value)}
-              aria-invalid={problema?.campo === posicao || undefined}
-              aria-describedby={problema?.campo === posicao ? idDoProblema : undefined}
-            />
+            <div className={campo.atalhos && "passos-da-pagina"}>
+              {campo.atalhos && (
+                <button type="button" className="atalho-da-pagina" aria-label="Voltar 1 página" disabled={campo.atalhos.noComeco} onClick={() => campo.atalhos?.somar(-1)}>
+                  −
+                </button>
+              )}
+              <input
+                ref={(entrada) => {
+                  entradas.current[posicao] = entrada;
+                }}
+                id={`${prefixo}-${posicao}`}
+                type="number"
+                inputMode="numeric"
+                min={1}
+                className="campo-input w-full min-w-0"
+                value={campo.valor}
+                onChange={(evento) => campo.mudar(evento.target.value)}
+                // Com os atalhos, tocar no número seleciona tudo, para digitar por cima.
+                onFocus={campo.atalhos && ((evento) => evento.target.select())}
+                aria-invalid={problema?.campo === posicao || undefined}
+                aria-describedby={problema?.campo === posicao ? idDoProblema : undefined}
+              />
+              {campo.atalhos && (
+                <button type="button" className="atalho-da-pagina" aria-label="Avançar 1 página" disabled={campo.atalhos.noFim} onClick={() => campo.atalhos?.somar(1)}>
+                  +
+                </button>
+              )}
+            </div>
+            {campo.atalhos && (
+              <>
+                {problema?.campo === posicao && avisoDoProblema}
+                <div className="atalhos-da-pagina">
+                  {ATALHOS.map((paginas) => (
+                    <button
+                      key={paginas}
+                      type="button"
+                      className="atalho-da-pagina"
+                      aria-label={`+${paginas} páginas`}
+                      disabled={campo.atalhos?.noFim}
+                      onClick={() => campo.atalhos?.somar(paginas)}
+                    >
+                      +{paginas}
+                    </button>
+                  ))}
+                </div>
+                <p role="status" className="m-0 min-h-5 text-center text-detalhe text-texto-2">
+                  {campo.atalhos.avanco === 0 ? "" : textoDoAvanco(campo.atalhos.avanco)}
+                </p>
+              </>
+            )}
           </div>
         ))}
-        <button type="submit" className={principal ? "botao botao-principal" : "botao botao-secundario"} disabled={gravando}>
+        <button type="submit" className={principal ? "botao botao-principal w-full" : "botao botao-secundario"} disabled={gravando}>
           {botao}
         </button>
         {depois}
       </div>
-      {problema && (
-        <p id={idDoProblema} className="campo-erro">
-          {problema.texto}
-        </p>
-      )}
+      {problema && !campos[problema.campo].atalhos && avisoDoProblema}
     </form>
   );
 }
