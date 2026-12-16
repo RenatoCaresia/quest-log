@@ -39,7 +39,11 @@ function itemCom(progresso: ProgressoDoItem | null, status: StatusDoItem) {
 /** A conclusão de agora, que a ficha mostra no lugar do botão (ConcluirEAvaliar). */
 function ConclusaoDeAgora() {
   const { conclusao } = useXpDaFicha();
-  return conclusao ? <p data-testid="conclusao">{conclusao.xp ? `+${(conclusao.xp.depois - conclusao.xp.antes).toLocaleString("pt-BR")} XP` : "concluído, sem XP"}</p> : null;
+  if (!conclusao) return null;
+  const { xp } = conclusao;
+  if (!xp) return <p data-testid="conclusao">concluído, sem XP</p>;
+  const partes = [`+${(xp.depois - xp.antes).toLocaleString("pt-BR")} XP`, ...(xp.descobertas ?? []).map(({ nome }) => nome)];
+  return <p data-testid="conclusao">{partes.join(", ")}</p>;
 }
 
 /** O progresso dentro do aviso de XP da página, como no app, com as ações de mentira. */
@@ -425,6 +429,21 @@ describe("Progresso, a pergunta no fim", () => {
     expect(concluir).toHaveBeenCalledWith(ID, "concluido");
     // O resultado aparece no lugar do botão de concluir, com o XP
     expect(await screen.findByTestId("conclusao")).toHaveTextContent("+1.500 XP");
+  });
+
+  // Toda ação que grava pode descobrir (docs/features/ql-06-conquistas.feature): a telinha é da ficha.
+  it("progresso_ConcluirNoFimDescobreUmaConquista_ADescobertaVaiParaAFicha", async () => {
+    // Arrange
+    const obras = [{ midia: "livro" as const, titulo: "Farol de Sal" }];
+    const descobertas = [{ id: "1", nome: "Dois Faróis", frase: "Um pisca. O outro responde.", raridade: "incomum" as const, xp: 1000, obras }];
+    desenhar(livro(340, 352), "em_andamento", { concluir: { xp: { antes: 0, depois: 2_500, descobertas } } });
+    await preencher(regiao(), { "Em que página você está?": "352" }, "Salvar página");
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Confirmar +1.500 XP" }));
+
+    // Assert
+    expect(await screen.findByTestId("conclusao")).toHaveTextContent("+2.500 XP, Dois Faróis");
   });
 
   it("progresso_SoSalvarAPagina_GravaSemConcluir", async () => {
