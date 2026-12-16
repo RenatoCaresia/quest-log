@@ -2,6 +2,7 @@
 // prêmio com o seu XP e como a barra do nível enche. As regras estão em docs/regras-do-jogo.md, e
 // nenhuma muda aqui.
 import { calcularNivel, xpParaAlcancarNivel } from "@/domain/progressao/nivel";
+import type { ConquistaDeAgora } from "@/lib/conquistas/tela";
 import type { MudancaDeXp } from "./servidor";
 
 /** Uma quest ou meta completada, com o seu XP. */
@@ -15,6 +16,8 @@ export type PlanoDaComemoracao = {
   acao: number;
   /** As quests e as metas, na ordem em que aparecem. */
   premios: PremioDaComemoracao[];
+  /** As conquistas que a ação descobriu, na ordem do banco: a mais rara conduz a cena (QL-06). */
+  descobertas: ConquistaDeAgora[];
 };
 
 /** O que comemorar numa mudança de XP; null quando ela não deu XP (concluir de novo). */
@@ -25,7 +28,7 @@ export function planoDaComemoracao({ antes, depois, quests = [], metas = [] }: M
     ...metas.map(({ titulo, xp }) => ({ rotulo: "Meta completada", nome: titulo, xp })),
   ];
   const dosPremios = premios.reduce((soma, premio) => soma + premio.xp, 0);
-  return { antes, depois, acao: Math.max(0, depois - antes - dosPremios), premios };
+  return { antes, depois, acao: Math.max(0, depois - antes - dosPremios), premios, descobertas: [] };
 }
 
 /** Um pedaço do caminho da barra, dentro de um nível; `sobe` quando ele termina no nível seguinte. */

@@ -1,4 +1,5 @@
 // O que a tela escreve sobre o XP (QL-05, docs/features/ql-05-xp-e-niveis.feature).
+import type { ConquistaDeAgora } from "@/lib/conquistas/tela";
 import { mudancaDeNivel } from "@/domain/progressao/nivel";
 import { xpDoItem, type EstadoDoItem } from "@/domain/progressao/xp";
 import { textoDaQuestCompletada, type QuestCompletada } from "@/lib/quests/tela";
@@ -12,7 +13,7 @@ import { textoDaMetaCompletada, type MetaCompletada } from "@/lib/quests/tela-da
 export type AvisoDeXp = {
   xp: string | null;
   nivel: string | null;
-  quests: { texto: string; xp: string }[];
+  recompensas: { texto: string; xp: string }[];
 };
 
 /**
@@ -24,7 +25,9 @@ export function avisoDeXp(
   depois: number,
   quests: readonly QuestCompletada[] = [],
   metas: readonly MetaCompletada[] = [],
+  descobertas: readonly Pick<ConquistaDeAgora, "nome" | "raridade" | "xp">[] = [],
 ): AvisoDeXp | null {
+  void descobertas;
   const diferenca = depois - antes;
   if (diferenca === 0) return null;
   const dasQuests = [...quests, ...metas].reduce((soma, quest) => soma + quest.xp, 0);
@@ -35,7 +38,7 @@ export function avisoDeXp(
   return {
     xp: daAcao === 0 ? null : `${sinal}${Math.abs(daAcao).toLocaleString("pt-BR")} XP`,
     nivel: mudanca && `Você ${mudanca.tipo === "subiu" ? "chegou" : "voltou"} ao nível ${mudanca.nivel}`,
-    quests: [
+    recompensas: [
       ...quests.map((quest) => ({ texto: textoDaQuestCompletada(quest.titulo), xp: `+${quest.xp.toLocaleString("pt-BR")} XP` })),
       ...metas.map((meta) => ({ texto: textoDaMetaCompletada(meta.titulo), xp: `+${meta.xp.toLocaleString("pt-BR")} XP` })),
     ],
@@ -47,8 +50,8 @@ export function avisoDeXp(
  * chegou ao nível 2, Quest completada: Concluir 2 filmes em 7 dias, +500 XP".
  */
 export function frasesDoAviso(aviso: AvisoDeXp): string {
-  const quests = aviso.quests.map((quest) => `${quest.texto}, ${quest.xp}`);
-  return [aviso.xp, aviso.nivel, ...quests].filter(Boolean).join(", ");
+  const recompensas = aviso.recompensas.map(({ texto, xp }) => `${texto}, ${xp}`);
+  return [aviso.xp, aviso.nivel, ...recompensas].filter(Boolean).join(", ");
 }
 
 const DA_MIDIA: Record<EstadoDoItem["midia"], string> = { filme: "do filme", serie: "da série", livro: "do livro", jogo: "do jogo" };

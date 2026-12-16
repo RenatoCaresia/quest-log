@@ -1,6 +1,7 @@
 // O XP no banco (QL-05). Só roda no servidor: usa a sessão dos cookies, e o banco soma só os
 // eventos de quem entrou. Quem grava o XP é o próprio banco, num gatilho, junto com a mudança
 // no backlog (supabase/migrations/20261207120000_xp.sql).
+import type { ConquistaDeAgora } from "@/lib/conquistas/tela";
 import { questsQueCompletaram, xpDasQuests } from "@/lib/quests/servidor";
 import { metasQueCompletaram, xpDasMetas } from "@/lib/quests/servidor-das-metas";
 import type { QuestCompletada } from "@/lib/quests/tela";
@@ -11,9 +12,15 @@ type Cliente = Awaited<ReturnType<typeof criarClienteDoServidor>>;
 
 /**
  * O XP total de quem entrou antes e depois de uma mudança no backlog, para o aviso, e as side quests
- * e metas que ela completou (QL-07), que já estão no XP de depois.
+ * e metas que ela completou (QL-07) e as conquistas que descobriu (QL-06), que já estão no XP de depois.
  */
-export type MudancaDeXp = { antes: number; depois: number; quests?: QuestCompletada[]; metas?: MetaCompletada[] };
+export type MudancaDeXp = {
+  antes: number;
+  depois: number;
+  quests?: QuestCompletada[];
+  metas?: MetaCompletada[];
+  descobertas?: ConquistaDeAgora[];
+};
 
 /** O XP total de quem entrou: a soma dos eventos de XP. null se o banco não respondeu. */
 export async function xpTotal(supabase: Cliente): Promise<number | null> {

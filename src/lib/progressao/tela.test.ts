@@ -20,7 +20,7 @@ describe("avisoDeXp", () => {
     const aviso = avisoDeXp(antes, depois);
 
     // Assert
-    expect(aviso).toEqual({ xp, nivel, quests: [] });
+    expect(aviso).toEqual({ xp, nivel, recompensas: [] });
   });
 
   it("avisoDeXp_XpNaoMudou_SemAviso", () => {
@@ -42,7 +42,7 @@ describe("avisoDeXp, com as side quests", () => {
     // Assert: o nível conta tudo, e não é o que este teste olha
     expect(aviso).toMatchObject({
       xp: "+2.000 XP",
-      quests: [{ texto: "Quest completada: Concluir 3 jogos em 30 dias", xp: "+3.000 XP" }],
+      recompensas: [{ texto: "Quest completada: Concluir 3 jogos em 30 dias", xp: "+3.000 XP" }],
     });
   });
 
@@ -55,7 +55,7 @@ describe("avisoDeXp, com as side quests", () => {
 
     // Assert
     expect(aviso?.xp).toBe("+500 XP");
-    expect(aviso?.quests.map((quest) => quest.texto)).toEqual([
+    expect(aviso?.recompensas.map((quest) => quest.texto)).toEqual([
       "Quest completada: Concluir 1 filme em 7 dias",
       "Quest completada: Concluir 1 item em 7 dias",
     ]);
@@ -67,7 +67,7 @@ describe("avisoDeXp, com as side quests", () => {
     const aviso = avisoDeXp(20000, 28000, [], [{ titulo: "Assistir 30 filmes", xp: 7500 }]);
 
     // Assert
-    expect(aviso).toMatchObject({ xp: "+500 XP", quests: [{ texto: "Meta completada: Assistir 30 filmes", xp: "+7.500 XP" }] });
+    expect(aviso).toMatchObject({ xp: "+500 XP", recompensas: [{ texto: "Meta completada: Assistir 30 filmes", xp: "+7.500 XP" }] });
   });
 
   it("avisoDeXp_UmaConclusaoCompletaAQuestEAMeta_AQuestAntesDaMeta", () => {
@@ -76,24 +76,52 @@ describe("avisoDeXp, com as side quests", () => {
 
     // Assert
     expect(aviso?.xp).toBe("+500 XP");
-    expect(aviso?.quests).toEqual([
+    expect(aviso?.recompensas).toEqual([
       { texto: "Quest completada: Concluir 1 filme em 7 dias", xp: "+250 XP" },
       { texto: "Meta completada: Assistir 1 filme", xp: "+250 XP" },
     ]);
   });
 });
 
+// O cenário "O leitor de tela" de docs/features/ql-06-conquistas.feature.
+describe("avisoDeXp, com as conquistas", () => {
+  it("avisoDeXp_AConclusaoCompletaUmaQuestEDescobreDuas_AsConquistasPorUltimo", () => {
+    // Act: 500 do filme, 250 da quest, 1.000 e 500 das conquistas
+    const aviso = avisoDeXp(
+      1000,
+      3250,
+      [{ titulo: "Concluir 1 filme em 7 dias", xp: 250 }],
+      [],
+      [
+        { nome: "Dois Faróis", raridade: "incomum", xp: 1000 },
+        { nome: "Luz Acesa", raridade: "incomum", xp: 500 },
+      ],
+    );
+
+    // Assert: a raridade vai escrita, porque a cor não se ouve
+    expect(aviso).toEqual({
+      xp: "+500 XP",
+      nivel: "Você chegou ao nível 3",
+      recompensas: [
+        { texto: "Quest completada: Concluir 1 filme em 7 dias", xp: "+250 XP" },
+        { texto: "Conquista desbloqueada: Dois Faróis, Incomum", xp: "+1.000 XP" },
+        { texto: "Conquista desbloqueada: Luz Acesa, Incomum", xp: "+500 XP" },
+      ],
+    });
+  });
+});
+
 describe("frasesDoAviso", () => {
   it.each<[string, Parameters<typeof frasesDoAviso>[0], string]>([
-    ["SoOXp", { xp: "+200 XP", nivel: null, quests: [] }, "+200 XP"],
+    ["SoOXp", { xp: "+200 XP", nivel: null, recompensas: [] }, "+200 XP"],
     [
       "XpNivelEQuest",
-      { xp: "+500 XP", nivel: "Você chegou ao nível 2", quests: [{ texto: "Quest completada: Concluir 2 filmes em 7 dias", xp: "+500 XP" }] },
+      { xp: "+500 XP", nivel: "Você chegou ao nível 2", recompensas: [{ texto: "Quest completada: Concluir 2 filmes em 7 dias", xp: "+500 XP" }] },
       "+500 XP, Você chegou ao nível 2, Quest completada: Concluir 2 filmes em 7 dias, +500 XP",
     ],
     [
       "SoAQuest_SemXpDaAcao",
-      { xp: null, nivel: null, quests: [{ texto: "Quest completada: Concluir 2 filmes em 7 dias", xp: "+500 XP" }] },
+      { xp: null, nivel: null, recompensas: [{ texto: "Quest completada: Concluir 2 filmes em 7 dias", xp: "+500 XP" }] },
       "Quest completada: Concluir 2 filmes em 7 dias, +500 XP",
     ],
   ])("frasesDoAviso_%s_UmaFraseSoParaOLeitorDeTela", (_caso, aviso, esperada) => {

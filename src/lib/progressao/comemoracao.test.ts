@@ -20,7 +20,19 @@ describe("planoDaComemoracao", () => {
     const plano = planoDaComemoracao({ antes: 3700, depois: 4200 });
 
     // Assert
-    expect(plano).toEqual({ antes: 3700, depois: 4200, acao: 500, premios: [] });
+    expect(plano).toEqual({ antes: 3700, depois: 4200, acao: 500, premios: [], descobertas: [] });
+  });
+
+  // O cenário "As quests e as metas vêm antes" de docs/features/ql-06-conquistas.feature.
+  it("planoDaComemoracao_ComConquista_OXpDelaForaDaAcaoEDosPremios", () => {
+    // Arrange: 500 do filme, 250 da quest e 1.000 da conquista
+    const farois = { id: "a", nome: "Dois Faróis", frase: "Um pisca. O outro responde.", raridade: "incomum" as const, xp: 1000, obras: [] };
+
+    // Act
+    const plano = planoDaComemoracao({ antes: 0, depois: 1750, quests: [{ titulo: "Concluir 1 filme em 7 dias", xp: 250 }], descobertas: [farois] });
+
+    // Assert
+    expect(plano).toMatchObject({ acao: 500, premios: [{ xp: 250 }], descobertas: [farois] });
   });
 
   it("planoDaComemoracao_ComTudo_QuestsEMetasNaOrdemCadaUmaComOSeuXp", () => {
