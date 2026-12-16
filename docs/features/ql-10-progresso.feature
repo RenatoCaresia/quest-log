@@ -192,8 +192,20 @@ Funcionalidade: Acompanhar o progresso dentro do item
 
     Cenário: Corrigir o episódio
       Dado uma série em "Assistindo", em T1 E3
-      Quando toco em "Corrigir episódio" e escolho a temporada 1, episódio 2
+      Quando toco em "Corrigir episódio"
+      Então vejo as temporadas e os episódios da temporada 1, com o 1, o 2 e o 3 marcados como vistos
+      Quando toco no episódio 2 e em "Salvar T1 E2"
       Então o último visto é "T1 E2"
+
+    Cenário: Ver outra temporada não troca a escolha
+      Dado uma série em "Assistindo", em T1 E3
+      Quando toco em "Corrigir episódio" e na temporada 2
+      Então vejo os episódios da temporada 2, e o botão continua "Salvar T1 E3"
+
+    Cenário: Corrigir sem os episódios na fonte
+      Dado uma série em "Assistindo", sem os episódios no TMDB
+      Quando toco em "Corrigir episódio"
+      Então digito a temporada e o episódio
 
     Esquema do Cenário: Valores-limite do episódio
       Dado uma série em "Assistindo", com 2 temporadas, de 10 e 8 episódios
