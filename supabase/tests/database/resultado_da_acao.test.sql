@@ -5,7 +5,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(32);
+select plan(30);
 
 select has_function('public', 'mudar_item', array['text', 'jsonb'], 'mudar um item tem uma função que devolve o resultado');
 select function_privs_are('public', 'mudar_item', array['text', 'jsonb'], 'authenticated', array['EXECUTE'], 'quem entrou chama');
