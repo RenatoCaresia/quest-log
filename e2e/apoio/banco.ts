@@ -94,6 +94,32 @@ export function ligarConquistas() {
   );
 }
 
+/** Passa as sessões de uma conta para o dia anterior, como se ela tivesse concluído tudo ontem. */
+export function concluiuOntem(email: string) {
+  noBancoLocal(`
+    update public.sessoes set em = em - interval '1 day', dia = dia - 1 where usuario_id = ${contaDe(email)};
+  `);
+}
+
+/**
+ * Liga uma conquista inventada de data, para hoje, no fuso da conta, com mais esta obra entre as que
+ * valem. Ela continua ligada no banco local, então cada rodada precisa de uma obra só dela: senão, a
+ * rodada seguinte, ou o outro projeto, a descobriria já ao concluir. Chame logo antes de agir, para
+ * o dia não virar no meio.
+ */
+export function ligarConquistaDeHoje(email: string, obra: string) {
+  noBancoLocal(`
+    insert into segredos.conquistas (codigo, ordem, lote, nome, frase, raridade, xp, regra, partes, dia, mes)
+    select 'e2e-15', -15, 'e2e', 'Luz Acesa', 'Era pra ser só mais uma noite.', 'incomum', 500, 'data', 1, extract(day from hoje), extract(month from hoje)
+      from (select (now() at time zone public.fuso_da_conta(${contaDe(email)}))::date as hoje) as agora
+    on conflict (ordem) do update set dia = excluded.dia, mes = excluded.mes;
+    insert into segredos.obras (conquista_id, parte, id_na_fonte)
+    select id, 1, '${obra}' from segredos.conquistas where codigo = 'e2e-15'
+    on conflict do nothing;
+    update segredos.conquistas set ativa = true where codigo = 'e2e-15' and not ativa;
+  `);
+}
+
 /** Dá a uma conta duas das dez conquistas antigas, com os 500 XP de cada uma, como antes da troca (QL-06). */
 export function darConquistasAntigas(email: string) {
   const conta = contaDe(email);
