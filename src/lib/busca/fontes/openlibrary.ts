@@ -15,8 +15,10 @@ export type LivroDaOpenLibrary = {
   ratings_average?: number | null;
   ratings_count?: number | null;
   /** A edição que combina com a busca ("Duna", do "Dune" do Frank Herbert). */
-  editions?: { docs: { key: string; title: string }[] };
+  editions?: { docs: EdicaoDaOpenLibrary[] };
 };
+
+type EdicaoDaOpenLibrary = { key: string; title?: string; language?: string[] };
 
 const API = "https://openlibrary.org/search.json";
 const OPEN_LIBRARY = "https://openlibrary.org";
@@ -44,13 +46,22 @@ export function converterLivrosDaOpenLibrary(
   return aparecem.slice(0, POR_FONTE).map(paraResultado);
 }
 
+/**
+ * O título que aparece e o original: a obra fica guardada pelo título original ("三体"), e a edição
+ * em português, quando existe, dá o título daqui ("O Problema dos Três Corpos").
+ */
+function titulosDoLivro(livro: LivroDaOpenLibrary): Pick<ResultadoDaBusca, "titulo" | "tituloOriginal"> {
+  const edicao = livro.editions?.docs[0];
+  if (!edicao?.title || !edicao.language?.includes("por")) return { titulo: livro.title, tituloOriginal: null };
+  return { titulo: edicao.title, tituloOriginal: livro.title };
+}
+
 function paraResultado(livro: LivroDaOpenLibrary): ResultadoDaBusca {
   return {
     // A chave vem como "/works/OL893414W"; o id fica só com a parte final.
     id: `ol-${livro.key.split("/").pop()}`,
     midia: "livro",
-    titulo: livro.title,
-    tituloOriginal: null,
+    ...titulosDoLivro(livro),
     ano: livro.first_publish_year ?? null,
     // O primeiro autor, sem as repetições com e sem acento (spike S0-08).
     autoria: autoresSemRepeticao(livro.author_name)[0] ?? null,
