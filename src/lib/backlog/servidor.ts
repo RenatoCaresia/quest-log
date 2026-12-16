@@ -4,6 +4,7 @@ import { ordemDaRetomada } from "@/domain/backlog/retomada";
 import type { StatusDoItem } from "@/domain/backlog/status";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
 import type { NoBacklogDaBusca } from "@/lib/busca/rota";
+import { mudarItemMedindoOXp, type MudancaDeXp } from "@/lib/progressao/servidor";
 import type { NumerosDoProgresso } from "@/lib/progresso/numeros";
 import type { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { itemParaGravar, resultadoDeAdicionar, type ResultadoDeAdicionar } from "./adicionar";
@@ -164,7 +165,7 @@ export type CamposDoProgresso = {
 async function atualizar(
   supabase: Cliente,
   idNaFonte: string,
-  campos: ({ status: StatusDoItem } & Partial<NumerosDoProgresso>) | { nota: number } | { favorito: boolean } | CamposDoProgresso,
+  campos: { favorito: boolean } | CamposDoProgresso,
   oQue: string,
 ): Promise<boolean> {
   const { data, error } = await supabase.from(TABELA).update(campos).eq("id_na_fonte", idNaFonte).select("id_na_fonte");
@@ -176,15 +177,15 @@ async function atualizar(
 /**
  * Muda o status (QL-04). O banco confere a tabela de transições, grava desde quando e apaga a
  * nota ao desmarcar a conclusão. Ao começar, os números do progresso que vieram da fonte vão
- * junto (QL-10). Devolve se deu certo.
+ * junto (QL-10). Devolve o XP que a mudança deu (QL-05), ou null se ela não gravou.
  */
 export async function mudarStatus(
   supabase: Cliente,
   idNaFonte: string,
   para: StatusDoItem,
   numeros: NumerosDoProgresso | null = null,
-): Promise<boolean> {
-  return atualizar(supabase, idNaFonte, { status: para, ...numeros }, "o status");
+): Promise<MudancaDeXp | null> {
+  return mudarItemMedindoOXp(supabase, idNaFonte, { status: para, ...numeros });
 }
 
 /**
@@ -195,9 +196,9 @@ export async function registrarProgresso(supabase: Cliente, idNaFonte: string, c
   return atualizar(supabase, idNaFonte, campos, "o progresso");
 }
 
-/** Dá ou troca a nota (QL-04). O banco aceita só de 1 a 10, e só em item concluído. */
-export async function darNota(supabase: Cliente, idNaFonte: string, nota: number): Promise<boolean> {
-  return atualizar(supabase, idNaFonte, { nota }, "a nota");
+/** Dá ou troca a nota (QL-04). O banco aceita só de 1 a 10, e só em item concluído. Devolve o XP, como `mudarStatus`. */
+export async function darNota(supabase: Cliente, idNaFonte: string, nota: number): Promise<MudancaDeXp | null> {
+  return mudarItemMedindoOXp(supabase, idNaFonte, { nota });
 }
 
 /** Marca ou desmarca o favorito (QL-04), em qualquer status. */

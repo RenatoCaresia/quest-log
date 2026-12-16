@@ -9,7 +9,7 @@ import { paginaValida, totalValido } from "@/domain/progresso/livro";
 import type { ProgressoDoItem } from "@/domain/progresso/progresso";
 import { episodioValido, maisUmEpisodio } from "@/domain/progresso/serie";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
-import { gravarMedindoOXp, type MudancaDeXp } from "@/lib/progressao/servidor";
+import type { MudancaDeXp } from "@/lib/progressao/servidor";
 import { numerosDaFonte, type AmbienteDosNumeros, type NumerosDoProgresso } from "@/lib/progresso/numeros";
 import { camposParaVoltar, episodiosDaSerie, faltamOsNumeros, numerosQueCabem } from "@/lib/progresso/registrar";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
@@ -29,7 +29,7 @@ export async function tirarDoBacklog(idNaFonte: string): Promise<boolean> {
   return tirar(await criarClienteDoServidor(), idNaFonte);
 }
 
-/** O que a página do item recebe depois de mudar o item: o erro, ou o XP de antes e de depois. */
+/** O que a página do item recebe depois de mudar o item: o erro, ou o XP e as recompensas que a mudança deu. */
 export type RespostaDaMudanca = { erro?: string; xp?: MudancaDeXp };
 
 /**
@@ -42,20 +42,20 @@ export async function mudarStatusDoItem(idNaFonte: string, para: StatusDoItem): 
   const supabase = await criarClienteDoServidor();
   // Ao começar um livro ou uma série, os números do progresso vêm da fonte (QL-10).
   const numeros = para === "em_andamento" ? await numerosQueFaltam(await itemDeQuemEntrou(supabase, idNaFonte)) : null;
-  const { gravou, xp } = await gravarMedindoOXp(supabase, () => mudarStatus(supabase, idNaFonte, para, numeros));
-  if (!gravou) return { erro: ERRO_DE_STATUS };
+  const xp = await mudarStatus(supabase, idNaFonte, para, numeros);
+  if (xp === null) return { erro: ERRO_DE_STATUS };
   revalidatePath("/backlog", "layout");
-  return xp ? { xp } : {};
+  return { xp };
 }
 
 /** Dá ou troca a nota pela página do item (QL-04), com o XP de antes e de depois (QL-05). */
 export async function darNotaAoItem(idNaFonte: string, nota: number): Promise<RespostaDaMudanca> {
   if (!notaValida(nota)) return { erro: ERRO_DA_NOTA };
   const supabase = await criarClienteDoServidor();
-  const { gravou, xp } = await gravarMedindoOXp(supabase, () => darNota(supabase, idNaFonte, nota));
-  if (!gravou) return { erro: ERRO_DA_NOTA };
+  const xp = await darNota(supabase, idNaFonte, nota);
+  if (xp === null) return { erro: ERRO_DA_NOTA };
   revalidatePath("/backlog", "layout");
-  return xp ? { xp } : {};
+  return { xp };
 }
 
 /** Marca ou desmarca o favorito, no card ou na página do item (QL-04). */

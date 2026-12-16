@@ -7,6 +7,7 @@ import { darNotaAoItem } from "@/lib/backlog/acoes";
 import { animar, semMovimento } from "@/lib/animacao";
 import { gravarNaFicha } from "@/lib/backlog/gravacoes";
 import { notaNaPosicao, numeroDaNota } from "@/lib/backlog/nota-na-tela";
+import type { MudancaDeXp } from "@/lib/progressao/servidor";
 import { avisoDeXp, frasesDoAviso, type AvisoDeXp } from "@/lib/progressao/tela";
 import { calcularAsNotas, INTERVALO_DAS_ESTRELAS_MS, liberarOSom, som } from "@/lib/som/som";
 import { vibrar } from "@/lib/vibrar";
@@ -86,7 +87,7 @@ export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
           return false;
         }
         if (resposta.xp) mostrarNota(resposta.xp);
-        setResultado({ tipo: "salva", aviso: resposta.xp ? avisoDeXp(resposta.xp.antes, resposta.xp.depois, resposta.xp.quests, resposta.xp.metas) : null });
+        setResultado({ tipo: "salva", aviso: resposta.xp ? avisoDaNota(resposta.xp) : null });
         return true;
       });
     });
@@ -144,7 +145,7 @@ export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
           onPointerUp={aoSoltar}
           onPointerCancel={aoCancelar}
           // Alguns iPhones só liberam o som no fim do toque, e não ao soltar a faixa.
-          onTouchEnd={liberarOSom}
+          onTouchEnd={() => liberarOSom()}
           onClickCapture={(evento) => {
             if (Date.now() < ignorarCliqueAte.current) {
               evento.preventDefault();
@@ -199,6 +200,12 @@ export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
       )}
     </fieldset>
   );
+}
+
+/** O aviso da nota. Quando ela descobre uma conquista, a telinha diz o resto, e aqui fica só o XP da nota. */
+function avisoDaNota({ antes, depois, quests, metas, descobertas }: MudancaDeXp): AvisoDeXp | null {
+  const aviso = avisoDeXp(antes, depois, quests, metas, descobertas);
+  return aviso && descobertas?.length ? { ...aviso, nivel: null, recompensas: [] } : aviso;
 }
 
 /** "+200 XP" ao lado de "Nota salva". O nível, as quests e as metas estão na comemoração; aqui, só se ouvem. */

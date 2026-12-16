@@ -111,6 +111,7 @@ Antes de implementar cada funcionalidade, escrevemos juntos os cenários em `doc
 - No ponta a ponta:
   - a busca é simulada no navegador, com `page.route`;
   - os números do progresso (QL-10), que o servidor busca, vêm de um TMDB e de uma Open Library de mentira (`e2e/apoio/fontes-falsas.mjs`), com as mesmas respostas gravadas. O `playwright.config.ts` sobe esse servidor e aponta o app para ele com `TMDB_API_URL` e `OPEN_LIBRARY_URL`. Um `npm run dev` que já estava rodando não recebe essas variáveis: pare-o antes de rodar o ponta a ponta.
+  - as conquistas secretas (QL-06) são inventadas e ligadas no banco local por `ligarConquistas` (`e2e/apoio/banco.ts`), sempre com obras que só aquele teste conclui. Uma regra de data valeria para qualquer filme, e os outros testes a descobririam no meio.
 - Para cada API, cobrimos os casos ruins:
   - campo faltando (sem capa, sem autor, sem número de páginas)
   - lista vazia

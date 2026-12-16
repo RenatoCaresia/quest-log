@@ -1,8 +1,11 @@
 // O que o piano elétrico toca em cada momento da comemoração (QL-05). São acordes abertos em mi
 // bemol com sétima e nona, escritos para os tempos da animação; nenhuma melodia vem de fora.
 
-/** Uma nota de uma frase: o nome, a força (de 0 a 1) e quando toca, em segundos. */
-export type NotaDaFrase = { nome: string; forca: number; em: number };
+/**
+ * Uma nota de uma frase: o nome, a força (de 0 a 1) e quando toca, em segundos. `ate` é quando a mão
+ * solta a tecla; sem ele, a nota se apaga sozinha.
+ */
+export type NotaDaFrase = { nome: string; forca: number; em: number; ate?: number };
 
 /** Um acorde, com as notas quase juntas, como uma mão no teclado. */
 function acorde(nomes: string[], forca: number, em = 0): NotaDaFrase[] {

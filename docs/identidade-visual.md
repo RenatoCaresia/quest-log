@@ -258,6 +258,8 @@ A comemoração de concluir entrou em 15/12/2026, escolhida pelo Renato num prot
 - **O eco se abre:** o número para, e as quatro cores saem de baixo dele, uma de cada vez.
 - **O carimbo:** o símbolo da mídia, cada quest e cada meta batem na caixa, um pouco maiores, e assentam.
 - **A subida de nível** é o único momento que passa por cima da tela, com as listras das quatro mídias, e não recebe toque.
+- **A conquista descoberta** tem uma telinha no centro, a mesma para as quatro raridades, com o fundo escuro e desfocado (aprovada no protótipo em 16/12/2026, [QL-06](backlog/QL-06.md)). O que cresce com a raridade é a estrela, o brilho, as fagulhas, o tempo e a música; só a Lendária tem o anel dourado. Antes da estrela, os textos esperam: a luz fica no meio do painel e sobe para o lugar dela no auge.
+- **A cena da descoberta segue a música**, e não o contrário: uma frase só, no mesmo tom, do carimbo ao último acorde (`src/lib/conquistas/partitura.ts`).
 - **Todo ganho de XP comemora**, por qualquer caminho, e **as estrelas tocam em todo toque** (decidido em 16/12/2026). Só perder XP, ao desmarcar a conclusão, mostra um aviso parado e sem som.
 
 ## Tokens para o Tailwind
@@ -298,5 +300,4 @@ O mesmo arquivo define utilitários para os efeitos da marca:
 
 ## Pendências
 
-- A revelação de cada conquista: aprovada no protótipo em 16/12/2026, entra na ficha na etapa 4 da [Sprint 7](sprints/sprint-7.md).
 - Tema claro: não existe por enquanto.

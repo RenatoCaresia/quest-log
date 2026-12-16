@@ -5,6 +5,9 @@ import { daMaisRecente, RARIDADES, type Raridade } from "@/domain/conquistas/des
 import type { Midia } from "@/lib/busca/resultado";
 import type { Descoberta } from "./servidor";
 
+/** Uma conquista que a ação acabou de descobrir. */
+export type ConquistaDeAgora = Omit<Descoberta, "em">;
+
 export const NOME_DA_RARIDADE: Record<Raridade, { uma: string; varias: string }> = {
   incomum: { uma: "Incomum", varias: "Incomuns" },
   rara: { uma: "Rara", varias: "Raras" },
@@ -36,6 +39,11 @@ export function colecaoNaTela(descobertas: readonly Descoberta[], relogio: Relog
     data: dataNoFuso(new Date(em), relogio),
     obras,
   }));
+}
+
+/** O título da telinha: "Conquista desbloqueada" ou "2 conquistas desbloqueadas". */
+export function rotuloDaDescoberta(quantas: number): string {
+  return quantas === 1 ? "Conquista desbloqueada" : `${quantas.toLocaleString("pt-BR")} conquistas desbloqueadas`;
 }
 
 /** "1 descoberta", ao lado do título da seção no Perfil. */

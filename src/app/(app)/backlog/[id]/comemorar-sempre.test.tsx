@@ -77,6 +77,33 @@ describe("ganhar XP na ficha comemora sempre", () => {
     expect(sons.pouso).toHaveBeenCalledTimes(1);
   });
 
+  // Quem descobre é o servidor, e todos os jeitos de ganhar XP passam pela mesma cena (QL-06).
+  it.each<[string, StatusDoItem, () => Promise<void>, string, MudancaDeXp, string]>([
+    ["ConcluirPeloBotao", "em_andamento", peloBotao, "Filme concluído", { antes: 800, depois: 2300 }, "500 do filme"],
+    ["ConcluirPelaListaDeQuero", "quero", () => pelaLista("Concluído"), "Filme concluído", { antes: 800, depois: 2300 }, "500 do filme"],
+    ["ConcluirPelaListaDePausado", "pausado", () => pelaLista("Concluído"), "Filme concluído", { antes: 800, depois: 2300 }, "500 do filme"],
+    ["ConcluirPelaListaDeAbandonado", "abandonado", () => pelaLista("Concluído"), "Filme concluído", { antes: 800, depois: 2300 }, "500 do filme"],
+    ["PrimeiraNotaDepois", "concluido", darANota, "Primeira nota", { antes: 800, depois: 2000 }, "200 da nota"],
+  ])("ficha_%sEDescobreUmaConquista_ATelinhaEAMusica", async (_cenario, comeca, agir, titulo, xp, parcela) => {
+    // Arrange
+    const musica = vi.spyOn(audio.som, "musica");
+    const obras = [{ midia: "filme" as const, titulo: "Farol de Zinco" }];
+    const descobertas = [{ id: "1", nome: "Dois Faróis", frase: "Um pisca. O outro responde.", raridade: "incomum" as const, xp: 1000, obras }];
+    render(<Ficha comeca={comeca} nota={null} xp={{ ...xp, descobertas }} />);
+
+    // Act
+    await agir();
+
+    // Assert: uma comemoração só, a telinha por cima dela, e a música no lugar dos sons soltos
+    const telinha = await screen.findByRole("dialog", { name: "Conquista desbloqueada Dois Faróis" });
+    expect(telinha).toHaveTextContent(`${parcela} e 1.000 da conquista.`);
+    expect(document.querySelectorAll(".comemoracao")).toHaveLength(1);
+    expect(screen.getByRole("heading", { name: titulo })).toBeInTheDocument();
+    await waitFor(() => expect(musica).toHaveBeenCalledTimes(1));
+    expect(sons.carimbo).not.toHaveBeenCalled();
+    musica.mockRestore();
+  });
+
   // O celular só libera o som dentro do toque: esperar a resposta do servidor seria tarde demais.
   it("ficha_EscolheConcluidoNaLista_OSomSeLiberaAntesDeOServidorResponder", async () => {
     // Arrange

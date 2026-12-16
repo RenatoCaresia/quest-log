@@ -39,8 +39,8 @@ const CONQUISTAS_DE_TESTE = {
 } as const;
 
 /**
- * Dá a uma ou mais contas descobertas já feitas, com o XP, como o motor as grava. O app ainda não
- * descobre nada: nenhuma conquista está ligada. `em` é o instante de cada uma (ISO 8601).
+ * Dá a uma ou mais contas descobertas já feitas, com o XP, como o motor as grava, sem passar pela
+ * ficha: é o jeito de ter várias, cada uma no seu dia. `em` é o instante de cada uma (ISO 8601).
  */
 export function darDescobertas(...contas: { email: string; descobertas: { nome: keyof typeof CONQUISTAS_DE_TESTE; em: string }[] }[]) {
   noBancoLocal(
@@ -63,6 +63,34 @@ export function darDescobertas(...contas: { email: string; descobertas: { nome: 
           select usuario_id, id::text, 'descoberta', xp, descoberta_em from nova;`;
       })
       .join("\n"),
+  );
+}
+
+/** As obras inventadas das conquistas ligadas. Nenhum outro teste as conclui, então só este as descobre. */
+export const OBRAS_INVENTADAS = { farolDeZinco: "tmdb-filme-990001001", farolDeSal: "tmdb-filme-990001002", portaLeste: "igdb-990001003", mareCheia: "ol-OL990001004W" };
+
+// Ligadas no banco local, com a ordem negativa, como as de cima. Todas são inventadas.
+const CONQUISTAS_LIGADAS = [
+  { ordem: -11, nome: "Dois Faróis", raridade: "incomum", xp: 1000, frase: "Um pisca. O outro responde.", obras: [OBRAS_INVENTADAS.farolDeZinco, OBRAS_INVENTADAS.farolDeSal] },
+  { ordem: -12, nome: "Três Portas", raridade: "rara", xp: 1500, frase: "Todas davam para o mesmo lugar.", obras: [OBRAS_INVENTADAS.portaLeste] },
+  { ordem: -13, nome: "Luz Acesa", raridade: "incomum", xp: 500, frase: "Alguém deixou uma luz acesa.", obras: [OBRAS_INVENTADAS.portaLeste] },
+  { ordem: -14, nome: "O Último Farol", raridade: "lendaria", xp: 5000, frase: "Depois dele, só o mar.", obras: [OBRAS_INVENTADAS.mareCheia] },
+];
+
+/** Liga as conquistas inventadas: quem concluir as obras delas descobre, pelo motor de verdade. */
+export function ligarConquistas() {
+  noBancoLocal(
+    CONQUISTAS_LIGADAS.map(
+      ({ ordem, nome, raridade, xp, frase, obras }) => `
+        insert into segredos.conquistas (codigo, ordem, lote, nome, frase, raridade, xp, regra, partes)
+        values ('e2e${ordem}', ${ordem}, 'e2e', '${nome}', '${frase}', '${raridade}', ${xp}, 'combinacao', ${obras.length})
+        on conflict do nothing;
+        insert into segredos.obras (conquista_id, parte, id_na_fonte)
+        select id, parte, obra from segredos.conquistas, unnest(array['${obras.join("', '")}']) with ordinality as lista (obra, parte)
+          where codigo = 'e2e${ordem}'
+        on conflict do nothing;
+        update segredos.conquistas set ativa = true where codigo = 'e2e${ordem}' and not ativa;`,
+    ).join("\n"),
   );
 }
 

@@ -2,10 +2,9 @@
 
 import { useRef, useState } from "react";
 import { EstrelaDaConquista } from "@/components/EstrelaDaConquista";
-import { IconeDaMidia } from "@/components/IconeDaMidia";
 import { NOME_DA_RARIDADE, type ConquistaNaTela } from "@/lib/conquistas/tela";
-import { INFO_DAS_MIDIAS } from "../busca/midias";
 import { Janela } from "../quests/Janela";
+import { ObrasDaConquista } from "./ObrasDaConquista";
 
 /**
  * Uma conquista descoberta, no Perfil e na coleção (QL-06): a estrela, o nome, a raridade escrita, a
@@ -50,17 +49,7 @@ function DetalheDaConquista({ conquista, aoFechar }: { conquista: ConquistaNaTel
       <p className="m-0 text-corpo leading-[1.6]">{frase}</p>
       <div className="flex flex-col gap-2">
         <h3 className="m-0 text-detalhe font-bold text-texto-2">{obras.length === 1 ? "A obra que você concluiu" : "As obras que você concluiu"}</h3>
-        <ul className="obras-da-conquista">
-          {obras.map(({ midia, titulo }, i) => (
-            <li key={i}>
-              <span className="obras-da-conquista-icone" style={{ color: INFO_DAS_MIDIAS[midia].cor }}>
-                <IconeDaMidia midia={midia} tamanho={20} />
-              </span>
-              <span className="[overflow-wrap:anywhere]">{titulo}</span>{" "}
-              <span className="text-detalhe text-texto-2">{INFO_DAS_MIDIAS[midia].nome}</span>
-            </li>
-          ))}
-        </ul>
+        <ObrasDaConquista obras={obras} />
       </div>
       <p className="m-0 text-detalhe text-texto-2">Descoberta em {data}</p>
       <button type="button" className="botao botao-secundario self-start" onClick={() => janela.current?.close()}>
