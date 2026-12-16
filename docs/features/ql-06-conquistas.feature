@@ -249,8 +249,8 @@ Funcionalidade: Descobrir conquistas secretas
 
   Regra: quanto mais rara, maior a revelação
 
-    # Três sons para as quatro raridades, e a mesma telinha para todas. A estrela tem sempre uma cor
-    # só, a da raridade, e o desenho em curvas, com as pontas arredondadas (Renato, 16/12/2026).
+    # Um som para cada raridade, e a mesma telinha para todas. A estrela tem sempre uma cor
+    # só, a da raridade, e o desenho fino, em curvas lisas (Renato, 16/12/2026).
     Esquema do Cenário: A revelação de cada raridade
       Quando descubro uma conquista <raridade>
       Então ela se revela na telinha, no centro, com <destaque>
@@ -258,8 +258,8 @@ Funcionalidade: Descobrir conquistas secretas
 
       Exemplos:
         | raridade | destaque                                                            | som                                 |
-        | Incomum  | uma estrela verde, com um pulso curto                               | o som curto da descoberta           |
-        | Rara     | uma estrela azul maior, que acende a cada nota, e uma luz que passa | o mesmo som curto da Incomum        |
+        | Incomum  | uma estrela verde, com um pulso curto                               | uma frase curta                     |
+        | Rara     | uma estrela azul maior, que acende a cada nota, e uma luz que passa | uma frase curta, só dela            |
         | Épica    | a estrela roxa, um brilho e poucas partículas                       | a composição da Épica               |
         | Lendária | o brilho que cresce e um anel dourado, uma vez só                   | a composição mais marcante de todas |
 
