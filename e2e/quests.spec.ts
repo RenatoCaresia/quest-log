@@ -11,7 +11,7 @@ import {
 } from "./apoio/backlog";
 
 // As side quests (QL-07): docs/features/ql-07-quests-e-metas.feature. A busca é simulada; as
-// quests, o XP e as conquistas gravam no Supabase local, e quem dá a recompensa é o banco.
+// quests e o XP gravam no Supabase local, e quem dá a recompensa é o banco.
 
 const MATRIX: ItemDaBuscaFalsa = { id: "tmdb-filme-603", midia: "filme", titulo: "Matrix", tituloOriginal: null, ano: 1999, autoria: null, capa: null, nota: null };
 
@@ -50,7 +50,7 @@ async function criarQuest(page: Page, midia: string, quantidade: number, dias: s
   await expect(janela(page)).toHaveCount(0);
 }
 
-test("completar a primeira quest dá a recompensa e a Missão Cumprida, no aviso e na tela de Quests", async ({ page }) => {
+test("completar a primeira quest dá a recompensa, no aviso e na tela de Quests", async ({ page }) => {
   test.slow();
   await contaComOsItens(page, [MATRIX]);
   await page.goto("/quests");
@@ -86,17 +86,16 @@ test("completar a primeira quest dá a recompensa e a Missão Cumprida, no aviso
     await semViolacoes(page);
   });
 
-  await test.step("concluir Matrix completa a quest: o aviso mostra a quest e a Missão Cumprida", async () => {
+  await test.step("concluir Matrix completa a quest, e o aviso mostra a quest", async () => {
     await page.goto(`/backlog/${MATRIX.id}`);
     await esperarGravar(page, () => mudarStatusPara(page, "Assistindo"));
     await esperarGravar(page, () => concluirPelaFicha(page, "Marcar como assistido"));
     await expect(page.getByRole("heading", { name: "Filme concluído" })).toHaveAccessibleDescription(
-      "+500 XP, Você chegou ao nível 2, Quest completada: Concluir 1 filme em 7 dias, +250 XP, " +
-        "Conquista desbloqueada: Primeiro Passo, +500 XP, Conquista desbloqueada: Missão Cumprida, +500 XP",
+      "+500 XP, Quest completada: Concluir 1 filme em 7 dias, +250 XP",
     );
     const comemoracao = page.locator(".comemoracao");
     await expect(comemoracao.locator(".comemoracao-xp")).toHaveText("+500 XP");
-    await expect(comemoracao.locator(".comemoracao-premio").first()).toHaveText("Quest completadaConcluir 1 filme em 7 dias+250 XP");
+    await expect(comemoracao.locator(".comemoracao-premio")).toHaveText("Quest completadaConcluir 1 filme em 7 dias+250 XP");
     await semViolacoes(page);
   });
 

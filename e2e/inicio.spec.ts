@@ -177,11 +177,11 @@ test("início: abrir a ficha e voltar devolve o foco, e só o progresso salvo mu
     await voltarAoInicio(page);
     await expect(linkDoCard(page, "Duna: A Profecia")).toHaveCount(0);
     await expect(cards(page)).toHaveCount(2);
-    // O chip da barra também mostra o XP: a conferência fica no cartão do nível. São 1.500 da
-    // série e 500 do Primeiro Passo, a primeira conclusão da conta (QL-06).
+    // O chip da barra também mostra o XP: a conferência fica no cartão do nível. São os 1.500
+    // da série.
     const nivel = page.getByRole("region", { name: "Seu nível" });
-    await expect(nivel.getByRole("link", { name: /^Perfil: nível 2, Aprendiz, 2\.000 XP no total\. Faltam 1\.000 XP para o nível 3/ })).toBeVisible();
-    await expect(nivel.getByText("2.000 XP no total", { exact: true })).toBeVisible();
+    await expect(nivel.getByRole("link", { name: /^Perfil: nível 2, Aprendiz, 1\.500 XP no total\. Faltam 1\.500 XP para o nível 3/ })).toBeVisible();
+    await expect(nivel.getByText("1.500 XP no total", { exact: true })).toBeVisible();
     await semViolacoes(page);
   });
 });

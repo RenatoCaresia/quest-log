@@ -15,6 +15,7 @@ import {
 // é simulada; o status, a nota e o XP gravam no Supabase local.
 
 const MATRIX: ItemDaBuscaFalsa = { id: "tmdb-filme-603", midia: "filme", titulo: "Matrix", tituloOriginal: null, ano: 1999, autoria: null, capa: null, nota: null };
+const DUNA: ItemDaBuscaFalsa = { ...MATRIX, id: "ol-OL893414W", midia: "livro", titulo: "Duna", ano: 1965, autoria: "Frank Herbert" };
 // Para este, as fontes falsas fazem o TMDB responder com erro (e2e/apoio/fontes-falsas.mjs).
 const MATRIX_RELOADED: ItemDaBuscaFalsa = { ...MATRIX, id: "tmdb-filme-604", titulo: "Matrix Reloaded", ano: 2003 };
 
@@ -76,12 +77,11 @@ test("concluir: o filme é marcado como assistido, mostra o XP e a nota 4,5 fica
     await semViolacoes(page);
   });
 
-  // A primeira conclusão da conta também desbloqueia o Primeiro Passo (QL-06), com os seus +500 XP.
-  await test.step("confirmar mostra Filme concluído, +500 XP e o Primeiro Passo no lugar do botão", async () => {
+  await test.step("confirmar mostra Filme concluído e +500 XP no lugar do botão", async () => {
     await esperarGravar(page, () => page.getByRole("button", { name: "Confirmar +500 XP" }).click());
     const resultado = page.getByRole("heading", { name: "Filme concluído" });
     await expect(resultado).toBeFocused();
-    await expect(resultado).toHaveAccessibleDescription("+500 XP, Você chegou ao nível 2, Conquista desbloqueada: Primeiro Passo, +500 XP");
+    await expect(resultado).toHaveAccessibleDescription("+500 XP");
     await expect(nota(page).getByRole("status")).toHaveText("Opcional · a primeira nota dá +200 XP");
     await semViolacoes(page);
   });
@@ -123,18 +123,19 @@ test("comemoração: o nível novo passa pela tela, a nota soma na mesma barra, 
   const erros: string[] = [];
   page.on("console", (mensagem) => mensagem.type() === "error" && erros.push(mensagem.text()));
   const notasTocadas = await contarAsNotasDoPiano(page);
-  await matrixAssistindo(page);
+  // Um livro, e não um filme: os 1.500 XP dele levam uma conta nova ao nível 2.
+  await contaComOsItens(page, [DUNA]);
+  await page.goto(`/backlog/${DUNA.id}`);
+  await esperarGravar(page, () => mudarStatusPara(page, "Lendo"));
   const comemoracao = page.locator(".comemoracao");
-  const premio = comemoracao.locator(".comemoracao-premio");
 
-  await test.step("concluir leva ao nível 2, por cima da tela, e depois traz o Primeiro Passo", async () => {
-    await concluirPelaFicha(page, "Marcar como assistido");
+  await test.step("concluir leva ao nível 2, por cima da tela", async () => {
+    await concluirPelaFicha(page, "Marcar como lido");
     await expect(page.locator(".subida-de-nivel-numero")).toHaveText("2");
     await expect(page.locator(".subida-de-nivel")).toHaveCount(0);
     await expect(comemoracao).not.toHaveAttribute("data-animando");
     await expect(comemoracao.locator(".comemoracao-nivel-nome")).toHaveText("Você chegou ao nível 2");
-    await expect(comemoracao.locator(".comemoracao-falta")).toHaveText("Faltam 2.000 XP para o nível 3");
-    await expect(premio).toHaveCSS("opacity", "1");
+    await expect(comemoracao.locator(".comemoracao-falta")).toHaveText("Faltam 1.500 XP para o nível 3");
     expect(await notasTocadas()).toBeGreaterThan(10);
     expect(erros.filter((erro) => erro.includes("[Som]") || erro.includes("[Comemoração]"))).toEqual([]);
   });
@@ -147,8 +148,9 @@ test("comemoração: o nível novo passa pela tela, a nota soma na mesma barra, 
     await som.click();
     await expect(som).toHaveAttribute("aria-pressed", "false");
     const antes = await notasTocadas();
-    await nota(page).getByRole("radio", { name: "4 estrelas e meia" }).check();
-    await expect(comemoracao.locator(".comemoracao-falta")).toHaveText("Faltam 1.800 XP para o nível 3");
+    // A barra só soma os 200 XP quando o servidor responde.
+    await esperarGravar(page, () => nota(page).getByRole("radio", { name: "4 estrelas e meia" }).check());
+    await expect(comemoracao.locator(".comemoracao-falta")).toHaveText("Faltam 1.300 XP para o nível 3");
     expect(await notasTocadas()).toBe(antes);
     expect(await page.evaluate(() => localStorage.getItem("quest-log:som"))).toBe("desligado");
   });
@@ -164,7 +166,7 @@ test("comemoração: com o movimento reduzido, tudo já aparece pronto", async (
   const comemoracao = page.locator(".comemoracao");
   await expect(comemoracao).toBeVisible();
   expect(await comemoracao.locator(".comemoracao-xp").textContent()).toBe("+500 XP");
-  expect(await comemoracao.locator(".comemoracao-falta").textContent()).toBe("Faltam 2.000 XP para o nível 3");
+  expect(await comemoracao.locator(".comemoracao-falta").textContent()).toBe("Faltam 500 XP para o nível 2");
   await expect(page.locator(".subida-de-nivel")).toHaveCount(0);
   await semViolacoes(page);
 });

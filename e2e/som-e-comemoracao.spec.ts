@@ -9,6 +9,8 @@ import { escutarOApp } from "./apoio/som";
 
 const FILME = { midia: "filme", tituloOriginal: null, ano: 1999, autoria: null, capa: null, nota: null } as const;
 const MATRIX: ItemDaBuscaFalsa = { ...FILME, id: "tmdb-filme-603", titulo: "Matrix" };
+/** Os 1.500 XP de um livro levam uma conta nova ao nível 2; os 500 de um filme, não. */
+const DUNA: ItemDaBuscaFalsa = { ...FILME, midia: "livro", id: "ol-OL893414W", titulo: "Duna", ano: 1965, autoria: "Frank Herbert" };
 const RELOADED: ItemDaBuscaFalsa = { ...FILME, id: "tmdb-filme-604", titulo: "Matrix Reloaded" };
 
 const noCelular = () => test.info().project.name === "celular";
@@ -50,11 +52,11 @@ async function verABarra(page: Page) {
 }
 
 test("ganhar XP sempre enche a barra e toca, e mexer nas estrelas sempre toca", async ({ page }) => {
-  // São duas contas de gravações: cria a conta, conclui dois filmes e dá quatro notas.
+  // São duas contas de gravações: cria a conta, conclui um livro e um filme e dá quatro notas.
   test.setTimeout(150_000);
   const som = await escutarOApp(page);
   const barra = await verABarra(page);
-  await contaComOsItens(page, [MATRIX, RELOADED]);
+  await contaComOsItens(page, [DUNA, RELOADED]);
 
   async function zerar() {
     await som.zerar();
@@ -72,10 +74,10 @@ test("ganhar XP sempre enche a barra e toca, e mexer nas estrelas sempre toca", 
   }
 
   await test.step("concluir pela lista de status: a barra enche, o nível 2 passa pela tela, e toca", async () => {
-    await page.goto(`/backlog/${MATRIX.id}`);
+    await page.goto(`/backlog/${DUNA.id}`);
     await zerar();
     await esperarGravar(page, () => mudarStatusPara(page, "Concluído"));
-    await esperarAComemoracao("Filme concluído");
+    await esperarAComemoracao("Livro concluído");
     expect(await barra.passou()).toContain("nível novo");
     await expect(caixa(page).locator(".comemoracao-nivel-nome")).toHaveText("Você chegou ao nível 2");
   });
@@ -112,7 +114,7 @@ test("ganhar XP sempre enche a barra e toca, e mexer nas estrelas sempre toca", 
     await esperarOSom();
   });
 
-  await test.step("concluir outro filme pelo botão também: a barra enche, e toca", async () => {
+  await test.step("concluir um filme pelo botão também: a barra enche, e toca", async () => {
     await page.goto(`/backlog/${RELOADED.id}`);
     await esperarGravar(page, () => mudarStatusPara(page, "Assistindo"));
     await zerar();
@@ -131,20 +133,17 @@ test("ganhar XP sempre enche a barra e toca, e mexer nas estrelas sempre toca", 
   });
 });
 
-test("abandonar com a conquista também comemora, com a barra e o som", async ({ page }) => {
+// O Esquema "As ações antigas não dão mais conquista" de docs/features/ql-06-conquistas.feature.
+test("abandonar não dá XP: a ficha não comemora, e nada toca", async ({ page }) => {
   test.slow();
   const som = await escutarOApp(page);
-  const barra = await verABarra(page);
   await contaComOsItens(page, [MATRIX]);
   await page.goto(`/backlog/${MATRIX.id}`);
   await som.zerar();
-  await barra.zerar();
 
   await esperarGravar(page, () => mudarStatusPara(page, "Abandonado"));
 
-  await expect(caixa(page).getByRole("heading", { name: "Filme abandonado" })).toBeFocused();
-  await expect.poll(async () => (await som.ouvido()).pico, { timeout: 10_000 }).toBeGreaterThan(0.01);
-  await expect(caixa(page)).not.toHaveAttribute("data-animando", "true");
-  await expect(caixa(page).locator(".comemoracao-premio")).toHaveText("Conquista desbloqueadaDesapego+500 XP");
-  expect((await barra.passou()).length).toBeGreaterThan(5);
+  await expect(page.getByText("Status mudado para Abandonado.")).toBeAttached();
+  await expect(caixa(page)).toHaveCount(0);
+  expect((await som.ouvido()).notas).toBe(0);
 });

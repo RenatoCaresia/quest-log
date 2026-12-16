@@ -11,7 +11,7 @@ import {
 } from "./apoio/backlog";
 
 // As metas anuais (QL-07): docs/features/ql-07-quests-e-metas.feature. A busca é simulada; as
-// metas, o XP e as conquistas gravam no Supabase local, e quem dá a recompensa é o banco.
+// metas e o XP gravam no Supabase local, e quem dá a recompensa é o banco.
 
 const MATRIX: ItemDaBuscaFalsa = { id: "tmdb-filme-603", midia: "filme", titulo: "Matrix", tituloOriginal: null, ano: 1999, autoria: null, capa: null, nota: null };
 
@@ -85,12 +85,12 @@ test("completar uma meta dá a recompensa, no aviso e na tela, e desmarcar avisa
     await semViolacoes(page);
   });
 
-  await test.step("concluir Matrix completa a meta: o aviso mostra a meta, e não a Missão Cumprida", async () => {
+  await test.step("concluir Matrix completa a meta, e o aviso mostra a meta", async () => {
     await page.goto(`/backlog/${MATRIX.id}`);
     await esperarGravar(page, () => mudarStatusPara(page, "Assistindo"));
     await esperarGravar(page, () => concluirPelaFicha(page, "Marcar como assistido"));
     await expect(page.getByRole("heading", { name: "Filme concluído" })).toHaveAccessibleDescription(
-      "+500 XP, Você chegou ao nível 2, Meta completada: Assistir 1 filme, +250 XP, Conquista desbloqueada: Primeiro Passo, +500 XP",
+      "+500 XP, Meta completada: Assistir 1 filme, +250 XP",
     );
     await semViolacoes(page);
   });

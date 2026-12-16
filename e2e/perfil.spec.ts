@@ -24,7 +24,7 @@ async function semViolacoes(page: Page) {
   expect(violations.map((violacao) => violacao.id)).toEqual([]);
 }
 
-test("perfil: a conta vazia mostra o nível 1, tudo zerado e sem nota, e as conquistas", async ({ page }) => {
+test("perfil: a conta vazia mostra o nível 1, tudo zerado e sem nota, e nada de conquistas", async ({ page }) => {
   await criarContaConfirmada(page);
   await page.goto("/perfil");
 
@@ -35,7 +35,8 @@ test("perfil: a conta vazia mostra o nível 1, tudo zerado e sem nota, e as conq
   await expect(status(page).getByRole("listitem")).toHaveText(["0 Quero", "0 Em andamento", "0 Pausado", "0 Abandonado", "0 Concluído"]);
   await expect(progresso(page, "páginas lidas")).toHaveText(`0páginas lidas0 em ${ANO}`);
   await expect(progresso(page, "episódios vistos")).toHaveText(`0episódios vistos0 em ${ANO}`);
-  await expect(page.getByRole("heading", { name: "Conquistas" })).toBeVisible();
+  // Antes da primeira descoberta, nada conta que elas existem (docs/features/ql-06-conquistas.feature).
+  await expect(page.locator("main")).not.toContainText(/conquista/i);
   await semViolacoes(page);
 });
 
