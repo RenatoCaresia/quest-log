@@ -117,6 +117,27 @@ Cada conquista é desbloqueada uma única vez, com data. As regras dependem de c
 - **O placar de uma conquista trancada** (ex.: "4 / 10" no Cinéfilo I) conta o mesmo que a regra, pelo estado atual, e para na meta. O do Maratonista conta as conclusões de hoje e dos 6 dias antes, no fuso de quem usa: "2 / 3" quer dizer que mais uma conclusão nesses dias dá a conquista. Decidido em 2026-12-10.
 - **Missão Cumprida:** a regra entra com as outras conquistas (QL-06), mas ela só pode ser desbloqueada quando as side quests existirem (QL-07). Até lá, aparece trancada. Decidido em 2026-12-10.
 
+## Conquistas secretas
+
+Aprovadas pelo Renato em 2026-12-16 ([cenários](features/ql-06-conquistas.feature)). Valem a partir da troca, na Sprint 7; até lá, vale a seção acima, que sai no mesmo PR. O catálogo é privado e fica fora deste repositório.
+
+| Raridade | XP |
+| --- | --- |
+| Incomum | 500 ou 1.000, conforme a conquista |
+| Rara | 1.500 |
+| Épica | 2.500 |
+| Lendária | 5.000 |
+
+- **Nada conta que um segredo existe** antes da descoberta: nem lista, nem total, nem placar, nem pista.
+- **Cada conquista se descobre uma vez só.** A descoberta fica para sempre, com a data, o XP daquele dia e as obras que a explicam, mesmo que a pessoa desmarque ou tire as obras, ou que o valor mude no catálogo.
+- **Uma combinação pede todas as obras concluídas na mesma conta**, em qualquer ordem e sem prazo, a não ser que a conquista diga outra coisa. Uma edição equivalente vale pela obra; duas edições da mesma obra contam uma vez.
+- **Uma data vale no fuso da conta**, pelo dia em que a pessoa registrou. Mudar de fuso depois não muda esse dia.
+- **Uma sessão é a primeira conclusão da obra ou um "Assisti de novo".** Desmarcar e concluir de novo não cria outra. Rever não dá de novo o XP da obra nem o da nota.
+- **Uma temporada termina** quando o progresso passa do último episódio dela ou quando a série é concluída.
+- **Uma conquista não desbloqueia outra:** nenhuma depende de XP, de nível ou de outra conquista.
+- **Várias na mesma ação:** a mais rara conduz a apresentação; no empate, a de maior XP e, depois, a ordem do catálogo.
+- **As dez conquistas antigas** deixam de ser dadas e de aparecer. O histórico e o XP delas ficam.
+
 ## Side quests
 
 - Mídia: filme, série, livro, jogo ou qualquer uma.

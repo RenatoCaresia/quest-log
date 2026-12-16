@@ -1,165 +1,371 @@
 # language: pt
-# Critérios da QL-06, escritos com o Renato em 10/12/2026. As regras estão em
-# docs/regras-do-jogo.md (Conquistas); o XP é da QL-05, e as side quests, da QL-07.
+# Critérios das conquistas secretas, aprovados pelo Renato em 16/12/2026. Substituem os das dez
+# conquistas de 10/12/2026, que continuam no histórico do Git e no app até a troca (Sprint 7).
+#
+# O catálogo verdadeiro é privado e nunca entra neste repositório. Aqui e nos testes, tudo é
+# inventado: as obras, as conquistas, as datas e as combinações. O catálogo de teste:
+#
+#   | conquista       | raridade | XP    | condição                                                              |
+#   | Luz Acesa       | Incomum  | 500   | ver qualquer filme em 12 de agosto                                    |
+#   | Dois Faróis     | Incomum  | 1.000 | os filmes Farol de Zinco e Farol de Sal                               |
+#   | Três Portas     | Rara     | 1.500 | o filme Porta Norte, o livro Porta Sul e o jogo Porta Leste           |
+#   | Maré Cheia      | Épica    | 2.500 | o livro Maré e o filme Maré                                           |
+#   | O Último Farol  | Lendária | 5.000 | a temporada 2 da série Ilha de Vidro, o livro Vidro e o filme Céu de Vidro |
 
-Funcionalidade: Desbloquear conquistas por marcos
+Funcionalidade: Descobrir conquistas secretas
   Como pessoa que acompanha o que vê, joga e lê
-  Quero desbloquear conquistas quando chego a um marco
-  Para ter objetivos além da lista
+  Quero ser surpreendida por conquistas que eu não sabia que existiam
+  Para que descobrir um segredo seja um dos momentos mais especiais do Quest Log
 
   Contexto:
     Dado que entrei no Quest Log
 
-  Regra: cada conquista é desbloqueada uma vez, com a data e +500 XP
+  Regra: nada conta que existe um segredo antes da descoberta
 
-    Esquema do Cenário: As conquistas e o que as desbloqueia
-      Dado que <antes>
-      Quando <acao>
-      Então desbloqueio "<conquista>", com a data de hoje
-      E ganho 500 XP pela conquista, além do XP da ação
-
-      Exemplos:
-        | conquista      | antes                                              | acao                             |
-        | Primeiro Passo | não tenho nenhum item concluído                    | concluo Matrix                   |
-        | Maratonista    | concluí Duna há 6 dias e Hades há 3 dias           | concluo Matrix hoje              |
-        | Cinéfilo I     | tenho 9 filmes concluídos                          | concluo o 10º filme              |
-        | Seriador I     | tenho 4 séries concluídas                          | concluo a 5ª série               |
-        | Leitor I       | tenho 4 livros concluídos                          | concluo o 5º livro               |
-        | Zerador I      | tenho 4 jogos concluídos                           | concluo o 5º jogo                |
-        | Multiverso     | tenho um filme, uma série e um livro concluídos    | concluo o meu primeiro jogo      |
-        | Crítico        | tenho 9 itens com nota                             | dou nota ao 10º item             |
-        | Desapego       | nunca abandonei um item                            | abandono Duna                    |
-
-    Esquema do Cenário: O valor exato de uma contagem
-      Dado que tenho <antes> filmes concluídos e ainda não tenho o Cinéfilo I
-      Quando concluo mais um filme
-      Então o Cinéfilo I <resultado>
-
-      Exemplos:
-        | antes | resultado                     |
-        | 8     | continua trancado, com 9 / 10 |
-        | 9     | é desbloqueado                |
-
-    Cenário: Uma conquista não se desbloqueia duas vezes
-      Dado que desbloqueei o Cinéfilo I com o 10º filme
-      Quando concluo o 11º filme
-      Então não ganho o Cinéfilo I de novo, nem os 500 XP
-
-    Cenário: Uma ação, duas conquistas
-      Dado que tenho 9 filmes concluídos, 2 deles nos últimos 6 dias
-      Quando concluo o 10º filme hoje
-      Então desbloqueio o Cinéfilo I e o Maratonista
-      E ganho 500 XP do filme e 1.000 XP das duas conquistas
-
-  Regra: o Maratonista olha quaisquer 7 dias corridos, no meu fuso
-
-    Esquema do Cenário: A janela de 7 dias
-      Dado que concluí itens diferentes nos dias <dias> do mês
-      Então o Maratonista <resultado>
-
-      Exemplos:
-        | dias    | resultado                                   |
-        | 1, 4, 7 | é desbloqueado no dia 7                     |
-        | 1, 4, 8 | continua trancado                           |
-        | 1, 4, 4 | é desbloqueado no dia 4, com dois no mesmo dia |
-
-    Cenário: O mesmo item não conta duas vezes
-      Dado que concluí Matrix e Duna nos últimos 6 dias
-      Quando desmarco a conclusão de Matrix e concluo Matrix de novo
-      Então o Maratonista continua trancado, porque são só 2 itens
-
-  Regra: as contagens seguem o que está concluído e avaliado agora
-
-    Cenário: Desmarcar tira da contagem de quem ainda está trancado
-      Dado que tenho 9 filmes concluídos
-      Quando desmarco a conclusão de um deles e concluo outro filme
-      Então tenho 9 filmes concluídos e o Cinéfilo I continua trancado, com 9 / 10
-
-    Cenário: O Crítico conta os itens com nota agora
-      Dado que tenho 9 itens com nota
-      Quando desmarco a conclusão de um deles, que perde a nota, e dou nota a outro
-      Então tenho 9 itens com nota e o Crítico continua trancado
-
-  Regra: a conquista desbloqueada fica para sempre
-
-    Cenário: Desmarcar não tranca de novo
-      Dado que desbloqueei o Primeiro Passo ao concluir Matrix, meu único item concluído
-      Quando desmarco a conclusão de Matrix
-      Então o Primeiro Passo continua desbloqueado, com a data e os 500 XP
-      E concluir Matrix de novo não desbloqueia o Primeiro Passo outra vez
-
-    Cenário: Tirar do backlog também não tranca
-      Dado que desbloqueei o Desapego ao abandonar Duna
-      Quando tiro Duna do backlog
-      Então o Desapego continua desbloqueado
-
-  Regra: a Missão Cumprida espera as side quests
-
-    Cenário: Trancada até as side quests existirem
-      Quando abro as minhas conquistas
-      Então a Missão Cumprida aparece trancada, com "Completar a primeira side quest"
-
-  Regra: o aviso vem junto do XP da ação
-
-    Cenário: Desbloquear ao concluir
-      Dado que não tenho nenhum item concluído
-      Quando concluo Matrix pela ficha
-      Então o aviso mostra "+500 XP" da conclusão e "Conquista desbloqueada: Primeiro Passo · +500 XP", com a placa
-      E o aviso tem o link "Ver no Perfil"
-      E o leitor de tela ouve o mesmo que aparece
-
-    Cenário: Duas conquistas no mesmo aviso
-      Quando uma ação desbloqueia o Cinéfilo I e o Maratonista
-      Então o aviso mostra as duas, cada uma com o seu "+500 XP"
-
-  Regra: o Perfil mostra as dez conquistas
-
-    Cenário: Desbloqueadas e trancadas
-      Dado que desbloqueei o Primeiro Passo em 3 de dezembro e tenho 4 filmes concluídos
+    Cenário: Sem nenhuma descoberta, a seção não existe
+      Dado que ainda não descobri nenhuma conquista
       Quando abro o Perfil
-      Então vejo as 10 conquistas na ordem das regras do jogo
-      E o Primeiro Passo aparece como placa desbloqueada, com "3 de dezembro"
-      E o Cinéfilo I aparece trancado, com "Concluir 10 filmes" e o placar "4 / 10"
-      E o leitor de tela ouve, para cada uma, o nome, se está desbloqueada ou trancada, e a data ou o placar
+      Então não vejo a seção Conquistas, nem um espaço vazio, um zero ou um cadeado no lugar
 
-    Esquema do Cenário: O placar do Maratonista conta os últimos 7 dias
-      Dado que hoje é 10 de dezembro e concluí itens em <dias> de dezembro
-      Quando abro o Perfil
-      Então o Maratonista aparece trancado, com o placar "<placar>"
+    Cenário: Nem quem olha por dentro encontra uma pista
+      Dado que descobri só Dois Faróis
+      Quando olho o HTML, as respostas do servidor e os arquivos do app
+      Então não há nome, frase, condição, código nem quantidade das outras conquistas
+      E a descoberta que recebo não traz um número que conte quantas existem
+
+    Cenário: Faltar pouco não aparece
+      Dado que concluí o filme Porta Norte e o livro Porta Sul
+      Quando abro a ficha, o Perfil, a Busca ou o Início
+      Então nada diz que falta um jogo
+
+  Regra: as dez conquistas antigas saem, e o XP delas fica
+
+    Esquema do Cenário: As ações antigas não dão mais conquista
+      Dado uma conta nova
+      Quando <ação>
+      Então ganho só <ganho>, sem nenhuma conquista
 
       Exemplos:
-        | dias  | placar |
-        | 3, 10 | 1 / 3  |
-        | 4, 10 | 2 / 3  |
+        | ação                                  | ganho                              |
+        | concluo o meu primeiro filme          | os 500 XP do filme                 |
+        | dou nota ao 10º item                  | os 200 XP da nota                  |
+        | abandono um item pela primeira vez    | nada: abandonar não dá XP          |
+        | completo a minha primeira side quest  | o XP do item e a recompensa dela   |
 
-  Regra: quem já cumpria as regras ganha as conquistas, com a data de quando cumpriu
+    Cenário: Quem já tinha conquistas antigas não perde nada
+      Dado que eu tinha duas conquistas antigas, com 1.000 XP, e 4.200 XP no total
+      Quando as conquistas secretas chegam
+      Então continuo com 4.200 XP e no mesmo nível
+      E as antigas não aparecem no Perfil, não contam como descobertas e não dão XP de novo
 
-    Cenário: As conquistas retroativas
-      Dado que, antes das conquistas existirem, eu já tinha 10 filmes concluídos, o 1º em 2 de novembro e o 10º em 3 de dezembro
+  Regra: a raridade diz quanto vale, e cada conquista se descobre uma vez só
+
+    Esquema do Cenário: O XP de cada conquista
+      Quando descubro <conquista>
+      Então ela aparece como <raridade>, com <xp>
+
+      Exemplos:
+        | conquista      | raridade | xp        |
+        | Luz Acesa      | Incomum  | +500 XP   |
+        | Dois Faróis    | Incomum  | +1.000 XP |
+        | Três Portas    | Rara     | +1.500 XP |
+        | Maré Cheia     | Épica    | +2.500 XP |
+        | O Último Farol | Lendária | +5.000 XP |
+
+    Esquema do Cenário: Repetir não dá de novo
+      Dado que descobri Dois Faróis, com 1.000 XP
+      Quando <repetição>
+      Então continuo com uma descoberta de Dois Faróis e 1.000 XP por ela
+
+      Exemplos:
+        | repetição                                                    |
+        | desmarco Farol de Sal e concluo de novo                      |
+        | tiro Farol de Sal do backlog, adiciono e concluo de novo     |
+        | a mesma gravação chega duas vezes, ou de duas abas ao mesmo tempo |
+        | recarrego a ficha                                            |
+        | o histórico é conferido outra vez                            |
+
+    Cenário: A descoberta fica como foi
+      Dado que descobri Dois Faróis em 3 de março, com 1.000 XP
+      Quando tiro os dois filmes do backlog, ou o catálogo muda o valor dela
+      Então ela continua no Perfil, de 3 de março, com 1.000 XP e os dois filmes que a explicam
+      E saem só os 500 XP de cada filme tirado
+
+    Cenário: Ou entra tudo, ou nada
+      Dado que o banco falha ao gravar o XP de uma descoberta
+      Quando concluo o filme que a completaria
+      Então nem a descoberta nem o XP dela ficam gravados pela metade
+
+    Cenário: Ninguém escolhe o próprio prêmio
+      Dado que chamo o servidor por fora do app
+      Quando peço uma conquista, um valor ou a conta de outra pessoa
+      Então o banco recusa, e nada muda em conta nenhuma
+
+  Regra: uma combinação pede todas as obras, em qualquer ordem e sem prazo
+
+    Cenário: A última obra completa a combinação
+      Dado que concluí o livro Porta Sul em janeiro e o jogo Porta Leste em maio
+      Quando concluo o filme Porta Norte em dezembro
+      Então descubro Três Portas, com a data de hoje
+
+    Esquema do Cenário: O que não completa
+      Dado que já concluí Farol de Zinco
+      Quando <ação>
+      Então não descubro Dois Faróis
+
+      Exemplos:
+        | ação                                                      |
+        | adiciono Farol de Sal ao backlog                          |
+        | começo, pauso ou abandono Farol de Sal                    |
+        | marco Farol de Sal como favorito                          |
+        | concluo outro filme com o título parecido                 |
+        | concluo outra edição de Farol de Zinco                    |
+        | outra pessoa conclui Farol de Sal na conta dela           |
+
+    Cenário: Uma edição equivalente vale pela obra
+      Dado que o livro Porta Sul tem duas edições reconhecidas no catálogo
+      Quando concluo qualquer uma delas, com as outras duas portas concluídas
+      Então descubro Três Portas
+      E o detalhe mostra a edição que eu li
+
+    # O app já guarda a temporada e o episódio (QL-10); uma temporada termina quando o
+    # progresso passa do último episódio dela, ou quando a série é concluída.
+    Esquema do Cenário: Uma temporada conta sem a série inteira
+      Dado que concluí o livro Vidro e o filme Céu de Vidro
+      E que a temporada 2 de Ilha de Vidro tem 8 episódios
+      Quando <progresso>
+      Então <resultado>
+
+      Exemplos:
+        | progresso                    | resultado                |
+        | chego ao T2 E7               | nada acontece            |
+        | chego ao T2 E8               | descubro O Último Farol  |
+        | chego ao T3 E1               | descubro O Último Farol  |
+        | concluo a série              | descubro O Último Farol  |
+
+  Regra: uma data vale no meu fuso, pelo dia em que registrei
+
+    Esquema do Cenário: O dia local, no limite
+      Dado que o meu fuso é o de São Paulo
+      Quando concluo um filme em <instante>
+      Então <resultado>
+
+      Exemplos:
+        | instante                  | resultado                             |
+        | 12/08 às 02h59 UTC        | nada acontece: aqui ainda é dia 11    |
+        | 12/08 às 03h00 UTC        | descubro Luz Acesa                    |
+        | 13/08 às 02h59 UTC        | descubro Luz Acesa: aqui ainda é dia 12 |
+        | 13/08 às 03h00 UTC        | nada acontece: aqui já é dia 13       |
+
+    Cenário: Mudar de fuso não reescreve o passado
+      Dado que concluí um filme em 13/08 às 03h00 UTC, já dia 13 em São Paulo
+      Quando viajo, e o meu fuso passa a ser um em que ainda era dia 12
+      Então não descubro Luz Acesa por aquele filme
+
+    Cenário: Desmarcar e concluir de novo não cria outra sessão
+      Dado que concluí Farol de Sal em maio
+      Quando desmarco e concluo de novo em 12 de agosto
+      Então não descubro Luz Acesa
+
+  # Novo no app. Hoje não dá para dizer que a pessoa viu de novo.
+  Regra: "Assisti de novo" registra uma nova sessão
+
+    Esquema do Cenário: O botão de cada mídia
+      Dado um item concluído, da mídia <mídia>
+      Então a ficha oferece "<botão>"
+
+      Exemplos:
+        | mídia | botão            |
+        | filme | Assisti de novo  |
+        | série | Assisti de novo  |
+        | livro | Li de novo       |
+        | jogo  | Joguei de novo   |
+
+    Cenário: Rever na data certa descobre
+      Dado que concluí Farol de Sal em maio e ainda não descobri Luz Acesa
+      Quando toco em "Assisti de novo" em 12 de agosto
+      Então descubro Luz Acesa, com +500 XP
+      E não ganho de novo os 500 XP do filme, nem os 200 XP da nota
+
+    Cenário: Rever num dia comum
+      Quando toco em "Assisti de novo" num dia sem nada de especial
+      Então vejo que a sessão de hoje foi registrada, com "Desfazer", sem XP e sem comemoração
+
+  Regra: concluir, subir de nível e descobrir são uma cena só
+
+    Cenário: Sem descoberta, nada muda
+      Quando concluo um filme que não completa segredo nenhum
+      Então a comemoração é a de hoje, com o mesmo som e os mesmos tempos
+
+    Cenário: A cena completa
+      Dado que tenho 115.000 XP, no nível 15, e só falta Céu de Vidro para O Último Farol
+      Quando concluo Céu de Vidro
+      Então o selo do filme bate com o som de hoje, e vejo "+500 XP"
+      E a barra passa por 115.500, enche em 120.000, e o nível 16 aparece no meio do caminho
+      E a barra para em 120.500, com "500 de 16.000 XP" no nível 16
+      E a estrela dourada se revela junto com o fim da música
+      E o painel mostra "+5.000 XP" na conquista e "+5.500 XP no total", uma vez só
+
+    Cenário: Uma música, do começo ao fim
+      Quando uma ação me faz concluir, subir de nível e descobrir
+      Então o som do nível e o da conquista são partes da mesma frase, no mesmo tom
+      E nenhuma melodia toca por cima de outra, e nenhuma é cortada no meio
+      E o som comum de prêmio não toca para a conquista
+
+    Cenário: Vários níveis de uma vez
+      Dado que a descoberta me leva do nível 2 ao nível 4
+      Quando a barra enche
+      Então ela passa pelo limite de cada nível, e o tema do nível toca inteiro uma vez só
+
+    Cenário: As quests e as metas vêm antes
+      Dado que a conclusão também completa uma quest e uma meta
+      Então a barra soma a conclusão, a quest, a meta e, por último, a conquista
+      E as quests e as metas mantêm o som delas
+
+    Cenário: O XP é só o desta ação
+      Dado que, em outra aba, ganhei 2.000 XP no mesmo instante
+      Quando concluo um filme nesta aba
+      Então a comemoração desta aba mostra só o que a conclusão daqui deu
+
+    Cenário: A nota dada no meio da cena
+      Dado que a cena ainda está acontecendo
+      Quando dou a primeira nota
+      Então a nota fica gravada, e os 200 XP entram na barra quando a cena termina
+      E, se a nota também descobrir algo, a cena continua dali, sem repetir a conclusão
+
+    Esquema do Cenário: Toda ação que grava pode descobrir
+      Dado que falta só esta ação para uma conquista
+      Quando <ação>
+      Então a descoberta aparece e toca do mesmo jeito
+
+      Exemplos:
+        | ação                                          |
+        | concluo pelo botão da ficha                   |
+        | concluo pela lista de status                  |
+        | concluo na pergunta do fim do progresso       |
+        | dou a primeira nota                           |
+        | termino uma temporada pelo progresso          |
+        | toco em "Assisti de novo"                     |
+
+  Regra: quanto mais rara, maior a revelação
+
+    # Três sons para as quatro raridades. A estrela tem sempre uma cor só, a da raridade, sem as
+    # camadas coloridas embaixo dela (pedido do Renato em 16/12/2026).
+    Esquema do Cenário: A revelação de cada raridade
+      Quando descubro uma conquista <raridade>
+      Então ela chega <onde>, com <destaque>
+      E ouço <som>
+
+      Exemplos:
+        | raridade | onde                  | destaque                                            | som                                |
+        | Incomum  | num aviso pequeno     | uma estrela verde, com um pulso curto               | o som curto da descoberta          |
+        | Rara     | num aviso pequeno     | uma estrela azul maior e uma luz que passa          | o mesmo som curto da Incomum       |
+        | Épica    | num painel no centro  | a estrela roxa, um brilho e poucas partículas       | a composição da Épica              |
+        | Lendária | num painel no centro  | o brilho que cresce e um anel dourado, uma vez só   | a composição mais marcante de todas |
+
+    Cenário: O aviso pequeno não atrapalha
+      Dado que descobri Dois Faróis
+      Então o aviso mostra "Conquista desbloqueada", o nome, a raridade e o XP, sem tirar o foco de onde estou
+      E ele some em cerca de 6 segundos, espera enquanto o ponteiro ou o foco está nele, e fecha no X
+      E tocar nele abre o detalhe
+
+    Cenário: O painel do centro
+      Dado que descobri O Último Farol
+      Então o painel mostra "Conquista desbloqueada", a estrela, a raridade com o XP, o nome, a frase, "Como desbloqueei?" e "Continuar"
+      E ele fecha no "Continuar", no X, no Escape ou com um toque fora
+      E o foco volta para a ficha, onde a primeira nota me espera
+
+    Cenário: Várias de uma vez, uma comemoração só
+      Dado que estou em 12 de agosto e só falta Farol de Sal para Dois Faróis
+      Quando concluo Farol de Sal
+      Então ganho 2.000 XP: 500 do filme, 500 de Luz Acesa e 1.000 de Dois Faróis
+      E vejo um aviso só, com "2 conquistas desbloqueadas" e "+1.500 XP"
+      E tocar nele mostra as duas, cada uma com o nome, o XP e a combinação
+
+    Cenário: A mais rara conduz
+      Dado que uma ação descobre uma Incomum, uma Rara e uma Lendária
+      Então a cena, as cores e o som são os da Lendária
+      E o painel diz que foram 3 conquistas, com a soma do XP e o caminho para ver cada uma
+
+    Cenário: O empate tem sempre a mesma ordem
+      Dado que uma ação descobre duas conquistas Épicas
+      Então a de maior XP conduz e, no mesmo XP, a ordem do catálogo, que nunca muda sozinha
+
+  Regra: a cena nunca prende ninguém
+
+    Esquema do Cenário: Interromper
+      Dado que a cena de O Último Farol está no meio
+      Quando <interrupção>
+      Então o som que faltava não toca, e a descoberta e o XP continuam gravados
+      E voltar à ficha ou ao Perfil mostra tudo pronto, sem tocar nem comemorar de novo
+
+      Exemplos:
+        | interrupção                           |
+        | fecho o painel                        |
+        | saio da ficha                         |
+        | troco de aplicativo                   |
+
+    Cenário: Com o som desligado
+      Dado que desliguei o som neste aparelho
+      Quando descubro uma conquista
+      Então vejo a mesma revelação, em silêncio
+
+    Cenário: Com o movimento reduzido
+      Dado que o meu aparelho pede menos movimento
+      Quando concluo, subo de nível e descubro O Último Farol
+      Então a barra, o nível e o painel já aparecem prontos, sem partículas, anel nem luz
+      E o som toca, como eu escolhi neste aparelho
+
+    Cenário: O leitor de tela
+      Quando descubro uma conquista
+      Então o leitor de tela ouve de uma vez o XP da ação, o nível novo, o nome, a raridade e o XP da conquista
+      E a raridade está sempre escrita, além da cor
+
+  Regra: o Perfil guarda só o que eu descobri
+
+    Cenário: Depois da primeira descoberta
+      Dado que descobri Dois Faróis
+      Quando abro o Perfil
+      Então a seção Conquistas fica logo abaixo do nível, com a quantidade que descobri e "Ver todas"
+      E vejo as quatro raridades, nesta ordem: 1 Incomum, 0 Rara, 0 Épica e 0 Lendária
+      E vejo a mais recente, com o nome, a raridade e o XP, que abre o detalhe
+
+    Cenário: A coleção
+      Dado que descobri 4 conquistas
+      Quando toco em "Ver todas"
+      Então vejo as 4, da mais recente à mais antiga, com o nome, a data, a raridade e o XP
+      E nada diz que existem outras
+
+    Cenário: Filtrar por raridade
+      Dado que descobri 2 Incomuns e nenhuma Épica
+      Quando toco em Incomum no Perfil
+      Então a coleção abre só com as 2 Incomuns
+      E tocar de novo em Incomum, ou em "Mostrar todas", volta às outras
+      E tocar em Épica mostra "Nenhuma Épica descoberta até agora"
+
+    Cenário: Rever uma descoberta
+      Quando abro Três Portas na coleção
+      Então vejo a frase, a data, o XP e as três obras que eu concluí
+      E a revelação não se repete, nem o som
+      E voltar me deixa no mesmo ponto da lista
+
+  Regra: o que eu já tinha visto também conta
+
+    # Antes de valer em produção, o Renato vê quanto XP isso dá a cada conta, numa simulação.
+    Cenário: As descobertas do meu histórico
+      Dado que, antes das conquistas secretas, eu já tinha concluído Farol de Zinco em 2 de novembro e Farol de Sal em 3 de dezembro
       Quando entro no Quest Log
-      Então tenho o Primeiro Passo, de 2 de novembro, e o Cinéfilo I, de 3 de dezembro
-      E ganho 500 XP por conquista
-      E o Início mostra "Você já tinha 2 conquistas" e "+1.000 XP", com as duas placas e "Ver no Perfil"
-      E o leitor de tela ouve "Você já tinha 2 conquistas, +1.000 XP: Primeiro Passo e Cinéfilo I"
+      Então tenho Dois Faróis, com a data de 3 de dezembro e +1.000 XP
+      E o Início mostra "Você já tinha 1 conquista" e "+1.000 XP", com "Ver conquistas", em silêncio
+      E esse aviso aparece uma vez só
 
-    Esquema do Cenário: O texto do aviso das retroativas
-      Dado que o acerto das conquistas me deu <quantas> retroativas
-      Quando abro o Início
-      Então o aviso diz "<titulo>" e "<xp>"
+    Cenário: Um histórico com várias
+      Dado que o meu histórico completa 3 conquistas
+      Quando entro no Quest Log
+      Então vejo um aviso só, com "Você já tinha 3 conquistas" e a soma do XP, sem uma fila de janelas
 
-      Exemplos:
-        | quantas | titulo                       | xp         |
-        | 1       | Você já tinha 1 conquista    | +500 XP    |
-        | 2       | Você já tinha 2 conquistas   | +1.000 XP  |
-        | 10      | Você já tinha 10 conquistas  | +5.000 XP  |
-
-    Cenário: Sem retroativas, sem aviso
-      Dado que desbloqueei o Primeiro Passo ao concluir Matrix, depois de as conquistas existirem
-      Quando abro o Início
-      Então o aviso das retroativas não aparece
-
-    Cenário: O aviso das retroativas aparece uma vez só
-      Dado que o Início me mostrou o aviso "Você já tinha 2 conquistas"
-      Quando volto ao Início ou entro de novo
-      Então o aviso não aparece mais
-      E as duas conquistas continuam no Perfil
+    Cenário: Uma conquista ainda não ativada
+      Dado que uma conquista do catálogo está em avaliação
+      Quando cumpro a condição dela
+      Então nada acontece, e nada conta que ela existe
+      E, quando ela for ativada, o meu histórico conta

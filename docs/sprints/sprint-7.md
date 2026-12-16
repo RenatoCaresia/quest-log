@@ -1,0 +1,45 @@
+# Sprint 7 · As conquistas secretas
+
+- **Período:** a partir de 16/12/2026; o fim, a combinar com o Renato.
+- **Meta:** trocar as dez conquistas por segredos que a pessoa descobre sozinha, com a descoberta como o momento mais especial do app.
+- **Cenários:** [`ql-06-conquistas.feature`](../features/ql-06-conquistas.feature), aprovados com as etapas em 16/12/2026.
+
+O catálogo é privado: este repositório é público, e nele só entram o motor, o importador e exemplos inventados. Nomes, frases, condições, códigos, obras e quantidades não aparecem em commit, PR, teste, log nem documento.
+
+## Como está hoje, e o que muda
+
+| Parte | Hoje | Impacto |
+| --- | --- | --- |
+| Regras | As dez ficam escritas no banco (`conquistas_cumpridas`) e de novo em `src/domain/conquistas/` | O motor lê as condições de tabelas privadas e fica só no banco: a tela não pode conhecer uma regra secreta |
+| Gatilhos | Três caminhos desbloqueiam: o item, o fuso da conta e as side quests | Os três param de conceder; um novo confere só as regras que a mudança toca |
+| XP | 500 fixos por conquista | O valor vem de cada descoberta e fica guardado nela |
+| Histórico | O resumo tem só mídia, status e datas | O motor precisa do id da obra, do ano, da temporada e de cada sessão |
+| XP da ação | Duas leituras, antes e depois: o XP de outra aba pode entrar na conta | A gravação devolve o que ela mesma deu, na mesma transação |
+| Progresso | Registrar um episódio não mede XP | Terminar uma temporada pode descobrir, então passa a comemorar |
+| Rever | Não existe | Nasce o "Assisti de novo", que registra uma sessão sem dar XP da obra |
+| Comemoração | Cada som toca quando a animação chega nele | Imagem e som seguem a mesma partitura, calculada antes de começar |
+| Perfil | Dez placas, no fim da página, com "1 de 10" e o placar | Só as descobertas, logo abaixo do nível; sem nenhuma, a seção não existe |
+
+## Etapas
+
+Cada etapa é um PR, menos a 1, que é só um protótipo, e a 6, que é privada.
+
+1. **O protótipo audiovisual**, antes de qualquer tela definitiva. Uma prévia privada, com nomes inventados e sem gravar XP, para o Renato ouvir e comparar:
+   - a conclusão de hoje e só a subida de nível;
+   - as quatro raridades separadas;
+   - a conclusão, o nível e a Lendária numa cena só;
+   - duas descobertas juntas;
+   - o movimento reduzido e o som desligado.
+2. **O motor no banco**, com o pgTAP antes: as tabelas privadas, a descoberta e o XP na mesma transação, a chave única por conta, o resultado da ação e três tipos de regra (combinação, data e mídias diferentes). Entra sem nenhuma conquista ativa, então nada muda para quem usa.
+3. **A troca no Perfil:** as dez saem de todos os caminhos, com o histórico e o XP guardados no banco, e entram a seção nova, a coleção e o detalhe. Os cenários da QL-04, da QL-07 e da QL-08 que citam as dez mudam aqui.
+4. **A descoberta na ficha**, com a partitura nascida de TDD: os três sons, o aviso pequeno, o painel do centro e todos os caminhos que gravam.
+5. **As outras regras:** anos, contagens, sequências, janelas de dias, pares e franquias, temporadas e o "Assisti de novo".
+6. **O catálogo, em privado:** o importador confere, liga cada obra ao id da fonte e faz um relatório por conquista. Ler, ligar, validar e ativar são passos separados.
+7. **O que a pessoa já tinha visto:** primeiro uma simulação, com o XP que cada conta ganharia; depois do OK do Renato, as descobertas e o aviso único no Início.
+
+## Cuidados
+
+- **Sem conceder em dobro:** o caminho antigo é desligado na mesma migration que liga o novo, e o saldo de cada conta é comparado antes e depois.
+- **O catálogo entra no staging e na produção pelo terminal do Renato**, como as migrations.
+- **O código de uma conquista não vai para o navegador:** um número de ordem contaria quantas existem. A tela recebe um id sem significado.
+- **Obras com mais de um id:** edições de livros e relançamentos de jogos aparecem separados nas fontes. O catálogo reconhece os equivalentes; o que faltar fica pendente, sem adivinhação.
