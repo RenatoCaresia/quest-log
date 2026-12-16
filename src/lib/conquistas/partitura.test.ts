@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { RARIDADES, type Raridade } from "@/domain/conquistas/descobertas";
 import { calcularNivel, xpParaAlcancarNivel } from "@/domain/progressao/nivel";
+import { FRASES } from "@/lib/som/frases";
+import { teclaDaNota } from "@/lib/som/piano";
 import { montarPartitura, type CenaDaDescoberta, type Partitura } from "./partitura";
 
 // Critérios em docs/features/ql-06-conquistas.feature. As conquistas são as inventadas de lá.
@@ -16,6 +18,15 @@ const cena = (mudanca: Partial<CenaDaDescoberta>): CenaDaDescoberta => ({ antes:
 
 const caminho = ({ barra }: Partitura) => barra.map(({ de, ate }) => [de, ate]);
 const tipos = ({ momentos }: Partitura) => momentos.map(({ tipo }) => tipo);
+
+/** As raridades, com e sem XP da ação, com e sem prêmios, longe de um nível, em cima dele e do zero. */
+const combinacoes = RARIDADES.flatMap((raridade) =>
+  [0, 106_000, 119_300, 119_800].flatMap((antes) =>
+    [0, 500].flatMap((acao) =>
+      [[], [250], [1000, 7500]].map((premios) => ({ nome: `${raridade}_De${antes}Mais${acao}E${premios.length}Premios`, raridade, antes, acao, premios })),
+    ),
+  ),
+);
 
 describe("montarPartitura, a barra", () => {
   it("montarPartitura_ACenaCompleta_PassaPorCadaParadaUmaVezSo", () => {
@@ -107,13 +118,6 @@ describe("montarPartitura, a barra", () => {
   });
 
   // Em qualquer combinação, a barra anda sem pular, sem voltar e sem duas contagens ao mesmo tempo.
-  const combinacoes = RARIDADES.flatMap((raridade) =>
-    [0, 106_000, 119_300, 119_800].flatMap((antes) =>
-      [0, 500].flatMap((acao) =>
-        [[], [250], [1000, 7500]].map((premios) => ({ nome: `${raridade}_De${antes}Mais${acao}E${premios.length}Premios`, raridade, antes, acao, premios })),
-      ),
-    ),
-  );
   it.each(combinacoes)("montarPartitura_$nome", ({ raridade, antes, acao, premios }) => {
     // Act
     const { barra, niveis, momentos, auge, fim } = montarPartitura({ antes, acao, premios, descobertas: [DE_CADA[raridade], LUZ_ACESA] });
@@ -137,5 +141,151 @@ describe("montarPartitura, a barra", () => {
     expect(momentos).toEqual([...momentos].sort((a, b) => a.em - b.em));
     expect(momentos.findLast(({ tipo }) => tipo === "telinha")!.em).toBeLessThan(auge);
     expect(Math.max(auge, barra.at(-1)!.fim, ...momentos.map(({ em }) => em))).toBeLessThan(fim);
+  });
+});
+
+describe("montarPartitura, a música", () => {
+  /** Onde o tema do nível começa na partitura: o instante em que as sete notas dele aparecem juntas. */
+  const temas = ({ notas }: Partitura) =>
+    notas
+      .map(({ em }) => em - FRASES.nivel[0].em)
+      .filter((comeca, i, todos) => todos.indexOf(comeca) === i)
+      .filter((comeca) => FRASES.nivel.every(({ nome, em }) => notas.some((nota) => nota.nome === nome && Math.abs(nota.em - comeca - em) < 1e-6)));
+  const pulsos = ({ momentos }: Partitura) => momentos.filter(({ tipo }) => tipo === "pulso").map((momento) => momento.em);
+
+  it("montarPartitura_Concluir_OCarimboEOEcoDeSempre", () => {
+    // Act
+    const { notas, encaixes } = montarPartitura(cena({}));
+
+    // Assert: o mesmo começo de toda comemoração
+    expect(notas.slice(0, 2)).toEqual(FRASES.carimbo);
+    expect(notas.slice(2, 6).map(({ nome }) => nome)).toEqual(FRASES.eco.map(({ nome }) => nome));
+    expect(notas[2].em).toBeCloseTo(0.82);
+    expect(encaixes[0]).toEqual({ em: 0, volume: 0.5 });
+  });
+
+  it("montarPartitura_ComQuestEMeta_ElasMantemOSomEAConquistaNaoOTemDeNovo", () => {
+    // Act
+    const { notas, momentos } = montarPartitura(cena({ premios: [250, 1500] }));
+
+    // Assert: um par de notas para cada prêmio, na hora em que ele bate, e nenhum para a conquista
+    const pares = momentos.filter(({ tipo }) => tipo === "premio").map(({ em }, i) => FRASES.premios[i].map((nota) => ({ ...nota, em: em + nota.em })));
+    for (const nota of pares.flat()) expect(notas).toContainEqual(nota);
+    const depois = momentos.find(({ tipo }) => tipo === "noite")!.em;
+    expect(notas.filter(({ em, nome }) => em > depois && nome === FRASES.premios[2][0].nome && notas.some((outra) => outra.nome === FRASES.premios[2][1].nome && Math.abs(outra.em - em - 0.1) < 1e-6))).toEqual([]);
+  });
+
+  it("montarPartitura_ANotaComQuestNoMeioDaCena_OSomSegueDeOndeParou", () => {
+    // Act: uma quest já bateu na caixa, e a nota completou outra
+    const { notas } = montarPartitura(cena({ acao: 200, premios: [250], continuaDe: 1 }));
+
+    // Assert: o par da segunda, e nenhum carimbo
+    expect(notas.slice(0, 2).map(({ nome }) => nome)).toEqual(FRASES.premios[1].map(({ nome }) => nome));
+  });
+
+  it.each([
+    ["UmNivel", 115_000],
+    ["VariosNiveis", 2400],
+  ])("montarPartitura_%s_OTemaDoNivelTocaInteiroUmaVezSo", (_cenario, antes) => {
+    // Act
+    const partitura = montarPartitura(cena({ antes, descobertas: [ULTIMO_FAROL] }));
+
+    // Assert: na hora em que o número passa pela tela
+    const [nivel] = partitura.momentos.filter(({ tipo }) => tipo === "nivel");
+    expect(temas(partitura)).toEqual([expect.closeTo(nivel.em, 6)]);
+  });
+
+  it("montarPartitura_UmNivelDoMeio_SoUmaNota", () => {
+    // Act: de 2.400 a 7.900 XP, do nível 2 ao 4
+    const { notas, momentos } = montarPartitura(cena({ antes: 2400, descobertas: [ULTIMO_FAROL] }));
+
+    // Assert
+    const degrau = momentos.find(({ tipo }) => tipo === "degrau")!;
+    expect(notas.filter(({ em }) => Math.abs(em - degrau.em) < 0.08)).toHaveLength(1);
+  });
+
+  it("montarPartitura_ONivelAntesDeUmaQuest_PousaComOAcordeDele", () => {
+    // Act
+    const { notas, encaixes, momentos } = montarPartitura(cena({ antes: 119_800, premios: [250] }));
+
+    // Assert: o tema do nível se resolve sozinho, como sem conquista
+    const nivel = momentos.find((momento) => momento.tipo === "nivel")!;
+    for (const { nome, em } of FRASES.pouso) expect(notas).toContainEqual(expect.objectContaining({ nome, em: expect.closeTo(nivel.pousa + em, 6) }));
+    expect(encaixes).toContainEqual({ em: nivel.pousa, volume: 0.5 });
+  });
+
+  // "Nenhuma melodia toca por cima de outra, e nenhuma é cortada no meio."
+  it.each(RARIDADES)("montarPartitura_DoNivelParaA_%s_UmaFraseSo", (raridade) => {
+    // Act
+    const { notas, momentos } = montarPartitura(cena({ antes: 119_800, descobertas: [DE_CADA[raridade]] }));
+
+    // Assert: o tema toca inteiro, e só então vem a conquista, que o acorde do nível não atravessa
+    const nivel = momentos.find((momento) => momento.tipo === "nivel")!;
+    const doTema = notas.slice(6, 6 + FRASES.nivel.length);
+    expect(doTema.map(({ nome }) => nome)).toEqual(FRASES.nivel.map(({ nome }) => nome));
+    const daConquista = notas.slice(6 + FRASES.nivel.length);
+    expect(Math.min(...daConquista.map(({ em }) => em))).toBeGreaterThanOrEqual(nivel.pousa - 1e-9);
+    for (const { em, ate } of doTema) {
+      expect(ate).toBeGreaterThan(em + 0.25);
+      expect(ate).toBeLessThanOrEqual(nivel.pousa + 0.42 + 1e-9);
+    }
+  });
+
+  it.each([
+    ["incomum", 1, false],
+    ["rara", 3, false],
+    ["epica", 2, true],
+    ["lendaria", 3, true],
+  ] as const)("montarPartitura_%s_AEstrelaAcendeComAMusica", (raridade, quantos, comPoeira) => {
+    // Act
+    const partitura = montarPartitura(cena({ descobertas: [DE_CADA[raridade]] }));
+
+    // Assert: cada pulso cai numa nota, o auge tem o acorde e a batida, e só as duas maiores juntam a poeira
+    expect(pulsos(partitura)).toHaveLength(quantos);
+    for (const em of pulsos(partitura)) expect(partitura.notas.some((nota) => Math.abs(nota.em - em) < 0.07)).toBe(true);
+    expect(partitura.notas.filter((nota) => Math.abs(nota.em - partitura.auge) < 0.06).length).toBeGreaterThanOrEqual(5);
+    expect(partitura.encaixes.at(-1)!.em).toBe(partitura.auge);
+    expect(partitura.puxadas.length > 0).toBe(comPoeira);
+    expect(partitura.momentos.some(({ tipo }) => tipo === "juntar")).toBe(comPoeira);
+    for (const { fim } of partitura.puxadas) expect(fim).toBe(partitura.auge);
+  });
+
+  it("montarPartitura_QuantoMaisRara_MaiorARevelacao", () => {
+    // Act
+    const revelacoes = RARIDADES.map((raridade) => {
+      const partitura = montarPartitura(cena({ acao: 0, descobertas: [DE_CADA[raridade]] }));
+      return { dura: partitura.auge, melodia: partitura.notas.map(({ nome }) => nome).join(" ") };
+    });
+
+    // Assert: cada uma com a sua música, e cada uma mais longa que a anterior
+    expect(new Set(revelacoes.map(({ melodia }) => melodia)).size).toBe(4);
+    expect(revelacoes.map(({ dura }) => dura)).toEqual(revelacoes.map(({ dura }) => dura).sort((a, b) => a - b));
+    expect(new Set(revelacoes.map(({ dura }) => dura)).size).toBe(4);
+  });
+
+  it("montarPartitura_AMaisRaraConduz_UmaMusicaSo", () => {
+    // Act: uma Lendária, uma Rara e uma Incomum na mesma ação
+    const tres = montarPartitura(cena({ descobertas: [ULTIMO_FAROL, TRES_PORTAS, LUZ_ACESA] }));
+    const uma = montarPartitura(cena({ descobertas: [ULTIMO_FAROL] }));
+
+    // Assert
+    expect(tres.notas).toEqual(uma.notas);
+    expect(tres.auge).toBe(uma.auge);
+  });
+
+  it.each(combinacoes)("montarPartitura_$nome_TodaNotaExisteETocaNaHora", ({ raridade, antes, acao, premios }) => {
+    // Act
+    const { notas, encaixes, puxadas, fim } = montarPartitura({ antes, acao, premios, descobertas: [DE_CADA[raridade]] });
+
+    // Assert
+    for (const nome of [...notas.map((nota) => nota.nome), ...puxadas.flatMap(({ nomes }) => nomes)]) expect(teclaDaNota(nome)).toBeGreaterThan(30);
+    for (const { forca, em, ate = fim } of notas) {
+      expect(forca).toBeGreaterThan(0.1);
+      expect(forca).toBeLessThan(0.6);
+      expect(em).toBeGreaterThanOrEqual(0);
+      expect(ate).toBeGreaterThan(em);
+      expect(em).toBeLessThan(fim);
+    }
+    for (const { em } of encaixes) expect(em).toBeGreaterThanOrEqual(0);
   });
 });

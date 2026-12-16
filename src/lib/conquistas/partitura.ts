@@ -5,6 +5,7 @@
 import type { Raridade } from "@/domain/conquistas/descobertas";
 import { calcularNivel } from "@/domain/progressao/nivel";
 import { trechosDoXp } from "@/lib/progressao/comemoracao";
+import type { NotaDaFrase } from "@/lib/som/frases";
 
 /** O que a ação deu, na ordem em que entra na barra. */
 export type CenaDaDescoberta = {
@@ -28,9 +29,22 @@ export type Momento =
   /** Um nível do meio do caminho: só um degrau, numa nota. */
   | { em: number; tipo: "degrau" }
   /** O último nível passa por cima da tela e pousa no quadrado da caixa ou, se já abriu, da telinha. */
-  | { em: number; tipo: "nivel"; nivel: number; pousa: number; naTelinha: boolean };
+  | { em: number; tipo: "nivel"; nivel: number; pousa: number; naTelinha: boolean }
+  /** A estrela, ainda pequena, acende com a música; a força vai de 0 a 1. */
+  | { em: number; tipo: "pulso"; forca: number }
+  /** A poeira se junta na estrela, enquanto a fita volta. */
+  | { em: number; tipo: "juntar"; dura: number };
 
-export type Partitura = {
+/** O que o piano toca, todo marcado antes de começar. */
+export type Musica = {
+  notas: NotaDaFrase[];
+  /** A batida da fita que encaixa. */
+  encaixes: { em: number; volume: number }[];
+  /** A fita puxada ao contrário: as notas crescem do silêncio e somem no instante `fim`. */
+  puxadas: { nomes: string[]; forca: number; fim: number; dura: number }[];
+};
+
+export type Partitura = Musica & {
   momentos: Momento[];
   barra: Trecho[];
   /** O nível que a barra mostra, a partir de cada instante. */
@@ -56,7 +70,7 @@ export function montarPartitura({ antes, acao, premios, descobertas, continuaDe 
   const semConquistas = antes + acao + soma(premios);
   const depois = semConquistas + soma(descobertas.map(({ xp }) => xp));
   const ultimoNivel = calcularNivel(depois);
-  const p: Partitura = { momentos: [], barra: [], niveis: [{ em: 0, nivel: calcularNivel(antes) }], contar: null, auge: 0, fim: 0 };
+  const p: Partitura = { momentos: [], barra: [], niveis: [{ em: 0, nivel: calcularNivel(antes) }], contar: null, auge: 0, fim: 0, notas: [], encaixes: [], puxadas: [] };
   let t = 0.12;
   let xp = antes;
   /** O tema do nível termina na conquista, sem nada entre os dois: os dois são uma frase só. */
