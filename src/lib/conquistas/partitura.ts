@@ -2,7 +2,7 @@
 // de nível e descobrir são uma cena só"): tudo o que a tela mostra e o piano toca, com a hora de cada
 // coisa, calculado antes de começar. A imagem e o som leem a mesma lista, no mesmo relógio. Só existe
 // quando a ação descobriu algo: sem descoberta, a comemoração é a de sempre (Comemoracao.tsx).
-import type { Raridade } from "@/domain/conquistas/descobertas";
+import { RARIDADES, type Raridade } from "@/domain/conquistas/descobertas";
 import { calcularNivel } from "@/domain/progressao/nivel";
 import { trechosDoXp } from "@/lib/progressao/comemoracao";
 import { FRASES, type NotaDaFrase } from "@/lib/som/frases";
@@ -315,5 +315,12 @@ function puxarAFita(p: Palco, nomes: string[], auge: number, dura: number) {
   p.momentos.push({ em: auge - dura, tipo: "juntar", dura });
 }
 
-/** As notas que só as conquistas tocam, para calcular antes. */
-export const NOTAS_DAS_DESCOBERTAS: readonly string[] = [];
+/** As notas das conquistas, sem repetir, para calcular antes de a pessoa concluir. As do nível e dos prêmios estão em frases.ts. */
+export const NOTAS_DAS_DESCOBERTAS: readonly string[] = [
+  ...new Set(
+    RARIDADES.flatMap((raridade) => {
+      const { notas, puxadas } = montarPartitura({ antes: 0, acao: 0, premios: [], descobertas: [{ raridade, xp: 1 }] });
+      return [...DEGRAUS, ...notas.map(({ nome }) => nome), ...puxadas.flatMap(({ nomes }) => nomes)];
+    }),
+  ),
+];

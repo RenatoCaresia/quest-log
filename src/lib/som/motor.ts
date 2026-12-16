@@ -129,27 +129,65 @@ export class Motor {
     this.estrelasPorVir = notas.map((nota, i) => ({ fonte: this.nota(nota, i * intervalo), em: agora + i * intervalo }));
   }
 
-  private nota({ nome, forca, em }: NotaDaFrase, daqui: number): AudioBufferSourceNode {
+  private nota({ nome, forca, em, ate }: NotaDaFrase, daqui: number): AudioBufferSourceNode {
     const { audio } = this;
-    // O worker costuma chegar antes; se não chegou, a nota é calculada agora.
-    if (!this.notas.has(nome)) this.guardar(nome, notaDoPiano(nome));
-    const fonte = audio.createBufferSource();
-    fonte.buffer = this.notas.get(nome)!;
-    this.rodada.balanco.connect(fonte.playbackRate);
+    const { fonte, filtro, ganho } = this.tecla(nome, this.onda(nome));
     // Tocar de leve também escurece a nota, como num piano.
-    const filtro = audio.createBiquadFilter();
-    filtro.type = "lowpass";
     filtro.Q.value = 0.4;
     filtro.frequency.value = BRILHO * (0.45 + forca);
-    const ganho = audio.createGain();
     ganho.gain.value = forca ** 1.5 * VOLUME_DA_NOTA;
+    const inicio = audio.currentTime + daqui;
+    fonte.start(inicio + em);
+    // Soltar a tecla apaga a nota em uns 150 ms, sem corte.
+    if (ate !== undefined) ganho.gain.setTargetAtTime(0, inicio + ate, 0.055);
+    return fonte;
+  }
+
+  /** A fita puxada ao contrário: as notas crescem do silêncio e somem no instante `fim`. */
+  puxar(nomes: readonly string[], forca: number, fim: number, dura: number): void {
+    const { audio } = this;
+    const inicio = audio.currentTime + fim - dura;
+    for (const nome of nomes) {
+      const inteira = this.onda(nome).getChannelData(0);
+      const pontos = Math.round(dura * TAXA);
+      const virada = audio.createBuffer(1, pontos, TAXA);
+      const onda = virada.getChannelData(0);
+      // Vai até 4 ms antes do ataque: o estalo dele fica para o acorde que chega em seguida.
+      const ataque = Math.round(0.004 * TAXA);
+      for (let i = 0; i < pontos; i++) onda[i] = inteira[pontos - 1 - i + ataque] * Math.min(1, i / (0.25 * pontos)) ** 1.6;
+      const { fonte, filtro, ganho } = this.tecla(nome, virada);
+      filtro.Q.value = 0.5;
+      filtro.frequency.setValueAtTime(380, inicio);
+      filtro.frequency.exponentialRampToValueAtTime(3_400, inicio + dura);
+      const volume = forca ** 1.5 * VOLUME_DA_NOTA;
+      ganho.gain.setValueAtTime(volume, inicio);
+      ganho.gain.setValueAtTime(volume, inicio + dura - 0.03);
+      ganho.gain.linearRampToValueAtTime(0, inicio + dura);
+      fonte.start(inicio);
+    }
+  }
+
+  /** A onda de uma nota. O worker costuma chegar antes; se não chegou, ela é calculada agora. */
+  private onda(nome: string): AudioBuffer {
+    if (!this.notas.has(nome)) this.guardar(nome, notaDoPiano(nome));
+    return this.notas.get(nome)!;
+  }
+
+  /** O caminho de uma nota até a saída: a afinação da fita, o filtro, o volume e o lugar dela entre os dois lados. */
+  private tecla(nome: string, onda: AudioBuffer) {
+    const { audio } = this;
+    const fonte = audio.createBufferSource();
+    fonte.buffer = onda;
+    this.rodada.balanco.connect(fonte.playbackRate);
+    const filtro = audio.createBiquadFilter();
+    filtro.type = "lowpass";
+    const ganho = audio.createGain();
     const lado = audio.createStereoPanner();
     lado.pan.value = Math.max(-0.4, Math.min(0.4, (teclaDaNota(nome) - 69) / 48));
     fonte.connect(filtro).connect(ganho).connect(lado);
     lado.connect(this.rodada.direto);
     lado.connect(this.rodada.envio);
-    fonte.start(audio.currentTime + daqui + em);
-    return fonte;
+    return { fonte, filtro, ganho };
   }
 
   /** A fita encaixando no videocassete: o estalo do plástico e a batida. */

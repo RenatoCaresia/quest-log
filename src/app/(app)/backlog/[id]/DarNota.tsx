@@ -144,7 +144,7 @@ export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
           onPointerUp={aoSoltar}
           onPointerCancel={aoCancelar}
           // Alguns iPhones só liberam o som no fim do toque, e não ao soltar a faixa.
-          onTouchEnd={liberarOSom}
+          onTouchEnd={() => liberarOSom()}
           onClickCapture={(evento) => {
             if (Date.now() < ignorarCliqueAte.current) {
               evento.preventDefault();
