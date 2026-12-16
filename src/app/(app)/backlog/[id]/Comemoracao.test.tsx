@@ -71,6 +71,20 @@ describe("Comemoracao, com a tela parada", () => {
     expect(within(caixa()).getByText("Nível 3, Aprendiz. Faltam 1.550 XP para o nível 4.")).toBeInTheDocument();
   });
 
+  it("comemoracao_PrimeiraNotaComConquista_OPremioEntraNaMesmaCaixa", () => {
+    // Arrange: a décima nota da conta desbloqueia o Crítico
+    const { chegaANota } = desenhar({ antes: 3750, depois: 4750, conquistas: ["primeiro-passo"] });
+
+    // Act: 200 XP da nota e 500 do Crítico
+    chegaANota({ antes: 4750, depois: 5450, conquistas: ["critico"] });
+
+    // Assert
+    const premios = [...caixa().querySelectorAll(".comemoracao-premio")];
+    expect(premios.map((premio) => premio.textContent)).toEqual(["Conquista desbloqueadaPrimeiro Passo+500 XP", "Conquista desbloqueadaCrítico+500 XP"]);
+    expect(premios.filter((premio) => premio.hasAttribute("data-por-vir"))).toEqual([]);
+    expect(caixa().querySelector(".comemoracao-falta")).toHaveTextContent("Faltam 550 XP para o nível 4");
+  });
+
   it("comemoracao_FaltaUmXp_NoSingular", () => {
     // Act
     desenhar({ antes: 5499, depois: 5999 });
@@ -101,7 +115,7 @@ describe("Comemoracao, o botão do som", () => {
   it("comemoracao_DesligaOSom_OAparelhoLembra", async () => {
     // Arrange: o som vem ligado
     desenhar({ antes: 0, depois: 500 });
-    const botao = screen.getByRole("button", { name: "Som da comemoração" });
+    const botao = screen.getByRole("button", { name: "Som" });
     expect(botao).toHaveAttribute("aria-pressed", "true");
 
     // Act
@@ -163,6 +177,27 @@ describe("Comemoracao, com movimento", () => {
     // Assert
     expect(caixa().querySelector(".comemoracao-falta")).toHaveTextContent("Faltam 1.600 XP para o nível 4");
     expect(caixa()).not.toHaveAttribute("data-animando");
+  });
+
+  it("comemoracao_NotaComConquista_OPremioBateDepoisDosDaConclusao", async () => {
+    // Arrange: a conclusão já terminou, com uma conquista
+    const premio = vi.spyOn(som, "premio");
+    const { chegaANota } = desenhar({ antes: 3700, depois: 4700, conquistas: ["primeiro-passo"] });
+    await passar(3000);
+    expect(premio).toHaveBeenCalledTimes(1);
+
+    // Act
+    chegaANota({ antes: 4700, depois: 5400, conquistas: ["critico"] });
+    await passar(50);
+    const antesDaVez = caixa().querySelectorAll(".comemoracao-premio[data-por-vir]").length;
+    await passar(3000);
+
+    // Assert
+    expect(antesDaVez).toBe(1);
+    expect(caixa().querySelectorAll(".comemoracao-premio[data-por-vir]")).toHaveLength(0);
+    expect(premio).toHaveBeenLastCalledWith(1);
+    expect(caixa().querySelector(".comemoracao-falta")).toHaveTextContent("Faltam 600 XP para o nível 4");
+    premio.mockRestore();
   });
 
   // Ao sair da ficha, o Next a guarda escondida (a Activity do React), e voltar a mostra de novo.

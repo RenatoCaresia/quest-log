@@ -1,0 +1,152 @@
+import { act, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { useState } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { StatusDoItem } from "@/domain/backlog/status";
+import type { MudancaDeXp } from "@/lib/progressao/servidor";
+import * as audio from "@/lib/som/som";
+import { AvisoDeXpDaPagina } from "./AvisoDeXp";
+import { ConcluirEAvaliar } from "./Concluir";
+import { MudarStatus } from "./MudarStatus";
+
+vi.mock("@/lib/backlog/acoes", () => ({ darNotaAoItem: vi.fn(), mudarStatusDoItem: vi.fn() }));
+vi.mock("./CompartilharNosStories", () => ({ CompartilharNosStories: () => null }));
+vi.mock("@/lib/som/som", async (original) => {
+  const som = await original<typeof import("@/lib/som/som")>();
+  return { ...som, liberarOSom: vi.fn() };
+});
+
+/** A ficha de Matrix, com os três jeitos de mexer no item. O servidor, de mentira, dá o XP. */
+function Ficha({ comeca, nota, xp }: { comeca: StatusDoItem; nota: number | null; xp: MudancaDeXp }) {
+  const [status, setStatus] = useState(comeca);
+  const item = { id: "tmdb-filme-603", midia: "filme" as const, titulo: "Matrix", status, nota };
+  const mudar = async (_: string, para: StatusDoItem) => {
+    setStatus(para);
+    return { xp };
+  };
+  return (
+    <AvisoDeXpDaPagina>
+      <ConcluirEAvaliar item={item} concluir={mudar} dar={async () => ({ xp })} />
+      <MudarStatus item={item} mudar={mudar} />
+    </AvisoDeXpDaPagina>
+  );
+}
+
+async function pelaLista(opcao: string) {
+  await userEvent.click(screen.getByRole("button", { name: "Mudar status" }));
+  await userEvent.click(within(screen.getByRole("list", { name: "Mudar para" })).getByRole("button", { name: opcao }));
+}
+
+async function peloBotao() {
+  await userEvent.click(screen.getByRole("button", { name: "Marcar como assistido" }));
+  await userEvent.click(screen.getByRole("button", { name: /^Confirmar \+/ }));
+}
+
+const darANota = () => userEvent.click(screen.getByRole("radio", { name: "4 estrelas e meia" }));
+
+// A regra "ganhar XP comemora sempre" de docs/features/ql-04-concluir-e-avaliar.feature, pedida pelo
+// Renato em 16/12/2026. Cada jeito de ganhar XP na ficha é uma linha aqui.
+describe("ganhar XP na ficha comemora sempre", () => {
+  const sons = { carimbo: vi.spyOn(audio.som, "carimbo"), pouso: vi.spyOn(audio.som, "pouso") };
+  beforeEach(() => {
+    vi.mocked(audio.liberarOSom).mockClear();
+    Object.values(sons).forEach((som) => som.mockClear());
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it.each<[string, StatusDoItem, () => Promise<void>, string, MudancaDeXp]>([
+    ["ConcluirPeloBotao", "em_andamento", peloBotao, "Filme concluído", { antes: 800, depois: 1300 }],
+    ["ConcluirPelaListaDeQuero", "quero", () => pelaLista("Concluído"), "Filme concluído", { antes: 800, depois: 1300 }],
+    ["ConcluirPelaListaDePausado", "pausado", () => pelaLista("Concluído"), "Filme concluído", { antes: 800, depois: 1300 }],
+    ["ConcluirPelaListaDeAbandonado", "abandonado", () => pelaLista("Concluído"), "Filme concluído", { antes: 800, depois: 1300 }],
+    ["PrimeiraNotaDepois", "concluido", darANota, "Primeira nota", { antes: 800, depois: 1000 }],
+    ["AbandonarComConquista", "em_andamento", () => pelaLista("Abandonado"), "Filme abandonado", { antes: 800, depois: 1300, conquistas: ["desapego"] }],
+  ])("ficha_%s_ABarraONivelNovoEOSom", async (_cenario, comeca, agir, titulo, xp) => {
+    // Arrange: 800 XP, no nível 1; a ação leva ao nível 2, que começa em 1.000
+    render(<Ficha comeca={comeca} nota={null} xp={xp} />);
+
+    // Act
+    await agir();
+
+    // Assert: uma comemoração só, com a barra do nível novo, e nenhum aviso parado
+    const caixa = (await screen.findByRole("heading", { name: titulo })).closest<HTMLElement>(".comemoracao")!;
+    expect(document.querySelectorAll(".comemoracao")).toHaveLength(1);
+    expect(caixa.querySelector(".comemoracao-nivel")).toHaveTextContent("Você chegou ao nível 2");
+    expect(caixa.querySelector(".comemoracao-barra-agora")).toBeInTheDocument();
+    expect(document.querySelector(".aviso-de-xp")).not.toBeInTheDocument();
+    await waitFor(() => expect(sons.carimbo).toHaveBeenCalledTimes(1));
+    expect(sons.pouso).toHaveBeenCalledTimes(1);
+  });
+
+  // O celular só libera o som dentro do toque: esperar a resposta do servidor seria tarde demais.
+  it("ficha_EscolheConcluidoNaLista_OSomSeLiberaAntesDeOServidorResponder", async () => {
+    // Arrange
+    const mudar = vi.fn(() => new Promise<never>(() => {}));
+    render(
+      <AvisoDeXpDaPagina>
+        <MudarStatus item={{ id: "tmdb-filme-603", midia: "filme", status: "quero", nota: null }} mudar={mudar} />
+      </AvisoDeXpDaPagina>,
+    );
+
+    // Act
+    await pelaLista("Concluído");
+
+    // Assert
+    expect(audio.liberarOSom).toHaveBeenCalled();
+    expect(vi.mocked(audio.liberarOSom).mock.invocationCallOrder[0]).toBeLessThan(mudar.mock.invocationCallOrder[0]);
+  });
+
+  it("ficha_PrimeiraNotaDepois_OFocoFicaNasEstrelas", async () => {
+    // Arrange
+    render(<Ficha comeca="concluido" nota={null} xp={{ antes: 800, depois: 1000 }} />);
+
+    // Act
+    await darANota();
+
+    // Assert: quem usa o teclado continua nas estrelas, e o leitor de tela ouve tudo na situação
+    await screen.findByRole("heading", { name: "Primeira nota" });
+    expect(screen.getByRole("radio", { name: "4 estrelas e meia" })).toHaveFocus();
+    expect(within(screen.getByRole("group", { name: "Sua nota" })).getByRole("status")).toHaveTextContent("Nota salva+200 XP, Você chegou ao nível 2");
+  });
+
+  it("ficha_DesmarcarAConclusao_AvisoParadoSemSom", async () => {
+    // Arrange: perder XP não se comemora
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.open = true;
+    };
+    render(<Ficha comeca="concluido" nota={null} xp={{ antes: 1300, depois: 800 }} />);
+
+    // Act
+    await pelaLista("Desmarcar conclusão");
+    await userEvent.click(screen.getByRole("button", { name: "Desmarcar" }));
+
+    // Assert
+    expect((await screen.findByText("−500 XP")).closest("[role=status]")).toHaveTextContent("−500 XP, Você voltou ao nível 1");
+    expect(document.querySelector(".comemoracao")).not.toBeInTheDocument();
+    await act(async () => {});
+    expect(sons.carimbo).not.toHaveBeenCalled();
+  });
+});
+
+// O botão de desligar fica sempre à vista onde algo toca, e nunca em dobro.
+describe("o botão do som na ficha", () => {
+  it("ficha_AbertaJaConcluida_OBotaoDoSomJuntoDasEstrelas", () => {
+    // Act
+    render(<Ficha comeca="concluido" nota={9} xp={{ antes: 0, depois: 0 }} />);
+
+    // Assert
+    expect(screen.getByRole("button", { name: "Som" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("ficha_Comemorando_UmBotaoSoNaCaixa", async () => {
+    // Arrange
+    render(<Ficha comeca="quero" nota={null} xp={{ antes: 800, depois: 1300 }} />);
+
+    // Act
+    await pelaLista("Concluído");
+
+    // Assert
+    const caixa = (await screen.findByRole("heading", { name: "Filme concluído" })).closest<HTMLElement>(".comemoracao")!;
+    expect(screen.getAllByRole("button", { name: "Som" })).toEqual([within(caixa).getByRole("button", { name: "Som" })]);
+  });
+});
