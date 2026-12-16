@@ -128,6 +128,8 @@ O Quest Log é um projeto da Astralyze, a empresa do Renato. Desde 04/12/2026, a
 
 Desde 15/12/2026, a capa é só a arte, com os cantos arredondados (8 px no computador e 6 px no celular) e o brilho da cor da mídia embaixo. O Renato pediu o visual mais limpo: saíram a lombada, as bordas do estojo e o selo no canto, porque o símbolo da mídia já está no texto do card. Ficou a luz de 04/12/2026, a de uma lâmpada em cima da capa (a opção B, escolhida por ele): quente, vindo do alto, com os cantos mais escuros e nenhum reflexo.
 
+Desde 16/12/2026, as capas pequenas das listas da Busca e do primeiro acesso também são só a arte: saíram as linhas de varredura que passavam por cima delas.
+
 - **Movimento:** com o mouse em cima (computador) ou o dedo encostado (celular), a capa sobe 3 px e inclina um pouco, e a luz fica mais forte, como se ela chegasse perto da lâmpada.
 - **O card do Backlog** (a comparação de 15/12/2026): o status, com o símbolo e na cor da mídia, e o coração na mesma linha; o título; onde a pessoa parou, com a barra, ou a nota, com o número; e a data em Texto 2. Nele, o neon do coração e das estrelas e a sombra embaixo da capa são mais suaves.
 - **Computador:** uma grade de capas, com o texto embaixo.
@@ -173,7 +175,7 @@ Os arquivos ficam em `src/app/fonts/` (TeX Gyre Adventor 2.501, Regular e Bold, 
 
 | Efeito | Onde usar | CSS de base |
 | --- | --- | --- |
-| Linhas de varredura | Logo e cards de destaque (as capas VHS do Backlog trocaram as linhas pela luz de estojo em 04/12/2026, veja "Capa VHS") | `repeating-linear-gradient(0deg, rgba(0,0,0,.32) 0 1px, transparent 1px 3px)` por cima |
+| Linhas de varredura | Logo e cards de destaque (as capas VHS do Backlog trocaram as linhas pela luz de estojo em 04/12/2026, e as capas pequenas da Busca ficaram sem elas em 16/12/2026, veja "Capa VHS") | `repeating-linear-gradient(0deg, rgba(0,0,0,.32) 0 1px, transparent 1px 3px)` por cima |
 | Máscara RGB | Só em ilustrações, bem sutil | Listras verticais vermelha, verde e azul de 1 px, com opacidade de 4% a 5% |
 | Brilho de fósforo | Títulos e números grandes | `text-shadow` com a própria cor, sem deslocamento |
 
@@ -277,7 +279,7 @@ O mesmo arquivo define utilitários para os efeitos da marca:
 | `eco-botao` | Eco do botão principal |
 | `eco-numero` | Eco dos números grandes de XP |
 | `brilho` | Brilho de fósforo em títulos e números grandes |
-| `linhas-de-varredura` | Linhas de varredura por cima de logo, capas e cards de destaque |
+| `linhas-de-varredura` | Linhas de varredura por cima de logo e cards de destaque |
 
 ## Pendências
 

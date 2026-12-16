@@ -1,8 +1,8 @@
 // Regra "filmes, séries e livros têm a ver com o que busquei", em docs/features/ql-02-busca.feature.
 import { semAcento } from "./texto";
 
-/** As palavras de um texto, sem acento e sem pontuação. */
-function palavras(texto: string): string[] {
+/** As palavras de um texto, sem acento e sem pontuação. Um título em chinês não tem nenhuma. */
+export function palavras(texto: string): string[] {
   return semAcento(texto).split(/[^a-z0-9]+/).filter(Boolean);
 }
 

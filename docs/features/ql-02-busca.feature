@@ -112,6 +112,39 @@ Funcionalidade: Buscar filmes, séries, jogos e livros num campo só
       Quando busco "xyzxyz"
       Então vejo "Nenhuma fita nessa prateleira" e a dica de conferir a grafia
 
+  Regra: o livro aparece com o título em português, quando há uma edição
+    # A Open Library guarda a obra pelo título original: "O problema dos três corpos" aparecia como
+    # "三体". Ela já manda a edição em português junto (decidido em 16/12/2026).
+
+    Esquema do Cenário: Que título o livro mostra
+      Dado que a Open Library tem a obra <obra>, com <edição>
+      Quando a busca acha o livro
+      Então ele aparece como <título>, e o título original é <original>
+
+      Exemplos:
+        | obra                   | edição                                                       | título                       | original               |
+        | "三体"                 | a edição em português "O Problema dos Três Corpos"           | "O Problema dos Três Corpos" | "三体"                 |
+        | "The Name of the Wind" | a edição em português "O nome do vento"                      | "O nome do vento"            | "The Name of the Wind" |
+        | "Piranesi"             | só a edição em inglês "Piranesi"                             | "Piranesi"                   | nenhum                 |
+        | "Dune Messiah"         | só a edição em espanhol "El mesías de Dune"                  | "Dune Messiah"               | nenhum                 |
+        | "Dom Casmurro"         | a edição em português "Dom casmurro"                         | "Dom Casmurro"               | nenhum                 |
+        | "O Senhor dos Anéis"   | a edição em português "O Senhor dos Anéis: As Duas Torres"   | "O Senhor dos Anéis"         | nenhum                 |
+      # Nos dois últimos, um título só completa o outro: fica o da obra.
+
+    Cenário: Buscar pelo título em inglês
+      Quando busco "dune"
+      Então o livro do Frank Herbert aparece como "Dune", porque a Open Library manda a edição que combina com a busca
+
+    Cenário: Onde o título original aparece
+      Dado que a busca achou "O nome do vento", de título original "The Name of the Wind"
+      Então, no computador, a prévia mostra "Título original: The Name of the Wind"
+      E, depois de adicionar, a ficha mostra o mesmo, no computador e no celular
+      E as linhas da lista mostram só o título em português
+
+    Cenário: O que já estava no backlog
+      Dado que adicionei "The Name of the Wind" antes desta mudança
+      Então ele continua no meu backlog com esse título, e a busca ainda o reconhece como meu
+
   Regra: sem nenhum livro, a busca sugere o título original ou o autor
     # A Open Library nem sempre tem a edição brasileira: "A Memory Called Empire" só tem as
     # edições em inglês, e "uma memória chamada império" não acha nada (decidido em 09/12/2026).

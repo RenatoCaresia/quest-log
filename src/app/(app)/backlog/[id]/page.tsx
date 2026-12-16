@@ -5,7 +5,7 @@ import { Suspense, type CSSProperties } from "react";
 import { buscarItem } from "@/lib/backlog/servidor";
 import { questsDesfeitasAoDesmarcar } from "@/lib/quests/servidor";
 import { metaDesfeitaAoDesmarcar } from "@/lib/quests/servidor-das-metas";
-import { detalheDaCapa } from "@/lib/busca/tela";
+import { detalheDaCapa, linhaDoTituloOriginal } from "@/lib/busca/tela";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { CapaVhs } from "../../busca/CapaVhs";
 import { LembrarMudanca } from "../AvisoDaVolta";
@@ -64,6 +64,7 @@ async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "pa
       : [[], null];
   const info = INFO_DAS_MIDIAS[item.midia];
   const detalhe = detalheDaCapa(item);
+  const original = linhaDoTituloOriginal(item);
   return (
     <article className="pagina-do-item" style={{ "--cor-da-midia": info.cor } as CSSProperties}>
       {/* Mudou de status agora, por qualquer caminho: o Backlog ou o Início avisam na volta. */}
@@ -82,6 +83,7 @@ async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "pa
           <Coracao idNaFonte={item.id} titulo={item.titulo} favorito={item.favorito} />
         </div>
         {detalhe && <p className="m-0 text-corpo text-texto-2">{detalhe}</p>}
+        {original && <p className="m-0 text-detalhe [overflow-wrap:anywhere] text-texto-2">{original}</p>}
         {/* A nota do público vem da fonte, à parte da "Sua nota": a ficha não espera por ela. */}
         <Suspense fallback={<LinhaDaNotaDoPublico nota="buscando" midia={item.midia} />}>
           <NotaDoPublico id={item.id} midia={item.midia} />

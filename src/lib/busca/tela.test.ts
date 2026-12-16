@@ -11,6 +11,7 @@ import {
   nomesDaFileira,
   detalheDaCapa,
   dicaDosLivros,
+  linhaDoTituloOriginal,
   midiasPorExtenso,
   notaNaCapa,
   proximoFiltro,
@@ -48,6 +49,20 @@ describe("detalheDaCapa", () => {
 
     // Assert
     expect(detalhe).toBe(esperado);
+  });
+});
+
+describe("linhaDoTituloOriginal", () => {
+  it.each<[Midia, string | null, string | null]>([
+    ["livro", "The Name of the Wind", "Título original: The Name of the Wind"],
+    ["livro", null, null],
+    ["filme", "Dune", null],
+  ])("linhaDoTituloOriginal_%s_%s_Mostra '%s'", (midia, tituloOriginal, esperado) => {
+    // Act
+    const linha = linhaDoTituloOriginal({ midia, tituloOriginal });
+
+    // Assert
+    expect(linha).toBe(esperado);
   });
 });
 

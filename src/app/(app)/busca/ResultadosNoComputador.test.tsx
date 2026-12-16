@@ -120,6 +120,19 @@ describe("ResultadosNoComputador", () => {
     expect(within(previa()).getByRole("link", { name: "Abrir ficha" })).toHaveAttribute("href", "/backlog/ol-OL893415W?de=busca");
   });
 
+  it("previa_LivroComTituloOriginal_OOriginalNaPreviaENaoNaLista", async () => {
+    // Arrange
+    const livro = { ...BUSCA_DUNA.resultados.find(({ midia }) => midia === "livro")!, titulo: "O nome do vento", tituloOriginal: "The Name of the Wind" };
+
+    // Act
+    await buscar({ ...BUSCA_DUNA, resultados: [livro] });
+
+    // Assert
+    expect(titulo()).toBe("O nome do vento");
+    expect(within(previa()).getByText("Título original: The Name of the Wind")).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Fitas encontradas" })).not.toHaveTextContent("The Name of the Wind");
+  });
+
   it("previa_MouseSoAtravessaALinha_ContinuaNoTitulo", async () => {
     // Arrange
     await buscar();

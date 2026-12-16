@@ -16,7 +16,15 @@ import { IconeDaMidia } from "@/components/IconeDaMidia";
 import type { StatusDoItem } from "@/domain/backlog/status";
 import type { ProgressoDoItem } from "@/domain/progresso/progresso";
 import type { Midia, ResultadoDaBusca } from "@/lib/busca/resultado";
-import { contarPorMidia, detalheDaCapa, quantosResultados, rotuloDaLinha, rotuloDoAdicionar, seloDoBacklog } from "@/lib/busca/tela";
+import {
+  contarPorMidia,
+  detalheDaCapa,
+  linhaDoTituloOriginal,
+  quantosResultados,
+  rotuloDaLinha,
+  rotuloDoAdicionar,
+  seloDoBacklog,
+} from "@/lib/busca/tela";
 import { destinoNaLista } from "@/lib/busca/teclas";
 import { cardDoInicio, linhaQueSeVe } from "@/lib/inicio/tela";
 import { CapaPequena } from "./LinhaDaFita";
@@ -258,6 +266,7 @@ function Previa({ resultado, status, progresso, aoAdicionar, aoAbrir }: PropsDaP
   const ficha = useRef<HTMLAnchorElement>(null);
   const { aoFocar, aoSair } = useFocoQueFica(status !== null, ficha);
   const detalhe = detalheDaCapa(resultado);
+  const original = linhaDoTituloOriginal(resultado);
   // Sem progresso registrado, o card só repetiria o status.
   const card = status && progresso ? cardDoInicio({ midia: resultado.midia, status, progresso }) : null;
   return (
@@ -285,6 +294,7 @@ function Previa({ resultado, status, progresso, aoAdicionar, aoAbrir }: PropsDaP
           {resultado.titulo}
         </h2>
         <p className="m-0 text-item text-texto-2">{[detalhe, notaDoPublico(resultado.nota)].filter(Boolean).join(" · ")}</p>
+        {original && <p className="m-0 text-detalhe [overflow-wrap:anywhere] text-texto-2">{original}</p>}
         {status && (
           <div className="previa-da-busca-estado">
             <span className="resultado-da-busca-status">

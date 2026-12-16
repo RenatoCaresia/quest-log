@@ -5,6 +5,8 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import buscaVazia from "../../../../tests/fixtures/openlibrary/busca-vazia.json";
 import livrosGrandeSertao from "../../../../tests/fixtures/openlibrary/livros-grande-sertao.json";
 import livrosDuna from "../../../../tests/fixtures/openlibrary/livros-duna.json";
+import livrosPatrickRothfuss from "../../../../tests/fixtures/openlibrary/livros-patrick-rothfuss.json";
+import livrosTresCorpos from "../../../../tests/fixtures/openlibrary/livros-tres-corpos.json";
 import { converterLivrosDaOpenLibrary, fonteDeLivrosDaOpenLibrary } from "./openlibrary";
 
 // O MSW responde no lugar da Open Library: nenhum teste chama a API real.
@@ -125,6 +127,79 @@ describe("converterLivrosDaOpenLibrary, respostas reais", () => {
   });
 });
 
+// A regra "o livro aparece com o título em português, quando há uma edição" (QL-02, 16/12/2026).
+describe("converterLivrosDaOpenLibrary, o título em português", () => {
+  it("converterLivrosDaOpenLibrary_ObraEmChinesComEdicaoEmPortugues_TituloEmPortuguesEOOriginal", () => {
+    // Arrange: a resposta real, em que a obra se chama "三体"
+    const resposta = livrosTresCorpos;
+
+    // Act
+    const [primeiro] = converterLivrosDaOpenLibrary(resposta, "o problema dos três corpos");
+
+    // Assert
+    expect(primeiro).toMatchObject({
+      id: "ol-OL17267881W",
+      titulo: "O Problema dos Três Corpos",
+      tituloOriginal: "三体",
+    });
+  });
+
+  it.each([
+    ["só a edição em inglês", "Piranesi", { title: "Piranesi", language: ["eng"] }],
+    ["só a edição em espanhol", "Dune Messiah", { title: "El mesías de Dune", language: ["spa"] }],
+    ["uma edição sem a língua", "Narrow Road Between Desires", { title: "A estrada estreita" }],
+    ["uma edição sem título", "O Senhor dos Anéis", { language: ["por"] }],
+    ["uma edição de título em branco", "Dune", { title: " ", language: ["por"] }],
+    ["nenhuma edição", "Dune", null],
+    ["a edição em português com o mesmo título", "Dom Casmurro", { title: "Dom casmurro", language: ["por"] }],
+    ["a edição em português com um subtítulo a mais", "O Senhor dos Anéis", { title: "O Senhor dos Anéis: As Duas Torres", language: ["por"] }],
+    ["a edição em português com o título mais curto", "Grande sertão: veredas", { title: "Grande sertão", language: ["por"] }],
+  ])("converterLivrosDaOpenLibrary_ObraCom%s_TituloDaObraSemOriginal", (_, obra, edicao) => {
+    // Arrange
+    const resposta = {
+      docs: [{ key: "/works/OL1W", title: obra, editions: { docs: edicao ? [{ key: "/books/OL1M", ...edicao }] : [] } }],
+    };
+
+    // Act
+    const [livro] = converterLivrosDaOpenLibrary(resposta, obra);
+
+    // Assert
+    expect(livro).toMatchObject({ titulo: obra, tituloOriginal: null });
+  });
+
+  it.each([
+    // "Duna" começa com as letras de "Dun", mas é outra palavra.
+    ["as primeiras letras iguais", "Dun", { title: "Duna", language: ["por"] }],
+    ["uma edição em duas línguas", "The Little Prince", { title: "O Pequeno Príncipe", language: ["eng", "por"] }],
+    ["o começo igual e o resto diferente", "Harry Potter and the Chamber of Secrets", { title: "Harry Potter e a Câmara Secreta", language: ["por"] }],
+  ])("converterLivrosDaOpenLibrary_ObraCom%s_TituloEmPortugues", (_, obra, edicao) => {
+    // Arrange
+    const resposta = { docs: [{ key: "/works/OL1W", title: obra, editions: { docs: [{ key: "/books/OL1M", ...edicao }] } }] };
+
+    // Act
+    const [livro] = converterLivrosDaOpenLibrary(resposta, edicao.title);
+
+    // Assert
+    expect(livro).toMatchObject({ titulo: edicao.title, tituloOriginal: obra });
+  });
+
+  it("converterLivrosDaOpenLibrary_RespostaRealPeloAutor_SoOsQueTemEdicaoEmPortuguesMudamDeTitulo", () => {
+    // Arrange: a busca pelo autor traz edições em português, em espanhol, em francês e sem a língua
+    const resposta = livrosPatrickRothfuss;
+
+    // Act
+    const titulos = converterLivrosDaOpenLibrary(resposta, "patrick rothfuss").map(({ titulo, tituloOriginal }) => [titulo, tituloOriginal]);
+
+    // Assert
+    expect(titulos.slice(0, 4)).toEqual([
+      ["O Temor do sábio", "The Wise Man’s Fear"],
+      ["O nome do vento", "The Name of the Wind"],
+      ["A Slow Regard of Silent Things", null],
+      ["The Adventures of the Princess and Mr. Whiffle - The Thing Beneath the Bed", null],
+    ]);
+  });
+});
+
 describe("fonteDeLivrosDaOpenLibrary", () => {
   it("fonteDeLivrosDaOpenLibrary_BuscaDuna_ResultadosConvertidos", async () => {
     // Arrange
@@ -159,11 +234,13 @@ describe("fonteDeLivrosDaOpenLibrary", () => {
       termo: parametros.get("q"),
       campos: parametros.get("fields"),
       limite: parametros.get("limit"),
+      linguaPreferida: parametros.get("lang"),
       identificacao,
     }).toEqual({
       termo: "grande sertão",
-      campos: "key,title,author_name,first_publish_year,cover_i,ratings_average,ratings_count,editions",
+      campos: "key,title,author_name,first_publish_year,cover_i,ratings_average,ratings_count,editions,editions.key,editions.title,editions.language",
       limite: "20",
+      linguaPreferida: "pt",
       identificacao: "QuestLog/0.1 (contato@exemplo.test)",
     });
   });
