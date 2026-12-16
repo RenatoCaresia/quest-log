@@ -137,6 +137,21 @@ describe("DarNota, salvar a nota", () => {
     expect(await screen.findByText("4,5")).toBeInTheDocument();
   });
 
+  // A telinha diz tudo numa frase só (QL-06): o aviso da nota por baixo não fala junto.
+  it("darNota_ANotaDescobreUmaConquista_SoOXpDaNota", async () => {
+    // Arrange: 200 da nota e 1.000 da conquista, com o nível 2 no meio
+    const obras = [{ midia: "filme", titulo: "Farol de Zinco" }];
+    const descobertas = [{ id: "1", nome: "Dois Faróis", frase: "Um pisca. O outro responde.", raridade: "incomum", xp: 1000, obras }];
+    const dar = vi.fn().mockResolvedValue({ xp: { antes: 500, depois: 1700, descobertas } });
+    render(<DarNota idNaFonte="tmdb-filme-603" nota={null} dar={dar} />);
+
+    // Act
+    await userEvent.click(grupo().getByRole("radio", { name: "4 estrelas e meia" }));
+
+    // Assert
+    await vi.waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(/^Nota salva\+200 XP$/));
+  });
+
   it("darNota_TrocaANota_NotaSalvaSemXp", async () => {
     // Arrange: trocar a nota não muda o XP
     const dar = vi.fn().mockResolvedValue({ xp: { antes: 700, depois: 700 } });
