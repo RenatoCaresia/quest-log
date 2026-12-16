@@ -113,7 +113,10 @@ test("story: o botão aparece só no concluído e entrega o card, pelo menu no c
 
   if (celular) {
     await test.step("no celular, o menu do aparelho recebe o PNG do card", async () => {
+      // O primeiro card do servidor leva alguns segundos para ser desenhado: espera por ele, e não pelo relógio.
+      const card = page.waitForResponse(`**/api/story/${MATRIX.id}`);
       await botaoDoCard(page, celular).click();
+      await (await card).finished();
       await expect.poll(() => page.evaluate(() => (window as unknown as { compartilhados: string[] }).compartilhados)).toEqual([
         "quest-log-matrix.png image/png true",
       ]);
