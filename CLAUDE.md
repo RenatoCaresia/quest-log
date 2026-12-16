@@ -169,7 +169,7 @@ Cada sprint tem um arquivo em `docs/sprints/` (decidido em 15/12/2026, na retros
   - **Revisão integrada das jornadas novas** (Progredir, Acompanhar e Compartilhar), feita em 14/12/2026 (`docs/revisao-integrada.md`). O único ajuste, o item concluído no celular com o resultado e o botão do card na coluna estreita, foi corrigido no mesmo dia: tudo o que vem depois do status desce para baixo da capa (#154).
 - **O MVP está entregue:** as 11 histórias, de QL-01 a QL-11. A próxima sprint começa pelo planejamento, em `docs/sprints/`.
 - **Rodadas de acabamento:** as ideias de design em `docs/acabamento.md`. A revisão integrada fecha a rodada da Busca e do Backlog com a tarefa Encontrar.
-- **Sprint 6 (acabamento), em andamento:**
+- **Sprint 6 (acabamento), concluída** (`docs/sprints/sprint-6.md`), com a revisão e a retrospectiva (16/12/2026):
   - **Os ícones das mídias, a Linha D, Selo** (decidido em 15/12/2026): trocados em todo o app, incluindo o card de story e as quatro placas das mídias no Perfil. Nos símbolos da navegação, só o do Backlog mudou, no mesmo dia: três lombadas numa prateleira.
   - **O Início em lista** (a opção B do modelo, aprovada em 14/12/2026): "Em andamento" com o mais recente em destaque, na ordem do que avançou por último (a data de início ou a do último progresso salvo), e o nível, as quests e o resumo ao lado no computador. As decisões em `docs/backlog/QL-08.md`.
   - **A Busca do computador numa página, com a prévia ao lado** (15/12/2026): substitui o painel que descia da barra. As decisões em `docs/backlog/QL-02.md`.
@@ -182,7 +182,10 @@ Cada sprint tem um arquivo em `docs/sprints/` (decidido em 15/12/2026, na retros
   - **"Faltam 29 dias" nas quests e nas metas** (15/12/2026): sem contar hoje, com a data embaixo, na tela de Quests e no Início. As decisões em `docs/backlog/QL-07.md`.
   - **O progresso na ficha, os atalhos de página e a grade dos episódios** (15/12/2026): "Corrigir episódio" abre as temporadas e os episódios, com os vistos marcados. No livro, o −, o + e +5, +10, +20 e +50 somam no campo, e o botão grava. A barra do progresso continua como estava. As decisões em `docs/backlog/QL-10.md`.
   - **O som e a animação, sempre** (16/12/2026): todo ganho de XP na ficha comemora, por qualquer caminho, e as estrelas tocam em todo toque, com o botão do som na linha de "Sua nota". Um jeito novo de ganhar XP entra em `comemorar-sempre.test.tsx` e em `e2e/som-e-comemoracao.spec.ts`. As decisões em `docs/backlog/QL-05.md`.
-- **Depois do MVP:** as conquistas secretas, ideia do Renato de 16/12/2026 que espera a lista e os níveis dele (`docs/backlog/QL-06.md`), e as ideias das issues #54 a #67, a #112 (escolher a edição de um livro) e a #121 (o Google Books).
+- **Sprint 7, a planejar:** abre direto com as conquistas secretas (decidido em 16/12/2026), que esperam a lista e os níveis do Renato (`docs/backlog/QL-06.md`). Antes do código, o planejamento em `docs/sprints/sprint-7.md` e o Gherkin.
+- **Depois do MVP:** as ideias das issues #54 a #67, a #112 (escolher a edição de um livro) e a #121 (o Google Books).
 - **Pendências antigas:**
-  - testar num celular de verdade a barra (S2-02), o menu de compartilhar e a ficha do concluído;
+  - a tarefa Encontrar da revisão integrada, que fecha a rodada da Busca e do Backlog;
+  - os três mutantes sobreviventes nas regras, em `nivel.ts`, `metas.ts` e `side-quests.ts`;
+  - testar num celular de verdade a barra (S2-02), o menu de compartilhar, a ficha do concluído e o som da comemoração;
   - atualizar a CLI do Supabase (v3.5). Na v3.4, o `supabase link` com o staging grava em `supabase/.temp/rest-version` uma versão do PostgREST (v17.1) que não existe como imagem, e o Supabase local não sobe: apague esse arquivo.
