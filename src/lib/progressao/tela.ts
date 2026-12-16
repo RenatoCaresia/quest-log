@@ -1,5 +1,5 @@
 // O que a tela escreve sobre o XP (QL-05, docs/features/ql-05-xp-e-niveis.feature).
-import type { ConquistaDeAgora } from "@/lib/conquistas/tela";
+import { NOME_DA_RARIDADE, type ConquistaDeAgora } from "@/lib/conquistas/tela";
 import { mudancaDeNivel } from "@/domain/progressao/nivel";
 import { xpDoItem, type EstadoDoItem } from "@/domain/progressao/xp";
 import { textoDaQuestCompletada, type QuestCompletada } from "@/lib/quests/tela";
@@ -7,8 +7,8 @@ import { textoDaMetaCompletada, type MetaCompletada } from "@/lib/quests/tela-da
 
 /**
  * O aviso depois de uma mudança no XP: o XP da ação, que entrou ou saiu (null quando ele veio todo
- * das quests e das metas); se mudou, o nível, contado com tudo; e as side quests e as metas
- * completadas, cada uma com a recompensa (QL-07).
+ * das recompensas); se mudou, o nível, contado com tudo; e as recompensas: as side quests e as metas
+ * completadas (QL-07) e as conquistas descobertas (QL-06), cada uma com o seu XP.
  */
 export type AvisoDeXp = {
   xp: string | null;
@@ -17,8 +17,8 @@ export type AvisoDeXp = {
 };
 
 /**
- * O aviso de ir de um XP total a outro, com as quests e as metas que a mudança completou; null quando
- * o XP não mudou (trocar a nota).
+ * O aviso de ir de um XP total a outro, com as quests, as metas e as conquistas que a mudança deu; null
+ * quando o XP não mudou (trocar a nota).
  */
 export function avisoDeXp(
   antes: number,
@@ -27,11 +27,10 @@ export function avisoDeXp(
   metas: readonly MetaCompletada[] = [],
   descobertas: readonly Pick<ConquistaDeAgora, "nome" | "raridade" | "xp">[] = [],
 ): AvisoDeXp | null {
-  void descobertas;
   const diferenca = depois - antes;
   if (diferenca === 0) return null;
-  const dasQuests = [...quests, ...metas].reduce((soma, quest) => soma + quest.xp, 0);
-  const daAcao = diferenca - dasQuests;
+  const dasRecompensas = [...quests, ...metas, ...descobertas].reduce((soma, { xp }) => soma + xp, 0);
+  const daAcao = diferenca - dasRecompensas;
   // O sinal de menos tipográfico (U+2212), que o leitor de tela lê como "menos".
   const sinal = daAcao > 0 ? "+" : "−";
   const mudanca = mudancaDeNivel(antes, depois);
@@ -41,6 +40,10 @@ export function avisoDeXp(
     recompensas: [
       ...quests.map((quest) => ({ texto: textoDaQuestCompletada(quest.titulo), xp: `+${quest.xp.toLocaleString("pt-BR")} XP` })),
       ...metas.map((meta) => ({ texto: textoDaMetaCompletada(meta.titulo), xp: `+${meta.xp.toLocaleString("pt-BR")} XP` })),
+      ...descobertas.map(({ nome, raridade, xp }) => ({
+        texto: `Conquista desbloqueada: ${nome}, ${NOME_DA_RARIDADE[raridade].uma}`,
+        xp: `+${xp.toLocaleString("pt-BR")} XP`,
+      })),
     ],
   };
 }

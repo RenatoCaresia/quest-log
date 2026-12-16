@@ -12,7 +12,7 @@ export type PlanoDaComemoracao = {
   /** O XP total antes e depois de concluir. */
   antes: number;
   depois: number;
-  /** O XP só de concluir, sem os prêmios. */
+  /** O XP só da ação, sem os prêmios nem as conquistas. */
   acao: number;
   /** As quests e as metas, na ordem em que aparecem. */
   premios: PremioDaComemoracao[];
@@ -21,14 +21,14 @@ export type PlanoDaComemoracao = {
 };
 
 /** O que comemorar numa mudança de XP; null quando ela não deu XP (concluir de novo). */
-export function planoDaComemoracao({ antes, depois, quests = [], metas = [] }: MudancaDeXp): PlanoDaComemoracao | null {
+export function planoDaComemoracao({ antes, depois, quests = [], metas = [], descobertas = [] }: MudancaDeXp): PlanoDaComemoracao | null {
   if (depois <= antes) return null;
   const premios: PremioDaComemoracao[] = [
     ...quests.map(({ titulo, xp }) => ({ rotulo: "Quest completada", nome: titulo, xp })),
     ...metas.map(({ titulo, xp }) => ({ rotulo: "Meta completada", nome: titulo, xp })),
   ];
-  const dosPremios = premios.reduce((soma, premio) => soma + premio.xp, 0);
-  return { antes, depois, acao: Math.max(0, depois - antes - dosPremios), premios, descobertas: [] };
+  const dasRecompensas = [...premios, ...descobertas].reduce((soma, { xp }) => soma + xp, 0);
+  return { antes, depois, acao: Math.max(0, depois - antes - dasRecompensas), premios, descobertas };
 }
 
 /** Um pedaço do caminho da barra, dentro de um nível; `sobe` quando ele termina no nível seguinte. */

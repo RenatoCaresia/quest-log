@@ -22,6 +22,20 @@ export type ResultadoLido = {
   descobertas: ConquistaDeAgora[];
 };
 
-export function lerResultado({ antes, depois }: ResultadoDaAcao): ResultadoLido {
-  return { antes, depois, quests: new Map(), metas: new Map(), descobertas: [] };
+/** Separa o resultado por recompensa. O id das obras fica no servidor: a tela só mostra o título e a mídia. */
+export function lerResultado({ antes, depois, eventos, descobertas }: ResultadoDaAcao): ResultadoLido {
+  return {
+    antes,
+    depois,
+    quests: completadas(eventos, "quest"),
+    metas: completadas(eventos, "meta"),
+    descobertas: descobertas.map(({ obras, ...descoberta }) => ({ ...descoberta, obras: obras.map(({ midia, titulo }) => ({ midia, titulo })) })),
+  };
+}
+
+/** As recompensas de um motivo que ficaram com XP depois da ação. O estorno de uma desfeita não conta. */
+function completadas(eventos: ResultadoDaAcao["eventos"], motivo: "quest" | "meta"): Map<string, number> {
+  const porId = new Map<string, number>();
+  for (const evento of eventos) if (evento.motivo === motivo) porId.set(evento.origem, (porId.get(evento.origem) ?? 0) + evento.xp);
+  return new Map([...porId].filter(([, xp]) => xp > 0));
 }
