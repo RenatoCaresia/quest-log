@@ -16,7 +16,17 @@ export type DescobertaNaColecao = {
   em: string;
 };
 
-/** As descobertas na ordem da coleção. */
+/**
+ * As descobertas na ordem da coleção: da mais recente à mais antiga. As da mesma ação têm o mesmo
+ * instante e ficam como na cena: a mais rara primeiro e, na mesma raridade, a de maior XP. O id só
+ * desempata o resto, para a ordem nunca mudar sozinha.
+ */
 export function daMaisRecente<T extends DescobertaNaColecao>(descobertas: readonly T[]): T[] {
-  return [...descobertas].sort((a, b) => Date.parse(b.em) - Date.parse(a.em));
+  return [...descobertas].sort(
+    (a, b) =>
+      Date.parse(b.em) - Date.parse(a.em) ||
+      RARIDADES.indexOf(b.raridade) - RARIDADES.indexOf(a.raridade) ||
+      b.xp - a.xp ||
+      (a.id < b.id ? -1 : 1),
+  );
 }
