@@ -234,11 +234,13 @@ describe("fonteDeLivrosDaOpenLibrary", () => {
       termo: parametros.get("q"),
       campos: parametros.get("fields"),
       limite: parametros.get("limit"),
+      linguaPreferida: parametros.get("lang"),
       identificacao,
     }).toEqual({
       termo: "grande sertão",
-      campos: "key,title,author_name,first_publish_year,cover_i,ratings_average,ratings_count,editions",
+      campos: "key,title,author_name,first_publish_year,cover_i,ratings_average,ratings_count,editions,editions.key,editions.title,editions.language",
       limite: "20",
+      linguaPreferida: "pt",
       identificacao: "QuestLog/0.1 (contato@exemplo.test)",
     });
   });
