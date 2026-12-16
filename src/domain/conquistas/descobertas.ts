@@ -18,5 +18,5 @@ export type DescobertaNaColecao = {
 
 /** As descobertas na ordem da coleção. */
 export function daMaisRecente<T extends DescobertaNaColecao>(descobertas: readonly T[]): T[] {
-  return [...descobertas];
+  return [...descobertas].sort((a, b) => Date.parse(b.em) - Date.parse(a.em));
 }
