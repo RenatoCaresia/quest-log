@@ -282,8 +282,8 @@ create trigger terminar_e_descobrir
 -- ---------- O que já tinha sido concluído ----------
 
 -- As conclusões de antes viram sessões, na data do primeiro XP de conclusão de cada obra. O fuso
--- daquele dia não foi guardado, então vale o padrão do projeto, o de São Paulo (decidido em
--- 16/12/2026). Não descobre nada nem dá XP, e rodar de novo não repete.
+-- daquele dia não foi guardado, então vale o de São Paulo, como nas conquistas retroativas
+-- (docs/regras-do-jogo.md). Não descobre nada nem dá XP, e rodar de novo não repete.
 create function segredos.registrar_as_conclusoes_de_antes() returns void
 language sql set search_path = '' as $$
   insert into public.sessoes (usuario_id, id_na_fonte, em, dia, fuso)
