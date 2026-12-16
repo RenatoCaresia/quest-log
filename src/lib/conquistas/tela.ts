@@ -1,0 +1,63 @@
+// O que a tela mostra das conquistas descobertas (QL-06, docs/features/ql-06-conquistas.feature,
+// regra "o Perfil guarda só o que eu descobri"). Nada aqui diz quantas faltam, nem que existem outras.
+import { dataNoFuso, type Relogio } from "@/domain/backlog/texto-do-status";
+import { daMaisRecente, RARIDADES, type Raridade } from "@/domain/conquistas/descobertas";
+import type { Midia } from "@/lib/busca/resultado";
+import type { Descoberta } from "./servidor";
+
+export const NOME_DA_RARIDADE: Record<Raridade, { uma: string; varias: string }> = {
+  incomum: { uma: "Incomum", varias: "Incomuns" },
+  rara: { uma: "Rara", varias: "Raras" },
+  epica: { uma: "Épica", varias: "Épicas" },
+  lendaria: { uma: "Lendária", varias: "Lendárias" },
+};
+
+/** Uma descoberta pronta para a tela, com a data e o XP já escritos. */
+export type ConquistaNaTela = {
+  id: string;
+  nome: string;
+  frase: string;
+  raridade: Raridade;
+  /** "+1.000 XP", o valor do dia em que foi descoberta. */
+  xp: string;
+  /** "3 de março", no fuso da conta. */
+  data: string;
+  obras: { midia: Midia; titulo: string }[];
+};
+
+/** As descobertas na ordem da coleção, da mais recente à mais antiga. */
+export function colecaoNaTela(descobertas: readonly Descoberta[], relogio: Relogio): ConquistaNaTela[] {
+  return daMaisRecente(descobertas).map(({ id, nome, frase, raridade, xp, obras, em }) => ({
+    id,
+    nome,
+    frase,
+    raridade,
+    xp: `+${xp.toLocaleString("pt-BR")} XP`,
+    data: dataNoFuso(new Date(em), relogio),
+    obras,
+  }));
+}
+
+/** "1 descoberta", ao lado do título da seção no Perfil. */
+export function textoDaQuantidade(quantas: number): string {
+  return `${quantas.toLocaleString("pt-BR")} ${quantas === 1 ? "descoberta" : "descobertas"}`;
+}
+
+/** O que a coleção diz acima da lista: "4 descobertas", "2 Incomuns" ou "Nenhuma Épica descoberta até agora". */
+export function resumoDaColecao(quantas: number, raridade: Raridade | null): string {
+  if (raridade === null) return textoDaQuantidade(quantas);
+  const { uma, varias } = NOME_DA_RARIDADE[raridade];
+  if (quantas === 0) return `Nenhuma ${uma} descoberta até agora`;
+  return `${quantas.toLocaleString("pt-BR")} ${quantas === 1 ? uma : varias}`;
+}
+
+/** A raridade que o endereço pede. Uma que não existe vale como "todas". */
+export function raridadeDoEndereco(parametros: Pick<URLSearchParams, "get">): Raridade | null {
+  const pedida = parametros.get("raridade");
+  return RARIDADES.find((raridade) => raridade === pedida) ?? null;
+}
+
+/** O endereço da coleção, com a raridade escolhida ou com todas. */
+export function enderecoDaColecao(raridade: Raridade | null = null): string {
+  return raridade === null ? "/perfil/conquistas" : `/perfil/conquistas?raridade=${raridade}`;
+}

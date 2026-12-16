@@ -16,6 +16,11 @@
   --color-jogo: #2fe3ee;
   --color-livro: #46ee7e;
   --color-ametista: #a06bff;
+  /* As raridades das conquistas (QL-06), aprovadas no protótipo em 16/12/2026. */
+  --color-incomum: #67e3a2;
+  --color-rara: #54c9ff;
+  --color-epica: #c197ff;
+  --color-lendaria: #ffca40;
 
   /* A escala de tamanhos de texto (docs/principios-de-design.md, "Proporção"). Use estas
      classes (text-item, text-titulo…) no lugar de tamanhos soltos. */
@@ -1689,6 +1694,7 @@ body {
     font-weight: 700;
     text-decoration: underline;
     text-underline-offset: 4px;
+    cursor: pointer;
   }
 
   .link-solto:focus-visible {
@@ -2671,6 +2677,179 @@ body {
     font-weight: 700;
     letter-spacing: 2px;
     text-transform: uppercase;
+  }
+
+  /* As conquistas descobertas (QL-06), no Perfil e na coleção. A cor é a da raridade, que está
+     sempre escrita ao lado. */
+  [data-raridade="incomum"] {
+    --cor-da-raridade: var(--color-incomum);
+  }
+
+  [data-raridade="rara"] {
+    --cor-da-raridade: var(--color-rara);
+  }
+
+  [data-raridade="epica"] {
+    --cor-da-raridade: var(--color-epica);
+  }
+
+  [data-raridade="lendaria"] {
+    --cor-da-raridade: var(--color-lendaria);
+  }
+
+  .estrela-da-conquista {
+    flex: none;
+    fill: var(--cor-da-raridade);
+    stroke: var(--cor-da-raridade);
+    stroke-linejoin: round;
+    stroke-width: 5;
+  }
+
+  .topo-das-conquistas,
+  .resumo-da-colecao {
+    display: flex;
+    min-height: 44px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--espaco-3);
+  }
+
+  .topo-das-conquistas .link-solto,
+  .resumo-da-colecao .link-solto {
+    align-self: center;
+    margin-left: auto;
+  }
+
+  .conquistas-no-perfil {
+    display: grid;
+    gap: var(--espaco-3);
+  }
+
+  .raridades {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--espaco-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .raridade {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-height: 96px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--espaco-2);
+    padding: var(--espaco-3) var(--espaco-1);
+    border: 1px solid var(--color-borda-forte);
+    border-radius: 12px;
+    background: var(--color-superficie);
+    color: var(--color-creme);
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .raridade[data-vazia] {
+    color: var(--color-texto-2);
+  }
+
+  .raridade[data-vazia] .estrela-da-conquista {
+    opacity: 0.35;
+  }
+
+  .raridade:hover,
+  .cartao-da-conquista:hover {
+    border-color: var(--color-creme);
+  }
+
+  .raridade:focus-visible,
+  .cartao-da-conquista:focus-visible {
+    outline: 2px solid var(--color-jogo);
+    outline-offset: 2px;
+  }
+
+  /* A escolhida muda a borda, o traço de baixo e o fundo: não é só a cor. */
+  .raridade[aria-pressed="true"] {
+    border-color: var(--cor-da-raridade);
+    background: color-mix(in srgb, var(--cor-da-raridade) 14%, var(--color-superficie));
+    box-shadow: inset 0 -3px 0 var(--cor-da-raridade);
+    color: var(--color-creme);
+  }
+
+  .cartao-da-conquista {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-height: 80px;
+    align-items: center;
+    gap: var(--espaco-3);
+    padding: var(--espaco-3) var(--espaco-4);
+    border: 1px solid var(--color-borda-forte);
+    border-radius: 12px;
+    background: var(--color-superficie);
+    color: var(--color-creme);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .cartao-da-conquista-textos {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--espaco-1);
+    overflow-wrap: anywhere;
+  }
+
+  .colecao {
+    display: grid;
+    gap: var(--espaco-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (width >= 48rem) {
+    .conquistas-no-perfil,
+    .colecao {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--espaco-4);
+    }
+
+    .raridades {
+      gap: var(--espaco-3);
+    }
+  }
+
+  .obras-da-conquista {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .obras-da-conquista li {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-2);
+  }
+
+  .obras-da-conquista-icone {
+    display: flex;
+    flex: none;
+  }
+
+  .janela-de-criar h2:focus-visible {
+    border-radius: 4px;
+    outline: 2px solid var(--color-jogo);
+    outline-offset: 4px;
   }
 
   /* A confirmação de desmarcar usa a folha do celular; no computador, vira uma caixa no meio.

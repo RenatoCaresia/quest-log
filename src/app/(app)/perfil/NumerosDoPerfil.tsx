@@ -1,7 +1,7 @@
 import type { NumerosDeQuemEntrou } from "@/lib/perfil/servidor";
 import { cartoesDasMidias, cartoesDoProgresso, linhasDosStatus } from "@/lib/perfil/tela";
 
-/** O rótulo de cada grupo, em maiúsculas pequenas, como o "Conquistas" logo abaixo. */
+/** O rótulo de cada grupo, em maiúsculas pequenas, como o "Conquistas" logo acima. */
 const ROTULO = "m-0 text-rotulo font-bold tracking-[3px] text-texto-2 uppercase";
 
 /**

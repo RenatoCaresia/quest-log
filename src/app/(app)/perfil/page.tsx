@@ -3,19 +3,23 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Botao } from "@/components/Botao";
 import { Icone } from "@/components/Icone";
+import { contarPorRaridade } from "@/domain/conquistas/descobertas";
 import { fusoDaConta } from "@/lib/conta/servidor";
+import { descobertasDeQuemEntrou } from "@/lib/conquistas/servidor";
+import { colecaoNaTela } from "@/lib/conquistas/tela";
 import { numerosDeQuemEntrou } from "@/lib/perfil/servidor";
 import { xpTotal } from "@/lib/progressao/servidor";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { sair } from "../acoes";
 import { NivelNoInicio } from "../inicio/NivelNoInicio";
+import { ConquistasNoPerfil } from "./ConquistasNoPerfil";
 import { NumerosDoPerfil } from "./NumerosDoPerfil";
 
 export const metadata: Metadata = { title: "Perfil · Quest Log" };
 
 /**
- * O Perfil (QL-08): de cima para baixo, o nível, os números de cada mídia, os de cada status, as
- * páginas e os episódios, e as conquistas (QL-06). No celular, o Sair fica no fim.
+ * O Perfil (QL-08): de cima para baixo, o nível, as conquistas que a pessoa descobriu (QL-06), os
+ * números de cada mídia, os de cada status e as páginas e os episódios. No celular, o Sair fica no fim.
  * Critérios em docs/features/ql-08-inicio-e-perfil.feature.
  */
 export default function PaginaPerfil() {
@@ -25,7 +29,7 @@ export default function PaginaPerfil() {
         <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-1px] md:text-titulo">Seu perfil</h1>
       </div>
       <Suspense fallback={<p className="m-0 text-item text-texto-2">Rebobinando a fita…</p>}>
-        <NivelENumerosDeQuemEntrou />
+        <PerfilDeQuemEntrou />
       </Suspense>
       {/* No celular, o Sair fica aqui dentro (S2-02). No computador, ele está na barra de cima. */}
       <form action={sair} className="md:hidden">
@@ -38,12 +42,14 @@ export default function PaginaPerfil() {
   );
 }
 
-/** O nível e os números de quem entrou, no fuso da conta. */
-async function NivelENumerosDeQuemEntrou() {
+/** O nível, as conquistas e os números de quem entrou, no fuso da conta. */
+async function PerfilDeQuemEntrou() {
   await connection();
   const supabase = await criarClienteDoServidor();
   const fuso = await fusoDaConta(supabase);
-  const [xp, numeros] = await Promise.all([xpTotal(supabase), numerosDeQuemEntrou(supabase, { agora: new Date(), fuso })]);
+  const relogio = { agora: new Date(), fuso };
+  const [xp, descobertas, numeros] = await Promise.all([xpTotal(supabase), descobertasDeQuemEntrou(supabase), numerosDeQuemEntrou(supabase, relogio)]);
+  const [maisRecente] = colecaoNaTela(descobertas ?? [], relogio);
   return (
     <>
       {xp === null ? (
@@ -52,6 +58,15 @@ async function NivelENumerosDeQuemEntrou() {
         </p>
       ) : (
         <NivelNoInicio xp={xp} />
+      )}
+      {/* O aviso não fala em conquistas: quem não tem nenhuma não pode saber por ele que elas existem. */}
+      {descobertas === null && (
+        <p role="alert" className="aviso-da-busca m-0">
+          Não deu para abrir o seu perfil inteiro agora. Recarregue a página.
+        </p>
+      )}
+      {descobertas !== null && maisRecente && (
+        <ConquistasNoPerfil quantas={descobertas.length} porRaridade={contarPorRaridade(descobertas)} maisRecente={maisRecente} />
       )}
       {numeros === null ? (
         <p role="alert" className="aviso-da-busca m-0">
