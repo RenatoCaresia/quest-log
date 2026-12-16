@@ -30,7 +30,13 @@ Cada etapa é um PR, menos a 1, que é só um protótipo, e a 6, que é privada.
    - a conclusão, o nível e a Lendária numa cena só;
    - duas descobertas juntas;
    - o movimento reduzido e o som desligado.
-2. **O motor no banco**, com o pgTAP antes: as tabelas privadas, a descoberta e o XP na mesma transação, a chave única por conta, o resultado da ação e três tipos de regra (combinação, data e mídias diferentes). Entra sem nenhuma conquista ativa, então nada muda para quem usa.
+2. **O motor no banco** (pronto em 16/12/2026), com o pgTAP antes: as tabelas privadas, a descoberta e o XP na mesma transação, a chave única por conta, o resultado da ação e três tipos de regra (combinação, data e mídias diferentes). Entra sem nenhuma conquista ativa, então nada muda para quem usa.
+   - O catálogo fica no schema `segredos`, que a API não expõe e nenhum papel do app lê. Cada descoberta guarda uma cópia do nome, da frase, do XP e das obras, então continua igual se o catálogo mudar.
+   - `sessoes` guarda a primeira vez que a pessoa viu cada obra, com o dia no fuso dela. O que já estava concluído entra com a data do primeiro XP de conclusão.
+   - "Mídias diferentes" não precisou de um tipo próprio: é uma combinação com obras de mídias diferentes.
+   - `mudar_item` grava e devolve só o XP e as descobertas daquela gravação. O app passa a usá-la na etapa 4.
+   - Duas abas que concluem ao mesmo tempo as duas metades de uma combinação esperam uma pela outra. Conferido com duas conexões de verdade, porque o pgTAP roda numa só.
+   - Cada conclusão confere só as conquistas que ela pode completar, e o tempo não cresce com o histórico da pessoa.
 3. **A troca no Perfil:** as dez saem de todos os caminhos, com o histórico e o XP guardados no banco, e entram a seção nova, a coleção e o detalhe. Os cenários da QL-04, da QL-07 e da QL-08 que citam as dez mudam aqui.
 4. **A descoberta na ficha**, com a partitura nascida de TDD: o som de cada raridade, a telinha da conquista, a mesma para as quatro raridades, e todos os caminhos que gravam.
 5. **As outras regras:** anos, contagens, sequências, janelas de dias, pares e franquias, temporadas e o "Assisti de novo".
