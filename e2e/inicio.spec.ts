@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { concluirPelaFicha, contaComOsItens, esperarGravar, esperarOEfeitoDaFita, esperarOTitulo, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
+import { concluirPelaFicha, contaComOsItens, corrigirEpisodioPara, esperarGravar, esperarOEfeitoDaFita, esperarOTitulo, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
 
 // O Início em lista (QL-08, decidido em 14/12/2026): docs/features/ql-08-inicio-e-perfil.feature. A busca
 // é simulada; os números do progresso vêm das fontes falsas (e2e/apoio/fontes-falsas.mjs), e
@@ -66,10 +66,7 @@ async function voltarAoInicio(page: Page) {
 /** Começa a série e corrige para o T1 E3, pela ficha. */
 async function comecarAProfeciaNoT1E3(page: Page) {
   await comecar(page, PROFECIA, "Assistindo");
-  await page.getByRole("region", { name: "Último visto" }).getByRole("button", { name: "Corrigir episódio" }).click();
-  await page.getByLabel("Temporada", { exact: true }).fill("1");
-  await page.getByLabel("Episódio", { exact: true }).fill("3");
-  await esperarGravar(page, () => page.getByRole("button", { name: "Salvar correção" }).click());
+  await corrigirEpisodioPara(page, 1, 3);
 }
 
 test("início: mostra primeiro o que avançou por último, e o Ver backlog mostra todos", async ({ page }) => {

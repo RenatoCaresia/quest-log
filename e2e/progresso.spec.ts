@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { contaComOsItens, esperarGravar, esperarOTitulo, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
+import { contaComOsItens, corrigirEpisodioPara, esperarGravar, esperarOTitulo, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
 
 // O progresso dentro do item (QL-10, com a ficha da versão B de 08/12/2026):
 // docs/features/ql-10-progresso.feature. A busca é simulada; os números do progresso vêm das
@@ -171,8 +171,7 @@ test("progresso: a série mostra o último visto, marca o próximo, desfaz, corr
   });
 
   await test.step("corrigir para o T1 E6, e o próximo é o primeiro da temporada 2", async () => {
-    await daSerie(page).getByRole("button", { name: "Corrigir episódio" }).click();
-    await preencher(daSerie(page), { Temporada: "1", Episódio: "6" }, "Salvar correção");
+    await corrigirEpisodioPara(page, 1, 6);
     await expect(daSerie(page).getByText("T1 E6", { exact: true })).toBeVisible();
     await esperarGravar(page, () => daSerie(page).getByRole("button", { name: "Marcar T2 E1 como visto" }).click());
     await page.reload();
@@ -190,16 +189,17 @@ test("progresso: a série mostra o último visto, marca o próximo, desfaz, corr
     await expect(daSerie(page).getByText("T2 E1", { exact: true })).toBeVisible();
   });
 
-  await test.step("a temporada 3 e o episódio 9 da temporada 2 são recusados", async () => {
+  await test.step("a grade só oferece as 2 temporadas e os 8 episódios da segunda, e cancelar não muda nada", async () => {
     await daSerie(page).getByRole("button", { name: "Corrigir episódio" }).click();
-    await preencher(daSerie(page), { Temporada: "3", Episódio: "1" }, "Salvar correção", { grava: false });
-    await expect(daSerie(page).getByText("A temporada vai de 1 a 2.")).toBeVisible();
-    await preencher(daSerie(page), { Temporada: "2", Episódio: "9" }, "Salvar correção", { grava: false });
-    await expect(daSerie(page).getByText("A temporada 2 vai do episódio 1 ao 8.")).toBeVisible();
+    await expect(daSerie(page).getByRole("radio", { name: /^Temporada/ })).toHaveCount(2);
+    await expect(daSerie(page).getByRole("radio", { name: /^Episódio/ })).toHaveCount(8);
+    await semViolacoes(page);
+    await daSerie(page).getByRole("button", { name: "Cancelar" }).click();
+    await expect(daSerie(page).getByText("T2 E1", { exact: true })).toBeVisible();
   });
 
   await test.step("o último episódio pergunta se terminou, e só marcar deixa a série em andamento", async () => {
-    await preencher(daSerie(page), { Temporada: "2", Episódio: "7" }, "Salvar correção");
+    await corrigirEpisodioPara(page, 2, 7);
     await daSerie(page).getByRole("button", { name: "Marcar T2 E8 como visto" }).click();
     const pergunta = page.getByRole("region", { name: "T2 E8 é o último episódio. Terminou?" });
     await expect(pergunta.getByRole("button", { name: "Confirmar +1.500 XP" })).toBeVisible();

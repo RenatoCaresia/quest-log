@@ -101,6 +101,15 @@ export async function esperarOEfeitoDaFita(page: Page) {
   );
 }
 
+/** Escolhe um episódio na grade de "Corrigir episódio", na ficha da série, e salva. */
+export async function corrigirEpisodioPara(page: Page, temporada: number, episodio: number) {
+  const caixa = page.getByRole("region", { name: "Último visto" });
+  await caixa.getByRole("button", { name: "Corrigir episódio" }).click();
+  await caixa.getByRole("radio", { name: `Temporada ${temporada}`, exact: true }).check();
+  await caixa.getByRole("radio", { name: new RegExp(`^Episódio ${episodio}(, visto)?$`) }).check();
+  await esperarGravar(page, () => caixa.getByRole("button", { name: `Salvar T${temporada} E${episodio}` }).click());
+}
+
 /** Abre a lista de status da página do item e escolhe uma opção. */
 export async function mudarStatusPara(page: Page, opcao: string) {
   await page.getByRole("button", { name: "Mudar status" }).click();
