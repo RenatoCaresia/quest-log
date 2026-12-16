@@ -91,6 +91,21 @@ describe("VerDeNovo", () => {
     expect(desfazer).toHaveBeenCalledExactlyOnceWith("tmdb-filme-990000003", "2026-08-12");
   });
 
+  // A ficha ficou aberta de um dia para o outro, e a sessão de hoje foi registrada em outra aba.
+  it("verDeNovo_OutroDiaJaRegistradoEmOutraAba_ODesfazerDeOntemSai", async () => {
+    // Arrange
+    desenhar([NOVA, { sessao: { ...JA_ESTAVA.sessao!, dia: "2026-08-13" } }]);
+    await userEvent.click(botao());
+    await screen.findByText("A sessão de hoje foi registrada.");
+
+    // Act
+    await userEvent.click(botao());
+
+    // Assert: desfazer tiraria a sessão de ontem
+    await screen.findByText("A sessão de hoje já está registrada.");
+    expect(oDesfazer()).not.toBeInTheDocument();
+  });
+
   it("verDeNovo_DoisToquesSeguidos_UmPedidoSo", async () => {
     // Arrange
     const { rever } = desenhar([]);
@@ -141,10 +156,13 @@ describe("VerDeNovo", () => {
     expect(botao()).toHaveFocus();
   });
 
-  it("desfazer_OServidorRecusa_OErroEODesfazerContinua", async () => {
+  it.each<[string, () => Promise<{ erro?: string }>]>([
+    ["OServidorRecusa", async () => ({ erro: "Não deu para desfazer agora. Tente de novo." })],
+    ["SemRede", async () => Promise.reject(new TypeError("Failed to fetch"))],
+  ])("desfazer_%s_OErroEODesfazerContinua", async (_cenario, falhar) => {
     // Arrange
     const { desfazer } = desenhar();
-    desfazer.mockResolvedValueOnce({ erro: "Não deu para desfazer agora. Tente de novo." });
+    desfazer.mockImplementationOnce(falhar);
     await userEvent.click(botao());
     await screen.findByText("A sessão de hoje foi registrada.");
 
