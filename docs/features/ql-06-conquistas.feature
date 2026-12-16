@@ -129,6 +129,12 @@ Funcionalidade: Descobrir conquistas secretas
       Então descubro Três Portas
       E o detalhe mostra a edição que eu li
 
+    # Decidido pelo Renato em 16/12/2026.
+    Cenário: Um volume único vale pelo livro
+      Dado que existe um volume único com Porta Sul inteiro
+      Quando concluo o volume único, com as outras duas portas concluídas
+      Então descubro Três Portas
+
     # O app já guarda a temporada e o episódio (QL-10); uma temporada termina quando o
     # progresso passa do último episódio dela, ou quando a série é concluída.
     Esquema do Cenário: Uma temporada conta sem a série inteira
@@ -191,6 +197,29 @@ Funcionalidade: Descobrir conquistas secretas
     Cenário: Rever num dia comum
       Quando toco em "Assisti de novo" num dia sem nada de especial
       Então vejo que a sessão de hoje foi registrada, com "Desfazer", sem XP e sem comemoração
+
+    Cenário: Desfazer a sessão
+      Dado que acabei de registrar a sessão de hoje
+      Quando toco em "Desfazer"
+      Então ela deixa de existir, e posso registrar de novo
+
+    # Decidido pelo Renato em 16/12/2026.
+    Esquema do Cenário: A mesma obra conta uma vez por dia
+      Dado que <antes>
+      Quando toco em "Assisti de novo" em 12 de agosto
+      Então <resultado>
+
+      Exemplos:
+        | antes                                           | resultado                                    |
+        | concluí Farol de Sal em 11 de agosto            | a sessão de hoje entra                       |
+        | concluí Farol de Sal hoje, 12 de agosto         | vejo que a sessão de hoje já está registrada |
+        | já toquei em "Assisti de novo" hoje             | vejo que a sessão de hoje já está registrada |
+        | toquei em "Assisti de novo" em 11 de agosto     | a sessão de hoje entra                       |
+
+    Cenário: Rever não mexe no resto
+      Dado que tenho uma quest e uma meta de filmes ativas
+      Quando toco em "Assisti de novo"
+      Então nenhuma das duas avança, e a data da conclusão continua a mesma
 
   Regra: concluir, subir de nível e descobrir são uma cena só
 
