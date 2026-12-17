@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { esperarOEfeitoDaFita } from "./apoio/backlog";
 import { criarContaConfirmada } from "./apoio/conta";
 
 // O axe confere a página contra as regras da WCAG 2.2, níveis A e AA: contraste,
@@ -7,6 +8,8 @@ import { criarContaConfirmada } from "./apoio/conta";
 const REGRAS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 async function violacoes(page: Page) {
+  // O conteúdo toma o lugar do esqueleto aos poucos: no meio do caminho, o axe mediria as letras apagadas.
+  await esperarOEfeitoDaFita(page);
   const resultado = await new AxeBuilder({ page }).withTags(REGRAS).analyze();
   // Só o essencial de cada violação, para a mensagem de erro dizer o que corrigir e onde.
   return resultado.violations.map((violacao) => ({
