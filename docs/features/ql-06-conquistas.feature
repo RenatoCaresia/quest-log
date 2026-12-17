@@ -150,6 +150,22 @@ Funcionalidade: Descobrir conquistas secretas
         | chego ao T3 E1               | descubro O Último Farol  |
         | concluo a série              | descubro O Último Farol  |
 
+    Cenário: A última obra chega depois da temporada
+      Dado que terminei a temporada 2 de Ilha de Vidro e concluí o livro Vidro
+      Quando concluo o filme Céu de Vidro
+      Então descubro O Último Farol
+
+    Cenário: Voltar o progresso desfaz a temporada, e não a descoberta
+      Dado que estou em T2 E8 de Ilha de Vidro, sem O Último Farol
+      Quando desfaço e volto para T2 E7
+      Então a temporada 2 deixa de contar, até eu terminar de novo
+      Mas, se ela já tinha descoberto O Último Farol, a conquista continua comigo
+
+    Cenário: O detalhe diz qual temporada
+      Dado que descobri O Último Farol pela temporada 2 de Ilha de Vidro
+      Quando toco em "Como desbloqueei?"
+      Então vejo "Ilha de Vidro · Temporada 2", Vidro e Céu de Vidro
+
   Regra: uma data vale no meu fuso, pelo dia em que registrei
 
     Esquema do Cenário: O dia local, no limite
@@ -173,6 +189,29 @@ Funcionalidade: Descobrir conquistas secretas
       Dado que concluí Farol de Sal em maio
       Quando desmarco e concluo de novo em 12 de agosto
       Então não descubro Luz Acesa
+
+    # Decidido pelo Renato em 17/12/2026: vale a primeira vez que a temporada terminou.
+    # A Noite do Vidro, só nestes cenários: terminar a temporada 2 de Ilha de Vidro em 12 de agosto.
+    Esquema do Cenário: Uma temporada no dia certo
+      Dado que <antes>
+      Quando chego ao último episódio da temporada 2 em 12 de agosto
+      Então <resultado>
+
+      Exemplos:
+        | antes                                                           | resultado                    |
+        | nunca terminei a temporada 2                                    | descubro A Noite do Vidro    |
+        | terminei a temporada 2 em maio, e hoje voltei um episódio       | nada acontece                |
+        | marquei sem querer em 11 de agosto e desfiz no mesmo dia        | descubro A Noite do Vidro    |
+        | marquei sem querer em 11 de agosto e só desfiz hoje             | nada acontece                |
+
+    Cenário: A série inteira também vale pela temporada
+      Quando concluo Ilha de Vidro, ou toco em "Assisti de novo", em 12 de agosto
+      Então descubro A Noite do Vidro
+
+    Cenário: Uma temporada não é a série
+      Dado que existe uma conquista por ver qualquer série em 12 de agosto
+      Quando termino uma temporada nesse dia, sem concluir a série
+      Então não descubro essa conquista
 
   # Novo no app. Hoje não dá para dizer que a pessoa viu de novo.
   Regra: "Assisti de novo" registra uma nova sessão
@@ -235,6 +274,17 @@ Funcionalidade: Descobrir conquistas secretas
       E a barra para em 120.500, com "500 de 16.000 XP" no nível 16
       E a estrela dourada se revela junto com o fim da música
       E a telinha mostra "+5.000 XP" na conquista e "+5.500 XP no total", uma vez só
+
+    Cenário: O último episódio conclui a série e descobre
+      Dado que o último episódio da série também termina a temporada que falta para O Último Farol
+      Quando confirmo que terminei a série
+      Então vejo uma cena só, com o XP da série e o da conquista
+
+    Cenário: Só a temporada descobre
+      Dado que falta a temporada 2 de Ilha de Vidro para O Último Farol, e a série continua
+      Quando marco o último episódio da temporada 2
+      Então a ficha comemora só o XP da conquista, e a série continua em andamento
+      E o "Desfazer" do episódio continua ali
 
     Cenário: Uma música, do começo ao fim
       Quando uma ação me faz concluir, subir de nível e descobrir
