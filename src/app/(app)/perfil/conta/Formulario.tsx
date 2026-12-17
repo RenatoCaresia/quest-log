@@ -25,7 +25,7 @@ export function Formulario({ acao, fazendo, ocupado, podeEnviar = true, erro, ao
     <form noValidate onSubmit={enviar} className="flex flex-col gap-6">
       {children}
       <div className="flex flex-wrap items-start gap-3">
-        <Botao type="submit" disabled={ocupado || !podeEnviar}>
+        <Botao type="submit" disabled={ocupado || !podeEnviar} data-desligado={!podeEnviar || undefined}>
           {ocupado ? fazendo : acao}
         </Botao>
         <Botao variante="secundario" disabled={ocupado} onClick={aoCancelar}>

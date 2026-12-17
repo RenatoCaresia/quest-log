@@ -164,9 +164,11 @@ test("minha conta: baixar os dados e excluir tudo", async ({ page, browser }) =>
   });
 });
 
-test("minha conta: a página sem violações de acessibilidade, com o Perfil marcado na barra", async ({ page }) => {
+test("minha conta: a página sem violações de acessibilidade, com um lugar só marcado na barra", async ({ page, isMobile }) => {
   await criarContaConfirmada(page);
   await abrirAConta(page);
+  // No computador, o Perfil é o nível no canto, que não faz parte da estante: nenhuma opção fica marcada.
+  await expect(page.locator("nav [aria-current=page]").filter({ visible: true })).toHaveText(isMobile ? [/Perfil/i] : []);
   await expect(page.locator(".esqueleto").filter({ visible: true })).toHaveCount(0);
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze()).violations).toEqual([]);
 });

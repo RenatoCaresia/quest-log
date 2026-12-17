@@ -2787,6 +2787,16 @@ body {
     }
   }
 
+  /* O botão que ainda não pode ser tocado, porque falta a palavra de confirmar: apagado e sem o eco. */
+  .botao-principal[data-desligado] {
+    border-color: var(--color-borda-forte);
+    background-color: var(--color-superficie-2);
+    box-shadow: none;
+    color: var(--color-texto-2);
+    cursor: not-allowed;
+    transform: none;
+  }
+
   .o-que-se-perde {
     display: flex;
     flex-direction: column;

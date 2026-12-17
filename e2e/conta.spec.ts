@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { criarContaConfirmada, emailNovo, preencherEEnviar, sair } from "./apoio/conta";
+import { esvaziarACaixa, linkDoEmail } from "./apoio/mailpit";
 
 // O caminho inteiro da conta, como uma pessoa faria: docs/features/ql-01-conta.feature
 // e docs/features/s1-02-paginas-protegidas.feature.
@@ -43,6 +44,25 @@ test("conta: e-mail que já tem conta mostra o aviso", async ({ page }) => {
   await expect(
     page.getByRole("alert").filter({ hasText: "Esse e-mail já tem uma conta" }),
   ).toBeVisible();
+});
+
+// O Auth exige a senha de agora para trocar a senha (QL-12), menos para quem chega pelo link do e-mail.
+test("conta: criar uma senha nova pelo link do e-mail, sem lembrar a de antes", async ({ page }) => {
+  const email = await criarContaConfirmada(page);
+  await sair(page);
+  await expect(page).toHaveURL(/\/entrar$/);
+  await esvaziarACaixa(email);
+
+  await page.goto("/esqueci-a-senha");
+  await page.getByLabel("E-mail", { exact: true }).fill(email);
+  await page.getByRole("button", { name: "Enviar link" }).click();
+  await expect(page.getByText(email)).toBeVisible();
+
+  await page.goto(await linkDoEmail(email));
+  await expect(page).toHaveURL(/\/senha-nova$/);
+  await page.getByLabel("Senha nova").fill("outra-senha-e2e");
+  await page.getByRole("button", { name: "Salvar e entrar" }).click();
+  await expect(page).toHaveURL(/\/(inicio|primeiro-acesso)$/);
 });
 
 /** Onde ficam as partes da tela de entrar ou criar conta, em pixels da janela. */
