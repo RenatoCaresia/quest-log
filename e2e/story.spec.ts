@@ -14,7 +14,7 @@ import { criarContaConfirmada } from "./apoio/conta";
 
 // O card de story (QL-09): docs/features/ql-09-compartilhar.feature. O desenho do card tem os
 // testes de unidade (src/lib/story/card.test.tsx); aqui, a imagem, quem pode pedi-la e o botão
-// na ficha. No celular, o menu do aparelho é de mentira: o Playwright não abre o de verdade.
+// na ficha. O menu é simulado. Nada é publicado.
 
 const MATRIX: ItemDaBuscaFalsa = { id: "tmdb-filme-603", midia: "filme", titulo: "Matrix", tituloOriginal: null, ano: 1999, autoria: null, capa: null, nota: null };
 
@@ -48,6 +48,16 @@ test("story: o card do filme concluído é um PNG de 1080 × 1920, e só de quem
     await testInfo.attach("card", { body: await resposta.body(), contentType: "image/png" });
   });
 
+  await test.step("a frase só vai no corpo e respeita o limite", async () => {
+    const url = `/api/story/${MATRIX.id}`;
+    for (const tamanho of [79, 80, 81]) {
+      const resposta = await page.request.post(url, { data: { frase: "A".repeat(tamanho) } });
+      expect(resposta.status()).toBe(tamanho > 80 ? 400 : 200);
+      expect(resposta.headers()["cache-control"]).toContain("private");
+      if (tamanho <= 80) expect(await tamanhoDoPng(resposta)).toEqual({ largura: 1080, altura: 1920 });
+    }
+  });
+
   await test.step("um id que não está no backlog não tem card", async () => {
     const resposta = await page.request.get("/api/story/tmdb-filme-27205");
     expect(resposta.status()).toBe(404);
@@ -59,6 +69,7 @@ test("story: o card do filme concluído é um PNG de 1080 × 1920, e só de quem
     await criarContaConfirmada(pagina);
     const resposta = await pagina.request.get(`/api/story/${MATRIX.id}`);
     expect(resposta.status()).toBe(404);
+    expect((await pagina.request.post(`/api/story/${MATRIX.id}`, { data: { frase: "Minha frase" } })).status()).toBe(404);
     await outra.close();
   });
 });
@@ -66,11 +77,10 @@ test("story: o card do filme concluído é um PNG de 1080 × 1920, e só de quem
 test("story: sem entrar, não há card", async ({ request }) => {
   const resposta = await request.get(`/api/story/${MATRIX.id}`);
   expect(resposta.status()).toBe(401);
+  expect((await request.post(`/api/story/${MATRIX.id}`, { data: { frase: "Teste" } })).status()).toBe(401);
 });
 
-/** O botão do card, com o nome de cada tela. */
-const botaoDoCard = (page: Page, celular: boolean) =>
-  page.getByRole("button", { name: celular ? "Compartilhar nos stories" : "Baixar o card do story", exact: true });
+const botaoDoCard = (page: Page) => page.getByRole("button", { name: "Compartilhar", exact: true });
 
 async function semViolacoes(page: Page) {
   await esperarOEfeitoDaFita(page);
@@ -79,67 +89,80 @@ async function semViolacoes(page: Page) {
   expect(violations).toEqual([]);
 }
 
-test("story: o botão aparece só no concluído e entrega o card, pelo menu no celular e baixando no computador", async ({ page }, testInfo) => {
+test("story: prévia do concluído sem nota, envio só por escolha e download explícito", async ({ page }, testInfo) => {
   test.slow();
   const celular = testInfo.project.name === "celular";
-  // O menu do aparelho, de mentira: guarda o arquivo, ou faz de conta que a pessoa fechou o menu.
-  await page.addInitScript(() => {
-    const janela = window as unknown as { compartilhados: string[]; fecharOMenu: boolean };
-    janela.compartilhados = [];
-    janela.fecharOMenu = false;
-    Object.assign(navigator, {
-      canShare: (dados: ShareData) => Boolean(dados.files?.length),
-      share: async (dados: ShareData) => {
-        if (janela.fecharOMenu) throw new DOMException("fechou", "AbortError");
-        janela.compartilhados.push(...(dados.files ?? []).map((arquivo) => `${arquivo.name} ${arquivo.type} ${arquivo.size > 0}`));
+  const downloads: string[] = [];
+  page.on("download", (arquivo) => { downloads.push(arquivo.suggestedFilename()); });
+
+  // A tela larga aceita o PNG e a estreita não. Nenhuma largura decide o destino.
+  await page.addInitScript((aceita) => {
+    Object.defineProperty(navigator, "canShare", {
+      value: (dados: ShareData) => aceita && dados.files?.[0] instanceof File && dados.files[0].type === "image/png",
+    });
+    Object.defineProperty(navigator, "share", {
+      value: async (dados: ShareData) => {
+        const raiz = document.documentElement;
+        if (raiz.dataset.cancelar) throw new DOMException("fechou", "AbortError");
+        const enviado = dados.files![0];
+        const previa = document.querySelector<HTMLImageElement>("dialog img")!;
+        const bytes = new Uint8Array(await (await fetch(previa.src)).arrayBuffer());
+        const arquivo = new Uint8Array(await enviado.arrayBuffer());
+        const iguais = bytes.length === arquivo.length && bytes.every((n, i) => n === arquivo[i]);
+        raiz.dataset.enviado = [Object.keys(dados).join(), enviado.name, enviado.type, iguais].join(" ");
       },
     });
-  });
+  }, !celular);
   await contaComOsItens(page, [MATRIX]);
   await page.goto(`/backlog/${MATRIX.id}`);
   await esperarGravar(page, () => mudarStatusPara(page, "Assistindo"));
+  const abrir = botaoDoCard(page);
+  const painel = page.getByRole("dialog", { name: "Compartilhar" });
+  const salvar = painel.getByRole("link", { name: "Salvar imagem" });
+  const enviar = painel.getByRole("button", { name: "Compartilhar com…" });
+  const imagem = painel.getByRole("img", { name: "Prévia de Matrix" });
 
-  await test.step("em andamento, não há o botão", async () => {
-    await expect(page.getByRole("button", { name: "Marcar como assistido", exact: true })).toBeVisible();
-    await expect(botaoDoCard(page, celular)).toHaveCount(0);
-  });
-
-  await test.step("logo depois de concluir, o botão aparece junto do resultado", async () => {
-    await esperarGravar(page, () => concluirPelaFicha(page, "Marcar como assistido"));
-    await expect(page.getByRole("heading", { name: "Filme concluído" })).toBeVisible();
-    await expect(botaoDoCard(page, celular)).toBeVisible();
-    await semViolacoes(page);
-  });
-
+  await expect(abrir).toHaveCount(0);
+  await esperarGravar(page, () => concluirPelaFicha(page, "Marcar como assistido"));
+  await expect(page.getByRole("heading", { name: "Filme concluído" })).toBeVisible();
+  await expect(abrir).toBeVisible();
+  await expect(painel).toHaveCount(0);
+  await semViolacoes(page);
+  await abrir.click();
+  await expect(imagem).toBeVisible({ timeout: 30000 });
+  await expect(salvar).toHaveAttribute("href", (await imagem.getAttribute("src"))!);
+  await expect(painel.getByRole("button", { name: "Fechar" })).toBeFocused();
+  await semViolacoes(page);
+  await testInfo.attach("prévia", { body: await page.screenshot(), contentType: "image/png" });
   if (celular) {
-    await test.step("no celular, o menu do aparelho recebe o PNG do card", async () => {
-      // O primeiro card do servidor leva alguns segundos para ser desenhado: espera por ele, e não pelo relógio.
-      const card = page.waitForResponse(`**/api/story/${MATRIX.id}`);
-      await botaoDoCard(page, celular).click();
-      await (await card).finished();
-      await expect.poll(() => page.evaluate(() => (window as unknown as { compartilhados: string[] }).compartilhados)).toEqual([
-        "quest-log-matrix.png image/png true",
-      ]);
-      await expect(page.getByText("Não deu para gerar o card agora.")).toHaveCount(0);
-    });
-
-    await test.step("fechar o menu sem escolher nada não avisa nada", async () => {
-      await page.evaluate(() => ((window as unknown as { fecharOMenu: boolean }).fecharOMenu = true));
-      await botaoDoCard(page, celular).click();
-      await expect(botaoDoCard(page, celular)).toBeEnabled();
-      await expect(botaoDoCard(page, celular)).not.toHaveAttribute("aria-disabled");
-      await expect(page.getByText("Não deu para gerar o card agora.")).toHaveCount(0);
-    });
+    await expect(enviar).toHaveCount(0);
   } else {
-    await test.step("no computador, o card é baixado com o nome do filme", async () => {
-      const download = page.waitForEvent("download");
-      await botaoDoCard(page, celular).click();
-      expect((await download).suggestedFilename()).toBe("quest-log-matrix.png");
-    });
+    await page.evaluate(() => { document.documentElement.dataset.cancelar = "sim"; });
+    await enviar.click();
+    await expect(enviar).toBeEnabled();
+    await expect(painel.getByRole("alert")).toHaveCount(0);
+    await page.evaluate(() => { delete document.documentElement.dataset.cancelar; });
+    await enviar.click();
+    await expect(page.locator("html")).toHaveAttribute("data-enviado", "files quest-log-matrix.png image/png true");
   }
 
-  await test.step("desmarcar a conclusão tira o botão", async () => {
-    await desmarcarAConclusao(page);
-    await expect(botaoDoCard(page, celular)).toHaveCount(0);
-  });
+  const frase = painel.getByRole("textbox", { name: "Frase (opcional)" });
+  const pedido = page.waitForResponse(r => r.url().endsWith(`/api/story/${MATRIX.id}`) && r.request().method() === "POST");
+  await frase.fill("Que filme!");
+  expect((await pedido).request().postDataJSON()).toEqual({ frase: "Que filme!" });
+  await expect(salvar).toBeVisible({ timeout: 30000 });
+  expect(downloads).toEqual([]);
+  const download = page.waitForEvent("download");
+  await salvar.click();
+  expect((await download).suggestedFilename()).toBe("quest-log-matrix.png");
+  await page.keyboard.press("Escape");
+  await expect(abrir).toBeFocused();
+
+  await esperarGravar(page, () => page.getByRole("group", { name: "Sua nota" }).getByRole("radio", { name: "4 estrelas e meia" }).check());
+  await abrir.click();
+  await expect(frase).toHaveValue("");
+  await expect(imagem).toBeVisible({ timeout: 30000 });
+  await painel.getByRole("button", { name: "Fechar" }).click();
+  await desmarcarAConclusao(page);
+  await expect(abrir).toHaveCount(0);
 });

@@ -1,30 +1,14 @@
-// O desenho do card de story (QL-09), o wireframe 08: docs/features/ql-09-compartilhar.feature.
-// Ele vira uma imagem pelo ImageResponse do Next.js (Satori), que só entende flexbox e estilos
-// em linha, sem as variáveis do CSS: as cores são as dos tokens de src/app/globals.css.
 import type { EstrelasDoCard } from "@/domain/story/card";
 import type { Midia } from "@/lib/busca/resultado";
-import { caminhoDoIconeDaMidia } from "@/lib/icones-das-midias";
+import { normalizarFrase } from "./frase";
+import { estrelaNeon, faixasNeon, type TipoDeEstrela } from "./neon";
+import { ajustarTexto } from "./tipografia";
 
 export { nomeDoArquivo } from "./arquivo";
 
-/** O tamanho do story do Instagram. */
 export const TAMANHO_DO_CARD = { width: 1080, height: 1920 } as const;
+const CREME = "#f4ebd0";
 
-const COR = {
-  fundo: "#08060d",
-  creme: "#f4ebd0",
-  texto2: "#a69fb8",
-  borda: "#2a2438",
-  filme: "#ff4d3d",
-  serie: "#ff5cc0",
-  jogo: "#2fe3ee",
-  livro: "#46ee7e",
-  estrela: "#ffcb2e",
-} as const;
-
-const SELO: Record<Midia, string> = { filme: "Filme concluído", serie: "Série concluída", jogo: "Jogo concluído", livro: "Livro concluído" };
-
-/** O que o card mostra. A capa vem como dados (data URL), para a imagem não depender da fonte. */
 export type DadosDoCard = {
   titulo: string;
   midia: Midia;
@@ -32,126 +16,84 @@ export type DadosDoCard = {
   estrelas: EstrelasDoCard | null;
 };
 
-const ESTRELA = "M13 1l3.5 7.6 8.3.9-6.2 5.6 1.8 8.2L13 19.1 5.6 23.3l1.8-8.2L1.2 9.5l8.3-.9z";
-
-function Estrela({ tipo }: { tipo: "cheia" | "meia" | "apagada" }) {
-  const fill = tipo === "cheia" ? COR.estrela : tipo === "meia" ? "url(#meia)" : COR.borda;
+/* eslint-disable @next/next/no-img-element -- o ImageResponse do Next desenha elementos img com dados locais. */
+function Capa({ capa, largura, altura, titulo }: { capa: string | null; largura: number; altura: number; titulo: string }) {
   return (
-    <svg width="73" height="73" viewBox="0 0 26 26" data-estrela={tipo}>
-      {tipo === "meia" && (
-        <defs>
-          <linearGradient id="meia">
-            <stop offset="50%" stopColor={COR.estrela} />
-            <stop offset="50%" stopColor={COR.borda} />
-          </linearGradient>
-        </defs>
-      )}
-      <path d={ESTRELA} fill={fill} />
-    </svg>
-  );
-}
-
-function Icone({ midia, cor, tamanho }: { midia: Midia; cor: string; tamanho: number }) {
-  return (
-    <svg width={tamanho} height={tamanho} viewBox="0 0 24 24">
-      <path d={caminhoDoIconeDaMidia(midia, tamanho)} fill={cor} fillRule="evenodd" />
-    </svg>
-  );
-}
-
-function Capa({ capa, midia }: { capa: string | null; midia: Midia }) {
-  const moldura = {
-    width: 440,
-    height: 634,
-    borderRadius: 28,
-    border: `8px solid ${COR.creme}`,
-    boxShadow: `0 20px 0 ${COR.filme}, 0 40px 0 ${COR.serie}, 0 60px 0 ${COR.jogo}, 0 80px 0 ${COR.livro}`,
-    display: "flex",
-    overflow: "hidden",
-  } as const;
-  if (capa) {
-    return (
-      <div style={moldura}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- o Satori só desenha <img>. */}
-        <img src={capa} width={424} height={618} alt="" style={{ objectFit: "cover" }} data-capa />
+    <div style={{ display: "flex", width: largura, height: altura, position: "relative" }}>
+      <img src={faixasNeon(largura)} width={largura + 180} height={260} alt="" style={{ position: "absolute", left: -90, top: altura - 90 }} />
+      <div style={{ display: "flex", width: largura, height: altura, borderRadius: 28, border: `8px solid ${CREME}`, overflow: "hidden", background: "#191322" }}>
+        {capa ? (
+          <img src={capa} width={largura - 16} height={altura - 16} alt="" style={{ objectFit: "cover" }} data-capa />
+        ) : (
+          <div data-sem-capa style={{
+            display: "flex", width: "100%", height: "100%", alignItems: "center", justifyContent: "center",
+            background: "radial-gradient(ellipse at 50% 36%, #382a49 0%, #0b0812 78%)",
+          }}>
+            {["#46ee7e", "#2fe3ee", "#ff5cc0", "#ff4d3d", CREME].map((cor, i) => (
+              <div key={cor} style={{ display: "flex", position: "absolute", top: (altura - 16) / 2 - 104 - i * 8, fontSize: 240, lineHeight: 1, color: cor }}>
+                {Array.from(titulo.trim())[0]?.toUpperCase()}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
-    );
-  }
-  // Sem capa: o bloco na cor da mídia, com o desenho dela.
-  return (
-    <div style={{ ...moldura, alignItems: "center", justifyContent: "center", background: COR[midia] }} data-sem-capa>
-      <Icone midia={midia} cor={COR.fundo} tamanho={160} />
     </div>
   );
 }
 
-/**
- * O card: o logo, a capa (ou o bloco da mídia), o selo "Filme concluído" na cor da mídia, o
- * título em até 3 linhas e as estrelas da nota. Sem XP, sem nível, sem conquista e sem o nome
- * de quem compartilha (decidido em 14/12/2026).
- */
-export function CardDeStory({ titulo, midia, capa, estrelas, logo }: DadosDoCard & { logo: string }) {
+function Estrela({ tipo }: { tipo: TipoDeEstrela }) {
+  // A imagem inclui uma margem de 60 px para o brilho, fora dos 86 px da estrela.
   return (
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: 40,
-        padding: "96px 88px 88px",
-        background: "radial-gradient(ellipse at 50% 36%, #1f1729 0%, #0b0812 62%)",
-        color: COR.creme,
-        fontFamily: "Adventor",
-        textAlign: "center",
-      }}
-    >
-      {/* eslint-disable-next-line @next/next/no-img-element -- o Satori só desenha <img>. */}
-      <img src={logo} width={420} height={276} alt="Quest Log" />
-      <div style={{ flex: 1, width: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 40 }}>
-        <Capa capa={capa} midia={midia} />
-        <div
-          style={{
-            marginTop: 100,
-            height: 76,
-            padding: "0 32px",
-            display: "flex",
-            alignItems: "center",
-            borderRadius: 16,
-            background: COR[midia],
-            color: COR.fundo,
-            fontWeight: 700,
-            fontSize: 32,
-            letterSpacing: 7,
-          }}
-        >
-          {SELO[midia].toUpperCase()}
+    <div data-estrela={tipo} style={{ display: "flex", position: "relative", width: 86, height: 86 }}>
+      <img alt="" src={estrelaNeon(tipo)} width={206} height={206} style={{ position: "absolute", top: -60, left: -60 }} />
+    </div>
+  );
+}
+
+function Texto({ ajuste, frase = false }: { ajuste: ReturnType<typeof ajustarTexto>; frase?: boolean }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", color: frase ? "#d4c8d9" : CREME }}>
+      {ajuste.linhas.map((linha, i) => (
+        <div key={i} style={{ display: "flex", fontSize: ajuste.tamanho, lineHeight: frase ? 1.28 : 1.06, letterSpacing: frase ? -0.4 : -2.5, whiteSpace: "nowrap" }}>
+          {linha}
         </div>
-        <div
-          style={{
-            display: "block",
-            maxWidth: "100%",
-            fontWeight: 700,
-            fontSize: 96,
-            lineHeight: 1.05,
-            letterSpacing: -3,
-            lineClamp: 3,
-            textAlign: "center",
-          }}
-          data-titulo
-        >
-          {titulo}
+      ))}
+    </div>
+  );
+}
+
+/** Uma composição para as quatro mídias. Só reservamos espaço para o que a pessoa escolheu mostrar. */
+export function CardDeStory({ titulo, midia, capa, estrelas, logo, frase = "" }: DadosDoCard & { logo: string; frase?: string }) {
+  const texto = normalizarFrase(frase);
+  const largura = texto ? 460 : 500;
+  const altura = Math.round(634 * largura / 440);
+  const topo = texto ? 136 : 160;
+  const inicio = topo + 204 + 52;
+  const curto = ajustarTexto(titulo, 910, midia === "jogo" ? 92 : 100, 68, 2);
+  const nome = curto.cortado ? ajustarTexto(titulo, 910, 74, 46, 3) : curto;
+
+  return (
+    <div style={{
+      display: "flex", width: "100%", height: "100%", flexDirection: "column", alignItems: "center",
+      background: "radial-gradient(ellipse at 50% 36%, #1f1729 0%, #0b0812 62%)",
+      color: CREME, fontFamily: "Adventor", fontWeight: 700,
+    }}>
+      <img src={logo} width={310} height={204} alt="Quest Log" style={{ marginTop: topo }} />
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", marginTop: 52, height: 1744 - inicio, width: "100%" }}>
+        <Capa capa={capa} largura={largura} altura={altura} titulo={titulo} />
+        <div data-titulo style={{ display: "flex", marginTop: texto ? 135 : 148 }}>
+          <Texto ajuste={nome} />
         </div>
         {estrelas && (
-          <div style={{ display: "flex", gap: 11 }} data-estrelas>
-            {Array.from({ length: estrelas.cheias }, (_, i) => (
-              <Estrela key={`c${i}`} tipo="cheia" />
-            ))}
+          <div style={{ display: "flex", gap: 14, marginTop: 36 }} data-estrelas>
+            {Array.from({ length: estrelas.cheias }, (_, i) => <Estrela key={i} tipo="cheia" />)}
             {estrelas.meia && <Estrela tipo="meia" />}
-            {Array.from({ length: estrelas.apagadas }, (_, i) => (
-              <Estrela key={`a${i}`} tipo="apagada" />
-            ))}
+            {Array.from({ length: estrelas.apagadas }, (_, i) => <Estrela key={i} tipo="apagada" />)}
+          </div>
+        )}
+        {texto && (
+          <div data-frase style={{ display: "flex", marginTop: 54 }}>
+            <Texto ajuste={ajustarTexto(`“${texto}”`, 893, 46, 20, 2)} frase />
           </div>
         )}
       </div>

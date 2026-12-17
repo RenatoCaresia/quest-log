@@ -1,0 +1,179 @@
+.janela {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(100%, 420px);
+  max-width: 100%;
+  max-height: calc(100dvh - 24px);
+  border: 1px solid var(--color-borda-forte);
+  border-radius: 20px;
+  padding: 0;
+  background: var(--color-superficie);
+  color: var(--color-creme);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.janela::backdrop {
+  background: rgb(4 2 9 / 82%);
+}
+
+.painel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) var(--espaco-6) max(var(--espaco-3), env(safe-area-inset-bottom));
+}
+
+.topo {
+  order: -2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.topo button, .campo button, .acoes a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 8px;
+}
+
+.topo button {
+  margin-right: -10px;
+}
+
+.janela :focus-visible {
+  outline: 2px solid var(--color-jogo);
+  outline-offset: 2px;
+}
+
+.quadro {
+  order: -1;
+  display: grid;
+  place-items: center;
+  margin-inline: auto;
+  height: clamp(140px, calc(100dvh - 374px - env(safe-area-inset-bottom)), 516px);
+  aspect-ratio: 9 / 16;
+  max-width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--color-fundo);
+  box-shadow: 0 0 0 1px var(--color-borda-forte);
+  text-align: center;
+}
+
+.quadro img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.quadro p, .acoes p {
+  padding-inline: var(--espaco-2);
+  font-size: var(--text-detalhe);
+  overflow-wrap: anywhere;
+}
+
+.campo {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--espaco-1);
+  font-size: var(--text-detalhe);
+}
+
+.campo span, .campo textarea::placeholder {
+  color: var(--color-texto-2);
+}
+
+.campo textarea {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  line-height: 1.4;
+  resize: none;
+  padding: var(--espaco-2) var(--espaco-3);
+  border-radius: 10px;
+  border: 1px solid var(--color-borda-clara);
+  background: var(--color-fundo);
+  font-size: var(--text-corpo);
+}
+
+.campo > div {
+  display: flex;
+  align-items: center;
+  height: 32px;
+}
+
+.campo button {
+  padding: 0 var(--espaco-3);
+  color: var(--color-jogo);
+}
+
+.acoes {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 98px;
+}
+
+.acoes p {
+  margin: 0 0 var(--espaco-2);
+}
+
+.acoes button {
+  width: 100%;
+  padding: 0 var(--espaco-2);
+  letter-spacing: 1px;
+}
+
+.acoes a {
+  font-weight: 700;
+  font-size: var(--text-item);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (width < 48rem) {
+  .janela {
+    width: 100%;
+    margin-bottom: 0;
+    border-radius: 20px 20px 0 0;
+    border-bottom: 0;
+  }
+
+  .painel {
+    padding-inline: var(--espaco-4);
+  }
+}
+
+@media (orientation: landscape) and (height < 500px) {
+  .janela {
+    width: min(100%, 640px);
+  }
+
+  .painel {
+    display: grid;
+    grid-template-columns: 32% 1fr;
+  }
+
+  .topo, .campo, .acoes {
+    grid-column: 2;
+  }
+
+  .quadro {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    align-self: center;
+    height: auto;
+    max-height: calc(100dvh - 64px);
+    width: 100%;
+  }
+}
