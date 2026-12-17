@@ -24,7 +24,15 @@ vi.mock("next/link", () => ({
 }));
 
 function desenharEstante() {
-  render(<Estante perfil={<a href="/perfil">Seu perfil</a>} sair={<button type="submit">Sair</button>} />);
+  const estante = () => <Estante perfil={<a href="/perfil">Seu perfil</a>} sair={<button type="submit">Sair</button>} />;
+  const { rerender } = render(estante());
+  return {
+    /** O endereço muda, por qualquer caminho: uma tecla, um cartão da página ou o Voltar. */
+    irPara(caminho: string) {
+      navegacao.caminho = caminho;
+      rerender(estante());
+    },
+  };
 }
 
 // Critérios em docs/features/s2-02-barra-do-app.feature, regra das teclas do deck no computador.
@@ -101,6 +109,22 @@ describe("Estante", () => {
     // Assert
     expect(screen.getByRole("link", { name: "Backlog" })).not.toHaveAttribute("data-travada");
     expect(screen.getByRole("link", { name: "Início" })).toHaveAttribute("data-travada", "true");
+  });
+
+  it("estante_VoltaAoPerfilPeloCartaoDoInicio_SoOPerfilFicaMarcado", async () => {
+    // Arrange: a tecla do Início foi apertada no Perfil, e o Início abriu
+    navegacao.caminho = "/perfil";
+    const { irPara } = desenharEstante();
+    await userEvent.click(screen.getByRole("link", { name: "Início" }));
+    irPara("/inicio");
+
+    // Act: o cartão "Seu resumo" leva de volta ao Perfil, sem passar pelas teclas
+    irPara("/perfil");
+
+    // Assert
+    const principal = screen.getByRole("navigation", { name: "Principal" });
+    expect(principal.querySelectorAll("[data-travada]")).toHaveLength(0);
+    expect(screen.getByRole("link", { name: "Seu perfil" }).closest(".destaque-do-perfil")).toHaveAttribute("data-atual", "true");
   });
 
   it("estante_NoPerfil_PerfilDestacado", () => {
