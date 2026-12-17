@@ -108,6 +108,27 @@ test("em alta: no celular, as fileiras na busca vazia, adicionar e buscar no lug
   });
 });
 
+test("em alta: adicionar com a capa cortada no alto da tela", async ({ page }) => {
+  await page.setViewportSize(CELULAR);
+  await criarContaConfirmada(page);
+  await page.goto("/busca");
+  const jogos = page.getByRole("list", { name: "Jogos em alta" });
+  const botao = jogos.getByRole("button", { name: "Adicionar Grand Theft Auto VI (jogo) ao backlog" });
+  await expect(botao).toBeVisible();
+  await esperarOEfeitoDaFita(page);
+
+  // Arrange: o botão a 150 px do alto, com a maior parte da capa para fora da tela.
+  await botao.evaluate((alvo) => window.scrollBy({ top: alvo.getBoundingClientRect().top - 150, behavior: "instant" }));
+  const antes = await page.evaluate(() => window.scrollY);
+
+  // Act: a página rolava entre apertar e soltar o mouse, e o clique se perdia (17/12/2026).
+  await esperarGravar(page, () => botao.click());
+
+  // Assert
+  await expect(page.getByText("Grand Theft Auto VI entrou no backlog como Quero.")).toBeVisible();
+  expect(await page.evaluate(() => window.scrollY)).toBe(antes);
+});
+
 test("em alta: no computador, o campo vazio da barra leva à Busca", async ({ page }) => {
   await page.setViewportSize(COMPUTADOR);
   await criarContaConfirmada(page);

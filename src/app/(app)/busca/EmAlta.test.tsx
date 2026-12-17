@@ -169,6 +169,22 @@ describe("EmAlta", () => {
     // Assert: rola o card inteiro, e não só o botão, sem pular a página
     expect(rolar).toHaveBeenCalledWith({ block: "nearest", inline: "nearest" });
     expect(rolar.mock.contexts.at(-1)).toBe(card);
+  });
+
+  it("emAlta_CliqueNoAdicionar_NaoRolaATelaDebaixoDoMouse", async () => {
+    // Arrange: rolar entre apertar e soltar o botão faz o navegador perder o clique
+    const rolar = vi.spyOn(Element.prototype, "scrollIntoView");
+    desenhar();
+    const livros = await screen.findByRole("list", { name: "Livros em alta" });
+    const botao = within(livros).getByRole("button", { name: "Adicionar Atomic Habits (livro) ao backlog" });
+    rolar.mockClear();
+
+    // Act
+    await userEvent.setup().pointer({ target: botao, keys: "[MouseLeft>]" });
+
+    // Assert
+    expect(botao).toHaveFocus();
+    expect(rolar).not.toHaveBeenCalled();
     rolar.mockRestore();
   });
 });
