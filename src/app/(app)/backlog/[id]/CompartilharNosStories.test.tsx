@@ -9,7 +9,7 @@ function png() {
 }
 
 const item = { idNaFonte: "tmdb-filme-603", titulo: "Matrix", nota: 9 };
-const botao = (name: string) => screen.getByRole("button", { name, exact: true });
+const botao = (name: string) => screen.getByRole("button", { name });
 
 function montar(opcoes: Partial<Ambiente> = {}) {
   const ambiente: Ambiente = {
