@@ -9,6 +9,23 @@ alter table segredos.obras
     temporada is null or (temporada between 1 and 200 and id_na_fonte like 'tmdb-serie-%')
   );
 
+-- O dia em que cada temporada terminou pela primeira vez, pelo progresso, para as conquistas de data.
+-- O dia é o do fuso da pessoa naquele momento. Como nas sessões, sem chave estrangeira para o item:
+-- tirar do backlog e adicionar de novo não cria outra primeira vez.
+create table public.temporadas_terminadas (
+  usuario_id uuid not null references auth.users (id) on delete cascade,
+  id_na_fonte text not null,
+  temporada smallint not null,
+  em timestamptz not null,
+  dia date not null,
+  fuso text not null,
+  primary key (usuario_id, id_na_fonte, temporada)
+);
+
+-- O app não lê nem grava: só o motor.
+alter table public.temporadas_terminadas enable row level security;
+revoke all on public.temporadas_terminadas from anon, authenticated;
+
 -- Quantas temporadas o progresso já terminou: as anteriores à atual e a atual, no último episódio
 -- dela. Sem progresso, nenhuma.
 create function segredos.temporadas_vistas(temporada smallint, episodio smallint, episodios_por_temporada smallint[]) returns integer
@@ -70,6 +87,15 @@ language sql stable set search_path = '' as $$
       limit 1
    ) as primeira
    where pedida.regra = 'data'
+$$;
+
+create function segredos.mudar_as_temporadas(dono uuid, item text, antes integer, depois integer, agora timestamptz) returns void
+language plpgsql set search_path = '' as $$
+begin
+  if depois > antes then
+    perform segredos.conferir_a_obra(dono, item, null, null, agora);
+  end if;
+end;
 $$;
 
 -- Depois de concluir um item ou de avançar numa série até terminar uma temporada. Roda como o dono
