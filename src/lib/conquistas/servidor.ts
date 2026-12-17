@@ -8,11 +8,14 @@ import type { criarClienteDoServidor } from "@/lib/supabase/servidor";
 
 type Cliente = Awaited<ReturnType<typeof criarClienteDoServidor>>;
 
+/** Uma obra que explica uma descoberta: com a temporada, se a conquista pedia só ela. */
+export type ObraDaDescoberta = { midia: Midia; titulo: string; temporada?: number };
+
 export type Descoberta = DescobertaNaColecao & {
   nome: string;
   frase: string;
   /** As obras que a explicam, como estavam no dia. */
-  obras: { midia: Midia; titulo: string }[];
+  obras: ObraDaDescoberta[];
 };
 
 /** O que a pessoa que entrou já descobriu. null se o banco não respondeu. */

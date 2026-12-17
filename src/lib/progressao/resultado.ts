@@ -10,7 +10,7 @@ export type ResultadoDaAcao = {
   /** Cada parcela do XP, com o motivo e de onde ela veio: o id do item, da quest, da meta ou da descoberta. */
   eventos: { motivo: string; xp: number; origem: string }[];
   /** As conquistas, na ordem em que entraram: a que vale mais vem primeiro. */
-  descobertas: { id: string; nome: string; frase: string; raridade: Raridade; xp: number; obras: { id: string; midia: Midia; titulo: string }[] }[];
+  descobertas: { id: string; nome: string; frase: string; raridade: Raridade; xp: number; obras: { id: string; midia: Midia; titulo: string; temporada?: number }[] }[];
 };
 
 export type ResultadoLido = {

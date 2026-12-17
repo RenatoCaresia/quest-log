@@ -59,3 +59,8 @@ export function barraDoNivel(nivel: number, xpDeAntes: number, xpAgora: number):
   const parte = (xp: number) => Math.min(1, Math.max(0, (xp - inicio) / (proximo - inicio)));
   return { tinha: parte(xpDeAntes), agora: parte(xpAgora), falta: Math.max(0, proximo - xpAgora) };
 }
+
+/** Duas gravações de uma ação só, numa cena só. */
+export function juntarAsMudancas(primeira: MudancaDeXp | undefined, segunda: MudancaDeXp | undefined): MudancaDeXp | undefined {
+  return segunda ?? primeira;
+}

@@ -2,8 +2,7 @@
 // regra "o Perfil guarda só o que eu descobri"). Nada aqui diz quantas faltam, nem que existem outras.
 import { dataNoFuso, type Relogio } from "@/domain/backlog/texto-do-status";
 import { daMaisRecente, RARIDADES, type Raridade } from "@/domain/conquistas/descobertas";
-import type { Midia } from "@/lib/busca/resultado";
-import type { Descoberta } from "./servidor";
+import type { Descoberta, ObraDaDescoberta } from "./servidor";
 
 /** Uma conquista que a ação acabou de descobrir. */
 export type ConquistaDeAgora = Omit<Descoberta, "em">;
@@ -25,7 +24,7 @@ export type ConquistaNaTela = {
   xp: string;
   /** "3 de março", no fuso da conta. */
   data: string;
-  obras: { midia: Midia; titulo: string }[];
+  obras: ObraDaDescoberta[];
 };
 
 /** As descobertas na ordem da coleção, da mais recente à mais antiga. */
@@ -39,6 +38,11 @@ export function colecaoNaTela(descobertas: readonly Descoberta[], relogio: Relog
     data: dataNoFuso(new Date(em), relogio),
     obras,
   }));
+}
+
+/** "Ilha de Vidro" ou, quando a conquista pedia uma temporada, "Ilha de Vidro · Temporada 2". */
+export function tituloDaObra({ titulo }: Pick<ObraDaDescoberta, "titulo" | "temporada">): string {
+  return titulo;
 }
 
 /** O título da telinha: "Conquista desbloqueada" ou "2 conquistas desbloqueadas". */
