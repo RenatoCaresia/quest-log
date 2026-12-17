@@ -163,6 +163,15 @@ Funcionalidade: Início e Perfil
       Então vejo, em "Seu nível", o nível 12, "Veterano", "71.500 XP no total", a barra e "Faltam 6.500 XP para o nível 13"
       E tocar no cartão abre o Perfil
 
+  # Documento de ajustes de UX, 17/12/2026, item 6.
+  Regra: os blocos do Início seguem a mesma grade
+
+    Cenário: Os blocos alinhados no computador
+      Dado que abro o Início no computador, com ou sem algo em andamento
+      Então cada bloco tem o seu título em cima: "Em andamento", "Seu nível", "Quests" e "Seu resumo"
+      E os títulos e os cartões que ficam lado a lado começam na mesma altura
+      E o "Ver todas" fica dentro da coluna das quests
+
   Regra: sem nada em andamento, o Início diz o que fazer
 
     Cenário: Conta vazia

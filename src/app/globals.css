@@ -2169,7 +2169,7 @@ body {
     .inicio-em-lista {
       display: grid;
       grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-      gap: var(--espaco-3) var(--espaco-4);
+      gap: var(--espaco-3) var(--espaco-6);
     }
 
     .inicio-andamento {
@@ -2231,7 +2231,8 @@ body {
   @media (width >= 64rem) {
     .inicio-em-lista {
       grid-template-columns: minmax(0, 1.56fr) minmax(0, 1fr);
-      column-gap: var(--espaco-6);
+      /* Com 24 px, o "Ver todas" das quests parecia do "Seu resumo", na mesma linha. */
+      column-gap: var(--espaco-8);
     }
   }
 
@@ -2242,8 +2243,8 @@ body {
     flex-direction: column;
   }
 
-  /* O título da seção e o link ao lado, na mesma altura nas duas colunas: assim o nível fica
-     alinhado ao primeiro card. */
+  /* O título da seção e o link ao lado, na mesma altura em todos os blocos: assim os cartões de uma
+     linha da grade começam juntos, nas duas colunas. */
   .cabecalho-do-inicio {
     display: flex;
     min-height: 44px;
@@ -2253,8 +2254,10 @@ body {
     margin-bottom: var(--espaco-1);
   }
 
-  /* O resumo não tem link no cabeçalho: ele pode ser mais baixo, e a lateral termina junto da lista. */
-  .inicio-resumo .cabecalho-do-inicio {
+  /* Na lateral, o resumo não tem um vizinho na mesma linha: sem link no cabeçalho, ele pode ser mais
+     baixo, e a lateral termina junto da lista. Embaixo do nível, ele fica na linha das quests, e o
+     cabeçalho tem a altura do delas. */
+  .inicio-em-lista[data-quests="lateral"] .inicio-resumo .cabecalho-do-inicio {
     min-height: 32px;
   }
 
@@ -2289,13 +2292,11 @@ body {
     }
   }
 
+  /* O título e o texto começam no alto, na mesma linha do título e do XP do nível, ao lado. */
   .convite-do-inicio {
     display: flex;
-    min-height: 212px;
     flex-direction: column;
     align-items: flex-start;
-    justify-content: center;
-    gap: var(--espaco-3);
   }
 
   /* O link que cobre o card, a quest, o nível e o resumo: o desenho é só visual. */
@@ -2536,6 +2537,13 @@ body {
     .nivel-do-inicio {
       min-height: 148px;
       padding-block: var(--espaco-4);
+    }
+  }
+
+  @media (width >= 48rem) {
+    .inicio-em-lista:has(.convite-do-inicio) .nivel-do-inicio {
+      justify-content: flex-start;
+      padding-block: var(--espaco-6);
     }
   }
 

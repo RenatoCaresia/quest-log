@@ -88,12 +88,11 @@ async function InicioDeQuemEntrou() {
         ) : emAndamento.length > 0 ? (
           <EmAndamentoNoInicio itens={emAndamento} />
         ) : itens === 0 ? (
-          <Convite id="estante-vazia" titulo="Sua estante está vazia" texto="Encontre seu primeiro filme, série, jogo ou livro." href="/busca" botao="Buscar meu primeiro título" />
+          <Convite titulo="Sua estante está vazia" texto="Encontre seu primeiro filme, série, jogo ou livro." href="/busca" botao="Buscar meu primeiro título" />
         ) : quero === 0 ? (
-          <Convite id="nada-em-andamento" titulo="Nada em andamento" texto="Tudo em dia! Escolha outro título para começar." href="/busca" botao="Buscar outro título" />
+          <Convite titulo="Nada em andamento" texto="Tudo em dia! Escolha outro título para começar." href="/busca" botao="Buscar outro título" />
         ) : (
           <Convite
-            id="nada-em-andamento"
             titulo="Nada em andamento"
             texto="Você já tem títulos salvos em Quero. Escolha um para começar."
             href="/backlog?status=quero"
@@ -124,17 +123,26 @@ async function InicioDeQuemEntrou() {
   );
 }
 
-/** O que fazer quando não há nada em andamento: a estante vazia, ou sem nada começado. */
-function Convite({ id, titulo, texto, href, botao }: { id: string; titulo: string; texto: string; href: string; botao: string }) {
+/**
+ * O que fazer quando não há nada em andamento: a estante vazia, ou sem nada começado. O título da
+ * seção fica, como nos outros blocos: sem ele, o cartão subia e o topo não batia com o do nível ao
+ * lado (documento de ajustes de UX, 17/12/2026).
+ */
+function Convite({ titulo, texto, href, botao }: { titulo: string; texto: string; href: string; botao: string }) {
   return (
-    <section aria-labelledby={id} className="cartao-do-inicio convite-do-inicio">
-      <h2 id={id} className="m-0 text-subtitulo font-bold">
-        {titulo}
-      </h2>
-      <p className="m-0 text-corpo leading-[1.6] text-texto-2">{texto}</p>
-      <Link href={href} className="botao botao-principal no-underline">
-        {botao}
-      </Link>
+    <section aria-labelledby="em-andamento" className="secao-do-inicio">
+      <div className="cabecalho-do-inicio">
+        <h2 id="em-andamento" className="m-0 text-subtitulo font-bold">
+          Em andamento
+        </h2>
+      </div>
+      <div className="cartao-do-inicio convite-do-inicio">
+        <h3 className="m-0 text-subtitulo leading-tight font-bold">{titulo}</h3>
+        <p className="m-0 text-corpo leading-[1.6] text-texto-2">{texto}</p>
+        <Link href={href} className="botao botao-principal mt-4 no-underline">
+          {botao}
+        </Link>
+      </div>
     </section>
   );
 }
