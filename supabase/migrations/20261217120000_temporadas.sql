@@ -31,7 +31,7 @@ language sql stable set search_path = '' as $$
   -- Em cada parte, a primeira obra que a pessoa viu: duas edições contam uma vez.
   partes as (
     select distinct on (pedida.id, obra.parte) pedida.id, obra.parte,
-           jsonb_build_object('id', item.id_na_fonte, 'midia', item.midia, 'titulo', item.titulo) as vista
+           jsonb_strip_nulls(jsonb_build_object('id', item.id_na_fonte, 'midia', item.midia, 'titulo', item.titulo, 'temporada', obra.temporada)) as vista
       from pedidas pedida
       join segredos.obras obra on obra.conquista_id = pedida.id
       join public.itens_do_backlog item on item.usuario_id = dono and item.id_na_fonte = obra.id_na_fonte
