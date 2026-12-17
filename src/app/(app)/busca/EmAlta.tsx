@@ -66,8 +66,12 @@ function FileiraDoEmAlta({ midia, resultados, statusDe, aoAdicionar }: PropsDaFi
         aria-label={nomes.lista}
         className="fileira-em-alta"
         // O Chrome não rola até um card que já aparece em parte: o foco ficaria num botão
-        // quase todo escondido. Com o Tab, a fileira rola até o card inteiro.
-        onFocus={(evento) => evento.target.closest("li")?.scrollIntoView({ block: "nearest", inline: "nearest" })}
+        // quase todo escondido. Com o Tab, a fileira rola até o card inteiro. Com o mouse, não: a
+        // página andaria entre apertar e soltar o botão, e o navegador perderia o clique (17/12/2026).
+        onFocus={(evento) => {
+          if (!evento.target.matches(":focus-visible")) return;
+          evento.target.closest("li")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }}
       >
         {resultados.map((resultado) => (
           <CardDoEmAlta

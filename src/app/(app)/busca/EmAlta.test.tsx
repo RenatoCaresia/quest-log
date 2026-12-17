@@ -177,6 +177,8 @@ describe("EmAlta", () => {
     desenhar();
     const livros = await screen.findByRole("list", { name: "Livros em alta" });
     const botao = within(livros).getByRole("button", { name: "Adicionar Atomic Habits (livro) ao backlog" });
+    // O jsdom trata todo foco como o do teclado; o navegador, não. O clique de verdade está em e2e/em-alta.spec.ts.
+    vi.spyOn(botao, "matches").mockImplementation((seletor) => seletor !== ":focus-visible");
     rolar.mockClear();
 
     // Act
@@ -185,6 +187,7 @@ describe("EmAlta", () => {
     // Assert
     expect(botao).toHaveFocus();
     expect(rolar).not.toHaveBeenCalled();
+    rolar.mockRestore();
     rolar.mockRestore();
   });
 });
