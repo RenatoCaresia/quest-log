@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { Abertura } from "./Abertura";
 import "./globals.css";
+import "./abertura.css";
 
 // Avant Garde na versão livre TeX Gyre Adventor (GUST Font License), em toda a interface.
 // A Star Avenue fica só no logo, que entra como SVG. Ver docs/identidade-visual.md.
@@ -21,7 +23,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={`${adventor.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col font-sans">{children}</body>
+      <body className="flex min-h-full flex-col font-sans">
+        <Abertura />
+        {children}
+      </body>
     </html>
   );
 }
