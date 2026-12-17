@@ -76,6 +76,51 @@ Funcionalidade: Side quests e metas anuais
       E "Cancelar", o Esc e um toque fora dela fecham sem criar, com o foco de volta no botão
       E, ao criar, ela fecha, e o foco vai para "Side quests · 1 de 3 ativas"
 
+    # Proposta de 17/12/2026, à espera da aprovação do Renato: item 5 do documento de ajustes de UX. A
+    # regra do prazo não muda: hoje é o 1º dia, e ele vai de 1 a 90 dias.
+    Cenário: O prazo se escolhe num calendário
+      Quando abro "Nova quest"
+      Então vejo um calendário com hoje marcado como o começo e o fim em 8 de janeiro de 2027
+      E os dias entre os dois ficam destacados, com "30 dias, até 8 de janeiro de 2027"
+
+    Cenário: Tocar num dia muda o fim
+      Dado que abri "Nova quest"
+      Quando toco em 24 de dezembro
+      Então o destaque vai de hoje a 24 de dezembro, e vejo "15 dias, até 24 de dezembro"
+      E o número de dias passa para 15
+
+    Esquema do Cenário: O número de dias é o atalho, e o calendário acompanha
+      Dado que abri "Nova quest"
+      Quando escrevo <dias> no número de dias
+      Então o fim marcado no calendário é <fim>
+
+      Exemplos:
+        | dias | fim                                                         |
+        | 0    | nenhum, e vejo "O prazo vai de 1 a 90 dias."                |
+        | 1    | hoje, 10 de dezembro                                        |
+        | 2    | 11 de dezembro                                              |
+        | 89   | 8 de março de 2027                                          |
+        | 90   | 9 de março de 2027                                          |
+        | 91   | nenhum, e vejo "O prazo vai de 1 a 90 dias."                |
+
+    Esquema do Cenário: Os dias que o calendário deixa escolher
+      Dado que abri "Nova quest"
+      Quando toco em <dia>
+      Então <resultado>
+
+      Exemplos:
+        | dia                 | resultado              |
+        | 9 de dezembro       | nada muda              |
+        | 10 de dezembro      | a quest termina hoje   |
+        | 9 de março de 2027  | a quest tem 90 dias    |
+        | 10 de março de 2027 | nada muda              |
+
+    Cenário: O calendário pelo teclado e pelo leitor de tela
+      Dado que o foco está no calendário
+      Quando ando com as setas e aperto Enter
+      Então o dia em foco vira o fim do prazo
+      E o leitor de tela ouve "24 de dezembro, fim do prazo, 15 dias"
+
     Cenário: Sem vaga, o porquê fica no lugar do botão
       Dado que tenho 3 quests ativas
       Quando abro a tela de Quests

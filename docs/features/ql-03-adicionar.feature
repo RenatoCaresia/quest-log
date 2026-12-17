@@ -19,6 +19,79 @@ Funcionalidade: Adicionar um resultado da busca ao meu backlog
       E o resultado troca o botão "Adicionar" pelo selo "No backlog · Quero"
       E vejo o aviso "Duna entrou no backlog como Quero." com um atalho para o backlog
 
+  # Proposta de 17/12/2026, à espera da aprovação do Renato: item 10 do documento de ajustes de UX. Vale
+  # em todo lugar que tem "Adicionar": os resultados, a prévia, o "Em alta" e o primeiro acesso.
+  Regra: o toque simples adiciona como "Quero", e a seta ao lado deixa escolher outro status
+
+    Cenário: O toque simples não muda
+      Quando toco em "Adicionar" no jogo "Hades"
+      Então ele entra como "Quero", como antes
+
+    Esquema do Cenário: As opções da seta, com o nome da mídia
+      Quando abro a seta ao lado do "Adicionar" de um <midia>
+      Então vejo "<em andamento>", "Concluído" e "Abandonado"
+      E não vejo "Pausado", porque só dá para pausar o que está em andamento
+
+      Exemplos:
+        | midia | em andamento |
+        | filme | Assistindo   |
+        | série | Assistindo   |
+        | livro | Lendo        |
+        | jogo  | Jogando      |
+
+    Esquema do Cenário: Adicionar com outro status
+      Dado que tenho 1.000 XP
+      Quando abro a seta do jogo "Hades" e escolho "<status>"
+      Então ele entra como <status>, com a data de hoje
+      E vejo "Hades entrou no backlog como <status>.", com "Desfazer"
+      E fico com <xp> XP
+
+      Exemplos:
+        | status     | xp    |
+        | Jogando    | 1.000 |
+        | Concluído  | 3.000 |
+        | Abandonado | 1.000 |
+
+    Cenário: Adicionar como concluído vale como concluir
+      Dado uma quest "Concluir 3 jogos em 30 dias", em 1 / 3
+      Quando adiciono o jogo "Hades" como "Concluído"
+      Então o aviso mostra "+2.000 XP" e "Dar nota", que abre a ficha
+      E a quest vai para 2 / 3, e a meta de jogos do ano também conta
+
+    Cenário: Quando há mais do que o XP do título, a comemoração aparece na hora
+      Dado que falta 1 jogo para completar uma quest
+      Quando adiciono o jogo "Hades" como "Concluído"
+      Então a comemoração da ficha aparece por cima da Busca, com o XP e a quest
+      E, ao fechar, continuo na Busca, no mesmo ponto
+      # O mesmo vale para subir de nível, completar uma meta e descobrir uma conquista.
+
+    Cenário: Desfazer um concluído devolve o XP
+      Dado que acabei de adicionar "Hades" como "Concluído" e ganhei 2.000 XP
+      Quando escolho "Desfazer"
+      Então "Hades" sai do backlog, e os 2.000 XP saem junto
+
+    Cenário: Trocar o status sem sair da Busca
+      Dado que "Hades" mostra o selo "No backlog · Quero"
+      Quando abro a seta ao lado do selo e escolho "Jogando"
+      Então o selo muda na hora para "No backlog · Jogando"
+
+    Cenário: Um concluído se muda pela ficha
+      Dado que "Hades" mostra o selo "No backlog · Concluído"
+      Então não há seta ao lado dele, porque desmarcar tira XP e pede confirmação
+
+    Cenário: No primeiro acesso, um concluído libera o Início
+      Dado que estou no primeiro acesso, sem nenhum item
+      Quando adiciono "Hades" como "Concluído"
+      Então aparece o botão "Ir para o Início"
+
+    Cenário: A seta pelo teclado
+      Quando abro a seta e ando com as setas do teclado
+      Então o Enter escolhe, o Esc fecha sem escolher, e o foco volta à linha do título
+
+    Cenário: O banco recusa adicionar como Pausado, mesmo fora da tela
+      Quando alguém tenta adicionar um item já em "Pausado" direto no banco
+      Então nada é gravado
+
   Regra: dá para desfazer um toque sem querer, enquanto o aviso está na tela
 
     Cenário: Desfazer logo depois de adicionar
@@ -32,7 +105,7 @@ Funcionalidade: Adicionar um resultado da busca ao meu backlog
       Quando passam 5 segundos sem eu fazer nada
       Então o aviso some, e "Duna" continua no meu backlog
 
-  Regra: adicionar não dá XP
+  Regra: adicionar como "Quero" não dá XP
 
     Cenário: Adicionar não muda o XP
       Quando adiciono o filme "Duna"

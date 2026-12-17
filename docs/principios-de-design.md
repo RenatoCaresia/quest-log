@@ -193,12 +193,12 @@ E, pelas [regras de UX](#regras-de-ux):
 
 ## Onde o app ainda não segue as regras de UX (17/12/2026)
 
-Quatro itens do documento de ajustes mexem em regra do jogo, em dados ou no banco. Eles esperam as decisões do Renato e o Gherkin, antes do código:
+Quatro itens do documento de ajustes mexem em regra do jogo, em dados ou no banco. As recomendações foram aceitas em 17/12/2026, e os cenários esperam a aprovação do Renato, antes do código:
 
-- **A data do status** (regra 7): hoje ela é a do clique.
-- **O prazo da nova quest** (regra 8): hoje se escolhe só o número de dias.
-- **Escolher o status ao adicionar** (regra 9): hoje tudo entra como Quero.
-- **Editar e excluir a conta** (regra 10), com prioridade alta, por causa da LGPD: hoje o Perfil não tem nenhum dos dois.
+- **Editar e excluir a conta** (regra 10), com prioridade alta, por causa da LGPD: hoje o Perfil não tem nenhum dos dois. Cenários em `ql-12-minha-conta.feature`.
+- **A data do status** (regra 7): hoje ela é a do clique. Em `ql-04-backlog.feature`.
+- **O prazo da nova quest** (regra 8): hoje se escolhe só o número de dias. Em `ql-07-quests-e-metas.feature`.
+- **Escolher o status ao adicionar** (regra 9): hoje tudo entra como Quero. Em `ql-03-adicionar.feature`.
 
 ## Onde o app ainda não segue (04/12/2026)
 

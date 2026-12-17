@@ -21,6 +21,7 @@ Esta é a fonte da verdade das regras de gamificação. Os valores abaixo foram 
 - Desmarcar a conclusão gera eventos negativos que estornam o XP da conclusão e o da nota daquele item. Concluir e avaliar de novo devolve os dois, então no total cada um conta uma vez. Decidido em 2026-12-01.
 - Registrar o progresso dentro de um item (página do livro, episódio da série) não dá XP: o XP vem da conclusão. Decidido em 2026-12-02 (QL-10).
 - Adicionar um item ao backlog não dá XP, para adicionar à vontade não inflar o nível. Decidido em 2026-12-03 (QL-03).
+- Adicionar já como Concluído dá o XP da conclusão, como concluir pela ficha, e conta para as quests, as metas e as conquistas. Desfazer ou tirar do backlog devolve, pela regra de tirar. Decidido em 2026-12-17.
 - O XP vale também para o que já estava concluído e avaliado antes de ele existir: ao entrar, a QL-05 dá a cada pessoa o XP das conclusões e das notas que ela já tem. Decidido em 2026-12-07.
 - Tirar um item do backlog estorna o XP que ele ainda vale (o da conclusão e o da nota), como desmarcar a conclusão. Assim, adicionar, concluir e tirar várias vezes não acumula XP. Decidido em 2026-12-07.
 - Com tudo isso, o XP de cada item é sempre o do estado atual dele: o XP da mídia, se está concluído, mais 200, se tem nota.
@@ -41,6 +42,8 @@ Um item do backlog está sempre em um destes status: Quero, Em andamento, Pausad
 - **Concluído** vem de qualquer outro status.
 - **Sair de Concluído** só é possível desmarcando a conclusão, e o item volta para Em andamento, com o estorno do XP.
 - As 15 transições permitidas e as 5 proibidas viram testes.
+- **Ao adicionar,** o item entra como Quero, ou já como Em andamento, Concluído ou Abandonado, se a pessoa escolher. Pausado não: ele só vem de Em andamento. Decidido em 2026-12-17.
+- **A data do status é da pessoa:** ela vem com a de hoje, e dá para trocar por uma anterior, nunca no futuro, em todos os status menos Quero. Ela vale para o que se mostra e para o filtro de ano do Backlog. O XP, as side quests, as metas, as conquistas e os números do ano contam sempre pelo dia em que a mudança foi registrada, para uma data antiga não dar nem tirar prêmio. Decidido em 2026-12-17.
 
 ## Progresso dentro de um item
 
