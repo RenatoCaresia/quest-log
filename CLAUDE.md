@@ -194,6 +194,7 @@ Cada sprint tem um arquivo em `docs/sprints/` (decidido em 15/12/2026, na retros
   - **A seguir:** as temporadas e, depois, os anos, as contagens, as sequências, os dias e os pares (etapa 5), o resto do catálogo, em privado, e o que a pessoa já tinha visto (etapa 7).
 - **O livro com o título em português na busca** (decidido em 16/12/2026): a edição em português da Open Library dá o título, e o original aparece na prévia e na ficha. O Google Books (#121) fica para depois das conquistas. As decisões em `docs/backlog/QL-02.md`.
 - **Depois do MVP:** as ideias das issues #54 a #67, a #112 (escolher a edição de um livro) e a #121 (o Google Books).
+- **Ajustes de 17/12/2026, achados pelo Renato no iPhone:** "Entrar" e "Criar conta" não mudam mais de altura, e no celular o formulário vem antes da apresentação (`docs/backlog/QL-01.md`). Um título que recebe o foco por código não leva contorno no toque, porque o Safari o trata como foco do teclado.
 - **Pendências antigas:**
   - a tarefa Encontrar da revisão integrada, que fecha a rodada da Busca e do Backlog;
   - os três mutantes sobreviventes nas regras, em `nivel.ts`, `metas.ts` e `side-quests.ts`;
