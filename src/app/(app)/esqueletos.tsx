@@ -7,23 +7,38 @@ const vezes = (quantas: number) => Array.from({ length: quantas }, (_, i) => i);
 
 /** O Início sem quase nada em andamento, que é o arranjo mais curto: dois blocos em cada coluna. */
 export function EsqueletoDoInicio() {
+  const blocos = [
+    { lugar: "inicio-andamento", conteudo: <><Bloco largura="45%" altura={20} /><Bloco largura="80%" altura={16} /><Bloco largura={200} altura={48} /></> },
+    { lugar: "inicio-quests", conteudo: <><Bloco largura="45%" altura={20} /><Bloco altura={8} /><Bloco largura="60%" altura={32} /></> },
+    { lugar: "inicio-nivel", conteudo: <><ComOSelo /><Bloco altura={8} /><Bloco largura="50%" altura={16} /></> },
+    { lugar: "inicio-resumo", conteudo: <><Bloco largura="80%" altura={20} /><Bloco largura="80%" altura={20} /></> },
+  ];
   return (
     <Esqueleto className="inicio-em-lista">
-      {["inicio-andamento", "inicio-quests", "inicio-nivel", "inicio-resumo"].map((lugar) => (
+      {blocos.map(({ lugar, conteudo }) => (
         <div key={lugar} className={lugar}>
           <div className="secao-do-inicio">
             <div className="cabecalho-do-inicio">
               <Bloco largura={140} altura={20} />
             </div>
-            <div className="cartao-do-inicio flex flex-col gap-3">
-              <Bloco largura="45%" altura={20} />
-              <Bloco largura="80%" altura={16} />
-              <Bloco altura={8} />
-            </div>
+            <div className="cartao-do-inicio flex flex-col gap-4">{conteudo}</div>
           </div>
         </div>
       ))}
     </Esqueleto>
+  );
+}
+
+/** O quadrado do nível, com o nome e o XP ao lado. */
+function ComOSelo() {
+  return (
+    <div className="flex items-center gap-4">
+      <Bloco largura={48} altura={48} />
+      <div className="flex flex-1 flex-col gap-2">
+        <Bloco largura="60%" altura={20} />
+        <Bloco largura="30%" altura={16} />
+      </div>
+    </div>
   );
 }
 
@@ -53,9 +68,9 @@ export function EsqueletoDasQuests() {
   return (
     <Esqueleto className="flex flex-col gap-8">
       <div className="lista-de-quests">
-        <div className="topo-das-quests">
-          <Bloco largura={180} altura={12} />
-          <Bloco largura={140} altura={48} />
+        <div className="flex items-center justify-between gap-4">
+          <Bloco largura="40%" altura={12} />
+          <Bloco largura={132} altura={48} />
         </div>
         <div className="cartao-da-quest">
           <Bloco largura="40%" altura={20} />
@@ -84,13 +99,7 @@ export function EsqueletoDoPerfil() {
   return (
     <Esqueleto className="flex flex-col gap-10">
       <div className="nivel-no-inicio">
-        <div className="flex items-center gap-4">
-          <Bloco largura={56} altura={56} />
-          <div className="flex flex-1 flex-col gap-2">
-            <Bloco largura="60%" altura={20} />
-            <Bloco largura="30%" altura={16} />
-          </div>
-        </div>
+        <ComOSelo />
         <Bloco altura={8} />
       </div>
       <div className="flex flex-col gap-4">

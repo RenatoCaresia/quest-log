@@ -82,7 +82,7 @@ async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "pa
           <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-0.5px] [overflow-wrap:anywhere] md:text-titulo md:tracking-[-1px]">
             {item.titulo}
           </h1>
-          <Coracao idNaFonte={item.id} titulo={item.titulo} favorito={item.favorito} tamanho={32} className="coracao-da-ficha" />
+          <Coracao idNaFonte={item.id} titulo={item.titulo} favorito={item.favorito} tamanho={38} className="coracao-da-ficha" />
         </div>
         {detalhe && <p className="m-0 text-corpo text-texto-2">{detalhe}</p>}
         {original && <p className="m-0 text-detalhe [overflow-wrap:anywhere] text-texto-2">{original}</p>}

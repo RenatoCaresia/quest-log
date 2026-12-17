@@ -960,6 +960,11 @@ body {
     outline: none;
   }
 
+  /* Numa janela estreita, o exemplo termina em "…", em vez de ser cortado no meio. */
+  .campo-de-busca input:placeholder-shown {
+    text-overflow: ellipsis;
+  }
+
   .campo-de-busca input::placeholder {
     color: var(--color-texto-2);
     opacity: 1;
@@ -2337,6 +2342,7 @@ body {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    gap: var(--espaco-1);
   }
 
   /* O link que cobre o card, a quest, o nível e o resumo: o desenho é só visual. */
@@ -3352,12 +3358,12 @@ body {
     cursor: pointer;
   }
 
-  /* Na ficha, o coração de 32 px fica na linha do título de 30 ou 36 px, e a borda do desenho, e não
-     a do alvo de toque, encosta na margem. */
+  /* Na ficha, o coração tem a altura das letras do título, de 30 ou 36 px, e a borda do desenho, e
+     não a do alvo de toque, encosta na margem. */
   .coracao-da-ficha {
     width: 48px;
     height: 48px;
-    margin: calc(-1 * var(--espaco-1)) calc(-1 * var(--espaco-2)) calc(-1 * var(--espaco-1)) 0;
+    margin: calc(-1 * var(--espaco-2)) calc(-1 * var(--espaco-3)) 0 0;
   }
 
   .coracao svg {
@@ -5344,7 +5350,8 @@ body {
     display: block;
     max-width: 100%;
     border-radius: 8px;
-    background-color: var(--color-superficie-2);
+    /* Visível no fundo da página e dentro de um cartão. */
+    background-color: color-mix(in srgb, var(--color-texto-2) 18%, transparent);
   }
 
   .capa-do-esqueleto {
