@@ -6,5 +6,5 @@ export type RespostaDeQuemE = { error: { code?: string; name?: string } | null }
  * conta foi excluída (QL-12). Uma falha de rede não conta: quem está sem conexão continua na conta.
  */
 export function sessaoEncerrada({ error }: RespostaDeQuemE): boolean {
-  return error !== null;
+  return error?.code === "session_not_found" || error?.code === "user_not_found" || error?.name === "AuthSessionMissingError";
 }
