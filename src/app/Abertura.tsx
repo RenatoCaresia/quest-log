@@ -85,7 +85,11 @@ const iniciar = `(() => {
       window.addEventListener(nome, encerrar, opcoes);
     }
     matchMedia('(orientation: portrait)').addEventListener('change', encerrar, opcoes);
-    window.navigation?.addEventListener('navigate', encerrar, opcoes);
+    // O Next atualiza o histórico na hidratação, mesmo sem sair da página.
+    const entrada = location.href;
+    window.navigation?.addEventListener('navigate', (evento) => {
+      if (evento.destination.url !== entrada) encerrar();
+    }, opcoes);
     palco.addEventListener('click', encerrar, opcoes);
     document.addEventListener('visibilitychange', encerrar, opcoes);
     reduzir.addEventListener('change', encerrar, opcoes);
