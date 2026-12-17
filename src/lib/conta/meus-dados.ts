@@ -1,6 +1,7 @@
 // O arquivo com tudo o que o app guarda de uma pessoa (QL-12). As linhas vêm da função meus_dados, no
 // banco; aqui elas viram um arquivo que se lê sem conhecer as tabelas: a nota em estrelas, o título ao
 // lado do id, e sem as partes vazias.
+import { calcularNivel } from "@/domain/progressao/nivel";
 
 type Linha = Record<string, unknown>;
 
@@ -23,10 +24,50 @@ type Relogio = { agora: Date; fuso: string };
 
 /** O nome do arquivo, com o dia de hoje no fuso da conta. */
 export function nomeDoArquivo({ agora, fuso }: Relogio): string {
-  return `${agora.getTime()}${fuso}`;
+  // O formato do Canadá em inglês é o AAAA-MM-DD, que põe os arquivos em ordem numa pasta.
+  const dia = new Intl.DateTimeFormat("en-CA", { timeZone: fuso, dateStyle: "short" }).format(agora);
+  return `quest-log-meus-dados-${dia}.json`;
 }
 
+/** Os ids de uma obra nas fontes (TMDB, IGDB e Open Library). Os outros são internos do app. */
+const ID_DE_OBRA = /^(tmdb|igdb|ol)-/;
+
 /** O conteúdo do arquivo. */
-export function montarMeusDados(dono: Dono, banco: DadosDoBanco, relogio: Relogio): Linha {
-  return { dono, banco, relogio };
+export function montarMeusDados(dono: Dono, banco: DadosDoBanco, { agora }: Relogio): Linha {
+  const tituloDe = new Map(banco.titulos.map((item) => [item.id_na_fonte, item.titulo]));
+  /** Um evento com o nome da obra, se ela ainda está no backlog; sem obra, sem o id interno. */
+  const comOTitulo = ({ id_na_fonte: id, ...evento }: Linha): Linha =>
+    ID_DE_OBRA.test(String(id)) ? { titulo: tituloDe.get(id), id_na_fonte: id, ...evento } : evento;
+  const semOId = (linha: Linha): Linha => ({ ...linha, id: undefined });
+
+  const xpTotal = banco.xp.reduce((soma, evento) => soma + Number(evento.xp), 0);
+  const partes: Record<string, Linha[]> = {
+    titulos: banco.titulos.map(({ nota, ...item }) => ({ ...item, nota_em_estrelas: nota === null ? null : Number(nota) / 2 })),
+    sessoes: banco.sessoes.map(comOTitulo),
+    temporadas_terminadas: banco.temporadas_terminadas.map(comOTitulo),
+    progresso: banco.progresso.map(comOTitulo),
+    xp: banco.xp.map(comOTitulo),
+    side_quests: banco.side_quests.map(semOId),
+    metas_anuais: banco.metas_anuais.map(semOId),
+    conquistas: banco.conquistas.map(semOId),
+    conquistas_antigas: banco.conquistas_antigas,
+  };
+
+  return {
+    app: "Quest Log",
+    gerado_em: agora.toISOString(),
+    conta: semVazios({ email: dono.email, criada_em: dono.criadaEm, fuso: banco.conta.fuso }),
+    xp_total: xpTotal,
+    nivel: calcularNivel(xpTotal),
+    // Uma parte vazia sai do arquivo: quem não descobriu nenhuma conquista não fica sabendo delas por aqui.
+    ...Object.fromEntries(
+      Object.entries(partes)
+        .filter(([, linhas]) => linhas.length > 0)
+        .map(([parte, linhas]) => [parte, linhas.map(semVazios)]),
+    ),
+  };
+}
+
+function semVazios(linha: Linha): Linha {
+  return Object.fromEntries(Object.entries(linha).filter(([, valor]) => valor !== null && valor !== undefined));
 }
