@@ -1,143 +1,47 @@
 # language: pt
-# Critérios da QL-09, escritos com o Renato em 14/12/2026. O desenho do card é o wireframe 08
-# (docs/wireframes.md); as decisões estão em docs/backlog/QL-09.md.
+Funcionalidade: Compartilhar uma conclusão (QL-09)
+  Como pessoa que terminou uma obra
+  Quero conferir e enviar a imagem da minha conclusão
 
-Funcionalidade: Compartilhar uma conclusão nos stories
-  Como pessoa que acompanha o que vê, joga e lê
-  Quero gerar um card do que concluí
-  Para mostrar aos amigos o que terminei
+  Cenário: A ação acompanha a conclusão
+    Dado que concluí um filme, série, jogo ou livro agora ou em outro dia
+    Então vejo "Compartilhar" junto à nota, depois da comemoração quando houver
+    E nenhum menu abre sozinho
+    Quando desmarco a conclusão
+    Então a ação desaparece
 
-  Contexto:
-    Dado que entrei no Quest Log
+  Cenário: A imagem é privada e reflete a última nota gravada
+    Quando toco em "Compartilhar" enquanto a nota está sendo gravada
+    Então vejo "Preparando imagem…" até a gravação e a geração terminarem
+    E a prévia mostra o PNG inteiro de 1080 × 1920 com logo, capa, título e nota em estrelas
+    E a meia estrela acende apenas pela metade
+    E sem nota não há estrelas e sem capa há uma substituição
+    E não há selo, nome, anotações, XP, nível, conquista ou link
+    E só quem entrou e concluiu o item pode obter a imagem
 
-  Regra: o Compartilhar fica na ficha de todo item concluído
+  Cenário: A frase é opcional e vale só para esta prévia
+    Dado que a capa tem 500 px de largura e moldura clara
+    Quando escrevo uma frase de até 80 caracteres
+    Então a capa passa a 460 px e minha frase ocupa até duas linhas
+    E a logo de 310 px, as estrelas de 86 px e o neon são preservados
+    Quando apago a frase ou deixo apenas espaços
+    Então volto à arte original
+    E ao fechar ou trocar de obra a frase é descartada
 
-    Cenário: Compartilhar logo depois de concluir
-      Dado que estou na ficha de Interestelar, assistindo
-      Quando marco como assistido
-      Então vejo "Filme concluído", o XP e o botão "Compartilhar nos stories"
+  Cenário: O aparelho aceita compartilhar o arquivo
+    Dado que o navegador aceita o PNG real em qualquer largura
+    Quando toco em "Compartilhar com…"
+    Então o menu do aparelho recebe somente o arquivo que vi na prévia
+    E cancelar não gera aviso nem download
+    E se o menu falhar posso tentar de novo ou salvar a imagem
 
-    Cenário: Compartilhar uma conclusão antiga
-      Dado que concluí Interestelar no mês passado
-      Quando abro a ficha de Interestelar
-      Então vejo o botão "Compartilhar nos stories"
+  Cenário: O aparelho não compartilha arquivos
+    Então posso usar "Copiar imagem" apenas quando há suporte a PNG
+    E "Salvar imagem" está disponível em qualquer aparelho com a prévia pronta
+    E o download só começa ao escolher essa ação
 
-    Esquema do Cenário: Só o concluído tem o Compartilhar
-      Dado que Interestelar está em "<status>"
-      Quando abro a ficha de Interestelar
-      Então o botão "Compartilhar nos stories" <aparece>
-
-      Exemplos:
-        | status       | aparece     |
-        | Quero        | não aparece |
-        | Em andamento | não aparece |
-        | Pausado      | não aparece |
-        | Abandonado   | não aparece |
-        | Concluído    | aparece     |
-
-    Cenário: Desmarcar a conclusão tira o Compartilhar
-      Dado que Interestelar está concluído
-      Quando desmarco a conclusão
-      Então o botão "Compartilhar nos stories" some da ficha
-
-  Regra: no celular, o card abre o menu de compartilhar; no computador, ele é baixado
-
-    Cenário: No celular
-      Dado que estou no celular, na ficha de Interestelar concluído
-      Quando toco em "Compartilhar nos stories"
-      Então o menu de compartilhar do aparelho abre com a imagem do card
-      E dali escolho o Instagram, ou outro app
-
-    Cenário: Desistir no menu do celular
-      Dado que abri o menu de compartilhar do aparelho
-      Quando fecho o menu sem escolher nada
-      Então continuo na ficha, sem nenhum aviso
-
-    Cenário: O celular que não compartilha imagens
-      Dado que estou num celular cujo navegador não compartilha imagens
-      Quando toco em "Compartilhar nos stories"
-      Então o card é baixado, como no computador
-
-    Cenário: No computador
-      Dado que estou no computador, na ficha de Interestelar concluído
-      Quando clico em "Baixar o card do story"
-      Então baixo "quest-log-interestelar.png"
-
-    Cenário: Enquanto o card é gerado
-      Quando toco em "Compartilhar nos stories"
-      Então o botão mostra "Gerando o card…" até a imagem chegar
-      E não aceita um segundo toque
-
-    Cenário: O card não foi gerado
-      Dado que o servidor não respondeu
-      Quando toco em "Compartilhar nos stories"
-      Então vejo "Não deu para gerar o card agora. Tente de novo."
-      E o botão volta a funcionar
-
-  Regra: o card mostra só a conclusão, sem a parte de jogo, porque quem vê o story não usa o app
-
-    Cenário: O card de um filme com capa e nota
-      Dado que concluí Interestelar com a nota 4,5
-      Quando gero o card
-      Então vejo uma imagem vertical de 1080 × 1920
-      E vejo, de cima para baixo, o logo do Quest Log, a capa, "Filme concluído" na cor dos filmes, "Interestelar" e 4 estrelas e meia
-      E não vejo XP, nível, conquista, nem o nome de quem compartilha
-
-    Esquema do Cenário: O selo de cada mídia
-      Dado que concluí um <midia>
-      Quando gero o card
-      Então vejo "<selo>" na cor <cor>
-
-      Exemplos:
-        | midia | selo             | cor        |
-        | filme | Filme concluído  | dos filmes |
-        | série | Série concluída  | das séries |
-        | jogo  | Jogo concluído   | dos jogos  |
-        | livro | Livro concluído  | dos livros |
-
-    Cenário: Sem capa
-      Dado que Interestelar não tem capa na fonte
-      Quando gero o card
-      Então vejo, no lugar da capa, um bloco na cor dos filmes com o desenho da claquete
-
-    Cenário: Sem nota
-      Dado que concluí Interestelar sem dar nota
-      Quando gero o card
-      Então o card não mostra estrelas
-      E o resto do card fica igual
-
-    Esquema do Cenário: As estrelas da nota
-      Dado que concluí Interestelar com a nota <nota>
-      Quando gero o card
-      Então vejo <estrelas>
-
-      Exemplos:
-        | nota | estrelas                           |
-        | 0,5  | meia estrela e 4 apagadas          |
-        | 3    | 3 estrelas e 2 apagadas            |
-        | 4,5  | 4 estrelas e meia                  |
-        | 5    | 5 estrelas                         |
-
-    Cenário: Um título longo
-      Dado que concluí "Star Wars: Episódio V – O Império Contra-Ataca"
-      Quando gero o card
-      Então o título quebra em até 3 linhas, e o que passar termina em "…"
-
-  Regra: só eu gero o card dos meus itens
-
-    Cenário: O card do item de outra pessoa
-      Dado que Ana concluiu Interestelar
-      Quando peço o card de Interestelar de Ana
-      Então não recebo o card
-
-    Cenário: O card de um item que não está concluído
-      Dado que Interestelar está em andamento
-      Quando peço o card de Interestelar pelo endereço
-      Então não recebo o card
-
-  Regra: o botão é acessível
-
-    Cenário: O leitor de tela
-      Quando o leitor de tela passa pelo botão no celular
-      Então ele ouve "Compartilhar nos stories"
-      E, enquanto o card é gerado, ouve "Gerando o card…"
+  Cenário: A imagem falhou ou demorou
+    Quando não é possível preparar a imagem
+    Então vejo "Não foi possível preparar a imagem." e "Tentar novamente"
+    E uma resposta atrasada não substitui a prévia atual nem reabre o diálogo
+    E posso fechar com Escape e voltar ao botão de origem

@@ -74,7 +74,7 @@ export function ConcluirEAvaliar({ item, concluir, dar, rever }: Acoes & { item:
       </div>
       {daNota && <Comemoracao midia={item.midia} titulo="Primeira nota" conclusao={{ xp: daNota, nota: null }} daNota comBotaoDoSom={!conclusao} />}
       <VerDeNovo item={item} rever={rever} />
-      <CompartilharNosStories idNaFonte={item.id} titulo={item.titulo} />
+      <CompartilharNosStories key={item.id} idNaFonte={item.id} titulo={item.titulo} nota={item.nota} />
     </div>
   );
 }
