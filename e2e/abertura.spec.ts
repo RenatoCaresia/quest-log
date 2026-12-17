@@ -11,7 +11,11 @@ async function observarAbertura(page: Page, pular = false) {
       const efeito = iniciar.call(this, quadros, opcoes);
       if (this.id === "ql-abertura") {
         sessionStorage.setItem("teste:capas", String(Number(sessionStorage.getItem("teste:capas")) + 1));
+        const comecou = performance.now();
+        const guardarADuracao = () => sessionStorage.setItem("teste:duracao", String(Math.round(performance.now() - comecou)));
         efeito.addEventListener("finish", () => sessionStorage.setItem("teste:terminou", "sim"));
+        efeito.addEventListener("finish", guardarADuracao, { once: true });
+        efeito.addEventListener("cancel", guardarADuracao, { once: true });
         if (pular) {
           queueMicrotask(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
         }
@@ -19,6 +23,11 @@ async function observarAbertura(page: Page, pular = false) {
       return efeito;
     };
   }, pular);
+}
+
+/** Quanto a vinheta ficou na tela, em milissegundos; 0 enquanto ela não acaba. */
+function duracao(page: Page) {
+  return page.evaluate(() => Number(sessionStorage.getItem("teste:duracao")));
 }
 
 function aberturas(page: Page) {
@@ -30,7 +39,9 @@ test("a entrada pública termina sozinha e não se repete na mesma aba", async (
   await page.goto("/");
   const capa = page.locator("#ql-abertura");
   await expect(capa).toHaveCount(1);
-  await expect.poll(() => page.evaluate(() => sessionStorage.getItem("teste:terminou"))).toBe("sim");
+  // Num computador lento, o primeiro quadro atrasa e quem encerra é o limite de segurança, e não o fim
+  // da animação. Nos dois casos, a vinheta toca até a capa começar a sair (1786 ms), sem corte no meio.
+  await expect.poll(() => duracao(page)).toBeGreaterThanOrEqual(1786);
   await expect(capa).toBeHidden();
   await page.reload();
   await page.goto("/");
