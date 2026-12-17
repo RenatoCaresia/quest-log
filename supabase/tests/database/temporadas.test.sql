@@ -4,7 +4,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(4);
+select plan(15);
 
 insert into auth.users (id, email) values
   ('a0a0a0a0-0000-4000-8000-00000000000a', 'ana@teste.quest'),
@@ -90,6 +90,62 @@ select is(pg_temp.recomecar_e_mudar(mudancas::jsonb), esperado::text[], cenario)
     (4, '{"status": "concluido"}', '{O Último Farol}', 'concluir a série termina todas')
   ) as casos (ordem, mudancas, esperado, cenario)
  order by ordem;
+
+select is(
+  (select obras from public.descobertas where usuario_id = pg_temp.ana()),
+  '[{"id": "tmdb-serie-990000001", "midia": "serie", "titulo": "Ilha de Vidro", "temporada": 2},
+    {"id": "ol-OL990000004W", "midia": "livro", "titulo": "Vidro"},
+    {"id": "tmdb-filme-990000007", "midia": "filme", "titulo": "Céu de Vidro"}]'::jsonb,
+  'a descoberta diz qual temporada, e só da série');
+
+-- ---------- O que a gravação devolve ----------
+
+select pg_temp.recomecar();
+create temporary table resposta as select pg_temp.mudar('{"temporada": 2, "episodio": 8}') as r;
+select is((select (r ->> 'depois')::int - (r ->> 'antes')::int from resposta), 5000, 'o progresso devolve o XP da descoberta, e só ele');
+select is((select r #>> '{descobertas,0,nome}' from resposta), 'O Último Farol', 'e qual foi');
+
+-- ---------- Voltar e terminar de novo ----------
+
+select is(pg_temp.mudar('{"temporada": 2, "episodio": 7}') -> 'eventos', '[]', 'voltar um episódio não mexe no XP');
+select is(pg_temp.da_ana(), '{O Último Farol}', 'e a descoberta continua');
+select is(pg_temp.mudar('{"temporada": 2, "episodio": 8}') -> 'descobertas', '[]', 'terminar de novo não descobre outra vez');
+
+-- ---------- A última obra chega depois ----------
+
+create function pg_temp.sem_o_filme() returns void language sql as $$
+  select pg_temp.recomecar();
+  delete from public.itens_do_backlog where usuario_id = pg_temp.ana() and id_na_fonte = 'tmdb-filme-990000007';
+$$;
+create function pg_temp.concluir_o_filme() returns text[] language plpgsql as $$
+begin
+  insert into public.itens_do_backlog (usuario_id, id_na_fonte, midia, titulo, status)
+    values (pg_temp.ana(), 'tmdb-filme-990000007', 'filme', 'Céu de Vidro', 'concluido');
+  return pg_temp.da_ana();
+end;
+$$;
+
+select pg_temp.sem_o_filme();
+select pg_temp.mudar('{"temporada": 2, "episodio": 8}');
+select is(pg_temp.da_ana(), '{}', 'sem o filme, terminar a temporada ainda não descobre');
+select is(pg_temp.concluir_o_filme(), '{O Último Farol}', 'o filme chega depois e completa');
+
+select pg_temp.sem_o_filme();
+select pg_temp.mudar('{"temporada": 2, "episodio": 8}');
+select pg_temp.mudar('{"temporada": 2, "episodio": 7}');
+select is(pg_temp.concluir_o_filme(), '{}', 'quem voltou para T2 E7 não tem a temporada');
+
+select pg_temp.sem_o_filme();
+select pg_temp.mudar('{"temporada": 2, "episodio": 8}');
+select pg_temp.mudar('{"status": "abandonado"}');
+select is(pg_temp.concluir_o_filme(), '{O Último Farol}', 'abandonar a série depois não desfaz a temporada que terminou');
+
+-- ---------- Só de quem terminou ----------
+
+select pg_temp.sem_o_filme();
+insert into public.itens_do_backlog (usuario_id, id_na_fonte, midia, titulo, status, temporada, episodio, episodios_por_temporada)
+  values ('b0b0b0b0-0000-4000-8000-00000000000b', 'tmdb-serie-990000001', 'serie', 'Ilha de Vidro', 'em_andamento', 3, 6, '{10,8,6}');
+select is(pg_temp.concluir_o_filme(), '{}', 'a temporada que o Bruno terminou não conta para a Ana');
 
 select * from finish();
 rollback;
