@@ -17,7 +17,7 @@ import { ERRO_DE_EXCLUIR, ERRO_DE_TROCAR_EMAIL, ERRO_DE_TROCAR_SENHA, NAO_DEU_PA
 // Editar e excluir a conta (QL-12). Toda mudança pede a senha de agora, para um aparelho destravado
 // não bastar. Critérios em docs/features/ql-12-minha-conta.feature.
 
-export type RespostaDoEmail = { pedidaPara?: string; erroDoEmail?: string; erroDaSenha?: string; erro?: string };
+export type RespostaDoEmail = { pedida?: boolean; erroDoEmail?: string; erroDaSenha?: string; erro?: string };
 export type RespostaDaSenha = { trocada?: boolean; erroDaSenha?: string; erroDaSenhaNova?: string; erro?: string };
 export type RespostaDaExclusao = { erroDaSenha?: string; erro?: string };
 
@@ -52,12 +52,11 @@ export async function trocarEmail(novo: string, senha: string): Promise<Resposta
   if (!senhaPedida.cliente) return senhaPedida;
   await esquecer(senhaPedida.cliente);
 
-  const pedidaPara = novo.trim();
-  const resposta = await supabase.auth.updateUser({ email: pedidaPara }, { emailRedirectTo: await enderecoDeVolta("/auth/trocar-email") });
+  const resposta = await supabase.auth.updateUser({ email: novo.trim() }, { emailRedirectTo: await enderecoDeVolta("/auth/trocar-email") });
   switch (resultadoDaTroca(resposta)) {
     case "pedida":
       revalidatePath("/perfil/conta");
-      return { pedidaPara };
+      return { pedida: true };
     case "ja-tem-conta":
       return { erroDoEmail: "Esse e-mail já tem conta." };
     case "invalido":

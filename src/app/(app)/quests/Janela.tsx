@@ -3,9 +3,8 @@
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react";
 
 /**
- * A janela de criar uma quest ou uma meta (decidido em 15/12/2026) e a do detalhe de uma conquista
- * (QL-06): no celular, uma folha que sobe
- * do pé da tela; no computador, uma caixa no meio. O <dialog> nativo prende o foco, fecha com Esc e
+ * A janela de criar uma quest ou uma meta (decidido em 15/12/2026), a do detalhe de uma conquista
+ * (QL-06) e as da conta (QL-12): no celular, uma folha que sobe do pé da tela; no computador, uma caixa no meio. O <dialog> nativo prende o foco, fecha com Esc e
  * devolve o foco ao botão que a abriu; tocar fora dela também fecha. Quem a usa só a desenha
  * enquanto está aberta, para o formulário começar sempre do zero.
  */
@@ -13,6 +12,7 @@ export function Janela({
   ref: janela,
   titulo,
   topo,
+  comecarPeloTitulo = false,
   aoFechar,
   children,
 }: {
@@ -21,6 +21,8 @@ export function Janela({
   titulo: string;
   /** O que vem antes do título, como a estrela da conquista. */
   topo?: ReactNode;
+  /** O foco começa no título, e não no primeiro campo, quando há algo para ler antes de preencher. */
+  comecarPeloTitulo?: boolean;
   aoFechar: () => void;
   children: ReactNode;
 }) {
@@ -33,8 +35,9 @@ export function Janela({
     dialogo.showModal();
     // O navegador pararia na primeira opção de mídia, mesmo com outra marcada. Sem formulário, o foco
     // começa no título, e não no "Fechar", lá embaixo.
-    (dialogo.querySelector<HTMLElement>("input:checked") ?? dialogo.querySelector<HTMLElement>("input") ?? cabecalho.current)?.focus();
-  }, [janela]);
+    const campo = dialogo.querySelector<HTMLElement>("input:checked") ?? dialogo.querySelector<HTMLElement>("input");
+    (comecarPeloTitulo ? cabecalho.current : (campo ?? cabecalho.current))?.focus();
+  }, [janela, comecarPeloTitulo]);
 
   return (
     <dialog

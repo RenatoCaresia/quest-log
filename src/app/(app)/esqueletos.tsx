@@ -118,6 +118,23 @@ export function EsqueletoDoPerfil() {
   );
 }
 
+/** Minha conta: as quatro partes, cada uma com o título, o texto e o botão. */
+export function EsqueletoDaConta() {
+  return (
+    <Esqueleto className="partes-da-conta">
+      {vezes(4).map((parte) => (
+        <div key={parte} className="parte-da-conta">
+          <Bloco largura={120} altura={20} />
+          <div className="cartao-de-numero">
+            <Bloco largura="80%" altura={48} />
+            <Bloco largura={200} altura={48} />
+          </div>
+        </div>
+      ))}
+    </Esqueleto>
+  );
+}
+
 /** Uma grade de cartões, para a coleção do Perfil. */
 export function EsqueletoDeCartoes() {
   return (

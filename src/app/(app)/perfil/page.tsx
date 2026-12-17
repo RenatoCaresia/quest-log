@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Botao } from "@/components/Botao";
@@ -20,7 +21,8 @@ export const metadata: Metadata = { title: "Perfil · Quest Log" };
 
 /**
  * O Perfil (QL-08): de cima para baixo, o nível, as conquistas que a pessoa descobriu (QL-06), os
- * números de cada mídia, os de cada status e as páginas e os episódios. No celular, o Sair fica no fim.
+ * números de cada mídia, os de cada status, as páginas e os episódios e o caminho para a conta (QL-12).
+ * No celular, o Sair fica no fim.
  * Critérios em docs/features/ql-08-inicio-e-perfil.feature.
  */
 export default function PaginaPerfil() {
@@ -49,7 +51,12 @@ async function PerfilDeQuemEntrou() {
   const supabase = await criarClienteDoServidor();
   const fuso = await fusoDaConta(supabase);
   const relogio = { agora: new Date(), fuso };
-  const [xp, descobertas, numeros] = await Promise.all([xpTotal(supabase), descobertasDeQuemEntrou(supabase), numerosDeQuemEntrou(supabase, relogio)]);
+  const [xp, descobertas, numeros, { data: quem }] = await Promise.all([
+    xpTotal(supabase),
+    descobertasDeQuemEntrou(supabase),
+    numerosDeQuemEntrou(supabase, relogio),
+    supabase.auth.getClaims(),
+  ]);
   const [maisRecente] = colecaoNaTela(descobertas ?? [], relogio);
   return (
     <div className="chegou flex flex-col gap-10">
@@ -76,6 +83,18 @@ async function PerfilDeQuemEntrou() {
       ) : (
         <NumerosDoPerfil numeros={numeros} />
       )}
+      <section aria-labelledby="minha-conta" className="flex flex-col gap-4">
+        <h2 id="minha-conta" className="m-0 text-rotulo font-bold tracking-[3px] text-texto-2 uppercase">
+          Minha conta
+        </h2>
+        <Link href="/perfil/conta" className="abrir-a-conta">
+          <span className="flex min-w-0 flex-col gap-1">
+            <strong className="text-corpo [overflow-wrap:anywhere]">{String(quem?.claims.email ?? "E-mail e senha")}</strong>
+            <span className="text-item text-texto-2">Trocar o e-mail ou a senha, baixar os dados ou excluir a conta</span>
+          </span>
+          <Icone nome="avancar" className="shrink-0" />
+        </Link>
+      </section>
     </div>
   );
 }
