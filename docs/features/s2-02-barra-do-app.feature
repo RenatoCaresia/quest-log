@@ -93,13 +93,14 @@ Funcionalidade: Barra do app no celular e no computador
 
     Cenário: A linha fechada
       Dado que estou no Início, no celular
-      Então vejo em cima das fitas só uma linha curta, com uma lupa ao lado
+      Então vejo uma lupa de 21 px ao lado de uma linha azul-clara em cima das fitas
       E o campo de busca fica escondido
 
     Cenário: Tocar na linha mostra o campo
       Dado que estou no Início, no celular
       Quando toco na linha
       Então o campo "Buscar filme, série, jogo ou livro" aparece inteiro, em cima das fitas
+      E só há uma lupa, fora do campo
       E o teclado continua fechado até eu tocar no campo
       E continuo no Início
 
@@ -143,22 +144,18 @@ Funcionalidade: Barra do app no celular e no computador
     Cenário: Tocar no campo abre a Busca
       Dado que estou no Backlog, no celular, com o campo de busca aberto
       Quando toco no campo
-      Então a tela da Busca abre
+      Então a Busca abre e o mesmo campo vai para o topo antes da primeira letra
       E o teclado sobe, com o cursor no campo
-      E o que eu digitar busca como na Busca de hoje
+      E os resultados aparecem entre o campo e o teclado
+      E as fitas ficam escondidas enquanto o teclado está aberto
 
-    Cenário: Na Busca, o campo fica sempre aberto
+    Cenário: O campo fica no topo até sair da Busca
       Dado que estou na Busca, no celular
-      Então o campo de busca fica aberto, em cima das fitas
-      E tocar ou arrastar a linha não esconde o campo
-      E a página da Busca não tem outro campo de busca, só o título
-
-    Cenário: Com o teclado aberto, só o campo fica em cima dele
-      Dado que estou na Busca, no celular
-      Quando o teclado está aberto
-      Então só o campo de busca fica em cima do teclado
-      E as fitas se escondem
-      E as fitas voltam quando o teclado fecha
+      Quando confirmo a busca pelo teclado
+      Então o teclado fecha e as fitas voltam
+      E o campo continua no topo com o que digitei
+      E posso limpar o texto sem fechar a Busca
+      E a seta de voltar fecha a Busca e me devolve à tela de onde vim
 
     Cenário: Escolher uma fita esconde o campo
       Dado que estou no Backlog, no celular, com o campo de busca aberto
