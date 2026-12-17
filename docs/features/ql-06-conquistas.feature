@@ -321,7 +321,7 @@ Funcionalidade: Descobrir conquistas secretas
       Exemplos:
         | ação                                          |
         | concluo pelo botão da ficha                   |
-        | concluo pela lista de status                  |
+        | concluo pelas opções de status                |
         | concluo na pergunta do fim do progresso       |
         | dou a primeira nota                           |
         | termino uma temporada pelo progresso          |

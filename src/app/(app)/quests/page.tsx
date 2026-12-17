@@ -7,6 +7,7 @@ import { metasDeQuemEntrou, paginasLidasNosAnos } from "@/lib/quests/servidor-da
 import { questsNaTela } from "@/lib/quests/tela";
 import { metasNaTela } from "@/lib/quests/tela-das-metas";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
+import { EsqueletoDasQuests } from "../esqueletos";
 import { ListaDeQuests } from "./ListaDeQuests";
 import { MetasAnuais } from "./MetasAnuais";
 
@@ -20,11 +21,13 @@ export default function PaginaQuests() {
   return (
     <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-8">
       <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-1px] md:text-titulo">Quests e metas</h1>
-      <Suspense fallback={<p className="m-0 text-item text-texto-2">Rebobinando a fita…</p>}>
-        <SideQuestsDeQuemEntrou />
-      </Suspense>
-      <Suspense fallback={null}>
-        <MetasDeQuemEntrou />
+      <Suspense fallback={<EsqueletoDasQuests />}>
+        {/* As quests e as metas chegam juntas: separadas, as metas apareciam do nada e pulavam de
+            lugar quando as quests chegavam (documento de ajustes de UX, 17/12/2026). */}
+        <div className="chegou flex flex-col gap-8">
+          <SideQuestsDeQuemEntrou />
+          <MetasDeQuemEntrou />
+        </div>
       </Suspense>
     </div>
   );

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
+import { Bloco } from "@/components/Esqueleto";
 import { calcularNivel } from "@/domain/progressao/nivel";
 import { xpTotal } from "@/lib/progressao/servidor";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
@@ -57,7 +58,13 @@ export async function ChipDoPerfil() {
   );
 }
 
-/** O espaço do chip enquanto a sessão é lida, para a barra não pular. */
+/** O espaço do chip enquanto a sessão é lida, com a forma dele, para a barra não pular. */
 export function ChipDoPerfilCarregando() {
-  return <span aria-hidden="true" className="h-12 w-[164px] rounded-[10px] bg-superficie" />;
+  return (
+    <span aria-hidden="true" className="esqueleto flex h-12 w-[152px] items-center justify-end gap-3">
+      <Bloco largura={48} altura={32} />
+      <Bloco largura={40} altura={40} />
+      <Bloco largura={40} altura={40} className="rounded-full" />
+    </span>
+  );
 }

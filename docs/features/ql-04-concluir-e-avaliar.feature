@@ -106,7 +106,7 @@ Funcionalidade: Concluir e avaliar pela ficha
       Exemplos:
         | ação                                                       | título           |
         | concluo pelo botão "Marcar como assistido"                 | Filme concluído  |
-        | escolho "Concluído" na lista de status                     | Filme concluído  |
+        | escolho "Concluído" nas opções de status                   | Filme concluído  |
         | dou a primeira nota a um filme concluído outro dia         | Primeira nota    |
 
     Cenário: As estrelas tocam em todo toque

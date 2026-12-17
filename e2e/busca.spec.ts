@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { esperarGravar } from "./apoio/backlog";
+import { esperarGravar, esperarOEfeitoDaFita } from "./apoio/backlog";
 import { criarContaConfirmada } from "./apoio/conta";
 
 // A busca no navegador de verdade: docs/features/ql-02-busca.feature.
@@ -100,6 +100,7 @@ test("busca: no celular, a lista compacta, os filtros e o aviso", async ({ page 
 
   await test.step("sem problemas de acessibilidade", async () => {
     await esperarAsCapasEntrarem(page);
+    await esperarOEfeitoDaFita(page);
     const analise = await new AxeBuilder({ page }).analyze();
     expect(analise.violations).toEqual([]);
   });
@@ -174,6 +175,7 @@ test("busca: no computador, a página com a prévia, do campo à ficha e de volt
 
   await test.step("sem problemas de acessibilidade", async () => {
     await esperarAsCapasEntrarem(page);
+    await esperarOEfeitoDaFita(page);
     const analise = await new AxeBuilder({ page }).analyze();
     expect(analise.violations).toEqual([]);
   });
@@ -309,6 +311,7 @@ for (const [tela, tamanho] of [
 
     await test.step("o Backlog sem problemas de acessibilidade", async () => {
       await esperarAsCapasEntrarem(page);
+      await esperarOEfeitoDaFita(page);
       const analise = await new AxeBuilder({ page }).analyze();
       expect(analise.violations).toEqual([]);
     });

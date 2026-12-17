@@ -25,8 +25,9 @@ Funcionalidade: Gerenciar o backlog
 
     Esquema do Cenário: Mudar o status na página do item
       Dado um item com o status <de>
-      Quando abro a lista de status da página do item
-      Então <para> <aparece>
+      Quando abro a página do item
+      Então <para> <aparece> entre as opções de status, sem eu abrir nenhuma lista
+      E o status de agora aparece destacado na mesma fileira, com a marca de escolhido
 
       Exemplos: Permitidas (15)
         | de           | para         | aparece                            |
@@ -53,6 +54,19 @@ Funcionalidade: Gerenciar o backlog
         | Concluído  | Pausado    | não aparece |
         | Concluído  | Abandonado | não aparece |
         | Abandonado | Pausado    | não aparece |
+
+    # Documento de ajustes de UX, 17/12/2026, itens 2 e 3.
+    Cenário: A escolha responde na hora
+      Dado um livro em "Quero"
+      Quando toco em "Lendo"
+      Então "Lendo" fica destacado na hora, e a linha do status mostra "Lendo · salvando…"
+      E quando o banco grava, a linha mostra "Lendo · desde" e a data
+
+    Cenário: O banco não grava a escolha
+      Dado um livro em "Quero"
+      Quando toco em "Lendo" e o banco não responde
+      Então vejo "Não deu para mudar o status agora. Tente de novo."
+      E a linha e a fileira voltam para "Quero"
 
     Cenário: O banco recusa uma transição proibida, mesmo fora da tela
       Dado um item "Quero"

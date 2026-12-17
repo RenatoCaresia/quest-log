@@ -115,3 +115,8 @@ Funcionalidade: Ver o que está em alta quando abro a busca
       Dado que estou no computador, na página Busca com o "Em alta"
       Quando ando com o Tab pelos títulos de uma fileira
       Então a fileira rola sozinha para mostrar o título com o foco
+
+    Cenário: Adicionar com a capa cortada no alto da tela
+      Dado que a capa de um título aparece só em parte, no alto da tela
+      Quando clico em "Adicionar" com o mouse
+      Então o título entra no backlog, e a página não sai do lugar

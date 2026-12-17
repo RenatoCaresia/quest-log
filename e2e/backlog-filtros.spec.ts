@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { contaComDunaEHades, mudarStatusPara } from "./apoio/backlog";
+import { contaComDunaEHades, esperarOEfeitoDaFita, mudarStatusPara } from "./apoio/backlog";
 
 // Gerenciar o backlog, parte dos filtros (QL-04): docs/features/ql-04-backlog.feature, regra
 // "os filtros de mídia, status, favoritos e ano se combinam". No computador, o status fica em
@@ -81,6 +81,7 @@ test("backlog: os filtros de mídia, status, favoritos e ano se combinam e volta
   await test.step("com Só favoritos, a combinação não tem nenhum item", async () => {
     await page.getByRole("button", { name: "Só favoritos" }).click();
     await expect(page.getByText("Nada por aqui com esses filtros.")).toBeVisible();
+    await esperarOEfeitoDaFita(page);
     const axe = await new AxeBuilder({ page }).withTags(REGRAS).analyze();
     expect(axe.violations.map((violacao) => violacao.id)).toEqual([]);
   });
@@ -109,6 +110,7 @@ test("backlog: a folha Mostrar do celular abre, fecha com Esc e devolve o foco",
   await botao.click();
   const folha = page.getByRole("dialog", { name: "Mostrar" });
   await expect(folha).toBeVisible();
+  await esperarOEfeitoDaFita(page);
   const axe = await new AxeBuilder({ page }).withTags(REGRAS).analyze();
   expect(axe.violations.map((violacao) => violacao.id)).toEqual([]);
   await page.keyboard.press("Escape");

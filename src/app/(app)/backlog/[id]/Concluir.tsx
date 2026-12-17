@@ -84,12 +84,13 @@ export function Concluir({ item, concluir = mudarStatusDoItem }: { item: Pick<It
   const [perguntando, setPerguntando] = useState(false);
   const [erro, setErro] = useState("");
   const [concluindo, iniciar] = useTransition();
-  const { mostrarConclusao } = useXpDaFicha();
+  const { anunciarDestino, mostrarConclusao } = useXpDaFicha();
   const botao = useRef<HTMLButtonElement>(null);
 
   function confirmar() {
     setErro("");
     iniciar(async () => {
+      anunciarDestino("concluido");
       await gravarNaFicha(async () => {
         // Sem rede, a Server Action lança o erro em vez de responder: para a tela, é a mesma falha.
         const resposta = await concluir(item.id, "concluido").catch(() => ({ erro: ERRO_DE_CONCLUIR, xp: undefined }));

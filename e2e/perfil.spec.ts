@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { concluirPelaFicha, contaComOsItens, esperarGravar, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
+import { concluirPelaFicha, contaComOsItens, esperarGravar, esperarOEfeitoDaFita, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
 import { criarContaConfirmada } from "./apoio/conta";
 
 // Os números do Perfil (QL-08): docs/features/ql-08-inicio-e-perfil.feature.
@@ -20,6 +20,7 @@ const status = (page: Page) => numeros(page).getByRole("list").nth(1);
 const progresso = (page: Page, nome: string) => numeros(page).getByRole("listitem").filter({ hasText: nome });
 
 async function semViolacoes(page: Page) {
+  await esperarOEfeitoDaFita(page);
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   expect(violations.map((violacao) => violacao.id)).toEqual([]);
 }

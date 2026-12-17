@@ -960,6 +960,11 @@ body {
     outline: none;
   }
 
+  /* Numa janela estreita, o exemplo termina em "…", em vez de ser cortado no meio. */
+  .campo-de-busca input:placeholder-shown {
+    text-overflow: ellipsis;
+  }
+
   .campo-de-busca input::placeholder {
     color: var(--color-texto-2);
     opacity: 1;
@@ -1711,7 +1716,10 @@ body {
   }
 
   .opcao-de-status {
+    display: inline-flex;
     min-height: 44px;
+    align-items: center;
+    gap: var(--espaco-2);
     padding: 0 var(--espaco-4);
     border: 2px solid var(--color-borda-forte);
     border-radius: 10px;
@@ -1721,10 +1729,26 @@ body {
     font-size: var(--text-detalhe);
     font-weight: 700;
     cursor: pointer;
+    transition:
+      border-color 0.18s,
+      background-color 0.18s,
+      box-shadow 0.18s;
   }
 
-  .opcao-de-status:hover {
+  /* Passar o mouse não pode parecer escolher: a cor da mídia fica só no escolhido. No toque, o hover
+     ficaria grudado na última opção tocada. */
+  @media (hover: hover) {
+    .opcao-de-status:not([aria-pressed="true"], [aria-disabled="true"]):hover {
+      border-color: var(--color-creme);
+    }
+  }
+
+  /* O status de agora, com a mesma cara do filtro escolhido: a cor, a marca e o traço embaixo. */
+  .opcao-de-status[aria-pressed="true"] {
     border-color: var(--cor-da-midia);
+    background-color: color-mix(in srgb, var(--cor-da-midia) 14%, var(--color-superficie));
+    box-shadow: inset 0 -3px 0 var(--cor-da-midia);
+    cursor: default;
   }
 
   .opcao-de-status:focus-visible {
@@ -1732,9 +1756,30 @@ body {
     outline-offset: 2px;
   }
 
-  .opcao-de-status:disabled {
+  .opcao-de-status[aria-disabled="true"] {
     cursor: wait;
+  }
+
+  .opcao-de-status[aria-disabled="true"]:not([aria-pressed="true"]) {
     opacity: 0.6;
+  }
+
+  /* A linha "Lendo · desde 12 de novembro", em cima da fileira. */
+  .linha-do-status {
+    margin: 0;
+    font-size: var(--text-item);
+    font-weight: 700;
+  }
+
+  /* A resposta ao toque: a opção dá um pulinho, e a linha troca junto. */
+  @media (prefers-reduced-motion: no-preference) {
+    .opcao-de-status[data-escolhido] {
+      animation: capa-pulinho 0.3s ease-out;
+    }
+
+    .linha-do-status[data-mudou] {
+      animation: conteudo-chega 0.28s ease-out;
+    }
   }
 
   /* O aviso parado: o XP que saiu, na página do item (QL-05). */
@@ -2169,7 +2214,7 @@ body {
     .inicio-em-lista {
       display: grid;
       grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-      gap: var(--espaco-3) var(--espaco-4);
+      gap: var(--espaco-3) var(--espaco-6);
     }
 
     .inicio-andamento {
@@ -2231,7 +2276,8 @@ body {
   @media (width >= 64rem) {
     .inicio-em-lista {
       grid-template-columns: minmax(0, 1.56fr) minmax(0, 1fr);
-      column-gap: var(--espaco-6);
+      /* Com 24 px, o "Ver todas" das quests parecia do "Seu resumo", na mesma linha. */
+      column-gap: var(--espaco-8);
     }
   }
 
@@ -2242,8 +2288,8 @@ body {
     flex-direction: column;
   }
 
-  /* O título da seção e o link ao lado, na mesma altura nas duas colunas: assim o nível fica
-     alinhado ao primeiro card. */
+  /* O título da seção e o link ao lado, na mesma altura em todos os blocos: assim os cartões de uma
+     linha da grade começam juntos, nas duas colunas. */
   .cabecalho-do-inicio {
     display: flex;
     min-height: 44px;
@@ -2253,8 +2299,10 @@ body {
     margin-bottom: var(--espaco-1);
   }
 
-  /* O resumo não tem link no cabeçalho: ele pode ser mais baixo, e a lateral termina junto da lista. */
-  .inicio-resumo .cabecalho-do-inicio {
+  /* Na lateral, o resumo não tem um vizinho na mesma linha: sem link no cabeçalho, ele pode ser mais
+     baixo, e a lateral termina junto da lista. Embaixo do nível, ele fica na linha das quests, e o
+     cabeçalho tem a altura do delas. */
+  .inicio-em-lista[data-quests="lateral"] .inicio-resumo .cabecalho-do-inicio {
     min-height: 32px;
   }
 
@@ -2289,13 +2337,12 @@ body {
     }
   }
 
+  /* O título e o texto começam no alto, na mesma linha do título e do XP do nível, ao lado. */
   .convite-do-inicio {
     display: flex;
-    min-height: 212px;
     flex-direction: column;
     align-items: flex-start;
-    justify-content: center;
-    gap: var(--espaco-3);
+    gap: var(--espaco-1);
   }
 
   /* O link que cobre o card, a quest, o nível e o resumo: o desenho é só visual. */
@@ -2536,6 +2583,13 @@ body {
     .nivel-do-inicio {
       min-height: 148px;
       padding-block: var(--espaco-4);
+    }
+  }
+
+  @media (width >= 48rem) {
+    .inicio-em-lista:has(.convite-do-inicio) .nivel-do-inicio {
+      justify-content: flex-start;
+      padding-block: var(--espaco-6);
     }
   }
 
@@ -3302,6 +3356,14 @@ body {
     border-radius: 10px;
     background: transparent;
     cursor: pointer;
+  }
+
+  /* Na ficha, o coração tem a altura das letras do título, de 30 ou 36 px, e a borda do desenho, e
+     não a do alvo de toque, encosta na margem. */
+  .coracao-da-ficha {
+    width: 48px;
+    height: 48px;
+    margin: calc(-1 * var(--espaco-2)) calc(-1 * var(--espaco-3)) 0 0;
   }
 
   .coracao svg {
@@ -4959,13 +5021,6 @@ body {
     gap: var(--espaco-2);
   }
 
-  .resultados-carregando > span {
-    height: 88px;
-    border: 1px solid var(--color-borda);
-    border-radius: 14px;
-    background: var(--color-superficie);
-  }
-
   .tecla {
     display: inline-flex;
     min-width: 22px;
@@ -5287,6 +5342,50 @@ body {
     }
   }
 
+  /* ---------- O carregamento padrão (documento de ajustes de UX, 17/12/2026) ----------
+     Uma espera tem sempre a mesma cara: os blocos na forma do que vai chegar, respirando devagar, e
+     depois a entrada suave do conteúdo (.chegou). Os componentes estão em src/components/Esqueleto.tsx
+     e em src/app/(app)/esqueletos.tsx. */
+  .bloco-do-esqueleto {
+    display: block;
+    max-width: 100%;
+    border-radius: 8px;
+    /* Visível no fundo da página e dentro de um cartão. */
+    background-color: color-mix(in srgb, var(--color-texto-2) 18%, transparent);
+  }
+
+  .capa-do-esqueleto {
+    aspect-ratio: 2 / 3;
+  }
+
+  /* Os lugares guardam a medida dos cartões de verdade, sem as bordas coloridas. */
+  .esqueleto .cartao-da-quest {
+    border-color: var(--color-borda);
+  }
+
+  .esqueleto .item-do-esqueleto {
+    animation: none;
+  }
+
+  .fileira-do-esqueleto {
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Uma espera curta não mostra nada: os blocos só aparecem depois de 0,15 s. */
+    .esqueleto {
+      animation: esqueleto-aparece 0.2s ease-out 0.15s both;
+    }
+
+    .bloco-do-esqueleto {
+      animation: esqueleto-respira 0.9s ease-in-out infinite alternate;
+    }
+
+    .chegou {
+      animation: conteudo-chega 0.28s ease-out;
+    }
+  }
+
   /* ---------- O efeito de troca de tela ---------- */
   .faixa-de-tracking {
     position: fixed;
@@ -5402,6 +5501,25 @@ body {
   to {
     opacity: 1;
     translate: 0 0;
+  }
+}
+
+@keyframes esqueleto-aparece {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes esqueleto-respira {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@keyframes conteudo-chega {
+  from {
+    opacity: 0;
+    translate: 0 8px;
   }
 }
 

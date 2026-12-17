@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { listarBacklog } from "@/lib/backlog/servidor";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
+import { EsqueletoDoBacklog } from "../esqueletos";
 import { AvisoDaVolta } from "./AvisoDaVolta";
 import { BacklogFiltrado } from "./BacklogFiltrado";
 
@@ -16,7 +17,7 @@ export default function PaginaBacklog() {
       </h1>
       {/* "Matrix foi para Concluídos", uma vez só, na volta da ficha. */}
       <AvisoDaVolta />
-      <Suspense fallback={<p className="m-0 text-item text-texto-2">Rebobinando a fita…</p>}>
+      <Suspense fallback={<EsqueletoDoBacklog />}>
         <BacklogDeQuemEntrou />
       </Suspense>
     </div>
@@ -30,5 +31,9 @@ async function BacklogDeQuemEntrou() {
   if (itens === null) {
     return <p role="alert" className="aviso-da-busca m-0">Não deu para abrir o backlog agora. Recarregue a página.</p>;
   }
-  return <BacklogFiltrado itens={itens} />;
+  return (
+    <div className="chegou">
+      <BacklogFiltrado itens={itens} />
+    </div>
+  );
 }

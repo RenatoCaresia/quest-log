@@ -86,7 +86,7 @@ function ProgressoQueAparece({
   const [pergunta, setPergunta] = useState<Gravacao | null>(null);
   const [corrigindo, setCorrigindo] = useState(false);
   const [gravando, iniciar] = useTransition();
-  const { daTemporada, mostrarConclusao, mostrarTemporada } = useXpDaFicha();
+  const { anunciarDestino, daTemporada, mostrarConclusao, mostrarTemporada } = useXpDaFicha();
   const idDoTitulo = useId();
 
   // Os campos do livro guardam o que a pessoa digitou. Eles não voltam ao progresso do banco
@@ -132,6 +132,7 @@ function ProgressoQueAparece({
   function concluirNoFim({ novo, acao }: Gravacao) {
     setErro("");
     iniciar(async () => {
+      anunciarDestino("concluido");
       await gravarNaFicha(async () => {
         if (novo) mostrar(novo);
         const gravou = await acao();

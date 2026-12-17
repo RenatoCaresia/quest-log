@@ -1,0 +1,191 @@
+import { Bloco, Esqueleto } from "@/components/Esqueleto";
+
+// A forma de cada tela enquanto ela carrega, com as mesmas classes da tela pronta: assim nada pula
+// de lugar quando o conteúdo chega. Uma tela nova ganha o seu esqueleto aqui.
+
+const vezes = (quantas: number) => Array.from({ length: quantas }, (_, i) => i);
+
+/** O Início sem quase nada em andamento, que é o arranjo mais curto: dois blocos em cada coluna. */
+export function EsqueletoDoInicio() {
+  const blocos = [
+    { lugar: "inicio-andamento", conteudo: <><Bloco largura="45%" altura={20} /><Bloco largura="80%" altura={16} /><Bloco largura={200} altura={48} /></> },
+    { lugar: "inicio-quests", conteudo: <><Bloco largura="45%" altura={20} /><Bloco altura={8} /><Bloco largura="60%" altura={32} /></> },
+    { lugar: "inicio-nivel", conteudo: <><ComOSelo /><Bloco altura={8} /><Bloco largura="50%" altura={16} /></> },
+    { lugar: "inicio-resumo", conteudo: <><Bloco largura="80%" altura={20} /><Bloco largura="80%" altura={20} /></> },
+  ];
+  return (
+    <Esqueleto className="inicio-em-lista">
+      {blocos.map(({ lugar, conteudo }) => (
+        <div key={lugar} className={lugar}>
+          <div className="secao-do-inicio">
+            <div className="cabecalho-do-inicio">
+              <Bloco largura={140} altura={20} />
+            </div>
+            <div className="cartao-do-inicio flex flex-col gap-4">{conteudo}</div>
+          </div>
+        </div>
+      ))}
+    </Esqueleto>
+  );
+}
+
+/** O quadrado do nível, com o nome e o XP ao lado. */
+function ComOSelo() {
+  return (
+    <div className="flex items-center gap-4">
+      <Bloco largura={48} altura={48} />
+      <div className="flex flex-1 flex-col gap-2">
+        <Bloco largura="60%" altura={20} />
+        <Bloco largura="30%" altura={16} />
+      </div>
+    </div>
+  );
+}
+
+/** O Backlog: a fileira de filtros e a lista, ou a grade de capas no computador. */
+export function EsqueletoDoBacklog() {
+  return (
+    <Esqueleto className="flex flex-col gap-4">
+      <Bloco altura={44} className="md:max-w-[560px]" />
+      <div className="lista-do-backlog">
+        {vezes(8).map((item) => (
+          <div key={item} className="item-do-backlog item-do-esqueleto">
+            <Bloco className="capa-do-esqueleto" />
+            <div className="item-do-backlog-texto">
+              <Bloco largura="60%" altura={12} />
+              <Bloco largura="90%" altura={16} />
+              <Bloco largura="50%" altura={12} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </Esqueleto>
+  );
+}
+
+/** Quests e metas: o título com o botão, o lugar das quests e os quatro lugares das metas do ano. */
+export function EsqueletoDasQuests() {
+  return (
+    <Esqueleto className="flex flex-col gap-8">
+      <div className="lista-de-quests">
+        <div className="flex items-center justify-between gap-4">
+          <Bloco largura="40%" altura={12} />
+          <Bloco largura={132} altura={48} />
+        </div>
+        <div className="cartao-da-quest">
+          <Bloco largura="40%" altura={20} />
+          <Bloco altura={8} />
+          <Bloco largura="60%" altura={16} />
+        </div>
+      </div>
+      <div className="flex flex-col gap-4">
+        <Bloco largura={200} altura={12} />
+        <div className="metas-do-ano">
+          {vezes(4).map((meta) => (
+            <div key={meta} className="cartao-da-quest">
+              <Bloco largura="70%" altura={24} />
+              <Bloco altura={8} />
+              <Bloco largura="80%" altura={16} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </Esqueleto>
+  );
+}
+
+/** O Perfil: o nível e os números das quatro mídias. */
+export function EsqueletoDoPerfil() {
+  return (
+    <Esqueleto className="flex flex-col gap-10">
+      <div className="nivel-no-inicio">
+        <ComOSelo />
+        <Bloco altura={8} />
+      </div>
+      <div className="flex flex-col gap-4">
+        <Bloco largura={120} altura={12} />
+        <div className="numeros-do-perfil">
+          {vezes(4).map((midia) => (
+            <div key={midia} className="cartao-de-numero">
+              <Bloco largura={64} altura={24} />
+              <Bloco largura="60%" altura={32} />
+              <Bloco largura="80%" altura={16} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </Esqueleto>
+  );
+}
+
+/** Uma grade de cartões, para a coleção do Perfil. */
+export function EsqueletoDeCartoes() {
+  return (
+    <Esqueleto className="flex flex-col gap-4">
+      <Bloco largura={200} altura={32} />
+      <div className="numeros-do-perfil">
+        {vezes(4).map((cartao) => (
+          <Bloco key={cartao} altura={140} />
+        ))}
+      </div>
+    </Esqueleto>
+  );
+}
+
+/** A ficha: a capa, com o título e os dados ao lado. */
+export function EsqueletoDaFicha() {
+  return (
+    <Esqueleto className="pagina-do-item">
+      <div className="pagina-do-item-capa">
+        <Bloco className="capa-do-esqueleto" />
+      </div>
+      <div className="pagina-do-item-topo">
+        <Bloco largura={56} altura={12} />
+        <Bloco largura="70%" altura={36} />
+        <Bloco largura="50%" altura={16} />
+        <Bloco largura="40%" altura={16} />
+      </div>
+      <div className="pagina-do-item-corpo">
+        <Bloco largura="45%" altura={16} />
+        <Bloco altura={44} className="md:max-w-[380px]" />
+      </div>
+    </Esqueleto>
+  );
+}
+
+/** Uma fileira do "Em alta", com as capas. */
+export function EsqueletoDoEmAlta() {
+  return (
+    <Esqueleto className="flex flex-col gap-6">
+      {vezes(2).map((fileira) => (
+        <div key={fileira} className="flex flex-col gap-3">
+          <Bloco largura={80} altura={12} />
+          <div className="fileira-em-alta fileira-do-esqueleto">
+            {vezes(8).map((card) => (
+              <div key={card} className="card-em-alta">
+                <Bloco className="capa-do-esqueleto" />
+                <Bloco largura="80%" altura={16} />
+                <Bloco altura={44} />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </Esqueleto>
+  );
+}
+
+/** O primeiro acesso: o convite, as três vagas e o campo da busca. */
+export function EsqueletoDoPrimeiroAcesso() {
+  return (
+    <Esqueleto className="mx-auto flex w-full max-w-[980px] flex-col gap-8">
+      <div className="flex flex-col gap-3">
+        <Bloco largura={140} altura={12} />
+        <Bloco largura="70%" altura={36} />
+        <Bloco largura="50%" altura={16} />
+      </div>
+      <Bloco altura={72} />
+      <Bloco altura={52} />
+    </Esqueleto>
+  );
+}

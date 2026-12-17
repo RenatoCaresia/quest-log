@@ -58,8 +58,7 @@ function FichaDaSerie({ xp, maisUm = async () => ({ xp }) }: { xp?: MudancaDeXp;
 const terminarATemporada = () => userEvent.click(screen.getByRole("button", { name: "Marcar T1 E3 como visto" }));
 
 async function pelaLista(opcao: string) {
-  await userEvent.click(screen.getByRole("button", { name: "Mudar status" }));
-  await userEvent.click(within(screen.getByRole("list", { name: "Mudar para" })).getByRole("button", { name: opcao }));
+  await userEvent.click(within(screen.getByRole("list", { name: "Status" })).getByRole("button", { name: opcao }));
 }
 
 async function peloBotao() {

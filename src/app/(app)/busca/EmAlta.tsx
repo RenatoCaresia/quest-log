@@ -4,6 +4,7 @@ import type { StatusDoItem } from "@/domain/backlog/status";
 import type { RespostaDoEmAlta } from "@/lib/busca/emAlta";
 import type { Midia, ResultadoDaBusca } from "@/lib/busca/resultado";
 import { blocosDoEmAlta, detalheDaCapa, nomeDaMidia, nomesDaFileira } from "@/lib/busca/tela";
+import { EsqueletoDoEmAlta } from "../esqueletos";
 import { CapaVhs } from "./CapaVhs";
 import { AcaoDaLinha } from "./LinhaDaFita";
 import { vibrarAoAdicionar } from "./ListaDeFitas";
@@ -31,21 +32,23 @@ export function EmAlta({ resposta, statusDe, aoAdicionar }: Props) {
         Em alta
       </h2>
       {resposta === null ? (
-        <p className="m-0 text-item text-texto-2">Rebobinando a fita…</p>
+        <EsqueletoDoEmAlta />
       ) : (
-        blocosDoEmAlta(resposta).map((bloco) =>
-          bloco.tipo === "aviso" ? (
-            <AvisoDaBusca key={bloco.texto} texto={bloco.texto} />
-          ) : (
-            <FileiraDoEmAlta
-              key={bloco.midia}
-              midia={bloco.midia}
-              resultados={bloco.resultados}
-              statusDe={statusDe}
-              aoAdicionar={aoAdicionar}
-            />
-          ),
-        )
+        <div className="chegou flex flex-col gap-6">
+          {blocosDoEmAlta(resposta).map((bloco) =>
+            bloco.tipo === "aviso" ? (
+              <AvisoDaBusca key={bloco.texto} texto={bloco.texto} />
+            ) : (
+              <FileiraDoEmAlta
+                key={bloco.midia}
+                midia={bloco.midia}
+                resultados={bloco.resultados}
+                statusDe={statusDe}
+                aoAdicionar={aoAdicionar}
+              />
+            ),
+          )}
+        </div>
       )}
     </section>
   );
@@ -63,8 +66,12 @@ function FileiraDoEmAlta({ midia, resultados, statusDe, aoAdicionar }: PropsDaFi
         aria-label={nomes.lista}
         className="fileira-em-alta"
         // O Chrome não rola até um card que já aparece em parte: o foco ficaria num botão
-        // quase todo escondido. Com o Tab, a fileira rola até o card inteiro.
-        onFocus={(evento) => evento.target.closest("li")?.scrollIntoView({ block: "nearest", inline: "nearest" })}
+        // quase todo escondido. Com o Tab, a fileira rola até o card inteiro. Com o mouse, não: a
+        // página andaria entre apertar e soltar o botão, e o navegador perderia o clique (17/12/2026).
+        onFocus={(evento) => {
+          if (!evento.target.matches(":focus-visible")) return;
+          evento.target.closest("li")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }}
       >
         {resultados.map((resultado) => (
           <CardDoEmAlta
