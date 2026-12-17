@@ -190,8 +190,9 @@ Cada sprint tem um arquivo em `docs/sprints/` (decidido em 15/12/2026, na retros
   - **A descoberta na ficha (etapa 4):** concluída em 16/12/2026 (#175). O status e a nota gravam por `mudar_item`, e a cena inteira, com a telinha, segue o relógio da música (`src/lib/conquistas/partitura.ts`). A migration dela fecha a leitura de `public.conquistas` e só entra na produção com a etapa 3 já publicada.
   - **Para testar a descoberta na prévia:** as conquistas inventadas de `supabase/exemplos/`, só no staging.
   - **O primeiro grupo do catálogo:** ligado na produção em 16/12/2026, pelo terminal do Renato. Os arquivos dele ficam fora deste repositório.
-  - **O "Assisti de novo" (etapa 5, primeira parte):** pronto em 16/12/2026. `ver_de_novo` registra a sessão de hoje, no máximo uma por dia de cada obra, e devolve o resultado da ação, como `mudar_item`.
-  - **A seguir:** as temporadas e, depois, os anos, as contagens, as sequências, os dias e os pares (etapa 5), o resto do catálogo, em privado, e o que a pessoa já tinha visto (etapa 7).
+  - **O "Assisti de novo" (etapa 5, primeira parte):** na produção desde 16/12/2026 (#176 e #182). `ver_de_novo` registra a sessão de hoje, no máximo uma por dia de cada obra, e devolve o resultado da ação, como `mudar_item`.
+  - **As temporadas (etapa 5, segunda parte):** prontas em 17/12/2026. O progresso grava por `mudar_item`, e terminar uma temporada pode descobrir. `temporadas_terminadas` guarda só a primeira vez de cada uma. O último episódio e a conclusão são duas gravações, que `juntarAsMudancas` soma numa cena só.
+  - **A seguir:** os anos, as contagens, as sequências, os dias e os pares (etapa 5), o resto do catálogo, em privado, e o que a pessoa já tinha visto (etapa 7).
 - **O livro com o título em português na busca** (decidido em 16/12/2026): a edição em português da Open Library dá o título, e o original aparece na prévia e na ficha. O Google Books (#121) fica para depois das conquistas. As decisões em `docs/backlog/QL-02.md`.
 - **Depois do MVP:** as ideias das issues #54 a #67, a #112 (escolher a edição de um livro) e a #121 (o Google Books).
 - **Pendências antigas:**
