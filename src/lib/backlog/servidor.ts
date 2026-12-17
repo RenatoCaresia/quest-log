@@ -161,19 +161,6 @@ export type CamposDoProgresso = {
   episodios_por_temporada?: readonly number[];
 };
 
-/** Grava o que mudou num item de quem entrou. Devolve se deu certo. */
-async function atualizar(
-  supabase: Cliente,
-  idNaFonte: string,
-  campos: { favorito: boolean } | CamposDoProgresso,
-  oQue: string,
-): Promise<boolean> {
-  const { data, error } = await supabase.from(TABELA).update(campos).eq("id_na_fonte", idNaFonte).select("id_na_fonte");
-  if (error) console.error(`[Backlog] não deu para mudar ${oQue}`, { codigo: error.code });
-  // Sem erro e sem linha: o item não é de quem pediu (o RLS não deixa nem achar).
-  return !error && (data ?? []).length === 1;
-}
-
 /**
  * Muda o status (QL-04). O banco confere a tabela de transições, grava desde quando e apaga a
  * nota ao desmarcar a conclusão. Ao começar, os números do progresso que vieram da fonte vão
@@ -190,10 +177,11 @@ export async function mudarStatus(
 
 /**
  * Grava o progresso (QL-10). O banco confere os limites, a mídia e o status, e grava junto
- * quanto o progresso avançou no ano. Devolve se deu certo.
+ * quanto o progresso avançou no ano. Devolve o XP, como `mudarStatus`: o progresso não dá XP, mas
+ * terminar uma temporada pode descobrir uma conquista (QL-06).
  */
-export async function registrarProgresso(supabase: Cliente, idNaFonte: string, campos: CamposDoProgresso): Promise<boolean> {
-  return atualizar(supabase, idNaFonte, campos, "o progresso");
+export async function registrarProgresso(supabase: Cliente, idNaFonte: string, campos: CamposDoProgresso): Promise<MudancaDeXp | null> {
+  return mudarItemMedindoOXp(supabase, idNaFonte, campos);
 }
 
 /** Dá ou troca a nota (QL-04). O banco aceita só de 1 a 10, e só em item concluído. Devolve o XP, como `mudarStatus`. */
@@ -211,5 +199,8 @@ export async function desfazerVerDeNovo(supabase: Cliente, idNaFonte: string, di
 
 /** Marca ou desmarca o favorito (QL-04), em qualquer status. */
 export async function marcarFavorito(supabase: Cliente, idNaFonte: string, favorito: boolean): Promise<boolean> {
-  return atualizar(supabase, idNaFonte, { favorito }, "o favorito");
+  const { data, error } = await supabase.from(TABELA).update({ favorito }).eq("id_na_fonte", idNaFonte).select("id_na_fonte");
+  if (error) console.error("[Backlog] não deu para mudar o favorito", { codigo: error.code });
+  // Sem erro e sem linha: o item não é de quem pediu (o RLS não deixa nem achar).
+  return !error && (data ?? []).length === 1;
 }

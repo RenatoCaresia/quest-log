@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Raridade } from "@/domain/conquistas/descobertas";
 import type { Descoberta } from "./servidor";
-import { colecaoNaTela, enderecoDaColecao, raridadeDoEndereco, resumoDaColecao, textoDaQuantidade } from "./tela";
+import { colecaoNaTela, enderecoDaColecao, raridadeDoEndereco, resumoDaColecao, textoDaQuantidade, tituloDaObra } from "./tela";
 
 // Critérios em docs/features/ql-06-conquistas.feature, regra "o Perfil guarda só o que eu descobri".
 // As conquistas e as obras são inventadas.
@@ -109,5 +109,16 @@ describe("a raridade no endereço", () => {
 
     // Assert
     expect(endereco).toBe(esperado);
+  });
+});
+
+// O cenário "O detalhe diz qual temporada" de docs/features/ql-06-conquistas.feature.
+describe("tituloDaObra", () => {
+  it.each([
+    ["ASerieInteira", { titulo: "Ilha de Vidro" }, "Ilha de Vidro"],
+    ["UmaTemporada", { titulo: "Ilha de Vidro", temporada: 2 }, "Ilha de Vidro · Temporada 2"],
+  ])("tituloDaObra_%s_%s", (_cenario, obra, esperado) => {
+    // Act e Assert
+    expect(tituloDaObra(obra)).toBe(esperado);
   });
 });

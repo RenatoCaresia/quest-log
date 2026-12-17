@@ -51,8 +51,12 @@ Cada etapa é um PR, menos a 1, que é só um protótipo, e a 6, que é privada.
    - **Na produção, a ordem importa:** a etapa 3 publicada, a migration desta etapa e só então o PR. O app de antes da etapa 3 ainda lê a tabela que esta migration fecha, e o desta etapa grava por `mudar_item`, que o motor criou.
    - Para testar na prévia, há conquistas inventadas em `supabase/exemplos/`, só para o staging, com outro arquivo que as apaga.
 5. **As outras regras,** um PR para cada parte:
-   - **O "Assisti de novo"** (pronto em 16/12/2026): na ficha do concluído, registra a sessão de hoje, no máximo uma por dia de cada obra, com "Desfazer". Não dá de novo o XP da obra nem conta para quests e metas, mas, no dia certo, descobre, com a mesma cena. Quem garante a sessão única é uma chave no banco, então dois toques ao mesmo tempo também dão uma só. A migration entra antes do PR, e o app de antes continua funcionando com ela.
-   - As temporadas, pelo progresso que o app já guarda.
+   - **O "Assisti de novo"** (na produção desde 16/12/2026, #176 e #182): na ficha do concluído, registra a sessão de hoje, no máximo uma por dia de cada obra, com "Desfazer". Não dá de novo o XP da obra nem conta para quests e metas, mas, no dia certo, descobre, com a mesma cena. Quem garante a sessão única é uma chave no banco, então dois toques ao mesmo tempo também dão uma só. A migration entra antes do PR, e o app de antes continua funcionando com ela.
+   - **As temporadas** (pronto em 17/12/2026), pelo progresso que o app já guarda. Terminar uma conta sem a série inteira, e a ficha comemora logo abaixo do progresso, só quando ela descobre alguma coisa.
+     - O progresso passa a gravar por `mudar_item`, como o status e a nota. O último episódio e a conclusão são duas gravações, e a ficha soma as duas numa cena só.
+     - `temporadas_terminadas` guarda a primeira vez que cada temporada terminou, com o dia no fuso da pessoa, para as conquistas de data. As que já estavam terminadas entram com a data do último progresso, sem descobrir nada nem dar XP.
+     - Terminar a temporada numa aba e concluir a outra metade da combinação noutra dá uma descoberta só. Conferido com duas conexões de verdade.
+     - A migration entra antes do PR, e o app de antes continua funcionando com ela.
    - Anos, contagens, sequências, janelas de dias, pares e franquias.
 6. **O catálogo, em privado:** o importador confere, liga cada obra ao id da fonte e faz um relatório por conquista. Ler, ligar, validar e ativar são passos separados. O primeiro grupo, o das regras que o motor já conhece, está ligado na produção desde 16/12/2026, depois do teste do Renato na prévia e de uma simulação em que ninguém ganhava XP. Os outros esperam a etapa 5.
 7. **O que a pessoa já tinha visto:** primeiro uma simulação, com o XP que cada conta ganharia; depois do OK do Renato, as descobertas e o aviso único no Início.

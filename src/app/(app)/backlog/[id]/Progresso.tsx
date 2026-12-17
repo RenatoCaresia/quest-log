@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useOptimistic, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useOptimistic, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { PAGINAS_NO_MAXIMO, paginaValida, totalValido } from "@/domain/progresso/livro";
 import { barraDoProgresso, chegouAoFim, progressoNoStatus, type ProgressoDoItem } from "@/domain/progresso/progresso";
 import {
@@ -21,7 +21,11 @@ import {
 import { gravarNaFicha } from "@/lib/backlog/gravacoes";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
 import { somarPaginas, textoDaBarra, textoDoAvanco, textoDoEpisodio, textoDoProgresso } from "@/lib/progresso/tela";
+import { juntarAsMudancas } from "@/lib/progressao/comemoracao";
+import type { MudancaDeXp } from "@/lib/progressao/servidor";
+import { liberarOSom } from "@/lib/som/som";
 import { useXpDaFicha } from "./AvisoDeXp";
+import { Comemoracao } from "./Comemoracao";
 import { PerguntaDeConcluir, rotuloDeConfirmar } from "./Concluir";
 import { EscolherEpisodio } from "./EscolherEpisodio";
 
@@ -46,7 +50,8 @@ type Props = Acoes & {
  * O progresso de um livro ou de uma série, na ficha do item (QL-10, versão B de 08/12/2026):
  * onde a pessoa parou, em destaque, e o próximo avanço a um toque. Muda só com o item em
  * andamento; pausado ou abandonado, só mostra onde parou; em Quero e em Concluído, não aparece.
- * Cada registro pode ser desfeito, e chegar ao fim pergunta antes de concluir. Não dá XP.
+ * Cada registro pode ser desfeito, e chegar ao fim pergunta antes de concluir. Não dá XP, mas
+ * terminar uma temporada pode descobrir uma conquista, e aí a ficha comemora aqui (QL-06).
  */
 export function Progresso({ item, status, ...acoes }: Props) {
   const modo = progressoNoStatus(item.status);
@@ -81,7 +86,7 @@ function ProgressoQueAparece({
   const [pergunta, setPergunta] = useState<Gravacao | null>(null);
   const [corrigindo, setCorrigindo] = useState(false);
   const [gravando, iniciar] = useTransition();
-  const { mostrarConclusao } = useXpDaFicha();
+  const { daTemporada, mostrarConclusao, mostrarTemporada } = useXpDaFicha();
   const idDoTitulo = useId();
 
   // Os campos do livro guardam o que a pessoa digitou. Eles não voltam ao progresso do banco
@@ -94,6 +99,8 @@ function ProgressoQueAparece({
     const antes = mostrado;
     setErro("");
     setPergunta(null);
+    // O navegador só libera o som dentro de um toque; a descoberta, se houver, vem com a resposta.
+    if (item.midia === "serie") liberarOSom();
     iniciar(async () => {
       await gravarNaFicha(async () => {
         if (novo) mostrar(novo);
@@ -104,6 +111,7 @@ function ProgressoQueAparece({
         }
         setRegistro({ aviso, antes });
         if (daCorrecao) setCorrigindo(false);
+        mostrarTemporada(resposta.xp);
         return true;
       });
     });
@@ -135,9 +143,11 @@ function ProgressoQueAparece({
         setPergunta(null);
         if (resposta.erro) {
           setErro(resposta.erro);
+          // O episódio ficou gravado, e o que ele descobriu também.
+          mostrarTemporada(gravou.xp);
           return false;
         }
-        mostrarConclusao(resposta.xp);
+        mostrarConclusao(juntarAsMudancas(gravou.xp, resposta.xp));
         return true;
       });
     });
@@ -329,8 +339,15 @@ function ProgressoQueAparece({
         )}
         {avisos}
       </section>
+      {daTemporada && <ComemoracaoDaTemporada key={daTemporada.depois} xp={daTemporada} />}
     </>
   );
+}
+
+/** A descoberta de uma temporada terminada: a série continua em andamento, e o XP é só o da conquista. */
+function ComemoracaoDaTemporada({ xp }: { xp: MudancaDeXp }) {
+  const conclusao = useMemo(() => ({ xp, nota: null }), [xp]);
+  return <Comemoracao midia="serie" titulo="Temporada terminada" conclusao={conclusao} />;
 }
 
 /** A pergunta do fim: "T2 E8 é o último episódio. Terminou?" ou "Página 352 é a última. Terminou?" */
