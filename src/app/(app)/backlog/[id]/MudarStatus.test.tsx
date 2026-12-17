@@ -317,3 +317,38 @@ describe("MudarStatus, o XP da mudança", () => {
     expect(screen.queryByText(/XP/)).not.toBeInTheDocument();
   });
 });
+
+// Documento de ajustes de UX, 17/12/2026: a ação responde na hora em todos os lugares que mostram o dado.
+describe("MudarStatus, enquanto outro botão da ficha conclui", () => {
+  it("concluir_PeloMarcarComoEEnquantoGrava_ALinhaEAFileiraJaMostramConcluido", async () => {
+    // Arrange: o servidor ainda não respondeu
+    const servidor = Promise.withResolvers<RespostaDaMudanca>();
+    const concluir = vi.fn(() => servidor.promise);
+    const mudar = vi.fn();
+    const item = { id: "igdb-113112", titulo: "Hades", status: "em_andamento" as const, midia: "jogo" as const, nota: null, statusDesde: "2026-12-05T13:00:00+00:00" };
+    render(
+      <AvisoDeXpDaPagina>
+        <LinhaDoStatus item={item} />
+        <ConcluirEAvaliar item={item} concluir={concluir} />
+        <MudarStatus item={item} mudar={mudar} />
+      </AvisoDeXpDaPagina>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Marcar como jogado" }));
+
+    // Act: confirma e, antes da resposta, toca na fileira
+    await userEvent.click(screen.getByRole("button", { name: "Confirmar +2.000 XP" }));
+    await userEvent.click(aFileira().getByRole("button", { name: "Desmarcar conclusão" }));
+
+    // Assert
+    expect(screen.getByText("Concluído · salvando…")).toBeInTheDocument();
+    expect(nomesNaFileira()).toEqual(["[Concluído]", "Desmarcar conclusão"]);
+    expect(mudar).not.toHaveBeenCalled();
+
+    // Act: o servidor recusa
+    servidor.resolve({ erro: "Não deu para mudar o status agora. Tente de novo." });
+
+    // Assert: tudo volta ao que está gravado
+    await screen.findByRole("alert");
+    await vi.waitFor(() => expect(screen.getByText("Jogando · desde 5 de dezembro")).toBeInTheDocument());
+  });
+});

@@ -51,6 +51,8 @@ export function MudarStatus({ item, questsDesfeitas = [], metaDesfeita = null, m
   const confirmacao = useRef<HTMLDialogElement>(null);
   const cancelar = useRef<HTMLButtonElement>(null);
   const atual = destino ?? item.status;
+  // A gravação pode ser daqui, do "Marcar como …" ou da pergunta do fim do progresso.
+  const gravando = mudando || destino !== null;
 
   // Com as opções sempre à vista, um toque já pode concluir: as notas da comemoração ficam prontas
   // quando a ficha abre, fora da linha principal.
@@ -96,11 +98,10 @@ export function MudarStatus({ item, questsDesfeitas = [], metaDesfeita = null, m
                 className="opcao-de-status"
                 aria-pressed={ehOAtual}
                 // Enquanto grava, o botão continua com o foco: um disabled o perderia.
-                aria-disabled={mudando || undefined}
+                aria-disabled={gravando || undefined}
                 data-escolhido={(ehOAtual && escolhido === status) || undefined}
-
                 onClick={() => {
-                  if (ehOAtual || mudando) return;
+                  if (ehOAtual || gravando) return;
                   // De Concluído, a única saída é desmarcar, que pergunta antes.
                   if (item.status === "concluido") perguntar();
                   else escolher(status);
