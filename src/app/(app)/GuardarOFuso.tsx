@@ -27,5 +27,6 @@ export function GuardarOFuso({ sairDaConta = irParaEntrar }: { sairDaConta?: () 
 }
 
 function irParaEntrar() {
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- o carregamento completo é de propósito.
   window.location.assign(`/entrar?proximo=${encodeURIComponent(window.location.pathname)}`);
 }

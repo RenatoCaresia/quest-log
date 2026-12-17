@@ -13,6 +13,7 @@ describe("problemaDoEmailNovo", () => {
     ["ana@email", "invalido"],
     ["ana nova@email.com", "invalido"],
     ["ana@nova@email.com", "invalido"],
+    ["ana.nova@email.com outra", "invalido"],
     ["ana@email.com", "e-o-atual"],
     [" Ana@Email.com ", "e-o-atual"],
     ["ana.nova@email.com", null],

@@ -8,5 +8,5 @@ export function problemaDoEmailNovo(novo: string, atual: string): ProblemaDoEmai
   const digitado = novo.trim();
   if (digitado === "") return "vazio";
   if (!FORMATO_DE_EMAIL.test(digitado)) return "invalido";
-  return digitado.toLowerCase() === atual.trim().toLowerCase() ? "e-o-atual" : null;
+  return digitado.toLowerCase() === atual.toLowerCase() ? "e-o-atual" : null;
 }
