@@ -308,6 +308,11 @@
         "recovery": {
           "subject": "Crie uma senha nova no Quest Log",
           "content_path": "./supabase/templates/recuperacao.html"
+        },
+        // Quest Log: a troca de e-mail (QL-12), um link para o novo e outro para o antigo.
+        "email_change": {
+          "subject": "Confirme a troca de e-mail no Quest Log",
+          "content_path": "./supabase/templates/troca-de-email.html"
         }
       },
 

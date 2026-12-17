@@ -7,7 +7,7 @@ import { headers } from "next/headers";
  * Para onde o link do e-mail volta: o mesmo endereço em que a pessoa está
  * (local, prévia ou produção), na rota que abre a sessão.
  */
-export async function enderecoDeVolta(rota: "/auth/confirmar" | "/auth/recuperar") {
+export async function enderecoDeVolta(rota: "/auth/confirmar" | "/auth/recuperar" | "/auth/trocar-email") {
   const cabecalhos = await headers();
   const origem = cabecalhos.get("origin") ?? `https://${cabecalhos.get("host")}`;
   return `${origem}${rota}`;
