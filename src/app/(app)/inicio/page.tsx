@@ -18,6 +18,7 @@ import { questsNaTela } from "@/lib/quests/tela";
 import { metasNaTela } from "@/lib/quests/tela-das-metas";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { AvisoDaVolta } from "../backlog/AvisoDaVolta";
+import { EsqueletoDoInicio } from "../esqueletos";
 import { EmAndamentoNoInicio } from "./EmAndamentoNoInicio";
 import { QuestsNoInicio } from "./QuestsNoInicio";
 import { ResumoNoInicio } from "./ResumoNoInicio";
@@ -32,7 +33,7 @@ export default function PaginaInicio() {
       {/* "Matrix foi para Concluídos", uma vez só, na volta da ficha: junto do "Nada em andamento",
           se era o último. */}
       <AvisoDaVolta />
-      <Suspense fallback={<p className="m-0 text-item text-texto-2">Rebobinando a fita…</p>}>
+      <Suspense fallback={<EsqueletoDoInicio />}>
         <InicioDeQuemEntrou />
       </Suspense>
     </div>
@@ -79,7 +80,7 @@ async function InicioDeQuemEntrou() {
   const arranjo = arranjoDoInicio(emAndamento?.length ?? 0, naTela?.length ?? 0);
 
   return (
-    <div className="inicio-em-lista" data-quests={arranjo.quests} data-resumo-no-nivel={(arranjo.resumoNoNivel && resumo !== null) || undefined}>
+    <div className="inicio-em-lista chegou" data-quests={arranjo.quests} data-resumo-no-nivel={(arranjo.resumoNoNivel && resumo !== null) || undefined}>
       <div className="inicio-andamento">
         {emAndamento === null ? (
           <p role="alert" className="aviso-da-busca m-0">

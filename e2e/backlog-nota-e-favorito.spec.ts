@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { contaComDuna, desmarcarAConclusao, esperarGravar, mudarStatusPara } from "./apoio/backlog";
+import { contaComDuna, desmarcarAConclusao, esperarGravar, esperarOEfeitoDaFita, mudarStatusPara } from "./apoio/backlog";
 
 // Gerenciar o backlog, parte da nota e do favorito (QL-04): docs/features/ql-04-backlog.feature.
 
@@ -53,6 +53,7 @@ test("backlog: a nota só existe em item concluído, troca sem voltar a sem nota
     await esperarGravar(page, () => nota.getByRole("radio", { name: "4 estrelas e meia" }).check());
     await page.reload();
     await expect(nota.getByRole("radio", { name: "4 estrelas e meia" })).toBeChecked();
+    await esperarOEfeitoDaFita(page);
     const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     expect(axe.violations.map((violacao) => violacao.id)).toEqual([]);
     await page.goto("/backlog");

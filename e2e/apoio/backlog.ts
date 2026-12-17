@@ -89,15 +89,16 @@ export async function esperarOTitulo(page: Page) {
 }
 
 /**
- * Espera o efeito de fita da troca de tela e a comemoração de concluir acabarem antes de passar o
- * axe. Depois de uma troca, o "▶ PLAY" (EfeitoDeTroca) passa 0,6 s por cima da página, esmaecendo, e
- * o axe olharia as letras no meio do caminho; na comemoração, o nível novo cobre a tela.
+ * Espera o efeito de fita da troca de tela, a entrada do conteúdo e a comemoração de concluir
+ * acabarem antes de passar o axe. Depois de uma troca, o "▶ PLAY" (EfeitoDeTroca) passa 0,6 s por
+ * cima da página, esmaecendo, e o conteúdo que chegou aparece aos poucos (.chegou): o axe olharia as
+ * letras no meio do caminho; na comemoração, o nível novo cobre a tela.
  */
 export async function esperarOEfeitoDaFita(page: Page) {
   await page.waitForFunction(
     () =>
       !document.querySelector(".comemoracao[data-animando]") &&
-      [...document.querySelectorAll(".osd-play, .faixa-de-tracking")].every((efeito) => efeito.getAnimations().every((animacao) => animacao.playState === "finished")),
+      [...document.querySelectorAll(".osd-play, .faixa-de-tracking, .chegou")].every((efeito) => efeito.getAnimations().every((animacao) => animacao.playState === "finished")),
   );
 }
 

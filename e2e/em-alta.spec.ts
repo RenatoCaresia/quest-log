@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { esperarGravar } from "./apoio/backlog";
+import { esperarGravar, esperarOEfeitoDaFita } from "./apoio/backlog";
 import { criarContaConfirmada } from "./apoio/conta";
 
 // O que está em alta na busca vazia: docs/features/ql-11-em-alta.feature.
@@ -102,6 +102,7 @@ test("em alta: no celular, as fileiras na busca vazia, adicionar e buscar no lug
   });
 
   await test.step("o Em alta sem problemas de acessibilidade", async () => {
+    await esperarOEfeitoDaFita(page);
     const analise = await new AxeBuilder({ page }).analyze();
     expect(analise.violations).toEqual([]);
   });

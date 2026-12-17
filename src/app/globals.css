@@ -4967,13 +4967,6 @@ body {
     gap: var(--espaco-2);
   }
 
-  .resultados-carregando > span {
-    height: 88px;
-    border: 1px solid var(--color-borda);
-    border-radius: 14px;
-    background: var(--color-superficie);
-  }
-
   .tecla {
     display: inline-flex;
     min-width: 22px;
@@ -5295,6 +5288,49 @@ body {
     }
   }
 
+  /* ---------- O carregamento padrão (documento de ajustes de UX, 17/12/2026) ----------
+     Uma espera tem sempre a mesma cara: os blocos na forma do que vai chegar, respirando devagar, e
+     depois a entrada suave do conteúdo (.chegou). Os componentes estão em src/components/Esqueleto.tsx
+     e em src/app/(app)/esqueletos.tsx. */
+  .bloco-do-esqueleto {
+    display: block;
+    max-width: 100%;
+    border-radius: 8px;
+    background-color: var(--color-superficie-2);
+  }
+
+  .capa-do-esqueleto {
+    aspect-ratio: 2 / 3;
+  }
+
+  /* Os lugares guardam a medida dos cartões de verdade, sem as bordas coloridas. */
+  .esqueleto .cartao-da-quest {
+    border-color: var(--color-borda);
+  }
+
+  .esqueleto .item-do-esqueleto {
+    animation: none;
+  }
+
+  .fileira-do-esqueleto {
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Uma espera curta não mostra nada: os blocos só aparecem depois de 0,15 s. */
+    .esqueleto {
+      animation: esqueleto-aparece 0.2s ease-out 0.15s both;
+    }
+
+    .bloco-do-esqueleto {
+      animation: esqueleto-respira 0.9s ease-in-out infinite alternate;
+    }
+
+    .chegou {
+      animation: conteudo-chega 0.28s ease-out;
+    }
+  }
+
   /* ---------- O efeito de troca de tela ---------- */
   .faixa-de-tracking {
     position: fixed;
@@ -5410,6 +5446,25 @@ body {
   to {
     opacity: 1;
     translate: 0 0;
+  }
+}
+
+@keyframes esqueleto-aparece {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes esqueleto-respira {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@keyframes conteudo-chega {
+  from {
+    opacity: 0;
+    translate: 0 8px;
   }
 }
 

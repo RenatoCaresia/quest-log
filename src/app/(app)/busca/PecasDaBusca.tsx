@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { Bloco, Esqueleto } from "@/components/Esqueleto";
 import { Icone } from "@/components/Icone";
 import { IconeDaMidia } from "@/components/IconeDaMidia";
 import type { Midia } from "@/lib/busca/resultado";
@@ -121,15 +122,12 @@ export function FiltrosDaBusca({ contagem, foraDoAr, filtro, aoEscolher, unidade
 /** O lugar dos resultados enquanto a busca não responde: os do termo de antes já saíram. */
 export function ResultadosCarregando() {
   return (
-    <div className="flex flex-col gap-3">
-      <p className="m-0 text-item text-texto-2">Rebobinando a fita…</p>
-      <div aria-hidden="true" className="resultados-carregando">
-        <span />
-        <span />
-        <span />
-        <span />
-      </div>
-    </div>
+    <Esqueleto className="resultados-carregando">
+      <Bloco altura={88} />
+      <Bloco altura={88} />
+      <Bloco altura={88} />
+      <Bloco altura={88} />
+    </Esqueleto>
   );
 }
 

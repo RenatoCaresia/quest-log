@@ -7,6 +7,7 @@ import { fusoDaConta } from "@/lib/conta/servidor";
 import { descobertasDeQuemEntrou } from "@/lib/conquistas/servidor";
 import { colecaoNaTela } from "@/lib/conquistas/tela";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
+import { EsqueletoDeCartoes } from "../../esqueletos";
 import { Colecao } from "./Colecao";
 
 // O título da aba é o do Perfil: quem ainda não descobriu nada e abre este endereço não ganha uma pista.
@@ -19,7 +20,7 @@ export default function PaginaDaColecao() {
       <Link href="/perfil" className="voltar-ao-backlog">
         <span aria-hidden="true">←</span> Perfil
       </Link>
-      <Suspense fallback={<p className="m-0 text-item text-texto-2">Rebobinando a fita…</p>}>
+      <Suspense fallback={<EsqueletoDeCartoes />}>
         <ColecaoDeQuemEntrou />
       </Suspense>
     </div>
@@ -40,9 +41,9 @@ async function ColecaoDeQuemEntrou() {
   }
   if (descobertas.length === 0) redirect("/perfil");
   return (
-    <>
+    <div className="chegou flex flex-col gap-4">
       <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-1px] md:text-titulo">Conquistas</h1>
       <Colecao conquistas={colecaoNaTela(descobertas, { agora: new Date(), fuso })} />
-    </>
+    </div>
   );
 }

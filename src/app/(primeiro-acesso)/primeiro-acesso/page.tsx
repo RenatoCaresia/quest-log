@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { listarBacklog } from "@/lib/backlog/servidor";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
+import { EsqueletoDoPrimeiroAcesso } from "../../(app)/esqueletos";
 import { pularPrimeiroAcesso } from "./acoes";
 import { PrimeiroAcesso } from "./PrimeiroAcesso";
 
@@ -10,7 +11,7 @@ export const metadata: Metadata = { title: "Primeiro acesso · Quest Log" };
 
 export default function PaginaPrimeiroAcesso() {
   return (
-    <Suspense fallback={<p className="m-0 text-item text-texto-2">Rebobinando a fita…</p>}>
+    <Suspense fallback={<EsqueletoDoPrimeiroAcesso />}>
       <PrimeiroAcessoDeQuemEntrou />
     </Suspense>
   );

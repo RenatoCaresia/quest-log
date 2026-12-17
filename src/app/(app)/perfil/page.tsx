@@ -11,6 +11,7 @@ import { numerosDeQuemEntrou } from "@/lib/perfil/servidor";
 import { xpTotal } from "@/lib/progressao/servidor";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { sair } from "../acoes";
+import { EsqueletoDoPerfil } from "../esqueletos";
 import { NivelNoInicio } from "../inicio/NivelNoInicio";
 import { ConquistasNoPerfil } from "./ConquistasNoPerfil";
 import { NumerosDoPerfil } from "./NumerosDoPerfil";
@@ -28,7 +29,7 @@ export default function PaginaPerfil() {
       <div className="flex flex-col gap-4">
         <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-1px] md:text-titulo">Seu perfil</h1>
       </div>
-      <Suspense fallback={<p className="m-0 text-item text-texto-2">Rebobinando a fita…</p>}>
+      <Suspense fallback={<EsqueletoDoPerfil />}>
         <PerfilDeQuemEntrou />
       </Suspense>
       {/* No celular, o Sair fica aqui dentro (S2-02). No computador, ele está na barra de cima. */}
@@ -51,7 +52,7 @@ async function PerfilDeQuemEntrou() {
   const [xp, descobertas, numeros] = await Promise.all([xpTotal(supabase), descobertasDeQuemEntrou(supabase), numerosDeQuemEntrou(supabase, relogio)]);
   const [maisRecente] = colecaoNaTela(descobertas ?? [], relogio);
   return (
-    <>
+    <div className="chegou flex flex-col gap-10">
       {xp === null ? (
         <p role="alert" className="aviso-da-busca m-0">
           Não deu para abrir o seu nível agora. Recarregue a página.
@@ -75,6 +76,6 @@ async function PerfilDeQuemEntrou() {
       ) : (
         <NumerosDoPerfil numeros={numeros} />
       )}
-    </>
+    </div>
   );
 }

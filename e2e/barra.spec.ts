@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { criarContaConfirmada } from "./apoio/conta";
+import { esperarOEfeitoDaFita } from "./apoio/backlog";
 
 // A barra do app no navegador de verdade: docs/features/s2-02-barra-do-app.feature.
 const CELULAR = { width: 390, height: 844 };
@@ -173,6 +174,7 @@ test("barra: no computador, as teclas do deck travam, afundam e mudam com a larg
   await test.step("em 900 px, a barra passa no axe", async () => {
     await page.setViewportSize({ width: 900, height: 800 });
     await expect(page.getByRole("link", { name: /Seu perfil/ })).toBeVisible();
+    await esperarOEfeitoDaFita(page);
     const resultado = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
       .analyze();
@@ -390,6 +392,7 @@ test("barra: no celular, nenhuma página rola para o lado e o Início passa no a
   }
 
   await page.goto("/inicio");
+  await esperarOEfeitoDaFita(page);
   const resultado = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();

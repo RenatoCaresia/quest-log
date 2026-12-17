@@ -8,6 +8,7 @@ import { metaDesfeitaAoDesmarcar } from "@/lib/quests/servidor-das-metas";
 import { detalheDaCapa, linhaDoTituloOriginal } from "@/lib/busca/tela";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { CapaVhs } from "../../busca/CapaVhs";
+import { EsqueletoDaFicha } from "../../esqueletos";
 import { LembrarMudanca } from "../AvisoDaVolta";
 import { INFO_DAS_MIDIAS } from "../../busca/midias";
 import { Coracao } from "../Coracao";
@@ -38,7 +39,7 @@ export default function PaginaDoItem({ params }: PageProps<"/backlog/[id]">) {
       <Suspense fallback={<LinkDoBacklog />}>
         <VoltarAoBacklog />
       </Suspense>
-      <Suspense fallback={<p className="m-0 text-item text-texto-2">Rebobinando a fita…</p>}>
+      <Suspense fallback={<EsqueletoDaFicha />}>
         <ItemDeQuemEntrou params={params} />
       </Suspense>
     </div>
@@ -66,7 +67,7 @@ async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "pa
   const detalhe = detalheDaCapa(item);
   const original = linhaDoTituloOriginal(item);
   return (
-    <article className="pagina-do-item" style={{ "--cor-da-midia": info.cor } as CSSProperties}>
+    <article className="pagina-do-item chegou" style={{ "--cor-da-midia": info.cor } as CSSProperties}>
       {/* Mudou de status agora, por qualquer caminho: o Backlog ou o Início avisam na volta. */}
       <LembrarMudanca titulo={item.titulo} status={item.status} />
       <div className="pagina-do-item-capa">
