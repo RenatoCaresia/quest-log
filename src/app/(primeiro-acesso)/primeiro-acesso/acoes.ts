@@ -8,7 +8,7 @@ import { registrarErroDoSupabase } from "@/lib/supabase/registrar-erro";
 export type EstadoDoPular = { erro?: string };
 
 /** O "Agora não" (S2-01): marca a conta e leva ao Início, que não desvia mais para cá. */
-export async function pularPrimeiroAcesso(_anterior: EstadoDoPular): Promise<EstadoDoPular> {
+export async function pularPrimeiroAcesso(): Promise<EstadoDoPular> {
   const supabase = await criarClienteDoServidor();
   // O updateUser junta a chave aos dados que já existem; não apaga os outros.
   const { error } = await supabase.auth.updateUser({ data: { [CHAVE_DE_QUEM_PULOU]: true } });
