@@ -9,6 +9,7 @@ import {
   mudarStatusPara,
   type ItemDaBuscaFalsa,
 } from "./apoio/backlog";
+import { esperarResponder } from "./apoio/conta";
 
 // Concluir e avaliar pela ficha: docs/features/ql-04-concluir-e-avaliar.feature. A tarefa
 // principal: "Terminei um filme, quero dar nota 4,5 e encontrá-lo novamente na estante". A busca
@@ -47,6 +48,18 @@ async function interceptarAsGravacoes(page: Page, acao: "atrasar" | "derrubar" |
     if (acao === "atrasar e derrubar") return rota.abort("failed");
     return rota.fallback();
   });
+}
+
+/**
+ * Dá 4,5 com as gravações derrubadas. O check() lê a marca uma vez só, logo depois do clique, e pode
+ * cair no instante em que a falha volta: aqui, a conferência espera a tela assentar (17/12/2026).
+ */
+async function darQuatroEMeiaSemGravar(page: Page) {
+  await esperarResponder(page, ".dar-nota-radio");
+  const quatroEMeia = nota(page).getByRole("radio", { name: "4 estrelas e meia" });
+  await quatroEMeia.click();
+  await expect(nota(page).getByRole("button", { name: "Tentar novamente" })).toBeVisible();
+  await expect(quatroEMeia).toBeChecked();
 }
 
 /**
@@ -179,7 +192,7 @@ test("concluir: se a nota não grava, a conclusão fica, e Tentar novamente grav
 
   await test.step("sem conseguir gravar, a ficha avisa junto das estrelas", async () => {
     await interceptarAsGravacoes(page, "derrubar");
-    await nota(page).getByRole("radio", { name: "4 estrelas e meia" }).check();
+    await darQuatroEMeiaSemGravar(page);
     await expect(nota(page).getByText("Não deu para salvar a sua nota.")).toBeVisible();
     await expect(nota(page).getByRole("button", { name: "Tentar novamente" })).toBeVisible();
     await semViolacoes(page);
@@ -194,7 +207,7 @@ test("concluir: se a nota não grava, a conclusão fica, e Tentar novamente grav
 
   await test.step("Tentar novamente grava a mesma 4,5, com os 200 XP", async () => {
     await interceptarAsGravacoes(page, "derrubar");
-    await nota(page).getByRole("radio", { name: "4 estrelas e meia" }).check();
+    await darQuatroEMeiaSemGravar(page);
     await expect(nota(page).getByRole("button", { name: "Tentar novamente" })).toBeVisible();
     await page.unrouteAll({ behavior: "wait" });
     await esperarGravar(page, () => nota(page).getByRole("button", { name: "Tentar novamente" }).click());
