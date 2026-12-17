@@ -159,7 +159,8 @@ function Acoes({ imagem: { arquivo, url }, ambiente }: { imagem: Imagem; ambient
         setCopiado(true);
       }
     } catch (causa) {
-      if (causa instanceof Error && causa.name === "AbortError") return;
+      // Alguns navegadores entregam DOMException de outro contexto, sem herdar de Error.
+      if (causa && typeof causa === "object" && "name" in causa && causa.name === "AbortError") return;
       setErro(enviar ? "Não foi possível abrir o menu. Tente novamente." : "Não foi possível copiar a imagem.");
     } finally {
       setOcupado(false);
