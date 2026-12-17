@@ -7,7 +7,7 @@ import type { Midia } from "@/lib/busca/resultado";
 import { AvisoDeXpDaPagina } from "./AvisoDeXp";
 import { ConcluirEAvaliar } from "./Concluir";
 
-vi.mock("@/lib/backlog/acoes", () => ({ mudarStatusDoItem: vi.fn(), darNotaAoItem: vi.fn() }));
+vi.mock("@/lib/backlog/acoes", () => ({ mudarStatusDoItem: vi.fn(), darNotaAoItem: vi.fn(), verDeNovoOItem: vi.fn(), desfazerVerDeNovoDoItem: vi.fn() }));
 
 const ID = "tmdb-filme-603";
 

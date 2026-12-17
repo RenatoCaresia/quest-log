@@ -8,7 +8,7 @@ import { AvisoDeXpDaPagina } from "./AvisoDeXp";
 import { ConcluirEAvaliar } from "./Concluir";
 import { MudarStatus } from "./MudarStatus";
 
-vi.mock("@/lib/backlog/acoes", () => ({ darNotaAoItem: vi.fn(), mudarStatusDoItem: vi.fn() }));
+vi.mock("@/lib/backlog/acoes", () => ({ darNotaAoItem: vi.fn(), mudarStatusDoItem: vi.fn(), verDeNovoOItem: vi.fn(), desfazerVerDeNovoDoItem: vi.fn() }));
 vi.mock("./CompartilharNosStories", () => ({ CompartilharNosStories: () => null }));
 
 /** O MudarStatus de Duna, um livro, com o XP da página em volta. */

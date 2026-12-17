@@ -5,14 +5,15 @@
 --   npx supabase db query --remote=fibqzdsbnmxihfzvqhil --file supabase/exemplos/conquistas-de-teste.sql
 --
 -- Valem no dia em que o arquivo roda, no horário de São Paulo; noutro dia, rode de novo. O primeiro
--- item de cada mídia concluído nesse dia descobre:
+-- item de cada mídia concluído ou visto de novo nesse dia descobre:
 --   um filme: Dois Faróis (Incomum, 1.000 XP)
 --   um jogo:  Três Portas (Rara, 1.500 XP) e Luz Acesa (Incomum, 500 XP), duas de uma vez
 --   uma série: Maré Cheia (Épica, 2.500 XP)
 --   um livro: O Último Farol (Lendária, 5.000 XP)
 --
 -- Para testar outra vez na mesma conta, rode antes apagar-conquistas-de-teste.sql e conclua um item
--- que ainda não tinha sido concluído: desmarcar e concluir de novo não conta como outra vez.
+-- que ainda não tinha sido concluído: desmarcar e concluir de novo não conta como outra vez. Ou toque
+-- em "Assisti de novo" num item concluído noutro dia: cada obra tem uma sessão por dia.
 
 do $teste$
 declare

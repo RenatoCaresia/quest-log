@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, useTransition, type ReactNode } from "react";
 import { xpDeConcluir } from "@/domain/progressao/xp";
-import { darNotaAoItem, mudarStatusDoItem } from "@/lib/backlog/acoes";
+import { darNotaAoItem, mudarStatusDoItem, type verDeNovoOItem } from "@/lib/backlog/acoes";
 import { gravarNaFicha } from "@/lib/backlog/gravacoes";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
 import type { Midia } from "@/lib/busca/resultado";
@@ -12,6 +12,7 @@ import { BotaoDoSom } from "./BotaoDoSom";
 import { Comemoracao } from "./Comemoracao";
 import { CompartilharNosStories } from "./CompartilharNosStories";
 import { DarNota } from "./DarNota";
+import { VerDeNovo } from "./VerDeNovo";
 
 // O verbo de cada mídia (decidido em 08/12/2026, docs/features/ql-04-concluir-e-avaliar.feature).
 const PARTICIPIO: Record<Midia, string> = { filme: "assistido", serie: "assistida", livro: "lido", jogo: "jogado" };
@@ -49,17 +50,19 @@ type Acoes = {
   /** No app, as Server Actions; nos testes, de mentira. */
   concluir?: typeof mudarStatusDoItem;
   dar?: typeof darNotaAoItem;
+  rever?: typeof verDeNovoOItem;
 };
 
 /**
  * O fim do item na ficha (docs/features/ql-04-concluir-e-avaliar.feature): em andamento, o
- * "Marcar como …", que pergunta antes; concluído, a nota, opcional, e o card de story (QL-09). Logo
+ * "Marcar como …", que pergunta antes; concluído, a nota, opcional, o "Assisti de novo" (QL-06) e o
+ * card de story (QL-09). Logo
  * depois de concluir, a comemoração aparece no lugar do botão, acima da nota. A primeira nota dada
  * mais tarde tem a dela, logo abaixo, para as estrelas não saírem do lugar. É um componente só nos
  * dois status, para a conclusão de agora continuar na tela quando o item vira concluído.
  */
-export function ConcluirEAvaliar({ item, concluir, dar }: Acoes & { item: Pick<ItemDoBacklog, "id" | "midia" | "titulo" | "status" | "nota"> }) {
-  const { conclusao, daNota } = useXpDaFicha();
+export function ConcluirEAvaliar({ item, concluir, dar, rever }: Acoes & { item: Pick<ItemDoBacklog, "id" | "midia" | "titulo" | "status" | "nota"> }) {
+  const { conclusao, daNota, deNovo } = useXpDaFicha();
   if (item.status === "em_andamento") return <Concluir item={item} concluir={concluir} />;
   if (item.status !== "concluido") return null;
   return (
@@ -67,9 +70,10 @@ export function ConcluirEAvaliar({ item, concluir, dar }: Acoes & { item: Pick<I
       {conclusao && <Comemoracao midia={item.midia} titulo={textoDeConcluido(item.midia)} conclusao={conclusao} />}
       <div className="relative">
         <DarNota idNaFonte={item.id} nota={item.nota} dar={dar} />
-        {!conclusao && !daNota && <BotaoDoSom />}
+        {!conclusao && !daNota && !deNovo && <BotaoDoSom />}
       </div>
       {daNota && <Comemoracao midia={item.midia} titulo="Primeira nota" conclusao={{ xp: daNota, nota: null }} daNota comBotaoDoSom={!conclusao} />}
+      <VerDeNovo item={item} rever={rever} />
       <CompartilharNosStories idNaFonte={item.id} titulo={item.titulo} />
     </div>
   );

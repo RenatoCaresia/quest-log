@@ -9,13 +9,13 @@ import { paginaValida, totalValido } from "@/domain/progresso/livro";
 import type { ProgressoDoItem } from "@/domain/progresso/progresso";
 import { episodioValido, maisUmEpisodio } from "@/domain/progresso/serie";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
-import type { MudancaDeXp } from "@/lib/progressao/servidor";
+import { verDeNovoMedindoOXp, type MudancaDeXp, type SessaoDeHoje } from "@/lib/progressao/servidor";
 import { numerosDaFonte, type AmbienteDosNumeros, type NumerosDoProgresso } from "@/lib/progresso/numeros";
 import { camposParaVoltar, episodiosDaSerie, faltamOsNumeros, numerosQueCabem } from "@/lib/progresso/registrar";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import type { ResultadoDeAdicionar } from "./adicionar";
 import type { ItemDoBacklog } from "./lista";
-import { adicionar, buscarItem, darNota, marcarFavorito, mudarStatus, registrarProgresso, tirar } from "./servidor";
+import { adicionar, buscarItem, darNota, desfazerVerDeNovo, marcarFavorito, mudarStatus, registrarProgresso, tirar } from "./servidor";
 
 type Cliente = Awaited<ReturnType<typeof criarClienteDoServidor>>;
 
@@ -56,6 +56,25 @@ export async function darNotaAoItem(idNaFonte: string, nota: number): Promise<Re
   if (xp === null) return { erro: ERRO_DA_NOTA };
   revalidatePath("/backlog", "layout");
   return { xp };
+}
+
+/** O que a página do item recebe depois do "Assisti de novo": o erro, ou a sessão de hoje. */
+export type RespostaDeRever = { erro?: string; sessao?: SessaoDeHoje };
+
+/** "Assisti de novo" (QL-06): registra a sessão de hoje, no máximo uma por dia, e devolve o que ela descobriu. */
+export async function verDeNovoOItem(idNaFonte: string): Promise<RespostaDeRever> {
+  const sessao = await verDeNovoMedindoOXp(await criarClienteDoServidor(), idNaFonte);
+  if (sessao === null) return { erro: ERRO_DE_REVER };
+  revalidatePath("/backlog", "layout");
+  return { sessao };
+}
+
+/** O "Desfazer" do "Assisti de novo": tira a sessão daquele dia. Uma descoberta que ela deu fica. */
+export async function desfazerVerDeNovoDoItem(idNaFonte: string, dia: string): Promise<{ erro?: string }> {
+  const deu = await desfazerVerDeNovo(await criarClienteDoServidor(), idNaFonte, dia);
+  if (!deu) return { erro: ERRO_DE_DESFAZER };
+  revalidatePath("/backlog", "layout");
+  return {};
 }
 
 /** Marca ou desmarca o favorito, no card ou na página do item (QL-04). */
@@ -161,6 +180,7 @@ async function episodiosDoItem(supabase: Cliente, idNaFonte: string) {
 
 const ERRO_DE_STATUS = "Não deu para mudar o status agora. Tente de novo.";
 const ERRO_DA_NOTA = "Não deu para salvar a nota agora. Tente de novo.";
+const ERRO_DE_REVER = "Não deu para registrar agora. Tente de novo.";
 const ERRO_DO_FAVORITO = "Não deu para mudar o favorito agora. Tente de novo.";
 const ERRO_DA_PAGINA = "Não deu para salvar a página agora. Tente de novo.";
 const ERRO_DO_EPISODIO = "Não deu para salvar o episódio agora. Tente de novo.";

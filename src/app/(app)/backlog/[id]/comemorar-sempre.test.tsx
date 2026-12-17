@@ -9,14 +9,14 @@ import { AvisoDeXpDaPagina } from "./AvisoDeXp";
 import { ConcluirEAvaliar } from "./Concluir";
 import { MudarStatus } from "./MudarStatus";
 
-vi.mock("@/lib/backlog/acoes", () => ({ darNotaAoItem: vi.fn(), mudarStatusDoItem: vi.fn() }));
+vi.mock("@/lib/backlog/acoes", () => ({ darNotaAoItem: vi.fn(), mudarStatusDoItem: vi.fn(), verDeNovoOItem: vi.fn(), desfazerVerDeNovoDoItem: vi.fn() }));
 vi.mock("./CompartilharNosStories", () => ({ CompartilharNosStories: () => null }));
 vi.mock("@/lib/som/som", async (original) => {
   const som = await original<typeof import("@/lib/som/som")>();
   return { ...som, liberarOSom: vi.fn() };
 });
 
-/** A ficha de Matrix, com os três jeitos de mexer no item. O servidor, de mentira, dá o XP. */
+/** A ficha de Matrix, com os quatro jeitos de mexer no item. O servidor, de mentira, dá o XP. */
 function Ficha({ comeca, nota, xp }: { comeca: StatusDoItem; nota: number | null; xp: MudancaDeXp }) {
   const [status, setStatus] = useState(comeca);
   const item = { id: "tmdb-filme-603", midia: "filme" as const, titulo: "Matrix", status, nota };
@@ -26,7 +26,7 @@ function Ficha({ comeca, nota, xp }: { comeca: StatusDoItem; nota: number | null
   };
   return (
     <AvisoDeXpDaPagina>
-      <ConcluirEAvaliar item={item} concluir={mudar} dar={async () => ({ xp })} />
+      <ConcluirEAvaliar item={item} concluir={mudar} dar={async () => ({ xp })} rever={async () => ({ sessao: { nova: true, dia: "2026-08-12", xp } })} />
       <MudarStatus item={item} mudar={mudar} />
     </AvisoDeXpDaPagina>
   );
@@ -43,6 +43,7 @@ async function peloBotao() {
 }
 
 const darANota = () => userEvent.click(screen.getByRole("radio", { name: "4 estrelas e meia" }));
+const assistirDeNovo = () => userEvent.click(screen.getByRole("button", { name: "Assisti de novo" }));
 
 // A regra "ganhar XP comemora sempre" de docs/features/ql-04-concluir-e-avaliar.feature, pedida pelo
 // Renato em 16/12/2026. Cada jeito de ganhar XP na ficha é uma linha aqui.
@@ -79,12 +80,14 @@ describe("ganhar XP na ficha comemora sempre", () => {
 
   // Quem descobre é o servidor, e todos os jeitos de ganhar XP passam pela mesma cena (QL-06).
   it.each<[string, StatusDoItem, () => Promise<void>, string, MudancaDeXp, string]>([
-    ["ConcluirPeloBotao", "em_andamento", peloBotao, "Filme concluído", { antes: 800, depois: 2300 }, "500 do filme"],
-    ["ConcluirPelaListaDeQuero", "quero", () => pelaLista("Concluído"), "Filme concluído", { antes: 800, depois: 2300 }, "500 do filme"],
-    ["ConcluirPelaListaDePausado", "pausado", () => pelaLista("Concluído"), "Filme concluído", { antes: 800, depois: 2300 }, "500 do filme"],
-    ["ConcluirPelaListaDeAbandonado", "abandonado", () => pelaLista("Concluído"), "Filme concluído", { antes: 800, depois: 2300 }, "500 do filme"],
-    ["PrimeiraNotaDepois", "concluido", darANota, "Primeira nota", { antes: 800, depois: 2000 }, "200 da nota"],
-  ])("ficha_%sEDescobreUmaConquista_ATelinhaEAMusica", async (_cenario, comeca, agir, titulo, xp, parcela) => {
+    ["ConcluirPeloBotao", "em_andamento", peloBotao, "Filme concluído", { antes: 800, depois: 2300 }, "500 do filme e 1.000 da conquista."],
+    ["ConcluirPelaListaDeQuero", "quero", () => pelaLista("Concluído"), "Filme concluído", { antes: 800, depois: 2300 }, "500 do filme e 1.000 da conquista."],
+    ["ConcluirPelaListaDePausado", "pausado", () => pelaLista("Concluído"), "Filme concluído", { antes: 800, depois: 2300 }, "500 do filme e 1.000 da conquista."],
+    ["ConcluirPelaListaDeAbandonado", "abandonado", () => pelaLista("Concluído"), "Filme concluído", { antes: 800, depois: 2300 }, "500 do filme e 1.000 da conquista."],
+    ["PrimeiraNotaDepois", "concluido", darANota, "Primeira nota", { antes: 800, depois: 2000 }, "200 da nota e 1.000 da conquista."],
+    // Rever só dá o XP da conquista, que a telinha já mostra.
+    ["AssistirDeNovo", "concluido", assistirDeNovo, "Filme assistido de novo", { antes: 800, depois: 1800 }, "Incomum · +1.000 XP"],
+  ])("ficha_%sEDescobreUmaConquista_ATelinhaEAMusica", async (_cenario, comeca, agir, titulo, xp, conta) => {
     // Arrange
     const musica = vi.spyOn(audio.som, "musica");
     const obras = [{ midia: "filme" as const, titulo: "Farol de Zinco" }];
@@ -96,8 +99,9 @@ describe("ganhar XP na ficha comemora sempre", () => {
 
     // Assert: uma comemoração só, a telinha por cima dela, e a música no lugar dos sons soltos
     const telinha = await screen.findByRole("dialog", { name: "Conquista desbloqueada Dois Faróis" });
-    expect(telinha).toHaveTextContent(`${parcela} e 1.000 da conquista.`);
+    expect(telinha).toHaveTextContent(conta);
     expect(document.querySelectorAll(".comemoracao")).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "Som", hidden: true })).toHaveLength(1);
     expect(screen.getByRole("heading", { name: titulo })).toBeInTheDocument();
     await waitFor(() => expect(musica).toHaveBeenCalledTimes(1));
     expect(sons.carimbo).not.toHaveBeenCalled();
