@@ -69,6 +69,7 @@ async function medirAConta(page: Page, botao: "Entrar" | "Criar conta") {
 test.describe("conta: a tela de entrar e a de criar conta", () => {
   const TELAS = [
     { nome: "no iPhone, com as barras do Safari", width: 390, height: 664 },
+    { nome: "num iPhone SE", width: 375, height: 553 },
     { nome: "num Android estreito", width: 360, height: 640 },
     { nome: "no notebook", width: 1366, height: 650 },
     { nome: "num monitor", width: 1920, height: 950 },
