@@ -711,15 +711,15 @@ describe("Progresso, a conquista de uma temporada", () => {
   });
 
   it("progresso_OUltimoEpisodioDescobreEConclui_UmaCenaSo", async () => {
-    // Arrange: 5.000 da conquista e 2.500 da série
-    desenhar(serie({ temporada: 2, episodio: 7 }), "em_andamento", { progresso: DESCOBRIU, concluir: { xp: { antes: 5_800, depois: 8_300 } } });
+    // Arrange: 5.000 da conquista e 1.500 da série
+    desenhar(serie({ temporada: 2, episodio: 7 }), "em_andamento", { progresso: DESCOBRIU, concluir: { xp: { antes: 5_800, depois: 7_300 } } });
 
     // Act
     await userEvent.click(daSerie().getByRole("button", { name: "Marcar T2 E8 como visto" }));
     await userEvent.click(daSerie().getByRole("button", { name: /^Confirmar \+/ }));
 
     // Assert
-    expect(await screen.findByTestId("conclusao")).toHaveTextContent("+7.500 XP, O Último Farol");
+    expect(await screen.findByTestId("conclusao")).toHaveTextContent("+6.500 XP, O Último Farol");
     expect(document.querySelector(".comemoracao")).not.toBeInTheDocument();
   });
 

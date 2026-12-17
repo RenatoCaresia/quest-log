@@ -34,6 +34,14 @@ const RESPOSTAS = {
   "GET /openlibrary/trending/weekly.json": () => fixture("openlibrary/em-alta-semana.json"),
 };
 
+/**
+ * Uma série inventada pelos testes (o id começa com 99 e tem a hora da rodada): 3 temporadas, de 2,
+ * 2 e 1 episódios. Cada rodada tem a sua, para ligar uma conquista nela sem estragar outro teste.
+ */
+const SERIE_INVENTADA = /^\/tmdb\/tv\/99\d{10,}$/;
+const serieInventada = () =>
+  JSON.stringify({ seasons: [2, 2, 1].map((episode_count, i) => ({ season_number: i + 1, episode_count })), vote_average: 0, vote_count: 0 });
+
 /** A chave da resposta: o método e o caminho, com a obra e os campos na Open Library e o jogo no IGDB. */
 function chaveDoPedido(metodo, endereco, corpo) {
   if (endereco.pathname === "/openlibrary/search.json") {
@@ -53,7 +61,8 @@ createServer((pedido, resposta) => {
   let corpo = "";
   pedido.on("data", (parte) => (corpo += parte));
   pedido.on("end", () => {
-    const resultado = RESPOSTAS[chaveDoPedido(pedido.method, endereco, corpo)]?.();
+    const responder = SERIE_INVENTADA.test(endereco.pathname) ? serieInventada : RESPOSTAS[chaveDoPedido(pedido.method, endereco, corpo)];
+    const resultado = responder?.();
     if (resultado === undefined || typeof resultado === "number") {
       resposta.writeHead(resultado ?? 404).end();
       return;
