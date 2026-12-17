@@ -1,84 +1,120 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Ambiente } from "@/lib/story/compartilhar";
 import { CompartilharNosStories } from "./CompartilharNosStories";
 
-// O botão do card de story em docs/features/ql-09-compartilhar.feature.
-function ambiente(buscar: Ambiente["buscar"]): () => Ambiente {
-  return () => ({
-    celular: true,
-    navegador: { canShare: () => true, share: vi.fn(async () => {}) },
-    buscar,
-    baixar: vi.fn(),
-    esperarGravacoes: async () => true,
-  });
+function png() {
+  return new Response("png", { headers: { "Content-Type": "image/png" } });
 }
 
-/** Uma resposta que só chega quando o teste mandar. */
-function respostaSegurada() {
-  let soltar!: (resposta: Response) => void;
-  const buscar = vi.fn(() => new Promise<Response>((resolver) => (soltar = resolver)));
-  return { buscar, soltar: (resposta: Response) => act(async () => soltar(resposta)) };
+const item = { idNaFonte: "tmdb-filme-603", titulo: "Matrix", nota: 9 };
+const botao = (name: string) => screen.getByRole("button", { name, exact: true });
+
+function montar(opcoes: Partial<Ambiente> = {}) {
+  const ambiente: Ambiente = {
+    navegador: { canShare: () => true, share: vi.fn(async () => {}) },
+    buscar: vi.fn(async () => png()),
+    esperarGravacoes: async () => true,
+    ...opcoes,
+  };
+  const usuario = userEvent.setup();
+  const props = { ...item, ambiente: () => ambiente };
+  const tela = render(<CompartilharNosStories {...props} />);
+  const abrir = () => usuario.click(botao("Compartilhar"));
+  return { usuario, abrir, ambiente, mudarNota: () => tela.rerender(<CompartilharNosStories {...props} nota={7} />) };
 }
 
 describe("CompartilharNosStories", () => {
-  it("compartilharNosStories_Parado_OsDoisNomesUmParaCadaTela", () => {
+  beforeEach(() => {
+    class UrlDeTeste extends URL {
+      static createObjectURL = vi.fn(() => "blob:previa");
+      static revokeObjectURL = vi.fn();
+    }
+    vi.stubGlobal("URL", UrlDeTeste);
+  });
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  it("compartilharNosStories_Abrir_UmBotaoEOPngDaPreviaSoNoSegundoToque", async () => {
+    // Arrange
+    const { usuario, ambiente, abrir } = montar();
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    expect(ambiente.buscar).not.toHaveBeenCalled();
+
     // Act
-    render(<CompartilharNosStories idNaFonte="tmdb-filme-603" titulo="Matrix" />);
+    await abrir();
+    expect(await screen.findByRole("img")).toHaveAttribute("src", "blob:previa");
+    expect(screen.getByRole("link", { name: "Salvar imagem" })).toHaveAttribute("href", "blob:previa");
+    expect(ambiente.navegador.share).not.toHaveBeenCalled();
+    await usuario.click(botao("Compartilhar com…"));
 
     // Assert
-    const botao = screen.getByRole("button");
-    expect(botao.querySelector(".md\\:hidden")).toHaveTextContent("Compartilhar nos stories");
-    expect(botao.querySelector(".hidden.md\\:inline")).toHaveTextContent("Baixar o card do story");
+    const arquivo = vi.mocked(URL.createObjectURL).mock.calls[0][0];
+    expect(vi.mocked(ambiente.navegador.share!).mock.calls[0][0]?.files?.[0]).toBe(arquivo);
+    expect(ambiente.navegador.share).toHaveBeenCalledWith({ files: [arquivo] });
+    await usuario.click(botao("Fechar"));
+    await waitFor(() => expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:previa"));
   });
 
-  it("compartilharNosStories_Gerando_MostraEAvisaESegundoToqueNaoFazNada", async () => {
-    // Arrange
-    const usuario = userEvent.setup();
-    const { buscar, soltar } = respostaSegurada();
-    render(<CompartilharNosStories idNaFonte="tmdb-filme-603" titulo="Matrix" ambiente={ambiente(buscar)} />);
-
-    // Act
-    await usuario.click(screen.getByRole("button"));
-    await usuario.click(screen.getByRole("button"));
-
-    // Assert
-    const botao = screen.getByRole("button", { name: "Gerando o card…" });
-    expect(botao).toHaveAttribute("aria-disabled", "true");
-    expect(screen.getByRole("status")).toHaveTextContent("Gerando o card…");
-    expect(buscar).toHaveBeenCalledTimes(1);
-    await soltar(new Response("png", { status: 200 }));
-    expect(screen.getByRole("button")).not.toHaveAttribute("aria-disabled");
-    expect(screen.getByRole("status")).toHaveTextContent("");
+  it("compartilharNosStories_RespostaAtrasada_NaoSubstituiANotaNova", async () => {
+    let liberar!: (resposta: Response) => void;
+    const primeira = new Promise<Response>((resolve) => { liberar = resolve; });
+    const buscar = vi.fn(async () => png()).mockReturnValueOnce(primeira);
+    const { abrir, mudarNota } = montar({ buscar });
+    await abrir();
+    await waitFor(() => expect(buscar).toHaveBeenCalledOnce());
+    expect(screen.getByRole("status")).toHaveTextContent("Preparando imagem…");
+    mudarNota();
+    await screen.findByRole("img");
+    await act(async () => { liberar(png()); });
+    expect(URL.createObjectURL).toHaveBeenCalledTimes(1);
   });
 
-  it("compartilharNosStories_Falhou_AvisaEOBotaoVoltaAFuncionar", async () => {
-    // Arrange
-    const usuario = userEvent.setup();
-    const buscar = vi.fn(async () => new Response("", { status: 500 }));
-    render(<CompartilharNosStories idNaFonte="tmdb-filme-603" titulo="Matrix" ambiente={ambiente(buscar)} />);
-
-    // Act
-    await usuario.click(screen.getByRole("button"));
-
-    // Assert
-    expect(await screen.findByRole("alert")).toHaveTextContent("Não deu para gerar o card agora. Tente de novo.");
-    await usuario.click(screen.getByRole("button"));
-    expect(buscar).toHaveBeenCalledTimes(2);
-  });
-
-  it("compartilharNosStories_Compartilhou_SemAviso", async () => {
-    // Arrange
-    const usuario = userEvent.setup();
-    const buscar = vi.fn(async () => new Response("png", { status: 200 }));
-    render(<CompartilharNosStories idNaFonte="tmdb-filme-603" titulo="Matrix" ambiente={ambiente(buscar)} />);
-
-    // Act
-    await usuario.click(screen.getByRole("button"));
-
-    // Assert
-    expect(buscar).toHaveBeenCalledTimes(1);
+  it("compartilharNosStories_Cancelou_SilenciosoEFalhaRealPermiteTentarNovamente", async () => {
+    const share = vi.fn(async () => {}).mockRejectedValueOnce(new DOMException("cancelou", "AbortError")).mockRejectedValueOnce(new Error());
+    const { abrir, usuario } = montar({ navegador: { canShare: () => true, share } });
+    await abrir();
+    const enviar = await screen.findByRole("button", { name: "Compartilhar com…" });
+    await usuario.click(enviar);
     expect(screen.queryByRole("alert")).toBeNull();
+    await usuario.click(enviar);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível abrir o menu");
+    await usuario.click(enviar);
+    expect(share).toHaveBeenCalledTimes(3);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("compartilharNosStories_SemMenu_CopiaOArquivo", async () => {
+    const copiar = vi.fn(async () => {});
+    const { abrir, usuario } = montar({ navegador: {}, copiar });
+    await abrir();
+    await usuario.click(await screen.findByRole("button", { name: "Copiar imagem" }));
+    expect(copiar).toHaveBeenCalledWith(vi.mocked(URL.createObjectURL).mock.calls[0][0]);
+  });
+
+  it("compartilharNosStories_FalhaAoGerar_TentaDeNovoESoOfereceSalvarQuandoNecessario", async () => {
+    const buscar = vi.fn(async () => png()).mockResolvedValueOnce(new Response(null, { status: 500 }));
+    const { abrir, usuario } = montar({ buscar, navegador: {} });
+    await abrir();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível preparar a imagem.");
+    await usuario.click(botao("Tentar novamente"));
+    expect(await screen.findByRole("link", { name: "Salvar imagem" })).toHaveAttribute("download", "quest-log-matrix.png");
+    expect(screen.queryByRole("button", { name: /Copiar imagem|Compartilhar com/ })).toBeNull();
+  });
+
+  it("compartilharNosStories_FraseOpcional_LimpaEEsqueceAoFechar", async () => {
+    const { abrir, usuario, ambiente } = montar();
+    await abrir();
+    const campo = screen.getByRole("textbox", { name: "Frase (opcional)" });
+    expect(campo).toHaveAttribute("maxlength", "80");
+    await usuario.type(campo, "Gostei!");
+    await waitFor(() => expect(ambiente.buscar).toHaveBeenCalledWith("/api/story/tmdb-filme-603", expect.objectContaining({ method: "POST" })));
+    await usuario.click(botao("Limpar frase"));
+    expect(campo).toHaveValue("");
+    await usuario.type(campo, "Só agora");
+    await usuario.click(botao("Fechar"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await abrir();
+    expect(screen.getByRole("textbox")).toHaveValue("");
   });
 });
