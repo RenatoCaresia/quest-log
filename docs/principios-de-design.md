@@ -31,7 +31,7 @@ Diferenças claras entre os elementos, para destacar o que importa. O contraste 
 
 A distribuição do peso visual. Pode ser simétrico (estável, sério) ou assimétrico (mais dinâmico). Krusser observa que o centro óptico fica um pouco acima do centro geométrico e que uma composição com a parte de cima mais pesada parece estranha.
 
-- **Regra:** o Quest Log é assimétrico por padrão (barra, listas e grades encostadas à esquerda). O que fica centralizado sozinho na tela (prateleira vazia, carregando, comemoração) vai um pouco acima do meio, no centro óptico, e não no meio exato. O peso fica embaixo: capas e números grandes em cima de textos leves, nunca o contrário.
+- **Regra:** o Quest Log é assimétrico por padrão (barra, listas e grades encostadas à esquerda). O que fica centralizado sozinho na tela (prateleira vazia, comemoração) vai um pouco acima do meio, no centro óptico, e não no meio exato. O peso fica embaixo: capas e números grandes em cima de textos leves, nunca o contrário.
 - **Como conferir:** desfoque a tela (ou aperte os olhos) e veja se algum lado parece "cair".
 
 ### 4. Hierarquia
@@ -107,6 +107,66 @@ Todos os princípios juntos, para a tela parecer uma peça só. Na Bauhaus, "a f
 - **Regra:** a metáfora da locadora e do VHS é a mesma em todas as telas, e cada detalhe dela tem uma função (a tecla travada diz onde você está; a luz da capa responde ao toque). Enfeite sem função sai.
 - **Como conferir:** cada elemento novo responde a "para que serve isto?".
 
+## Regras de UX
+
+Desde 17/12/2026, toda mudança de interface também passa por estas regras. Elas vêm do documento de ajustes feito por uma pessoa especialista em UX, que revisou o app em produção. Os princípios acima dizem como organizar a tela; estas regras dizem como ela **se comporta**.
+
+### 1. Sem clique a mais
+
+- **Regra:** com até cinco opções, elas ficam à vista, com a de agora destacada. Um botão que só serve para mostrar as opções sai. Menu ou janela, só quando as opções não cabem, quando há campos para preencher ou quando a ação precisa de uma pergunta antes.
+- **Como conferir:** conte os toques até a ação mais comum da tela. Algum deles só abre caminho para o próximo?
+- **No app:** as opções de status na ficha (`MudarStatus.tsx`).
+
+### 2. Toda ação responde na hora
+
+- **Regra:** o toque muda a tela no mesmo instante, em todos os lugares que mostram aquele dado, e não só no botão. Enquanto o servidor grava, a tela diz "salvando…"; se ele recusar, tudo volta, com um aviso do que houve. A mesma ação tem a mesma resposta em todas as telas: o pulinho no que foi escolhido, a troca suave do texto e a vibração curta no celular. Uma borda que muda sozinha não é resposta.
+- **Como conferir:** com a rede lenta, toque e olhe a tela inteira. Algum lugar ainda mostra o valor velho? A ação parece feita?
+- **No app:** `LinhaDoStatus.tsx` e `MudarStatus.tsx`, com a classe `conteudo-chega` e a animação `capa-pulinho`.
+
+### 3. Um lugar marcado só
+
+- **Regra:** na navegação, a marca segue o endereço da página. Um toque pode acendê-la antes, enquanto a tela carrega, mas essa marca some quando o endereço muda. Nunca há duas opções marcadas.
+- **Como conferir:** chegue à tela por todos os caminhos: a barra, um cartão, o botão voltar e o endereço digitado.
+- **No app:** `Estante.tsx` e `BarraDeFitas.tsx`.
+
+### 4. Uma grade só por tela
+
+- **Regra:** blocos vizinhos começam na mesma linha. Toda seção tem o seu título, no mesmo estilo, inclusive quando está vazia: o estado vazio é o conteúdo da seção, e não o lugar dela. O link de uma seção ("Ver todas") fica dentro da coluna dela.
+- **Como conferir:** olhe a tela vazia, com um item e cheia. Os títulos e os cartões de uma linha começam juntos nos três casos?
+- **No app:** o Início, com `.cabecalho-do-inicio`.
+
+### 5. Um carregamento só
+
+- **Regra:** toda espera mostra o mesmo esqueleto, na forma do que vai chegar, e o conteúdo entra com a mesma transição. O lugar de cada coisa fica guardado: nada pula quando ela chega. As partes de uma mesma tela chegam juntas. Uma espera curta, de até 0,15 s, não mostra nada.
+- **Como conferir:** abra a tela com a rede lenta. Todo `<Suspense>` de uma tela nova usa um esqueleto de `src/app/(app)/esqueletos.tsx`; o teste `carregamento.test.ts` reprova um texto solto.
+- **No app:** `Esqueleto.tsx`, com a classe `chegou` no conteúdo.
+
+### 6. O ícone do tamanho do texto ao lado
+
+- **Regra:** um ícone que é um botão tem a altura das letras do texto ao lado dele, e o alvo de toque tem pelo menos 44 px. Ao lado de um título, ele é grande; num card, pequeno. Dentro de um rótulo, vale a medida da [Proporção](#7-proporção).
+- **Como conferir:** ponha o ícone e o texto lado a lado. Um parece encolhido perto do outro?
+- **No app:** o coração, com 38 px na ficha e 22 px no card (`Coracao.tsx`).
+
+### 7. A data diz o que é, e é da pessoa
+
+- **Regra:** o app não chama de data do acontecimento a data do clique. Quando a data é da pessoa (quando ela terminou um livro), a tela já vem com hoje preenchido e deixa trocar. Quando é do sistema, o texto diz isso ("Última atualização em…").
+- **Como conferir:** quem registra hoje algo de ontem consegue dizer a verdade?
+
+### 8. Um prazo se escolhe num calendário
+
+- **Regra:** quem escolhe um período vê as datas de verdade, com o intervalo destacado e a conta dos dias ao lado. O número de dias fica como atalho.
+- **Como conferir:** dá para escolher "até o fim das férias" sem fazer conta?
+
+### 9. O estado se escolhe na hora da ação
+
+- **Regra:** quando uma ação cria algo com um estado (adicionar um título), o toque simples usa o estado mais comum, e as outras opções ficam a um toque dali, sem passar por outra tela.
+- **Como conferir:** o segundo caso mais comum pede quantas telas?
+
+### 10. A conta é da pessoa
+
+- **Regra:** todo dado pessoal que o app guarda pode ser visto, corrigido e apagado por ela, dentro do app. Uma ação sem volta diz antes o que se perde, com as palavras da tela (backlog, quests, XP), e pede uma confirmação que não se dá sem querer.
+- **Como conferir:** um campo novo com dado pessoal já nasce com o lugar de editar e entra na exclusão da conta?
+
 ## Checklist de cada tela e de cada PR com mudança visual
 
 - [ ] Tudo encosta na margem invisível ou numa coluna do grid; texto alinhado à esquerda
@@ -119,6 +179,26 @@ Todos os princípios juntos, para a tela parecer uma peça só. Na Bauhaus, "a f
 - [ ] Alvos de toque com pelo menos 44 por 44 px
 - [ ] Animações curtas, com motivo, e respeitando o reduzir movimento
 - [ ] Nenhum estilo novo que já existe com outro nome
+- [ ] Ícone-botão com a altura do texto ao lado
+
+E, pelas [regras de UX](#regras-de-ux):
+
+- [ ] Nenhum clique só para mostrar poucas opções; a de agora aparece destacada
+- [ ] A ação responde na hora em todos os lugares que mostram o dado, e volta com um aviso se o servidor recusar
+- [ ] Um lugar só marcado na navegação, por qualquer caminho
+- [ ] Blocos vizinhos começam na mesma linha, com título em toda seção, também vazia
+- [ ] O esqueleto padrão enquanto carrega, e nada pula quando o conteúdo chega
+- [ ] Datas e prazos dizem o que são e podem ser corrigidos
+- [ ] Ação sem volta com confirmação que diz o que se perde
+
+## Onde o app ainda não segue as regras de UX (17/12/2026)
+
+Quatro itens do documento de ajustes mexem em regra do jogo, em dados ou no banco. Eles esperam as decisões do Renato e o Gherkin, antes do código:
+
+- **A data do status** (regra 7): hoje ela é a do clique.
+- **O prazo da nova quest** (regra 8): hoje se escolhe só o número de dias.
+- **Escolher o status ao adicionar** (regra 9): hoje tudo entra como Quero.
+- **Editar e excluir a conta** (regra 10), com prioridade alta, por causa da LGPD: hoje o Perfil não tem nenhum dos dois.
 
 ## Onde o app ainda não segue (04/12/2026)
 

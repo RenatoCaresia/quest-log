@@ -31,4 +31,12 @@ Para mudanças visuais, conforme o checklist de [`docs/principios-de-design.md`]
 - [ ] Contraste AA, cor nunca sozinha, alvos de toque de 44 px
 - [ ] Animações curtas, com motivo, e respeitando o reduzir movimento
 
+E as [regras de UX](../docs/principios-de-design.md#regras-de-ux):
+
+- [ ] Sem clique a mais: poucas opções ficam à vista, com a de agora destacada
+- [ ] A ação responde na hora em todos os lugares que mostram o dado, e volta com um aviso se falhar
+- [ ] Blocos vizinhos na mesma linha, título em toda seção e um lugar só marcado na navegação
+- [ ] O esqueleto padrão enquanto carrega, sem nada pular de lugar
+- [ ] Datas e prazos claros e corrigíveis; ação sem volta com confirmação
+
 ## Prints ou vídeo

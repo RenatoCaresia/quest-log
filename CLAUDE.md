@@ -126,6 +126,7 @@ Cada sprint tem um arquivo em `docs/sprints/` (decidido em 15/12/2026, na retros
 
 - **Referências:** princípios em `docs/principios-de-design.md`, com o checklist no modelo de PR, e identidade visual em `docs/identidade-visual.md` (cores, fitas VHS, coração ametista, estrelas).
 - **Escalas:** espaço 4, 8, 12, 16, 24, 32, 40, 48 e 64 (`var(--espaco-N)` e as classes do Tailwind); texto pelos tokens `text-micro` a `text-display`.
+- **Regras de UX** (decidido em 17/12/2026): toda mudança de interface, nova ou de ajuste, segue as dez regras de `docs/principios-de-design.md`, "Regras de UX", e o PR responde ao checklist delas. Em resumo: sem clique a mais, resposta na hora em todos os lugares que mostram o dado, um lugar só marcado na navegação, uma grade só com título em toda seção, o esqueleto padrão em toda espera, ícone do tamanho do texto ao lado, datas honestas e corrigíveis, prazo em calendário, estado escolhido na hora da ação e conta que a pessoa edita e apaga. Uma tela existente que for mexida e ainda não seguir uma regra é corrigida no mesmo PR, se for pequeno; se não, vira um item no documento.
 - **Alvos de toque:** pelo menos 44 px.
 - **Acessibilidade:** a cor nunca vai sozinha, o foco é sempre visível, e o leitor de tela lê o mesmo que se vê.
 - **Wireframes:** no canvas de design (links em `docs/wireframes.md`).
@@ -196,6 +197,9 @@ Cada sprint tem um arquivo em `docs/sprints/` (decidido em 15/12/2026, na retros
 - **O livro com o título em português na busca** (decidido em 16/12/2026): a edição em português da Open Library dá o título, e o original aparece na prévia e na ficha. O Google Books (#121) fica para depois das conquistas. As decisões em `docs/backlog/QL-02.md`.
 - **Depois do MVP:** as ideias das issues #54 a #67, a #112 (escolher a edição de um livro) e a #121 (o Google Books).
 - **Ajustes de 17/12/2026, achados pelo Renato no iPhone:** "Entrar" e "Criar conta" não mudam mais de altura, e no celular o formulário vem antes da apresentação (`docs/backlog/QL-01.md`). Um título que recebe o foco por código não leva contorno no toque, porque o Safari o trata como foco do teclado.
+- **Os ajustes do documento de UX** (17/12/2026), dez itens de uma revisão especialista:
+  - **Feitos num PR só:** o coração maior na ficha, as opções de status à vista e com resposta na hora (`docs/backlog/QL-04.md`), o Início numa grade só (`docs/backlog/QL-08.md`), o carregamento padrão em todas as telas e a navegação com um lugar só marcado.
+  - **Esperando as decisões do Renato e o Gherkin:** a data do status editável, o calendário da nova quest, editar e excluir a conta (prioridade alta, pela LGPD) e escolher o status ao adicionar.
 - **Pendências antigas:**
   - a tarefa Encontrar da revisão integrada, que fecha a rodada da Busca e do Backlog;
   - os três mutantes sobreviventes nas regras, em `nivel.ts`, `metas.ts` e `side-quests.ts`;
