@@ -19,15 +19,19 @@ test("backlog: o card abre a página do item, e o status muda só pela tabela", 
     await expect(status(page, /^Quero · desde \d/)).toBeVisible();
   });
 
+  // As opções ficam à vista desde 17/12/2026, com o status de agora destacado entre elas.
+  const opcoes = page.getByRole("list", { name: "Status" }).getByRole("button");
+
   await test.step("de Quero: Lendo, Concluído e Abandonado, sem Pausado", async () => {
-    await page.getByRole("button", { name: "Mudar status" }).click();
-    await expect(page.getByRole("list", { name: "Mudar para" }).getByRole("button")).toHaveText(["Lendo", "Concluído", "Abandonado"]);
+    await expect(opcoes).toHaveText(["Quero", "Lendo", "Concluído", "Abandonado"]);
+    await expect(opcoes.and(page.locator("[aria-pressed=true]"))).toHaveText(["Quero"]);
     // O card acabou de abrir a ficha: o "▶ PLAY" ainda esmaecia, e o axe acusava o contraste dele.
     await esperarOEfeitoDaFita(page);
     const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     expect(axe.violations.map((violacao) => violacao.id)).toEqual([]);
-    await page.getByRole("list", { name: "Mudar para" }).getByRole("button", { name: "Lendo" }).click();
+    await mudarPara(page, "Lendo");
     await expect(status(page, /^Lendo · desde \d/)).toBeVisible();
+    await expect(opcoes.and(page.locator("[aria-pressed=true]"))).toHaveText(["Lendo"]);
   });
 
   await test.step("pausar um livro em andamento", async () => {
@@ -38,8 +42,7 @@ test("backlog: o card abre a página do item, e o status muda só pela tabela", 
   await test.step("concluir: depois, só dá para desmarcar", async () => {
     await mudarPara(page, "Concluído");
     await expect(status(page, /^Concluído · em \d/)).toBeVisible();
-    await page.getByRole("button", { name: "Mudar status" }).click();
-    await expect(page.getByRole("list", { name: "Mudar para" }).getByRole("button")).toHaveText(["Desmarcar conclusão"]);
+    await expect(opcoes).toHaveText(["Concluído", "Desmarcar conclusão"]);
     await page.getByRole("button", { name: "Desmarcar conclusão" }).click();
     // A pergunta com o XP que sai está em xp.spec.ts (QL-05).
     await page.getByRole("dialog", { name: "Desmarcar conclusão" }).getByRole("button", { name: "Desmarcar", exact: true }).click();

@@ -1,7 +1,8 @@
 "use client";
 
-import { useId, useRef, useState, useTransition } from "react";
-import { nomeDoStatus, rotuloDaMudanca, statusPossiveis } from "@/domain/backlog/status";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { Icone } from "@/components/Icone";
+import { nomeDoStatus, rotuloDaMudanca, STATUS, statusPossiveis, type StatusDoItem } from "@/domain/backlog/status";
 import { mudarStatusDoItem } from "@/lib/backlog/acoes";
 import { gravarNaFicha } from "@/lib/backlog/gravacoes";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
@@ -9,6 +10,7 @@ import { perguntaDeDesmarcar } from "@/lib/progressao/tela";
 import type { QuestCompletada } from "@/lib/quests/tela";
 import type { MetaCompletada } from "@/lib/quests/tela-das-metas";
 import { calcularAsNotas, liberarOSom } from "@/lib/som/som";
+import { vibrar } from "@/lib/vibrar";
 import { useXpDaFicha } from "./AvisoDeXp";
 
 type Props = {
@@ -21,41 +23,53 @@ type Props = {
   mudar?: typeof mudarStatusDoItem;
 };
 
+/** O status de agora e para onde ele pode ir, na ordem da tabela das regras do jogo. */
+function fileiraDeStatus(atual: StatusDoItem): StatusDoItem[] {
+  // Em andamento, concluir é pelo botão próprio, que pergunta antes (decidido em 08/12/2026).
+  const destinos = statusPossiveis(atual).filter((para) => !(atual === "em_andamento" && para === "concluido"));
+  // Concluído, a outra opção é desmarcar: ela vem depois.
+  if (atual === "concluido") return [atual, ...destinos];
+  return STATUS.filter((status) => status === atual || destinos.includes(status));
+}
+
 /**
- * A lista de status da página do item (QL-04): só as transições da tabela das regras do
- * jogo aparecem. Quem decide de verdade é o banco; a tela só não oferece o que ele recusaria.
- * Desmarcar a conclusão pede confirmação antes, com o XP que sai (QL-05). Se a mudança dá XP, a ficha
- * comemora como em qualquer outro caminho (decidido em 16/12/2026).
+ * A fileira de status da ficha (QL-04), sempre à vista, com o status de agora destacado: só as
+ * transições da tabela das regras do jogo aparecem. Antes, ela abria num botão "Mudar status", um
+ * toque a mais para quatro opções (documento de ajustes de UX, 17/12/2026). Quem decide de verdade é
+ * o banco; a tela só não oferece o que ele recusaria. A escolha aparece na hora, e volta se o banco
+ * recusar. Desmarcar a conclusão pede confirmação antes, com o XP que sai (QL-05). Se a mudança dá XP,
+ * a ficha comemora como em qualquer outro caminho (decidido em 16/12/2026).
  */
 export function MudarStatus({ item, questsDesfeitas = [], metaDesfeita = null, mudar = mudarStatusDoItem }: Props) {
-  const [aberta, setAberta] = useState(false);
+  const [escolhido, setEscolhido] = useState<StatusDoItem | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState("");
   const [mudando, iniciar] = useTransition();
-  const { mostrarConclusao, mostrarMudanca } = useXpDaFicha();
-  const idDaLista = useId();
+  const { destino, anunciarDestino, mostrarConclusao, mostrarMudanca } = useXpDaFicha();
   const idDoTitulo = useId();
   const idDaPergunta = useId();
-  const botao = useRef<HTMLButtonElement>(null);
   const confirmacao = useRef<HTMLDialogElement>(null);
   const cancelar = useRef<HTMLButtonElement>(null);
-  // Em andamento, concluir é pelo botão próprio, que pergunta antes (decidido em 08/12/2026).
-  const opcoes = statusPossiveis(item.status).filter((para) => !(item.status === "em_andamento" && para === "concluido"));
+  const atual = destino ?? item.status;
 
-  function escolher(para: (typeof item)["status"]) {
+  // Com as opções sempre à vista, um toque já pode concluir: as notas da comemoração ficam prontas
+  // quando a ficha abre, fora da linha principal.
+  useEffect(calcularAsNotas, []);
+
+  function escolher(para: StatusDoItem) {
     setErro(null);
+    setEscolhido(para);
+    vibrar(8);
     // O navegador só libera o som dentro de um toque; o XP vem depois, com a resposta.
     liberarOSom();
     iniciar(async () => {
+      anunciarDestino(para);
       await gravarNaFicha(async () => {
         const resposta = await mudar(item.id, para);
         if (resposta.erro) {
           setErro(resposta.erro);
           return false;
         }
-        setAberta(false);
-        // A opção escolhida sai da tela com a lista: o foco volta ao botão que a abriu.
-        botao.current?.focus();
         setAviso(`Status mudado para ${nomeDoStatus(para, item.midia)}.`);
         if (para === "concluido") mostrarConclusao(resposta.xp);
         else if (resposta.xp) mostrarMudanca(resposta.xp, { midia: item.midia, titulo: nomeDoStatus(para, item.midia) });
@@ -72,36 +86,33 @@ export function MudarStatus({ item, questsDesfeitas = [], metaDesfeita = null, m
 
   return (
     <div className="flex flex-col items-start gap-3">
-      <button
-        ref={botao}
-        type="button"
-        className="botao botao-secundario"
-        aria-expanded={aberta}
-        aria-controls={idDaLista}
-        onClick={() => {
-          calcularAsNotas();
-          setAberta((antes) => !antes);
-        }}
-      >
-        Mudar status
-      </button>
-      {aberta && (
-        <ul id={idDaLista} aria-label="Mudar para" className="opcoes-de-status">
-          {opcoes.map((para) => (
-            <li key={para}>
+      <ul aria-label="Status" className="opcoes-de-status">
+        {fileiraDeStatus(atual).map((status) => {
+          const ehOAtual = status === atual;
+          return (
+            <li key={status}>
               <button
                 type="button"
                 className="opcao-de-status"
-                disabled={mudando}
-                // De Concluído, a única saída é desmarcar, que pergunta antes.
-                onClick={() => (item.status === "concluido" ? perguntar() : escolher(para))}
+                aria-pressed={ehOAtual}
+                // Enquanto grava, o botão continua com o foco: um disabled o perderia.
+                aria-disabled={mudando || undefined}
+                data-escolhido={(ehOAtual && escolhido === status) || undefined}
+
+                onClick={() => {
+                  if (ehOAtual || mudando) return;
+                  // De Concluído, a única saída é desmarcar, que pergunta antes.
+                  if (item.status === "concluido") perguntar();
+                  else escolher(status);
+                }}
               >
-                {rotuloDaMudanca(item.status, para, item.midia)}
+                {ehOAtual && <Icone nome="certo" tamanho={16} />}
+                {ehOAtual ? nomeDoStatus(status, item.midia) : rotuloDaMudanca(atual, status, item.midia)}
               </button>
             </li>
-          ))}
-        </ul>
-      )}
+          );
+        })}
+      </ul>
       {erro && (
         <p role="alert" className="m-0 text-detalhe text-filme">
           {erro}

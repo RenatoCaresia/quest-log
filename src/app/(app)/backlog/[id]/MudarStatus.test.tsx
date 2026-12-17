@@ -6,6 +6,7 @@ import type { StatusDoItem } from "@/domain/backlog/status";
 import type { RespostaDaMudanca } from "@/lib/backlog/acoes";
 import { AvisoDeXpDaPagina } from "./AvisoDeXp";
 import { ConcluirEAvaliar } from "./Concluir";
+import { LinhaDoStatus } from "./LinhaDoStatus";
 import { MudarStatus } from "./MudarStatus";
 
 vi.mock("@/lib/backlog/acoes", () => ({ darNotaAoItem: vi.fn(), mudarStatusDoItem: vi.fn(), verDeNovoOItem: vi.fn(), desfazerVerDeNovoDoItem: vi.fn() }));
@@ -45,56 +46,59 @@ function desenharAFicha(resposta: RespostaDaMudanca) {
 
 /** Escolhe "Desmarcar conclusão" e devolve a pergunta que abriu. */
 async function pedirParaDesmarcar() {
-  const lista = await abrirALista();
+  const lista = aFileira();
   await userEvent.click(lista.getByRole("button", { name: "Desmarcar conclusão" }));
   return screen.getByRole("dialog", { name: "Desmarcar conclusão" });
 }
 
-async function abrirALista() {
-  await userEvent.click(screen.getByRole("button", { name: "Mudar status" }));
-  return within(screen.getByRole("list", { name: "Mudar para" }));
+/** As opções de status, sempre à vista na ficha. */
+function aFileira() {
+  return within(screen.getByRole("list", { name: "Status" }));
+}
+
+/** O nome das opções, com a de agora entre colchetes: "[Quero]", "Lendo"… */
+function nomesNaFileira() {
+  return aFileira()
+    .getAllByRole("button")
+    .map((opcao) => (opcao.getAttribute("aria-pressed") === "true" ? `[${opcao.textContent}]` : opcao.textContent));
 }
 
 // Critérios em docs/features/ql-04-backlog.feature ("Mudar o status na página do item").
 describe("MudarStatus", () => {
-  it("mudarStatus_Fechada_SoOBotao", () => {
+  // Uma linha por status, com as transições da tabela das regras do jogo. De Quero e de Abandonado não
+  // dá para pausar; em andamento, concluir é pelo botão "Marcar como lido", que pergunta antes.
+  it.each<[StatusDoItem, string[]]>([
+    ["quero", ["[Quero]", "Lendo", "Concluído", "Abandonado"]],
+    ["em_andamento", ["Quero", "[Lendo]", "Pausado", "Abandonado"]],
+    ["pausado", ["Quero", "Lendo", "[Pausado]", "Concluído", "Abandonado"]],
+    ["concluido", ["[Concluído]", "Desmarcar conclusão"]],
+    ["abandonado", ["Quero", "Lendo", "Concluído", "[Abandonado]"]],
+  ])("mudarStatus_LivroEm_%s_AsOpcoesAVistaComODeAgoraDestacado", (status, esperado) => {
     // Arrange
-    desenhar("quero");
+    desenhar(status);
 
     // Act
-    const botao = screen.getByRole("button", { name: "Mudar status" });
+    const nomes = nomesNaFileira();
 
     // Assert
-    expect(botao).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByRole("list", { name: "Mudar para" })).not.toBeInTheDocument();
+    expect(nomes).toEqual(esperado);
   });
 
-  it("mudarStatus_LivroQuero_LendoConcluidoEAbandonadoSemPausado", async () => {
-    // Arrange
-    desenhar("quero");
-
-    // Act
-    const lista = await abrirALista();
-
-    // Assert: de Quero não dá para pausar
-    expect(lista.getAllByRole("button").map((opcao) => opcao.textContent)).toEqual(["Lendo", "Concluído", "Abandonado"]);
-  });
-
-  it("mudarStatus_Concluido_SoDesmarcarConclusao", async () => {
-    // Arrange
-    desenhar("concluido");
-
-    // Act
-    const lista = await abrirALista();
-
-    // Assert
-    expect(lista.getAllByRole("button").map((opcao) => opcao.textContent)).toEqual(["Desmarcar conclusão"]);
-  });
-
-  it("mudarStatus_EscolheLendo_PedeAMudancaFechaEAvisa", async () => {
+  it("mudarStatus_TocaNoStatusDeAgora_NaoMuda", async () => {
     // Arrange
     const { mudar } = desenhar("quero");
-    const lista = await abrirALista();
+
+    // Act
+    await userEvent.click(aFileira().getByRole("button", { name: "Quero" }));
+
+    // Assert
+    expect(mudar).not.toHaveBeenCalled();
+  });
+
+  it("mudarStatus_EscolheLendo_PedeAMudancaEAvisa", async () => {
+    // Arrange
+    const { mudar } = desenhar("quero");
+    const lista = aFileira();
 
     // Act
     await userEvent.click(lista.getByRole("button", { name: "Lendo" }));
@@ -102,33 +106,64 @@ describe("MudarStatus", () => {
     // Assert
     expect(mudar).toHaveBeenCalledWith("ol-OL893415W", "em_andamento");
     expect(await screen.findByText("Status mudado para Lendo.")).toBeInTheDocument();
-    expect(screen.queryByRole("list", { name: "Mudar para" })).not.toBeInTheDocument();
   });
 
-  it("mudarStatus_ServidorRecusou_AvisaEDeixaAListaAberta", async () => {
+  it("mudarStatus_EnquantoGrava_AEscolhaApareceNaHoraEUmSegundoToqueNaoMuda", async () => {
+    // Arrange: o servidor ainda não respondeu
+    const servidor = Promise.withResolvers<RespostaDaMudanca>();
+    const mudar = vi.fn(() => servidor.promise);
+    const item = { id: "ol-OL893415W", status: "quero" as const, midia: "livro" as const, nota: null, statusDesde: "2026-12-05T13:00:00+00:00" };
+    render(
+      <AvisoDeXpDaPagina>
+        <LinhaDoStatus item={item} />
+        <MudarStatus item={item} mudar={mudar} />
+      </AvisoDeXpDaPagina>,
+    );
+
+    // Act
+    await userEvent.click(aFileira().getByRole("button", { name: "Lendo" }));
+    await userEvent.click(aFileira().getByRole("button", { name: "Abandonado" }));
+
+    // Assert: a fileira e a linha já mostram o status novo
+    expect(nomesNaFileira()).toEqual(["Quero", "[Lendo]", "Pausado", "Abandonado"]);
+    expect(screen.getByText("Lendo · salvando…")).toBeInTheDocument();
+    expect(mudar).toHaveBeenCalledTimes(1);
+
+    // Act: o servidor recusa
+    servidor.resolve({ erro: "Não deu para mudar o status agora. Tente de novo." });
+
+    // Assert: tudo volta ao que está gravado
+    await screen.findByRole("alert");
+    await vi.waitFor(() => expect(nomesNaFileira()).toEqual(["[Quero]", "Lendo", "Concluído", "Abandonado"]));
+    expect(screen.getByText("Quero · desde 5 de dezembro")).toBeInTheDocument();
+  });
+
+  it("mudarStatus_ServidorRecusou_AvisaEContinuaNoStatusDeAntes", async () => {
     // Arrange
     desenhar("quero", { erro: "Não deu para mudar o status agora. Tente de novo." });
-    const lista = await abrirALista();
+    const lista = aFileira();
 
     // Act
     await userEvent.click(lista.getByRole("button", { name: "Concluído" }));
 
     // Assert
     expect(await screen.findByRole("alert")).toHaveTextContent("Não deu para mudar o status agora. Tente de novo.");
-    expect(screen.getByRole("list", { name: "Mudar para" })).toBeInTheDocument();
+    await vi.waitFor(() => expect(nomesNaFileira()[0]).toBe("[Quero]"));
   });
 
-  it("mudarStatus_Mudou_OFocoVoltaAoBotao", async () => {
+  it("mudarStatus_Mudou_OFocoFicaNaOpcaoEscolhida", async () => {
     // Arrange
-    desenhar("quero");
-    const lista = await abrirALista();
+    desenharAFicha({});
+    const lista = aFileira();
 
     // Act
     await userEvent.click(lista.getByRole("button", { name: "Lendo" }));
 
-    // Assert: a opção sumiu com a lista, e o foco não se perde
+    // Assert
     await screen.findByText("Status mudado para Lendo.");
-    expect(screen.getByRole("button", { name: "Mudar status" })).toHaveFocus();
+    const lendo = aFileira().getByRole("button", { name: "Lendo" });
+    expect(lendo).toHaveFocus();
+    expect(lendo).toHaveAttribute("aria-pressed", "true");
   });
 });
 
@@ -224,7 +259,7 @@ describe("MudarStatus, o XP da mudança", () => {
   it("mudarStatus_Conclui_OFocoNoResultadoComOXpEONivel", async () => {
     // Arrange: de 500 para 2.000 XP, do nível 1 para o 2
     desenharAFicha({ xp: { antes: 500, depois: 2000 } });
-    const lista = await abrirALista();
+    const lista = aFileira();
 
     // Act
     await userEvent.click(lista.getByRole("button", { name: "Concluído" }));
@@ -241,7 +276,7 @@ describe("MudarStatus, o XP da mudança", () => {
     desenharAFicha({
       xp: { antes: 3500, depois: 5500, quests: [{ titulo: "Concluir 2 livros em 7 dias", xp: 500 }] },
     });
-    const lista = await abrirALista();
+    const lista = aFileira();
 
     // Act
     await userEvent.click(lista.getByRole("button", { name: "Concluído" }));
@@ -257,7 +292,7 @@ describe("MudarStatus, o XP da mudança", () => {
   it("mudarStatus_ConcluiECompletaAMeta_AMetaNaCaixaComOVerEmQuests", async () => {
     // Arrange: 1.500 do livro e 7.500 da meta (docs/features/ql-07-quests-e-metas.feature)
     desenharAFicha({ xp: { antes: 50000, depois: 59000, metas: [{ titulo: "Ler 10 livros", xp: 7500 }] } });
-    const lista = await abrirALista();
+    const lista = aFileira();
 
     // Act
     await userEvent.click(lista.getByRole("button", { name: "Concluído" }));
@@ -272,7 +307,7 @@ describe("MudarStatus, o XP da mudança", () => {
   it("mudarStatus_SemOXpNaResposta_MudaSemAviso", async () => {
     // Arrange: o banco não respondeu o XP, mas a mudança foi gravada
     desenhar("quero", {});
-    const lista = await abrirALista();
+    const lista = aFileira();
 
     // Act
     await userEvent.click(lista.getByRole("button", { name: "Concluído" }));
@@ -280,19 +315,5 @@ describe("MudarStatus, o XP da mudança", () => {
     // Assert
     await screen.findByText("Status mudado para Concluído.");
     expect(screen.queryByText(/XP/)).not.toBeInTheDocument();
-  });
-});
-
-// Critérios em docs/features/ql-10-progresso.feature ("concluir pela ficha pede confirmação").
-describe("MudarStatus, em andamento", () => {
-  it("mudarStatus_LivroLendo_SemConcluidoNaLista", async () => {
-    // Arrange
-    desenhar("em_andamento");
-
-    // Act
-    const lista = await abrirALista();
-
-    // Assert: concluir é pelo botão "Concluir livro", que pergunta antes
-    expect(lista.getAllByRole("button").map((opcao) => opcao.textContent)).toEqual(["Quero", "Pausado", "Abandonado"]);
   });
 });

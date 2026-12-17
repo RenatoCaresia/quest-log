@@ -471,7 +471,7 @@ test("concluir: no celular, a Sua nota fica abaixo da capa, e cada meia estrela 
   });
 });
 
-test("concluir: no celular, logo depois de concluir, o resultado, a nota, o card e o Mudar status ficam abaixo da capa, com a largura toda", async ({ page }) => {
+test("concluir: no celular, logo depois de concluir, o resultado, a nota, o card e as opções de status ficam abaixo da capa, com a largura toda", async ({ page }) => {
   // Achado da revisão das jornadas novas (14/12/2026, docs/revisao-integrada.md): o resultado e o
   // botão do card ficavam na coluna estreita ao lado da capa, e a quest completada quebrava em 6 linhas.
   test.slow();
@@ -513,7 +513,7 @@ test("concluir: no celular, logo depois de concluir, o resultado, a nota, o card
       resultado: page.locator(".comemoracao"),
       nota: nota(page),
       card: page.getByRole("button", { name: "Compartilhar nos stories", exact: true }),
-      status: page.getByRole("button", { name: "Mudar status" }),
+      status: page.getByRole("list", { name: "Status" }),
     };
     for (const [nome, parte] of Object.entries(partes)) {
       const medida = await caixa(parte);

@@ -12,9 +12,10 @@ import { EsqueletoDaFicha } from "../../esqueletos";
 import { LembrarMudanca } from "../AvisoDaVolta";
 import { INFO_DAS_MIDIAS } from "../../busca/midias";
 import { Coracao } from "../Coracao";
-import { StatusComData } from "../StatusComData";
+
 import { AvisoDeXpDaPagina } from "./AvisoDeXp";
 import { ConcluirEAvaliar } from "./Concluir";
+import { LinhaDoStatus } from "./LinhaDoStatus";
 import { MudarStatus } from "./MudarStatus";
 import { LinhaDaNotaDoPublico, NotaDoPublico } from "./NotaDoPublico";
 import { Progresso } from "./Progresso";
@@ -81,7 +82,7 @@ async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "pa
           <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-0.5px] [overflow-wrap:anywhere] md:text-titulo md:tracking-[-1px]">
             {item.titulo}
           </h1>
-          <Coracao idNaFonte={item.id} titulo={item.titulo} favorito={item.favorito} />
+          <Coracao idNaFonte={item.id} titulo={item.titulo} favorito={item.favorito} tamanho={32} className="coracao-da-ficha" />
         </div>
         {detalhe && <p className="m-0 text-corpo text-texto-2">{detalhe}</p>}
         {original && <p className="m-0 text-detalhe [overflow-wrap:anywhere] text-texto-2">{original}</p>}
@@ -98,11 +99,7 @@ async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "pa
               próximo a um toque (QL-10, versão B). O status fica no meio. */}
           <Progresso
             item={item}
-            status={
-              <p className="m-0 text-item font-bold">
-                <StatusComData item={item} />
-              </p>
-            }
+            status={<LinhaDoStatus item={item} />}
           />
           {/* Em andamento, o "Marcar como …", que pergunta antes; concluído, a nota, opcional
               (docs/features/ql-04-concluir-e-avaliar.feature). */}

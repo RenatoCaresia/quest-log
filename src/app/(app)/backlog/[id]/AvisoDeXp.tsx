@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, useOptimistic, useState, type ReactNode } from "react";
+import type { StatusDoItem } from "@/domain/backlog/status";
 import type { Midia } from "@/lib/busca/resultado";
 import type { MudancaDeXp } from "@/lib/progressao/servidor";
 import { avisoDeXp, type AvisoDeXp } from "@/lib/progressao/tela";
@@ -34,6 +35,10 @@ const NADA: XpNaFicha = { conclusao: null, daNota: null, deNovo: null, daTempora
 const deuXp = (xp: MudancaDeXp | null) => xp !== null && xp.depois > xp.antes;
 
 type ValorDoXp = Pick<XpNaFicha, "conclusao" | "daNota" | "deNovo" | "daTemporada"> & {
+  /** O status que a pessoa acabou de escolher, enquanto o servidor grava; senão, null. */
+  destino: StatusDoItem | null;
+  /** Só dentro da transição que grava: quando ela termina, o destino some sozinho. */
+  anunciarDestino: (para: StatusDoItem) => void;
   mostrarConclusao: (xp?: MudancaDeXp) => void;
   mostrarNota: (xp: MudancaDeXp) => void;
   mostrarDeNovo: (xp: MudancaDeXp) => void;
@@ -46,6 +51,8 @@ const XpDaFicha = createContext<ValorDoXp>({
   daNota: null,
   deNovo: null,
   daTemporada: null,
+  destino: null,
+  anunciarDestino: () => {},
   mostrarConclusao: () => {},
   mostrarNota: () => {},
   mostrarDeNovo: () => {},
@@ -73,6 +80,8 @@ export function useXpDaFicha() {
  */
 export function AvisoDeXpDaPagina({ children }: { children: ReactNode }) {
   const [{ conclusao, daNota, deNovo, daTemporada, daLista, perda }, setXp] = useState(NADA);
+  // A fileira de status e a linha do status mudam juntas, na hora do toque (17/12/2026).
+  const [destino, anunciarDestino] = useOptimistic<StatusDoItem | null>(null);
   const mostrarConclusao = useCallback((xp?: MudancaDeXp) => setXp({ ...NADA, conclusao: { xp: xp ?? null, nota: null } }), []);
   const mostrarMudanca = useCallback((xp: MudancaDeXp, mudanca: MudancaDaLista) => {
     setXp(deuXp(xp) ? { ...NADA, daLista: { ...mudanca, xp } } : { ...NADA, perda: avisoDeXp(xp.antes, xp.depois) });
@@ -93,8 +102,8 @@ export function AvisoDeXpDaPagina({ children }: { children: ReactNode }) {
     );
   }, []);
   const valor = useMemo(
-    () => ({ conclusao, daNota, deNovo, daTemporada, mostrarConclusao, mostrarNota, mostrarDeNovo, mostrarTemporada, mostrarMudanca }),
-    [conclusao, daNota, deNovo, daTemporada, mostrarConclusao, mostrarNota, mostrarDeNovo, mostrarTemporada, mostrarMudanca],
+    () => ({ conclusao, daNota, deNovo, daTemporada, destino, anunciarDestino, mostrarConclusao, mostrarNota, mostrarDeNovo, mostrarTemporada, mostrarMudanca }),
+    [conclusao, daNota, deNovo, daTemporada, destino, anunciarDestino, mostrarConclusao, mostrarNota, mostrarDeNovo, mostrarTemporada, mostrarMudanca],
   );
 
   return (

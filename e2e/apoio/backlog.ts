@@ -111,15 +111,14 @@ export async function corrigirEpisodioPara(page: Page, temporada: number, episod
   await esperarGravar(page, () => caixa.getByRole("button", { name: `Salvar T${temporada} E${episodio}` }).click());
 }
 
-/** Abre a lista de status da página do item e escolhe uma opção. */
+/** Escolhe uma opção na fileira de status da ficha. */
 export async function mudarStatusPara(page: Page, opcao: string) {
-  await page.getByRole("button", { name: "Mudar status" }).click();
-  await page.getByRole("list", { name: "Mudar para" }).getByRole("button", { name: opcao }).click();
+  await page.getByRole("list", { name: "Status" }).getByRole("button", { name: opcao, exact: true }).click();
 }
 
 /**
  * Conclui um item em andamento pela ficha: o botão "Marcar como lido" e, na pergunta, o que
- * confirma com o XP (decidido em 08/12/2026). Em andamento, a lista de status não conclui.
+ * confirma com o XP (decidido em 08/12/2026). Em andamento, a fileira de status não conclui.
  */
 export async function concluirPelaFicha(page: Page, botao: string) {
   await page.getByRole("button", { name: botao, exact: true }).click();
