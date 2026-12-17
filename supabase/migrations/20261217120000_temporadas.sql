@@ -8,3 +8,90 @@ alter table segredos.obras
   add constraint obras_temporada check (
     temporada is null or (temporada between 1 and 200 and id_na_fonte like 'tmdb-serie-%')
   );
+
+-- Quantas temporadas o progresso já terminou: as anteriores à atual e a atual, no último episódio
+-- dela. Sem progresso, nenhuma.
+create function segredos.temporadas_vistas(temporada smallint, episodio smallint, episodios_por_temporada smallint[]) returns integer
+language sql immutable set search_path = '' as $$
+  select coalesce(temporada - 1 + (episodio >= episodios_por_temporada[temporada])::integer, 0)
+$$;
+
+-- Das conquistas pedidas, as que a pessoa cumpre agora, com as obras que as explicam. Só conta o que
+-- está concluído agora ou, numa temporada, o que o progresso de agora já terminou. Não olha se a
+-- conquista está ativa: quem chama decide quais conferir.
+-- A consulta parte das obras de cada conquista, que são poucas, e não do histórico da pessoa: dentro
+-- de uma função, o Postgres planeja sem saber de quem é a conta, e cruzava todos os itens com todas
+-- as sessões.
+create or replace function segredos.cumpridas(dono uuid, quais uuid[])
+returns table (conquista_id uuid, obras jsonb)
+language sql stable set search_path = '' as $$
+  with pedidas as (
+    select * from segredos.conquistas where id = any (quais)
+  ),
+  -- Em cada parte, a primeira obra que a pessoa viu: duas edições contam uma vez.
+  partes as (
+    select distinct on (pedida.id, obra.parte) pedida.id, obra.parte,
+           jsonb_build_object('id', item.id_na_fonte, 'midia', item.midia, 'titulo', item.titulo) as vista
+      from pedidas pedida
+      join segredos.obras obra on obra.conquista_id = pedida.id
+      join public.itens_do_backlog item on item.usuario_id = dono and item.id_na_fonte = obra.id_na_fonte
+      left join public.sessoes sessao
+        on sessao.usuario_id = dono and sessao.id_na_fonte = obra.id_na_fonte and not sessao.de_novo
+     where pedida.regra = 'combinacao'
+       and ((item.status = 'concluido' and sessao.id is not null)
+            or obra.temporada <= segredos.temporadas_vistas(item.temporada, item.episodio, item.episodios_por_temporada))
+     order by pedida.id, obra.parte, sessao.em, sessao.id
+  )
+  select pedida.id, jsonb_agg(parte.vista order by parte.parte)
+    from pedidas pedida
+    join partes parte on parte.id = pedida.id
+   group by pedida.id, pedida.partes
+  having count(*) = pedida.partes
+  union all
+  -- Uma data: a primeira sessão no dia.
+  select pedida.id, jsonb_build_array(primeira.vista)
+    from pedidas pedida
+   cross join lateral (
+     select jsonb_build_object('id', item.id_na_fonte, 'midia', item.midia, 'titulo', item.titulo) as vista
+       from public.sessoes sessao
+      -- O "offset 0" faz o Postgres procurar cada item pela chave única, sessão por sessão.
+      cross join lateral (
+        select * from public.itens_do_backlog
+         where usuario_id = dono and id_na_fonte = sessao.id_na_fonte and status = 'concluido'
+        offset 0
+      ) as item
+      where sessao.usuario_id = dono
+        and extract(month from sessao.dia) = pedida.mes
+        and extract(day from sessao.dia) = pedida.dia
+        and (item.midia = pedida.midia
+             or exists (select 1 from segredos.obras obra
+                         where obra.conquista_id = pedida.id and obra.id_na_fonte = item.id_na_fonte))
+      order by sessao.em, sessao.id
+      limit 1
+   ) as primeira
+   where pedida.regra = 'data'
+$$;
+
+-- Depois de concluir um item ou de avançar numa série até terminar uma temporada. Roda como o dono
+-- das tabelas (security definer), porque o app não grava sessão, descoberta nem XP. Precisa vir por
+-- último, depois do XP da conclusão, das quests e das metas: os gatilhos do mesmo momento rodam em
+-- ordem alfabética.
+create or replace function segredos.depois_de_concluir() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if new.status = 'concluido' and (tg_op = 'INSERT' or old.status <> 'concluido') then
+    perform segredos.registrar_conclusao(new.usuario_id, new.id_na_fonte, new.midia, now());
+  elsif tg_op = 'UPDATE' and segredos.temporadas_vistas(new.temporada, new.episodio, new.episodios_por_temporada)
+      > segredos.temporadas_vistas(old.temporada, old.episodio, old.episodios_por_temporada) then
+    perform segredos.conferir_a_obra(new.usuario_id, new.id_na_fonte, null, null, now());
+  end if;
+  return null;
+end;
+$$;
+
+drop trigger terminar_e_descobrir on public.itens_do_backlog;
+create trigger terminar_e_descobrir
+  after insert or update of status, temporada, episodio, episodios_por_temporada on public.itens_do_backlog
+  for each row execute function segredos.depois_de_concluir();
+
+revoke all on all functions in schema segredos from public, anon, authenticated;
