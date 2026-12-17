@@ -1508,18 +1508,25 @@ body {
     outline-offset: 1px;
   }
 
-  /* O aviso do último registro, com o Desfazer ao lado. */
+  /* O aviso do último registro, com o Desfazer ao lado, também no celular: quem quebra é o texto. */
   .aviso-de-registro {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--espaco-2) var(--espaco-3);
+    gap: var(--espaco-3);
     margin: 0;
     padding: var(--espaco-1) var(--espaco-1) var(--espaco-1) var(--espaco-4);
     border-radius: 12px;
     background-color: var(--color-superficie-2);
     font-size: var(--text-item);
+  }
+
+  .aviso-de-registro > strong {
+    padding: var(--espaco-2) 0;
+  }
+
+  .aviso-de-registro > .botao-texto {
+    flex: none;
   }
 
   /* Antes de concluir, a ficha pergunta: uma caixa com a borda da cor da mídia. */
