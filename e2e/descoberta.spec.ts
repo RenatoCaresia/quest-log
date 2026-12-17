@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { concluirPelaFicha, contaComOsItens, esperarGravar, esperarOEfeitoDaFita, esperarOTitulo, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
 import { ligarConquistas, OBRAS_INVENTADAS } from "./apoio/banco";
 import { escutarOApp } from "./apoio/som";
@@ -120,4 +120,25 @@ test("descobrir uma Lendária com menos movimento: a telinha já aparece pronta"
   await expect(telinha(page).locator(".telinha-fagulha, .telinha-poeira, .telinha-anel")).toHaveCount(0);
   await expect(page.locator(".subida-de-nivel")).toHaveCount(0);
   await semViolacoes(page);
+});
+
+// Achado pelo Renato em 17/12/2026, num iPhone: uma moldura azul em volta do nome da conquista. Ao
+// abrir, a telinha leva o foco para o nome, e o leitor de tela o anuncia. No iPhone, um botão tocado
+// não recebe o foco, e o Safari trata o do nome como se viesse do teclado. Aqui, o Tab faz esse papel.
+test("descobrir: no toque, os títulos que recebem o foco não ganham moldura; no teclado, sim", async ({ page }) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await contaComOsItens(page, [MARE]);
+  await page.goto(`/backlog/${MARE.id}`);
+  await esperarGravar(page, () => mudarStatusPara(page, "Concluído"));
+  const esperado = test.info().project.name === "celular" ? "none" : "solid";
+  const moldura = async (titulo: Locator) => {
+    await page.keyboard.press("Tab");
+    await titulo.focus();
+    return titulo.evaluate((elemento) => getComputedStyle(elemento).outlineStyle);
+  };
+
+  expect(await moldura(telinha(page).getByRole("heading", { name: "O Último Farol" }))).toBe(esperado);
+  await telinha(page).getByRole("button", { name: "Continuar" }).click();
+  expect(await moldura(caixa(page).getByRole("heading", { name: "Livro concluído" }))).toBe(esperado);
 });

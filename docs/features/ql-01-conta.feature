@@ -38,6 +38,18 @@ Funcionalidade: Criar conta e entrar
       Então vejo um aviso pedindo para confirmar o e-mail
       E posso pedir um novo e-mail de confirmação
 
+  Regra: Entrar e Criar conta ficam no mesmo lugar da tela
+
+    Cenário: Trocar de aba
+      Dado que estou em "Entrar", no computador ou no celular
+      Quando toco em "Criar conta"
+      Então o cartão, os campos e o botão continuam exatamente no mesmo lugar
+
+    Cenário: O formulário à vista no celular
+      Quando abro "Entrar" ou "Criar conta" num celular
+      Então vejo o formulário inteiro, com o botão, sem arrastar a tela
+      E a apresentação do Quest Log vem depois dele
+
   Regra: um e-mail tem uma conta só
 
     Cenário: Cadastro com um e-mail que já tem conta
