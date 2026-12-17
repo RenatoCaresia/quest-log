@@ -278,12 +278,12 @@ body {
     width: 100%;
     max-width: 528px;
     margin: 0 auto;
-    padding: var(--espaco-6) var(--espaco-6) var(--espaco-12);
+    padding: var(--espaco-4) var(--espaco-6) var(--espaco-12);
   }
 
   /* No celular, o logo cresce com a altura da tela, para o botão do formulário sempre caber. */
   .tela-da-conta-logo {
-    width: clamp(104px, 24svh, 200px);
+    width: clamp(104px, 22svh, 200px);
   }
 
   .tela-da-conta-cartao {
@@ -5366,6 +5366,18 @@ body {
     .faixa-de-tracking,
     .osd-play {
       display: none;
+    }
+  }
+
+  /*
+   * Um título que recebe o foco por código, para o leitor de tela o anunciar, não é um controle. No
+   * iPhone, o botão tocado não recebe o foco, e o Safari desenhava o contorno do teclado em volta do
+   * título. No toque, ele fica sem contorno; no computador, quem usa o teclado continua vendo. Fica no
+   * fim da camada, depois dos contornos de cada título.
+   */
+  @media (hover: none) {
+    :is(h1, h2, h3, h4)[tabindex="-1"]:focus-visible {
+      outline: none;
     }
   }
 }
