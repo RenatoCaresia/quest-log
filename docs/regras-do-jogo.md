@@ -107,7 +107,8 @@ Aprovadas pelo Renato em 2026-12-16 ([cenários](features/ql-06-conquistas.featu
 - **Uma data vale no fuso da conta**, pelo dia em que a pessoa registrou. Mudar de fuso depois não muda esse dia.
 - **Uma sessão é a primeira conclusão da obra ou um "Assisti de novo".** Desmarcar e concluir de novo não cria outra. Rever não dá de novo o XP da obra nem o da nota, e não conta para as side quests nem para as metas.
 - **Cada obra tem no máximo uma sessão por dia**, contando o dia da conclusão. Um segundo "Assisti de novo" no mesmo dia não cria outra. Decidido em 2026-12-16.
-- **Uma temporada termina** quando o progresso passa do último episódio dela ou quando a série é concluída.
+- **Uma temporada termina** quando o progresso chega ao último episódio dela, ou passa dele, ou quando a série é concluída. Voltar o progresso para antes do fim desfaz a temporada, mas não uma conquista já descoberta.
+- **Numa data, vale a primeira vez que a temporada terminou.** Voltar e terminar de novo não conta, a não ser que a pessoa tenha voltado no mesmo dia: aí aquele registro é esquecido. Concluir a série inteira, ou vê-la de novo, também vale pela temporada. Uma temporada não vale pela série inteira. Decidido em 2026-12-17.
 - **Uma conquista não desbloqueia outra:** nenhuma depende de XP, de nível ou de outra conquista.
 - **Várias na mesma ação:** a mais rara conduz a apresentação; no empate, a de maior XP e, depois, a ordem do catálogo.
 - **O fuso de quem usa** fica guardado na conta: o app grava o do navegador quando a pessoa entra e quando ele muda. Até gravar, vale America/Sao_Paulo. Os prazos das side quests e das metas usam o mesmo fuso. Decidido em 2026-12-10.

@@ -120,6 +120,22 @@ export function ligarConquistaDeHoje(email: string, obra: string) {
   `);
 }
 
+/**
+ * Liga uma conquista inventada que pede uma temporada desta série. Como a de hoje, ela continua ligada
+ * no banco local: cada rodada precisa de uma série só dela.
+ */
+export function ligarConquistaDaTemporada(serie: string, temporada: number) {
+  noBancoLocal(`
+    insert into segredos.conquistas (codigo, ordem, lote, nome, frase, raridade, xp, regra, partes)
+    values ('e2e-16', -16, 'e2e', 'O Último Farol', 'Depois dele, só o mar.', 'lendaria', 5000, 'combinacao', 1)
+    on conflict do nothing;
+    insert into segredos.obras (conquista_id, parte, id_na_fonte, temporada)
+    select id, 1, '${serie}', ${Math.trunc(temporada)} from segredos.conquistas where codigo = 'e2e-16'
+    on conflict do nothing;
+    update segredos.conquistas set ativa = true where codigo = 'e2e-16' and not ativa;
+  `);
+}
+
 /** Dá a uma conta duas das dez conquistas antigas, com os 500 XP de cada uma, como antes da troca (QL-06). */
 export function darConquistasAntigas(email: string) {
   const conta = contaDe(email);

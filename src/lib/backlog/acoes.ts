@@ -86,8 +86,8 @@ export async function marcarFavoritoDoItem(idNaFonte: string, favorito: boolean)
   return {};
 }
 
-/** O que a página do item recebe depois de registrar o progresso: só o erro, se houve. */
-export type RespostaDoProgresso = { erro?: string };
+/** O que a página do item recebe depois de registrar o progresso: o erro, ou o XP, que só uma descoberta dá (QL-06). */
+export type RespostaDoProgresso = RespostaDaMudanca;
 
 /**
  * Registra a página do livro e o total de páginas da edição de quem lê (QL-10). Sem o total,
@@ -102,10 +102,10 @@ export async function registrarPaginaDoItem(
     return { erro: ERRO_DA_PAGINA };
   }
   const supabase = await criarClienteDoServidor();
-  const gravou = await registrarProgresso(supabase, idNaFonte, { pagina, total_de_paginas: totalDePaginas });
-  if (!gravou) return { erro: ERRO_DA_PAGINA };
+  const xp = await registrarProgresso(supabase, idNaFonte, { pagina, total_de_paginas: totalDePaginas });
+  if (xp === null) return { erro: ERRO_DA_PAGINA };
   revalidatePath("/backlog", "layout");
-  return {};
+  return { xp };
 }
 
 /** Escolhe a temporada e o episódio da série (QL-10). Sem os episódios do TMDB, busca antes. */
@@ -128,7 +128,8 @@ export async function maisUmEpisodioDoItem(idNaFonte: string): Promise<RespostaD
 
 /**
  * O Desfazer da ficha (decidido em 08/12/2026): volta o item ao progresso de antes do último
- * registro. Voltar desconta do ano, como corrigir para trás, e o banco confere de novo.
+ * registro. Voltar desconta do ano, como corrigir para trás, e o banco confere de novo. Uma
+ * conquista já descoberta continua.
  */
 export async function voltarOProgressoDoItem(idNaFonte: string, antes: ProgressoDoItem): Promise<RespostaDoProgresso> {
   if (typeof antes !== "object" || antes === null) return { erro: ERRO_DE_DESFAZER };
@@ -136,10 +137,10 @@ export async function voltarOProgressoDoItem(idNaFonte: string, antes: Progresso
   const item = await itemDeQuemEntrou(supabase, idNaFonte);
   const campos = camposParaVoltar(item?.progresso ?? null, antes);
   if (campos === null) return { erro: ERRO_DE_DESFAZER };
-  const gravou = await registrarProgresso(supabase, idNaFonte, campos);
-  if (!gravou) return { erro: ERRO_DE_DESFAZER };
+  const xp = await registrarProgresso(supabase, idNaFonte, campos);
+  if (xp === null) return { erro: ERRO_DE_DESFAZER };
   revalidatePath("/backlog", "layout");
-  return {};
+  return { xp };
 }
 
 async function gravarEpisodio(
@@ -147,10 +148,10 @@ async function gravarEpisodio(
   idNaFonte: string,
   campos: { temporada: number; episodio: number } & Partial<NumerosDoProgresso>,
 ): Promise<RespostaDoProgresso> {
-  const gravou = await registrarProgresso(supabase, idNaFonte, campos);
-  if (!gravou) return { erro: ERRO_DO_EPISODIO };
+  const xp = await registrarProgresso(supabase, idNaFonte, campos);
+  if (xp === null) return { erro: ERRO_DO_EPISODIO };
   revalidatePath("/backlog", "layout");
-  return {};
+  return { xp };
 }
 
 /** O item de quem entrou, ou null se não deu para ler (aí o banco recusa a gravação). */

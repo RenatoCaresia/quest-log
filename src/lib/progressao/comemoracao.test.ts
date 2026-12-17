@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { barraDoNivel, planoDaComemoracao, trechosDoXp } from "./comemoracao";
+import type { MudancaDeXp } from "./servidor";
+import { barraDoNivel, juntarAsMudancas, planoDaComemoracao, trechosDoXp } from "./comemoracao";
 
 // Critérios em docs/features/ql-04-concluir-e-avaliar.feature (a comemoração). Os níveis começam em
 // 0, 1.000, 3.000, 6.000 e 10.000 XP (docs/regras-do-jogo.md).
@@ -110,5 +111,66 @@ describe("barraDoNivel", () => {
 
     // Assert
     expect(barra).toEqual(esperado);
+  });
+});
+
+// O cenário "O último episódio conclui a série e descobre" de docs/features/ql-06-conquistas.feature:
+// o episódio e a conclusão são duas gravações, e a ficha mostra uma cena só.
+describe("juntarAsMudancas", () => {
+  const conquista = (nome: string, xp: number) => ({ id: nome, nome, frase: "Uma frase.", raridade: "rara" as const, xp, obras: [] });
+
+  it("juntarAsMudancas_OEpisodioDescobreEASerieConclui_UmaCenaSo", () => {
+    // Arrange: 1.500 da conquista e, depois, 1.500 da série e 500 de uma quest
+    const doEpisodio: MudancaDeXp = { antes: 800, depois: 2300, quests: [], metas: [], descobertas: [conquista("Três Portas", 1500)] };
+    const daSerie: MudancaDeXp = { antes: 2300, depois: 4300, quests: [{ titulo: "Concluir 1 série", xp: 500 }], metas: [], descobertas: [] };
+
+    // Act
+    const juntas = juntarAsMudancas(doEpisodio, daSerie);
+
+    // Assert
+    expect(juntas).toEqual({ antes: 800, depois: 4300, quests: daSerie.quests, metas: [], descobertas: doEpisodio.descobertas });
+    expect(planoDaComemoracao(juntas!)?.acao).toBe(1500);
+  });
+
+  it("juntarAsMudancas_AsDuasDescobrem_AQueValeMaisConduz", () => {
+    // Act
+    const juntas = juntarAsMudancas(
+      { antes: 0, depois: 1500, descobertas: [conquista("Três Portas", 1500)] },
+      { antes: 1500, depois: 8000, descobertas: [conquista("O Último Farol", 5000)] },
+    );
+
+    // Assert
+    expect(juntas?.descobertas?.map(({ nome }) => nome)).toEqual(["O Último Farol", "Três Portas"]);
+  });
+
+  it("juntarAsMudancas_OutraAbaGanhouNoMeio_SoOXpDestaAcao", () => {
+    // Arrange: entre as duas gravações, 2.000 XP de outra aba
+    const doEpisodio: MudancaDeXp = { antes: 0, depois: 1500, descobertas: [conquista("Três Portas", 1500)] };
+    const daSerie: MudancaDeXp = { antes: 3500, depois: 5000 };
+
+    // Act
+    const juntas = juntarAsMudancas(doEpisodio, daSerie);
+
+    // Assert: a barra para no total de verdade, e o ganho é só o daqui: 1.500 + 1.500
+    expect(juntas).toMatchObject({ antes: 2000, depois: 5000 });
+  });
+
+  it.each<[string, MudancaDeXp | undefined]>([
+    ["OEpisodioNaoDeuXp", { antes: 800, depois: 800, quests: [], metas: [], descobertas: [] }],
+    ["OEpisodioNaoFoiMedido", undefined],
+  ])("juntarAsMudancas_%s_SoAConclusao", (_cenario, doEpisodio) => {
+    // Arrange
+    const daSerie: MudancaDeXp = { antes: 800, depois: 2300 };
+
+    // Act e Assert
+    expect(juntarAsMudancas(doEpisodio, daSerie)).toBe(daSerie);
+  });
+
+  it("juntarAsMudancas_AConclusaoNaoFoiMedida_FicaOQueOEpisodioDeu", () => {
+    // Arrange
+    const doEpisodio: MudancaDeXp = { antes: 0, depois: 1500, descobertas: [conquista("Três Portas", 1500)] };
+
+    // Act e Assert
+    expect(juntarAsMudancas(doEpisodio, undefined)).toBe(doEpisodio);
   });
 });

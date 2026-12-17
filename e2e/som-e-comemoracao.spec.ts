@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { concluirPelaFicha, contaComOsItens, esperarGravar, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
+import { concluirPelaFicha, contaComOsItens, esperarGravar, esperarOEfeitoDaFita, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
+import { ligarConquistaDaTemporada } from "./apoio/banco";
 import { esperarResponder } from "./apoio/conta";
 import { escutarOApp } from "./apoio/som";
 
@@ -131,6 +132,33 @@ test("ganhar XP sempre enche a barra e toca, e mexer nas estrelas sempre toca", 
     await expect(caixa(page)).not.toHaveAttribute("data-animando", "true");
     expect((await som.ouvido()).notas).toBe(0);
   });
+});
+
+// O progresso não dá XP, a não ser pela conquista de uma temporada (QL-06). Um episódio comum fica quieto.
+test("terminar uma temporada que descobre enche a barra e toca, e um episódio comum fica em silêncio", async ({ page }) => {
+  test.slow();
+  const som = await escutarOApp(page);
+  const ILHA: ItemDaBuscaFalsa = { ...FILME, midia: "serie", id: `tmdb-serie-99${Date.now()}${test.info().parallelIndex}`, titulo: "Ilha de Vidro" };
+  ligarConquistaDaTemporada(ILHA.id, 1);
+  await contaComOsItens(page, [ILHA]);
+  await page.goto(`/backlog/${ILHA.id}`);
+  await esperarGravar(page, () => mudarStatusPara(page, "Assistindo"));
+
+  await som.zerar();
+  await esperarGravar(page, () => page.getByRole("button", { name: "Marcar T1 E1 como visto" }).click());
+  await expect(page.getByText("T1 E1 marcado como visto.")).toBeVisible();
+  await expect(caixa(page)).toHaveCount(0);
+  expect((await som.ouvido()).notas).toBe(0);
+
+  await esperarGravar(page, () => page.getByRole("button", { name: "Marcar T1 E2 como visto" }).click());
+  const telinha = page.getByRole("dialog", { name: /^Conquista desbloqueada/ });
+  await expect(telinha).toBeVisible();
+  await expect.poll(async () => (await som.ouvido()).pico, { timeout: 10_000 }).toBeGreaterThan(0.01);
+  // A cena da Lendária dura mais que os 5 s de um expect.
+  await esperarOEfeitoDaFita(page);
+  await telinha.getByRole("button", { name: "Continuar" }).click();
+  await expect(telinha).toHaveCount(0);
+  await expect(caixa(page).getByText("Você chegou ao nível 3", { exact: true })).toBeVisible();
 });
 
 // O Esquema "As ações antigas não dão mais conquista" de docs/features/ql-06-conquistas.feature.

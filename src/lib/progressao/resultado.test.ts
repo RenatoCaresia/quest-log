@@ -43,6 +43,20 @@ describe("lerResultado", () => {
     });
   });
 
+  it("lerResultado_UmaTemporada_ATemporadaVaiComAObra", () => {
+    // Arrange
+    const obras = [
+      { id: "tmdb-serie-990000001", midia: "serie" as const, titulo: "Ilha de Vidro", temporada: 2 },
+      { id: "ol-OL990000004W", midia: "livro" as const, titulo: "Vidro" },
+    ];
+
+    // Act
+    const { descobertas } = lerResultado({ antes: 0, depois: 1000, eventos: [], descobertas: [{ ...FAROIS, obras }] });
+
+    // Assert
+    expect(descobertas[0].obras).toEqual([{ midia: "serie", titulo: "Ilha de Vidro", temporada: 2 }, { midia: "livro", titulo: "Vidro" }]);
+  });
+
   it.each<[string, ResultadoDaAcao["eventos"]]>([
     ["DesfazUmaQuest", [{ motivo: "quest", xp: -250, origem: "quest-1" }]],
     ["DesfazERefazNaMesmaAcao", [{ motivo: "quest", xp: -250, origem: "quest-1" }, { motivo: "quest", xp: 250, origem: "quest-1" }]],

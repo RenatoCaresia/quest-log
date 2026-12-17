@@ -8,8 +8,18 @@ import * as audio from "@/lib/som/som";
 import { AvisoDeXpDaPagina } from "./AvisoDeXp";
 import { ConcluirEAvaliar } from "./Concluir";
 import { MudarStatus } from "./MudarStatus";
+import { Progresso } from "./Progresso";
 
-vi.mock("@/lib/backlog/acoes", () => ({ darNotaAoItem: vi.fn(), mudarStatusDoItem: vi.fn(), verDeNovoOItem: vi.fn(), desfazerVerDeNovoDoItem: vi.fn() }));
+vi.mock("@/lib/backlog/acoes", () => ({
+  darNotaAoItem: vi.fn(),
+  mudarStatusDoItem: vi.fn(),
+  verDeNovoOItem: vi.fn(),
+  desfazerVerDeNovoDoItem: vi.fn(),
+  registrarPaginaDoItem: vi.fn(),
+  registrarEpisodioDoItem: vi.fn(),
+  maisUmEpisodioDoItem: vi.fn(),
+  voltarOProgressoDoItem: vi.fn(),
+}));
 vi.mock("./CompartilharNosStories", () => ({ CompartilharNosStories: () => null }));
 vi.mock("@/lib/som/som", async (original) => {
   const som = await original<typeof import("@/lib/som/som")>();
@@ -31,6 +41,21 @@ function Ficha({ comeca, nota, xp }: { comeca: StatusDoItem; nota: number | null
     </AvisoDeXpDaPagina>
   );
 }
+
+/** A ficha de uma série em T1 E2, com 3 episódios na temporada 1. */
+function FichaDaSerie({ xp, maisUm = async () => ({ xp }) }: { xp?: MudancaDeXp; maisUm?: () => Promise<object> }) {
+  const progresso = { midia: "serie" as const, onde: { temporada: 1, episodio: 2 }, episodios: [3, 3] };
+  const item = { id: "tmdb-serie-990000001", midia: "serie" as const, titulo: "Ilha de Vidro", status: "em_andamento" as const, nota: null, progresso };
+  return (
+    <AvisoDeXpDaPagina>
+      <Progresso item={item} status={null} maisUm={maisUm} />
+      <ConcluirEAvaliar item={item} />
+      <MudarStatus item={item} />
+    </AvisoDeXpDaPagina>
+  );
+}
+
+const terminarATemporada = () => userEvent.click(screen.getByRole("button", { name: "Marcar T1 E3 como visto" }));
 
 async function pelaLista(opcao: string) {
   await userEvent.click(screen.getByRole("button", { name: "Mudar status" }));
@@ -87,12 +112,13 @@ describe("ganhar XP na ficha comemora sempre", () => {
     ["PrimeiraNotaDepois", "concluido", darANota, "Primeira nota", { antes: 800, depois: 2000 }, "200 da nota e 1.000 da conquista."],
     // Rever só dá o XP da conquista, que a telinha já mostra.
     ["AssistirDeNovo", "concluido", assistirDeNovo, "Filme assistido de novo", { antes: 800, depois: 1800 }, "Incomum · +1.000 XP"],
+    ["TerminarUmaTemporada", "em_andamento", terminarATemporada, "Temporada terminada", { antes: 800, depois: 1800 }, "Incomum · +1.000 XP"],
   ])("ficha_%sEDescobreUmaConquista_ATelinhaEAMusica", async (_cenario, comeca, agir, titulo, xp, conta) => {
     // Arrange
     const musica = vi.spyOn(audio.som, "musica");
     const obras = [{ midia: "filme" as const, titulo: "Farol de Zinco" }];
     const descobertas = [{ id: "1", nome: "Dois Faróis", frase: "Um pisca. O outro responde.", raridade: "incomum" as const, xp: 1000, obras }];
-    render(<Ficha comeca={comeca} nota={null} xp={{ ...xp, descobertas }} />);
+    render(agir === terminarATemporada ? <FichaDaSerie xp={{ ...xp, descobertas }} /> : <Ficha comeca={comeca} nota={null} xp={{ ...xp, descobertas }} />);
 
     // Act
     await agir();
@@ -125,6 +151,21 @@ describe("ganhar XP na ficha comemora sempre", () => {
     // Assert
     expect(audio.liberarOSom).toHaveBeenCalled();
     expect(vi.mocked(audio.liberarOSom).mock.invocationCallOrder[0]).toBeLessThan(mudar.mock.invocationCallOrder[0]);
+    await act(async () => responder({}));
+  });
+
+  it("ficha_MarcaOEpisodio_OSomSeLiberaAntesDeOServidorResponder", async () => {
+    // Arrange
+    let responder!: (resposta: object) => void;
+    const maisUm = vi.fn(() => new Promise<object>((resolver) => (responder = resolver)));
+    render(<FichaDaSerie maisUm={maisUm} />);
+
+    // Act
+    await terminarATemporada();
+
+    // Assert
+    expect(audio.liberarOSom).toHaveBeenCalled();
+    expect(vi.mocked(audio.liberarOSom).mock.invocationCallOrder[0]).toBeLessThan(maisUm.mock.invocationCallOrder[0]);
     await act(async () => responder({}));
   });
 
