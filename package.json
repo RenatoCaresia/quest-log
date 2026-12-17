@@ -42,7 +42,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.5.1",
     "jsdom": "^31.0.1",
-    "msw": "^3.0.9",
+    "msw": "^3.0.10",
     "supabase": "^3.6.0",
     "tailwindcss": "4.3.5",
     "typescript": "^5",
