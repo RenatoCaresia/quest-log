@@ -211,6 +211,12 @@ Funcionalidade: Barra do app no celular e no computador
       E ao soltar ela trava embaixo e o Backlog abre
       E a tecla do Início sobe de volta, com um pulinho
 
+    # Documento de ajustes de UX, 17/12/2026, item 9.
+    Cenário: Voltar a uma tela por um cartão ou pelo Voltar do navegador
+      Dado que fui do Perfil para o Início pela tecla, no computador
+      Quando abro o Perfil pelo cartão "Seu resumo"
+      Então só o Perfil fica destacado, e nenhuma tecla fica travada
+
     Cenário: Passar o mouse ou o foco numa tecla
       Dado que estou no Início, no computador
       Quando passo o mouse ou o foco do teclado pela tecla do Backlog

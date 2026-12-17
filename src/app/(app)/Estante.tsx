@@ -20,6 +20,13 @@ export function Estante({ perfil, sair }: { perfil: ReactNode; sair: ReactNode }
   const caminho = usePathname();
   const atual = telaDaRota(caminho);
   const [apertada, setApertada] = useState<TeclaApertada | null>(null);
+  // A tecla apertada só vale até o endereço mudar: depois, quem manda é ele. Guardada, ela travaria
+  // de novo quando a pessoa voltasse, por um cartão ou pelo Voltar, à tela onde a apertou (17/12/2026).
+  const [caminhoDaTecla, setCaminhoDaTecla] = useState(caminho);
+  if (caminho !== caminhoDaTecla) {
+    setCaminhoDaTecla(caminho);
+    setApertada(null);
+  }
   const travada = teclaTravada(caminho, apertada);
 
   function apertar(tela: Tela, evento: MouseEvent<HTMLAnchorElement>) {
