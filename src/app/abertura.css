@@ -1,0 +1,80 @@
+/* Isolado do efeito de navegação. A vinheta permanece invisível sem o roteiro. */
+#ql-abertura {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: manipulation;
+  background: #08060d;
+  visibility: hidden;
+  opacity: 0;
+}
+.ql-ab-arte {
+  position: relative;
+  width: min(45.6vw, 85vh);
+  aspect-ratio: 10540.6 / 6927.6;
+}
+@media (orientation: portrait) {
+  .ql-ab-arte { width: min(85.3vw, 85vh); }
+}
+.ql-ab-letras, .ql-ab-estrela {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ql-ab-astro {
+  position: absolute;
+  left: 85.0388%;
+  top: 7.3907%;
+  width: 8.549%;
+  aspect-ratio: 1;
+  opacity: 0;
+}
+.ql-ab-estrela {
+  position: relative;
+  filter: drop-shadow(0 0 3px #ffcb2e55);
+}
+.ql-ab-cauda {
+  position: absolute;
+  right: 50%;
+  top: calc(50% - max(.5px, 1.65%));
+  width: 200%;
+  height: max(1px, 3.3%);
+  transform-origin: 100% 50%;
+  background: linear-gradient(90deg, transparent, #ffd36766 45%, #ffed9e 90%, #ffffe2);
+  filter: drop-shadow(0 0 3px #ffb53f);
+  border-radius: 100% 0 0 100%;
+  opacity: 0;
+}
+.ql-ab-brilho {
+  position: absolute;
+  inset: -55%;
+  background:
+    radial-gradient(ellipse 50% 1.2%, #fffadb, transparent),
+    radial-gradient(ellipse 1% 40%, #fff6b4, transparent),
+    radial-gradient(circle, #ffffea 1%, #ffe68d99 10%, #ffc65026 28%, transparent 56%);
+  opacity: 0;
+}
+.ql-ab-tubo, .ql-ab-fita {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.ql-ab-tubo {
+  background:
+    repeating-linear-gradient(0deg, #08001226 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, #706aff10, #00000012 65%, #00000077);
+}
+.ql-ab-fita {
+  height: 4.5%;
+  background: repeating-linear-gradient(0deg, transparent 0 4px, #ddcdff22 5px, transparent 6px 11px);
+  mask-image: linear-gradient(90deg, transparent, #000 26%, transparent 47%, #000 57%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  #ql-abertura { display: none; }
+}
