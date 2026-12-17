@@ -98,7 +98,7 @@ Funcionalidade: Gerenciar o backlog
       Então ele volta para Em andamento
       E fica sem nota
 
-  # Proposta de 17/12/2026, à espera da aprovação do Renato: item 4 do documento de ajustes de UX. A
+  # Aprovado pelo Renato em 17/12/2026: item 4 do documento de ajustes de UX. A
   # recomendação (a data é da pessoa, e os prêmios contam pelo dia do registro) foi aceita no mesmo dia.
   # Nos exemplos, hoje é 17 de dezembro de 2026, no fuso da conta.
   Regra: a data do status é da pessoa, e já vem com a de hoje

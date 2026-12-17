@@ -199,7 +199,7 @@ Cada sprint tem um arquivo em `docs/sprints/` (decidido em 15/12/2026, na retros
 - **Ajustes de 17/12/2026, achados pelo Renato no iPhone:** "Entrar" e "Criar conta" não mudam mais de altura, e no celular o formulário vem antes da apresentação (`docs/backlog/QL-01.md`). Um título que recebe o foco por código não leva contorno no toque, porque o Safari o trata como foco do teclado.
 - **Os ajustes do documento de UX** (17/12/2026), dez itens de uma revisão especialista:
   - **Feitos num PR só:** o coração maior na ficha, as opções de status à vista e com resposta na hora (`docs/backlog/QL-04.md`), o Início numa grade só (`docs/backlog/QL-08.md`), o carregamento padrão em todas as telas e a navegação com um lugar só marcado.
-  - **Com as recomendações aceitas e os cenários à espera da aprovação do Renato:** editar e excluir a conta (QL-12, prioridade alta, pela LGPD), escolher o status ao adicionar (QL-03), a data do status editável (QL-04) e o calendário da nova quest (QL-07).
+  - **Com os cenários aprovados pelo Renato, um PR para cada, nesta ordem:** editar e excluir a conta (QL-12, prioridade alta, pela LGPD), escolher o status ao adicionar (QL-03), a data do status editável (QL-04) e o calendário da nova quest (QL-07).
 - **Pendências antigas:**
   - a tarefa Encontrar da revisão integrada, que fecha a rodada da Busca e do Backlog;
   - os três mutantes sobreviventes nas regras, em `nivel.ts`, `metas.ts` e `side-quests.ts`;

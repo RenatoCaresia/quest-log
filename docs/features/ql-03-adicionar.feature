@@ -19,7 +19,7 @@ Funcionalidade: Adicionar um resultado da busca ao meu backlog
       E o resultado troca o botão "Adicionar" pelo selo "No backlog · Quero"
       E vejo o aviso "Duna entrou no backlog como Quero." com um atalho para o backlog
 
-  # Proposta de 17/12/2026, à espera da aprovação do Renato: item 10 do documento de ajustes de UX. Vale
+  # Aprovado pelo Renato em 17/12/2026: item 10 do documento de ajustes de UX. Vale
   # em todo lugar que tem "Adicionar": os resultados, a prévia, o "Em alta" e o primeiro acesso.
   Regra: o toque simples adiciona como "Quero", e a seta ao lado deixa escolher outro status
 

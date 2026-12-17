@@ -76,7 +76,7 @@ Funcionalidade: Side quests e metas anuais
       E "Cancelar", o Esc e um toque fora dela fecham sem criar, com o foco de volta no botão
       E, ao criar, ela fecha, e o foco vai para "Side quests · 1 de 3 ativas"
 
-    # Proposta de 17/12/2026, à espera da aprovação do Renato: item 5 do documento de ajustes de UX. A
+    # Aprovado pelo Renato em 17/12/2026: item 5 do documento de ajustes de UX. A
     # regra do prazo não muda: hoje é o 1º dia, e ele vai de 1 a 90 dias.
     Cenário: O prazo se escolhe num calendário
       Quando abro "Nova quest"

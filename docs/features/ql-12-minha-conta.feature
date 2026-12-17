@@ -1,7 +1,11 @@
 # language: pt
-# Proposta de 17/12/2026, à espera da aprovação do Renato. Vem do item 8 do documento de ajustes de UX
-# (prioridade alta, pela LGPD). As recomendações foram aceitas no mesmo dia; as decisões estão em
-# docs/backlog/QL-12.md. A senha e o e-mail seguem as regras de docs/features/ql-01-conta.feature.
+# Aprovado pelo Renato em 17/12/2026. Vem do item 8 do documento de ajustes de UX (prioridade alta, pela
+# LGPD). As decisões estão em docs/backlog/QL-12.md. A senha e o e-mail seguem as regras de
+# docs/features/ql-01-conta.feature.
+#
+# Três ajustes feitos ao escrever o código, depois da aprovação, para o Renato conferir na prévia:
+# a troca de e-mail pede o link dos dois e-mails, como o Supabase já protege; os outros aparelhos saem
+# da conta quando o app abre de novo neles; e quem não descobriu nenhuma conquista não lê essa palavra.
 
 Funcionalidade: Minha conta
   Como dono dos meus dados
@@ -20,16 +24,21 @@ Funcionalidade: Minha conta
       Então vejo "Minha conta" depois dos números, com o meu e-mail
       E, ao tocar, abro a página com o e-mail, a senha, os meus dados e, por último, "Excluir minha conta"
 
-  Regra: o e-mail novo só vale depois de confirmado
+  Regra: o e-mail novo só vale depois de confirmado nos dois endereços
 
     Cenário: Pedir a troca
       Quando informo "ana.nova@email.com" e a minha senha de agora
-      Então vejo que um link foi enviado para "ana.nova@email.com"
-      E continuo entrando com "ana@email.com" até abrir o link
+      Então vejo que um link foi enviado para "ana.nova@email.com" e outro para "ana@email.com"
+      E continuo entrando com "ana@email.com" até abrir os dois
+
+    Cenário: Abrir só um dos links
+      Dado que pedi a troca para "ana.nova@email.com"
+      Quando abro o link de um dos e-mails
+      Então vejo que falta abrir o do outro, e nada muda ainda
 
     Cenário: Confirmar a troca
-      Dado que pedi a troca para "ana.nova@email.com"
-      Quando abro o link
+      Dado que já abri o link de um dos e-mails
+      Quando abro o do outro
       Então a minha conta passa a ser "ana.nova@email.com", com o mesmo backlog e o mesmo XP
       E "ana@email.com" não entra mais
 
@@ -63,7 +72,7 @@ Funcionalidade: Minha conta
     Cenário: Os outros aparelhos saem
       Dado que estou com a conta aberta no celular e no computador
       Quando troco a senha pelo computador
-      Então continuo no computador, e o celular pede para entrar de novo
+      Então continuo no computador, e o celular pede para entrar quando o app abre de novo
 
   Regra: dá para baixar tudo o que o app guarda de mim
 
@@ -78,6 +87,11 @@ Funcionalidade: Minha conta
       Então o arquivo não fala nelas, nem em quantas são
       E só tem dados da minha conta
 
+    Cenário: Quem não descobriu nenhuma conquista
+      Dado que não descobri nenhuma conquista
+      Quando baixo os meus dados
+      Então a palavra "conquistas" não aparece no arquivo
+
     Cenário: Sem conexão
       Quando escolho "Baixar meus dados" sem conexão
       Então vejo "Não deu para baixar agora. Tente de novo."
@@ -89,6 +103,7 @@ Funcionalidade: Minha conta
       Quando escolho "Excluir minha conta"
       Então leio que os 48 títulos, as notas, o progresso, as quests, as metas, as conquistas e os 71.500 XP somem para sempre
       E vejo "Baixar meus dados" antes de continuar
+      # Sem nenhuma conquista descoberta, o aviso não fala nelas (docs/features/ql-06-conquistas.feature).
 
     Esquema do Cenário: A confirmação por escrito
       Dado que abri "Excluir minha conta" e informei a minha senha
@@ -116,7 +131,7 @@ Funcionalidade: Minha conta
       Quando confirmo a exclusão com a senha certa
       Então vou para a tela de entrar e vejo "Sua conta foi excluída."
       E nenhum dado meu fica nas tabelas do app
-      E os outros aparelhos que estavam com a conta aberta saem dela
+      E os outros aparelhos que estavam com a conta aberta pedem para entrar quando o app abre de novo
 
     Cenário: Voltar depois de excluir
       Dado que excluí a conta de "ana@email.com"
