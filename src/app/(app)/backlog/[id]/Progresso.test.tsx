@@ -660,6 +660,83 @@ describe("Progresso, a ficha da série", () => {
 
 // Bug achado no ponta a ponta da ficha B: o fim de uma gravação fechava a correção que a pessoa
 // tinha acabado de abrir.
+// A regra "Uma temporada conta sem a série inteira" e as cenas dela, em
+// docs/features/ql-06-conquistas.feature. Quem descobre é o banco; aqui, só o que a ficha mostra.
+describe("Progresso, a conquista de uma temporada", () => {
+  const obras = [{ midia: "serie" as const, titulo: "Ilha de Vidro", temporada: 2 }];
+  const FAROL = { id: "1", nome: "O Último Farol", frase: "Alguém deixou a luz acesa pra você voltar.", raridade: "lendaria" as const, xp: 5_000, obras };
+  const DESCOBRIU = { xp: { antes: 800, depois: 5_800, descobertas: [FAROL] } };
+  const telinha = () => screen.findByRole("dialog", { name: "Conquista desbloqueada O Último Farol" });
+  const fechar = async () => userEvent.click(within(await telinha()).getByRole("button", { name: "Fechar" }));
+
+  it("progresso_OEpisodioDescobre_ATelinhaComATemporadaEASerieContinua", async () => {
+    // Arrange: temporadas de 10, 8 e 6 episódios
+    const { concluir } = desenhar(serie({ temporada: 2, episodio: 7 }, [10, 8, 6]), "em_andamento", { progresso: DESCOBRIU });
+
+    // Act
+    await userEvent.click(daSerie().getByRole("button", { name: "Marcar T2 E8 como visto" }));
+
+    // Assert
+    const aberta = await telinha();
+    await userEvent.click(await within(aberta).findByRole("button", { name: "Como desbloqueei?" }));
+    expect(aberta).toHaveTextContent("Ilha de Vidro · Temporada 2");
+    expect(screen.getByRole("heading", { name: "Temporada terminada", hidden: true })).toBeInTheDocument();
+    expect(concluir).not.toHaveBeenCalled();
+  });
+
+  it("progresso_OEpisodioDescobre_ODesfazerContinuaLa", async () => {
+    // Arrange
+    const { voltar } = desenhar(serie({ temporada: 2, episodio: 7 }, [10, 8, 6]), "em_andamento", { progresso: DESCOBRIU });
+    await userEvent.click(daSerie().getByRole("button", { name: "Marcar T2 E8 como visto" }));
+    await fechar();
+
+    // Act
+    await userEvent.click(daSerie().getByRole("button", { name: "Desfazer" }));
+
+    // Assert: o progresso volta, e a conquista continua na ficha
+    expect(voltar).toHaveBeenCalledWith(ID, serie({ temporada: 2, episodio: 7 }, [10, 8, 6]));
+    expect(screen.getByRole("heading", { name: "Temporada terminada" })).toBeInTheDocument();
+  });
+
+  it("progresso_OEpisodioNaoDescobre_SemComemoracao", async () => {
+    // Arrange
+    desenhar(serie({ temporada: 2, episodio: 7 }, [10, 8, 6]), "em_andamento", { progresso: { xp: { antes: 800, depois: 800, descobertas: [] } } });
+
+    // Act
+    await userEvent.click(daSerie().getByRole("button", { name: "Marcar T2 E8 como visto" }));
+
+    // Assert
+    await daSerie().findByText("T2 E8 marcado como visto.");
+    expect(document.querySelector(".comemoracao")).not.toBeInTheDocument();
+  });
+
+  it("progresso_OUltimoEpisodioDescobreEConclui_UmaCenaSo", async () => {
+    // Arrange: 5.000 da conquista e 2.500 da série
+    desenhar(serie({ temporada: 2, episodio: 7 }), "em_andamento", { progresso: DESCOBRIU, concluir: { xp: { antes: 5_800, depois: 8_300 } } });
+
+    // Act
+    await userEvent.click(daSerie().getByRole("button", { name: "Marcar T2 E8 como visto" }));
+    await userEvent.click(daSerie().getByRole("button", { name: /^Confirmar \+/ }));
+
+    // Assert
+    expect(await screen.findByTestId("conclusao")).toHaveTextContent("+7.500 XP, O Último Farol");
+    expect(document.querySelector(".comemoracao")).not.toBeInTheDocument();
+  });
+
+  it("progresso_OEpisodioDescobreMasAConclusaoFalha_ADescobertaNaoSePerde", async () => {
+    // Arrange
+    desenhar(serie({ temporada: 2, episodio: 7 }), "em_andamento", { progresso: DESCOBRIU, concluir: { erro: "Não deu para mudar o status agora. Tente de novo." } });
+
+    // Act
+    await userEvent.click(daSerie().getByRole("button", { name: "Marcar T2 E8 como visto" }));
+    await userEvent.click(daSerie().getByRole("button", { name: /^Confirmar \+/ }));
+
+    // Assert
+    expect(await telinha()).toBeInTheDocument();
+    expect(screen.getByRole("alert", { hidden: true })).toHaveTextContent("Não deu para mudar o status agora. Tente de novo.");
+  });
+});
+
 describe("Progresso, a correção aberta durante uma gravação", () => {
   it("progresso_AbrirACorrecaoEnquantoMarcaOEpisodio_ACorrecaoContinuaAberta", async () => {
     // Arrange: o T1 E4 ainda está gravando
