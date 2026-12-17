@@ -65,11 +65,13 @@ language sql stable set search_path = '' as $$
    group by pedida.id, pedida.partes
   having count(*) = pedida.partes
   union all
-  -- Uma data: a primeira sessão no dia.
+  -- Uma data: a primeira sessão no dia ou a temporada pedida que terminou nele. A sessão é da série
+  -- inteira, e por isso também vale pela temporada.
   select pedida.id, jsonb_build_array(primeira.vista)
     from pedidas pedida
    cross join lateral (
-     select jsonb_build_object('id', item.id_na_fonte, 'midia', item.midia, 'titulo', item.titulo) as vista
+     select jsonb_strip_nulls(jsonb_build_object('id', item.id_na_fonte, 'midia', item.midia, 'titulo', item.titulo, 'temporada', obra.temporada)) as vista,
+            sessao.em, sessao.id
        from public.sessoes sessao
       -- O "offset 0" faz o Postgres procurar cada item pela chave única, sessão por sessão.
       cross join lateral (
@@ -77,28 +79,54 @@ language sql stable set search_path = '' as $$
          where usuario_id = dono and id_na_fonte = sessao.id_na_fonte and status = 'concluido'
         offset 0
       ) as item
+       left join segredos.obras obra on obra.conquista_id = pedida.id and obra.id_na_fonte = item.id_na_fonte
       where sessao.usuario_id = dono
         and extract(month from sessao.dia) = pedida.mes
         and extract(day from sessao.dia) = pedida.dia
-        and (item.midia = pedida.midia
-             or exists (select 1 from segredos.obras obra
-                         where obra.conquista_id = pedida.id and obra.id_na_fonte = item.id_na_fonte))
-      order by sessao.em, sessao.id
+        and (item.midia = pedida.midia or obra.id_na_fonte is not null)
+      union all
+     select jsonb_build_object('id', item.id_na_fonte, 'midia', item.midia, 'titulo', item.titulo, 'temporada', obra.temporada),
+            terminada.em, null
+       from segredos.obras obra
+       join public.temporadas_terminadas terminada
+         on terminada.usuario_id = dono and terminada.id_na_fonte = obra.id_na_fonte and terminada.temporada = obra.temporada
+       join public.itens_do_backlog item on item.usuario_id = dono and item.id_na_fonte = obra.id_na_fonte
+      where obra.conquista_id = pedida.id
+        and extract(month from terminada.dia) = pedida.mes
+        and extract(day from terminada.dia) = pedida.dia
+        and (item.status = 'concluido'
+             or obra.temporada <= segredos.temporadas_vistas(item.temporada, item.episodio, item.episodios_por_temporada))
+      order by em, id
       limit 1
    ) as primeira
    where pedida.regra = 'data'
 $$;
 
+-- O progresso de uma série terminou ou desfez temporadas; "antes" e "depois" são quantas estavam
+-- terminadas. Ao terminar, guarda o dia das que nunca tinham terminado e confere: sem nenhuma nova,
+-- as de data ficam de fora. Voltar no mesmo dia esquece o registro, que era um toque sem querer.
+-- A mídia vai vazia: uma temporada não vale por "ver qualquer série".
 create function segredos.mudar_as_temporadas(dono uuid, item text, antes integer, depois integer, agora timestamptz) returns void
 language plpgsql set search_path = '' as $$
+declare
+  fuso_de_agora text := public.fuso_da_conta(dono);
+  hoje date := (agora at time zone fuso_de_agora)::date;
+  novas integer;
 begin
-  if depois > antes then
-    perform segredos.conferir_a_obra(dono, item, null, null, agora);
+  if depois < antes then
+    delete from public.temporadas_terminadas
+     where usuario_id = dono and id_na_fonte = item and temporada > depois and dia = hoje;
+  elsif depois > antes then
+    insert into public.temporadas_terminadas (usuario_id, id_na_fonte, temporada, em, dia, fuso)
+      select dono, item, terminada, agora, hoje, fuso_de_agora from generate_series(antes + 1, depois) as terminada
+      on conflict (usuario_id, id_na_fonte, temporada) do nothing;
+    get diagnostics novas = row_count;
+    perform segredos.conferir_a_obra(dono, item, null, case when novas > 0 then hoje end, agora);
   end if;
 end;
 $$;
 
--- Depois de concluir um item ou de avançar numa série até terminar uma temporada. Roda como o dono
+-- Depois de concluir um item ou de mudar o progresso de uma série. Roda como o dono
 -- das tabelas (security definer), porque o app não grava sessão, descoberta nem XP. Precisa vir por
 -- último, depois do XP da conclusão, das quests e das metas: os gatilhos do mesmo momento rodam em
 -- ordem alfabética.
@@ -107,9 +135,11 @@ language plpgsql security definer set search_path = '' as $$
 begin
   if new.status = 'concluido' and (tg_op = 'INSERT' or old.status <> 'concluido') then
     perform segredos.registrar_conclusao(new.usuario_id, new.id_na_fonte, new.midia, now());
-  elsif tg_op = 'UPDATE' and segredos.temporadas_vistas(new.temporada, new.episodio, new.episodios_por_temporada)
-      > segredos.temporadas_vistas(old.temporada, old.episodio, old.episodios_por_temporada) then
-    perform segredos.conferir_a_obra(new.usuario_id, new.id_na_fonte, null, null, now());
+  elsif tg_op = 'UPDATE' then
+    perform segredos.mudar_as_temporadas(
+      new.usuario_id, new.id_na_fonte,
+      segredos.temporadas_vistas(old.temporada, old.episodio, old.episodios_por_temporada),
+      segredos.temporadas_vistas(new.temporada, new.episodio, new.episodios_por_temporada), now());
   end if;
   return null;
 end;
