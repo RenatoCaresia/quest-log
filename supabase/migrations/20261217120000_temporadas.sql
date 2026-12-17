@@ -160,8 +160,28 @@ revoke all on all functions in schema segredos from public, anon, authenticated;
 
 -- ---------- O que já tinha sido terminado ----------
 
+-- As temporadas que o progresso de hoje já terminou, no dia em que ele passou por elas da primeira
+-- vez. Sem isso, voltar e terminar de novo no dia certo contaria como a primeira. O fuso daquele dia
+-- não foi guardado, então vale o de São Paulo, como nas conclusões de antes. Não descobre nada nem dá
+-- XP, e rodar de novo não repete.
 create function segredos.registrar_as_temporadas_de_antes() returns void
-language sql set search_path = '' as $$ select $$;
+language sql set search_path = '' as $$
+  insert into public.temporadas_terminadas (usuario_id, id_na_fonte, temporada, em, dia, fuso)
+  select item.usuario_id, item.id_na_fonte, terminada, chegada.em,
+         (chegada.em at time zone 'America/Sao_Paulo')::date, 'America/Sao_Paulo'
+    from public.itens_do_backlog item
+   cross join lateral generate_series(
+     1, segredos.temporadas_vistas(item.temporada, item.episodio, item.episodios_por_temporada)) as terminada
+   cross join lateral (
+     select min(passo.criado_em) as em
+       from (select criado_em, sum(quantidade) over (order by id) as vistos
+               from public.eventos_de_progresso
+              where usuario_id = item.usuario_id and id_na_fonte = item.id_na_fonte) as passo
+      where passo.vistos >= (select sum(quantos) from unnest(item.episodios_por_temporada[1:terminada]) as quantos)
+   ) as chegada
+   where item.midia = 'serie' and chegada.em is not null
+  on conflict (usuario_id, id_na_fonte, temporada) do nothing
+$$;
 revoke all on all functions in schema segredos from public, anon, authenticated;
 
 select segredos.registrar_as_temporadas_de_antes();
