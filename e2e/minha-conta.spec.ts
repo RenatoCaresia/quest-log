@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { contaComOsItens } from "./apoio/backlog";
+import { contaComOsItens, esperarOEfeitoDaFita } from "./apoio/backlog";
 import { criarContaConfirmada, emailNovo, esperarResponder, preencherEEnviar, sair, SENHA_DE_TESTE } from "./apoio/conta";
 import { esvaziarACaixa, linkDoEmail } from "./apoio/mailpit";
 
@@ -29,6 +29,8 @@ async function outroAparelho(browser: Browser, email: string) {
 }
 
 test("minha conta: o e-mail só muda depois dos dois links", async ({ page }) => {
+  // O caminho inteiro, com os e-mails e a entrada de novo: num computador lento, chega perto dos 30 s.
+  test.slow();
   const antigo = await criarContaConfirmada(page);
   const novo = emailNovo();
   await abrirAConta(page);
@@ -70,6 +72,8 @@ test("minha conta: o e-mail só muda depois dos dois links", async ({ page }) =>
 });
 
 test("minha conta: trocar a senha tira os outros aparelhos", async ({ page, browser }) => {
+  // O caminho inteiro, com os e-mails e a entrada de novo: num computador lento, chega perto dos 30 s.
+  test.slow();
   const email = await criarContaConfirmada(page);
   const celular = await outroAparelho(browser, email);
   await abrirAConta(page);
@@ -99,6 +103,8 @@ test("minha conta: trocar a senha tira os outros aparelhos", async ({ page, brow
 const DUNA = { id: "ol-OL893415W", midia: "livro" as const, titulo: "Duna", tituloOriginal: null, ano: 1965, autoria: "Frank Herbert", capa: null, nota: null };
 
 test("minha conta: baixar os dados e excluir tudo", async ({ page, browser }) => {
+  // O caminho inteiro, com os e-mails e a entrada de novo: num computador lento, chega perto dos 30 s.
+  test.slow();
   const email = await contaComOsItens(page, [DUNA]);
   await page.goto("/primeiro-acesso");
   await page.getByRole("button", { name: /Agora não|Continuar depois|Ir para o Início/ }).or(page.getByRole("link", { name: "Ir para o Início" })).first().click();
@@ -128,6 +134,7 @@ test("minha conta: baixar os dados e excluir tudo", async ({ page, browser }) =>
   await test.step("a janela diz o que se perde, e o Esc desiste", async () => {
     await abrir.click();
     await expect(janela.getByRole("listitem").first()).toHaveText("1 título do seu backlog, com o status, a nota e o progresso");
+    await esperarOEfeitoDaFita(page);
     expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze()).violations).toEqual([]);
     await page.keyboard.press("Escape");
     await expect(janela).toBeHidden();
@@ -170,5 +177,6 @@ test("minha conta: a página sem violações de acessibilidade, com um lugar só
   // No computador, o Perfil é o nível no canto, que não faz parte da estante: nenhuma opção fica marcada.
   await expect(page.locator("nav [aria-current=page]").filter({ visible: true })).toHaveText(isMobile ? [/Perfil/i] : []);
   await expect(page.locator(".esqueleto").filter({ visible: true })).toHaveCount(0);
+  await esperarOEfeitoDaFita(page);
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze()).violations).toEqual([]);
 });
