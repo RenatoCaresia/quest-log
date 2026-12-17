@@ -264,6 +264,81 @@ body {
   .campo-erro {
     color: var(--color-filme);
   }
+
+  /*
+   * As telas de conta (src/app/(conta)/layout.tsx). Nada é centralizado na vertical pelo conteúdo:
+   * Entrar e Criar conta têm textos diferentes, e a tela pulava ao trocar de aba.
+   */
+  .tela-da-conta {
+    display: grid;
+    flex: 1;
+    align-content: start;
+    gap: var(--espaco-6);
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 528px;
+    margin: 0 auto;
+    padding: var(--espaco-6) var(--espaco-6) var(--espaco-12);
+  }
+
+  /* No celular, o logo cresce com a altura da tela, para o botão do formulário sempre caber. */
+  .tela-da-conta-logo {
+    width: clamp(104px, 24svh, 200px);
+  }
+
+  .tela-da-conta-cartao {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-6);
+    box-sizing: border-box;
+    min-width: 0;
+    padding: var(--espaco-6);
+    border-radius: 16px;
+    background-color: var(--color-superficie);
+  }
+
+  .tela-da-conta-apresentacao {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-6);
+    min-width: 0;
+  }
+
+  /* "Que bom te ver de novo" cabe numa linha em qualquer celular, como "Crie sua conta". */
+  .titulo-da-conta {
+    margin: 0;
+    font-size: clamp(var(--text-subtitulo), 6.4vw, var(--text-titulo-celular));
+    font-weight: 700;
+    letter-spacing: -1px;
+    line-height: 1.1;
+  }
+
+  @media (min-width: 1024px) {
+    .tela-da-conta {
+      grid-template-rows: auto 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(400px, 480px);
+      gap: var(--espaco-8) var(--espaco-16);
+      max-width: 1240px;
+      /* O meio da tela para o conteúdo normal, de uns 580 px, seja ele qual for. */
+      padding: max(var(--espaco-12), calc(50svh - 290px)) var(--espaco-10) var(--espaco-16);
+    }
+
+    .tela-da-conta-logo {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .tela-da-conta-cartao {
+      grid-row: 1 / 3;
+      grid-column: 2;
+      align-self: start;
+      padding: var(--espaco-8);
+    }
+
+    .tela-da-conta-apresentacao {
+      gap: var(--espaco-8);
+    }
+  }
 }
 
 /*

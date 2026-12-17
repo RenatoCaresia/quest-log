@@ -31,7 +31,7 @@ function Cadastro({ aoUsarOutroEmail }: { aoUsarOutroEmail: () => void }) {
       <Abas atual="criar-conta" />
       {/* noValidate: as mensagens de erro são as nossas, ligadas ao campo, e não as do navegador. */}
       <form action={enviar} noValidate className="flex flex-col gap-6">
-        <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-1px]">Crie sua conta</h1>
+        <h1 className="titulo-da-conta">Crie sua conta</h1>
 
         {estado.jaTemConta && (
           <AvisoNeutro icone="info">
@@ -78,7 +78,7 @@ function ConfirmeOEmail({ email, aoUsarOutroEmail }: { email: string; aoUsarOutr
   return (
     <div className="flex flex-col gap-6">
       <Icone nome="envelope" tamanho={40} />
-      <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-1px]">Confirme seu e-mail</h1>
+      <h1 className="titulo-da-conta">Confirme seu e-mail</h1>
       <p className="m-0 text-base leading-[1.6]">
         Enviamos um link para <strong>{email}</strong>. Abra o e-mail e toque no link: você já entra
         no Quest Log, sem digitar a senha de novo.

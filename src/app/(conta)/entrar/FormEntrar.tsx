@@ -31,7 +31,7 @@ export function FormEntrar({ avisoDoLink }: FormEntrarProps) {
   return (
     <>
       <Abas atual="entrar" />
-      <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-1px]">Que bom te ver de novo</h1>
+      <h1 className="titulo-da-conta">Que bom te ver de novo</h1>
 
       {!jaTentou && avisoDoLink}
       {estado.naoConfirmado && <AvisoNaoConfirmado email={estado.email} />}
@@ -48,24 +48,27 @@ export function FormEntrar({ avisoDoLink }: FormEntrarProps) {
           defaultValue={estado.email}
           erro={estado.erroDoEmail}
         />
-        <Campo
-          rotulo="Senha"
-          name="senha"
-          type="password"
-          autoComplete="current-password"
-          erro={estado.erroDaSenha}
-        />
+        {/* O link ocupa o lugar da dica da senha em Criar conta: os dois cartões têm a mesma altura. A
+            área de toque passa dos 44 px sem empurrar o botão. */}
+        <div className="flex flex-col">
+          <Campo
+            rotulo="Senha"
+            name="senha"
+            type="password"
+            autoComplete="current-password"
+            erro={estado.erroDaSenha}
+          />
+          <Link
+            href="/esqueci-a-senha"
+            className="-mb-4 self-start pt-2 pb-4 text-item leading-[1.5] text-creme underline underline-offset-4"
+          >
+            Esqueci minha senha
+          </Link>
+        </div>
         <Botao type="submit" disabled={enviando} className="mt-1">
           {enviando ? "Entrando…" : "Entrar"}
         </Botao>
       </form>
-
-      <Link
-        href="/esqueci-a-senha"
-        className="self-center py-3 text-item text-creme underline underline-offset-4"
-      >
-        Esqueci minha senha
-      </Link>
     </>
   );
 }

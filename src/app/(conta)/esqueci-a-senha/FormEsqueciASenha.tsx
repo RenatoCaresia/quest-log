@@ -17,7 +17,7 @@ export function FormEsqueciASenha() {
     return (
       <div className="flex flex-col gap-6">
         <Icone nome="envelope" tamanho={40} />
-        <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-1px]">Confira seu e-mail</h1>
+        <h1 className="titulo-da-conta">Confira seu e-mail</h1>
         <p className="m-0 text-base leading-[1.6]">
           Se existir uma conta com <strong>{estado.email}</strong>, enviamos um link para você criar
           uma senha nova.
@@ -38,7 +38,7 @@ export function FormEsqueciASenha() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-1px]">Esqueceu a senha?</h1>
+      <h1 className="titulo-da-conta">Esqueceu a senha?</h1>
       <p className="m-0 text-base leading-[1.6] text-texto-2">
         Digite o e-mail da sua conta. Enviamos um link para você criar uma senha nova.
       </p>
