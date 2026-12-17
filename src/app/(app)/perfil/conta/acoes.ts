@@ -2,7 +2,6 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { enderecoDeVolta } from "@/app/(conta)/endereco-de-volta";
 import { problemaDoEmailNovo } from "@/domain/conta/email";
 import { confirmouAExclusao } from "@/domain/conta/exclusao";
@@ -19,7 +18,7 @@ import { ERRO_DE_EXCLUIR, ERRO_DE_TROCAR_EMAIL, ERRO_DE_TROCAR_SENHA, NAO_DEU_PA
 
 export type RespostaDoEmail = { pedida?: boolean; erroDoEmail?: string; erroDaSenha?: string; erro?: string };
 export type RespostaDaSenha = { trocada?: boolean; erroDaSenha?: string; erroDaSenhaNova?: string; erro?: string };
-export type RespostaDaExclusao = { erroDaSenha?: string; erro?: string };
+export type RespostaDaExclusao = { excluida?: boolean; erroDaSenha?: string; erro?: string };
 
 /** A sessão à parte de quem digitou a senha de agora, ou o aviso para a tela. */
 async function pedirASenha(email: string, senha: string): Promise<{ cliente: SupabaseClient } | { cliente?: undefined; erroDaSenha?: string; erro?: string }> {
@@ -108,5 +107,5 @@ export async function excluirMinhaConta(confirmacao: string, senha: string): Pro
   }
   // A conta já não existe: isto só limpa os cookies deste navegador.
   await supabase.auth.signOut({ scope: "local" });
-  redirect("/entrar?conta=excluida");
+  return { excluida: true };
 }

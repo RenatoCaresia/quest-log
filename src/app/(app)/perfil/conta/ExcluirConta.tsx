@@ -1,6 +1,5 @@
 "use client";
 
-import { unstable_rethrow } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { Botao } from "@/components/Botao";
 import { Campo } from "@/components/Campo";
@@ -15,13 +14,19 @@ type Props = {
   /** O que some com a conta, uma linha para cada coisa. */
   perdas: string[];
   excluir?: typeof excluirMinhaConta;
+  sair?: () => void;
 };
+
+/** Num carregamento completo, para o navegador esquecer as telas da conta que o Next guarda. */
+function irParaEntrar() {
+  window.location.replace("/entrar?conta=excluida");
+}
 
 /**
  * Excluir a conta (QL-12): a janela diz o que se perde, oferece a cópia dos dados e só liga o botão
- * depois da palavra escrita. Dando certo, o servidor leva para a tela de entrar.
+ * depois da palavra escrita. Dando certo, leva para a tela de entrar.
  */
-export function ExcluirConta({ perdas, excluir = excluirMinhaConta }: Props) {
+export function ExcluirConta({ perdas, excluir = excluirMinhaConta, sair = irParaEntrar }: Props) {
   const [aberta, setAberta] = useState(false);
   const janela = useRef<HTMLDialogElement>(null);
   return (
@@ -43,14 +48,14 @@ export function ExcluirConta({ perdas, excluir = excluirMinhaConta }: Props) {
             <p className="m-0 text-corpo text-texto-2">Se quiser guardar uma cópia, baixe antes de excluir.</p>
             <BaixarMeusDados />
           </div>
-          <Campos excluir={excluir} aoCancelar={() => janela.current?.close()} />
+          <Campos excluir={excluir} aoExcluir={sair} aoCancelar={() => janela.current?.close()} />
         </Janela>
       )}
     </>
   );
 }
 
-function Campos({ excluir, aoCancelar }: { excluir: typeof excluirMinhaConta; aoCancelar: () => void }) {
+function Campos({ excluir, aoExcluir, aoCancelar }: { excluir: typeof excluirMinhaConta; aoExcluir: () => void; aoCancelar: () => void }) {
   const [senha, setSenha] = useState("");
   const [confirmacao, setConfirmacao] = useState("");
   const [resposta, setResposta] = useState<RespostaDaExclusao>({});
@@ -59,12 +64,9 @@ function Campos({ excluir, aoCancelar }: { excluir: typeof excluirMinhaConta; ao
   function enviar() {
     setResposta({});
     iniciar(async () => {
-      const resultado: RespostaDaExclusao = await excluir(confirmacao, senha).catch((erro: unknown) => {
-        // Dando certo, a ação desvia para a tela de entrar, e o Next manda o desvio como um erro.
-        unstable_rethrow(erro);
-        return { erro: ERRO_DE_EXCLUIR };
-      });
-      setResposta(resultado ?? {});
+      const resultado: RespostaDaExclusao = await excluir(confirmacao, senha).catch(() => ({ erro: ERRO_DE_EXCLUIR }));
+      if (resultado.excluida) return aoExcluir();
+      setResposta(resultado);
     });
   }
 

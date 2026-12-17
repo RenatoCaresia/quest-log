@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { AvisoNeutro } from "@/app/(conta)/avisos";
 import { oQueSePerde } from "@/domain/conta/exclusao";
 import { TAMANHO_MINIMO_DA_SENHA } from "@/domain/conta/senha";
+import { sessaoEncerrada } from "@/lib/conta/sessao-encerrada";
 import { descobertasDeQuemEntrou } from "@/lib/conquistas/servidor";
 import { xpTotal } from "@/lib/progressao/servidor";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
@@ -41,20 +42,22 @@ async function ContaDeQuemEntrou({ searchParams }: Props) {
   await connection();
   const { email: veioDoLink } = await searchParams;
   const supabase = await criarClienteDoServidor();
-  const [{ data }, titulos, xp, descobertas] = await Promise.all([
+  const [quem, titulos, xp, descobertas] = await Promise.all([
     supabase.auth.getUser(),
     supabase.from("itens_do_backlog").select("id", { count: "exact", head: true }),
     xpTotal(supabase),
     descobertasDeQuemEntrou(supabase),
   ]);
-  if (!data.user?.email) {
+  // A conta acabou de ser excluída, ou a sessão acabou em outro aparelho: a tela de entrar já vem.
+  if (sessaoEncerrada(quem)) return <EsqueletoDaConta />;
+  if (!quem.data.user?.email) {
     return (
       <p role="alert" className="aviso-da-busca m-0">
         Não deu para abrir a sua conta agora. Recarregue a página.
       </p>
     );
   }
-  const { email, new_email: emailNovo } = data.user;
+  const { email, new_email: emailNovo } = quem.data.user;
   const perdas = oQueSePerde({ titulos: titulos.count, xp, conquistas: descobertas?.length ?? null });
   return (
     <div className="chegou flex flex-col gap-6">

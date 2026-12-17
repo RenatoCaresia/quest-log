@@ -10,11 +10,12 @@ vi.mock("./acoes", () => ({ excluirMinhaConta: vi.fn() }));
 
 const PERDAS = ["48 títulos do seu backlog", "71.500 XP e o seu nível"];
 
-async function abrir(excluir = vi.fn(async (): Promise<RespostaDaExclusao> => ({}))) {
+async function abrir(excluir = vi.fn(async (): Promise<RespostaDaExclusao> => ({ excluida: true }))) {
   const usuario = userEvent.setup();
-  render(<ExcluirConta perdas={PERDAS} excluir={excluir} />);
+  const sair = vi.fn();
+  render(<ExcluirConta perdas={PERDAS} excluir={excluir} sair={sair} />);
   await usuario.click(screen.getByRole("button", { name: "Excluir minha conta" }));
-  return { usuario, excluir };
+  return { usuario, excluir, sair };
 }
 
 it("ExcluirConta_Abrir_LeOQueSePerdeEOfereceACopiaAntesDeTudo", async () => {
@@ -41,9 +42,9 @@ it("ExcluirConta_PalavraIncompleta_OBotaoContinuaDesligado", async () => {
   expect(excluir).not.toHaveBeenCalled();
 });
 
-it("ExcluirConta_Confirmar_MandaAPalavraEASenha", async () => {
+it("ExcluirConta_Confirmar_MandaAPalavraEASenhaESaiDaConta", async () => {
   // Arrange
-  const { usuario, excluir } = await abrir();
+  const { usuario, excluir, sair } = await abrir();
 
   // Act
   await usuario.type(screen.getByLabelText("Senha de agora"), "senha-de-teste");
@@ -52,6 +53,7 @@ it("ExcluirConta_Confirmar_MandaAPalavraEASenha", async () => {
 
   // Assert
   expect(excluir).toHaveBeenCalledWith("excluir", "senha-de-teste");
+  expect(sair).toHaveBeenCalledOnce();
 });
 
 it.each<[string, () => Promise<RespostaDaExclusao>, string]>([
@@ -59,7 +61,7 @@ it.each<[string, () => Promise<RespostaDaExclusao>, string]>([
   ["SemRede", async () => Promise.reject(new Error("sem rede")), "Não deu para excluir agora. Nada foi apagado."],
 ])("ExcluirConta_%s_AvisaENadaSeApaga", async (_caso, resposta, aviso) => {
   // Arrange
-  const { usuario } = await abrir(vi.fn(resposta));
+  const { usuario, sair } = await abrir(vi.fn(resposta));
 
   // Act
   await usuario.type(screen.getByLabelText("Senha de agora"), "qualquer-uma");
@@ -69,6 +71,7 @@ it.each<[string, () => Promise<RespostaDaExclusao>, string]>([
   // Assert
   expect(screen.getByRole("alert")).toHaveTextContent(aviso);
   expect(screen.getByRole("button", { name: "Excluir para sempre" })).toBeEnabled();
+  expect(sair).not.toHaveBeenCalled();
 });
 
 it("ExcluirConta_Cancelar_FechaSemExcluir", async () => {
