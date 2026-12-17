@@ -109,14 +109,20 @@ $$;
 create function segredos.mudar_as_temporadas(dono uuid, item text, antes integer, depois integer, agora timestamptz) returns void
 language plpgsql set search_path = '' as $$
 declare
-  fuso_de_agora text := public.fuso_da_conta(dono);
-  hoje date := (agora at time zone fuso_de_agora)::date;
+  fuso_de_agora text;
+  hoje date;
   novas integer;
 begin
+  -- Quase toda mudança: marcar um episódio no meio da temporada ou mudar o status de um filme.
+  if depois = antes then
+    return;
+  end if;
+  fuso_de_agora := public.fuso_da_conta(dono);
+  hoje := (agora at time zone fuso_de_agora)::date;
   if depois < antes then
     delete from public.temporadas_terminadas
      where usuario_id = dono and id_na_fonte = item and temporada > depois and dia = hoje;
-  elsif depois > antes then
+  else
     insert into public.temporadas_terminadas (usuario_id, id_na_fonte, temporada, em, dia, fuso)
       select dono, item, terminada, agora, hoje, fuso_de_agora from generate_series(antes + 1, depois) as terminada
       on conflict (usuario_id, id_na_fonte, temporada) do nothing;
@@ -151,3 +157,11 @@ create trigger terminar_e_descobrir
   for each row execute function segredos.depois_de_concluir();
 
 revoke all on all functions in schema segredos from public, anon, authenticated;
+
+-- ---------- O que já tinha sido terminado ----------
+
+create function segredos.registrar_as_temporadas_de_antes() returns void
+language sql set search_path = '' as $$ select $$;
+revoke all on all functions in schema segredos from public, anon, authenticated;
+
+select segredos.registrar_as_temporadas_de_antes();

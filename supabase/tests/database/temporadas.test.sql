@@ -4,7 +4,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(35);
+select plan(38);
 
 insert into auth.users (id, email) values
   ('a0a0a0a0-0000-4000-8000-00000000000a', 'ana@teste.quest'),
@@ -257,6 +257,32 @@ alter table public.itens_do_backlog enable trigger user;
 select segredos.registrar_conclusao(pg_temp.ana(), 'tmdb-serie-990000001', 'serie', '2026-05-10 20:00-03');
 select segredos.registrar_de_novo(pg_temp.ana(), 'tmdb-serie-990000001', '2026-08-12 20:00-03');
 select is(pg_temp.da_ana(), '{A Noite do Vidro,Noite de Série}', 'e ver a série de novo no dia 12, também');
+
+-- ---------- O que já tinha sido terminado ----------
+
+-- A Ana está em T3 E1. O histórico: T1 E9 em 01/05, T2 E1 em 10/05, T2 E8 em 12/08 às 03h00 UTC (já
+-- dia 12 em São Paulo), voltou para T2 E5 e chegou a T3 E1 em 20/08.
+create function pg_temp.historico() returns void language plpgsql as $$
+begin
+  perform pg_temp.recomecar();
+  perform pg_temp.em('2026-08-20 20:00-03', 3::smallint, 1::smallint);
+  delete from public.temporadas_terminadas where usuario_id = pg_temp.ana();
+  delete from public.eventos_de_progresso where usuario_id = pg_temp.ana();
+  insert into public.eventos_de_progresso (usuario_id, id_na_fonte, unidade, quantidade, criado_em) values
+    (pg_temp.ana(), 'tmdb-serie-990000001', 'episodio', 9, '2026-05-01 20:00-03'),
+    (pg_temp.ana(), 'tmdb-serie-990000001', 'episodio', 2, '2026-05-10 20:00-03'),
+    (pg_temp.ana(), 'tmdb-serie-990000001', 'episodio', 7, '2026-08-12 03:00Z'),
+    (pg_temp.ana(), 'tmdb-serie-990000001', 'episodio', -3, '2026-08-13 20:00-03'),
+    (pg_temp.ana(), 'tmdb-serie-990000001', 'episodio', 4, '2026-08-20 20:00-03');
+end;
+$$;
+
+select pg_temp.historico();
+select segredos.registrar_as_temporadas_de_antes();
+select is(pg_temp.terminadas(), '1 em 10/05, 2 em 12/08', 'cada temporada entra no dia em que o progresso passou por ela da primeira vez');
+select is(pg_temp.da_ana(), '{}', 'sem descobrir nada: isso fica para quando o histórico contar');
+select segredos.registrar_as_temporadas_de_antes();
+select is(pg_temp.terminadas(), '1 em 10/05, 2 em 12/08', 'e rodar de novo não repete');
 
 select * from finish();
 rollback;
