@@ -41,8 +41,13 @@ export function colecaoNaTela(descobertas: readonly Descoberta[], relogio: Relog
 }
 
 /** "Ilha de Vidro" ou, quando a conquista pedia uma temporada, "Ilha de Vidro · Temporada 2". */
-export function tituloDaObra({ titulo }: Pick<ObraDaDescoberta, "titulo" | "temporada">): string {
-  return titulo;
+export function tituloDaObra({ titulo, temporada }: Pick<ObraDaDescoberta, "titulo" | "temporada">): string {
+  return temporada === undefined ? titulo : `${titulo} · Temporada ${temporada}`;
+}
+
+/** Só o que a tela mostra de cada obra: o id da fonte fica no servidor. */
+export function obrasNaTela(obras: readonly ObraDaDescoberta[]): ObraDaDescoberta[] {
+  return obras.map(({ midia, titulo, temporada }) => ({ midia, titulo, ...(temporada !== undefined && { temporada }) }));
 }
 
 /** O título da telinha: "Conquista desbloqueada" ou "2 conquistas desbloqueadas". */

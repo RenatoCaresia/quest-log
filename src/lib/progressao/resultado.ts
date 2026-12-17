@@ -1,8 +1,8 @@
 // O que o banco devolve de cada gravação na ficha (QL-06, "O XP é só o desta ação"): a função
 // mudar_item grava e conta, na mesma transação, o que aquela gravação deu.
 import type { Raridade } from "@/domain/conquistas/descobertas";
-import type { ConquistaDeAgora } from "@/lib/conquistas/tela";
-import type { Midia } from "@/lib/busca/resultado";
+import { obrasNaTela, type ConquistaDeAgora } from "@/lib/conquistas/tela";
+import type { ObraDaDescoberta } from "@/lib/conquistas/servidor";
 
 export type ResultadoDaAcao = {
   antes: number;
@@ -10,7 +10,7 @@ export type ResultadoDaAcao = {
   /** Cada parcela do XP, com o motivo e de onde ela veio: o id do item, da quest, da meta ou da descoberta. */
   eventos: { motivo: string; xp: number; origem: string }[];
   /** As conquistas, na ordem em que entraram: a que vale mais vem primeiro. */
-  descobertas: { id: string; nome: string; frase: string; raridade: Raridade; xp: number; obras: { id: string; midia: Midia; titulo: string; temporada?: number }[] }[];
+  descobertas: { id: string; nome: string; frase: string; raridade: Raridade; xp: number; obras: (ObraDaDescoberta & { id: string })[] }[];
 };
 
 export type ResultadoLido = {
@@ -22,14 +22,14 @@ export type ResultadoLido = {
   descobertas: ConquistaDeAgora[];
 };
 
-/** Separa o resultado por recompensa. O id das obras fica no servidor: a tela só mostra o título e a mídia. */
+/** Separa o resultado por recompensa. */
 export function lerResultado({ antes, depois, eventos, descobertas }: ResultadoDaAcao): ResultadoLido {
   return {
     antes,
     depois,
     quests: completadas(eventos, "quest"),
     metas: completadas(eventos, "meta"),
-    descobertas: descobertas.map(({ obras, ...descoberta }) => ({ ...descoberta, obras: obras.map(({ midia, titulo }) => ({ midia, titulo })) })),
+    descobertas: descobertas.map(({ obras, ...descoberta }) => ({ ...descoberta, obras: obrasNaTela(obras) })),
   };
 }
 

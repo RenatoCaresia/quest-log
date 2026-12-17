@@ -5,6 +5,7 @@
 import type { DescobertaNaColecao, Raridade } from "@/domain/conquistas/descobertas";
 import type { Midia } from "@/lib/busca/resultado";
 import type { criarClienteDoServidor } from "@/lib/supabase/servidor";
+import { obrasNaTela } from "./tela";
 
 type Cliente = Awaited<ReturnType<typeof criarClienteDoServidor>>;
 
@@ -31,8 +32,7 @@ export async function descobertasDeQuemEntrou(supabase: Cliente): Promise<Descob
     frase: String(linha.frase),
     raridade: linha.raridade as Raridade,
     xp: Number(linha.xp),
-    // O id da obra fica no servidor: a tela só mostra o título e a mídia.
-    obras: (linha.obras as { midia: Midia; titulo: string }[]).map(({ midia, titulo }) => ({ midia, titulo })),
+    obras: obrasNaTela(linha.obras as ObraDaDescoberta[]),
     em: String(linha.descoberta_em),
   }));
 }

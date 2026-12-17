@@ -60,7 +60,19 @@ export function barraDoNivel(nivel: number, xpDeAntes: number, xpAgora: number):
   return { tinha: parte(xpDeAntes), agora: parte(xpAgora), falta: Math.max(0, proximo - xpAgora) };
 }
 
-/** Duas gravações de uma ação só, numa cena só. */
+/**
+ * Duas gravações de uma ação só, numa cena só: o último episódio, que pode descobrir pela temporada,
+ * e a conclusão da série (QL-06). A barra termina no total da segunda, e o ganho é o das duas, sem o
+ * que outra aba deu no meio. A conquista que vale mais conduz, como o banco faz numa gravação só.
+ */
 export function juntarAsMudancas(primeira: MudancaDeXp | undefined, segunda: MudancaDeXp | undefined): MudancaDeXp | undefined {
-  return segunda ?? primeira;
+  if (!segunda) return primeira;
+  if (!primeira || primeira.depois <= primeira.antes) return segunda;
+  return {
+    antes: segunda.antes - (primeira.depois - primeira.antes),
+    depois: segunda.depois,
+    quests: [...(primeira.quests ?? []), ...(segunda.quests ?? [])],
+    metas: [...(primeira.metas ?? []), ...(segunda.metas ?? [])],
+    descobertas: [...(primeira.descobertas ?? []), ...(segunda.descobertas ?? [])].sort((a, b) => b.xp - a.xp),
+  };
 }
