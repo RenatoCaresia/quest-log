@@ -180,12 +180,12 @@ export function TelaDeBusca({
   return (
     <div className={`mx-auto flex w-full max-w-[1160px] flex-col gap-4 ${buscaDoApp ? "tela-de-busca max-md:-mx-2 max-md:-mt-8 max-md:w-auto max-md:gap-3" : ""}`}>
       {!dentroDeOutraTela && (
-        <div className="flex items-center justify-between gap-4 max-md:sr-only">
+        <div className={`flex items-center justify-between gap-4 ${buscaDoApp ? "max-md:sr-only" : ""}`}>
           <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-0.5px] md:text-titulo md:tracking-[-1px]">
             Buscar
           </h1>
-          {buscaDoApp && (
-            <button type="button" aria-label="Fechar a Busca" title="Fechar a Busca" className="fechar-a-busca max-md:hidden" onClick={buscaDoApp.fechar}>
+          {buscaDoApp && noComputador && (
+            <button type="button" aria-label="Fechar a Busca" title="Fechar a Busca" className="fechar-a-busca" onClick={buscaDoApp.fechar}>
               <Icone nome="fechar" tamanho={18} />
             </button>
           )}

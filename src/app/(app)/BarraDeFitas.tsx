@@ -26,6 +26,7 @@ import {
   type Tela,
 } from "@/lib/navegacao/barra";
 import { alturaDoTeclado } from "@/lib/navegacao/teclado";
+import { useNoComputador } from "@/lib/navegacao/useNoComputador";
 import { vibrar } from "@/lib/vibrar";
 import { NOME_DO_CAMPO } from "./busca/PecasDaBusca";
 import { useBuscaDoApp, useCampoDaBusca } from "./BuscaDoApp";
@@ -107,7 +108,8 @@ export function BarraDeFitas() {
   // O foco vem antes da navegação. Na Busca, o mesmo input fica no topo mesmo depois do Enter.
   const gaveta = useRef<HTMLDivElement>(null);
   const [campoFocado, setCampoFocado] = useState(false);
-  const noTopo = naBusca || (campoAberto && campoFocado);
+  const noComputador = useNoComputador();
+  const noTopo = !noComputador && (naBusca || (campoAberto && campoFocado));
   const topo = useSyncExternalStore(observarAreaVisivel, lerTopo, () => 0);
   const teclado = useSyncExternalStore(observarAreaVisivel, lerTeclado, () => 0);
   const soOCampo = noTopo && campoFocado && teclado > 0;
@@ -260,7 +262,7 @@ export function BarraDeFitas() {
       className="fixed inset-x-0 bottom-0 z-40 bg-[linear-gradient(180deg,transparent_0%,var(--color-fundo)_30%)] px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] md:hidden"
     >
       <div className="aparelho" data-so-o-campo={soOCampo || undefined}>
-        {!noTopo && (
+        {!noTopo && !naBusca && (
           <button
             type="button"
             className="linha-da-busca"
