@@ -22,6 +22,7 @@ import { EsqueletoDoInicio } from "../esqueletos";
 import { EmAndamentoNoInicio } from "./EmAndamentoNoInicio";
 import { QuestsNoInicio } from "./QuestsNoInicio";
 import { ResumoNoInicio } from "./ResumoNoInicio";
+import { SecaoQueFalhou } from "./SecaoQueFalhou";
 import { SeuNivel } from "./SeuNivel";
 
 export const metadata: Metadata = { title: "Início · Quest Log" };
@@ -83,9 +84,7 @@ async function InicioDeQuemEntrou() {
     <div className="inicio-em-lista chegou" data-quests={arranjo.quests} data-resumo-no-nivel={(arranjo.resumoNoNivel && resumo !== null) || undefined}>
       <div className="inicio-andamento">
         {emAndamento === null ? (
-          <p role="alert" className="aviso-da-busca m-0">
-            Não deu para abrir o que está em andamento agora. Recarregue a página.
-          </p>
+          <SecaoQueFalhou id="em-andamento" titulo="Em andamento" oQue="o que está em andamento" />
         ) : emAndamento.length > 0 ? (
           <EmAndamentoNoInicio itens={emAndamento} />
         ) : itens === 0 ? (
@@ -103,9 +102,7 @@ async function InicioDeQuemEntrou() {
       </div>
       <div className="inicio-quests">
         {naTela === null ? (
-          <p role="alert" className="aviso-da-busca m-0">
-            Não deu para abrir as suas quests agora. Recarregue a página.
-          </p>
+          <SecaoQueFalhou id="quests-no-inicio" titulo="Quests" oQue="as suas quests" />
         ) : (
           <QuestsNoInicio quests={naTela} />
         )}
@@ -113,9 +110,7 @@ async function InicioDeQuemEntrou() {
       <div className="inicio-nivel">{xp !== null && <SeuNivel xp={xp} resumo={arranjo.resumoNoNivel ? resumo : null} />}</div>
       <div className="inicio-resumo">
         {resumo === null ? (
-          <p role="alert" className="aviso-da-busca m-0">
-            Não deu para abrir o seu resumo agora. Recarregue a página.
-          </p>
+          <SecaoQueFalhou id="seu-resumo" titulo="Seu resumo" oQue="o seu resumo" />
         ) : (
           <ResumoNoInicio numeros={resumo} />
         )}
