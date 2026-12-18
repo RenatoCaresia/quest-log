@@ -65,7 +65,7 @@ select throws_ok(
   $$select public.adicionar_item(pg_temp.capa('igdb-990000006', 'jogo') || '{"usuario_id": "b0b0b0b0-0000-4000-8000-00000000000b"}', '{"status": "concluido"}')$$,
   '42501', null, 'ninguém adiciona no backlog de outra pessoa');
 select throws_ok(
-  $$select public.adicionar_item(pg_temp.capa('igdb-990000006', 'jogo'), '{"status": "concluido", "status_desde": "2020-01-01"}')$$,
+  $$select public.adicionar_item(pg_temp.capa('igdb-990000006', 'jogo'), '{"status": "abandonado", "status_desde": "2020-01-01"}')$$,
   '42501', null, 'nem escolhe a data por fora');
 
 -- ---------- A quest, e o Desfazer ----------
@@ -76,9 +76,8 @@ select ok(
   public.adicionar_item(pg_temp.capa('tmdb-filme-990000002', 'filme'), '{"status": "concluido"}') -> 'eventos' @> '[{"motivo": "quest"}]',
   'o segundo completa a quest, como se tivesse sido concluído na ficha');
 select lives_ok($$delete from public.itens_do_backlog where id_na_fonte = 'igdb-990000002'$$, 'o Desfazer tira o jogo concluído');
-select is((select sum(xp) from public.eventos_de_xp where id_na_fonte = 'igdb-990000002'), 0::numeric, 'e os 2.000 XP saem junto');
+select is((select sum(xp) from public.eventos_de_xp where id_na_fonte = 'igdb-990000002'), 0::bigint, 'e os 2.000 XP saem junto');
 
-select pg_temp.entrar_como('ana@teste.quest');
 reset role;
 select is_empty($$select 1 from public.itens_do_backlog where usuario_id = 'b0b0b0b0-0000-4000-8000-00000000000b'$$, 'nada entrou no backlog do Bruno');
 
