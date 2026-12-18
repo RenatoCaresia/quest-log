@@ -82,7 +82,7 @@ npm run e2e:local           # o mesmo job do CI: Supabase, migrations, pgTAP, bu
 npm run test:mutacao        # o Stryker nas regras de src/domain/ (uns 7 minutos, fora do CI)
 ```
 
-Rode o que a mudança toca antes de subir. O CI confere tudo de novo em cada PR.
+Rode o que a mudança toca antes de subir. O CI confere tudo de novo em cada PR, uma vez só, com o ponta a ponta dividido em três máquinas. Um PR só de documentos (`docs/` e arquivos `.md`) pula o ponta a ponta (decidido em 18/12/2026).
 
 ## Sprints
 

@@ -1,12 +1,17 @@
 # Pipeline de integração contínua do Quest Log.
-# Roda a cada push e a cada Pull Request. Se qualquer passo falhar,
+# Roda em cada Pull Request e em cada push no main. Se qualquer passo falhar,
 # o PR fica bloqueado para merge na main (quality gate).
 
 name: CI
 
+# Só o pull_request nos branches: antes, cada push num branch com PR aberto rodava o CI duas
+# vezes, no push e no pull_request, com o mesmo código. O pull_request testa o branch já junto
+# com o main de agora, que é o que vai para o ar. O push no main confere o resultado de cada merge.
 on:
-  push:
   pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 # Se chegar um push novo no mesmo branch, cancela a execução antiga.
 concurrency:
@@ -17,7 +22,7 @@ concurrency:
 permissions:
   contents: read
 
-# As duas máquinas ficam no Ubuntu 24.04, e não no ubuntu-latest: desde dezembro de 2026, o
+# As máquinas ficam no Ubuntu 24.04, e não no ubuntu-latest: desde dezembro de 2026, o
 # ubuntu-latest às vezes cai no 26.04, onde o "playwright install --with-deps" (1.65.2) não acha
 # as fontes que pede, e o ponta a ponta para antes de começar. Voltar ao ubuntu-latest quando o
 # Playwright conhecer o 26.04.
@@ -50,10 +55,52 @@ jobs:
       - name: Build
         run: npm run build
 
-  ponta-a-ponta:
-    name: Testes de ponta a ponta (Playwright e axe)
+  # Um PR que só mexe em documentos (docs/ e arquivos .md) não muda nada que o banco ou o
+  # navegador testem: ele passa pelo job de qualidade e pula o ponta a ponta.
+  mudancas:
+    name: O que mudou
+    runs-on: ubuntu-24.04
+    outputs:
+      so-docs: ${{ steps.conferir.outputs.so-docs }}
+    steps:
+      - name: Baixar o código, com o histórico
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Conferir se o PR é só de documentos
+        id: conferir
+        env:
+          EVENTO: ${{ github.event_name }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          if [ "$EVENTO" != "pull_request" ]; then
+            echo "so-docs=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          arquivos="$(git diff --name-only "origin/$BASE...HEAD")"
+          echo "Arquivos do PR:"
+          echo "$arquivos"
+          if [ -n "$arquivos" ] && ! printf '%s\n' "$arquivos" | grep -qvE '^docs/|\.md$'; then
+            echo "so-docs=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "so-docs=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # O ponta a ponta dividido em três máquinas, que rodam ao mesmo tempo. Numa máquina só, com
+  # dois núcleos, o Playwright usa um processo, e os testes andavam em fila por uns 9 minutos.
+  # Cada parte tem a mesma carga de antes, então a divisão não muda o tempo de cada teste.
+  ponta-a-ponta-partes:
+    name: Ponta a ponta, parte ${{ matrix.parte }} de 3
+    needs: mudancas
+    if: needs.mudancas.outputs.so-docs != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    strategy:
+      # Todas as partes vão até o fim, para o relatório mostrar todas as falhas de uma vez.
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3]
     steps:
       - name: Baixar o código
         uses: actions/checkout@v7
@@ -85,8 +132,9 @@ jobs:
           rm supabase.env
 
       # Os testes do banco (pgTAP), dentro do próprio Postgres: o RLS, as permissões e as
-      # regras de cada tabela. Ficam neste job porque ele já sobe o Supabase.
+      # regras de cada tabela. Rodam só na primeira parte, que já sobe o Supabase.
       - name: Testes do banco (pgTAP)
+        if: matrix.parte == 1
         run: npx supabase test db
 
       - name: Instalar o navegador dos testes
@@ -96,15 +144,32 @@ jobs:
         run: npm run build
 
       - name: Testes de ponta a ponta
-        run: npm run test:e2e
+        run: npm run test:e2e -- --shard=${{ matrix.parte }}/3
 
       # Quando algum teste falha: o relatório, o vídeo e o rastro de cada passo ficam para baixar.
       - name: Guardar o relatório do Playwright
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: relatorio-playwright
+          name: relatorio-playwright-parte-${{ matrix.parte }}
           path: |
             playwright-report/
             test-results/
           retention-days: 7
+
+  # A regra do main exige uma verificação com este nome. Ela junta as três partes: passa quando
+  # todas passam, ou quando o PR é só de documentos e o ponta a ponta foi pulado.
+  ponta-a-ponta:
+    name: Testes de ponta a ponta (Playwright e axe)
+    needs: [mudancas, ponta-a-ponta-partes]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Conferir as três partes
+        env:
+          MUDANCAS: ${{ needs.mudancas.result }}
+          PARTES: ${{ needs.ponta-a-ponta-partes.result }}
+        run: |
+          echo "O que mudou: $MUDANCAS. Partes do ponta a ponta: $PARTES."
+          if [ "$MUDANCAS" != "success" ]; then exit 1; fi
+          if [ "$PARTES" != "success" ] && [ "$PARTES" != "skipped" ]; then exit 1; fi
