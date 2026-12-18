@@ -82,6 +82,10 @@ export function criarBacklogDaBusca({ acoes, aoMudar, agendar = agendarDeVerdade
       })();
       adicionando.set(resultado.id, pedido);
     },
+    trocar(resultado: ResultadoDaBusca, de: StatusDoItem, para: StatusDoItem) {
+      void [resultado, de, para];
+    },
+    fecharComemoracao() {},
     /** O mouse ou o foco entraram no aviso: ele não some enquanto estiverem lá (WCAG 2.2.1). */
     segurarAviso() {
       cancelarRelogio();
