@@ -53,3 +53,15 @@ it("buscarLivros_TituloSoNoGoogleEIsbnEquivalente_LigaAObraOriginal", async () =
   // Assert
   expect(livros).toMatchObject([{ id: "ol-OL123W", titulo, tituloOriginal: obra.title, nota: 4.2 }]);
 });
+
+it("buscarLivros_ParUnicoComMesmoTituloEAutor_UmaSoObra", async () => {
+  // Arrange
+  const traduzida = { ...obra, title: "UMA  MEMORIA CHAMADA IMPERIO" };
+  servidor.use(http.get(OPEN, () => HttpResponse.json({ docs: [traduzida] })), http.get(GOOGLE, () => HttpResponse.json({ items: [volume] })));
+
+  // Act
+  const livros = await criarFontes(ambiente).livros(titulo);
+
+  // Assert
+  expect(livros.map(({ id }) => id)).toEqual(["ol-OL123W"]);
+});
