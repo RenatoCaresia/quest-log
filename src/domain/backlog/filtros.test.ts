@@ -5,7 +5,7 @@ const SAO_PAULO = "America/Sao_Paulo";
 
 /** Um item do backlog com o mínimo que os filtros olham; o resto vem do `extra`. */
 function item(id: string, extra: Partial<ItemFiltravel> = {}): ItemFiltravel & { id: string } {
-  return { id, midia: "livro", status: "quero", favorito: false, statusDesde: "2026-11-12T15:00:00Z", ...extra };
+  return { id, midia: "livro", status: "quero", favorito: false, statusDesde: "2026-11-12T15:00:00Z", dataDoStatus: null, ...extra };
 }
 
 const ids = (itens: readonly { id: string }[]) => itens.map((it) => it.id);
@@ -189,5 +189,37 @@ describe("filtrarBacklog combinando os filtros", () => {
 
     // Assert
     expect(ids(visiveis)).toEqual(esperados);
+  });
+});
+
+// "O filtro Concluídos em segue a data da pessoa" (docs/features/ql-04-backlog.feature): o livro foi
+// registrado em 2026, com uma data que a pessoa disse.
+describe("Concluídos em, com a data da pessoa", () => {
+  it.each([
+    ["2025-12-28", 2025, true],
+    ["2025-12-31", 2025, true],
+    ["2026-01-01", 2025, false],
+    ["2025-12-28", 2026, false],
+    [null, 2026, true],
+  ])("filtrarBacklog_DataDaPessoa%sEmConcluidosEm%i_%s", (dataDoStatus, ano, aparece) => {
+    // Arrange
+    const itens = [item("duna", { status: "concluido", dataDoStatus })];
+
+    // Act
+    const visiveis = filtrarBacklog(itens, { ...SEM_FILTROS, ano }, SAO_PAULO);
+
+    // Assert
+    expect(ids(visiveis)).toEqual(aparece ? ["duna"] : []);
+  });
+
+  it("anosDeConclusao_DataDaPessoaNoAnoPassado_OfereceOAnoPassado", () => {
+    // Arrange
+    const itens = [item("duna", { status: "concluido", dataDoStatus: "2025-12-28" }), item("hobbit", { status: "concluido" })];
+
+    // Act
+    const anos = anosDeConclusao(itens, SAO_PAULO);
+
+    // Assert
+    expect(anos).toEqual([2026, 2025]);
   });
 });
