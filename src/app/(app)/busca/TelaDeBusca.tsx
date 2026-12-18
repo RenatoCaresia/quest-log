@@ -67,7 +67,7 @@ export function BuscarOTermoDoEndereco({ termo }: { termo: string }) {
 }
 
 /**
- * A tela de Busca (QL-02). O campo fica na barra do app, embaixo no celular e em cima no
+ * A tela de Busca (QL-02). O campo fica no topo no celular e na barra do
  * computador, que tem também a prévia do título ao lado da lista (15/12/2026). Dentro
  * do primeiro acesso, que não tem a barra, o campo é dela. Critérios em
  * docs/features/ql-02-busca.feature.
@@ -88,7 +88,7 @@ export function TelaDeBusca({
   const backlog = useBacklogDaBusca(acoes);
   const idDaDica = useId();
   const campo = useRef<HTMLInputElement>(null);
-  // Quem busca é o campo da barra do app, em cima no computador e embaixo no celular. No primeiro
+  // Quem busca é o campo da barra do app, que fica no topo durante a busca. No primeiro
   // acesso, que não tem a barra, a tela continua com o campo dela.
   const contexto = useBuscaDoApp();
   const buscaDoApp = dentroDeOutraTela ? null : contexto;
@@ -180,11 +180,11 @@ export function TelaDeBusca({
   return (
     <div className={`mx-auto flex w-full max-w-[1160px] flex-col gap-4 ${buscaDoApp ? "tela-de-busca max-md:-mx-2 max-md:-mt-8 max-md:w-auto max-md:gap-3" : ""}`}>
       {!dentroDeOutraTela && (
-        <div className="flex items-center justify-between gap-4">
+        <div className={`flex items-center justify-between gap-4 ${buscaDoApp ? "max-md:sr-only" : ""}`}>
           <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-0.5px] md:text-titulo md:tracking-[-1px]">
             Buscar
           </h1>
-          {buscaDoApp && (
+          {buscaDoApp && noComputador && (
             <button type="button" aria-label="Fechar a Busca" title="Fechar a Busca" className="fechar-a-busca" onClick={buscaDoApp.fechar}>
               <Icone nome="fechar" tamanho={18} />
             </button>

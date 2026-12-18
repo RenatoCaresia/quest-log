@@ -282,6 +282,9 @@ test("barra: no celular, a linha mostra o campo com um toque ou um arrasto, e o 
     await expect.poll(() => alturaDoCampo(page)).toBe(ALTURA_DO_CAMPO);
     await expect(barra.getByRole("button", { name: "Esconder a busca" })).toHaveAttribute("aria-expanded", "true");
     await expect(campo).not.toBeFocused();
+    await expect(linha.locator("svg")).toHaveAttribute("width", "21");
+    await expect(barra.locator(".campo-da-barra svg")).toHaveCount(0);
+    expect((await campo.boundingBox())!.y).toBeGreaterThan(CELULAR.height / 2);
     await expect(page).toHaveURL(/\/inicio$/);
   });
 
@@ -316,6 +319,8 @@ test("barra: no celular, a linha mostra o campo com um toque ou um arrasto, e o 
     await expect(page).toHaveURL(/\/busca$/);
     await expect(campo).toBeFocused();
     await expect(campo).toHaveAttribute("aria-current", "page");
+    await expect.poll(async () => (await campo.boundingBox())!.y).toBeLessThan(60);
+    await expect(campo).toHaveValue("");
     await expect(barra.locator("a[aria-current=page]")).toHaveCount(0);
   });
 
@@ -325,9 +330,15 @@ test("barra: no celular, a linha mostra o campo com um toque ou um arrasto, e o 
     await expect(page.getByRole("searchbox")).toHaveCount(1);
   });
 
-  await test.step("na Busca, tocar na linha não esconde o campo", async () => {
-    await linha.click({ force: true });
-    expect(await alturaDoCampo(page)).toBe(ALTURA_DO_CAMPO);
+  await test.step("ao confirmar ou limpar, o campo continua no topo", async () => {
+    await campo.press("Enter");
+    await expect(campo).not.toBeFocused();
+    await expect(campo).toHaveValue("duna");
+    expect((await campo.boundingBox())!.y).toBeLessThan(60);
+    await barra.getByRole("button", { name: "Limpar busca" }).click();
+    await expect(campo).toHaveValue("");
+    await expect(campo).toBeFocused();
+    await campo.fill("duna");
   });
 
   await test.step("sair por uma fita esconde e limpa o campo, e a volta começa com o Em alta", async () => {
@@ -339,6 +350,9 @@ test("barra: no celular, a linha mostra o campo com um toque ou um arrasto, e o 
     await campo.click();
     await expect(page).toHaveURL(/\/busca$/);
     await expect(page.getByRole("heading", { name: "Em alta" })).toBeVisible();
+    await barra.getByRole("button", { name: "Fechar a Busca" }).click();
+    await expect(page).toHaveURL(/\/inicio$/);
+    await expect.poll(() => alturaDoCampo(page)).toBe(0);
   });
 });
 

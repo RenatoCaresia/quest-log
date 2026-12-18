@@ -26,8 +26,9 @@ import {
   type Tela,
 } from "@/lib/navegacao/barra";
 import { alturaDoTeclado } from "@/lib/navegacao/teclado";
+import { useNoComputador } from "@/lib/navegacao/useNoComputador";
 import { vibrar } from "@/lib/vibrar";
-import { LupaComEco, NOME_DO_CAMPO } from "./busca/PecasDaBusca";
+import { NOME_DO_CAMPO } from "./busca/PecasDaBusca";
 import { useBuscaDoApp, useCampoDaBusca } from "./BuscaDoApp";
 import { CarretelVhs } from "./CarretelVhs";
 import { INFO_DAS_TELAS } from "./telas";
@@ -35,26 +36,34 @@ import { INFO_DAS_TELAS } from "./telas";
 type Gesto = { x0: number; arrastando: boolean };
 type GestoDaLinha = { y0: number; comeco: number; arrastando: boolean };
 
-/** A barra só com o campo, em cima do teclado, com o espaço em volta dele. */
-const ALTURA_SO_DO_CAMPO = 88;
+function observarAreaVisivel(avisar: () => void) {
+  const area = window.visualViewport;
+  area?.addEventListener("resize", avisar);
+  area?.addEventListener("scroll", avisar);
+  return () => {
+    area?.removeEventListener("resize", avisar);
+    area?.removeEventListener("scroll", avisar);
+  };
+}
 
-/** Quantos px do fim da tela o teclado do celular cobre, acompanhando a área visível. */
-function useAlturaDoTeclado() {
-  return useSyncExternalStore(
-    (avisar) => {
-      const area = window.visualViewport;
-      area?.addEventListener("resize", avisar);
-      area?.addEventListener("scroll", avisar);
-      return () => {
-        area?.removeEventListener("resize", avisar);
-        area?.removeEventListener("scroll", avisar);
-      };
-    },
-    () => {
-      const area = window.visualViewport;
-      return area ? alturaDoTeclado(window.innerHeight, area.height, area.offsetTop) : 0;
-    },
-    () => 0,
+function lerTeclado() {
+  const area = window.visualViewport;
+  return area ? alturaDoTeclado(window.innerHeight, area.height, area.offsetTop) : 0;
+}
+
+function lerTopo() {
+  return window.visualViewport?.offsetTop ?? 0;
+}
+
+function LupaDaLinha() {
+  return (
+    <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none">
+      <g stroke="currentColor" strokeWidth="2.55" strokeLinecap="round">
+        <circle cx="10" cy="10" r="7.25" />
+        <path d="M15.4 15.4 21 21" />
+      </g>
+      <path fill="var(--color-jogo)" d="M8.3 6.5 13.5 10 8.3 13.5Z" />
+    </svg>
   );
 }
 
@@ -65,7 +74,7 @@ function useAlturaDoTeclado() {
  *
  * Em cima das fitas fica a linha da busca (14/12/2026): tocar nela mostra o campo de busca, e
  * apertar e arrastar faz o campo seguir o dedo. Tocar no campo abre a Busca, onde ele fica sempre
- * aberto. Critérios em docs/features/s2-02-barra-do-app.feature.
+ * aberto no topo. Critérios em docs/features/s2-02-barra-do-app.feature.
  */
 export function BarraDeFitas() {
   const caminho = usePathname() ?? "";
@@ -96,17 +105,20 @@ export function BarraDeFitas() {
   const idDoCampo = useId();
   const idDaDica = useId();
 
-  // Com o teclado aberto para o campo da barra, só o campo fica em cima dele (14/12/2026).
+  // O foco vem antes da navegação. Na Busca, o mesmo input fica no topo mesmo depois do Enter.
+  const gaveta = useRef<HTMLDivElement>(null);
   const [campoFocado, setCampoFocado] = useState(false);
-  const teclado = useAlturaDoTeclado();
-  const soOCampo = campoFocado && teclado > 0;
+  const noComputador = useNoComputador();
+  const noTopo = !noComputador && (naBusca || (campoAberto && campoFocado));
+  const topo = useSyncExternalStore(observarAreaVisivel, lerTopo, () => 0);
+  const teclado = useSyncExternalStore(observarAreaVisivel, lerTeclado, () => 0);
+  const soOCampo = noTopo && campoFocado && teclado > 0;
 
-  // O teclado e o campo em cima dele tampam o fim da página: a Busca deixa esse espaço depois do
-  // último resultado, e o aviso de adicionar sobe junto (globals.css).
+  // Só o teclado cobre o fim dos resultados e o aviso de adicionar.
   useEffect(() => {
     if (!soOCampo) return;
     const raiz = document.documentElement;
-    raiz.style.setProperty("--fim-coberto", `${teclado + ALTURA_SO_DO_CAMPO}px`);
+    raiz.style.setProperty("--fim-coberto", `${teclado}px`);
     return () => {
       raiz.style.removeProperty("--fim-coberto");
     };
@@ -217,8 +229,22 @@ export function BarraDeFitas() {
 
   function focarOCampo() {
     setCampoFocado(true);
-    // Tocar no campo abre a Busca. O campo é o mesmo, então o teclado continua aberto.
-    if (!naBusca) router.push(INFO_DAS_TELAS.busca.href);
+    if (naBusca) return;
+    // Meça antes de mudar de posição. Animar só a gaveta mantém o teclado e o cursor no input.
+    const elemento = gaveta.current;
+    if (elemento?.animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const distancia = elemento.getBoundingClientRect().top - topo;
+      elemento.animate([{ transform: `translateY(${distancia}px)` }, { transform: "none" }], {
+        duration: 260,
+        easing: "cubic-bezier(.22,.74,.25,1)",
+      });
+    }
+    busca?.abrir();
+  }
+
+  function limparBusca() {
+    busca?.digitar("");
+    campo.current?.focus({ preventScroll: true });
   }
 
   /** A tecla de buscar do teclado busca na hora e guarda o teclado, para a lista aparecer inteira. */
@@ -234,19 +260,9 @@ export function BarraDeFitas() {
     <nav
       aria-label="Principal"
       className="fixed inset-x-0 bottom-0 z-40 bg-[linear-gradient(180deg,transparent_0%,var(--color-fundo)_30%)] px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] md:hidden"
-      // O teclado do celular cobre o fim da tela sem mudar o tamanho dela: a barra sobe junto.
-      style={soOCampo ? { transform: `translateY(-${teclado}px)` } : undefined}
     >
       <div className="aparelho" data-so-o-campo={soOCampo || undefined}>
-        {naBusca ? (
-          // Na Busca, o campo fica sempre aberto: a linha só enfeita.
-          <span aria-hidden="true" className="linha-da-busca" data-aberta="true">
-            <span className="linha-da-busca-lupa">
-              <Icone nome="busca" tamanho={12} />
-            </span>
-            <span className="linha-da-busca-traco" />
-          </span>
-        ) : (
+        {!noTopo && !naBusca && (
           <button
             type="button"
             className="linha-da-busca"
@@ -260,22 +276,28 @@ export function BarraDeFitas() {
             onPointerUp={soltarALinha}
             onPointerCancel={cancelarALinha}
           >
-            <span aria-hidden="true" className="linha-da-busca-lupa">
-              <Icone nome="busca" tamanho={12} />
-            </span>
+            <LupaDaLinha />
             <span aria-hidden="true" className="linha-da-busca-traco" />
           </button>
         )}
         <div
+          ref={gaveta}
           id={idDoCampo}
+          data-no-topo={noTopo || undefined}
           className="gaveta-da-busca"
           data-arrastando={puxado !== null || undefined}
-          style={{ height: aVista }}
+          style={{ height: aVista, top: noTopo ? topo : undefined }}
           // Escondido, o campo sai do caminho do Tab e do leitor de tela.
           inert={aVista === 0}
         >
-          <label className="campo-de-busca campo-da-barra" data-atual={naBusca || undefined}>
-            <LupaComEco />
+          {noTopo && (
+            <button type="button" className="voltar-da-busca" aria-label="Fechar a Busca" onClick={busca?.fechar}>
+              <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M20 12H4M11.5 4.5 4 12l7.5 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          )}
+          <div className="campo-de-busca campo-da-barra" data-atual={noTopo || undefined}>
             <input
               ref={campo}
               type="search"
@@ -290,7 +312,18 @@ export function BarraDeFitas() {
               onKeyDown={confirmar}
               onChange={(evento) => busca?.digitar(evento.target.value)}
             />
-          </label>
+            {noTopo && busca?.termo && (
+              <button
+                type="button"
+                className="limpar-busca"
+                aria-label="Limpar busca"
+                onPointerDown={(evento) => evento.preventDefault()}
+                onClick={limparBusca}
+              >
+                <Icone nome="fechar" tamanho={18} />
+              </button>
+            )}
+          </div>
           <span id={idDaDica} className="sr-only">
             A busca começa a partir de 2 letras.
           </span>

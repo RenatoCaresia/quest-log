@@ -391,7 +391,7 @@ body {
     padding: 22px 0 0;
     border: 0;
     background: none;
-    color: #6b6478;
+    color: var(--color-creme);
     cursor: pointer;
     touch-action: none;
     user-select: none;
@@ -412,16 +412,12 @@ body {
     outline: 2px solid var(--color-jogo);
   }
 
-  .linha-da-busca-lupa {
-    display: flex;
-  }
-
   .linha-da-busca-traco {
-    width: 44px;
+    width: 46px;
     height: 4px;
     border-radius: 2px;
-    background: var(--color-borda-forte);
-    box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.6);
+    background: #6bdfe6;
+    box-shadow: 0 0 7px rgb(47 227 238 / 0.28), inset 0 1px rgb(255 255 255 / 0.33);
     transition:
       width 0.2s,
       background-color 0.15s,
@@ -429,6 +425,7 @@ body {
   }
 
   .linha-da-busca[data-aberta] {
+    padding-bottom: 4px;
     color: var(--color-jogo);
   }
 
@@ -476,13 +473,71 @@ body {
       0 0 14px rgb(47 227 238 / 0.4);
   }
 
-  /* Com o teclado aberto para o campo, só ele fica em cima do teclado. */
-  .aparelho[data-so-o-campo] :is(.linha-da-busca, .fileira-de-fitas) {
-    display: none;
+  /* O campo sai do aparelho sem trocar de input. O topo acompanha a área visível do celular. */
+  .gaveta-da-busca[data-no-topo] {
+    position: fixed;
+    z-index: 1;
+    inset-inline: 0;
+    display: flex;
+    box-sizing: content-box;
+    align-items: flex-start;
+    gap: var(--espaco-1);
+    padding: max(8px, env(safe-area-inset-top)) 16px 0 8px;
+    background: var(--color-fundo);
+    overflow: visible;
+    transition: none;
   }
 
-  .aparelho[data-so-o-campo] {
-    padding-top: var(--espaco-2);
+  .gaveta-da-busca[data-no-topo] .campo-da-barra {
+    flex: 1;
+    margin: 0;
+  }
+
+  .gaveta-da-busca .campo-da-barra {
+    gap: 0;
+    padding: 0;
+  }
+
+  .campo-da-barra input {
+    padding-inline: var(--espaco-3);
+  }
+
+  .campo-da-barra input::placeholder {
+    font-size: 0.875rem;
+  }
+
+  .campo-da-barra input::-webkit-search-cancel-button {
+    appearance: none;
+  }
+
+  .voltar-da-busca,
+  .limpar-busca {
+    display: grid;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    color: var(--color-creme);
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .voltar-da-busca {
+    height: 48px;
+  }
+
+  .voltar-da-busca:focus-visible,
+  .limpar-busca:focus-visible {
+    outline: 2px solid var(--color-jogo);
+    outline-offset: -2px;
+  }
+
+  .aparelho:has(.gaveta-da-busca[data-no-topo]) {
+    padding-top: var(--espaco-3);
+  }
+
+  .aparelho[data-so-o-campo] .fileira-de-fitas {
+    display: none;
   }
 
   /* A frente do aparelho: a fita inserida some atrás dela até a metade. */
@@ -4466,9 +4521,8 @@ body {
     position: fixed;
     z-index: 30;
     inset-inline: 16px;
-    /* Na Busca, o campo fica aberto em cima das fitas, e a barra toma uns 190 px. Com o teclado
-       aberto, o aviso fica em cima do campo, que está em cima do teclado. */
-    bottom: var(--fim-coberto, calc(200px + max(12px, env(safe-area-inset-bottom))));
+    /* O aviso fica acima das fitas ou do teclado, com uma folga para o toque. */
+    bottom: calc(var(--fim-coberto, 148px + max(12px, env(safe-area-inset-bottom))) + 12px);
     display: flex;
     justify-content: center;
     pointer-events: none;
@@ -4691,11 +4745,15 @@ body {
   }
 
   /* ---------- A página da Busca: a lista e, no computador, a prévia (QL-02, 15/12/2026) ---------- */
-  /* No celular, sobra embaixo o espaço da barra com o campo aberto, ou o do teclado
-     com o campo em cima dele (--fim-coberto, que a barra informa): o último resultado nunca fica atrás. */
+  /* A página já começa a 16 px do topo e reserva 196 px no fim. */
   @media (width < 48rem) {
     .tela-de-busca {
+      padding-top: calc(52px + max(8px, env(safe-area-inset-top)));
       padding-bottom: max(var(--espaco-8), calc(var(--fim-coberto, 0px) - 180px));
+    }
+
+    .tela-de-busca :focus-visible {
+      scroll-margin-top: calc(68px + max(8px, env(safe-area-inset-top)));
     }
   }
 

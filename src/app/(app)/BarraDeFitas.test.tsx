@@ -246,6 +246,8 @@ describe("BarraDeFitas, a linha da busca", () => {
     expect(gaveta(container)).not.toHaveAttribute("inert");
     expect(screen.getByRole("searchbox", { name: "Buscar filme, série, jogo ou livro" })).not.toHaveFocus();
     expect(navegacao.push).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Esconder a busca" }).querySelector("svg")).toHaveAttribute("width", "21");
+    expect(gaveta(container).querySelector("svg")).toBeNull();
   });
 
   it("barraDeFitas_TocarNaLinhaDeNovo_EscondeOCampo", () => {
@@ -316,16 +318,22 @@ describe("BarraDeFitas, a linha da busca", () => {
     expect(aVista(container)).toBe(esperado);
   });
 
-  it("barraDeFitas_TocarNoCampo_AbreABusca", () => {
+  it("barraDeFitas_TocarNoCampo_SobeAntesDaPrimeiraLetraSemPerderOFoco", () => {
     // Arrange
-    render(barraComABusca());
+    const { container, rerender } = render(barraComABusca());
     fireEvent.click(screen.getByRole("button", { name: "Mostrar a busca" }));
 
     // Act
-    fireEvent.focus(screen.getByRole("searchbox", { name: "Buscar filme, série, jogo ou livro" }));
+    const campo = screen.getByRole("searchbox", { name: "Buscar filme, série, jogo ou livro" });
+    act(() => campo.focus());
 
     // Assert
     expect(navegacao.push).toHaveBeenCalledWith("/busca");
+    expect(gaveta(container)).toHaveAttribute("data-no-topo");
+    navegacao.caminho = "/busca";
+    rerender(barraComABusca());
+    expect(campo).toHaveFocus();
+    expect(campo).toHaveValue("");
   });
 
   it("barraDeFitas_DigitarNoCampo_EntregaOTermoABusca", () => {
@@ -348,10 +356,11 @@ describe("BarraDeFitas, a linha da busca", () => {
     // Act
     const campo = screen.getByRole("searchbox", { name: "Buscar filme, série, jogo ou livro" });
 
-    // Assert: a linha só enfeita, então não há botão para esconder o campo
+    // Assert: no topo, há uma seta para fechar a Busca no lugar da linha
     expect(campo).toHaveAttribute("aria-current", "page");
     expect(aVista(container)).toBe(`${ALTURA_DO_CAMPO}px`);
-    expect(screen.queryByRole("button", { name: /a busca$/ })).toBeNull();
+    expect(container.querySelector(".linha-da-busca")).toBeNull();
+    expect(screen.getByRole("button", { name: "Fechar a Busca" })).toBeInTheDocument();
     expect(screen.getAllByRole("link").filter((link) => link.hasAttribute("aria-current"))).toEqual([]);
   });
 
@@ -407,7 +416,7 @@ describe("BarraDeFitas, a linha da busca", () => {
   });
 });
 
-// Gherkin: "Com o teclado aberto, só o campo fica em cima dele" (14/12/2026).
+// O teclado ocupa só o fim da janela. A busca fica no topo visível.
 describe("BarraDeFitas, com o teclado aberto", () => {
   /** Uma área visível de mentira, que o teste encolhe como o teclado faz. */
   function areaVisivel(altura: number) {
@@ -425,7 +434,7 @@ describe("BarraDeFitas, com o teclado aberto", () => {
     vi.unstubAllGlobals();
   });
 
-  it("barraDeFitas_TecladoAbertoParaOCampo_SoOCampoSobeJuntoComOTeclado", () => {
+  it("barraDeFitas_TecladoAbertoParaOCampo_ReservaSoOTecladoEAcompanhaOTopo", () => {
     // Arrange
     const area = areaVisivel(800);
     const { container } = render(barraComABusca());
@@ -439,9 +448,15 @@ describe("BarraDeFitas, com o teclado aberto", () => {
 
     // Assert
     expect(container.querySelector(".aparelho")).toHaveAttribute("data-so-o-campo");
-    expect(screen.getByRole("navigation", { name: "Principal" })).toHaveStyle({ transform: "translateY(-300px)" });
-    // A Busca e o aviso de adicionar contam com o teclado e com o campo em cima dele.
-    expect(document.documentElement.style.getPropertyValue("--fim-coberto")).toBe("388px");
+    expect(gaveta(container)).toHaveAttribute("data-no-topo");
+    expect(document.documentElement.style.getPropertyValue("--fim-coberto")).toBe("300px");
+
+    act(() => {
+      area.offsetTop = 24;
+      area.dispatchEvent(new Event("scroll"));
+    });
+    expect(gaveta(container).style.top).toBe("24px");
+    expect(document.documentElement.style.getPropertyValue("--fim-coberto")).toBe("276px");
   });
 
   it("barraDeFitas_TeclaDeBuscar_BuscaNaHoraEGuardaOTeclado", () => {
@@ -456,6 +471,7 @@ describe("BarraDeFitas, com o teclado aberto", () => {
 
     // Assert
     expect(campo).not.toHaveFocus();
+    expect(campo.closest(".gaveta-da-busca")).toHaveAttribute("data-no-topo");
     expect(screen.getByRole("status", { name: "Confirmações" })).toHaveTextContent("1");
     expect(document.documentElement.style.getPropertyValue("--fim-coberto")).toBe("");
   });
