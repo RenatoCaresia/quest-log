@@ -1,7 +1,9 @@
+import { delay } from "msw";
 import { http, HttpResponse } from "msw/http";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, expect, it } from "vitest";
-import { responderBusca } from "../rota";
+import { responderBusca, type NoBacklogDaBusca } from "../rota";
+import { fonteDeLivros } from "./google-books";
 import { criarFontes } from "./servidor";
 
 const GOOGLE = "https://www.googleapis.com/books/v1/volumes";
@@ -76,8 +78,8 @@ it("responderBusca_VolumeSalvoAntesDoVinculo_MantemAFichaDoVolume", async () => 
   // Act
   const { corpo } = await responderBusca({
     logado: true, termo: titulo, fontes: () => ({ filmes: vazia, jogos: vazia, series: vazia, livros }),
-    consultarBacklog: async (ids) => ({
-      noBacklog: ids.includes("gb-livro_1-a") ? { ["gb-livro_1-a"]: "em_andamento" as const } : {},
+    consultarBacklog: async (ids): Promise<NoBacklogDaBusca> => ({
+      noBacklog: ids.includes("gb-livro_1-a") ? { "gb-livro_1-a": "em_andamento" } : {},
       progressos: {},
     }),
   });
@@ -87,4 +89,119 @@ it("responderBusca_VolumeSalvoAntesDoVinculo_MantemAFichaDoVolume", async () => 
     resultados: [{ id: "gb-livro_1-a", nota: null }],
     noBacklog: { "gb-livro_1-a": "em_andamento" },
   });
+});
+
+it.each([
+  ["SemChave", undefined, 200],
+  ["SemCota", ambiente.GOOGLE_BOOKS_API_KEY, 429],
+  ["Proibido", ambiente.GOOGLE_BOOKS_API_KEY, 403],
+  ["Erro", ambiente.GOOGLE_BOOKS_API_KEY, 500],
+  ["SemResposta", ambiente.GOOGLE_BOOKS_API_KEY, 0],
+] as const)("buscarLivros_Google%s_MantemOpenLibrary", async (_, chave, status) => {
+  // Arrange
+  let pedidos = 0;
+  servidor.use(
+    http.get(OPEN, () => HttpResponse.json({ docs: [obra] })),
+    http.get(GOOGLE, async () => {
+      pedidos++;
+      if (!status) await delay("infinite");
+      return HttpResponse.json({}, { status: status || 200 });
+    }),
+  );
+
+  // Act
+  const livros = await fonteDeLivros(ambiente.OPEN_LIBRARY_CONTACT_EMAIL, chave, 100)("Arkady");
+
+  // Assert
+  expect({ ids: livros.map((l) => l.id), pedidos }).toEqual({ ids: ["ol-OL123W"], pedidos: chave ? 1 : 0 });
+});
+
+it("buscarLivros_OpenLibraryIndisponivel_MantemVolumeSemExporChave", async () => {
+  // Arrange
+  let pedido: Request | undefined;
+  const imagem = { thumbnail: "http://books.google.com/nao-usar?key=chave-de-teste" };
+  servidor.use(
+    http.get(OPEN, () => HttpResponse.json({}, { status: 503 })),
+    http.get(GOOGLE, ({ request }) => {
+      pedido = request;
+      return HttpResponse.json({ items: [{ ...comIsbn, volumeInfo: { ...comIsbn.volumeInfo, imageLinks: imagem } }] });
+    }),
+  );
+
+  // Act
+  const livros = await criarFontes(ambiente).livros(titulo);
+
+  // Assert
+  const url = new URL(pedido!.url);
+  expect(url.searchParams.get("q")).toBe(titulo);
+  expect(url.searchParams.get("langRestrict")).toBe("pt");
+  expect(url.searchParams.get("printType")).toBe("books");
+  expect(pedido!.headers.get("X-Goog-Api-Key")).toBe(ambiente.GOOGLE_BOOKS_API_KEY);
+  expect(url.href + JSON.stringify(livros)).not.toContain(ambiente.GOOGLE_BOOKS_API_KEY);
+  expect(livros).toMatchObject([{ id: "gb-livro_1-a", capa: "https://books.google.com/books/content?id=livro_1-a&printsec=frontcover&img=1&zoom=1" }]);
+});
+
+it("buscarLivros_DuasFontesComErro_FalhaSemExporTermoNemChave", async () => {
+  // Arrange
+  servidor.use(http.get(OPEN, () => HttpResponse.error()), http.get(GOOGLE, () => HttpResponse.error()));
+
+  // Act
+  const busca = criarFontes(ambiente).livros(titulo);
+
+  // Assert
+  await expect(busca).rejects.toThrow(/^As duas fontes de livros falharam\.$/);
+});
+
+it("buscarLivros_VolumesSemDadosOuSemTitulo_ManterSoLivrosValidos", async () => {
+  // Arrange
+  const items = [{}, { id: "x" }, { id: "x/y", volumeInfo: volume.volumeInfo }, { id: "semCapa", volumeInfo: { title: titulo } }];
+  servidor.use(http.get(OPEN, () => HttpResponse.json({ docs: [] })), http.get(GOOGLE, () => HttpResponse.json({ items })));
+
+  // Act
+  const livros = await criarFontes(ambiente).livros(titulo);
+
+  // Assert
+  expect(livros).toMatchObject([{ id: "gb-semCapa", capa: null, ano: null, autoria: null }]);
+});
+
+it("buscarLivros_SemItensNasDuasFontes_ListaVazia", async () => {
+  // Arrange
+  servidor.use(http.get(OPEN, () => HttpResponse.json({ docs: [] })), http.get(GOOGLE, () => HttpResponse.json({ totalItems: 0 })));
+
+  // Act
+  const livros = await criarFontes(ambiente).livros(titulo);
+
+  // Assert
+  expect(livros).toEqual([]);
+});
+
+it("buscarLivros_IsbnAmbiguo_NaoInventaVinculoNemOriginal", async () => {
+  // Arrange
+  const docs = [obra, { ...obra, key: "/works/OL456W" }];
+  servidor.use(
+    http.get(OPEN, ({ request }) => HttpResponse.json({ docs: new URL(request.url).searchParams.get("q")?.includes("isbn:") ? docs : [] })),
+    http.get(GOOGLE, () => HttpResponse.json({ items: [comIsbn] })),
+  );
+
+  // Act
+  const livros = await criarFontes(ambiente).livros(titulo);
+
+  // Assert
+  expect(livros).toMatchObject([{ id: "gb-livro_1-a", tituloOriginal: null, nota: null }]);
+});
+
+it.each([
+  ["AutorDiferente", [{ ...obra, title: titulo, author_name: ["Outra pessoa"] }]],
+  ["AutorAusente", [{ ...obra, title: titulo, author_name: [] }]],
+  ["OutroVolume", [{ ...obra, title: titulo + " 2" }]],
+  ["ObrasAmbiguas", [{ ...obra, title: titulo }, { ...obra, title: titulo, key: "/works/OL456W" }]],
+] as const)("buscarLivros_%s_MantemSeparados", async (_, docs) => {
+  // Arrange
+  servidor.use(http.get(OPEN, () => HttpResponse.json({ docs })), http.get(GOOGLE, () => HttpResponse.json({ items: [volume] })));
+
+  // Act
+  const livros = await criarFontes(ambiente).livros(titulo);
+
+  // Assert
+  expect(livros).toHaveLength(docs.length + 1);
 });
