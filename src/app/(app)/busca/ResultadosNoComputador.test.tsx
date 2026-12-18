@@ -294,8 +294,8 @@ describe("ResultadosNoComputador", () => {
     navegar("/busca");
     const agora = await screen.findByRole("link", { name: /^Duna, livro, .*no backlog · Concluído: abrir a ficha$/ });
 
-    // Assert
-    expect(agora).toHaveFocus();
+    // Assert: o foco volta num efeito, logo depois de a lista aparecer
+    await vi.waitFor(() => expect(agora).toHaveFocus());
     expect(campo).toHaveValue("duna");
     expect(screen.getByRole("button", { name: "Livros: 2 resultados" })).toHaveAttribute("aria-pressed", "true");
   });
