@@ -1,6 +1,6 @@
 // O que a tela mostra das conquistas descobertas (QL-06, docs/features/ql-06-conquistas.feature,
 // regra "o Perfil guarda só o que eu descobri"). Nada aqui diz quantas faltam, nem que existem outras.
-import { dataNoFuso, type Relogio } from "@/domain/backlog/texto-do-status";
+import { dataNoFuso, type Relogio } from "@/domain/datas";
 import { daMaisRecente, RARIDADES, type Raridade } from "@/domain/conquistas/descobertas";
 import type { Descoberta, ObraDaDescoberta } from "./servidor";
 

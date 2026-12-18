@@ -1,8 +1,8 @@
 // Os números do Perfil (QL-08, decididos em 14/12/2026): docs/features/ql-08-inicio-e-perfil.feature.
-import type { Relogio } from "@/domain/backlog/texto-do-status";
+import { diaNoFuso, type Relogio } from "@/domain/datas";
 import { STATUS, type StatusDoItem } from "@/domain/backlog/status";
 import { concluidosNoAno, periodoDoAno } from "@/domain/quests/metas";
-import { diaNoFuso, type ItemParaQuests } from "@/domain/quests/side-quests";
+import type { ItemParaQuests } from "@/domain/quests/side-quests";
 import type { Midia } from "@/lib/busca/resultado";
 
 /** Um item do backlog como o Perfil conta: a mídia, o status, a primeira conclusão e a nota (de 1 a 10). */

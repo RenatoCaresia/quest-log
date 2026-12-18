@@ -1,9 +1,8 @@
 import { useLayoutEffect, useMemo, useRef, type KeyboardEvent } from "react";
 import { Icone } from "@/components/Icone";
-import type { Relogio } from "@/domain/backlog/texto-do-status";
+import { dataDoDia, type Relogio } from "@/domain/datas";
 import { PRAZO_DA_QUEST, ultimoDiaDeUmaNovaQuest } from "@/domain/quests/side-quests";
 import { mesesDoPrazo } from "@/lib/quests/calendario";
-import { dataDoDia } from "@/lib/quests/tela";
 import { vibrar } from "@/lib/vibrar";
 import estilos from "./Calendario.module.css";
 

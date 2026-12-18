@@ -3,9 +3,9 @@
 // cuja primeira conclusão caiu no ano da meta (decidido em 11/12/2026), inclusive os de antes de
 // ela ser criada. Como a side quest, o estado sai dos itens de agora; o banco faz a mesma conta,
 // num gatilho (supabase/migrations/…_metas_anuais.sql), e os dois são testados com os mesmos casos.
-import type { Relogio } from "@/domain/backlog/texto-do-status";
+import { diaNoFuso, type Relogio } from "@/domain/datas";
 import { xpDeConcluir } from "@/domain/progressao/xp";
-import { diaNoFuso, type ItemParaQuests } from "./side-quests";
+import type { ItemParaQuests } from "./side-quests";
 import type { Midia } from "@/lib/busca/resultado";
 
 /** Uma meta que a pessoa está montando. */

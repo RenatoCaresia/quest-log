@@ -1,6 +1,6 @@
 // O que a tela de Quests escreve sobre as metas anuais (QL-07, docs/features/ql-07-quests-e-metas.feature).
 // As regras (o que conta, o estado, a recompensa e os anos) estão em src/domain/quests/metas.ts.
-import type { Relogio } from "@/domain/backlog/texto-do-status";
+import { dataDoDia, diaNoFuso, type Relogio } from "@/domain/datas";
 import {
   anosDaNovaMeta,
   concluidosNoAno,
@@ -11,9 +11,9 @@ import {
   type NovaMeta,
   type ProblemaDaNovaMeta,
 } from "@/domain/quests/metas";
-import { diaNoFuso, type ItemParaQuests } from "@/domain/quests/side-quests";
+import type { ItemParaQuests } from "@/domain/quests/side-quests";
 import type { Midia } from "@/lib/busca/resultado";
-import { dataDoDia, prazoDaAtiva, xp, type QuestCompletada } from "./tela";
+import { prazoDaAtiva, xp, type QuestCompletada } from "./tela";
 
 /** Uma meta anual de quem entrou, com o andamento de agora. */
 export type MetaDeQuemEntrou = {
