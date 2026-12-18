@@ -16,6 +16,8 @@ export type ResultadoDaBusca = {
   capa: string | null;
   /** De 0 a 5 estrelas, ou null com menos de 5 avaliações. */
   nota: number | null;
+  /** Volume para o crédito e o link do resultado do Google Books. */
+  volumeGoogle?: string;
 };
 
 /** Até quantos resultados cada fonte mostra (decisão de 03/12/2026). */
