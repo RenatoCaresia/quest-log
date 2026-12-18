@@ -13,9 +13,13 @@ export type StatusComData = {
   data?: string | null;
 };
 
+/** Concluir e abandonar acontecem num dia ("em"); os outros status continuam ("desde"). */
+export function aconteceNumDia(status: StatusDoItem): boolean {
+  return status === "concluido" || status === "abandonado";
+}
+
 export function textoDoStatus(item: StatusComData, relogio: Relogio): string {
-  // Concluir e abandonar acontecem num dia ("em"); os outros status continuam ("desde").
-  const preposicao = item.status === "concluido" || item.status === "abandonado" ? "em" : "desde";
+  const preposicao = aconteceNumDia(item.status) ? "em" : "desde";
   const data = item.data ? dataDoDia(item.data, relogio) : dataNoFuso(item.desde, relogio);
   return `${nomeDoStatus(item.status, item.midia)} · ${preposicao} ${data}`;
 }

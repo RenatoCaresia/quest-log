@@ -1832,6 +1832,25 @@ body {
     font-weight: 700;
   }
 
+  /* O botão encosta na linha: o alvo de 44 px entra no espaço em volta, sem afastar o resto. */
+  .linha-do-status-com-data {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--espaco-1);
+  }
+
+  .mudar-data {
+    margin-block: calc(var(--espaco-2) * -1);
+    font-size: var(--text-detalhe);
+  }
+
+  .mudar-data[aria-disabled] {
+    color: var(--color-texto-2);
+    text-decoration: none;
+    cursor: default;
+  }
+
   /* A resposta ao toque: a opção dá um pulinho, e a linha troca junto. */
   @media (prefers-reduced-motion: no-preference) {
     .opcao-de-status[data-escolhido] {
