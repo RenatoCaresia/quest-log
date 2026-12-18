@@ -104,6 +104,16 @@ export async function esperarOEfeitoDaFita(page: Page) {
   );
 }
 
+/**
+ * Espera tudo parar de se mexer antes de medir: no meio de uma animação, um botão de 48 px mede
+ * 47,99997, pelo arredondamento da posição. O que gira sem fim, como os carretéis da barra, não conta.
+ */
+export async function esperarATelaParar(page: Page) {
+  await page.waitForFunction(() =>
+    document.getAnimations().every((animacao) => animacao.playState !== "running" || animacao.effect?.getComputedTiming().endTime === Infinity),
+  );
+}
+
 /** Escolhe um episódio na grade de "Corrigir episódio", na ficha da série, e salva. */
 export async function corrigirEpisodioPara(page: Page, temporada: number, episodio: number) {
   const caixa = page.getByRole("region", { name: "Último visto" });

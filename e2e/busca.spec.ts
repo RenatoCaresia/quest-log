@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { esperarGravar, esperarOEfeitoDaFita } from "./apoio/backlog";
+import { esperarATelaParar, esperarGravar, esperarOEfeitoDaFita } from "./apoio/backlog";
 import { criarContaConfirmada } from "./apoio/conta";
 
 // A busca no navegador de verdade: docs/features/ql-02-busca.feature.
@@ -260,6 +260,7 @@ for (const [tela, tamanho] of [
     await test.step(tela === "celular" ? "no celular, uma linha com o texto à direita da capa" : "no computador, a capa com o texto embaixo", async () => {
       const item = page.getByRole("list", { name: "Seu backlog" }).getByRole("listitem").first();
       await esperarAsCapasEntrarem(page);
+      await esperarATelaParar(page);
       const [capa, status, titulo, data, coracao, alvo] = await Promise.all(
         [".capa-vhs", ".item-do-backlog-status", ".item-do-backlog-titulo", ".item-do-backlog-data", ".coracao svg", ".coracao"].map((parte) =>
           item.locator(parte).boundingBox(),

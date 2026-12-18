@@ -4,6 +4,7 @@ import {
   concluirPelaFicha,
   contaComOsItens,
   esperarGravar,
+  esperarATelaParar,
   esperarOEfeitoDaFita,
   esperarOTitulo,
   mudarStatusPara,
@@ -492,6 +493,7 @@ test("concluir: no celular, logo depois de concluir, o resultado, a nota, o card
   await matrixAssistindo(page);
   const ficha = page.getByRole("article");
   const caixa = async (alvo: Locator) => {
+    await esperarATelaParar(page);
     const medida = await alvo.boundingBox();
     if (!medida) throw new Error("A ficha não apareceu inteira.");
     return medida;
