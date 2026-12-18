@@ -146,7 +146,7 @@ Funcionalidade: Buscar filmes, séries, jogos e livros num campo só
       Então ele continua no meu backlog com esse título, e a busca ainda o reconhece como meu
 
   Regra: o Google Books complementa a Open Library na busca de livros
-    # Proposta da issue #121. Os testes das duas fontes usam MSW, sem pedidos reais.
+    # Issue #121, aprovada pelo Renato em 18/12/2026. Os testes usam MSW, sem pedidos reais.
     # A chave GOOGLE_BOOKS_API_KEY fica só no servidor. No .env.example entra apenas o nome, sem valor.
 
     Cenário: Encontrar pelo título brasileiro o livro que a Open Library só conhece em inglês
