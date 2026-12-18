@@ -7,3 +7,10 @@ import { diaNoFuso } from "@/domain/datas";
 export function diaDoStatus(item: { statusDesde: string; dataDoStatus: string | null }, fuso: string): string {
   return item.dataDoStatus ?? diaNoFuso(new Date(item.statusDesde), fuso);
 }
+
+/** A primeira data que vale. */
+export const PRIMEIRO_DIA = "1900-01-01";
+
+export function dataVale(data: string, hoje: string): boolean {
+  return false;
+}
