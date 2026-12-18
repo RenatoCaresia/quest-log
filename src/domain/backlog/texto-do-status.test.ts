@@ -109,3 +109,25 @@ describe("textoDoStatus, Esquema do Gherkin e o fuso", () => {
     expect(texto).toBe(esperado);
   });
 });
+
+// "A data do status é da pessoa" (docs/features/ql-04-backlog.feature): um dia do calendário, sem
+// hora, que não muda com o fuso. O ano aparece quando não é o de agora no fuso de quem usa.
+describe("textoDoStatus, com a data da pessoa", () => {
+  it.each([
+    ["2024-03-03", SAO_PAULO, "Concluído · em 3 de março de 2024"],
+    ["2026-12-01", SAO_PAULO, "Concluído · em 1º de dezembro"],
+    ["2026-12-01", "Pacific/Kiritimati", "Concluído · em 1º de dezembro"],
+    ["2026-01-01", "Pacific/Pago_Pago", "Concluído · em 1º de janeiro"],
+    ["1900-01-01", SAO_PAULO, "Concluído · em 1º de janeiro de 1900"],
+    [null, SAO_PAULO, "Concluído · em 28 de novembro"],
+  ])("textoDoStatus_DataDaPessoa%sNoFuso%s_%s", (data, fuso, esperado) => {
+    // Arrange: registrado em 28 de novembro
+    const item = { status: "concluido" as const, midia: "livro" as const, desde: new Date("2026-11-28T15:00:00Z"), data };
+
+    // Act
+    const texto = textoDoStatus(item, { agora: HOJE.agora, fuso });
+
+    // Assert
+    expect(texto).toBe(esperado);
+  });
+});
