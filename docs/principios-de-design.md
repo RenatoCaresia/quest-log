@@ -151,11 +151,13 @@ Desde 17/12/2026, toda mudança de interface também passa por estas regras. Ela
 
 - **Regra:** o app não chama de data do acontecimento a data do clique. Quando a data é da pessoa (quando ela terminou um livro), a tela já vem com hoje preenchido e deixa trocar. Quando é do sistema, o texto diz isso ("Última atualização em…").
 - **Como conferir:** quem registra hoje algo de ontem consegue dizer a verdade?
+- **No app:** "Mudar data", na ficha (`LinhaDoStatus.tsx` e `CalendarioDaData.tsx`).
 
 ### 8. Um prazo se escolhe num calendário
 
 - **Regra:** quem escolhe um período vê as datas de verdade, com o intervalo destacado e a conta dos dias ao lado. O número de dias fica como atalho.
 - **Como conferir:** dá para escolher "até o fim das férias" sem fazer conta?
+- **No app:** o prazo da nova quest (`quests/Calendario.tsx`).
 
 ### 9. O estado se escolhe na hora da ação
 
@@ -192,12 +194,9 @@ E, pelas [regras de UX](#regras-de-ux):
 - [ ] Datas e prazos dizem o que são e podem ser corrigidos
 - [ ] Ação sem volta com confirmação que diz o que se perde
 
-## Onde o app ainda não segue as regras de UX (17/12/2026)
+## Onde o app ainda não segue as regras de UX
 
-Alguns itens do documento de ajustes mexem em regra do jogo, em dados ou no banco. Os cenários foram aprovados em 17/12/2026, e cada item sai desta lista no PR dele:
-
-- **A data do status** (regra 7): hoje ela é a do clique. Em `ql-04-backlog.feature`.
-- **O prazo da nova quest** (regra 8): hoje se escolhe só o número de dias. Em `ql-07-quests-e-metas.feature`.
+Os dez itens do documento de ajustes estão feitos desde 18/12/2026. Um ponto novo que fugir de uma regra, e não couber no PR em que foi achado, entra aqui.
 
 ## Onde o app ainda não segue (04/12/2026)
 
