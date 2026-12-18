@@ -97,8 +97,9 @@ export function Calendario({ relogio, prazo, navegacao, navegar, escolher }: Pro
               }}
             >
               <span className={ultimo ? "motion-safe:animate-[capa-pulinho_0.2s_ease-out]" : undefined}>
-                {numero}
-                {numero === 1 && <small>{datas[posicao].split(" de ")[1].slice(0, 3)}</small>}
+                {numero === 1 ? (
+                  <small className="text-rotulo leading-tight">{`1º de ${datas[posicao].split(" de ")[1].slice(0, 3)}`}</small>
+                ) : numero}
               </span>
             </button>
           );
