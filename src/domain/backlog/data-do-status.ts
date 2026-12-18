@@ -22,18 +22,44 @@ function diaQueExiste(data: string): boolean {
   return !Number.isNaN(instante.getTime()) && instante.toISOString().slice(0, 10) === data;
 }
 
+const UM_DIA = 86_400_000;
+const SEIS_SEMANAS = 6 * 7;
+
+/** Só o dia: as contas são em UTC, sem horário de verão no caminho. */
+const diaDe = (instante: number) => new Date(instante).toISOString().slice(0, 10);
+
+/** O mês mais perto que ainda vale: de janeiro de 1900 ao de hoje. */
+function mesQueVale(mes: string, hoje: string): string {
+  const [primeiro, ultimo] = [PRIMEIRO_DIA.slice(0, 7), hoje.slice(0, 7)];
+  return mes < primeiro ? primeiro : mes > ultimo ? ultimo : mes;
+}
+
+/**
+ * As casas de um mês ("2024-03") no calendário, de domingo a sábado: os dias dele, e null nas casas
+ * vazias. São sempre seis semanas, para a janela não mudar de altura ao trocar de mês.
+ */
 export function diasDoMes(mes: string): (string | null)[] {
-  return [mes];
+  const primeiro = new Date(`${mes}-01`);
+  return Array.from({ length: SEIS_SEMANAS }, (_, casa) => {
+    const dia = diaDe(primeiro.getTime() + (casa - primeiro.getUTCDay()) * UM_DIA);
+    return dia.startsWith(mes) ? dia : null;
+  });
 }
 
-export function mudarDeMes(mes: string, passo: number, hoje: string): string {
-  return hoje + passo;
+/** O mês vizinho, sem passar de janeiro de 1900 nem do mês de hoje. */
+export function mudarDeMes(mes: string, passo: -1 | 1, hoje: string): string {
+  const destino = new Date(`${mes}-01`);
+  destino.setUTCMonth(destino.getUTCMonth() + passo);
+  return mesQueVale(diaDe(destino.getTime()).slice(0, 7), hoje);
 }
 
-export function andarNosDias(dia: string, passo: number, hoje: string): string {
-  return hoje + passo;
-}
-
+/** O mesmo mês em outro ano; no ano de agora, no máximo o mês de hoje. */
 export function mesNoAno(mes: string, ano: number, hoje: string): string {
-  return hoje + ano;
+  return mesQueVale(`${ano}-${mes.slice(5)}`, hoje);
+}
+
+/** As setas do teclado: o dia de destino, ou o mesmo, se o destino não vale. */
+export function andarNosDias(dia: string, passo: number, hoje: string): string {
+  const destino = diaDe(Date.parse(dia) + passo * UM_DIA);
+  return dataVale(destino, hoje) ? destino : dia;
 }

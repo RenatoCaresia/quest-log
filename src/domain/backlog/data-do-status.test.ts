@@ -60,7 +60,7 @@ describe("mudarDeMes", () => {
     ["2026-12", 1, "2026-12"],
     ["1900-02", -1, "1900-01"],
     ["1900-01", -1, "1900-01"],
-  ])("mudarDeMes_De%sComPasso%i_VaiPara%s", (mes, passo, esperado) => {
+  ] as const)("mudarDeMes_De%sComPasso%i_VaiPara%s", (mes, passo, esperado) => {
     expect(mudarDeMes(mes, passo, HOJE)).toBe(esperado);
   });
 });
