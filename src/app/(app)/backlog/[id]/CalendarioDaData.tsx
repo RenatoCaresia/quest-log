@@ -114,7 +114,7 @@ export function CalendarioDaData({ relogio, escolhido, escolher }: Props) {
               onKeyDown={(evento) => andar(evento, dia)}
               onClick={() => escolher(dia)}
             >
-              <span>{Number(dia.slice(8))}</span>
+              <span>{dataDoDia(dia, relogio).split(" ")[0]}</span>
             </button>
           ),
         )}

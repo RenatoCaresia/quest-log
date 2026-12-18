@@ -104,7 +104,7 @@ export function LinhaDoStatus({ item, mudar = mudarDataDoItem }: Props) {
         <Janela ref={janela} titulo={perguntaDaData(item.status, item.midia)} comecarPeloTitulo aoFechar={() => setAberta(false)}>
           <CalendarioComHoje item={{ ...item, dataDoStatus: data }} fuso={fuso} escolher={escolher} />
           <p className="m-0 text-detalhe leading-[1.5] text-texto-2">
-            Mudar a data não mexe no seu XP, nas quests nem nas metas: eles contam pelo dia em que você registrou.
+            Seu XP, suas quests e suas metas não mudam: contam pelo dia do registro.
           </p>
           <button type="button" className="botao botao-secundario self-start" onClick={() => janela.current?.close()}>
             Cancelar

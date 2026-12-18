@@ -143,6 +143,18 @@ describe("CalendarioDaData", () => {
     expect(janela().getByRole("button", { name: "Próximo ano" })).toHaveAttribute("aria-disabled", "true");
   });
 
+  it("calendario_DiaPrimeiro_EscritoComoSeOuve", async () => {
+    // Arrange
+    desenhar();
+
+    // Act
+    await abrir();
+
+    // Assert: quem fala com o computador diz o que está escrito no botão
+    expect(dia("1º de dezembro")).toHaveTextContent(/^1º$/);
+    expect(dia("2 de dezembro")).toHaveTextContent(/^2$/);
+  });
+
   it("calendario_EmJaneiroDe1900_ComecaNoDia1ENaoVaiAntes", async () => {
     // Arrange
     const { mudar } = desenhar({ dataDoStatus: "1900-01-20" });

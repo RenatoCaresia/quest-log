@@ -1837,10 +1837,11 @@ body {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    column-gap: var(--espaco-1);
+    column-gap: var(--espaco-3);
   }
 
   .mudar-data {
+    padding: 0;
     margin-block: calc(var(--espaco-2) * -1);
     font-size: var(--text-detalhe);
   }

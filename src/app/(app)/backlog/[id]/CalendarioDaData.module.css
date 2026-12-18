@@ -1,4 +1,4 @@
-/* O mês e o ano dividem a linha; em telas muito estreitas, o ano desce. */
+/* O mês e o ano dividem a linha, também num celular de 360 px; abaixo disso, o ano desce. */
 .navegacao {
   display: flex;
   flex-wrap: wrap;
@@ -6,13 +6,17 @@
   margin-bottom: var(--espaco-2);
 }
 
+.navegacao > div {
+  gap: 0;
+}
+
 .navegacao h3 {
-  min-width: 78px;
+  min-width: 76px;
   text-align: center;
 }
 
 .ano {
-  width: 60px;
+  width: 56px;
   height: 44px;
   border: 1px solid var(--color-texto-2);
   border-radius: 8px;
