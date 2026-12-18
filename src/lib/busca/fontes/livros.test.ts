@@ -205,3 +205,14 @@ it.each([
   // Assert
   expect(livros).toHaveLength(docs.length + 1);
 });
+
+it("buscarLivros_TermoSoNaDescricao_NaoMostraOutroLivro", async () => {
+  // Arrange
+  servidor.use(http.get(OPEN, () => HttpResponse.json({ docs: [] })), http.get(GOOGLE, () => HttpResponse.json({ items: [volume] })));
+
+  // Act
+  const livros = await criarFontes(ambiente).livros("duna");
+
+  // Assert
+  expect(livros).toEqual([]);
+});
