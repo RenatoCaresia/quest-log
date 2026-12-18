@@ -15,10 +15,10 @@ vi.mock("next/link", () => ({
 const base = { tituloOriginal: null, ano: null, autoria: null, capa: null, status: "em_andamento", adicionadoEm: "2026-10-01T15:00:00Z", nota: null, favorito: false } as const;
 
 const ITENS: ItemDoBacklog[] = [
-  { ...base, id: "tmdb-serie-1", midia: "serie", titulo: "Ruptura", statusDesde: "2026-11-12T15:00:00Z", progresso: { midia: "serie", onde: { temporada: 1, episodio: 3 }, episodios: [9, 10] } },
-  { ...base, id: "ol-1", midia: "livro", titulo: "Duna", capa: "https://capas.exemplo/duna.jpg", statusDesde: "2026-11-20T15:00:00Z", progresso: { midia: "livro", pagina: 120, totalDePaginas: 605 } },
-  { ...base, id: "rawg-1", midia: "jogo", titulo: "Hollow Knight", statusDesde: "2026-10-03T15:00:00Z", progresso: null },
-  { ...base, id: "tmdb-serie-2", midia: "serie", titulo: "Severance", statusDesde: "2026-10-03T15:00:00Z", progresso: { midia: "serie", onde: { temporada: 1, episodio: 3 }, episodios: [9, 10] } },
+  { ...base, id: "tmdb-serie-1", midia: "serie", titulo: "Ruptura", statusDesde: "2026-11-12T15:00:00Z", dataDoStatus: null, progresso: { midia: "serie", onde: { temporada: 1, episodio: 3 }, episodios: [9, 10] } },
+  { ...base, id: "ol-1", midia: "livro", titulo: "Duna", capa: "https://capas.exemplo/duna.jpg", statusDesde: "2026-11-20T15:00:00Z", dataDoStatus: null, progresso: { midia: "livro", pagina: 120, totalDePaginas: 605 } },
+  { ...base, id: "rawg-1", midia: "jogo", titulo: "Hollow Knight", statusDesde: "2026-10-03T15:00:00Z", dataDoStatus: null, progresso: null },
+  { ...base, id: "tmdb-serie-2", midia: "serie", titulo: "Severance", statusDesde: "2026-10-03T15:00:00Z", dataDoStatus: null, progresso: { midia: "serie", onde: { temporada: 1, episodio: 3 }, episodios: [9, 10] } },
 ];
 
 afterEach(() => window.history.replaceState(null, "", "/"));

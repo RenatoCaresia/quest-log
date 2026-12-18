@@ -11,8 +11,10 @@ import { progressoDoCard } from "@/lib/progresso/tela";
 export type ItemDoBacklog = Omit<ResultadoDaBusca, "nota"> & {
   status: StatusDoItem;
   adicionadoEm: string;
-  /** Desde quando está no status atual; para Concluído, a data da conclusão (QL-04). */
+  /** Quando o status atual foi registrado no app (QL-04). */
   statusDesde: string;
+  /** O dia que a pessoa disse ("2024-03-03"); null é o do registro. */
+  dataDoStatus: string | null;
   /** A nota de quem usa, de 1 a 10 (cada ponto é meia estrela); só em item concluído. */
   nota: number | null;
   favorito: boolean;
@@ -32,6 +34,7 @@ export type LinhaDoBacklog = {
   status: StatusDoItem;
   adicionado_em: string;
   status_desde: string;
+  data_do_status: string | null;
   nota: number | null;
   favorito: boolean;
   pagina: number | null;
@@ -43,7 +46,7 @@ export type LinhaDoBacklog = {
 
 /** As colunas que a lista pede ao banco. */
 export const COLUNAS_DA_LISTA =
-  "id_na_fonte, midia, titulo, titulo_original, ano, autoria, capa, status, adicionado_em, status_desde, nota, favorito, pagina, total_de_paginas, temporada, episodio, episodios_por_temporada";
+  "id_na_fonte, midia, titulo, titulo_original, ano, autoria, capa, status, adicionado_em, status_desde, data_do_status, nota, favorito, pagina, total_de_paginas, temporada, episodio, episodios_por_temporada";
 
 export function itemDaLinha(linha: LinhaDoBacklog): ItemDoBacklog {
   return {
@@ -57,6 +60,7 @@ export function itemDaLinha(linha: LinhaDoBacklog): ItemDoBacklog {
     status: linha.status,
     adicionadoEm: linha.adicionado_em,
     statusDesde: linha.status_desde,
+    dataDoStatus: linha.data_do_status,
     nota: linha.nota,
     favorito: linha.favorito,
     progresso: progressoDaLinha(linha),

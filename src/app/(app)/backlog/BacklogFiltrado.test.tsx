@@ -28,7 +28,7 @@ function item(id: string, titulo: string, extra: Partial<ItemDoBacklog>): ItemDo
     capa: null,
     status: "quero",
     adicionadoEm: "2026-11-01T15:00:00Z",
-    statusDesde: "2026-11-01T15:00:00Z",
+    statusDesde: "2026-11-01T15:00:00Z", dataDoStatus: null,
     nota: null,
     favorito: false,
     progresso: null,
@@ -37,9 +37,9 @@ function item(id: string, titulo: string, extra: Partial<ItemDoBacklog>): ItemDo
 }
 
 // Os títulos são únicos, para cada card ser achado pelo nome.
-const DUNA = item("ol-1", "Duna", { status: "concluido", statusDesde: "2026-03-10T15:00:00Z", nota: 9, favorito: true });
+const DUNA = item("ol-1", "Duna", { status: "concluido", statusDesde: "2026-03-10T15:00:00Z", dataDoStatus: null, nota: 9, favorito: true });
 const HOBBIT = item("ol-2", "O Hobbit", { status: "em_andamento" });
-const HADES = item("jogo-1", "Hades", { midia: "jogo", status: "concluido", statusDesde: "2025-08-01T15:00:00Z" });
+const HADES = item("jogo-1", "Hades", { midia: "jogo", status: "concluido", statusDesde: "2025-08-01T15:00:00Z", dataDoStatus: null });
 const ITENS = [DUNA, HOBBIT, HADES];
 
 /** Abre o Backlog no endereço dado, como quem chega por um link. */
