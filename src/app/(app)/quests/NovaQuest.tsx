@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, useTransition, type FormEvent } from "react";
+import { useId, useMemo, useRef, useState, useTransition, type FormEvent } from "react";
 import { Campo } from "@/components/Campo";
 import { problemaDaNovaQuest, PRAZO_DA_QUEST, QUANTIDADE_DA_QUEST, QUESTS_ATIVAS_NO_MAXIMO, type NovaSideQuest } from "@/domain/quests/side-quests";
 import type { Midia } from "@/lib/busca/resultado";
@@ -14,6 +14,8 @@ import {
   recompensaDaNovaQuestNaTela,
   tituloDaQuest,
 } from "@/lib/quests/tela";
+import { PRAZO_INICIAL } from "@/lib/quests/calendario";
+import { Calendario, type Navegacao } from "./Calendario";
 import { Janela } from "./Janela";
 
 const OPCOES: { valor: Midia | null; rotulo: string }[] = [
@@ -85,8 +87,9 @@ export function NovaQuest({ ativas, fuso, agora, criar = criarSideQuest }: Props
 function Formulario({ ativas, fuso, agora, criar, aoCriar, aoCancelar }: Required<Props> & { aoCriar: (titulo: string) => void; aoCancelar: () => void }) {
   const [midia, setMidia] = useState<Midia | null>("jogo");
   const [quantidade, setQuantidade] = useState(3);
-  const [prazo, setPrazo] = useState("30");
-  const [erroDoPrazo, setErroDoPrazo] = useState("");
+  const [prazo, setPrazo] = useState(String(PRAZO_INICIAL));
+  const [navegacao, navegar] = useState<Navegacao | null>(null);
+  const relogio = useMemo(() => ({ agora: new Date(agora), fuso }), [agora, fuso]);
   const [erro, setErro] = useState("");
   const [criando, iniciar] = useTransition();
   const idDaQuantidade = useId();
@@ -98,10 +101,9 @@ function Formulario({ ativas, fuso, agora, criar, aoCriar, aoCancelar }: Require
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     setErro("");
-    setErroDoPrazo("");
     // Um prazo vazio vale como 0: fora do intervalo, como qualquer outro inválido.
     const problema = problemaDaNovaQuest({ ...nova, dias: prazoValido ? dias : 0 }, ativas);
-    if (problema === "prazo") return setErroDoPrazo(MENSAGEM_DO_PROBLEMA.prazo);
+    if (problema === "prazo") return;
     if (problema) return setErro(MENSAGEM_DO_PROBLEMA[problema]);
     iniciar(async () => {
       // Sem rede, a Server Action lança o erro em vez de responder: para a tela, é a mesma falha.
@@ -164,15 +166,26 @@ function Formulario({ ativas, fuso, agora, criar, aoCriar, aoCancelar }: Require
           min={PRAZO_DA_QUEST.minimo}
           max={PRAZO_DA_QUEST.maximo}
           value={prazo}
-          onChange={(evento) => setPrazo(evento.target.value)}
+          onChange={(evento) => {
+            setPrazo(evento.target.value);
+            navegar(null);
+          }}
           dica="De 1 a 90 dias. Hoje conta como o 1º dia."
-          erro={erroDoPrazo || undefined}
+          erro={prazoValido ? undefined : MENSAGEM_DO_PROBLEMA.prazo}
         />
       </div>
 
+      <Calendario
+        relogio={relogio}
+        prazo={prazoValido ? dias : null}
+        navegacao={navegacao}
+        navegar={navegar}
+        escolher={(valor) => setPrazo(String(valor))}
+      />
+
       <div className="resumo-da-nova-quest">
-        <p className="m-0 text-corpo">{prazoValido ? tituloDaQuest(nova) : "Escolha um prazo de 1 a 90 dias."}</p>
-        {prazoValido && <p className="m-0 text-detalhe text-texto-2">{fimDaNovaQuest({ agora: new Date(agora), fuso }, dias)}</p>}
+        <p className="m-0 text-corpo">{prazoValido ? tituloDaQuest(nova) : "Defina o prazo para criar a quest."}</p>
+        {prazoValido && <p className="m-0 text-detalhe text-texto-2">{fimDaNovaQuest(relogio, dias)}</p>}
         <p className="m-0 text-subtitulo font-bold">{recompensaDaNovaQuestNaTela(nova)}</p>
         <p className="m-0 text-detalhe leading-[1.5] text-texto-2">{explicacaoDaRecompensa(nova)}</p>
       </div>

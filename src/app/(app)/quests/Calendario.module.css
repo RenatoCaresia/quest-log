@@ -1,0 +1,123 @@
+.calendario {
+  min-width: 0;
+  padding: var(--espaco-2);
+  border: 1px solid var(--color-borda-forte);
+  border-radius: 12px;
+  background: var(--color-fundo);
+  color: var(--color-creme);
+}
+
+.cabecalho,
+.legenda {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+}
+
+.cabecalho button,
+.dia {
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  height: 44px;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.cabecalho button {
+  width: 44px;
+}
+
+.cabecalho button[aria-disabled="true"],
+.dia:disabled {
+  color: var(--color-texto-2);
+  opacity: 0.4;
+  cursor: default;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  row-gap: var(--espaco-1);
+}
+
+.semana {
+  color: var(--color-texto-2);
+  font-size: var(--text-rotulo);
+  font-weight: 700;
+  text-align: center;
+}
+
+.dia {
+  position: relative;
+  padding: 0;
+  font-size: var(--text-corpo);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.dia span {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  width: min(40px, 100%);
+  height: 40px;
+  border-radius: 50%;
+}
+
+/* A faixa liga os dias. O aro marca hoje e o quadrado cheio marca o fim. */
+.dia[data-intervalo]::before {
+  position: absolute;
+  inset: 4px 0;
+  background: color-mix(in srgb, var(--color-jogo) 18%, transparent);
+  content: "";
+}
+
+.dia[aria-current]::before {
+  left: 50%;
+}
+
+.dia[aria-pressed="true"]::before {
+  right: 50%;
+}
+
+.dia[aria-current] span {
+  border: 2px solid var(--color-jogo);
+  background: var(--color-fundo);
+}
+
+.dia[aria-pressed="true"] span {
+  border-radius: 10px;
+  background: var(--color-creme);
+  color: var(--color-fundo);
+  font-weight: 700;
+}
+
+.calendario button:focus-visible {
+  z-index: 1;
+  outline: 3px solid var(--color-jogo);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .dia:enabled:hover span,
+  .cabecalho button[aria-disabled="false"]:hover {
+    box-shadow: inset 0 0 0 2px var(--color-jogo);
+  }
+}
+
+.legenda {
+  flex-wrap: wrap;
+  margin-top: var(--espaco-2);
+  padding: var(--espaco-3) var(--espaco-2) var(--espaco-1);
+  border-top: 1px solid var(--color-borda);
+  color: var(--color-texto-2);
+  font-size: var(--text-detalhe);
+}
+
+.legenda strong {
+  color: var(--color-creme);
+  font-size: var(--text-item);
+}
