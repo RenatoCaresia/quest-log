@@ -505,7 +505,8 @@ test("concluir: no celular, logo depois de concluir, o resultado, a nota, o card
     const marcar = await caixa(page.getByRole("button", { name: "Marcar como assistido", exact: true }));
     expect(marcar.y).toBeGreaterThanOrEqual(capa.y + capa.height);
     expect(marcar.width).toBeCloseTo((await caixa(ficha)).width, 0);
-    expect(marcar.height).toBe(48);
+    // A transição de entrada pode devolver 47,99997 px para a tecla de 48 px no Chromium.
+    expect(marcar.height).toBeCloseTo(48, 2);
   });
 
   await test.step("a pergunta aparece inteira, com os dois botões acima da barra de fitas", async () => {
@@ -513,7 +514,7 @@ test("concluir: no celular, logo depois de concluir, o resultado, a nota, o card
     const barra = await caixa(page.getByRole("navigation", { name: "Principal" }).filter({ visible: true }));
     const confirmar = await caixa(page.getByRole("button", { name: "Confirmar +500 XP" }));
     const cancelar = await caixa(page.getByRole("button", { name: "Cancelar" }));
-    expect(confirmar.height).toBe(48);
+    expect(confirmar.height).toBeCloseTo(48, 2);
     expect(cancelar.y + cancelar.height).toBeLessThanOrEqual(barra.y);
     await page.getByRole("button", { name: "Cancelar" }).click();
   });
