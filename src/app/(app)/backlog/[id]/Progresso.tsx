@@ -157,9 +157,9 @@ function ProgressoQueAparece({
     });
   }
 
-  /** Grava, ou pergunta antes, se o registro chega à última página ou ao último episódio. */
+  /** A página e o avanço de um episódio perguntam antes de gravar o fim. A grade grava direto. */
   function registrar(gravacao: Gravacao) {
-    if (gravacao.novo && chegouAoFim(gravacao.novo) && !(gravacao.daCorrecao && gravacao.novo.midia === "serie")) {
+    if (gravacao.novo && chegouAoFim(gravacao.novo)) {
       setErro("");
       setRegistro(null);
       setRetorno(null);
@@ -169,7 +169,7 @@ function ProgressoQueAparece({
     gravar(gravacao);
   }
 
-  /** Terminou: grava o fim e conclui o item, com o XP. */
+  /** Grava o fim se ainda faltar e conclui o item com o XP. */
   function concluirNoFim({ novo, acao }: Pergunta) {
     setErro("");
     iniciar(async () => {
@@ -382,7 +382,7 @@ function ProgressoQueAparece({
             gravando={gravando}
             cancelar={() => setCorrigindo(false)}
             salvar={(onde) =>
-              registrar({
+              gravar({
                 novo: progresso.episodios.length > 0 ? { ...progresso, onde } : null,
                 acao: () => registrarEpisodio(item.id, onde.temporada, onde.episodio),
                 aviso: `Corrigido: último visto ${textoDoEpisodio(onde)}.`,
@@ -509,17 +509,17 @@ function FormularioDoEpisodio({
   );
 
   return (
-    <div className="flex flex-col gap-3">
+    <div
+      className="flex flex-col gap-3"
+      onKeyDown={(evento) => {
+        if (evento.key === "Escape") cancelar();
+      }}
+    >
       <p ref={pergunta} tabIndex={-1} className="m-0 text-item font-bold outline-none">
         Qual foi o último episódio que você viu?
       </p>
       {episodios.length > 0 ? (
-        <div
-          className="flex flex-col gap-4"
-          onKeyDown={(evento) => {
-            if (evento.key === "Escape") cancelar();
-          }}
-        >
+        <div className="flex flex-col gap-4">
           <EscolherEpisodio episodios={episodios} escolha={onde} gravando={gravando} aoEscolher={salvar} />
           {botaoDeCancelar}
         </div>

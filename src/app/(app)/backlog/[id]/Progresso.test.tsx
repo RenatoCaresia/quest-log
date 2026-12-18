@@ -587,7 +587,8 @@ describe("Progresso, a ficha da série", () => {
     // Assert
     const botao = await daSerie().findByRole("button", { name: "Salvo" });
     expect(botao.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
-    expect(daSerie().getByRole("button", { name: "Desfazer" })).toBeEnabled();
+    // A resposta pode chegar um render antes do fim da transição que libera o Desfazer.
+    await waitFor(() => expect(daSerie().getByRole("button", { name: "Desfazer" })).toBeEnabled());
   });
 
   it("progresso_RecusarEpisodio_VoltaAoAnteriorSemConfirmar", async () => {
@@ -678,6 +679,14 @@ describe("Progresso, a ficha da série", () => {
     expect(daSerie().queryByRole("group", { name: "Episódio" })).not.toBeInTheDocument();
     expect(daSerie().getByText(`T${temporada} E${episodio}`)).toBeInTheDocument();
     expect(daSerie().getByRole("button", { name: "Salvando…" })).toBeDisabled();
+  });
+
+  it("progresso_EscapeNaCorrecao_FechaSemGravarEDevolveOFoco", async () => {
+    const { registrarEpisodio } = desenhar(serie({ temporada: 1, episodio: 3 }));
+    await userEvent.click(daSerie().getByRole("button", { name: "Corrigir episódio" }));
+    await userEvent.keyboard("{Escape}");
+    expect(daSerie().getByRole("button", { name: "Corrigir episódio" })).toHaveFocus();
+    expect(registrarEpisodio).not.toHaveBeenCalled();
   });
 
   it("progresso_CorrigirParaOUltimo_GravaUmaVezEConfirmaSoAConclusao", async () => {
