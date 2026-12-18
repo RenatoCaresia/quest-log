@@ -31,6 +31,14 @@ export function planoDaComemoracao({ antes, depois, quests = [], metas = [], des
   return { antes, depois, acao: Math.max(0, depois - antes - dasRecompensas), premios, descobertas };
 }
 
+/**
+ * Se a mudança deu mais do que o XP do próprio título: um nível, uma quest, uma meta ou uma conquista.
+ * Na Busca, só aí a comemoração inteira aparece, para não parar quem adiciona vários (QL-03).
+ */
+export function deuMaisQueOXpDoTitulo(mudanca: MudancaDeXp): boolean {
+  return mudanca === undefined;
+}
+
 /** Um pedaço do caminho da barra, dentro de um nível; `sobe` quando ele termina no nível seguinte. */
 export type TrechoDoXp = { nivel: number; de: number; ate: number; sobe: boolean };
 

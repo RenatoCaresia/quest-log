@@ -46,3 +46,11 @@ export function rotuloDaMudanca(de: StatusDoItem, para: StatusDoItem, midia: Mid
   if (de === "concluido") return "Desmarcar conclusão";
   return nomeDoStatus(para, midia);
 }
+
+/**
+ * Se um título pode entrar no backlog já com este status (QL-03, decidido em 17/12/2026). O valor
+ * vem da tela por uma ação pública, e pode ser qualquer coisa.
+ */
+export function podeEntrarComo(status: unknown): status is StatusDoItem {
+  return status === "quero";
+}
