@@ -6,6 +6,7 @@ import { Icone } from "@/components/Icone";
 import type { StatusDoItem } from "@/domain/backlog/status";
 import type { Midia, ResultadoDaBusca } from "@/lib/busca/resultado";
 import { contarPorMidia, quantosResultados, rotuloDaLinha, rotuloDoAdicionar } from "@/lib/busca/tela";
+import { EscolherStatus, type AoEscolherStatus } from "./EscolherStatus";
 import { CapaPequena } from "./LinhaDaFita";
 import { vibrarAoAdicionar } from "./ListaDeFitas";
 import { INFO_DAS_MIDIAS } from "./midias";
@@ -19,6 +20,7 @@ type Props = {
   aoFiltrar: (filtro: Midia | null) => void;
   statusDe: (id: string) => StatusDoItem | null;
   aoAdicionar: (resultado: ResultadoDaBusca) => void;
+  aoEscolherStatus: AoEscolherStatus;
   /** O aviso de fonte fora do ar ou a prateleira vazia, em cima da lista. */
   avisos: ReactNode;
   /** A dica dos livros, embaixo dela. */
@@ -28,9 +30,10 @@ type Props = {
 /**
  * Os resultados na Busca do celular (QL-02, 15/12/2026): os filtros com o "Tudo" e uma linha por
  * título, com a mídia por escrito. Tocar num título que está no backlog abre a ficha. Num que não
- * está, só o "+" faz alguma coisa: a ficha ainda não existe, e aqui não há a prévia do computador.
+ * está, só o "+" e a seta ao lado dele fazem alguma coisa: a ficha ainda não existe, e aqui não há a
+ * prévia do computador.
  */
-export function ResultadosNoCelular({ resultados, foraDoAr, filtro, aoFiltrar, statusDe, aoAdicionar, avisos, dica }: Props) {
+export function ResultadosNoCelular({ resultados, foraDoAr, filtro, aoFiltrar, statusDe, aoAdicionar, aoEscolherStatus, avisos, dica }: Props) {
   const irParaAFicha = useFichaDaBusca(filtro);
   const visiveis = filtro ? resultados.filter((resultado) => resultado.midia === filtro) : resultados;
 
@@ -54,6 +57,10 @@ export function ResultadosNoCelular({ resultados, foraDoAr, filtro, aoFiltrar, s
                 vibrarAoAdicionar();
                 aoAdicionar(resultado);
               }}
+              aoEscolherStatus={(...escolha) => {
+                vibrarAoAdicionar();
+                aoEscolherStatus(...escolha);
+              }}
               aoAbrir={irParaAFicha}
             />
           ))}
@@ -68,10 +75,11 @@ type PropsDaLinha = {
   resultado: ResultadoDaBusca;
   status: StatusDoItem | null;
   aoAdicionar: () => void;
+  aoEscolherStatus: AoEscolherStatus;
   aoAbrir: (evento: MouseEvent<HTMLAnchorElement>, id: string) => void;
 };
 
-function Linha({ resultado, status, aoAdicionar, aoAbrir }: PropsDaLinha) {
+function Linha({ resultado, status, aoAdicionar, aoEscolherStatus, aoAbrir }: PropsDaLinha) {
   const ficha = useRef<HTMLAnchorElement>(null);
   const { aoFocar, aoSair } = useFocoQueFica(status !== null, ficha);
 
@@ -116,6 +124,7 @@ function Linha({ resultado, status, aoAdicionar, aoAbrir }: PropsDaLinha) {
           </button>
         </>
       )}
+      <EscolherStatus resultado={resultado} status={status} aoEscolher={aoEscolherStatus} className="resultado-da-busca-seta-do-status" />
     </li>
   );
 }

@@ -4727,7 +4727,8 @@ body {
     }
   }
 
-  .aviso-do-backlog[data-tipo="adicionado"] {
+  .aviso-do-backlog[data-tipo="adicionado"],
+  .aviso-do-backlog[data-tipo="mudou"] {
     border-color: var(--color-livro);
   }
 
@@ -4750,6 +4751,181 @@ body {
   .aviso-do-backlog-botao:focus-visible {
     outline: 2px solid var(--color-jogo);
     outline-offset: 2px;
+  }
+
+  /* ---------- A seta de escolher o status (QL-03, 17/12/2026) ----------
+     Colada no "Adicionar" ou no selo, com a mesma cara dele: um botão em duas partes. */
+  .seta-do-status {
+    display: inline-flex;
+    width: 44px;
+    min-height: 44px;
+    box-sizing: border-box;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid var(--color-borda-forte);
+    border-radius: 10px;
+    background: var(--color-superficie-2);
+    color: var(--color-creme);
+    cursor: pointer;
+  }
+
+  .seta-do-status[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+
+  @media (hover: hover) {
+    .seta-do-status:hover {
+      border-color: var(--color-creme);
+    }
+  }
+
+  .seta-do-status[aria-expanded="true"] {
+    border-color: var(--color-creme);
+  }
+
+  .seta-do-status:focus-visible {
+    z-index: 1;
+    outline: 2px solid var(--color-jogo);
+    outline-offset: 2px;
+  }
+
+  .resultado-da-busca-seta-do-status {
+    margin-right: var(--espaco-3);
+  }
+
+  .resultado-da-busca-adicionar + .resultado-da-busca-seta-do-status,
+  .linha-acao + .seta-da-linha,
+  .previa-da-busca-acoes .botao + .seta-do-status {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  .resultado-da-busca-adicionar:has(+ .seta-do-status) {
+    margin-right: -1px;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .acao-com-seta {
+    display: inline-flex;
+    flex: none;
+    align-items: stretch;
+  }
+
+  .acao-com-seta-na-fileira {
+    width: 100%;
+    margin-top: auto;
+  }
+
+  .acao-com-seta .linha-acao:has(+ .seta-da-linha) {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .acao-com-seta .linha-acao-adicionar + .seta-da-linha,
+  .previa-da-busca-acoes .botao + .seta-do-status {
+    border: 0;
+    border-left: 1px solid rgb(13 11 20 / 0.35);
+    background: var(--color-creme);
+    color: var(--color-fundo);
+  }
+
+  .acao-com-seta .linha-acao-adicionar + .seta-da-linha {
+    height: 44px;
+    margin-bottom: 4px;
+    box-shadow:
+      0 2px 0 var(--color-filme),
+      0 4px 0 var(--color-jogo);
+  }
+
+  .lista-de-fitas .acao-com-seta .linha-acao {
+    height: 44px;
+  }
+
+  .acao-com-seta .linha-acao-selo + .seta-da-linha {
+    border: 2px solid var(--cor-da-midia);
+    border-left: 0;
+    background: transparent;
+  }
+
+  .previa-da-busca-acoes {
+    display: flex;
+    margin-top: var(--espaco-3);
+  }
+
+  .previa-da-busca-acoes > .botao {
+    flex: 1;
+  }
+
+  /* As duas partes ficam juntas: só a da esquerda subir com o mouse separaria o botão. */
+  .previa-da-busca-acoes > .botao:has(+ .seta-do-status) {
+    transform: none;
+    box-shadow:
+      0 3px 0 var(--color-filme),
+      0 6px 0 var(--color-jogo);
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .previa-da-busca-acoes .botao + .seta-do-status {
+    width: 48px;
+    min-height: 48px;
+    margin-bottom: 6px;
+    box-shadow:
+      0 3px 0 var(--color-filme),
+      0 6px 0 var(--color-jogo);
+  }
+
+  .menu-do-status {
+    position: fixed;
+    z-index: 60;
+    box-sizing: border-box;
+    min-width: 176px;
+    padding: var(--espaco-1);
+    border: 1px solid var(--color-borda-forte);
+    border-radius: 12px;
+    background: var(--color-superficie);
+    box-shadow: 0 16px 32px rgb(0 0 0 / 0.55);
+  }
+
+  .menu-do-status-titulo {
+    margin: 0;
+    padding: var(--espaco-2) var(--espaco-3) var(--espaco-1);
+    color: var(--color-texto-2);
+    font-size: var(--text-detalhe);
+  }
+
+  .menu-do-status-opcao {
+    display: flex;
+    width: 100%;
+    min-height: 44px;
+    align-items: center;
+    padding: 0 var(--espaco-3);
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--color-creme);
+    font: inherit;
+    font-size: var(--text-item);
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .menu-do-status-opcao:hover,
+  .menu-do-status-opcao:focus {
+    background: var(--color-superficie-2);
+  }
+
+  .menu-do-status-opcao:focus-visible {
+    outline: 3px solid var(--color-creme);
+    outline-offset: -3px;
+  }
+
+  .aviso-do-backlog-xp {
+    white-space: nowrap;
   }
 
   /* ---------- Busca: filtros, aviso e prateleira vazia ---------- */
@@ -5243,7 +5419,6 @@ body {
   }
 
   .previa-da-busca .botao {
-    margin-top: var(--espaco-3);
     padding-inline: var(--espaco-3);
     letter-spacing: 1px;
     text-decoration: none;

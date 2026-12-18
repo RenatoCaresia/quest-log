@@ -246,6 +246,8 @@ function useCenas(
     const mudar = (parte: Partial<Cena>) =>
       setCena((antes) => (Object.entries(parte).some(([nome, valor]) => antes[nome as keyof Cena] !== valor) ? { ...antes, ...parte } : antes));
     const ficha = caixa.current!;
+    // Na Busca, a caixa está numa janela, que cobre a página: o nível passa por dentro dela (QL-03).
+    const janela = ficha.closest("dialog") ?? undefined;
     // A tela acompanha os prêmios, até a pessoa rolar por conta própria.
     let acompanha = true;
     const soltar = () => (acompanha = false);
@@ -316,7 +318,7 @@ function useCenas(
         await espera(ms > 500 ? 330 : 120, sinal);
         som.nivel();
         vibrar([25, 60, 50]);
-        await new Promise<void>((pousou) => setSubida({ nivel: trecho.nivel + 1, aoPousar: pousou, destino: quadroDoNivel }));
+        await new Promise<void>((pousou) => setSubida({ nivel: trecho.nivel + 1, aoPousar: pousou, destino: quadroDoNivel, dentro: janela }));
         setSubida(null);
         mudar({ nivel: trecho.nivel + 1 });
         som.pouso();
@@ -371,7 +373,7 @@ function useCenas(
         if (momento.tipo !== "nivel") return;
         const onde = momento.naTelinha ? telinha.quadroDoNivel : quadroDoNivel;
         vibrar([25, 60, 50]);
-        setSubida({ nivel: momento.nivel, aoPousar: () => {}, destino: onde, dentro: momento.naTelinha ? telinha.dialogo : undefined });
+        setSubida({ nivel: momento.nivel, aoPousar: () => {}, destino: onde, dentro: momento.naTelinha ? telinha.dialogo : janela });
         pouso = { em: momento.pousa, onde };
       }
       function acompanhar(agora: number) {

@@ -6,6 +6,7 @@ import type { Midia, ResultadoDaBusca } from "@/lib/busca/resultado";
 import { blocosDoEmAlta, detalheDaCapa, nomeDaMidia, nomesDaFileira } from "@/lib/busca/tela";
 import { EsqueletoDoEmAlta } from "../esqueletos";
 import { CapaVhs } from "./CapaVhs";
+import type { AoEscolherStatus } from "./EscolherStatus";
 import { AcaoDaLinha } from "./LinhaDaFita";
 import { vibrarAoAdicionar } from "./ListaDeFitas";
 import { INFO_DAS_MIDIAS } from "./midias";
@@ -17,6 +18,7 @@ type Props = {
   /** O status de cada título no backlog, ou null (QL-03). */
   statusDe: (id: string) => StatusDoItem | null;
   aoAdicionar: (resultado: ResultadoDaBusca) => void;
+  aoEscolherStatus: AoEscolherStatus;
 };
 
 /**
@@ -24,7 +26,7 @@ type Props = {
  * o lado, e um aviso no lugar das que não deu para ver. Critérios em
  * docs/features/ql-11-em-alta.feature.
  */
-export function EmAlta({ resposta, statusDe, aoAdicionar }: Props) {
+export function EmAlta({ resposta, statusDe, aoAdicionar, aoEscolherStatus }: Props) {
   const idDoTitulo = useId();
   return (
     <section aria-labelledby={idDoTitulo} className="flex flex-col gap-6">
@@ -45,6 +47,7 @@ export function EmAlta({ resposta, statusDe, aoAdicionar }: Props) {
                 resultados={bloco.resultados}
                 statusDe={statusDe}
                 aoAdicionar={aoAdicionar}
+                aoEscolherStatus={aoEscolherStatus}
               />
             ),
           )}
@@ -57,7 +60,7 @@ export function EmAlta({ resposta, statusDe, aoAdicionar }: Props) {
 type PropsDaFileira = Omit<Props, "resposta"> & { midia: Midia; resultados: readonly ResultadoDaBusca[] };
 
 /** Uma fileira: o nome da mídia e os títulos, numa lista que rola para o lado. */
-function FileiraDoEmAlta({ midia, resultados, statusDe, aoAdicionar }: PropsDaFileira) {
+function FileiraDoEmAlta({ midia, resultados, statusDe, aoAdicionar, aoEscolherStatus }: PropsDaFileira) {
   const nomes = nomesDaFileira(midia);
   return (
     <div className="flex flex-col gap-3">
@@ -82,6 +85,10 @@ function FileiraDoEmAlta({ midia, resultados, statusDe, aoAdicionar }: PropsDaFi
               vibrarAoAdicionar();
               aoAdicionar(alvo);
             }}
+            aoEscolherStatus={(...escolha) => {
+              vibrarAoAdicionar();
+              aoEscolherStatus(...escolha);
+            }}
           />
         ))}
       </ul>
@@ -89,13 +96,13 @@ function FileiraDoEmAlta({ midia, resultados, statusDe, aoAdicionar }: PropsDaFi
   );
 }
 
-type PropsDoCard = { resultado: ResultadoDaBusca; status: StatusDoItem | null; aoAdicionar: Props["aoAdicionar"] };
+type PropsDoCard = { resultado: ResultadoDaBusca; status: StatusDoItem | null; aoAdicionar: Props["aoAdicionar"]; aoEscolherStatus: AoEscolherStatus };
 
 /**
  * Um título em alta: a capa de fita, o título, a autoria e o ano, e o "Adicionar" ou o selo do
  * backlog. A capa é só desenho; o leitor de tela ouve o título, a mídia, a autoria e o ano.
  */
-function CardDoEmAlta({ resultado, status, aoAdicionar }: PropsDoCard) {
+function CardDoEmAlta({ resultado, status, aoAdicionar, aoEscolherStatus }: PropsDoCard) {
   const info = INFO_DAS_MIDIAS[resultado.midia];
   const detalhe = detalheDaCapa(resultado);
   return (
@@ -107,7 +114,7 @@ function CardDoEmAlta({ resultado, status, aoAdicionar }: PropsDoCard) {
         <span className="sr-only">{nomeDaMidia(resultado.midia)}</span>
         {detalhe && <span className="card-em-alta-detalhe">{detalhe}</span>}
       </span>
-      <AcaoDaLinha resultado={resultado} status={status} aoAdicionar={aoAdicionar} naFileira />
+      <AcaoDaLinha resultado={resultado} status={status} aoAdicionar={aoAdicionar} aoEscolherStatus={aoEscolherStatus} naFileira />
     </li>
   );
 }
