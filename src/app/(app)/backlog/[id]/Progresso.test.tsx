@@ -93,8 +93,7 @@ async function preencher(caixa: ReturnType<typeof within>, campos: Record<string
 async function corrigirPara(temporada: number, episodio: number) {
   await userEvent.click(daSerie().getByRole("button", { name: "Corrigir episódio" }));
   await userEvent.click(daSerie().getByRole("radio", { name: `Temporada ${temporada}` }));
-  await userEvent.click(daSerie().getByRole("radio", { name: new RegExp(`^Episódio ${episodio}(, visto)?$`) }));
-  await userEvent.click(daSerie().getByRole("button", { name: `Salvar T${temporada} E${episodio}` }));
+  await userEvent.click(daSerie().getByRole("button", { name: new RegExp(`^Episódio ${episodio}(, visto)?$`) }));
 }
 
 // Critérios em docs/features/ql-10-progresso.feature (versão B, 08/12/2026).
@@ -638,9 +637,9 @@ describe("Progresso, a ficha da série", () => {
     // Assert
     expect(daSerie().getByText("Qual foi o último episódio que você viu?")).toHaveFocus();
     expect(daSerie().getByRole("radio", { name: "Temporada 1" })).toBeChecked();
-    expect(daSerie().getByRole("radio", { name: "Episódio 3, visto" })).toBeChecked();
-    expect(daSerie().getAllByRole("radio", { name: /, visto$/ })).toHaveLength(3);
-    expect(daSerie().getByRole("radio", { name: "Episódio 4" })).not.toBeChecked();
+    expect(daSerie().getByRole("button", { name: "Episódio 3, visto" })).toHaveAttribute("aria-current", "true");
+    expect(daSerie().getAllByRole("button", { name: /, visto$/ })).toHaveLength(3);
+    expect(daSerie().getByRole("button", { name: "Episódio 4" })).not.toHaveAttribute("aria-current");
   });
 
   // Uma série de 2 temporadas, de 10 e 8 episódios: a grade só oferece os que existem.
@@ -649,7 +648,7 @@ describe("Progresso, a ficha da série", () => {
     ["Temporada2_8Episodios", "Temporada 2", 8],
   ])("progresso_AbrirA%s", async (_cenario, temporada, quantos) => {
     // Arrange
-    desenhar(serie({ temporada: 1, episodio: 3 }));
+    const { registrarEpisodio } = desenhar(serie({ temporada: 1, episodio: 3 }));
     await userEvent.click(daSerie().getByRole("button", { name: "Corrigir episódio" }));
 
     // Act
@@ -657,8 +656,9 @@ describe("Progresso, a ficha da série", () => {
 
     // Assert: só abrir a temporada não troca a escolha
     expect(daSerie().getAllByRole("radio", { name: /^Temporada/ })).toHaveLength(2);
-    expect(daSerie().getAllByRole("radio", { name: /^Episódio/ })).toHaveLength(quantos);
-    expect(daSerie().getByRole("button", { name: "Salvar T1 E3" })).toBeInTheDocument();
+    expect(daSerie().getAllByRole("button", { name: /^Episódio/ })).toHaveLength(quantos);
+    expect(daSerie().queryByRole("button", { name: /^Salvar/ })).not.toBeInTheDocument();
+    expect(registrarEpisodio).not.toHaveBeenCalled();
   });
 
   it.each<[number, number]>([
@@ -673,35 +673,60 @@ describe("Progresso, a ficha da série", () => {
     await corrigirPara(temporada, episodio);
 
     // Assert
+    expect(registrarEpisodio).toHaveBeenCalledTimes(1);
     expect(registrarEpisodio).toHaveBeenCalledWith(ID, temporada, episodio);
+    expect(daSerie().queryByRole("group", { name: "Episódio" })).not.toBeInTheDocument();
     expect(daSerie().getByText(`T${temporada} E${episodio}`)).toBeInTheDocument();
     expect(daSerie().getByRole("button", { name: "Salvando…" })).toBeDisabled();
   });
 
-  it("progresso_CorrigirParaOUltimo_Pergunta", async () => {
-    // Arrange
-    const { registrarEpisodio } = desenhar(serie({ temporada: 1, episodio: 3 }));
-
-    // Act
+  it("progresso_CorrigirParaOUltimo_GravaUmaVezEConfirmaSoAConclusao", async () => {
+    const { registrarEpisodio, concluir } = desenhar(serie({ temporada: 1, episodio: 3 }));
     await corrigirPara(2, 8);
+    expect(await screen.findByRole("heading", { name: "T2 E8 é o último episódio. Terminou?" })).toHaveFocus();
+    expect(registrarEpisodio).toHaveBeenCalledWith(ID, 2, 8);
+    expect(concluir).not.toHaveBeenCalled();
 
-    // Assert
-    expect(registrarEpisodio).not.toHaveBeenCalled();
-    expect(screen.getByRole("heading", { name: "T2 E8 é o último episódio. Terminou?" })).toBeInTheDocument();
+    await userEvent.click(daSerie().getByRole("button", { name: /^Confirmar \+/ }));
+    expect(concluir).toHaveBeenCalledWith(ID, "concluido");
+    expect(registrarEpisodio).toHaveBeenCalledTimes(1);
   });
 
-  it("progresso_CorrigirSemNenhumVisto_SoSalvaDepoisDeEscolher", async () => {
-    // Arrange: uma série de uma temporada só, sem a fileira das temporadas
-    desenhar(serie(null, [6]));
+  it("progresso_CorrigirParaOUltimo_PodeContinuarEDesfazer", async () => {
+    const antes = serie({ temporada: 1, episodio: 3 });
+    const { registrarEpisodio, concluir, voltar } = desenhar(antes);
+    await corrigirPara(2, 8);
+    await userEvent.click(await daSerie().findByRole("button", { name: "Continuar assistindo" }));
+    expect(concluir).not.toHaveBeenCalled();
+    expect(registrarEpisodio).toHaveBeenCalledTimes(1);
+    await userEvent.click(daSerie().getByRole("button", { name: "Desfazer" }));
+    expect(voltar).toHaveBeenCalledWith(ID, antes);
+  });
 
-    // Act
+  it("progresso_CorrigirSemNenhumVisto_AsSetasNavegamEEnterGrava", async () => {
+    const { registrarEpisodio } = desenhar(serie(null, [6]));
     await userEvent.click(daSerie().getByRole("button", { name: "Corrigir episódio" }));
-
-    // Assert
     expect(daSerie().queryByRole("radio", { name: /^Temporada/ })).not.toBeInTheDocument();
-    expect(daSerie().getByRole("button", { name: "Salvar episódio" })).toBeDisabled();
-    await userEvent.click(daSerie().getByRole("radio", { name: "Episódio 2" }));
-    expect(daSerie().getByRole("button", { name: "Salvar T1 E2" })).toBeEnabled();
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(daSerie().getByRole("button", { name: "Episódio 2" })).toHaveFocus();
+    expect(registrarEpisodio).not.toHaveBeenCalled();
+
+    await userEvent.keyboard("{Enter}");
+    expect(registrarEpisodio).toHaveBeenCalledWith(ID, 1, 2);
+    expect(await daSerie().findByRole("button", { name: "Salvo" })).toBeDisabled();
+    expect(daSerie().getByRole("button", { name: "Corrigir episódio" })).toHaveFocus();
+  });
+
+  it("progresso_CorrigirComErro_VoltaSemConfirmarEPermiteTentarDeNovo", async () => {
+    const { registrarEpisodio } = desenhar(serie({ temporada: 1, episodio: 3 }), "em_andamento", { progresso: { erro: "Tente de novo." } });
+    await corrigirPara(2, 8);
+    expect(await daSerie().findByRole("alert")).toHaveTextContent("Tente de novo.");
+    expect(daSerie().getByText("T1 E3")).toBeVisible();
+    expect(daSerie().queryByRole("button", { name: "Salvo" })).not.toBeInTheDocument();
+    expect(daSerie().queryByRole("heading", { name: /Terminou/ })).not.toBeInTheDocument();
+    await corrigirPara(2, 8);
+    expect(registrarEpisodio).toHaveBeenCalledTimes(2);
   });
 
   it("progresso_SerieSemOsEpisodiosDoTmdb_QuemConfereEOServidor", async () => {
@@ -850,16 +875,16 @@ describe("Progresso, o progresso novo chega do servidor", () => {
     expect(regiao().getByLabelText("Total de páginas")).toHaveValue(39);
   });
 
-  it("progresso_Serie_NaoApagaOQueAPessoaEscolheu", async () => {
+  it("progresso_Serie_MantemATemporadaAberta", async () => {
     // Arrange
     const { rerender } = render(<Progresso item={itemCom(serie({ temporada: 1, episodio: 1 }), "em_andamento")} status={STATUS} />);
     await userEvent.click(daSerie().getByRole("button", { name: "Corrigir episódio" }));
-    await userEvent.click(daSerie().getByRole("radio", { name: "Episódio 6" }));
+    await userEvent.click(daSerie().getByRole("radio", { name: "Temporada 2" }));
 
     // Act
     rerender(<Progresso item={itemCom(serie({ temporada: 1, episodio: 2 }), "em_andamento")} status={STATUS} />);
 
     // Assert
-    expect(daSerie().getByRole("radio", { name: "Episódio 6, visto" })).toBeChecked();
+    expect(daSerie().getByRole("radio", { name: "Temporada 2" })).toBeChecked();
   });
 });

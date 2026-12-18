@@ -187,6 +187,8 @@ test("progresso: a série mostra o último visto, marca o próximo, desfaz, corr
 
   await test.step("corrigir para o T1 E6, e o próximo é o primeiro da temporada 2", async () => {
     await corrigirEpisodioPara(page, 1, 6);
+    await expect(daSerie(page).getByRole("button", { name: "Desfazer" })).toBeVisible();
+    await page.reload();
     await expect(daSerie(page).getByText("T1 E6", { exact: true })).toBeVisible();
     await esperarGravar(page, () => daSerie(page).getByRole("button", { name: "Marcar T2 E1 como visto" }).click());
     await page.reload();
@@ -207,7 +209,7 @@ test("progresso: a série mostra o último visto, marca o próximo, desfaz, corr
   await test.step("a grade só oferece as 2 temporadas e os 8 episódios da segunda, e cancelar não muda nada", async () => {
     await daSerie(page).getByRole("button", { name: "Corrigir episódio" }).click();
     await expect(daSerie(page).getByRole("radio", { name: /^Temporada/ })).toHaveCount(2);
-    await expect(daSerie(page).getByRole("radio", { name: /^Episódio/ })).toHaveCount(8);
+    await expect(daSerie(page).getByRole("button", { name: /^Episódio/ })).toHaveCount(8);
     await semViolacoes(page);
     await daSerie(page).getByRole("button", { name: "Cancelar" }).click();
     await expect(daSerie(page).getByText("T2 E1", { exact: true })).toBeVisible();
