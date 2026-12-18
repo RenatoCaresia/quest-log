@@ -16,4 +16,18 @@ describe("mesesDoPrazo", () => {
     // Assert
     expect(prazos).toEqual([null, 1, 2, 22, 23, 30, 89, 90, null]);
   });
+
+  it.each(["2026-01-31", "2028-02-29", "2026-11-01", "2026-12-31"])("mesesDoPrazo_InicioEm%s_SemLacunasNemMudancaDeFuso", (data) => {
+    // Arrange
+    const relogio = { agora: new Date(`${data}T12:00:00Z`), fuso: "America/New_York" };
+
+    // Act
+    const meses = mesesDoPrazo(relogio);
+    const disponiveis = new Map(meses.flatMap((mes) => mes.dias.flatMap((dia) => dia.prazo === null ? [] : [[dia.data, dia.prazo] as const])));
+
+    // Assert
+    expect(meses[0].dias.find((dia) => dia.prazo === 1)?.data).toBe(data);
+    expect(meses[0].dias.some((dia) => dia.prazo === 30)).toBe(true);
+    expect([...disponiveis.values()]).toEqual(Array.from({ length: 90 }, (_, i) => i + 1));
+  });
 });

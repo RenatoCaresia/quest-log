@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   concluirPelaFicha,
   contaComOsItens,
+  esperarATelaParar,
   esperarGravar,
   esperarOEfeitoDaFita,
   esperarOTitulo,
@@ -64,6 +65,35 @@ test("completar a primeira quest dá a recompensa, no aviso e na tela de Quests"
     await expect(resumo).toContainText("Recompensa: +250 XP");
     await expect(resumo).toContainText("Metade do XP dos itens pedidos: 1 × 500 ÷ 2.");
     await semViolacoes(page);
+  });
+
+  await test.step("calendario_AtalhoToqueETeclado_MantemUmPrazoSo", async () => {
+    // Arrange: a mesma janela nos projetos de computador e celular
+    const caixa = janela(page);
+    const campo = caixa.getByLabel("Prazo em dias");
+    const calendario = caixa.getByRole("region", { name: "Calendário do prazo" });
+    const fim = calendario.getByRole("button", { pressed: true });
+    await expect(fim).toHaveAccessibleName(/fim do prazo, 7 dias$/);
+
+    // Act: hoje é o dia 1 e o teclado escolhe o seguinte sem criar a quest
+    await calendario.getByRole("button", { name: /hoje, começo do prazo/ }).click();
+    await expect(campo).toHaveValue("1");
+    await fim.press("ArrowRight");
+    await page.keyboard.press("Enter");
+
+    // Assert
+    await expect(campo).toHaveValue("2");
+    await expect(fim).toBeFocused();
+    await expect(fim).toHaveAccessibleName(/fim do prazo, 2 dias$/);
+    await campo.fill("90");
+    await expect(fim).toHaveAccessibleName(/fim do prazo, 90 dias$/);
+    await esperarATelaParar(page);
+    const tamanho = await fim.boundingBox();
+    expect(tamanho?.height).toBeGreaterThanOrEqual(44);
+    expect(tamanho?.width).toBeGreaterThanOrEqual(44);
+    expect(await caixa.evaluate((elemento) => elemento.scrollWidth <= elemento.clientWidth)).toBe(true);
+    await campo.fill("7");
+    await expect(fim).toHaveAccessibleName(/fim do prazo, 7 dias$/);
   });
 
   await test.step("o Esc fecha a janela sem criar, e o foco volta ao botão", async () => {
@@ -134,6 +164,7 @@ test("o prazo vai de 1 a 90 dias, cabem 3 quests ativas, e desistir libera a vag
 
   await test.step("um prazo de 91 dias não cria a quest", async () => {
     await montarQuest(page, "Jogo", 3, "91");
+    await expect(janela(page).getByRole("button", { pressed: true })).toHaveCount(0);
     await page.getByRole("button", { name: "Criar quest" }).click();
     await expect(page.getByLabel("Prazo em dias")).toHaveAccessibleDescription("De 1 a 90 dias. Hoje conta como o 1º dia. O prazo vai de 1 a 90 dias.");
     await expect(page.getByRole("heading", { name: "Side quests · 0 de 3 ativas", includeHidden: true })).toBeVisible();
