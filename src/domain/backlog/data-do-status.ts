@@ -11,6 +11,13 @@ export function diaDoStatus(item: { statusDesde: string; dataDoStatus: string | 
 /** A primeira data que vale. */
 export const PRIMEIRO_DIA = "1900-01-01";
 
+/** Um dia que existe, escrito "2024-03-03", de 1º de janeiro de 1900 a hoje. */
 export function dataVale(data: string, hoje: string): boolean {
-  return false;
+  return diaQueExiste(data) && data >= PRIMEIRO_DIA && data <= hoje;
+}
+
+/** "2026-02-29" não existe: lido como data, ele vira outro dia, ou nenhum. */
+function diaQueExiste(data: string): boolean {
+  const instante = new Date(`${data}T00:00:00Z`);
+  return !Number.isNaN(instante.getTime()) && instante.toISOString().slice(0, 10) === data;
 }
