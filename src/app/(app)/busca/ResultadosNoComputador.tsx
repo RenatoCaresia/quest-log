@@ -27,6 +27,8 @@ import {
 } from "@/lib/busca/tela";
 import { destinoNaLista } from "@/lib/busca/teclas";
 import { cardDoInicio, linhaQueSeVe } from "@/lib/inicio/tela";
+import { progressoDoCard } from "@/lib/progresso/tela";
+import { EscolherStatus, type AoEscolherStatus } from "./EscolherStatus";
 import { CapaPequena } from "./LinhaDaFita";
 import { INFO_DAS_MIDIAS } from "./midias";
 import { CLASSE_DA_LINHA, FiltrosDaBusca, focarNoCampoDoComputador } from "./PecasDaBusca";
@@ -51,6 +53,7 @@ type Props = {
   statusDe: (id: string) => StatusDoItem | null;
   progressos: Record<string, ProgressoDoItem> | undefined;
   aoAdicionar: (resultado: ResultadoDaBusca) => void;
+  aoEscolherStatus: AoEscolherStatus;
   /** O aviso de fonte fora do ar ou a prateleira vazia, em cima da lista. */
   avisos: ReactNode;
   /** A dica dos livros, embaixo dela. */
@@ -62,7 +65,7 @@ type Props = {
  * direita, a prévia do título destacado. A prévia segue o mouse parado e o foco; escolher um
  * título que está no backlog abre a ficha, e um que não está o prende na prévia.
  */
-export function ResultadosNoComputador({ resultados, foraDoAr, filtro, aoFiltrar, statusDe, progressos, aoAdicionar, avisos, dica }: Props) {
+export function ResultadosNoComputador({ resultados, foraDoAr, filtro, aoFiltrar, statusDe, progressos, aoAdicionar, aoEscolherStatus, avisos, dica }: Props) {
   const irParaAFicha = useFichaDaBusca(filtro);
   const [escolha, setEscolha] = useState<{ id: string; preso: boolean } | null>(null);
   const parada = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -123,6 +126,7 @@ export function ResultadosNoComputador({ resultados, foraDoAr, filtro, aoFiltrar
                 aoMoverOMouse={(evento) => moverOMouse(evento, resultado.id)}
                 aoTirarOMouse={() => clearTimeout(parada.current)}
                 aoAdicionar={aoAdicionar}
+                aoEscolherStatus={aoEscolherStatus}
                 aoAbrir={irParaAFicha}
               />
             ))}
@@ -138,6 +142,7 @@ export function ResultadosNoComputador({ resultados, foraDoAr, filtro, aoFiltrar
             status={statusDe(naPrevia.id)}
             progresso={progressos?.[naPrevia.id] ?? null}
             aoAdicionar={aoAdicionar}
+            aoEscolherStatus={aoEscolherStatus}
             aoAbrir={irParaAFicha}
           />
           <p className="dicas-do-teclado">
@@ -167,6 +172,7 @@ type PropsDaLinha = {
   aoMoverOMouse: (evento: PointerEvent) => void;
   aoTirarOMouse: () => void;
   aoAdicionar: (resultado: ResultadoDaBusca) => void;
+  aoEscolherStatus: AoEscolherStatus;
   aoAbrir: AoAbrir;
 };
 
@@ -174,7 +180,7 @@ type PropsDaLinha = {
  * Uma linha da lista. Só a destacada entra no caminho do Tab (as setas andam pelas outras): assim
  * o Tab vai dela para a prévia sem passar pela lista toda, que trocaria o título no caminho.
  */
-function Linha({ resultado, status, naPrevia, aoMostrar, aoMoverOMouse, aoTirarOMouse, aoAdicionar, aoAbrir }: PropsDaLinha) {
+function Linha({ resultado, status, naPrevia, aoMostrar, aoMoverOMouse, aoTirarOMouse, aoAdicionar, aoEscolherStatus, aoAbrir }: PropsDaLinha) {
   const info = INFO_DAS_MIDIAS[resultado.midia];
   const escolher = useRef<HTMLElement | null>(null);
   const { aoFocar, aoSair } = useFocoQueFica(status !== null, escolher);
@@ -248,6 +254,13 @@ function Linha({ resultado, status, naPrevia, aoMostrar, aoMoverOMouse, aoTirarO
           </button>
         </>
       )}
+      <EscolherStatus
+        resultado={resultado}
+        status={status}
+        aoEscolher={aoEscolherStatus}
+        className="resultado-da-busca-seta-do-status"
+        tabIndex={naPrevia ? 0 : -1}
+      />
     </li>
   );
 }
@@ -257,18 +270,20 @@ type PropsDaPrevia = {
   status: StatusDoItem | null;
   progresso: ProgressoDoItem | null;
   aoAdicionar: (resultado: ResultadoDaBusca) => void;
+  aoEscolherStatus: AoEscolherStatus;
   aoAbrir: AoAbrir;
 };
 
 /** O título destacado, com o que a fonte e o backlog dizem dele, e a ação que cabe. */
-function Previa({ resultado, status, progresso, aoAdicionar, aoAbrir }: PropsDaPrevia) {
+function Previa({ resultado, status, progresso, aoAdicionar, aoEscolherStatus, aoAbrir }: PropsDaPrevia) {
   const info = INFO_DAS_MIDIAS[resultado.midia];
   const ficha = useRef<HTMLAnchorElement>(null);
   const { aoFocar, aoSair } = useFocoQueFica(status !== null, ficha);
   const detalhe = detalheDaCapa(resultado);
   const original = linhaDoTituloOriginal(resultado);
-  // Sem progresso registrado, o card só repetiria o status.
-  const card = status && progresso ? cardDoInicio({ midia: resultado.midia, status, progresso }) : null;
+  // Sem progresso que o status de agora mostre, o card só repetiria o status.
+  const doCard = status && progressoDoCard({ status, progresso });
+  const card = status && doCard ? cardDoInicio({ midia: resultado.midia, status, progresso: doCard }) : null;
   return (
     <section
       aria-label="Prévia"
@@ -310,23 +325,26 @@ function Previa({ resultado, status, progresso, aoAdicionar, aoAbrir }: PropsDaP
             )}
           </div>
         )}
-        {status ? (
-          <Link
-            ref={ficha}
-            href={enderecoDaFicha(resultado.id)}
-            prefetch={false}
-            className="botao botao-principal"
-            aria-describedby="titulo-da-previa"
-            onClick={(evento) => aoAbrir(evento, resultado.id)}
-          >
-            Abrir ficha
-          </Link>
-        ) : (
-          <button type="button" className="botao botao-principal" aria-describedby="titulo-da-previa" onClick={() => aoAdicionar(resultado)}>
-            <Icone nome="mais" tamanho={18} />
-            Adicionar ao backlog
-          </button>
-        )}
+        <div className="previa-da-busca-acoes">
+          {status ? (
+            <Link
+              ref={ficha}
+              href={enderecoDaFicha(resultado.id)}
+              prefetch={false}
+              className="botao botao-principal"
+              aria-describedby="titulo-da-previa"
+              onClick={(evento) => aoAbrir(evento, resultado.id)}
+            >
+              Abrir ficha
+            </Link>
+          ) : (
+            <button type="button" className="botao botao-principal" aria-describedby="titulo-da-previa" onClick={() => aoAdicionar(resultado)}>
+              <Icone nome="mais" tamanho={18} />
+              Adicionar ao backlog
+            </button>
+          )}
+          <EscolherStatus resultado={resultado} status={status} aoEscolher={aoEscolherStatus} className="previa-da-busca-seta-do-status" />
+        </div>
       </div>
     </section>
   );

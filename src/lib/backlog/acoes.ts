@@ -5,7 +5,7 @@
 import { revalidatePath } from "next/cache";
 import { dataVale } from "@/domain/backlog/data-do-status";
 import { notaValida } from "@/domain/backlog/nota";
-import { STATUS, type StatusDoItem } from "@/domain/backlog/status";
+import { podeEntrarComo, STATUS, type StatusDoItem } from "@/domain/backlog/status";
 import { diaNoFuso } from "@/domain/datas";
 import { paginaValida, totalValido } from "@/domain/progresso/livro";
 import type { ProgressoDoItem } from "@/domain/progresso/progresso";
@@ -13,19 +13,24 @@ import { episodioValido, maisUmEpisodio } from "@/domain/progresso/serie";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
 import { verDeNovoMedindoOXp, type MudancaDeXp, type SessaoDeHoje } from "@/lib/progressao/servidor";
 import { numerosDaFonte, type AmbienteDosNumeros, type NumerosDoProgresso } from "@/lib/progresso/numeros";
-import { camposParaVoltar, episodiosDaSerie, faltamOsNumeros, numerosQueCabem } from "@/lib/progresso/registrar";
+import { camposParaVoltar, episodiosDaSerie, faltamOsNumeros, numerosQueCabem, progressoDeQuemComeca } from "@/lib/progresso/registrar";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
-import type { ResultadoDeAdicionar } from "./adicionar";
+import type { RespostaDeAdicionar } from "./adicionar";
 import type { ItemDoBacklog } from "./lista";
 import { ERRO_DA_DATA } from "./mudar-data";
 import { adicionar, buscarItem, darNota, desfazerVerDeNovo, marcarFavorito, mudarData, mudarStatus, registrarProgresso, tirar } from "./servidor";
 
 type Cliente = Awaited<ReturnType<typeof criarClienteDoServidor>>;
 
-export async function adicionarAoBacklog(
-  resultado: ResultadoDaBusca,
-): Promise<{ resultado: ResultadoDeAdicionar; status?: StatusDoItem }> {
-  return adicionar(await criarClienteDoServidor(), resultado);
+/**
+ * Adiciona um resultado da busca, como "Quero" ou já com outro status (QL-03). Quem começa um livro ou
+ * uma série já entra com os números do progresso, como ao começar pela ficha.
+ */
+export async function adicionarAoBacklog(resultado: ResultadoDaBusca, status: StatusDoItem = "quero"): Promise<RespostaDeAdicionar> {
+  if (!podeEntrarComo(status)) return { resultado: "falhou" };
+  const progresso = status === "em_andamento" ? progressoDeQuemComeca(resultado.midia) : null;
+  const numeros = progresso && numerosQueCabem(progresso, await numerosDaFonte(resultado, ambienteDosNumeros()));
+  return adicionar(await criarClienteDoServidor(), resultado, status, numeros);
 }
 
 export async function tirarDoBacklog(idNaFonte: string): Promise<boolean> {
@@ -40,15 +45,23 @@ export type RespostaDaMudanca = { erro?: string; xp?: MudancaDeXp };
  * antes e de depois, para o aviso de concluir e de desmarcar (QL-05).
  */
 export async function mudarStatusDoItem(idNaFonte: string, para: StatusDoItem): Promise<RespostaDaMudanca> {
+  const resposta = await mudarStatusPelaBusca(idNaFonte, para);
+  if (!resposta.erro) revalidatePath("/backlog", "layout");
+  return resposta;
+}
+
+/**
+ * A mesma mudança, pela Busca (QL-03). Sem atualizar as páginas: a tela já mostra o status novo, e
+ * atualizar a do primeiro acesso, com um concluído, levaria a pessoa ao Início no meio da busca.
+ */
+export async function mudarStatusPelaBusca(idNaFonte: string, para: StatusDoItem): Promise<RespostaDaMudanca> {
   // A tela só oferece as transições permitidas; quem chamar a ação por fora ainda passa pelo banco.
   if (!(STATUS as readonly string[]).includes(para)) return { erro: ERRO_DE_STATUS };
   const supabase = await criarClienteDoServidor();
   // Ao começar um livro ou uma série, os números do progresso vêm da fonte (QL-10).
   const numeros = para === "em_andamento" ? await numerosQueFaltam(await itemDeQuemEntrou(supabase, idNaFonte)) : null;
   const xp = await mudarStatus(supabase, idNaFonte, para, numeros);
-  if (xp === null) return { erro: ERRO_DE_STATUS };
-  revalidatePath("/backlog", "layout");
-  return { xp };
+  return xp === null ? { erro: ERRO_DE_STATUS } : { xp };
 }
 
 /** Dá ou troca a nota pela página do item (QL-04), com o XP de antes e de depois (QL-05). */

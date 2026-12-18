@@ -6,7 +6,7 @@ import { Icone } from "@/components/Icone";
 import { statusNaTela, type AcoesDoBacklog } from "@/lib/backlog/na-busca";
 import { useBacklogDaBusca } from "@/lib/backlog/useBacklogDaBusca";
 import type { PedirBusca } from "@/lib/busca/espera";
-import type { Midia } from "@/lib/busca/resultado";
+import type { Midia, ResultadoDaBusca } from "@/lib/busca/resultado";
 import {
   anuncioDaBusca,
   avisoForaDoAr,
@@ -20,10 +20,13 @@ import { useEmAlta, type PedirEmAlta } from "@/lib/busca/useEmAlta";
 import { useNoComputador } from "@/lib/navegacao/useNoComputador";
 import { useBuscaDoApp } from "../BuscaDoApp";
 import { AvisoDoBacklog } from "./AvisoDoBacklog";
+import { ComemorarNaBusca } from "./ComemorarNaBusca";
 import { EmAlta } from "./EmAlta";
+import type { AoEscolherStatus } from "./EscolherStatus";
 import { ListaDeFitas } from "./ListaDeFitas";
 import { MIDIAS } from "./midias";
 import { AvisoDaBusca, DicaDosLivros, FiltrosDeMidia, LupaComEco, PrateleiraVazia, ResultadosCarregando, TEXTOS_DA_BUSCA } from "./PecasDaBusca";
+import { enderecoDaFicha, useSairParaAFicha } from "./PecasDoResultado";
 import { ResultadosNoCelular } from "./ResultadosNoCelular";
 import { ResultadosNoComputador } from "./ResultadosNoComputador";
 
@@ -85,13 +88,13 @@ export function TelaDeBusca({
   const { estado, resposta, digitar, confirmar, tentarDeNovo } = useBusca({ termoInicial, pedir });
   // Com o campo vazio ou com 1 letra, o "Em alta" toma o lugar dos resultados (QL-11).
   const emAlta = useEmAlta(estado.fase === "curta", pedirEmAlta);
-  const backlog = useBacklogDaBusca(acoes);
   const idDaDica = useId();
   const campo = useRef<HTMLInputElement>(null);
   // Quem busca é o campo da barra do app, que fica no topo durante a busca. No primeiro
   // acesso, que não tem a barra, a tela continua com o campo dela.
   const contexto = useBuscaDoApp();
   const buscaDoApp = dentroDeOutraTela ? null : contexto;
+  const backlog = useBacklogDaBusca(acoes, buscaDoApp?.atualizarONivel);
   const noComputador = useNoComputador() && buscaDoApp !== null;
   const termoDaBarra = buscaDoApp?.termo ?? "";
   const ultimoTermoDaBarra = useRef("");
@@ -155,10 +158,31 @@ export function TelaDeBusca({
     if (buscaDoApp && id) document.querySelector<HTMLElement>(`[data-adicionar="${CSS.escape(id)}"]`)?.focus();
   }
 
+  const escolherStatus: AoEscolherStatus = (resultado, de, para) =>
+    de === null ? backlog.adicionar(resultado, para) : backlog.trocar(resultado, de, para);
+
+  const aoAbrirFicha = useSairParaAFicha(filtro);
+  // No primeiro acesso, a ficha volta para o Backlog: a Busca do app não é de onde a pessoa saiu.
+  const fichaDe = (id: string) => (buscaDoApp ? enderecoDaFicha(id) : `/backlog/${id}`);
+
   function tentar() {
     setFiltro(null);
     tentarDeNovo();
   }
+
+  const aoAdicionar = (resultado: ResultadoDaBusca) => backlog.adicionar(resultado);
+
+  // Iguais no aviso por cima da página e no da barra do primeiro acesso.
+  const doAviso = {
+    aviso: backlog.estado.aviso,
+    aoTentarDeNovo: backlog.adicionar,
+    fichaDe,
+    aoAbrirFicha,
+    aoFechar: backlog.fecharAviso,
+    aoSegurar: backlog.segurarAviso,
+    aoSoltar: backlog.soltarAviso,
+  };
+  const comemoracao = backlog.estado.comemoracoes[0];
 
   // Iguais na lista do celular e na do computador.
   const daLista = resposta && {
@@ -167,7 +191,8 @@ export function TelaDeBusca({
     filtro,
     aoFiltrar: setFiltro,
     statusDe: (id: string) => statusNaTela(id, resposta.noBacklog, backlog.estado.marcas),
-    aoAdicionar: backlog.adicionar,
+    aoAdicionar,
+    aoEscolherStatus: escolherStatus,
     avisos: (
       <>
         {aviso && <AvisoDaBusca texto={aviso} aoTentar={tentar} />}
@@ -239,7 +264,8 @@ export function TelaDeBusca({
         <EmAlta
           resposta={emAlta}
           statusDe={(id) => statusNaTela(id, emAlta?.noBacklog, backlog.estado.marcas)}
-          aoAdicionar={backlog.adicionar}
+          aoAdicionar={aoAdicionar}
+          aoEscolherStatus={escolherStatus}
         />
       )}
 
@@ -272,7 +298,8 @@ export function TelaDeBusca({
             <ListaDeFitas
               resultados={visiveis}
               statusDe={(id) => statusNaTela(id, resposta.noBacklog, backlog.estado.marcas)}
-              aoAdicionar={backlog.adicionar}
+              aoAdicionar={aoAdicionar}
+              aoEscolherStatus={escolherStatus}
             />
           )}
           {dica && <DicaDosLivros texto={dica} />}
@@ -280,28 +307,20 @@ export function TelaDeBusca({
       )}
 
       {lugarDoAviso === undefined ? (
-        <AvisoDoBacklog
-          aviso={backlog.estado.aviso}
-          aoDesfazer={desfazer}
-          aoTentarDeNovo={backlog.adicionar}
-          aoFechar={backlog.fecharAviso}
-          aoSegurar={backlog.segurarAviso}
-          aoSoltar={backlog.soltarAviso}
-        />
+        <AvisoDoBacklog {...doAviso} aoDesfazer={desfazer} />
       ) : (
         lugarDoAviso &&
-        createPortal(
-          <AvisoDoBacklog
-            aviso={backlog.estado.aviso}
-            aoDesfazer={backlog.desfazer}
-            aoTentarDeNovo={backlog.adicionar}
-            aoFechar={backlog.fecharAviso}
-            aoSegurar={backlog.segurarAviso}
-            aoSoltar={backlog.soltarAviso}
-            naBarra
-          />,
-          lugarDoAviso,
-        )
+        createPortal(<AvisoDoBacklog {...doAviso} aoDesfazer={backlog.desfazer} naBarra />, lugarDoAviso)
+      )}
+
+      {comemoracao && (
+        <ComemorarNaBusca
+          key={comemoracao.resultado.id}
+          comemoracao={comemoracao}
+          ficha={fichaDe(comemoracao.resultado.id)}
+          aoAbrirFicha={aoAbrirFicha}
+          aoFechar={backlog.fecharComemoracao}
+        />
       )}
 
       <ContextoDoTermoDoEndereco value={buscarOTermoDoEndereco}>{children}</ContextoDoTermoDoEndereco>

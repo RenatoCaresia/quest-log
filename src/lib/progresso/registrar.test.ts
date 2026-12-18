@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ProgressoDoItem } from "@/domain/progresso/progresso";
-import { camposParaVoltar, episodiosDaSerie, faltamOsNumeros, numerosQueCabem } from "./registrar";
+import { camposParaVoltar, episodiosDaSerie, faltamOsNumeros, numerosQueCabem, progressoDeQuemComeca } from "./registrar";
 
 const livro = (pagina: number | null, totalDePaginas: number | null): ProgressoDoItem => ({ midia: "livro", pagina, totalDePaginas });
 const serie = (episodios: number[]): ProgressoDoItem => ({ midia: "serie", onde: null, episodios });
@@ -97,5 +97,21 @@ describe("camposParaVoltar", () => {
 
     // Assert
     expect(campos).toBeNull();
+  });
+});
+
+// Quem adiciona já como "Lendo" ou "Assistindo" (docs/features/ql-03-adicionar.feature).
+describe("progressoDeQuemComeca", () => {
+  it.each([
+    ["livro", { midia: "livro", pagina: null, totalDePaginas: null }],
+    ["serie", { midia: "serie", onde: null, episodios: [] }],
+    ["filme", null],
+    ["jogo", null],
+  ] as const)("progressoDeQuemComeca_%s_NadaAinda", (midia, esperado) => {
+    // Act
+    const progresso = progressoDeQuemComeca(midia);
+
+    // Assert
+    expect(progresso).toEqual(esperado);
   });
 });

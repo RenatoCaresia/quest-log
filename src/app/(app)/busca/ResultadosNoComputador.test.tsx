@@ -16,7 +16,7 @@ vi.mock("next/navigation", () => ({
   usePathname: () => navegacao.caminho,
   useRouter: () => ({ push: navegacao.push }),
 }));
-vi.mock("@/lib/backlog/acoes", () => ({ adicionarAoBacklog: vi.fn(), tirarDoBacklog: vi.fn() }));
+vi.mock("@/lib/backlog/acoes", () => ({ adicionarAoBacklog: vi.fn(), mudarStatusPelaBusca: vi.fn(), tirarDoBacklog: vi.fn() }));
 vi.mock("next/link", () => ({
   // O jsdom não troca de página: o clique chega ao onClick do Link, e a navegação para aí.
   default: ({ href, children, onClick, prefetch, ...resto }: ComponentProps<"a"> & { href: string; prefetch?: boolean }) => (
@@ -50,6 +50,7 @@ type Opcoes = { pedir?: PedirBusca; acoes?: Partial<AcoesDoBacklog> };
 async function buscar(resposta: RespostaDaBusca = DUNA_COM_O_LIVRO, { pedir = vi.fn<PedirBusca>().mockResolvedValue(resposta), acoes = {} }: Opcoes = {}) {
   const doBacklog: AcoesDoBacklog = {
     adicionar: vi.fn<AcoesDoBacklog["adicionar"]>().mockResolvedValue({ resultado: "adicionado" }),
+    mudar: vi.fn<AcoesDoBacklog["mudar"]>().mockResolvedValue({}),
     tirar: vi.fn<AcoesDoBacklog["tirar"]>().mockResolvedValue(true),
     ...acoes,
   };
@@ -242,6 +243,39 @@ describe("ResultadosNoComputador", () => {
       depoisDeDesfazer: adicionar,
     });
     expect(acoes.adicionar).toHaveBeenCalledTimes(1);
+  });
+
+  // docs/features/ql-03-adicionar.feature, "A seta pelo teclado" e "Trocar o status sem sair da Busca".
+  it("setaPeloTeclado_EntraComoAssistindoEOFocoFicaNaLinha", async () => {
+    // Arrange
+    await buscar();
+    screen.getByRole("button", { name: FILME }).focus();
+
+    // Act: da linha, o Tab passa pelo "Adicionar" e chega na seta
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}{Enter}");
+
+    // Assert: a lista e a prévia mudam juntas
+    expect(screen.getByRole("link", { name: "Duna, filme, 2021, no backlog · Assistindo: abrir a ficha" })).toHaveFocus();
+    expect(within(screen.getByRole("region", { name: "Prévia" })).getByText("No backlog · Assistindo")).toBeInTheDocument();
+  });
+
+  it("previa_TrocaDeLendoParaQuero_OProgressoSaiJunto", async () => {
+    // Arrange: em Quero, o progresso não aparece
+    await buscar();
+    await userEvent.click(screen.getByRole("button", { name: "Livros: 2 resultados" }));
+    const previa = screen.getByRole("region", { name: "Prévia" });
+    const antes = within(previa).queryByText(/120/) !== null;
+
+    // Act
+    await userEvent.click(within(previa).getByRole("button", { name: "Mudar o status de Duna (livro)" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Quero" }));
+
+    // Assert
+    expect(antes).toBe(true);
+    expect(within(previa).getByText("No backlog · Quero")).toBeInTheDocument();
+    expect(within(previa).queryByText(/120/)).toBeNull();
   });
 
   it("voltarDaFicha_MesmaBuscaComOFiltroOFocoEOStatusDeAgora", async () => {

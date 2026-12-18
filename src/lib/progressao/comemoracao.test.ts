@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MudancaDeXp } from "./servidor";
-import { barraDoNivel, juntarAsMudancas, planoDaComemoracao, trechosDoXp } from "./comemoracao";
+import { barraDoNivel, deuMaisQueOXpDoTitulo, juntarAsMudancas, planoDaComemoracao, trechosDoXp } from "./comemoracao";
 
 // Critérios em docs/features/ql-04-concluir-e-avaliar.feature (a comemoração). Os níveis começam em
 // 0, 1.000, 3.000, 6.000 e 10.000 XP (docs/regras-do-jogo.md).
@@ -172,5 +172,28 @@ describe("juntarAsMudancas", () => {
 
     // Act e Assert
     expect(juntarAsMudancas(doEpisodio, undefined)).toBe(doEpisodio);
+  });
+});
+
+// "O aviso ou a comemoração" (docs/features/ql-03-adicionar.feature). O nível 3 começa em 3.000 XP.
+describe("deuMaisQueOXpDoTitulo", () => {
+  const quest = { titulo: "Concluir 1 jogo em 7 dias", xp: 250 };
+  const meta = { titulo: "Zerar 1 jogo", xp: 250 };
+  const conquista = { id: "a", nome: "Dois Faróis", frase: "Um pisca. O outro responde.", raridade: "incomum" as const, xp: 1000, obras: [] };
+
+  it.each<[string, MudancaDeXp, boolean]>([
+    ["SemXp", { antes: 1000, depois: 1000 }, false],
+    ["PerdeXpEBaixaDeNivel", { antes: 1000, depois: 999 }, false],
+    ["ParaUmXpAntesDoNivel", { antes: 1000, depois: 2999 }, false],
+    ["ChegaBemNoNivel", { antes: 1000, depois: 3000 }, true],
+    ["ComQuest", { antes: 1000, depois: 1750, quests: [quest] }, true],
+    ["ComMeta", { antes: 1000, depois: 1750, metas: [meta] }, true],
+    ["ComConquista", { antes: 1000, depois: 2500, descobertas: [conquista] }, true],
+  ])("deuMaisQueOXpDoTitulo_%s", (_cenario, mudanca, esperado) => {
+    // Act
+    const deu = deuMaisQueOXpDoTitulo(mudanca);
+
+    // Assert
+    expect(deu).toBe(esperado);
   });
 });

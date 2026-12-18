@@ -34,6 +34,12 @@ export function useFichaDaBusca(filtro: Midia | null) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  return useSairParaAFicha(filtro);
+}
+
+/** O que o link da ficha faz no clique: espera gravar e guarda o ponto da Busca, para a volta. */
+export function useSairParaAFicha(filtro: Midia | null) {
+  const busca = useBuscaDoApp();
   return function irParaAFicha(evento: MouseEvent<HTMLAnchorElement>, id: string) {
     // Em outra aba ou janela, esta tela não muda.
     if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;

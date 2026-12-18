@@ -101,6 +101,28 @@ describe("numerosDaFonte", () => {
     });
   });
 
+  // Ao adicionar já começado (QL-03), o id vem da tela por uma ação pública, e vai no endereço da fonte.
+  it.each([
+    ["serie", "tmdb-serie-1/../../account"],
+    ["serie", "tmdb-filme-438631"],
+    ["serie", "xtmdb-serie-90228"],
+    ["livro", "ol-OL893414W OR key:*"],
+    ["livro", "ol-OLW"],
+  ] as const)("numerosDaFonte_%sComOId%s_NemPedeAFonte", async (midia, id) => {
+    // Arrange
+    let pedidos = 0;
+    servidor.use(
+      http.get("https://api.themoviedb.org/*", () => (pedidos++, HttpResponse.json(serieDunaAProfecia))),
+      http.get("https://openlibrary.org/*", () => (pedidos++, HttpResponse.json(paginasDune))),
+    );
+
+    // Act
+    const numeros = await numerosDaFonte({ id, midia }, AMBIENTE);
+
+    // Assert
+    expect({ numeros, pedidos }).toEqual({ numeros: null, pedidos: 0 });
+  });
+
   it("numerosDaFonte_TempoEsgotado_SemNumeros", async () => {
     // Arrange
     servidor.use(

@@ -1,5 +1,7 @@
 // Adicionar um resultado da busca ao backlog (QL-03, docs/features/ql-03-adicionar.feature).
+import type { StatusDoItem } from "@/domain/backlog/status";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
+import type { MudancaDeXp } from "@/lib/progressao/servidor";
 
 /** As colunas que o app pode gravar ao adicionar: só os dados da capa (o banco não aceita outras). */
 export type ItemParaGravar = {
@@ -31,6 +33,9 @@ const ate300 = (texto: string) => texto.slice(0, LIMITE_DOS_TEXTOS);
 
 /** O que aconteceu ao adicionar, para a tela responder. */
 export type ResultadoDeAdicionar = "adicionado" | "ja_estava" | "falhou";
+
+/** A resposta de adicionar: o status de quem já estava lá, e o XP, que só entrar com outro status dá. */
+export type RespostaDeAdicionar = { resultado: ResultadoDeAdicionar; status?: StatusDoItem; xp?: MudancaDeXp };
 
 /** Lê a resposta do banco: sem erro, entrou; com o erro de repetido (23505), já estava lá. */
 export function resultadoDeAdicionar(erro: { code?: string } | null): ResultadoDeAdicionar {

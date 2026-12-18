@@ -1,6 +1,7 @@
 import type { StatusDoItem } from "@/domain/backlog/status";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
 import { vibrar } from "@/lib/vibrar";
+import type { AoEscolherStatus } from "./EscolherStatus";
 import { LinhaDaFita } from "./LinhaDaFita";
 
 type Props = {
@@ -8,6 +9,7 @@ type Props = {
   /** O status de cada resultado no backlog, ou null (QL-03). */
   statusDe: (id: string) => StatusDoItem | null;
   aoAdicionar: (resultado: ResultadoDaBusca) => void;
+  aoEscolherStatus: AoEscolherStatus;
 };
 
 /** Um toque marcante quando um item entra no backlog (QL-03). */
@@ -19,7 +21,7 @@ export function vibrarAoAdicionar() {
  * A lista compacta da página de Busca (QL-02): uma linha por resultado, para caberem mais
  * opções na tela do celular. Critérios em docs/features/ql-02-busca.feature.
  */
-export function ListaDeFitas({ resultados, statusDe, aoAdicionar }: Props) {
+export function ListaDeFitas({ resultados, statusDe, aoAdicionar, aoEscolherStatus }: Props) {
   return (
     <ul aria-label="Fitas encontradas" className="lista-de-fitas">
       {resultados.map((resultado, posicao) => (
@@ -31,6 +33,10 @@ export function ListaDeFitas({ resultados, statusDe, aoAdicionar }: Props) {
           aoAdicionar={(alvo) => {
             vibrarAoAdicionar();
             aoAdicionar(alvo);
+          }}
+          aoEscolherStatus={(...escolha) => {
+            vibrarAoAdicionar();
+            aoEscolherStatus(...escolha);
           }}
         />
       ))}

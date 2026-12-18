@@ -10,7 +10,7 @@ import type { EstadoDoPular } from "./acoes";
 import { PrimeiroAcesso, type ItemDaVaga } from "./PrimeiroAcesso";
 
 // As Server Actions de verdade não rodam aqui: cada teste passa um backlog de mentira.
-vi.mock("@/lib/backlog/acoes", () => ({ adicionarAoBacklog: vi.fn(), tirarDoBacklog: vi.fn() }));
+vi.mock("@/lib/backlog/acoes", () => ({ adicionarAoBacklog: vi.fn(), mudarStatusPelaBusca: vi.fn(), tirarDoBacklog: vi.fn() }));
 vi.mock("./acoes", () => ({ pularPrimeiroAcesso: vi.fn() }));
 vi.mock("next/link", () => ({
   default: ({ href, children, ...resto }: ComponentProps<"a"> & { href: string }) => (
@@ -26,6 +26,7 @@ const HOLLOW_KNIGHT: ItemDaVaga = { id: "igdb-14593", titulo: "Hollow Knight", m
 function backlogDeMentira(): AcoesDoBacklog {
   return {
     adicionar: vi.fn<AcoesDoBacklog["adicionar"]>().mockResolvedValue({ resultado: "adicionado" }),
+    mudar: vi.fn<AcoesDoBacklog["mudar"]>().mockResolvedValue({}),
     tirar: vi.fn<AcoesDoBacklog["tirar"]>().mockResolvedValue(true),
   };
 }
@@ -96,6 +97,34 @@ describe("PrimeiroAcesso", () => {
     expect(vagas()).toEqual(["InterestelarFilme", "Hollow KnightJogo", "DunaFilme"]);
     expect(screen.getByRole("link", { name: "Ir para o Início" })).toHaveAttribute("href", "/inicio");
     expect(screen.queryByRole("button", { name: "Agora não" })).not.toBeInTheDocument();
+  });
+
+  // docs/features/ql-03-adicionar.feature, "No primeiro acesso, um concluído libera o Início".
+  it("primeiroAcesso_AdicionaUmConcluido_ApareceIrParaOInicio", async () => {
+    // Arrange
+    desenhar();
+    await userEvent.type(screen.getByRole("searchbox", { name: "Filme, série, jogo ou livro" }), "duna");
+
+    // Act
+    await userEvent.click(await screen.findByRole("button", { name: "Adicionar Duna (filme) com outro status" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Concluído" }));
+
+    // Assert
+    expect(await screen.findByRole("link", { name: "Ir para o Início" })).toBeInTheDocument();
+    expect(screen.getByText("Pronto! Com um concluído, o Início já está liberado.")).toBeInTheDocument();
+  });
+
+  it("primeiroAcesso_MudaOAdicionadoParaConcluido_ApareceIrParaOInicio", async () => {
+    // Arrange
+    desenhar();
+    await adicionarODunaFilme();
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Mudar o status de Duna (filme)" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Concluído" }));
+
+    // Assert
+    expect(await screen.findByRole("link", { name: "Ir para o Início" })).toBeInTheDocument();
   });
 
   it("primeiroAcesso_DesfazOQueAdicionou_AVagaVoltaAFicarLivre", async () => {

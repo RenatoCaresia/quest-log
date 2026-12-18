@@ -194,12 +194,10 @@ E, pelas [regras de UX](#regras-de-ux):
 
 ## Onde o app ainda não segue as regras de UX (17/12/2026)
 
-Quatro itens do documento de ajustes mexem em regra do jogo, em dados ou no banco. Os cenários foram aprovados em 17/12/2026, e cada item sai desta lista no PR dele:
+Alguns itens do documento de ajustes mexem em regra do jogo, em dados ou no banco. Os cenários foram aprovados em 17/12/2026, e cada item sai desta lista no PR dele:
 
-- **O nome e o avatar da conta** (regra 10). Em `ql-12-minha-conta.feature`, segunda fatia. O e-mail, a senha, a cópia dos dados e a exclusão estão em `src/app/(app)/perfil/conta/`.
 - **A data do status** (regra 7): hoje ela é a do clique. Em `ql-04-backlog.feature`.
 - **O prazo da nova quest** (regra 8): hoje se escolhe só o número de dias. Em `ql-07-quests-e-metas.feature`.
-- **Escolher o status ao adicionar** (regra 9): hoje tudo entra como Quero. Em `ql-03-adicionar.feature`.
 
 ## Onde o app ainda não segue (04/12/2026)
 
