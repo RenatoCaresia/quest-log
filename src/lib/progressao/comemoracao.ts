@@ -36,7 +36,9 @@ export function planoDaComemoracao({ antes, depois, quests = [], metas = [], des
  * Na Busca, só aí a comemoração inteira aparece, para não parar quem adiciona vários (QL-03).
  */
 export function deuMaisQueOXpDoTitulo(mudanca: MudancaDeXp): boolean {
-  return mudanca === undefined;
+  const plano = planoDaComemoracao(mudanca);
+  if (plano === null) return false;
+  return plano.premios.length > 0 || plano.descobertas.length > 0 || calcularNivel(plano.depois) > calcularNivel(plano.antes);
 }
 
 /** Um pedaço do caminho da barra, dentro de um nível; `sobe` quando ele termina no nível seguinte. */

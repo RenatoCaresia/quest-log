@@ -52,5 +52,5 @@ export function rotuloDaMudanca(de: StatusDoItem, para: StatusDoItem, midia: Mid
  * vem da tela por uma ação pública, e pode ser qualquer coisa.
  */
 export function podeEntrarComo(status: unknown): status is StatusDoItem {
-  return status === "quero";
+  return status === "quero" || statusPossiveis("quero").some((possivel) => possivel === status);
 }
