@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { esperarATelaParar, esperarGravar, esperarOEfeitoDaFita } from "./apoio/backlog";
+import { esperarGravar, esperarOEfeitoDaFita, medir } from "./apoio/backlog";
 import { criarContaConfirmada } from "./apoio/conta";
 
 // A busca no navegador de verdade: docs/features/ql-02-busca.feature.
@@ -241,9 +241,9 @@ for (const [tela, tamanho] of [
       await expect(page.getByText("Duna entrou no backlog como Quero.").first()).toBeVisible();
       if (tela === "celular") {
         // Bug visto em 15/12/2026: com o campo em cima das fitas, a barra cobria metade do aviso.
-        const aviso = await page.locator(".aviso-do-backlog").boundingBox();
-        const barra = await page.getByRole("navigation", { name: "Principal" }).locator(".aparelho").boundingBox();
-        expect(aviso!.y + aviso!.height).toBeLessThanOrEqual(barra!.y);
+        const aviso = await medir(page.locator(".aviso-do-backlog"));
+        const barra = await medir(page.getByRole("navigation", { name: "Principal" }).locator(".aparelho"));
+        expect(aviso.y + aviso.height).toBeLessThanOrEqual(barra.y);
       }
       await expect(page.getByRole("link", { name: "Duna, filme, 2021, no backlog · Quero: abrir a ficha" })).toBeVisible();
     });
@@ -260,13 +260,11 @@ for (const [tela, tamanho] of [
     await test.step(tela === "celular" ? "no celular, uma linha com o texto à direita da capa" : "no computador, a capa com o texto embaixo", async () => {
       const item = page.getByRole("list", { name: "Seu backlog" }).getByRole("listitem").first();
       await esperarAsCapasEntrarem(page);
-      await esperarATelaParar(page);
       const [capa, status, titulo, data, coracao, alvo] = await Promise.all(
         [".capa-vhs", ".item-do-backlog-status", ".item-do-backlog-titulo", ".item-do-backlog-data", ".coracao svg", ".coracao"].map((parte) =>
-          item.locator(parte).boundingBox(),
+          medir(item.locator(parte)),
         ),
       );
-      if (!capa || !status || !titulo || !data || !coracao || !alvo) throw new Error("falta uma parte do card do Backlog na tela");
       // A mesma ordem nas duas telas (15/12/2026): o status, o título e a data, na mesma margem.
       expect(titulo.y).toBeGreaterThanOrEqual(status.y + status.height);
       expect(data.y).toBeGreaterThanOrEqual(titulo.y + titulo.height);
@@ -276,7 +274,7 @@ for (const [tela, tamanho] of [
       expect(alvo.width).toBeGreaterThanOrEqual(44);
       expect(alvo.height).toBeGreaterThanOrEqual(44);
       // O símbolo da mídia num tamanho que dá para reconhecer (04/12/2026).
-      expect((await item.locator(".item-do-backlog-status svg").boundingBox())?.width).toBe(16);
+      expect((await medir(item.locator(".item-do-backlog-status svg"))).width).toBe(16);
       if (tela === "celular") {
         expect(capa.width).toBeGreaterThan(70);
         expect(status.x).toBeGreaterThanOrEqual(capa.x + capa.width);

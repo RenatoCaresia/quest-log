@@ -128,7 +128,9 @@ describe("ResultadosNoCelular", () => {
     navegar("/busca");
 
     // Assert
-    expect(await screen.findByRole("link", { name: LIVRO })).toHaveFocus();
+    const link = await screen.findByRole("link", { name: LIVRO });
+    // O foco e a rolagem voltam num efeito, logo depois de a lista aparecer.
+    await vi.waitFor(() => expect(link).toHaveFocus());
     expect(window.scrollTo).toHaveBeenLastCalledWith(0, 240);
     expect(screen.getByRole("button", { name: "Livros: 2 resultados" })).toHaveAttribute("aria-pressed", "true");
   });

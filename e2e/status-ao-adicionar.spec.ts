@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { esperarATelaParar, esperarGravar, esperarOEfeitoDaFita } from "./apoio/backlog";
+import { esperarATelaParar, esperarGravar, esperarOEfeitoDaFita, medir } from "./apoio/backlog";
 import { criarContaConfirmada } from "./apoio/conta";
 
 // Adicionar já com um status e trocar sem sair da Busca (QL-03): docs/features/ql-03-adicionar.feature.
@@ -50,7 +50,7 @@ test("status ao adicionar: começar, concluir, comemorar, desfazer e trocar pela
     await expect(menu.getByRole("menuitem")).toHaveText(["Jogando", "Concluído", "Abandonado"]);
     await expect(menu.getByRole("menuitem", { name: "Jogando" })).toBeFocused();
     await expect(menu.getByRole("menuitem", { name: "Abandonado" })).toBeInViewport({ ratio: 1 });
-    expect((await menu.getByRole("menuitem", { name: "Jogando" }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect((await medir(menu.getByRole("menuitem", { name: "Jogando" }))).height).toBeGreaterThanOrEqual(44);
     await semViolacoes(page);
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();
