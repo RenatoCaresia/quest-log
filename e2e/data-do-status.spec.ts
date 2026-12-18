@@ -46,7 +46,7 @@ test("data do status: a pessoa diz quando terminou, e a ficha, o card e o filtro
   await test.step("o ano pelo campo, o mês pelas setas, e o dia grava", async () => {
     const janela = page.getByRole("dialog");
     await janela.getByRole("textbox", { name: "Ano" }).fill("2024");
-    const marco = janela.getByRole("button", { name: "3 de março de 2024" });
+    const marco = janela.getByRole("button", { name: "3 de março de 2024", exact: true });
     // O teste começa no mês de agora: as setas vão até março, para trás ou para a frente.
     const mes = new Date().getMonth();
     const seta = janela.getByRole("button", { name: mes >= 2 ? "Mês anterior" : "Próximo mês" });
