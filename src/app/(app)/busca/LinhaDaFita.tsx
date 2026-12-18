@@ -5,7 +5,8 @@ import { IconeDaMidia } from "@/components/IconeDaMidia";
 import { nomeDoStatus, type StatusDoItem } from "@/domain/backlog/status";
 import { esperarGravarAntesDeIr } from "@/lib/backlog/gravacoes";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
-import { nomeDaMidia, notaNaCapa, rotuloDoAdicionar, rotuloDoSelo, seloDoBacklog } from "@/lib/busca/tela";
+import { nomeDaMidia, notaNaCapa, rotuloDoAdicionar, rotuloDoSelo } from "@/lib/busca/tela";
+import { EscolherStatus, type AoEscolherStatus } from "./EscolherStatus";
 import { INFO_DAS_MIDIAS } from "./midias";
 
 /**
@@ -32,6 +33,7 @@ type Props = {
   /** O status no backlog, ou null se ainda não está lá (QL-03). */
   status: StatusDoItem | null;
   aoAdicionar: (resultado: ResultadoDaBusca) => void;
+  aoEscolherStatus: AoEscolherStatus;
   /** A posição na lista, para as linhas entrarem uma depois da outra. */
   posicao: number;
 };
@@ -42,7 +44,7 @@ type Props = {
  * adaptação, como no Dom Casmurro (decidido em 09/12/2026, na QL-11). A cor nunca aparece sozinha: o ícone e o nome da
  * mídia (para o leitor de tela) vão junto. À direita, o "Adicionar" ou o selo do backlog (QL-03).
  */
-export function LinhaDaFita({ resultado, status, aoAdicionar, posicao }: Props) {
+export function LinhaDaFita({ resultado, status, aoAdicionar, aoEscolherStatus, posicao }: Props) {
   const info = INFO_DAS_MIDIAS[resultado.midia];
   const estilo = { "--cor-da-midia": info.cor, animationDelay: `${Math.min(posicao, 12) * 30}ms` } as CSSProperties;
 
@@ -56,13 +58,17 @@ export function LinhaDaFita({ resultado, status, aoAdicionar, posicao }: Props) 
           <span className="sr-only">{nomeDaMidia(resultado.midia)}</span>
           <Etiqueta autoria={resultado.autoria} ano={resultado.ano} />
           {status ? (
-            <span className="linha-da-fita-selo">{seloDoBacklog(status, resultado.midia)}</span>
+            // No celular, o ✓ do botão já diz que está no backlog: sobra lugar para o status inteiro.
+            <span className="linha-da-fita-selo">
+              <span className="max-md:sr-only">No backlog · </span>
+              {nomeDoStatus(status, resultado.midia)}
+            </span>
           ) : (
             <NotaDaLinha nota={resultado.nota} />
           )}
         </span>
       </span>
-      <AcaoDaLinha resultado={resultado} status={status} aoAdicionar={aoAdicionar} />
+      <AcaoDaLinha resultado={resultado} status={status} aoAdicionar={aoAdicionar} aoEscolherStatus={aoEscolherStatus} />
     </li>
   );
 }
@@ -95,17 +101,27 @@ function NotaDaLinha({ nota }: { nota: number | null }) {
   );
 }
 
-type PropsDaAcao = Pick<Props, "resultado" | "status" | "aoAdicionar"> & {
+type PropsDaAcao = Pick<Props, "resultado" | "status" | "aoAdicionar" | "aoEscolherStatus"> & {
   /** Embaixo da capa, numa fileira do "Em alta" (QL-11): com o texto, na largura do card. */
   naFileira?: boolean;
 };
+
+/** O "Adicionar" ou o selo, com a seta de escolher outro status ao lado (17/12/2026). */
+export function AcaoDaLinha({ aoEscolherStatus, ...acao }: PropsDaAcao) {
+  return (
+    <span className={acao.naFileira ? "acao-com-seta acao-com-seta-na-fileira" : "acao-com-seta"}>
+      <AdicionarOuSelo {...acao} />
+      <EscolherStatus resultado={acao.resultado} status={acao.status} aoEscolher={aoEscolherStatus} className="seta-da-linha" />
+    </span>
+  );
+}
 
 /**
  * O "Adicionar", ou o selo que leva ao Backlog. No celular, só o ícone, com o nome completo para
  * o leitor de tela; nas fileiras do "Em alta" e a partir de 768 px, com o texto, que está dentro
  * do nome (WCAG 2.5.3).
  */
-export function AcaoDaLinha({ resultado, status, aoAdicionar, naFileira }: PropsDaAcao) {
+function AdicionarOuSelo({ resultado, status, aoAdicionar, naFileira }: Omit<PropsDaAcao, "aoEscolherStatus">) {
   const comTexto = naFileira ? "linha-acao linha-acao-com-texto linha-acao-na-fileira" : "linha-acao";
 
   if (status) {

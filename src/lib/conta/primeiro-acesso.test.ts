@@ -20,6 +20,19 @@ describe("textoDoContador", () => {
     // Assert
     expect(texto).toBe(esperado);
   });
+
+  // O cenário "No primeiro acesso, um concluído libera o Início" (docs/features/ql-03-adicionar.feature).
+  it.each([
+    [1, 0, "1 de 3 · faltam 2"],
+    [1, 1, "Pronto! Com um concluído, o Início já está liberado."],
+    [3, 1, "Pronto! Não falta nenhum item."],
+  ])("textoDoContador_Com%iItensE%iConcluidos_Mostra%s", (itens, concluidos, esperado) => {
+    // Act
+    const texto = textoDoContador(itens, concluidos);
+
+    // Assert
+    expect(texto).toBe(esperado);
+  });
 });
 
 describe("pulouOPrimeiroAcesso", () => {

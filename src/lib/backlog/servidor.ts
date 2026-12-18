@@ -4,10 +4,10 @@ import { ordemDaRetomada } from "@/domain/backlog/retomada";
 import type { StatusDoItem } from "@/domain/backlog/status";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
 import type { NoBacklogDaBusca } from "@/lib/busca/rota";
-import { mudarItemMedindoOXp, type MudancaDeXp } from "@/lib/progressao/servidor";
+import { adicionarMedindoOXp, mudarItemMedindoOXp, type MudancaDeXp } from "@/lib/progressao/servidor";
 import type { NumerosDoProgresso } from "@/lib/progresso/numeros";
 import type { criarClienteDoServidor } from "@/lib/supabase/servidor";
-import { itemParaGravar, resultadoDeAdicionar, type ResultadoDeAdicionar } from "./adicionar";
+import { itemParaGravar, resultadoDeAdicionar, type RespostaDeAdicionar } from "./adicionar";
 import { backlogDaBusca } from "./na-busca";
 import { COLUNAS_DA_LISTA, itemDaLinha, type ItemDoBacklog, type LinhaDoBacklog } from "./lista";
 
@@ -15,12 +15,21 @@ type Cliente = Awaited<ReturnType<typeof criarClienteDoServidor>>;
 
 const TABELA = "itens_do_backlog";
 
-/** Adiciona como "Quero". Se já estava lá (um toque duplo, outra aba), devolve o status de lá. */
+/**
+ * Adiciona como "Quero" ou já com outro status (17/12/2026), com os números do progresso que vieram da
+ * fonte e o XP que isso deu. Se já estava lá (um toque duplo, outra aba), devolve o status de lá.
+ */
 export async function adicionar(
   supabase: Cliente,
   resultado: ResultadoDaBusca,
-): Promise<{ resultado: ResultadoDeAdicionar; status?: StatusDoItem }> {
-  const { error } = await supabase.from(TABELA).insert(itemParaGravar(resultado));
+  status: StatusDoItem = "quero",
+  numeros: NumerosDoProgresso | null = null,
+): Promise<RespostaDeAdicionar> {
+  const item = itemParaGravar(resultado);
+  const { erro: error, xp } =
+    status === "quero"
+      ? { erro: (await supabase.from(TABELA).insert(item)).error, xp: undefined }
+      : await adicionarMedindoOXp(supabase, item, { status, ...numeros });
   const desfecho = resultadoDeAdicionar(error);
   if (desfecho === "falhou") {
     // Só o código do erro: nem o título nem quem adicionou vão para o log.
@@ -31,7 +40,7 @@ export async function adicionar(
     const { data } = await supabase.from(TABELA).select("status").eq("id_na_fonte", resultado.id).maybeSingle();
     return { resultado: "ja_estava", status: (data as { status: StatusDoItem } | null)?.status };
   }
-  return { resultado: "adicionado" };
+  return { resultado: "adicionado", xp };
 }
 
 /** Tira do backlog (o "Desfazer"). Devolve se deu certo. */

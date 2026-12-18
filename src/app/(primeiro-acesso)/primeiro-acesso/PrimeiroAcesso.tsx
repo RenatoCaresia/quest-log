@@ -2,7 +2,8 @@
 
 import { useActionState, useState } from "react";
 import { IconeDaMidia } from "@/components/IconeDaMidia";
-import { faltamNoPrimeiroAcesso, ITENS_DO_PRIMEIRO_ACESSO } from "@/domain/conta/primeiro-acesso";
+import type { StatusDoItem } from "@/domain/backlog/status";
+import { ITENS_DO_PRIMEIRO_ACESSO, precisaDoPrimeiroAcesso } from "@/domain/conta/primeiro-acesso";
 import { acoesQueAnotam } from "@/lib/backlog/anotar";
 import type { AcoesDoBacklog } from "@/lib/backlog/na-busca";
 import { ACOES_DO_SERVIDOR } from "@/lib/backlog/useBacklogDaBusca";
@@ -15,7 +16,10 @@ import { TelaDeBusca } from "../../(app)/busca/TelaDeBusca";
 import type { EstadoDoPular } from "./acoes";
 
 /** O que uma vaga mostra de cada item. */
-export type ItemDaVaga = Pick<ResultadoDaBusca, "id" | "titulo" | "midia">;
+export type ItemDaVaga = Pick<ResultadoDaBusca, "id" | "titulo" | "midia"> & {
+  /** Um concluído libera o Início (09/12/2026). Quem já tem um ao abrir nem chega a esta tela. */
+  status?: StatusDoItem;
+};
 
 type Props = {
   /** O que já estava no backlog ao abrir, do mais antigo para o mais novo. */
@@ -32,7 +36,7 @@ type Props = {
 
 /**
  * O primeiro acesso (S2-01, wireframe W-02): três vagas, a busca de sempre e o contador.
- * Ao completar os 3, aparece o "Ir para o Início"; a pessoa não é levada sozinha, para
+ * Ao completar os 3, ou com um já concluído, aparece o "Ir para o Início"; a pessoa não é levada sozinha, para
  * não perder a tela no meio de uma busca. Critérios em docs/features/ql-01-conta.feature.
  */
 export function PrimeiroAcesso({ itensIniciais, pular, pedir, pedirEmAlta, acoes = ACOES_DO_SERVIDOR }: Props) {
@@ -40,15 +44,17 @@ export function PrimeiroAcesso({ itensIniciais, pular, pedir, pedirEmAlta, acoes
   // Criadas uma vez: a busca guarda as ações que recebe ao abrir (useBacklogDaBusca).
   const [acoesQueContam] = useState(() =>
     acoesQueAnotam(acoes, {
-      aoEntrar: ({ id, titulo, midia }) =>
-        setItens((lista) => (lista.some((item) => item.id === id) ? lista : [...lista, { id, titulo, midia }])),
+      aoEntrar: ({ id, titulo, midia }, status) =>
+        setItens((lista) => (lista.some((item) => item.id === id) ? lista : [...lista, { id, titulo, midia, status }])),
+      aoMudar: (id, status) => setItens((lista) => lista.map((item) => (item.id === id ? { ...item, status } : item))),
       aoSair: (id) => setItens((lista) => lista.filter((item) => item.id !== id)),
     }),
   );
   const [estado, acaoDePular, pulando] = useActionState(pular, {});
   // O lugar do aviso de adicionado, na barra de baixo: ele aparece no lugar do contador.
   const [lugarDoAviso, setLugarDoAviso] = useState<HTMLElement | null>(null);
-  const completo = faltamNoPrimeiroAcesso(itens.length) === 0;
+  const concluidos = itens.filter((item) => item.status === "concluido").length;
+  const completo = !precisaDoPrimeiroAcesso({ itens: itens.length, concluidos, pulou: false });
 
   return (
     <div className="primeiro-acesso mx-auto flex w-full max-w-[980px] flex-col gap-8">
@@ -77,7 +83,7 @@ export function PrimeiroAcesso({ itensIniciais, pular, pedir, pedirEmAlta, acoes
       <div className="barra-do-primeiro-acesso sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-borda bg-fundo pt-4 pb-6">
         <div className="lugar-do-contador">
           <p role="status" className="contador-do-primeiro-acesso m-0 text-corpo text-texto-2">
-            {textoDoContador(itens.length)}
+            {textoDoContador(itens.length, concluidos)}
           </p>
           <div ref={setLugarDoAviso} />
         </div>

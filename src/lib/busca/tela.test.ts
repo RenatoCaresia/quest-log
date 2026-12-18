@@ -5,6 +5,7 @@ import type { Midia, ResultadoDaBusca } from "./resultado";
 import {
   anuncioDaBusca,
   avisoDeAdicionado,
+  avisoDeMudado,
   avisoForaDoAr,
   blocosDoEmAlta,
   contarPorMidia,
@@ -16,6 +17,7 @@ import {
   notaNaCapa,
   proximoFiltro,
   resumoDaBusca,
+  rotuloDaSeta,
   rotuloDoAdicionar,
   rotuloDoFiltro,
   rotuloDoSelo,
@@ -236,12 +238,39 @@ describe("seloDoBacklog e rotuloDoSelo", () => {
 });
 
 describe("avisoDeAdicionado", () => {
-  it("avisoDeAdicionado_Duna_EntrouComoQuero", () => {
+  it.each([
+    ["filme", "quero", "Duna entrou no backlog como Quero."],
+    ["livro", "em_andamento", "Duna entrou no backlog como Lendo."],
+    ["filme", "concluido", "Duna entrou no backlog como Concluído."],
+  ] as const)("avisoDeAdicionado_%s_%s_%s", (midia, status, esperado) => {
     // Act
-    const aviso = avisoDeAdicionado("Duna");
+    const aviso = avisoDeAdicionado({ titulo: "Duna", midia }, status);
 
     // Assert
-    expect(aviso).toBe("Duna entrou no backlog como Quero.");
+    expect(aviso).toBe(esperado);
+  });
+});
+
+describe("avisoDeMudado", () => {
+  it("avisoDeMudado_JogoEmAndamento_DizJogando", () => {
+    // Act
+    const aviso = avisoDeMudado({ titulo: "Hades", midia: "jogo" }, "em_andamento");
+
+    // Assert
+    expect(aviso).toBe("Hades mudou para Jogando.");
+  });
+});
+
+describe("rotuloDaSeta", () => {
+  it.each([
+    [null, "Adicionar Hades (jogo) com outro status"],
+    ["quero", "Mudar o status de Hades (jogo)"],
+  ] as const)("rotuloDaSeta_Status%s_%s", (status, esperado) => {
+    // Act
+    const rotulo = rotuloDaSeta({ titulo: "Hades", midia: "jogo" }, status);
+
+    // Assert
+    expect(rotulo).toBe(esperado);
   });
 });
 

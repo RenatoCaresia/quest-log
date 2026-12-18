@@ -47,6 +47,20 @@ export async function mudarItemMedindoOXp(supabase: Cliente, idNaFonte: string, 
   return comOsNomes(supabase, data as ResultadoDaAcao);
 }
 
+/**
+ * Põe um título no backlog de quem entrou já com um status e devolve o XP que só isso deu (QL-03). O
+ * banco faz as duas coisas numa gravação só: se a mudança é recusada, o título também não entra.
+ */
+export async function adicionarMedindoOXp(
+  supabase: Cliente,
+  dados: Record<string, unknown>,
+  mudancas: Record<string, unknown>,
+): Promise<{ erro: { code?: string } | null; xp?: MudancaDeXp }> {
+  const { data, error } = await supabase.rpc("adicionar_item", { dados, mudancas });
+  if (error) return { erro: error };
+  return { erro: null, xp: await comOsNomes(supabase, data as ResultadoDaAcao) };
+}
+
 /** Uma sessão de hoje: se ela é nova ou já estava registrada, o dia dela e o XP do que ela descobriu. */
 export type SessaoDeHoje = { nova: boolean; dia: string; xp: MudancaDeXp };
 

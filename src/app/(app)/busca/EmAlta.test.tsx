@@ -10,7 +10,7 @@ import { BUSCA_DUNA, resultado } from "./resultados-de-teste";
 import { TelaDeBusca } from "./TelaDeBusca";
 
 // As Server Actions de verdade não rodam aqui: cada teste passa um backlog de mentira.
-vi.mock("@/lib/backlog/acoes", () => ({ adicionarAoBacklog: vi.fn(), tirarDoBacklog: vi.fn() }));
+vi.mock("@/lib/backlog/acoes", () => ({ adicionarAoBacklog: vi.fn(), mudarStatusPelaBusca: vi.fn(), tirarDoBacklog: vi.fn() }));
 vi.mock("next/link", () => ({
   default: ({ href, children, ...resto }: ComponentProps<"a"> & { href: string }) => (
     <a href={href} {...resto}>
@@ -39,6 +39,7 @@ const EM_ALTA: RespostaDoEmAlta = {
 function backlogDeMentira(): AcoesDoBacklog {
   return {
     adicionar: vi.fn<AcoesDoBacklog["adicionar"]>().mockResolvedValue({ resultado: "adicionado" }),
+    mudar: vi.fn<AcoesDoBacklog["mudar"]>().mockResolvedValue({}),
     tirar: vi.fn<AcoesDoBacklog["tirar"]>().mockResolvedValue(true),
   };
 }
@@ -104,12 +105,26 @@ describe("EmAlta", () => {
     await userEvent.click(within(jogos).getByRole("button", { name: "Adicionar Grand Theft Auto VI (jogo) ao backlog" }));
 
     // Assert: o mesmo aviso da busca, com o "Desfazer"
-    expect(acoes.adicionar).toHaveBeenCalledWith(expect.objectContaining({ id: "igdb-52189" }));
+    expect(acoes.adicionar).toHaveBeenCalledWith(expect.objectContaining({ id: "igdb-52189" }), "quero");
     expect(await screen.findByText("Grand Theft Auto VI entrou no backlog como Quero.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Desfazer" })).toBeInTheDocument();
     expect(
       within(jogos).getByRole("link", { name: "Grand Theft Auto VI (jogo), no backlog · Quero: ver o backlog" }),
     ).toBeInTheDocument();
+  });
+
+  it("emAlta_ASetaDeUmJogo_EntraJaComoJogando", async () => {
+    // Arrange
+    const { acoes } = desenhar();
+    const jogos = await screen.findByRole("list", { name: "Jogos em alta" });
+
+    // Act
+    await userEvent.click(within(jogos).getByRole("button", { name: "Adicionar Grand Theft Auto VI (jogo) com outro status" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Jogando" }));
+
+    // Assert: o foco fica no selo, que tomou o lugar do "Adicionar"
+    expect(acoes.adicionar).toHaveBeenCalledWith(expect.objectContaining({ id: "igdb-52189" }), "em_andamento");
+    expect(within(jogos).getByRole("link", { name: "Grand Theft Auto VI (jogo), no backlog · Jogando: ver o backlog" })).toHaveFocus();
   });
 
   it("emAlta_TmdbForaDoAr_AvisoSemTentarDeNovoNoLugarDeFilmesESeries", async () => {

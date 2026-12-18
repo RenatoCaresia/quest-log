@@ -3,6 +3,7 @@
 import { paginaValida, totalValido } from "@/domain/progresso/livro";
 import type { ProgressoDoItem } from "@/domain/progresso/progresso";
 import { EPISODIOS_NO_MAXIMO, TEMPORADAS_NO_MAXIMO, episodioValido, type EpisodiosPorTemporada } from "@/domain/progresso/serie";
+import type { Midia } from "@/lib/busca/resultado";
 import type { NumerosDoProgresso } from "./numeros";
 
 /** O livro ainda sem o total, ou a série ainda sem os episódios: vale buscar na fonte. */
@@ -24,6 +25,13 @@ export function numerosQueCabem(progresso: ProgressoDoItem | null, numeros: Nume
     return totalValido(numeros.total_de_paginas, pagina) ? numeros : null;
   }
   return numeros;
+}
+
+/** O progresso de um título que entra no backlog já começado: nada ainda. null no filme e no jogo. */
+export function progressoDeQuemComeca(midia: Midia): ProgressoDoItem | null {
+  if (midia === "livro") return { midia, pagina: null, totalDePaginas: null };
+  if (midia === "serie") return { midia, onde: null, episodios: [] };
+  return null;
 }
 
 /** Os episódios da série: os que o item já tem ou, se faltavam, os que vieram da fonte. */

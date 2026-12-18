@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Midia } from "@/lib/busca/resultado";
-import { nomeDoStatus, podeMudarDeStatus, rotuloDaMudanca, statusPossiveis, type StatusDoItem } from "./status";
+import { nomeDoStatus, podeEntrarComo, podeMudarDeStatus, rotuloDaMudanca, statusPossiveis, type StatusDoItem } from "./status";
 
 // Tabela do Esquema "O que já está no backlog mostra o status atual" (docs/features/ql-03-adicionar.feature).
 describe("nomeDoStatus", () => {
@@ -151,5 +151,26 @@ describe("rotuloDaMudanca", () => {
 
     // Assert
     expect(rotulo).toBe(esperado);
+  });
+});
+
+// A regra "o toque simples adiciona como Quero, e a seta ao lado deixa escolher outro status"
+// (docs/features/ql-03-adicionar.feature): uma linha por status, e o que não é status nenhum.
+describe("podeEntrarComo", () => {
+  it.each([
+    ["quero", true],
+    ["em_andamento", true],
+    ["pausado", false],
+    ["concluido", true],
+    ["abandonado", true],
+    ["qualquer", false],
+    [undefined, false],
+    [["concluido"], false],
+  ])("podeEntrarComo_%j_%s", (status, esperado) => {
+    // Act
+    const pode = podeEntrarComo(status);
+
+    // Assert
+    expect(pode).toBe(esperado);
   });
 });

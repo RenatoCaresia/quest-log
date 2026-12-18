@@ -6,6 +6,7 @@ import { Activity, type ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { AcoesDoBacklog } from "@/lib/backlog/na-busca";
 import type { RespostaDaBusca } from "@/lib/busca/buscar";
+import type { MudancaDeXp } from "@/lib/progressao/servidor";
 import type { PedirBusca } from "@/lib/busca/espera";
 import type { PedirEmAlta } from "@/lib/busca/useEmAlta";
 import { BuscaDoApp, useBuscaDoApp } from "../BuscaDoApp";
@@ -13,7 +14,7 @@ import { BUSCA_COM_14, BUSCA_DUNA } from "./resultados-de-teste";
 import { BuscarOTermoDoEndereco, TelaDeBusca } from "./TelaDeBusca";
 
 // As Server Actions de verdade não rodam aqui: cada teste passa um backlog de mentira.
-vi.mock("@/lib/backlog/acoes", () => ({ adicionarAoBacklog: vi.fn(), tirarDoBacklog: vi.fn() }));
+vi.mock("@/lib/backlog/acoes", () => ({ adicionarAoBacklog: vi.fn(), mudarStatusPelaBusca: vi.fn(), tirarDoBacklog: vi.fn() }));
 const navegacao = vi.hoisted(() => ({ caminho: "/busca", push: vi.fn() }));
 vi.mock("next/navigation", () => ({
   usePathname: () => navegacao.caminho,
@@ -30,6 +31,7 @@ vi.mock("next/link", () => ({
 function backlogDeMentira(acoes: Partial<AcoesDoBacklog> = {}): AcoesDoBacklog {
   return {
     adicionar: vi.fn<AcoesDoBacklog["adicionar"]>().mockResolvedValue({ resultado: "adicionado" }),
+    mudar: vi.fn<AcoesDoBacklog["mudar"]>().mockResolvedValue({}),
     tirar: vi.fn<AcoesDoBacklog["tirar"]>().mockResolvedValue(true),
     ...acoes,
   };
@@ -235,7 +237,70 @@ describe("TelaDeBusca", () => {
     // Assert
     expect(screen.getByRole("link", { name: "Duna (filme), no backlog · Quero: ver o backlog" })).toBeInTheDocument();
     expect(screen.getByText("Duna entrou no backlog como Quero.")).toBeInTheDocument();
-    expect(acoes.adicionar).toHaveBeenCalledWith(BUSCA_DUNA.resultados[0]);
+    expect(acoes.adicionar).toHaveBeenCalledWith(BUSCA_DUNA.resultados[0], "quero");
+  });
+
+  /** Busca "duna" e adiciona o filme como Concluído, com o XP que o servidor mandar. */
+  async function concluirODuna(xp: MudancaDeXp, acoes: Partial<AcoesDoBacklog> = {}) {
+    const todas = backlogDeMentira({ adicionar: vi.fn<AcoesDoBacklog["adicionar"]>().mockResolvedValue({ resultado: "adicionado", xp }), ...acoes });
+    await userEvent.type(desenhar(responde(BUSCA_DUNA), undefined, todas), "duna");
+    await fitasNaLista();
+    await userEvent.click(screen.getByRole("button", { name: "Adicionar Duna (filme) com outro status" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Concluído" }));
+    return todas;
+  }
+
+  // docs/features/ql-03-adicionar.feature, "Adicionar como concluído vale como concluir".
+  it("telaDeBusca_AdicionaConcluido_OAvisoMostraOXpEODarNota", async () => {
+    // Act
+    const acoes = await concluirODuna({ antes: 1000, depois: 1500 });
+
+    // Assert
+    expect(acoes.adicionar).toHaveBeenCalledWith(BUSCA_DUNA.resultados[0], "concluido");
+    expect(await screen.findByText("+500 XP")).toBeInTheDocument();
+    expect(screen.getByText(/Duna entrou no backlog como Concluído\./)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Dar nota" })).toHaveAttribute("href", "/backlog/tmdb-filme-438631");
+    expect(screen.getByRole("button", { name: "Desfazer" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("telaDeBusca_ConcluidoQueCompletaUmaQuest_ComemoraPorCimaEFechaNaBusca", async () => {
+    // Arrange
+    await concluirODuna({ antes: 1000, depois: 1750, quests: [{ titulo: "Concluir 1 filme em 7 dias", xp: 250 }] });
+    const comemoracao = await screen.findByRole("dialog", { name: "Duna: Filme concluído" });
+    const premio = within(comemoracao).getByText("Concluir 1 filme em 7 dias");
+
+    // Act
+    await userEvent.click(within(comemoracao).getByRole("button", { name: "Voltar à Busca" }));
+
+    // Assert: a lista continua, com o aviso, que ainda deixa desfazer
+    expect(premio).toBeDefined();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("link", { name: "Duna (filme), no backlog · Concluído: ver o backlog" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Desfazer" })).toBeInTheDocument();
+  });
+
+  it("telaDeBusca_TrocaPeloSelo_OSeloMudaNaHoraEVoltaSeFalhar", async () => {
+    // Arrange: o livro já está no backlog, e o servidor demora e recusa
+    let recusar = () => {};
+    const acoes = backlogDeMentira({
+      mudar: vi.fn<AcoesDoBacklog["mudar"]>(() => new Promise((pronto) => (recusar = () => pronto({ erro: "Não deu" })))),
+    });
+    const campo = desenhar(responde({ ...BUSCA_DUNA, noBacklog: { "tmdb-filme-438631": "quero" } }), undefined, acoes);
+    await userEvent.type(campo, "duna");
+    await fitasNaLista();
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Mudar o status de Duna (filme)" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Assistindo" }));
+    const naHora = screen.getByRole("link", { name: "Duna (filme), no backlog · Assistindo: ver o backlog" });
+    const aviso = screen.getByText("Duna mudou para Assistindo.");
+    await act(async () => recusar());
+
+    // Assert
+    expect([naHora, aviso]).toHaveLength(2);
+    expect(screen.getByRole("link", { name: "Duna (filme), no backlog · Quero: ver o backlog" })).toBeInTheDocument();
+    expect(screen.getByText("Não deu para mudar o status de Duna agora.")).toBeInTheDocument();
   });
 
   it("telaDeBusca_DesfazLogoDepois_ALinhaVoltaAoAdicionar", async () => {
