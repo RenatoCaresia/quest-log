@@ -6,7 +6,7 @@ import { montarMeusDados, nomeDoArquivo, type DadosDoBanco } from "./meus-dados"
 const DONO = { email: "ana@email.com", criadaEm: "2026-12-01T12:00:00Z" };
 const RELOGIO = { agora: new Date("2026-12-17T15:00:00Z"), fuso: "America/Sao_Paulo" };
 const VAZIO: DadosDoBanco = {
-  conta: { fuso: "America/Recife" },
+  conta: { nome: "Ana", avatar: "estrela", fuso: "America/Recife" },
   titulos: [],
   sessoes: [],
   temporadas_terminadas: [],
@@ -51,7 +51,7 @@ describe("montarMeusDados", () => {
     expect(arquivo).toEqual({
       app: "Quest Log",
       gerado_em: "2026-12-17T15:00:00.000Z",
-      conta: { email: "ana@email.com", criada_em: "2026-12-01T12:00:00Z", fuso: "America/Recife" },
+      conta: { email: "ana@email.com", criada_em: "2026-12-01T12:00:00Z", nome: "Ana", avatar: "estrela", fuso: "America/Recife" },
       xp_total: 0,
       nivel: 1,
     });

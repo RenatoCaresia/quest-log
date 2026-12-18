@@ -11,7 +11,7 @@ import { esvaziarACaixa, linkDoEmail } from "./apoio/mailpit";
 /** Do Perfil para a conta, como uma pessoa faria. */
 async function abrirAConta(page: Page) {
   await page.goto("/perfil");
-  await page.getByRole("link", { name: /Trocar o e-mail ou a senha/ }).click();
+  await page.getByRole("link", { name: /Mudar o nome, o avatar/ }).click();
   await expect(page).toHaveURL(/\/perfil\/conta$/);
   await expect(page.getByRole("button", { name: "Excluir minha conta" })).toBeVisible();
 }
@@ -98,6 +98,57 @@ test("minha conta: trocar a senha tira os outros aparelhos", async ({ page, brow
   await celular.goto("/perfil");
   await expect(celular).toHaveURL(/\/entrar\?proximo=%2Fperfil$/);
   await celular.context().close();
+});
+
+test("minha conta: o nome e o avatar aparecem na barra e no Perfil", async ({ page, isMobile }) => {
+  // Entra, grava três vezes e recarrega: num computador lento, chega perto dos 30 s.
+  test.slow();
+  await criarContaConfirmada(page);
+  await abrirAConta(page);
+  await esperarResponder(page, ".opcao-de-avatar input");
+  // A barra de cima só existe no computador. No celular, quem mostra é o Perfil.
+  const naBarra = page.locator("header .avatar-da-conta");
+  const noPerfil = page.locator(".quem-entrou .avatar-da-conta").filter({ visible: true });
+  const campo = page.getByLabel("Seu nome");
+  const salvar = page.getByRole("button", { name: "Salvar nome" });
+
+  await test.step("41 caracteres não entram", async () => {
+    await campo.fill("a".repeat(41));
+    await salvar.click();
+    await expect(alerta(page, "O nome tem no máximo 40 caracteres.")).toBeVisible();
+  });
+
+  await test.step("o nome salvo muda a inicial da barra", async () => {
+    await campo.fill(" Zélia ");
+    await salvar.click();
+    await expect(page.getByRole("status").filter({ hasText: "Nome salvo." })).toBeVisible();
+    await expect(campo).toHaveValue("Zélia");
+    if (!isMobile) await expect(naBarra).toHaveText("Z");
+  });
+
+  await test.step("o desenho aparece na hora e continua depois de gravar", async () => {
+    const gravou = page.waitForResponse((resposta) => resposta.request().method() === "POST");
+    await page.getByRole("radio", { name: "Claquete" }).click();
+    if (!isMobile) await expect(naBarra).toHaveAttribute("data-avatar", "claquete");
+    await gravou;
+    await esperarOEfeitoDaFita(page);
+    expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze()).violations).toEqual([]);
+    await page.getByRole("link", { name: "Perfil", exact: true }).and(page.locator(".voltar-ao-backlog")).click();
+    await expect(page.getByText("Zélia", { exact: true })).toBeVisible();
+    await expect(noPerfil).toHaveAttribute("data-avatar", "claquete");
+    await page.reload();
+    await expect(noPerfil).toHaveAttribute("data-avatar", "claquete");
+  });
+
+  await test.step("usar a inicial volta para a letra", async () => {
+    await abrirAConta(page);
+    await esperarResponder(page, ".opcao-de-avatar input");
+    const gravou = page.waitForResponse((resposta) => resposta.request().method() === "POST");
+    await page.getByRole("radio", { name: "Usar a inicial" }).click();
+    await gravou;
+    await page.goto("/perfil");
+    await expect(noPerfil).toHaveText("Z");
+  });
 });
 
 const DUNA = { id: "ol-OL893415W", midia: "livro" as const, titulo: "Duna", tituloOriginal: null, ano: 1965, autoria: "Frank Herbert", capa: null, nota: null };
