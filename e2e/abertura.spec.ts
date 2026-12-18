@@ -34,7 +34,7 @@ function aberturas(page: Page) {
   return page.evaluate(() => Number(sessionStorage.getItem("teste:capas")));
 }
 
-test("a entrada pública termina sozinha e não se repete na mesma aba", async ({ page }) => {
+test("a entrada pública termina sozinha e não se repete na mesma aba", { tag: "@celular" }, async ({ page }) => {
   await observarAbertura(page);
   await page.goto("/");
   const capa = page.locator("#ql-abertura");

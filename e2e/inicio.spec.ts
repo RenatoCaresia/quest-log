@@ -69,7 +69,7 @@ async function comecarAProfeciaNoT1E3(page: Page) {
   await corrigirEpisodioPara(page, 1, 3);
 }
 
-test("início: mostra primeiro o que avançou por último, e o Ver backlog mostra todos", async ({ page }) => {
+test("início: mostra primeiro o que avançou por último, e o Ver backlog mostra todos", { tag: "@celular" }, async ({ page }) => {
   // A conta ganha 5 títulos e começa cada um, esperando o servidor: slow dá 90 s.
   test.slow();
   await contaComOsItens(page, [PROFECIA, DUNA, HADES]);

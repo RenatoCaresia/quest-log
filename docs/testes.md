@@ -128,6 +128,8 @@ Antes de implementar cada funcionalidade, escrevemos juntos os cenários em `doc
 Como funciona (desde a S1-03):
 
 - Os testes ficam em `e2e/` (`*.spec.ts`) e rodam com `npm run test:e2e`, contra o app de verdade e o **Supabase local**. O e-mail de confirmação é lido na API do **Mailpit**, a caixa de entrada falsa do Supabase local.
+- O projeto `chromium` roda todos os testes. O `celular`, um Pixel 7 emulado, roda só os que têm a tag `@celular` (decidido em 18/12/2026): `test("…", { tag: "@celular" }, async …)`.
+- Um teste leva a tag quando depende do toque, do `isMobile` ou do menu do aparelho, ou quando é o único que passa o axe ou mede aquela tela na largura do celular. Um teste que só precisa da largura usa `setViewportSize` e roda no `chromium`. Na dúvida, ele leva a tag.
 - Cada teste cria a própria conta, com um e-mail que nunca se repete, então os testes não dependem uns dos outros nem de dados prontos.
 - O axe confere as regras da WCAG 2.2, níveis A e AA (`e2e/acessibilidade.spec.ts`), e a falha mostra a regra, o impacto e o elemento.
 - Sem novas tentativas automáticas: teste que às vezes falha é problema a corrigir, não a esconder.

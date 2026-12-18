@@ -168,7 +168,7 @@ test("progresso: o livro sem o número na fonte registra só a página, e o tota
   });
 });
 
-test("progresso: a série mostra o último visto, marca o próximo, desfaz, corrige e, pausada, só mostra onde parou", async ({ page }) => {
+test("progresso: a série mostra o último visto, marca o próximo, desfaz, corrige e, pausada, só mostra onde parou", { tag: "@celular" }, async ({ page }) => {
   test.slow();
   await contaComOsItens(page, [PROFECIA]);
   await page.goto(`/backlog/${PROFECIA.id}`);

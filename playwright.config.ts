@@ -37,11 +37,12 @@ export default defineConfig({
     video: "retain-on-failure",
     screenshot: "only-on-failure",
   },
-  // Cada teste roda duas vezes: no computador e num celular emulado (S2-02). O Pixel 7 usa o
+  // O computador roda tudo. O celular emulado (S2-02) roda só os testes com a tag @celular: os que
+  // dependem do toque, do isMobile ou da largura dele (docs/testes.md, 18/12/2026). O Pixel 7 usa o
   // Chromium, o mesmo navegador do computador, então o CI não precisa instalar outro.
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-    { name: "celular", use: { ...devices["Pixel 7"] } },
+    { name: "celular", grep: /@celular/, use: { ...devices["Pixel 7"] } },
   ],
   webServer: [
     {

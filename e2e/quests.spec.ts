@@ -51,7 +51,7 @@ async function criarQuest(page: Page, midia: string, quantidade: number, dias: s
   await expect(janela(page)).toHaveCount(0);
 }
 
-test("completar a primeira quest dá a recompensa, no aviso e na tela de Quests", async ({ page }) => {
+test("completar a primeira quest dá a recompensa, no aviso e na tela de Quests", { tag: "@celular" }, async ({ page }) => {
   test.slow();
   await contaComOsItens(page, [MATRIX]);
   await page.goto("/quests");

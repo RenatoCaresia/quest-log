@@ -89,7 +89,7 @@ async function semViolacoes(page: Page) {
   expect(violations).toEqual([]);
 }
 
-test("story: prévia do concluído sem nota, envio só por escolha e download explícito", async ({ page }, testInfo) => {
+test("story: prévia do concluído sem nota, envio só por escolha e download explícito", { tag: "@celular" }, async ({ page }, testInfo) => {
   test.slow();
   const celular = testInfo.project.name === "celular";
   const downloads: string[] = [];

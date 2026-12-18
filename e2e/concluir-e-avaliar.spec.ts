@@ -309,7 +309,6 @@ test("concluir: com o TMDB fora do ar, a nota do público fica indisponível, e 
 });
 
 test("concluir: no computador, concluir e dar nota só com o teclado", async ({ page }) => {
-  test.skip(test.info().project.name === "celular", "O teclado é o caminho do computador.");
   test.slow();
   await matrixAssistindo(page);
 
@@ -339,7 +338,7 @@ test("concluir: no computador, concluir e dar nota só com o teclado", async ({ 
   await expect(nota(page).getByRole("radio", { name: "4 estrelas e meia" })).toBeChecked();
 });
 
-test("concluir: no celular, deslizar o dedo pelas estrelas dá meia estrela", async ({ page }) => {
+test("concluir: no celular, deslizar o dedo pelas estrelas dá meia estrela", { tag: "@celular" }, async ({ page }) => {
   test.skip(test.info().project.name !== "celular", "O dedo é o caminho do celular.");
   test.slow();
   await contaComOsItens(page, [MATRIX]);
@@ -437,7 +436,7 @@ test("volta: com a nota a caminho, o ← Backlog avisa que está salvando, fica 
 
 // O P6 da revisão integrada: o cenário "A meia estrela cabe o dedo", em
 // docs/features/ql-04-concluir-e-avaliar.feature.
-test("concluir: no celular, a Sua nota fica abaixo da capa, e cada meia estrela cabe o dedo", async ({ page }) => {
+test("concluir: no celular, a Sua nota fica abaixo da capa, e cada meia estrela cabe o dedo", { tag: "@celular" }, async ({ page }) => {
   test.slow();
   await contaComOsItens(page, [MATRIX]);
   await page.setViewportSize({ width: 360, height: 780 });

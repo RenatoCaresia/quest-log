@@ -41,7 +41,7 @@ test("perfil: a conta vazia mostra o nível 1, tudo zerado e sem nota, e nada de
   await semViolacoes(page);
 });
 
-test("perfil: o livro lido até a página 120, concluído e com nota 4, aparece nos números", async ({ page }) => {
+test("perfil: o livro lido até a página 120, concluído e com nota 4, aparece nos números", { tag: "@celular" }, async ({ page }) => {
   test.slow();
   await contaComOsItens(page, [DUNA]);
   await page.goto(`/backlog/${DUNA.id}`);
