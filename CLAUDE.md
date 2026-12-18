@@ -202,7 +202,8 @@ Cada sprint tem um arquivo em `docs/sprints/` (decidido em 15/12/2026, na retros
   - **Feitos num PR só:** o coração maior na ficha, as opções de status à vista e com resposta na hora (`docs/backlog/QL-04.md`), o Início numa grade só (`docs/backlog/QL-08.md`), o carregamento padrão em todas as telas e a navegação com um lugar só marcado.
   - **Minha conta (QL-12), primeira fatia:** trocar o e-mail e a senha, baixar os dados e excluir a conta, em `/perfil/conta` (`docs/backlog/QL-12.md`). Uma tabela nova com dado de uma pessoa entra em `meus_dados` e em `minha-conta.test.sql`, que falha até ela entrar.
   - **O nome e o avatar (QL-12), segunda fatia:** prontos em 18/12/2026. O avatar é um de seis desenhos do app, vale no toque e aparece na barra do computador e no Perfil. Um desenho novo entra em `src/domain/conta/avatar.ts` e numa migration.
-  - **Com os cenários aprovados pelo Renato, um PR para cada, nesta ordem:** escolher o status ao adicionar (QL-03), a data do status editável (QL-04) e o calendário da nova quest (QL-07).
+  - **Escolher o status ao adicionar (QL-03):** pronto em 18/12/2026. A seta ao lado do "Adicionar" e do selo, em todo lugar que adiciona, pelo mesmo `EscolherStatus`. Um concluído simples mostra o XP no aviso, e a comemoração abre por cima da Busca quando há mais alguma coisa. As decisões em `docs/backlog/QL-03.md`.
+  - **Com os cenários aprovados pelo Renato, um PR para cada:** a data do status editável (QL-04) e o calendário da nova quest (QL-07).
 - **Pendências antigas:**
   - a tarefa Encontrar da revisão integrada, que fecha a rodada da Busca e do Backlog;
   - os três mutantes sobreviventes nas regras, em `nivel.ts`, `metas.ts` e `side-quests.ts`;
