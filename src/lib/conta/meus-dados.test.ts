@@ -1,0 +1,120 @@
+import { describe, expect, it } from "vitest";
+import { montarMeusDados, nomeDoArquivo, type DadosDoBanco } from "./meus-dados";
+
+// Regras em docs/features/ql-12-minha-conta.feature, "dá para baixar tudo o que o app guarda de mim".
+
+const DONO = { email: "ana@email.com", criadaEm: "2026-12-01T12:00:00Z" };
+const RELOGIO = { agora: new Date("2026-12-17T15:00:00Z"), fuso: "America/Sao_Paulo" };
+const VAZIO: DadosDoBanco = {
+  conta: { fuso: "America/Recife" },
+  titulos: [],
+  sessoes: [],
+  temporadas_terminadas: [],
+  progresso: [],
+  xp: [],
+  side_quests: [],
+  metas_anuais: [],
+  conquistas: [],
+  conquistas_antigas: [],
+};
+const FAROL = {
+  id_na_fonte: "tmdb-filme-990000001",
+  midia: "filme",
+  titulo: "Farol de Zinco",
+  titulo_original: null,
+  status: "concluido",
+  nota: 9,
+  favorito: true,
+  pagina: null,
+};
+
+describe("nomeDoArquivo", () => {
+  it.each([
+    ["DeDia", "2026-12-17T15:00:00Z", "America/Sao_Paulo", "quest-log-meus-dados-2026-12-17.json"],
+    ["PertoDaMeiaNoite_ODiaEOdaConta", "2026-12-18T02:59:00Z", "America/Sao_Paulo", "quest-log-meus-dados-2026-12-17.json"],
+    ["DepoisDaMeiaNoite", "2026-12-18T03:00:00Z", "America/Sao_Paulo", "quest-log-meus-dados-2026-12-18.json"],
+  ])("nomeDoArquivo_%s", (_caso, agora, fuso, esperado) => {
+    // Act
+    const nome = nomeDoArquivo({ agora: new Date(agora), fuso });
+
+    // Assert
+    expect(nome).toBe(esperado);
+  });
+});
+
+describe("montarMeusDados", () => {
+  it("montarMeusDados_ContaNova_SoTemAConta", () => {
+    // Act
+    const arquivo = montarMeusDados(DONO, VAZIO, RELOGIO);
+
+    // Assert
+    expect(arquivo).toEqual({
+      app: "Quest Log",
+      gerado_em: "2026-12-17T15:00:00.000Z",
+      conta: { email: "ana@email.com", criada_em: "2026-12-01T12:00:00Z", fuso: "America/Recife" },
+      xp_total: 0,
+      nivel: 1,
+    });
+  });
+
+  it("montarMeusDados_SemNenhumaDescoberta_NaoFalaEmConquistas", () => {
+    // Act
+    const texto = JSON.stringify(montarMeusDados(DONO, { ...VAZIO, titulos: [FAROL] }, RELOGIO));
+
+    // Assert: quem não descobriu nenhuma não fica sabendo delas pelo arquivo.
+    expect(texto).not.toMatch(/conquista/i);
+  });
+
+  it("montarMeusDados_Titulo_TemANotaEmEstrelasESemOsCamposVazios", () => {
+    // Act
+    const { titulos } = montarMeusDados(DONO, { ...VAZIO, titulos: [FAROL, { ...FAROL, nota: null }] }, RELOGIO);
+
+    // Assert
+    const semNota = { id_na_fonte: "tmdb-filme-990000001", midia: "filme", titulo: "Farol de Zinco", status: "concluido", favorito: true };
+    expect(titulos).toEqual([{ ...semNota, nota_em_estrelas: 4.5 }, semNota]);
+  });
+
+  it("montarMeusDados_EventosDeUmTitulo_TrazemONomeDele", () => {
+    // Act
+    const arquivo = montarMeusDados(
+      DONO,
+      {
+        ...VAZIO,
+        titulos: [FAROL],
+        sessoes: [{ id_na_fonte: FAROL.id_na_fonte, dia: "2026-12-10", de_novo: false }],
+        // Este já saiu do backlog: fica só o id.
+        progresso: [{ id_na_fonte: "ol-OL990000004W", unidade: "pagina", quantidade: 120 }],
+      },
+      RELOGIO,
+    );
+
+    // Assert
+    expect(arquivo.sessoes).toEqual([{ titulo: "Farol de Zinco", id_na_fonte: FAROL.id_na_fonte, dia: "2026-12-10", de_novo: false }]);
+    expect(arquivo.progresso).toEqual([{ id_na_fonte: "ol-OL990000004W", unidade: "pagina", quantidade: 120 }]);
+  });
+
+  it("montarMeusDados_XP_SomaONivelEEscondeOIdDaDescoberta", () => {
+    // Act
+    const arquivo = montarMeusDados(
+      DONO,
+      {
+        ...VAZIO,
+        titulos: [FAROL],
+        xp: [
+          { id_na_fonte: FAROL.id_na_fonte, motivo: "conclusao", xp: 500, criado_em: "2026-12-10T12:00:00Z" },
+          { id_na_fonte: "0a0a0a0a-0000-4000-8000-00000000000a", motivo: "descoberta", xp: 500, criado_em: "2026-12-10T12:00:00Z" },
+        ],
+        conquistas: [{ id: "1b1b", nome: "Luz Acesa", frase: "O farol ficou aceso.", raridade: "incomum", xp: 500 }],
+      },
+      RELOGIO,
+    );
+
+    // Assert
+    expect(arquivo).toMatchObject({ xp_total: 1000, nivel: 2 });
+    expect(arquivo.xp).toEqual([
+      { titulo: "Farol de Zinco", id_na_fonte: FAROL.id_na_fonte, motivo: "conclusao", xp: 500, criado_em: "2026-12-10T12:00:00Z" },
+      { motivo: "descoberta", xp: 500, criado_em: "2026-12-10T12:00:00Z" },
+    ]);
+    expect(arquivo.conquistas).toEqual([{ nome: "Luz Acesa", frase: "O farol ficou aceso.", raridade: "incomum", xp: 500 }]);
+  });
+});

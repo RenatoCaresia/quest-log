@@ -165,7 +165,8 @@ Desde 17/12/2026, toda mudança de interface também passa por estas regras. Ela
 ### 10. A conta é da pessoa
 
 - **Regra:** todo dado pessoal que o app guarda pode ser visto, corrigido e apagado por ela, dentro do app. Uma ação sem volta diz antes o que se perde, com as palavras da tela (backlog, quests, XP), e pede uma confirmação que não se dá sem querer.
-- **Como conferir:** um campo novo com dado pessoal já nasce com o lugar de editar e entra na exclusão da conta?
+- **Como conferir:** um campo novo com dado pessoal já nasce com o lugar de editar, entra na cópia dos dados e some na exclusão da conta?
+- **No app:** Minha conta (`src/app/(app)/perfil/conta/`).
 
 ## Checklist de cada tela e de cada PR com mudança visual
 
@@ -193,12 +194,12 @@ E, pelas [regras de UX](#regras-de-ux):
 
 ## Onde o app ainda não segue as regras de UX (17/12/2026)
 
-Quatro itens do documento de ajustes mexem em regra do jogo, em dados ou no banco. Eles esperam as decisões do Renato e o Gherkin, antes do código:
+Quatro itens do documento de ajustes mexem em regra do jogo, em dados ou no banco. Os cenários foram aprovados em 17/12/2026, e cada item sai desta lista no PR dele:
 
-- **A data do status** (regra 7): hoje ela é a do clique.
-- **O prazo da nova quest** (regra 8): hoje se escolhe só o número de dias.
-- **Escolher o status ao adicionar** (regra 9): hoje tudo entra como Quero.
-- **Editar e excluir a conta** (regra 10), com prioridade alta, por causa da LGPD: hoje o Perfil não tem nenhum dos dois.
+- **O nome e o avatar da conta** (regra 10). Em `ql-12-minha-conta.feature`, segunda fatia. O e-mail, a senha, a cópia dos dados e a exclusão estão em `src/app/(app)/perfil/conta/`.
+- **A data do status** (regra 7): hoje ela é a do clique. Em `ql-04-backlog.feature`.
+- **O prazo da nova quest** (regra 8): hoje se escolhe só o número de dias. Em `ql-07-quests-e-metas.feature`.
+- **Escolher o status ao adicionar** (regra 9): hoje tudo entra como Quero. Em `ql-03-adicionar.feature`.
 
 ## Onde o app ainda não segue (04/12/2026)
 

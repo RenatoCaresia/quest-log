@@ -199,9 +199,10 @@ Cada sprint tem um arquivo em `docs/sprints/` (decidido em 15/12/2026, na retros
 - **Ajustes de 17/12/2026, achados pelo Renato no iPhone:** "Entrar" e "Criar conta" não mudam mais de altura, e no celular o formulário vem antes da apresentação (`docs/backlog/QL-01.md`). Um título que recebe o foco por código não leva contorno no toque, porque o Safari o trata como foco do teclado.
 - **Os ajustes do documento de UX** (17/12/2026), dez itens de uma revisão especialista:
   - **Feitos num PR só:** o coração maior na ficha, as opções de status à vista e com resposta na hora (`docs/backlog/QL-04.md`), o Início numa grade só (`docs/backlog/QL-08.md`), o carregamento padrão em todas as telas e a navegação com um lugar só marcado.
-  - **Esperando as decisões do Renato e o Gherkin:** a data do status editável, o calendário da nova quest, editar e excluir a conta (prioridade alta, pela LGPD) e escolher o status ao adicionar.
+  - **Minha conta (QL-12), primeira fatia:** trocar o e-mail e a senha, baixar os dados e excluir a conta, em `/perfil/conta` (`docs/backlog/QL-12.md`). Uma tabela nova com dado de uma pessoa entra em `meus_dados` e em `minha-conta.test.sql`, que falha até ela entrar.
+  - **Com os cenários aprovados pelo Renato, um PR para cada, nesta ordem:** o nome e o avatar (QL-12), escolher o status ao adicionar (QL-03), a data do status editável (QL-04) e o calendário da nova quest (QL-07).
 - **Pendências antigas:**
   - a tarefa Encontrar da revisão integrada, que fecha a rodada da Busca e do Backlog;
   - os três mutantes sobreviventes nas regras, em `nivel.ts`, `metas.ts` e `side-quests.ts`;
   - testar num celular de verdade a barra (S2-02), o menu de compartilhar, a ficha do concluído e o som da comemoração;
-  - atualizar a CLI do Supabase (v3.5). Na v3.4, o `supabase link` com o staging grava em `supabase/.temp/rest-version` uma versão do PostgREST (v17.1) que não existe como imagem, e o Supabase local não sobe: apague esse arquivo.
+  - se o Supabase local não subir com "postgrest:v17.1: not found", apague `supabase/.temp/rest-version`: o `supabase link` da CLI v3.4 gravou ali uma versão que não existe como imagem. A v3.5 foi instalada em 17/12/2026; falta ver se um `link` novo ainda grava esse arquivo.

@@ -98,6 +98,82 @@ Funcionalidade: Gerenciar o backlog
       Então ele volta para Em andamento
       E fica sem nota
 
+  # Aprovado pelo Renato em 17/12/2026: item 4 do documento de ajustes de UX. A
+  # recomendação (a data é da pessoa, e os prêmios contam pelo dia do registro) foi aceita no mesmo dia.
+  # Nos exemplos, hoje é 17 de dezembro de 2026, no fuso da conta.
+  Regra: a data do status é da pessoa, e já vem com a de hoje
+
+    Cenário: Mudar o status continua com um toque só
+      Dado um livro em "Lendo"
+      Quando marco como lido e confirmo
+      Então a linha mostra "Concluído · em 17 de dezembro", com "Mudar data" ao lado
+
+    Cenário: Corrigir a data
+      Dado que concluí "Duna" hoje, mas terminei de ler em 3 de março de 2024
+      Quando escolho "Mudar data" e marco 3 de março de 2024
+      Então a linha mostra na hora "Concluído · em 3 de março de 2024"
+      E o card do Backlog mostra a mesma data
+
+    Esquema do Cenário: Quais datas valem
+      Dado um livro concluído hoje
+      Quando marco <data>
+      Então <resultado>
+
+      Exemplos:
+        | data                      | resultado                             |
+        | 31 de dezembro de 1899    | o calendário não deixa escolher       |
+        | 1º de janeiro de 1900     | a data muda                           |
+        | 16 de dezembro de 2026    | a data muda                           |
+        | 17 de dezembro de 2026    | a data muda                           |
+        | 18 de dezembro de 2026    | o calendário não deixa escolher       |
+
+    Esquema do Cenário: Em quais status a data é da pessoa
+      Dado um item em <status>
+      Quando abro a página dele
+      Então "Mudar data" <aparece>
+
+      Exemplos:
+        | status       | aparece     |
+        | Quero        | não aparece |
+        | Em andamento | aparece     |
+        | Pausado      | aparece     |
+        | Concluído    | aparece     |
+        | Abandonado   | aparece     |
+
+    Esquema do Cenário: O que segue a data da pessoa e o que segue o dia do registro
+      Dado um livro que registrei como concluído hoje, com a data de 28 de dezembro de 2025
+      Quando vejo <o que>
+      Então vale <qual dia>
+
+      Exemplos:
+        | o que                                          | qual dia                  |
+        | a página do item e o card                      | 28 de dezembro de 2025    |
+        | o filtro "Concluídos em"                       | 2025                      |
+        | o XP                                           | o do registro             |
+        | as side quests                                 | o do registro             |
+        | a meta do ano e os "concluídos em 2026"        | 2026, o ano do registro   |
+        | as conquistas                                  | o do registro             |
+        | a ordem do Início                              | o do registro             |
+
+    Cenário: Trocar a data não dá nem tira nada
+      Dado uma quest completada com um livro concluído hoje
+      Quando mudo a data dele para o ano passado
+      Então o XP, a quest, a meta e as conquistas ficam como estavam
+
+    Cenário: Mudar de status começa uma data nova
+      Dado um jogo em "Jogando" desde 1º de novembro, data que eu corrigi
+      Quando escolho "Pausado"
+      Então a linha mostra "Pausado · desde 17 de dezembro"
+
+    Cenário: O banco não grava a data
+      Quando escolho uma data e o banco não responde
+      Então vejo "Não deu para mudar a data agora. Tente de novo."
+      E a linha volta para a data de antes
+
+    Cenário: O banco recusa uma data no futuro, mesmo fora da tela
+      Quando alguém tenta gravar a data de amanhã direto no banco
+      Então a mudança é recusada
+
   # Decidido em 15/12/2026, na comparação do card, antes e depois (docs/backlog/QL-04.md).
   Regra: o card diz primeiro o que importa agora, na mesma ordem em todas as telas
 

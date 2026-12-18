@@ -11,8 +11,10 @@ export function emailNovo() {
 }
 
 export async function preencherEEnviar(page: Page, email: string, botao: "Criar conta" | "Entrar") {
-  await page.getByLabel("E-mail", { exact: true }).fill(email);
-  await page.getByLabel("Senha", { exact: true }).fill(SENHA_DE_TESTE);
+  // O Next guarda a tela anterior escondida no documento, e a da conta (QL-12) também tem um "E-mail" e
+  // uma "Senha": só vale o que está visível.
+  await page.getByLabel("E-mail", { exact: true }).filter({ visible: true }).fill(email);
+  await page.getByLabel("Senha", { exact: true }).filter({ visible: true }).fill(SENHA_DE_TESTE);
   await page.getByRole("button", { name: botao }).click();
 }
 

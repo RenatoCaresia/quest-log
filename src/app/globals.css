@@ -2758,6 +2758,80 @@ body {
     background-color: var(--color-superficie);
   }
 
+  /* Minha conta (QL-12): uma coluna no celular e duas no computador, com os cartões de uma linha da
+     mesma altura e o botão sempre no pé do cartão. */
+  .partes-da-conta {
+    display: grid;
+    gap: var(--espaco-8) var(--espaco-6);
+  }
+
+  .parte-da-conta {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--espaco-3);
+  }
+
+  .parte-da-conta .cartao-de-numero {
+    flex: 1;
+    gap: var(--espaco-4);
+  }
+
+  .parte-da-conta .cartao-de-numero > .botao {
+    margin-top: auto;
+  }
+
+  @media (width >= 48rem) {
+    .partes-da-conta {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* O botão que ainda não pode ser tocado, porque falta a palavra de confirmar: apagado e sem o eco. */
+  .botao-principal[data-desligado] {
+    border-color: var(--color-borda-forte);
+    background-color: var(--color-superficie-2);
+    box-shadow: none;
+    color: var(--color-texto-2);
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .o-que-se-perde {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-1);
+    margin: 0;
+    padding-left: var(--espaco-6);
+    list-style: disc;
+    line-height: 1.5;
+  }
+
+  /* O cartão do Perfil que abre a conta. */
+  .abrir-a-conta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-4);
+    padding: var(--espaco-6);
+    border: 1px solid var(--color-borda-forte);
+    border-radius: 16px;
+    background-color: var(--color-superficie);
+    color: var(--color-creme);
+    text-decoration: none;
+  }
+
+  .abrir-a-conta:focus-visible {
+    outline: 2px solid var(--color-jogo);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    .abrir-a-conta:hover {
+      border-color: var(--color-borda-clara);
+    }
+  }
+
   .cartao-da-midia[data-midia="filme"] {
     --cor-do-lugar: var(--color-filme);
   }

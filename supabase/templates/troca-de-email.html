@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR">
+  <body style="margin: 0; padding: 32px 16px; background: #08060d; font-family: Arial, Helvetica, sans-serif; color: #f4ebd0">
+    <div style="max-width: 480px; margin: 0 auto; padding: 32px; border-radius: 16px; background: #14111c">
+      <h1 style="margin: 0 0 16px; font-size: 24px">Confirme a troca de e-mail</h1>
+      <p style="margin: 0 0 24px; font-size: 16px; line-height: 1.6">
+        Você pediu para trocar o e-mail da sua conta no Quest Log para <strong>{{ .NewEmail }}</strong>. Mandamos um link para
+        o e-mail novo e outro para o antigo: a troca acontece quando você abrir os dois.
+      </p>
+      <p style="margin: 0 0 24px">
+        <a
+          href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email_change"
+          style="display: inline-block; padding: 14px 24px; border-radius: 10px; background: #f4ebd0; color: #08060d; font-weight: bold; text-decoration: none; letter-spacing: 2px"
+          >CONFIRMAR A TROCA</a
+        >
+      </p>
+      <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #a69fb8">
+        Se não foi você, não abra o link e troque a sua senha: o e-mail continua o mesmo.
+      </p>
+    </div>
+  </body>
+</html>

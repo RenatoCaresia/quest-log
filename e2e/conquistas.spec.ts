@@ -71,7 +71,7 @@ test("conquistas: o Perfil, a coleção com o filtro e o detalhe mostram só o q
     await expect(secao(page).getByRole("list", { name: "Por raridade" }).getByRole("link")).toHaveText(["2 Incomum", "1 Rara", "0 Épica", "1 Lendária"]);
     await expect(secao(page).getByRole("button")).toHaveAccessibleName("Mais recente O Último Farol Lendária · 2 de novembro de 2025 +5.000 XP");
     const titulos = page.getByRole("main").getByRole("heading", { level: 2 });
-    await expect(titulos).toHaveText([/^Nível /, "Conquistas", "Seus números"]);
+    await expect(titulos).toHaveText([/^Nível /, "Conquistas", "Seus números", "Minha conta"]);
     await semViolacoes(page);
   });
 
