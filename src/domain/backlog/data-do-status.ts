@@ -21,3 +21,19 @@ function diaQueExiste(data: string): boolean {
   const instante = new Date(`${data}T00:00:00Z`);
   return !Number.isNaN(instante.getTime()) && instante.toISOString().slice(0, 10) === data;
 }
+
+export function diasDoMes(mes: string): (string | null)[] {
+  return [mes];
+}
+
+export function mudarDeMes(mes: string, passo: number, hoje: string): string {
+  return hoje + passo;
+}
+
+export function andarNosDias(dia: string, passo: number, hoje: string): string {
+  return hoje + passo;
+}
+
+export function mesNoAno(mes: string, ano: number, hoje: string): string {
+  return hoje + ano;
+}
