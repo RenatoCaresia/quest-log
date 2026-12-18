@@ -97,9 +97,8 @@ export function Calendario({ relogio, prazo, navegacao, navegar, escolher }: Pro
               }}
             >
               <span className={ultimo ? "motion-safe:animate-[capa-pulinho_0.2s_ease-out]" : undefined}>
-                {numero === 1 ? (
-                  <small className="text-rotulo leading-tight">{`1º de ${datas[posicao].split(" de ")[1].slice(0, 3)}`}</small>
-                ) : numero}
+                {/* O mês é só desenho (data-mes, no CSS): abreviado, não é uma palavra do nome do botão. */}
+                {numero === 1 ? <small data-mes={datas[posicao].split(" de ")[1].slice(0, 3)}>1º</small> : numero}
               </span>
             </button>
           );

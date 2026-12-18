@@ -67,6 +67,19 @@
   border-radius: 50%;
 }
 
+.dia small {
+  display: grid;
+  justify-items: center;
+  font-size: var(--text-detalhe);
+  line-height: 1.1;
+}
+
+/* "jan" embaixo do 1º; o leitor de tela já ouve o mês por extenso no nome do botão. */
+.dia small::after {
+  font-size: var(--text-rotulo);
+  content: attr(data-mes) / "";
+}
+
 /* A faixa liga os dias. O aro marca hoje e o quadrado cheio marca o fim. */
 .dia[data-intervalo]::before {
   position: absolute;
