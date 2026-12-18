@@ -3,7 +3,8 @@
 import type { FonteDaBusca, Fontes } from "../buscar";
 import type { FontesDoEmAlta } from "../emAlta";
 import { emAltaDeJogosDoIgdb, fonteDeJogosDoIgdb } from "./igdb";
-import { emAltaDeLivrosDaOpenLibrary, fonteDeLivrosDaOpenLibrary } from "./openlibrary";
+import { emAltaDeLivrosDaOpenLibrary } from "./openlibrary";
+import { fonteDeLivros } from "./google-books";
 import { emAltaDeFilmesDoTmdb, emAltaDeSeriesDoTmdb, fonteDeFilmesDoTmdb, fonteDeSeriesDoTmdb } from "./tmdb";
 
 /** As variáveis de ambiente que a busca lê. */
@@ -13,6 +14,7 @@ export type AmbienteDaBusca = Partial<
     | "TWITCH_CLIENT_ID"
     | "TWITCH_CLIENT_SECRET"
     | "OPEN_LIBRARY_CONTACT_EMAIL"
+    | "GOOGLE_BOOKS_API_KEY"
     // Só no ponta a ponta: os endereços das fontes falsas (playwright.config.ts).
     | "TMDB_API_URL"
     | "IGDB_API_URL"
@@ -40,9 +42,7 @@ export function criarFontes(ambiente: AmbienteDaBusca): Fontes {
       TWITCH_CLIENT_ID && TWITCH_CLIENT_SECRET
         ? fonteDeJogosDoIgdb({ clientId: TWITCH_CLIENT_ID, clientSecret: TWITCH_CLIENT_SECRET })
         : semChave(...faltaNaTwitch),
-    livros: OPEN_LIBRARY_CONTACT_EMAIL
-      ? fonteDeLivrosDaOpenLibrary(OPEN_LIBRARY_CONTACT_EMAIL)
-      : semChave("OPEN_LIBRARY_CONTACT_EMAIL"),
+    livros: fonteDeLivros(OPEN_LIBRARY_CONTACT_EMAIL, ambiente.GOOGLE_BOOKS_API_KEY),
   };
 }
 
@@ -108,6 +108,7 @@ export function fontesDaBusca(): Fontes {
       TWITCH_CLIENT_ID: process.env.TWITCH_CLIENT_ID,
       TWITCH_CLIENT_SECRET: process.env.TWITCH_CLIENT_SECRET,
       OPEN_LIBRARY_CONTACT_EMAIL: process.env.OPEN_LIBRARY_CONTACT_EMAIL,
+      GOOGLE_BOOKS_API_KEY: process.env.GOOGLE_BOOKS_API_KEY,
     }),
   );
   return fontesDoServidor;

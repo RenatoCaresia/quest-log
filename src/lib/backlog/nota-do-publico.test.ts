@@ -154,6 +154,21 @@ describe("notaDoPublicoNaFonte", () => {
     await expect(nota).rejects.toThrow("O id do jogo não é um número do IGDB.");
   });
 
+  it("notaDoPublicoNaFonte_VolumeGoogle_SemNotaESemConsultarOutraFonte", async () => {
+    // Arrange
+    let pedidos = 0;
+    servidor.use(http.get("https://openlibrary.org/search.json", () => {
+      pedidos++;
+      return HttpResponse.json(notaDune);
+    }));
+
+    // Act
+    const nota = await notaDoPublicoNaFonte({ id: "gb-livro_1-a", midia: "livro" }, ambiente());
+
+    // Assert
+    expect({ nota, pedidos }).toEqual({ nota: null, pedidos: 0 });
+  });
+
   it("notaDoPublicoNaFonte_DuneNaOpenLibrary_PedeSoANotaDaObra", async () => {
     // Arrange
     let endereco: URL | undefined;

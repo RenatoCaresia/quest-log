@@ -87,6 +87,7 @@ export async function notaDoPublicoNaFonte(
     case "jogo":
       return notaDoIgdb(await noIgdb(item.id, ambiente, tempoLimite));
     case "livro":
+      if (!/^ol-OL[0-9]+W$/.test(item.id)) return null;
       return notaDaOpenLibrary(await naOpenLibrary(item.id, ambiente, tempoLimite));
   }
 }
