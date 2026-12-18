@@ -101,7 +101,7 @@ Funcionalidade: Acompanhar o progresso dentro do item
     Cenário: Ver a confirmação no botão da página
       Dado um livro em "Lendo", na página 120 de 605
       Quando salvo a página 130
-      Então o botão mostra uma estrela girando e "Salvando…" enquanto grava
+      Então o botão creme mostra a estrela verde girando e "Salvando…" enquanto grava
       E só com a confirmação a estrela para e aparece "Salvo" por dois segundos
       E depois o botão volta a "Salvar página" e ainda posso desfazer
 
@@ -196,6 +196,18 @@ Funcionalidade: Acompanhar o progresso dentro do item
       Quando toco em "Marcar T2 E6 como visto"
       Então o último visto é "T2 E6"
       E vejo o aviso "T2 E6 marcado como visto." com "Desfazer"
+
+    Cenário: Confirmar o episódio no botão
+      Dado uma série em "Assistindo", em T1 E3, com 9 episódios na temporada 1
+      Quando marco o T1 E4 como visto
+      Então o botão creme mostra a estrela rosa girando e "Salvando…" enquanto grava
+      E só depois da confirmação mostra "Salvo" por dois segundos
+      E volta a oferecer "Marcar T1 E5 como visto" com o Desfazer disponível
+
+    Cenário: Falha ao marcar o episódio
+      Dado uma série em "Assistindo", em T1 E3, com 9 episódios na temporada 1
+      Quando o servidor recusa a marcação de T1 E4
+      Então vejo o erro e o botão volta a oferecer o T1 E4 sem mostrar "Salvo"
 
     Cenário: O último episódio da temporada leva à próxima
       Dado uma série em "Assistindo", em T2 E10, com 10 episódios na temporada 2 e 3 temporadas
