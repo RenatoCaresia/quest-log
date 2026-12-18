@@ -4,11 +4,11 @@
 export type Midia = "filme" | "serie" | "jogo" | "livro";
 
 export type ResultadoDaBusca = {
-  /** Único entre as fontes: "tmdb-filme-438631", "igdb-14593", "ol-OL893415W". */
+  /** Único entre as fontes: "tmdb-filme-438631", "igdb-14593", "ol-OL893415W", "gb-livro_1-a". */
   id: string;
   midia: Midia;
   titulo: string;
-  /** O título na língua original, quando a fonte informa (só o TMDB informa). */
+  /** O título na língua original, quando a fonte informa. */
   tituloOriginal: string | null;
   ano: number | null;
   /** O autor do livro ou o estúdio do jogo. Filmes e séries ficam sem (decisão de 03/12/2026). */

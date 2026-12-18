@@ -95,7 +95,8 @@ export async function pedirObras(email: string, consulta: string, tempoLimite: n
   const resposta = await pedirJson<{ docs: LivroDaOpenLibrary[] }>(`${API}?${parametros}`, {
     headers: { "User-Agent": `QuestLog/0.1 (${email})`, accept: "application/json" },
   }, tempoLimite);
-  return resposta.docs;
+  if (!Array.isArray(resposta.docs)) throw new Error("Resposta de livros inválida da Open Library.");
+  return resposta.docs.filter((obra) => /^\/works\/OL[0-9]+W$/.test(obra.key) && !!obra.title);
 }
 
 /** A busca de livros da Open Library, pronta para o orquestrador. */

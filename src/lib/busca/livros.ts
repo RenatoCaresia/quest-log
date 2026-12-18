@@ -7,8 +7,8 @@ function normalizar(texto: string) {
 }
 
 function mesmoTexto(um: ResultadoDaBusca, outro: ResultadoDaBusca) {
-  return !!um.autoria && !!outro.autoria && normalizar(um.autoria) === normalizar(outro.autoria)
-    && normalizar(um.titulo) === normalizar(outro.titulo);
+  if (!um.autoria?.trim() || !outro.autoria?.trim()) return false;
+  return normalizar(um.autoria) === normalizar(outro.autoria) && normalizar(um.titulo) === normalizar(outro.titulo);
 }
 
 /** O texto só desempata um par inequívoco. Nunca vira uma associação gravada no banco. */
