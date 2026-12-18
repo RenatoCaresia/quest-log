@@ -98,6 +98,18 @@ Funcionalidade: Acompanhar o progresso dentro do item
       Quando informo a página 120
       Então vejo "Página 120 de 352" e a barra de progresso em 34%
 
+    Cenário: Ver a confirmação no botão da página
+      Dado um livro em "Lendo", na página 120 de 605
+      Quando salvo a página 130
+      Então o botão mostra uma estrela girando e "Salvando…" enquanto grava
+      E só com a confirmação a estrela para e aparece "Salvo" por dois segundos
+      E depois o botão volta a "Salvar página" e ainda posso desfazer
+
+    Cenário: Continuar editando enquanto salva
+      Dado que a página 130 ainda está sendo salva
+      Quando avanço mais 5 páginas e chega a confirmação da 130
+      Então o botão oferece "Salvar página 135"
+
     Cenário: Avançar com os atalhos
       Dado um livro em "Lendo", na página 120 de 605
       Quando toco em "+10", em "+5" e duas vezes no "+"

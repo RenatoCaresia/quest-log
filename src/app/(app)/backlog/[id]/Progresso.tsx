@@ -24,10 +24,12 @@ import { somarPaginas, textoDaBarra, textoDoAvanco, textoDoEpisodio, textoDoProg
 import { juntarAsMudancas } from "@/lib/progressao/comemoracao";
 import type { MudancaDeXp } from "@/lib/progressao/servidor";
 import { liberarOSom } from "@/lib/som/som";
+import { vibrar } from "@/lib/vibrar";
 import { useXpDaFicha } from "./AvisoDeXp";
 import { Comemoracao } from "./Comemoracao";
 import { PerguntaDeConcluir, rotuloDeConfirmar } from "./Concluir";
 import { EscolherEpisodio } from "./EscolherEpisodio";
+import estilos from "./PaginaSalva.module.css";
 
 /** No app, as Server Actions; nos testes, de mentira. */
 type Acoes = {
@@ -68,6 +70,8 @@ type Gravacao = { novo: ProgressoDoItem | null; acao: () => Promise<RespostaDoPr
 /** O aviso do último registro. Com o progresso de antes, ele tem o Desfazer. */
 type Registro = { aviso: string; antes: ProgressoDoItem | null };
 
+type RetornoDaPagina = "salvando" | "salvo" | null;
+
 function ProgressoQueAparece({
   item,
   progresso,
@@ -94,9 +98,32 @@ function ProgressoQueAparece({
   const [pagina, setPagina] = useState(progresso.midia === "livro" ? (progresso.pagina?.toString() ?? "") : "");
   const [total, setTotal] = useState(progresso.midia === "livro" ? (progresso.totalDePaginas?.toString() ?? "") : "");
 
+  const [retornoDaPagina, setRetornoDaPagina] = useState<RetornoDaPagina>(null);
+
+  // Só o botão volta ao normal. O aviso com a página salva e o Desfazer continuam na ficha.
+  useEffect(() => {
+    if (retornoDaPagina !== "salvo" || gravando) return;
+    const tempo = window.setTimeout(() => setRetornoDaPagina(null), 2000);
+    return () => window.clearTimeout(tempo);
+  }, [retornoDaPagina, gravando]);
+
+  function editarPagina(valor: string) {
+    setRetornoDaPagina(null);
+    setPagina(valor);
+  }
+
+  function editarTotal(valor: string) {
+    setRetornoDaPagina(null);
+    setTotal(valor);
+  }
+
   /** Grava pela Server Action e guarda o progresso de antes, para o Desfazer. */
   function gravar({ novo, acao, aviso, daCorrecao = false }: Gravacao) {
     const antes = mostrado;
+    if (novo?.midia === "livro") {
+      vibrar(8);
+      setRetornoDaPagina("salvando");
+    }
     setErro("");
     setPergunta(null);
     // O navegador só libera o som dentro de um toque; a descoberta, se houver, vem com a resposta.
@@ -105,6 +132,10 @@ function ProgressoQueAparece({
       await gravarNaFicha(async () => {
         if (novo) mostrar(novo);
         const resposta = await acao();
+        if (novo?.midia === "livro") {
+          // Se a pessoa já editou os campos, a resposta vale só para a página anterior.
+          setRetornoDaPagina((atual) => (atual === "salvando" && !resposta.erro ? "salvo" : null));
+        }
         if (resposta.erro) {
           setErro(resposta.erro);
           return false;
@@ -155,6 +186,7 @@ function ProgressoQueAparece({
   }
 
   function desfazer(antes: ProgressoDoItem) {
+    setRetornoDaPagina(null);
     setErro("");
     iniciar(async () => {
       await gravarNaFicha(async () => {
@@ -232,19 +264,20 @@ function ProgressoQueAparece({
                 {
                   rotulo: "Em que página você está?",
                   valor: pagina,
-                  mudar: setPagina,
+                  mudar: editarPagina,
                   atalhos: {
-                    somar: (soma) => setPagina(somarPaginas(pagina, soma, mostrado.pagina, limite).toString()),
+                    somar: (soma) => editarPagina(somarPaginas(pagina, soma, mostrado.pagina, limite).toString()),
                     noComeco: digitada <= 1,
                     noFim: digitada >= (limite ?? PAGINAS_NO_MAXIMO),
                     // No primeiro registro não há "a última vez".
                     avanco: mostrado.pagina === null ? 0 : avanco,
                   },
                 },
-                ...(mostrarTotal ? [{ rotulo: "Total de páginas", valor: total, mudar: setTotal }] : []),
+                ...(mostrarTotal ? [{ rotulo: "Total de páginas", valor: total, mudar: editarTotal }] : []),
               ]}
               botao={avanco === 0 ? "Salvar página" : `Salvar página ${digitada.toLocaleString("pt-BR")}`}
               principal
+              retornoDaPagina={retornoDaPagina}
               gravando={gravando}
               enviar={() => {
                 const novaPagina = Number(pagina);
@@ -480,6 +513,7 @@ function FormularioDeCampos({
   campos,
   botao,
   principal = false,
+  retornoDaPagina = null,
   gravando,
   depois,
   enviar,
@@ -487,6 +521,7 @@ function FormularioDeCampos({
   campos: Campo[];
   botao: string;
   principal?: boolean;
+  retornoDaPagina?: RetornoDaPagina;
   gravando: boolean;
   depois?: ReactNode;
   enviar: () => Problema | null;
@@ -498,6 +533,7 @@ function FormularioDeCampos({
 
   function aoEnviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
+    if (gravando || retornoDaPagina === "salvo") return;
     const novo = enviar();
     setProblema(novo);
     if (novo) entradas.current[novo.campo]?.focus();
@@ -571,8 +607,28 @@ function FormularioDeCampos({
             )}
           </div>
         ))}
-        <button type="submit" className={principal ? "botao botao-principal w-full" : "botao botao-secundario"} disabled={gravando}>
-          {botao}
+        <button
+          type="submit"
+          className={principal ? `botao botao-principal w-full ${retornoDaPagina ? estilos[retornoDaPagina] : ""}` : "botao botao-secundario"}
+          disabled={gravando || retornoDaPagina === "salvo"}
+          aria-busy={retornoDaPagina === "salvando" || undefined}
+        >
+          {retornoDaPagina ? (
+            <>
+              {/* A estrela de quatro pontas da marca. A região de status anuncia a página exata. */}
+              <svg key={retornoDaPagina} aria-hidden="true" width="18" height="18" viewBox="0 0 100 100">
+                <path
+                  className="origin-center motion-safe:animate-[capa-pulinho_0.3s_ease-out]"
+                  d="M50 0Q56.5 43.5 100 50Q56.5 56.5 50 100Q43.5 56.5 0 50Q43.5 43.5 50 0Z"
+                />
+              </svg>
+              <span key={`texto-${retornoDaPagina}`} className="chegou">
+                {retornoDaPagina === "salvando" ? "Salvando…" : "Salvo"}
+              </span>
+            </>
+          ) : (
+            botao
+          )}
         </button>
         {depois}
       </div>

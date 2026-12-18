@@ -1,0 +1,41 @@
+/* A tecla mantém o tamanho e o eco. O fundo escuro dá contraste à estrela amarela. */
+.salvando,
+.salvo {
+  background-color: var(--color-superficie-2);
+  color: var(--color-creme);
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+  transition: none;
+  cursor: progress;
+}
+
+.salvo {
+  color: var(--color-livro);
+  cursor: default;
+}
+
+.salvando svg,
+.salvo svg {
+  fill: var(--color-estrela);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--color-estrela) 55%, transparent));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .salvando svg {
+    animation: girar 0.4s linear infinite;
+  }
+
+  /* Mesmo com a resposta instantânea, dá para ver a estrela completar um quarto de volta. */
+  .salvo svg {
+    animation: girar 0.32s ease-out;
+  }
+}
+
+@keyframes girar {
+  from {
+    rotate: -90deg;
+  }
+  to {
+    rotate: 0deg;
+  }
+}
