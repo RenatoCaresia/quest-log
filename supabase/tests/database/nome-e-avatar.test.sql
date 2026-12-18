@@ -47,11 +47,12 @@ update public.contas set nome = 'Ana', avatar = 'estrela';
 select is(public.meus_dados() -> 'conta', '{"fuso": "America/Sao_Paulo", "nome": "Ana", "avatar": "estrela"}'::jsonb, 'o arquivo leva o nome e o avatar');
 
 -- O Bruno não vê nem muda os da Ana.
+reset role;
 select pg_temp.entrar_como('bruno@teste.quest');
 update public.contas set nome = 'Invadida', avatar = 'livro';
 select is_empty($$select nome from public.contas$$, 'o Bruno não vê o nome da Ana');
 reset role;
-select results_eq($$select nome, avatar from public.contas$$, $$values ('Ana', 'estrela')$$, 'nem muda');
+select results_eq($$select nome, avatar from public.contas where usuario_id = 'a0a0a0a0-0000-4000-8000-00000000000a'$$, $$values ('Ana', 'estrela')$$, 'nem muda');
 
 select * from finish();
 rollback;
