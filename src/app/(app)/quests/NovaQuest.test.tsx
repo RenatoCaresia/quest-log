@@ -160,6 +160,8 @@ describe("NovaQuest, criar", () => {
     // Act
     await usuario.clear(campo);
     if (prazo) await usuario.type(campo, prazo);
+    expect(screen.queryByRole("button", { pressed: true })).not.toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(mensagem);
     await usuario.click(screen.getByRole("button", { name: "Criar quest" }));
 
     // Assert
@@ -207,5 +209,112 @@ describe("NovaQuest, criar", () => {
 
     // Assert
     expect(await screen.findByRole("alert")).toHaveTextContent("Não deu para criar a quest agora. Tente de novo.");
+  });
+});
+
+describe("NovaQuest, calendário do prazo", () => {
+  it("NovaQuest_PrimeiroDiaDoMes_NomeAcessivelContemOTextoVisivel", async () => {
+    // Arrange
+    await abrir();
+    const dia = screen.getByRole("button", { name: "1º de janeiro de 2027" });
+
+    // Act
+    const visivel = dia.textContent!.trim().split(/\s+/);
+    const doNome = dia.getAttribute("aria-label")!.split(/\s+/);
+
+    // Assert: palavra por palavra, como o axe confere. "jan" não é uma palavra do nome: o mês é só desenho.
+    expect(doNome).toEqual(expect.arrayContaining(visivel));
+    expect(dia.querySelector("[data-mes]")).toHaveAttribute("data-mes", "jan");
+  });
+
+  it("NovaQuest_AbrirCalendario_HojeETrintaDiasNaMesmaGrade", async () => {
+    // Arrange
+    const { usuario } = await abrir();
+
+    // Act
+    const hoje = screen.getByRole("button", { name: "10 de dezembro, hoje, começo do prazo" });
+    const fim = screen.getByRole("button", { name: "8 de janeiro de 2027, fim do prazo, 30 dias" });
+
+    // Assert
+    expect(hoje).toHaveAttribute("aria-current", "date");
+    expect(fim).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("30 dias, até 8 de janeiro de 2027")).toBeVisible();
+    expect(screen.getByRole("button", { name: "24 de dezembro" })).toHaveAttribute("data-intervalo");
+    const ontem = screen.getByRole("button", { name: "9 de dezembro" });
+    expect(ontem).toBeDisabled();
+    await usuario.click(ontem);
+    expect(screen.getByLabelText("Prazo em dias")).toHaveValue(30);
+  });
+
+  it("NovaQuest_TocarNoDia_AtualizaOAtalhoEOsDiasEnviados", async () => {
+    // Arrange
+    const { usuario, criar } = await abrir();
+
+    // Act
+    await usuario.click(screen.getByRole("button", { name: "24 de dezembro" }));
+
+    // Assert
+    expect(screen.getByLabelText("Prazo em dias")).toHaveValue(15);
+    expect(screen.getByText("15 dias, até 24 de dezembro")).toBeVisible();
+    expect(screen.getByRole("button", { name: "24 de dezembro, fim do prazo, 15 dias" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "25 de dezembro" })).not.toHaveAttribute("data-intervalo");
+    await usuario.click(screen.getByRole("button", { name: "Criar quest" }));
+    expect(criar).toHaveBeenCalledWith({ midia: "jogo", quantidade: 3, dias: 15 });
+  });
+
+  it.each([
+    ["1", "10 de dezembro, hoje, começo do prazo, fim do prazo, 1 dia"],
+    ["2", "11 de dezembro, fim do prazo, 2 dias"],
+    ["89", "8 de março de 2027, fim do prazo, 89 dias"],
+    ["90", "9 de março de 2027, fim do prazo, 90 dias"],
+  ])("NovaQuest_Digitar%sDias_MarcaOFim", async (dias, nome) => {
+    // Arrange
+    const { usuario } = await abrir();
+    const campo = screen.getByLabelText("Prazo em dias");
+
+    // Act
+    await usuario.clear(campo);
+    await usuario.type(campo, dias);
+
+    // Assert
+    expect(screen.getByRole("button", { pressed: true })).toHaveAccessibleName(nome);
+    expect(campo).toHaveFocus();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("NovaQuest_TrocarDeMes_PermiteEscolherAteODiaNoventa", async () => {
+    // Arrange
+    const { usuario } = await abrir();
+    const proximo = screen.getByRole("button", { name: "Próximo mês" });
+
+    // Act
+    for (let i = 0; i < 3; i++) await usuario.click(proximo);
+    await usuario.click(screen.getByRole("button", { name: "10 de março de 2027" }));
+
+    // Assert
+    expect(proximo).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByLabelText("Prazo em dias")).toHaveValue(30);
+    await usuario.click(screen.getByRole("button", { name: "9 de março de 2027" }));
+    expect(screen.getByLabelText("Prazo em dias")).toHaveValue(90);
+    await usuario.keyboard("{ArrowRight}");
+    expect(screen.getByRole("button", { pressed: true })).toHaveFocus();
+  });
+
+  it("NovaQuest_SetasCruzamAGrade_EnterSelecionaSemCriar", async () => {
+    // Arrange
+    const { usuario, criar } = await abrir();
+    screen.getByRole("button", { pressed: true }).focus();
+
+    // Act: de 8 de janeiro a 15 de janeiro e de volta a 24 de dezembro
+    await usuario.keyboard("{ArrowDown}");
+    expect(screen.getByRole("button", { name: "15 de janeiro de 2027" })).toHaveFocus();
+    await usuario.keyboard("{ArrowUp}{ArrowUp}{ArrowUp}{ArrowLeft}");
+    expect(screen.getByLabelText("Prazo em dias")).toHaveValue(30);
+    await usuario.keyboard("{Enter}");
+
+    // Assert
+    expect(criar).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "24 de dezembro, fim do prazo, 15 dias" })).toHaveFocus();
+    expect(screen.getByLabelText("Prazo em dias")).toHaveValue(15);
   });
 });
