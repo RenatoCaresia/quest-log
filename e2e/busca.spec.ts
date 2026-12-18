@@ -74,7 +74,7 @@ test("busca: o campo chega uma vez só, e o que foi digitado não se perde", asy
   expect(html.match(/id="campo-do-computador"/g) ?? []).toHaveLength(1);
 });
 
-test("busca: no celular, a lista compacta, os filtros e o aviso", async ({ page }) => {
+test("busca: no celular, a lista compacta, os filtros e o aviso", { tag: "@celular" }, async ({ page }) => {
   await page.setViewportSize(CELULAR);
   await criarContaConfirmada(page);
   const termos = await simularABusca(page);
@@ -219,7 +219,7 @@ for (const [tela, tamanho] of [
   ["celular", CELULAR],
   ["computador", COMPUTADOR],
 ] as const) {
-  test(`buscar, adicionar e ver no Backlog, no ${tela}`, async ({ page }) => {
+  test(`buscar, adicionar e ver no Backlog, no ${tela}`, { tag: tela === "celular" ? "@celular" : [] }, async ({ page }) => {
     await page.setViewportSize(tamanho);
     await criarContaConfirmada(page);
     await simularABusca(page);

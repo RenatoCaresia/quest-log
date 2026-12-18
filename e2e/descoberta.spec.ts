@@ -27,7 +27,7 @@ async function semViolacoes(page: Page) {
 
 test.beforeAll(() => ligarConquistas());
 
-test("descobrir: a segunda obra abre a telinha, com o som, a soma do XP e as duas obras", async ({ page }) => {
+test("descobrir: a segunda obra abre a telinha, com o som, a soma do XP e as duas obras", { tag: "@celular" }, async ({ page }) => {
   test.slow();
   const som = await escutarOApp(page);
   await contaComOsItens(page, [ZINCO, SAL]);
@@ -125,7 +125,7 @@ test("descobrir uma Lendária com menos movimento: a telinha já aparece pronta"
 // Achado pelo Renato em 17/12/2026, num iPhone: uma moldura azul em volta do nome da conquista. Ao
 // abrir, a telinha leva o foco para o nome, e o leitor de tela o anuncia. No iPhone, um botão tocado
 // não recebe o foco, e o Safari trata o do nome como se viesse do teclado. Aqui, o Tab faz esse papel.
-test("descobrir: no toque, os títulos que recebem o foco não ganham moldura; no teclado, sim", async ({ page }) => {
+test("descobrir: no toque, os títulos que recebem o foco não ganham moldura; no teclado, sim", { tag: "@celular" }, async ({ page }) => {
   test.slow();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await contaComOsItens(page, [MARE]);

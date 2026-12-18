@@ -15,7 +15,7 @@ async function violacoes(page: Page) {
   return axe.violations.map((violacao) => [violacao.id, violacao.nodes.map((no) => no.target.join(" "))]);
 }
 
-test("data do status: a pessoa diz quando terminou, e a ficha, o card e o filtro seguem essa data", async ({ page }) => {
+test("data do status: a pessoa diz quando terminou, e a ficha, o card e o filtro seguem essa data", { tag: "@celular" }, async ({ page }) => {
   await contaComDuna(page);
   await page.goto("/backlog/ol-OL893415W");
   const mudarData = page.getByRole("button", { name: "Mudar data" });

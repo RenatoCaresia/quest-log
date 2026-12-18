@@ -10,9 +10,8 @@ const REGRAS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 /** O aviso do XP que saiu, na página do item: a região de status que mostra "−1.700 XP". */
 const avisoDeXp = (page: Page) => page.getByRole("status").filter({ has: page.locator(".aviso-de-xp") });
 
-/** No computador, o chip do perfil diz o nível e o XP; no celular, ele não aparece. */
+/** O chip do perfil, na barra do computador, diz o nível e o XP. */
 async function conferirOChip(page: Page, nivel: number, xp: string) {
-  if (test.info().project.name === "celular") return;
   // O texto do link junta "NÍVEL", o número escondido para o leitor de tela e o XP.
   const texto = new RegExp(`NÍVEL ${nivel},\\s*${xp.replace(".", "\\.")} XP`);
   await expect(page.getByRole("link", { name: /^Seu perfil/ })).toHaveText(texto);

@@ -39,7 +39,7 @@ async function semViolacoes(page: Page) {
   expect(axe.violations.map((violacao) => violacao.id)).toEqual([]);
 }
 
-test("status ao adicionar: começar, concluir, comemorar, desfazer e trocar pela Busca", async ({ page }) => {
+test("status ao adicionar: começar, concluir, comemorar, desfazer e trocar pela Busca", { tag: "@celular" }, async ({ page }) => {
   test.slow();
   await buscar(page);
   const noComputador = test.info().project.name === "chromium";

@@ -59,7 +59,7 @@ test("barra: a posição muda em 768 px", async ({ page }) => {
   }
 });
 
-test("barra: no celular, tocar e arrastar trocam de tela", async ({ page }) => {
+test("barra: no celular, tocar e arrastar trocam de tela", { tag: "@celular" }, async ({ page }) => {
   await page.setViewportSize(CELULAR);
   await criarContaConfirmada(page);
   const barra = page.getByRole("navigation", { name: "Principal" });
@@ -101,7 +101,6 @@ test("barra: no celular, tocar e arrastar trocam de tela", async ({ page }) => {
 });
 
 test("barra: no computador, as teclas do deck travam, afundam e mudam com a largura", async ({ page }) => {
-  test.skip(test.info().project.name === "celular", "As teclas são da barra do computador.");
   // Sem animação, a posição de cada tampa pode ser lida na hora.
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1440, height: 800 });
@@ -256,7 +255,7 @@ function alturaDoCampo(page: Page) {
 }
 
 // A linha da busca (14/12/2026): critérios em docs/features/s2-02-barra-do-app.feature.
-test("barra: no celular, a linha mostra o campo com um toque ou um arrasto, e o campo leva à Busca", async ({ page }) => {
+test("barra: no celular, a linha mostra o campo com um toque ou um arrasto, e o campo leva à Busca", { tag: "@celular" }, async ({ page }) => {
   test.slow();
   await page.setViewportSize(CELULAR);
   await criarContaConfirmada(page);
@@ -377,7 +376,7 @@ test("barra: as fitas nunca encostam uma na outra, de 360 a 412 px", async ({ pa
   }
 });
 
-test("barra: as telas da conta não rolam para o lado em 360 px", async ({ page }) => {
+test("barra: as telas da conta não rolam para o lado em 360 px", { tag: "@celular" }, async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
 
   for (const caminho of ["/", "/entrar", "/criar-conta", "/esqueci-a-senha"]) {
@@ -391,7 +390,7 @@ test("barra: as telas da conta não rolam para o lado em 360 px", async ({ page 
   }
 });
 
-test("barra: no celular, nenhuma página rola para o lado e o Início passa no axe", async ({ page }) => {
+test("barra: no celular, nenhuma página rola para o lado e o Início passa no axe", { tag: "@celular" }, async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await criarContaConfirmada(page);
 

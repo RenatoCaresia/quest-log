@@ -40,7 +40,7 @@ test("em alta: com a conta, a rota traz os 5 primeiros de cada mídia, na ordem"
 const CELULAR = { width: 390, height: 844 };
 const COMPUTADOR = { width: 1280, height: 800 };
 
-test("em alta: no celular, as fileiras na busca vazia, adicionar e buscar no lugar delas", async ({ page }) => {
+test("em alta: no celular, as fileiras na busca vazia, adicionar e buscar no lugar delas", { tag: "@celular" }, async ({ page }) => {
   await page.setViewportSize(CELULAR);
   await criarContaConfirmada(page);
   // A busca com 2 letras ou mais é simulada, como nos outros testes da busca.
@@ -108,7 +108,7 @@ test("em alta: no celular, as fileiras na busca vazia, adicionar e buscar no lug
   });
 });
 
-test("em alta: adicionar com a capa cortada no alto da tela", async ({ page }) => {
+test("em alta: adicionar com a capa cortada no alto da tela", { tag: "@celular" }, async ({ page }) => {
   await page.setViewportSize(CELULAR);
   await criarContaConfirmada(page);
   await page.goto("/busca");

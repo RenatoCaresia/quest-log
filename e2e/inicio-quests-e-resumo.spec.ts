@@ -42,7 +42,7 @@ test("início: sem quest ativa, convida a criar uma; o resumo mostra os zeros e 
   });
 });
 
-test("início: a quest e a meta ativas aparecem com a barra, a quest antes, e tocar abre as Quests", async ({ page }) => {
+test("início: a quest e a meta ativas aparecem com a barra, a quest antes, e tocar abre as Quests", { tag: "@celular" }, async ({ page }) => {
   test.slow();
   await criarContaConfirmada(page);
 

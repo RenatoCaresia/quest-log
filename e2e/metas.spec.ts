@@ -43,7 +43,7 @@ async function montarMeta(page: Page, nome: string, quantidade: string) {
   await campo.fill(quantidade);
 }
 
-test("completar uma meta dá a recompensa, no aviso e na tela, e desmarcar avisa antes", async ({ page }) => {
+test("completar uma meta dá a recompensa, no aviso e na tela, e desmarcar avisa antes", { tag: "@celular" }, async ({ page }) => {
   test.slow();
   await contaComOsItens(page, [MATRIX]);
   await page.goto("/quests");
