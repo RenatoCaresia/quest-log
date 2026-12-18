@@ -1547,8 +1547,8 @@ body {
     opacity: 0.4;
   }
 
-  /* Corrigir o episódio (15/12/2026): as temporadas numa fileira e os episódios em quadrados. O
-     rádio cobre o quadrado, invisível, e recebe o toque, as setas e o foco. */
+  /* Corrigir o episódio (15/12/2026): as temporadas numa fileira e os episódios em quadrados. Só
+     a temporada usa rádio. Cada episódio é um botão que grava ao ser ativado. */
   .escolher-episodio {
     min-width: 0;
     margin: 0;
@@ -1618,6 +1618,11 @@ body {
     min-width: 48px;
   }
 
+  .episodios-da-temporada button {
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
   .episodios-da-temporada span {
     padding: 0;
   }
@@ -1633,11 +1638,12 @@ body {
     background-color: color-mix(in srgb, var(--cor-da-midia) 18%, transparent);
   }
 
-  .episodios-da-temporada input:checked + span {
+  .episodios-da-temporada button[aria-current] span {
     background-color: var(--cor-da-midia);
     color: var(--color-fundo);
   }
 
+  .episodios-da-temporada button:focus-visible,
   .escolher-episodio input:focus-visible + span {
     outline: 3px solid var(--color-jogo);
     outline-offset: 1px;

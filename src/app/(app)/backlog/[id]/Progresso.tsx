@@ -70,6 +70,9 @@ type Gravacao = { novo: ProgressoDoItem | null; acao: () => Promise<RespostaDoPr
 /** O aviso do último registro. Com o progresso de antes, ele tem o Desfazer. */
 type Registro = { aviso: string; antes: ProgressoDoItem | null };
 
+// Na grade, o último episódio já foi salvo quando a pergunta aparece.
+type Pergunta = Gravacao | { novo: ProgressoDoItem; acao: null };
+
 type RetornoDoProgresso = "salvando" | "salvo" | null;
 
 function ProgressoQueAparece({
@@ -87,9 +90,15 @@ function ProgressoQueAparece({
   const [mostrado, mostrar] = useOptimistic(progresso);
   const [erro, setErro] = useState("");
   const [registro, setRegistro] = useState<Registro | null>(null);
-  const [pergunta, setPergunta] = useState<Gravacao | null>(null);
+  const [pergunta, setPergunta] = useState<Pergunta | null>(null);
   const [corrigindo, setCorrigindo] = useState(false);
   const [gravando, iniciar] = useTransition();
+  const corrigir = useRef<HTMLButtonElement>(null);
+  const estavaCorrigindo = useRef(false);
+  useEffect(() => {
+    if (!corrigindo && estavaCorrigindo.current) corrigir.current?.focus();
+    estavaCorrigindo.current = corrigindo;
+  }, [corrigindo]);
   const { anunciarDestino, daTemporada, mostrarConclusao, mostrarTemporada } = useXpDaFicha();
   const idDoTitulo = useId();
 
@@ -119,6 +128,8 @@ function ProgressoQueAparece({
 
   /** Grava pela Server Action e guarda o progresso de antes, para o Desfazer. */
   function gravar({ novo, acao, aviso, daCorrecao = false }: Gravacao) {
+    const daGrade = daCorrecao && novo?.midia === "serie";
+    if (daGrade) setCorrigindo(false);
     const antes = mostrado;
     vibrar(8);
     setRetorno("salvando");
@@ -137,14 +148,16 @@ function ProgressoQueAparece({
           return false;
         }
         setRegistro({ aviso, antes });
-        if (daCorrecao) setCorrigindo(false);
+        if (daGrade) {
+          if (chegouAoFim(novo)) setPergunta({ novo, acao: null });
+        } else if (daCorrecao) setCorrigindo(false);
         mostrarTemporada(resposta.xp);
         return true;
       });
     });
   }
 
-  /** Grava, ou pergunta antes, se o registro chega à última página ou ao último episódio. */
+  /** A página e o avanço de um episódio perguntam antes de gravar o fim. A grade grava direto. */
   function registrar(gravacao: Gravacao) {
     if (gravacao.novo && chegouAoFim(gravacao.novo)) {
       setErro("");
@@ -156,14 +169,14 @@ function ProgressoQueAparece({
     gravar(gravacao);
   }
 
-  /** Terminou: grava o fim e conclui o item, com o XP. */
-  function concluirNoFim({ novo, acao }: Gravacao) {
+  /** Grava o fim se ainda faltar e conclui o item com o XP. */
+  function concluirNoFim({ novo, acao }: Pergunta) {
     setErro("");
     iniciar(async () => {
       anunciarDestino("concluido");
       await gravarNaFicha(async () => {
-        if (novo) mostrar(novo);
-        const gravou = await acao();
+        if (acao && novo) mostrar(novo);
+        const gravou: RespostaDoProgresso = acao ? await acao() : {};
         if (gravou.erro) {
           setErro(gravou.erro);
           return false;
@@ -184,6 +197,7 @@ function ProgressoQueAparece({
 
   function desfazer(antes: ProgressoDoItem) {
     setRetorno(null);
+    setPergunta(null);
     setErro("");
     iniciar(async () => {
       await gravarNaFicha(async () => {
@@ -211,12 +225,14 @@ function ProgressoQueAparece({
         <PerguntaDeConcluir
           titulo={tituloDaPergunta(pergunta.novo)}
           sim={rotuloDeConfirmar(item.midia)}
-          nao={mostrado.midia === "serie" ? "Só marcar o episódio" : "Só salvar a página"}
+          nao={!pergunta.acao ? "Continuar assistindo" : mostrado.midia === "serie" ? "Só marcar o episódio" : "Só salvar a página"}
           ocupado={gravando}
           aoConfirmar={() => concluirNoFim(pergunta)}
-          aoRecusar={() => gravar(pergunta)}
+          aoRecusar={() => (pergunta.acao ? gravar(pergunta) : setPergunta(null))}
         >
-          Se terminou, conclua e ganhe o XP. Se não, o progresso fica salvo, e {item.titulo} continua em andamento.
+          {pergunta.acao
+            ? `Se terminou, conclua e ganhe o XP. Se não, o progresso fica salvo, e ${item.titulo} continua em andamento.`
+            : "Episódio salvo. Você pode concluir a série agora ou continuar assistindo."}
         </PerguntaDeConcluir>
       )}
       {erro && (
@@ -347,7 +363,15 @@ function ProgressoQueAparece({
           </BotaoDeProgresso>
         )}
         {muda && !corrigindo && (
-          <button type="button" className="botao botao-secundario self-start" onClick={() => setCorrigindo(true)}>
+          <button
+            ref={corrigir}
+            type="button"
+            className="botao botao-secundario self-start"
+            onClick={() => {
+              setPergunta(null);
+              setCorrigindo(true);
+            }}
+          >
             Corrigir episódio
           </button>
         )}
@@ -358,7 +382,7 @@ function ProgressoQueAparece({
             gravando={gravando}
             cancelar={() => setCorrigindo(false)}
             salvar={(onde) =>
-              registrar({
+              gravar({
                 novo: progresso.episodios.length > 0 ? { ...progresso, onde } : null,
                 acao: () => registrarEpisodio(item.id, onde.temporada, onde.episodio),
                 aviso: `Corrigido: último visto ${textoDoEpisodio(onde)}.`,
@@ -471,7 +495,6 @@ function FormularioDoEpisodio({
   cancelar: () => void;
   salvar: (onde: Episodio) => void;
 }) {
-  const [escolha, setEscolha] = useState(onde);
   const [temporada, setTemporada] = useState(onde?.temporada.toString() ?? "");
   const [episodio, setEpisodio] = useState(onde?.episodio.toString() ?? "");
   const pergunta = useRef<HTMLParagraphElement>(null);
@@ -480,32 +503,26 @@ function FormularioDoEpisodio({
   useEffect(() => pergunta.current?.focus({ preventScroll: true }), []);
 
   const botaoDeCancelar = (
-    <button type="button" className="botao-texto" onClick={cancelar}>
+    <button type="button" className="botao-texto self-start" onClick={cancelar}>
       Cancelar
     </button>
   );
 
   return (
-    <div className="flex flex-col gap-3">
+    <div
+      className="flex flex-col gap-3"
+      onKeyDown={(evento) => {
+        if (evento.key === "Escape") cancelar();
+      }}
+    >
       <p ref={pergunta} tabIndex={-1} className="m-0 text-item font-bold outline-none">
         Qual foi o último episódio que você viu?
       </p>
       {episodios.length > 0 ? (
-        <form
-          className="flex flex-col gap-4"
-          onSubmit={(evento) => {
-            evento.preventDefault();
-            if (escolha) salvar(escolha);
-          }}
-        >
-          <EscolherEpisodio episodios={episodios} escolha={escolha} aoEscolher={setEscolha} />
-          <div className="flex flex-wrap items-center gap-3">
-            <button type="submit" className="botao botao-secundario" disabled={gravando || escolha === null}>
-              {escolha ? `Salvar ${textoDoEpisodio(escolha)}` : "Salvar episódio"}
-            </button>
-            {botaoDeCancelar}
-          </div>
-        </form>
+        <div className="flex flex-col gap-4">
+          <EscolherEpisodio episodios={episodios} escolha={onde} gravando={gravando} aoEscolher={salvar} />
+          {botaoDeCancelar}
+        </div>
       ) : (
         <FormularioDeCampos
           campos={[
