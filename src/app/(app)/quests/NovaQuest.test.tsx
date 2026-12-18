@@ -219,11 +219,12 @@ describe("NovaQuest, calendário do prazo", () => {
     const dia = screen.getByRole("button", { name: "1º de janeiro de 2027" });
 
     // Act
-    const visivel = dia.textContent?.trim();
+    const visivel = dia.textContent!.trim().split(/\s+/);
+    const doNome = dia.getAttribute("aria-label")!.split(/\s+/);
 
-    // Assert
-    expect(visivel).toBe("1º de jan");
-    expect(dia.getAttribute("aria-label")).toContain(visivel);
+    // Assert: palavra por palavra, como o axe confere. "jan" não é uma palavra do nome: o mês é só desenho.
+    expect(doNome).toEqual(expect.arrayContaining(visivel));
+    expect(dia.querySelector("[data-mes]")).toHaveAttribute("data-mes", "jan");
   });
 
   it("NovaQuest_AbrirCalendario_HojeETrintaDiasNaMesmaGrade", async () => {
