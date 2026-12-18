@@ -3,7 +3,7 @@
 // TMDB. Só roda no servidor: as chaves não têm o prefixo NEXT_PUBLIC_.
 import type { EpisodiosPorTemporada } from "@/domain/progresso/serie";
 import { pedirJson, TEMPO_LIMITE } from "@/lib/busca/fontes/pedir";
-import type { ResultadoDaBusca } from "@/lib/busca/resultado";
+import type { Midia, ResultadoDaBusca } from "@/lib/busca/resultado";
 import { episodiosDoTmdb, paginasDaOpenLibrary, type PaginasDaOpenLibrary, type SerieDetalhadaDoTmdb } from "./fontes";
 
 /**
@@ -20,6 +20,9 @@ export type NumerosDoProgresso = { total_de_paginas: number } | { episodios_por_
 const TMDB = "https://api.themoviedb.org/3";
 const OPEN_LIBRARY = "https://openlibrary.org";
 
+/** O id de uma série e de um livro, no mesmo formato que o banco aceita. */
+const ID_COM_NUMEROS: Partial<Record<Midia, RegExp>> = { serie: /^tmdb-serie-[0-9]+$/, livro: /^ol-OL[0-9]+W$/ };
+
 /**
  * Os números do item na fonte, ou null: filme e jogo não têm progresso, e uma fonte fora do ar,
  * sem a chave ou sem o número deixa o item sem eles. Aí a pessoa informa o total do livro, e a
@@ -30,6 +33,8 @@ export async function numerosDaFonte(
   ambiente: AmbienteDosNumeros,
   tempoLimite = TEMPO_LIMITE,
 ): Promise<NumerosDoProgresso | null> {
+  // Ao adicionar já começado, o id vem da tela, e não do banco, que confere o formato.
+  if (!ID_COM_NUMEROS[item.midia]?.test(item.id)) return null;
   try {
     if (item.midia === "serie") {
       const episodios = await episodiosNoTmdb(item.id, ambiente, tempoLimite);
