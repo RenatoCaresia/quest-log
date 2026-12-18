@@ -114,7 +114,11 @@ Cada sprint tem um arquivo em `docs/sprints/` (decidido em 15/12/2026, na retros
   npx supabase db push --remote --yes
   ```
   Na CLI v3, `db push` sem `--remote` vai para o Supabase local.
-- **Antes de juntar um PR com migration:** a mesma coisa na produção, depois de o Renato aprovar a prévia, porque a Vercel publica o `main` assim que o PR é juntado. Depois, o terminal volta a ser ligado ao staging.
+- **Quando a migration vai para a produção** (decidido em 18/12/2026, depois de dois PRs juntados antes dela): sempre antes de o PR ser juntado, porque a Vercel publica o `main` na hora. Depois, o terminal volta a ser ligado ao staging.
+  - **A que só acrescenta** (uma tabela, uma coluna opcional, uma função ou uma permissão nova) vai assim que o CI do PR passar, antes do teste do Renato. O app publicado continua funcionando com ela.
+  - **A que muda ou apaga** (tira ou renomeia algo, aperta uma regra, troca uma função ou um gatilho que o app publicado usa, mexe nos dados) espera a aprovação da prévia. O corpo do PR começa com "⚠️ Não junte ainda: falta a migration na produção", e o aviso só sai depois de aplicada.
+  - **Na dúvida,** é da segunda. O corpo do PR diz qual das duas é, e por quê.
+  - **Uma correção na migration depois de aplicada** é uma migration nova: a que já rodou não muda mais.
 - **A senha do banco**, se algum comando pedir, é digitada só pelo Renato, no terminal dele.
 
 ## Next.js 16 (leia `node_modules/next/dist/docs/` antes de mexer)

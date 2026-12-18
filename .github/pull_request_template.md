@@ -4,6 +4,15 @@
 
 Closes #
 
+## Migration
+
+Apague se não houver. As regras estão no `CLAUDE.md`, em "Banco (Supabase)".
+
+- [ ] Só acrescenta, e o app publicado continua funcionando com ela: vai para a produção com o CI verde
+- [ ] Muda ou apaga algo: este PR começa com "⚠️ Não junte ainda: falta a migration na produção"
+- [ ] Aplicada no staging
+- [ ] Aplicada na produção, antes de juntar
+
 ## Como testar
 
 1.
