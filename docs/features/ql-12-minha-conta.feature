@@ -172,7 +172,12 @@ Funcionalidade: Minha conta
 
     Cenário: Escolher o avatar
       Quando escolho um dos desenhos
-      Então ele aparece na hora na barra e no Perfil, no lugar da inicial
+      Então ele aparece na hora na barra do computador e no Perfil, no lugar da inicial
+
+    Cenário: O avatar não foi salvo
+      Dado que estou sem conexão
+      Quando escolho um dos desenhos
+      Então o de antes volta, e vejo "Não deu para salvar o avatar agora. Tente de novo."
 
     Cenário: Voltar para a inicial
       Dado que escolhi um desenho
