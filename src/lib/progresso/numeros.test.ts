@@ -24,6 +24,21 @@ afterEach(() => {
 afterAll(() => servidor.close());
 
 describe("numerosDaFonte", () => {
+  it("numerosDaFonte_VolumeGoogle_SemTotalAutomatico", async () => {
+    // Arrange
+    let pedidos = 0;
+    servidor.use(http.get("https://openlibrary.org/search.json", () => {
+      pedidos++;
+      return HttpResponse.json(paginasDune);
+    }));
+
+    // Act
+    const numeros = await numerosDaFonte({ id: "gb-livro_1-a", midia: "livro" }, AMBIENTE);
+
+    // Assert
+    expect({ numeros, pedidos }).toEqual({ numeros: null, pedidos: 0 });
+  });
+
   it("numerosDaFonte_SerieDunaAProfecia_OsEpisodiosSemOsEspeciais", async () => {
     // Arrange
     let pedido: Request | undefined;

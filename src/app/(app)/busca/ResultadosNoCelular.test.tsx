@@ -72,6 +72,20 @@ describe("ResultadosNoCelular", () => {
     window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
   });
 
+  it("linhas_LivroDoGoogle_CreditoSeparadoDaFicha", async () => {
+    // Arrange
+    const livro = { ...BUSCA_DUNA.resultados[2], volumeGoogle: "edicao_1" };
+    const pedir = vi.fn<PedirBusca>().mockResolvedValue({ ...COM_O_LIVRO, resultados: [livro] });
+
+    // Act
+    await buscar(pedir);
+    const linha = within(linhas()[0]);
+
+    // Assert
+    expect(linha.getByRole("link", { name: /Google Books: Duna/ })).toHaveAttribute("href", "https://books.google.com/books?id=edicao_1");
+    expect(linha.getByRole("link", { name: LIVRO })).toHaveAttribute("href", "/backlog/ol-OL893415W?de=busca");
+  });
+
   it("linhas_OSalvoAbreAFichaEONaoSalvoSoAdiciona", async () => {
     // Arrange e Act
     await buscar();
