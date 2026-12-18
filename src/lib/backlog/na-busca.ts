@@ -5,28 +5,41 @@ import type { StatusDoItem } from "@/domain/backlog/status";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
 import { agendarDeVerdade, type Agendar } from "@/lib/busca/espera";
 import type { NoBacklogDaBusca } from "@/lib/busca/rota";
+import { deuMaisQueOXpDoTitulo } from "@/lib/progressao/comemoracao";
+import type { MudancaDeXp } from "@/lib/progressao/servidor";
 import { progressoDoCard } from "@/lib/progresso/tela";
-import type { ResultadoDeAdicionar } from "./adicionar";
+import type { RespostaDeAdicionar } from "./adicionar";
 import { gravacoesDoBacklog } from "./gravacoes";
 import type { ItemDoBacklog } from "./lista";
 
 /** Quanto tempo o aviso com o "Desfazer" fica na tela (decisão da QL-03). */
 export const TEMPO_DO_AVISO = 5000;
 
+/** O título entrou ou mudou de status; o XP chega depois, com a resposta do servidor. */
+type AvisoDeQueDeuCerto = { tipo: "adicionado" | "mudou"; resultado: ResultadoDaBusca; status: StatusDoItem; xp: MudancaDeXp | null };
+
 export type AvisoDoBacklog =
-  | { tipo: "adicionado"; resultado: ResultadoDaBusca }
-  | { tipo: "nao_adicionou"; resultado: ResultadoDaBusca }
-  | { tipo: "nao_desfez"; resultado: ResultadoDaBusca };
+  | AvisoDeQueDeuCerto
+  | { tipo: "nao_adicionou"; resultado: ResultadoDaBusca; status: StatusDoItem }
+  | { tipo: "nao_desfez" | "nao_mudou"; resultado: ResultadoDaBusca };
+
+/** O que a comemoração da ficha mostra por cima da Busca (decidido em 17/12/2026). */
+export type ComemoracaoNaBusca = { resultado: ResultadoDaBusca; status: StatusDoItem; xp: MudancaDeXp };
 
 export type EstadoDoBacklog = {
   /** O que mudou nesta tela, por id do resultado: o status novo, ou null se saiu do backlog. */
   marcas: Record<string, StatusDoItem | null>;
   aviso: AvisoDoBacklog | null;
+  /** A primeira está na tela; as outras esperam a vez. */
+  comemoracoes: readonly ComemoracaoNaBusca[];
 };
+
+export const NADA_MUDOU: EstadoDoBacklog = { marcas: {}, aviso: null, comemoracoes: [] };
 
 /** As ações do servidor (no app, Server Actions; nos testes, de mentira). */
 export type AcoesDoBacklog = {
-  adicionar: (resultado: ResultadoDaBusca) => Promise<{ resultado: ResultadoDeAdicionar; status?: StatusDoItem }>;
+  adicionar: (resultado: ResultadoDaBusca, status: StatusDoItem) => Promise<RespostaDeAdicionar>;
+  mudar: (idNaFonte: string, para: StatusDoItem) => Promise<{ erro?: string; xp?: MudancaDeXp }>;
   tirar: (idNaFonte: string) => Promise<boolean>;
 };
 
@@ -46,46 +59,78 @@ type Opcoes = {
 };
 
 export function criarBacklogDaBusca({ acoes, aoMudar, agendar = agendarDeVerdade, gravacoes = gravacoesDoBacklog }: Opcoes) {
-  let estado: EstadoDoBacklog = { marcas: {}, aviso: null };
+  let estado = NADA_MUDOU;
   let cancelarRelogio = () => {};
-  // O pedido de adicionar de cada item, para o Desfazer esperar ele terminar.
-  const adicionando = new Map<string, Promise<unknown>>();
+  // A última gravação de cada item: a seguinte espera ela terminar.
+  const gravando = new Map<string, Promise<unknown>>();
 
   function mudar(novo: Partial<EstadoDoBacklog>) {
     estado = { ...estado, ...novo };
     aoMudar(estado);
-    if ("aviso" in novo) reiniciarRelogio();
+    if ("aviso" in novo || "comemoracoes" in novo) reiniciarRelogio();
   }
 
-  /** O aviso de que entrou some sozinho; o de falha fica até a próxima ação. */
+  function marcar(id: string, status: StatusDoItem | null) {
+    return { ...estado.marcas, [id]: status };
+  }
+
+  /** O aviso de que deu certo some sozinho, menos atrás da comemoração; o de falha fica até a próxima ação. */
   function reiniciarRelogio() {
     cancelarRelogio();
-    if (estado.aviso?.tipo !== "adicionado") return;
+    if (!deuCerto(estado.aviso) || estado.comemoracoes.length > 0) return;
     cancelarRelogio = agendar(() => mudar({ aviso: null }), TEMPO_DO_AVISO);
   }
 
+  /** Grava depois do que já estiver a caminho para o mesmo item: tirar antes de ele entrar não apagaria nada. */
+  function naVez<T>(id: string, gravar: () => Promise<T>): Promise<T> {
+    const anterior = gravando.get(id);
+    const pedido = gravacoes.acompanhar(anterior ? anterior.then(gravar, gravar) : gravar());
+    gravando.set(id, pedido);
+    return pedido;
+  }
+
+  /** O XP que chegou: no próprio aviso ou, com mais alguma coisa junto, na comemoração. */
+  function contarOXp(tipo: AvisoDeQueDeuCerto["tipo"], resultado: ResultadoDaBusca, status: StatusDoItem, xp: MudancaDeXp | undefined) {
+    // Sem XP, ou a pessoa já desfez ou mudou de novo: não há o que contar.
+    if (!xp || xp.depois <= xp.antes || estado.marcas[resultado.id] !== status) return;
+    if (deuMaisQueOXpDoTitulo(xp)) return mudar({ comemoracoes: [...estado.comemoracoes, { resultado, status, xp }] });
+    if (estado.aviso && estado.aviso.resultado.id !== resultado.id) return;
+    mudar({ aviso: { tipo, resultado, status, xp } });
+  }
+
   return {
-    adicionar(resultado: ResultadoDaBusca) {
+    adicionar(resultado: ResultadoDaBusca, status: StatusDoItem = "quero") {
+      const { id } = resultado;
       // Um toque duplo: o primeiro já marcou a capa.
-      if (estado.marcas[resultado.id]) return;
-      mudar({ marcas: { ...estado.marcas, [resultado.id]: "quero" }, aviso: { tipo: "adicionado", resultado } });
-      const pedido = (async () => {
-        // Sem conexão, a própria chamada ao servidor falha: conta como "falhou".
-        const resposta = await gravacoes.acompanhar(acoes.adicionar(resultado)).catch(() => ({ resultado: "falhou" as const }));
-        if (resposta.resultado === "falhou") {
-          mudar({ marcas: semAMarca(estado.marcas, resultado.id), aviso: { tipo: "nao_adicionou", resultado } });
-        }
-        if (resposta.resultado === "ja_estava") {
-          // Não entrou agora: o aviso "entrou como Quero" seria mentira, e o Desfazer apagaria o antigo.
-          mudar({ marcas: { ...estado.marcas, [resultado.id]: resposta.status ?? "quero" }, aviso: null });
-        }
-      })();
-      adicionando.set(resultado.id, pedido);
+      if (estado.marcas[id]) return;
+      mudar({ marcas: marcar(id, status), aviso: { tipo: "adicionado", resultado, status, xp: null } });
+      // Sem conexão, a própria chamada ao servidor falha: conta como "falhou".
+      void naVez(id, () => acoes.adicionar(resultado, status))
+        .catch((): RespostaDeAdicionar => ({ resultado: "falhou" }))
+        .then((resposta) => {
+          if (resposta.resultado === "falhou") {
+            mudar({ marcas: semAMarca(estado.marcas, id), aviso: { tipo: "nao_adicionou", resultado, status } });
+          } else if (resposta.resultado === "ja_estava") {
+            // Não entrou agora: o aviso de que entrou seria mentira, e o Desfazer apagaria o antigo.
+            mudar({ marcas: marcar(id, resposta.status ?? "quero"), aviso: null });
+          } else contarOXp("adicionado", resultado, status, resposta.xp);
+        });
     },
+    /** Muda o status de um título que já está no backlog, sem sair da Busca. */
     trocar(resultado: ResultadoDaBusca, de: StatusDoItem, para: StatusDoItem) {
-      void [resultado, de, para];
+      const { id } = resultado;
+      mudar({ marcas: marcar(id, para), aviso: { tipo: "mudou", resultado, status: para, xp: null } });
+      void naVez(id, () => acoes.mudar(id, para))
+        .catch(() => ({ erro: "sem conexão", xp: undefined }))
+        .then((resposta) => {
+          if (!resposta.erro) return contarOXp("mudou", resultado, para, resposta.xp);
+          if (estado.marcas[id] === para) mudar({ marcas: marcar(id, de), aviso: { tipo: "nao_mudou", resultado } });
+        });
     },
-    fecharComemoracao() {},
+    /** Fecha a comemoração da vez. O aviso, que esperava por ela, ganha os 5 segundos dele. */
+    fecharComemoracao() {
+      mudar({ comemoracoes: estado.comemoracoes.slice(1) });
+    },
     /** O mouse ou o foco entraram no aviso: ele não some enquanto estiverem lá (WCAG 2.2.1). */
     segurarAviso() {
       cancelarRelogio();
@@ -106,16 +151,21 @@ export function criarBacklogDaBusca({ acoes, aoMudar, agendar = agendarDeVerdade
     },
     desfazer() {
       if (estado.aviso?.tipo !== "adicionado") return;
-      const { resultado } = estado.aviso;
-      mudar({ marcas: { ...estado.marcas, [resultado.id]: null }, aviso: null });
-      void (async () => {
-        // Tirar antes de o item entrar não apagaria nada, e ele ficaria no backlog.
-        await adicionando.get(resultado.id);
-        const tirou = await gravacoes.acompanhar(acoes.tirar(resultado.id)).catch(() => false);
-        if (!tirou) mudar({ marcas: { ...estado.marcas, [resultado.id]: "quero" }, aviso: { tipo: "nao_desfez", resultado } });
-      })();
+      const { resultado, status } = estado.aviso;
+      const { id } = resultado;
+      mudar({ marcas: marcar(id, null), aviso: null });
+      void naVez(id, () => acoes.tirar(id))
+        .catch(() => false)
+        .then((tirou) => {
+          if (!tirou) mudar({ marcas: marcar(id, status), aviso: { tipo: "nao_desfez", resultado } });
+        });
     },
   };
+}
+
+/** O aviso de que o título entrou ou mudou, e não o de uma falha. */
+export function deuCerto(aviso: AvisoDoBacklog | null): aviso is AvisoDeQueDeuCerto {
+  return aviso?.tipo === "adicionado" || aviso?.tipo === "mudou";
 }
 
 /** O status e o progresso que a busca leva à tela, pelo id; o progresso, nos mesmos status da ficha. */
