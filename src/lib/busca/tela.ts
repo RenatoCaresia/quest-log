@@ -125,9 +125,20 @@ export function quantosResultados(total: number, [singular, plural]: UnidadeDoFi
   return `${total} ${total === 1 ? singular : plural}`;
 }
 
+/** O nome da seta ao lado do "Adicionar" ou do selo, que abre os outros status (17/12/2026). */
+export function rotuloDaSeta({ titulo, midia }: Pick<ResultadoDaBusca, "titulo" | "midia">, status: StatusDoItem | null): string {
+  const nome = `${titulo} (${SINGULARES[midia]})`;
+  return status ? `Mudar o status de ${nome}` : `Adicionar ${nome} com outro status`;
+}
+
 /** O aviso depois de adicionar, que o leitor de tela também anuncia. */
-export function avisoDeAdicionado(titulo: string): string {
-  return `${titulo} entrou no backlog como Quero.`;
+export function avisoDeAdicionado({ titulo, midia }: Pick<ResultadoDaBusca, "titulo" | "midia">, status: StatusDoItem): string {
+  return `${titulo} entrou no backlog como ${nomeDoStatus(status, midia)}.`;
+}
+
+/** O aviso depois de mudar o status sem sair da Busca. */
+export function avisoDeMudado({ titulo, midia }: Pick<ResultadoDaBusca, "titulo" | "midia">, status: StatusDoItem): string {
+  return `${titulo} mudou para ${nomeDoStatus(status, midia)}.`;
 }
 
 /** Um pedaço do "Em alta" na tela: a fileira de uma mídia, ou o aviso no lugar das que falharam. */

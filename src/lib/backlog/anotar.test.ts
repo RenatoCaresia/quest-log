@@ -15,12 +15,13 @@ const DUNA: ResultadoDaBusca = {
 };
 
 function anotacoesDeMentira(): Anotacoes {
-  return { aoEntrar: vi.fn(), aoSair: vi.fn() };
+  return { aoEntrar: vi.fn(), aoMudar: vi.fn(), aoSair: vi.fn() };
 }
 
-function acoesQueRespondem(resposta: Partial<{ adicionar: Awaited<ReturnType<AcoesDoBacklog["adicionar"]>>; tirar: boolean }>): AcoesDoBacklog {
+function acoesQueRespondem(resposta: Partial<{ adicionar: Awaited<ReturnType<AcoesDoBacklog["adicionar"]>>; mudar: { erro?: string }; tirar: boolean }>): AcoesDoBacklog {
   return {
     adicionar: vi.fn<AcoesDoBacklog["adicionar"]>().mockResolvedValue(resposta.adicionar ?? { resultado: "adicionado" }),
+    mudar: vi.fn<AcoesDoBacklog["mudar"]>().mockResolvedValue(resposta.mudar ?? {}),
     tirar: vi.fn<AcoesDoBacklog["tirar"]>().mockResolvedValue(resposta.tirar ?? true),
   };
 }
@@ -32,10 +33,10 @@ describe("acoesQueAnotam", () => {
     const acoes = acoesQueAnotam(acoesQueRespondem({ adicionar: { resultado: "adicionado" } }), anotacoes);
 
     // Act
-    const resposta = await acoes.adicionar(DUNA);
+    const resposta = await acoes.adicionar(DUNA, "concluido");
 
-    // Assert
-    expect(anotacoes.aoEntrar).toHaveBeenCalledWith(DUNA);
+    // Assert: o status conta, porque um concluído já libera o Início
+    expect(anotacoes.aoEntrar).toHaveBeenCalledWith(DUNA, "concluido");
     expect(resposta).toEqual({ resultado: "adicionado" });
   });
 
@@ -45,10 +46,26 @@ describe("acoesQueAnotam", () => {
     const acoes = acoesQueAnotam(acoesQueRespondem({ adicionar: { resultado: "ja_estava", status: "quero" } }), anotacoes);
 
     // Act
-    await acoes.adicionar(DUNA);
+    await acoes.adicionar(DUNA, "quero");
 
     // Assert
     expect(anotacoes.aoEntrar).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["Gravou", {}, 1],
+    ["Falhou", { erro: "Não deu" }, 0],
+  ])("mudar_%s_AnotaSoOQueGravou", async (_cenario, mudar, anotou) => {
+    // Arrange
+    const anotacoes = anotacoesDeMentira();
+    const acoes = acoesQueAnotam(acoesQueRespondem({ mudar }), anotacoes);
+
+    // Act
+    const resposta = await acoes.mudar(DUNA.id, "concluido");
+
+    // Assert
+    expect(vi.mocked(anotacoes.aoMudar).mock.calls).toEqual(anotou ? [[DUNA.id, "concluido"]] : []);
+    expect(resposta).toEqual(mudar);
   });
 
   it("tirar_DesfezNoServidor_AnotaQueSaiuEDevolveARespostaDoServidor", async () => {
