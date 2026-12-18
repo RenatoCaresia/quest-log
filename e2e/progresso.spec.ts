@@ -29,6 +29,14 @@ async function preencher(caixa: ReturnType<typeof doLivro>, campos: Record<strin
   else await enviar();
 }
 
+/** A confirmação usa o creme da tecla e a cor da mídia na estrela. */
+async function conferirSalvo(caixa: ReturnType<typeof doLivro>, cor: string) {
+  const botao = caixa.getByRole("button", { name: "Salvo", exact: true });
+  await expect(botao).toBeVisible();
+  await expect(botao).toHaveCSS("background-color", "rgb(244, 235, 208)");
+  await expect(botao.locator("svg")).toHaveCSS("fill", cor);
+}
+
 async function semViolacoes(page: Page) {
   await esperarOTitulo(page);
   await esperarOEfeitoDaFita(page);
@@ -78,7 +86,10 @@ test("progresso: o livro mostra a página perto do título, desfaz, pergunta na 
 
   await test.step("a página 120 fica gravada, logo abaixo do título, com a barra em 19%", async () => {
     await preencher(doLivro(page), { [PAGINA]: "120" }, "Salvar página");
+    await conferirSalvo(doLivro(page), "rgb(70, 238, 126)");
     await expect(doLivro(page).getByText("Página 120 de 605 salva.")).toBeVisible();
+    await expect(doLivro(page).getByRole("button", { name: "Salvar página", exact: true })).toBeEnabled();
+    await expect(doLivro(page).getByRole("button", { name: "Desfazer" })).toBeEnabled();
     await page.reload();
     await expect(ficha(page).getByText("Página 120 de 605", { exact: true })).toBeVisible();
     await expect(doLivro(page).getByLabel(PAGINA)).toHaveValue("120");
@@ -166,8 +177,11 @@ test("progresso: a série mostra o último visto, marca o próximo, desfaz, corr
   await test.step("sem progresso, o botão marca o T1 E1", async () => {
     await expect(daSerie(page).getByText("Nenhum episódio marcado")).toBeVisible();
     await esperarGravar(page, () => daSerie(page).getByRole("button", { name: "Marcar T1 E1 como visto" }).click());
+    await conferirSalvo(daSerie(page), "rgb(255, 92, 192)");
     await expect(daSerie(page).getByText("T1 E1", { exact: true })).toBeVisible();
     await expect(daSerie(page).getByText("Próximo: T1 E2")).toBeVisible();
+    await expect(daSerie(page).getByRole("button", { name: "Marcar T1 E2 como visto" })).toBeEnabled();
+    await expect(daSerie(page).getByRole("button", { name: "Desfazer" })).toBeEnabled();
   });
 
   await test.step("corrigir para o T1 E6, e o próximo é o primeiro da temporada 2", async () => {

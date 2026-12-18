@@ -1,0 +1,40 @@
+/* A tecla continua creme. O contorno separa a cor da mídia do fundo claro. */
+.salvando,
+.salvo {
+  background-color: var(--color-creme);
+  color: var(--color-fundo);
+  cursor: progress;
+}
+
+.salvo {
+  cursor: default;
+}
+
+.salvando svg,
+.salvo svg {
+  overflow: visible;
+  fill: var(--cor-da-midia);
+  stroke: currentColor;
+  stroke-width: 8;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .salvando svg {
+    animation: girar 0.4s linear infinite;
+  }
+
+  /* Mesmo com a resposta instantânea, dá para ver a estrela completar um quarto de volta. */
+  .salvo svg {
+    animation: girar 0.32s ease-out;
+  }
+}
+
+@keyframes girar {
+  from {
+    rotate: -90deg;
+  }
+  to {
+    rotate: 0deg;
+  }
+}

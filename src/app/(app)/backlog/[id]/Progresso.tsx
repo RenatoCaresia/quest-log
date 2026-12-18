@@ -24,10 +24,12 @@ import { somarPaginas, textoDaBarra, textoDoAvanco, textoDoEpisodio, textoDoProg
 import { juntarAsMudancas } from "@/lib/progressao/comemoracao";
 import type { MudancaDeXp } from "@/lib/progressao/servidor";
 import { liberarOSom } from "@/lib/som/som";
+import { vibrar } from "@/lib/vibrar";
 import { useXpDaFicha } from "./AvisoDeXp";
 import { Comemoracao } from "./Comemoracao";
 import { PerguntaDeConcluir, rotuloDeConfirmar } from "./Concluir";
 import { EscolherEpisodio } from "./EscolherEpisodio";
+import estilos from "./Progresso.module.css";
 
 /** No app, as Server Actions; nos testes, de mentira. */
 type Acoes = {
@@ -68,6 +70,8 @@ type Gravacao = { novo: ProgressoDoItem | null; acao: () => Promise<RespostaDoPr
 /** O aviso do último registro. Com o progresso de antes, ele tem o Desfazer. */
 type Registro = { aviso: string; antes: ProgressoDoItem | null };
 
+type RetornoDoProgresso = "salvando" | "salvo" | null;
+
 function ProgressoQueAparece({
   item,
   progresso,
@@ -94,9 +98,30 @@ function ProgressoQueAparece({
   const [pagina, setPagina] = useState(progresso.midia === "livro" ? (progresso.pagina?.toString() ?? "") : "");
   const [total, setTotal] = useState(progresso.midia === "livro" ? (progresso.totalDePaginas?.toString() ?? "") : "");
 
+  const [retorno, setRetorno] = useState<RetornoDoProgresso>(null);
+
+  // Só o botão volta ao normal. O aviso do registro e o Desfazer continuam na ficha.
+  useEffect(() => {
+    if (retorno !== "salvo" || gravando) return;
+    const tempo = window.setTimeout(() => setRetorno(null), 2000);
+    return () => window.clearTimeout(tempo);
+  }, [retorno, gravando]);
+
+  function editarPagina(valor: string) {
+    setRetorno(null);
+    setPagina(valor);
+  }
+
+  function editarTotal(valor: string) {
+    setRetorno(null);
+    setTotal(valor);
+  }
+
   /** Grava pela Server Action e guarda o progresso de antes, para o Desfazer. */
   function gravar({ novo, acao, aviso, daCorrecao = false }: Gravacao) {
     const antes = mostrado;
+    vibrar(8);
+    setRetorno("salvando");
     setErro("");
     setPergunta(null);
     // O navegador só libera o som dentro de um toque; a descoberta, se houver, vem com a resposta.
@@ -105,6 +130,8 @@ function ProgressoQueAparece({
       await gravarNaFicha(async () => {
         if (novo) mostrar(novo);
         const resposta = await acao();
+        // Se a pessoa já editou os campos, a confirmação não vale para o novo valor.
+        setRetorno((atual) => (atual === "salvando" && !resposta.erro ? "salvo" : null));
         if (resposta.erro) {
           setErro(resposta.erro);
           return false;
@@ -122,6 +149,7 @@ function ProgressoQueAparece({
     if (gravacao.novo && chegouAoFim(gravacao.novo)) {
       setErro("");
       setRegistro(null);
+      setRetorno(null);
       setPergunta(gravacao);
       return;
     }
@@ -155,6 +183,7 @@ function ProgressoQueAparece({
   }
 
   function desfazer(antes: ProgressoDoItem) {
+    setRetorno(null);
     setErro("");
     iniciar(async () => {
       await gravarNaFicha(async () => {
@@ -232,19 +261,20 @@ function ProgressoQueAparece({
                 {
                   rotulo: "Em que página você está?",
                   valor: pagina,
-                  mudar: setPagina,
+                  mudar: editarPagina,
                   atalhos: {
-                    somar: (soma) => setPagina(somarPaginas(pagina, soma, mostrado.pagina, limite).toString()),
+                    somar: (soma) => editarPagina(somarPaginas(pagina, soma, mostrado.pagina, limite).toString()),
                     noComeco: digitada <= 1,
                     noFim: digitada >= (limite ?? PAGINAS_NO_MAXIMO),
                     // No primeiro registro não há "a última vez".
                     avanco: mostrado.pagina === null ? 0 : avanco,
                   },
                 },
-                ...(mostrarTotal ? [{ rotulo: "Total de páginas", valor: total, mudar: setTotal }] : []),
+                ...(mostrarTotal ? [{ rotulo: "Total de páginas", valor: total, mudar: editarTotal }] : []),
               ]}
               botao={avanco === 0 ? "Salvar página" : `Salvar página ${digitada.toLocaleString("pt-BR")}`}
               principal
+              retorno={retorno}
               gravando={gravando}
               enviar={() => {
                 const novaPagina = Number(pagina);
@@ -301,12 +331,11 @@ function ProgressoQueAparece({
             texto={`${episodiosVistos(mostrado.onde, mostrado.episodios)} de ${totalDeEpisodios(mostrado.episodios)} episódios · ${textoDaBarra(barra)}`}
           />
         )}
-        {muda && proximo !== null && (
-          <button
-            type="button"
-            className="botao botao-principal w-full"
-            disabled={gravando}
-            onClick={() =>
+        {muda && (proximo !== null || retorno) && (
+          <BotaoDeProgresso
+            gravando={gravando}
+            retorno={retorno}
+            aoMarcar={() =>
               registrar({
                 novo: proximo ? { ...mostrado, onde: proximo } : null,
                 acao: () => maisUm(item.id),
@@ -315,7 +344,7 @@ function ProgressoQueAparece({
             }
           >
             {proximo ? `Marcar ${textoDoEpisodio(proximo)} como visto` : "Marcar o próximo episódio como visto"}
-          </button>
+          </BotaoDeProgresso>
         )}
         {muda && !corrigindo && (
           <button type="button" className="botao botao-secundario self-start" onClick={() => setCorrigindo(true)}>
@@ -369,6 +398,43 @@ function Barra({ porcento, nome, texto }: { porcento: number; nome: string; text
         {texto}
       </span>
     </div>
+  );
+}
+
+/** A tecla envia o formulário do livro ou marca o próximo episódio da série. */
+function BotaoDeProgresso({
+  gravando,
+  retorno,
+  aoMarcar,
+  children,
+}: {
+  gravando: boolean;
+  retorno: RetornoDoProgresso;
+  aoMarcar?: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type={aoMarcar ? "button" : "submit"}
+      className={`botao botao-principal w-full ${retorno ? estilos[retorno] : ""}`}
+      disabled={gravando || retorno === "salvo"}
+      aria-busy={retorno === "salvando" || undefined}
+      onClick={aoMarcar}
+    >
+      {retorno ? (
+        <span key={retorno} className="inline-flex items-center gap-2">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 100 100">
+            <path
+              className="origin-center motion-safe:animate-[capa-pulinho_0.3s_ease-out]"
+              d="M50 0Q56.5 43.5 100 50Q56.5 56.5 50 100Q43.5 56.5 0 50Q43.5 43.5 50 0Z"
+            />
+          </svg>
+          <span className="chegou">{retorno === "salvando" ? "Salvando…" : "Salvo"}</span>
+        </span>
+      ) : (
+        children
+      )}
+    </button>
   );
 }
 
@@ -480,6 +546,7 @@ function FormularioDeCampos({
   campos,
   botao,
   principal = false,
+  retorno = null,
   gravando,
   depois,
   enviar,
@@ -487,6 +554,7 @@ function FormularioDeCampos({
   campos: Campo[];
   botao: string;
   principal?: boolean;
+  retorno?: RetornoDoProgresso;
   gravando: boolean;
   depois?: ReactNode;
   enviar: () => Problema | null;
@@ -498,6 +566,7 @@ function FormularioDeCampos({
 
   function aoEnviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
+    if (gravando || retorno === "salvo") return;
     const novo = enviar();
     setProblema(novo);
     if (novo) entradas.current[novo.campo]?.focus();
@@ -571,9 +640,15 @@ function FormularioDeCampos({
             )}
           </div>
         ))}
-        <button type="submit" className={principal ? "botao botao-principal w-full" : "botao botao-secundario"} disabled={gravando}>
-          {botao}
-        </button>
+        {principal ? (
+          <BotaoDeProgresso gravando={gravando} retorno={retorno}>
+            {botao}
+          </BotaoDeProgresso>
+        ) : (
+          <button type="submit" className="botao botao-secundario" disabled={gravando}>
+            {botao}
+          </button>
+        )}
         {depois}
       </div>
       {problema && !campos[problema.campo].atalhos && avisoDoProblema}
