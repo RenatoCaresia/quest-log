@@ -517,6 +517,7 @@ describe("Progresso, a pergunta no fim", () => {
     expect(maisUm).toHaveBeenCalledWith(ID);
     expect(concluir).not.toHaveBeenCalled();
     expect(await daSerie().findByText("T2 E8 marcado como visto.")).toBeInTheDocument();
+    expect(daSerie().getByRole("button", { name: "Salvo" })).toBeInTheDocument();
   });
 
   it("progresso_PausadoNaUltimaPagina_NaoPergunta", () => {
@@ -572,6 +573,35 @@ describe("Progresso, a ficha da série", () => {
     // Assert
     expect(maisUm).toHaveBeenCalledWith(ID);
     expect(daSerie().getByText(esperado)).toBeInTheDocument();
+    expect(daSerie().getByRole("button", { name: "Salvando…" })).toBeDisabled();
+    expect(daSerie().queryByRole("button", { name: "Salvo" })).not.toBeInTheDocument();
+  });
+
+  it("progresso_MarcarEpisodio_ConfirmaSoDepoisDaResposta", async () => {
+    // Arrange
+    desenhar(serie({ temporada: 1, episodio: 3 }), "em_andamento", { progresso: "pendente" });
+    await userEvent.click(daSerie().getByRole("button", { name: "Marcar T1 E4 como visto" }));
+
+    // Act
+    pendentes.splice(0).forEach((terminar) => terminar());
+
+    // Assert
+    const botao = await daSerie().findByRole("button", { name: "Salvo" });
+    expect(botao.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    expect(daSerie().getByRole("button", { name: "Desfazer" })).toBeEnabled();
+  });
+
+  it("progresso_RecusarEpisodio_VoltaAoAnteriorSemConfirmar", async () => {
+    // Arrange
+    desenhar(serie({ temporada: 1, episodio: 3 }), "em_andamento", { progresso: { erro: "Tente de novo." } });
+
+    // Act
+    await userEvent.click(daSerie().getByRole("button", { name: "Marcar T1 E4 como visto" }));
+
+    // Assert
+    expect(await daSerie().findByRole("alert")).toHaveTextContent("Tente de novo.");
+    expect(daSerie().getByRole("button", { name: "Marcar T1 E4 como visto" })).toBeEnabled();
+    expect(daSerie().queryByRole("button", { name: "Salvo" })).not.toBeInTheDocument();
   });
 
   it("progresso_SerieNoUltimoEpisodio_SemMarcarEComOFim", () => {
@@ -645,6 +675,7 @@ describe("Progresso, a ficha da série", () => {
     // Assert
     expect(registrarEpisodio).toHaveBeenCalledWith(ID, temporada, episodio);
     expect(daSerie().getByText(`T${temporada} E${episodio}`)).toBeInTheDocument();
+    expect(daSerie().getByRole("button", { name: "Salvando…" })).toBeDisabled();
   });
 
   it("progresso_CorrigirParaOUltimo_Pergunta", async () => {
