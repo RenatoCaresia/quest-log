@@ -218,13 +218,21 @@ Funcionalidade: Acompanhar o progresso dentro do item
       Dado uma série em "Assistindo", em T1 E3
       Quando toco em "Corrigir episódio"
       Então vejo as temporadas e os episódios da temporada 1, com o 1, o 2 e o 3 marcados como vistos
-      Quando toco no episódio 2 e em "Salvar T1 E2"
-      Então o último visto é "T1 E2"
+      Quando toco no episódio 2
+      Então a grade fecha e o último visto é "T1 E2", sem outro botão para salvar
+      E vejo "Salvo" quando a gravação termina e posso desfazer
 
     Cenário: Ver outra temporada não troca a escolha
       Dado uma série em "Assistindo", em T1 E3
       Quando toco em "Corrigir episódio" e na temporada 2
-      Então vejo os episódios da temporada 2, e o botão continua "Salvar T1 E3"
+      Então vejo os episódios da temporada 2 e o último visto continua "T1 E3"
+      E posso navegar com as setas e cancelar sem gravar
+
+    Cenário: Corrigir para o último episódio da série
+      Dado uma série em "Assistindo", com 8 episódios na última temporada
+      Quando toco no episódio 8 dessa temporada na grade de correção
+      Então o episódio fica salvo e a série continua em "Assistindo"
+      E posso confirmar a conclusão sem gravar o episódio outra vez
 
     Cenário: Corrigir sem os episódios na fonte
       Dado uma série em "Assistindo", sem os episódios no TMDB
