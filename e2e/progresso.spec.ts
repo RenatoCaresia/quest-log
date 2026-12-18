@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { contaComOsItens, corrigirEpisodioPara, esperarGravar, esperarOEfeitoDaFita, esperarOTitulo, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
+import { contaComOsItens, corrigirEpisodioPara, esperarATelaParar, esperarGravar, esperarOEfeitoDaFita, esperarOTitulo, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
 
 // O progresso dentro do item (QL-10, com a ficha da versão B de 08/12/2026):
 // docs/features/ql-10-progresso.feature. A busca é simulada; os números do progresso vêm das
@@ -96,6 +96,7 @@ test("progresso: o livro mostra a página perto do título, desfaz, pergunta na 
     await expect(doLivro(page).getByRole("progressbar", { name: "Páginas lidas" })).toHaveAttribute("aria-valuenow", "19");
     // O trilho encolhia a zero de altura, e o avanço não aparecia (15/12/2026).
     const barra = doLivro(page).getByRole("progressbar", { name: "Páginas lidas" });
+    await esperarATelaParar(page);
     expect((await barra.boundingBox())?.height).toBe(8);
     expect((await barra.locator(".progresso-barra-cheia").boundingBox())?.height).toBeGreaterThanOrEqual(6);
     await semViolacoes(page);
@@ -253,6 +254,7 @@ test("progresso: num celular de 360 px, o episódio se marca num botão de uma l
   await esperarGravar(page, () => mudarStatusPara(page, "Assistindo"));
   const marcar = daSerie(page).getByRole("button", { name: "Marcar T1 E1 como visto" });
   await expect(marcar).toBeVisible();
+  await esperarATelaParar(page);
   const [inteira, capa, caixa, botao] = await Promise.all([
     ficha(page).boundingBox(),
     ficha(page).locator(".pagina-do-item-capa").boundingBox(),

@@ -106,15 +106,16 @@ Cada sprint tem um arquivo em `docs/sprints/` (decidido em 15/12/2026, na retros
 - **Migrations:** cada uma em `supabase/migrations/`, com o teste pgTAP antes, em `supabase/tests/database/`. O banco garante as regras (RLS, permissões por coluna, gatilhos), e não só a tela: uma Server Action é um endpoint público.
 - **Ambientes:** a prévia usa o projeto **quest-log-staging** (`fibqzdsbnmxihfzvqhil`), e a produção usa o outro projeto.
 - **Supabase local sem tabelas:** um Supabase local recém-criado pode subir sem nenhuma migration aplicada, e aí todo teste que cria conta falha. O `npm run e2e:local` já aplica as que faltam. À mão: confira com `npx supabase migration list` e aplique com `npx supabase migration up`, que na CLI v3 vai para o local.
-- **Antes de testar a prévia de um PR com migration:** o Renato aplica no staging, no próprio terminal, **com o branch do PR baixado** (`git fetch` e `git switch <branch>`):
+- **Quem roda os comandos do Supabase é o Claude** (decidido em 18/12/2026), no staging e na produção, sem pedir ao Renato. Antes de cada `db push`, ele lista o que falta e só segue se for exatamente a migration do PR. Se aparecer outra, ou se o comando pedir a senha do banco, ele para e avisa.
+- **Antes de testar a prévia de um PR com migration:** aplicar no staging, **com o branch do PR baixado**:
   ```
   npx supabase link --project-ref fibqzdsbnmxihfzvqhil
   npx supabase migration list --remote
-  npx supabase db push --remote
+  npx supabase db push --remote --yes
   ```
   Na CLI v3, `db push` sem `--remote` vai para o Supabase local.
-- **Antes de juntar um PR com migration:** a mesma coisa na produção, porque a Vercel publica o `main` assim que o PR é juntado. Depois, o terminal volta a ser ligado ao staging.
-- **A senha do banco** é digitada só pelo Renato, no terminal dele.
+- **Antes de juntar um PR com migration:** a mesma coisa na produção, depois de o Renato aprovar a prévia, porque a Vercel publica o `main` assim que o PR é juntado. Depois, o terminal volta a ser ligado ao staging.
+- **A senha do banco**, se algum comando pedir, é digitada só pelo Renato, no terminal dele.
 
 ## Next.js 16 (leia `node_modules/next/dist/docs/` antes de mexer)
 
@@ -200,9 +201,11 @@ Cada sprint tem um arquivo em `docs/sprints/` (decidido em 15/12/2026, na retros
 - **Os ajustes do documento de UX** (17/12/2026), dez itens de uma revisão especialista:
   - **Feitos num PR só:** o coração maior na ficha, as opções de status à vista e com resposta na hora (`docs/backlog/QL-04.md`), o Início numa grade só (`docs/backlog/QL-08.md`), o carregamento padrão em todas as telas e a navegação com um lugar só marcado.
   - **Minha conta (QL-12), primeira fatia:** trocar o e-mail e a senha, baixar os dados e excluir a conta, em `/perfil/conta` (`docs/backlog/QL-12.md`). Uma tabela nova com dado de uma pessoa entra em `meus_dados` e em `minha-conta.test.sql`, que falha até ela entrar.
-  - **Com os cenários aprovados pelo Renato, um PR para cada, nesta ordem:** o nome e o avatar (QL-12), escolher o status ao adicionar (QL-03), a data do status editável (QL-04) e o calendário da nova quest (QL-07).
+  - **O nome e o avatar (QL-12), segunda fatia:** prontos em 18/12/2026. O avatar é um de seis desenhos do app, vale no toque e aparece na barra do computador e no Perfil. Um desenho novo entra em `src/domain/conta/avatar.ts` e numa migration.
+  - **Com os cenários aprovados pelo Renato, um PR para cada, nesta ordem:** escolher o status ao adicionar (QL-03), a data do status editável (QL-04) e o calendário da nova quest (QL-07).
 - **Pendências antigas:**
   - a tarefa Encontrar da revisão integrada, que fecha a rodada da Busca e do Backlog;
   - os três mutantes sobreviventes nas regras, em `nivel.ts`, `metas.ts` e `side-quests.ts`;
   - testar num celular de verdade a barra (S2-02), o menu de compartilhar, a ficha do concluído e o som da comemoração;
-  - se o Supabase local não subir com "postgrest:v17.1: not found", apague `supabase/.temp/rest-version`: o `supabase link` da CLI v3.4 gravou ali uma versão que não existe como imagem. A v3.5 foi instalada em 17/12/2026; falta ver se um `link` novo ainda grava esse arquivo.
+  - se o Supabase local não subir com "postgrest:v17.1: not found", apague `supabase/.temp/rest-version`: o `supabase link` da CLI v3.4 gravou ali uma versão que não existe como imagem. A v3.5 ainda grava (visto em 18/12/2026);
+  - se o Supabase local disser que a porta 54322 não está disponível, o Windows reservou essas portas: reiniciar o computador costuma soltar. Sem reiniciar, copie `supabase/` para uma pasta temporária, troque `5432x` por `5532x` no `config.jsonc` e use `--workdir`, com `NEXT_PUBLIC_SUPABASE_URL` e `MAILPIT_URL` nas portas novas antes do build e dos testes.

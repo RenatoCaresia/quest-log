@@ -122,7 +122,7 @@ export function EsqueletoDoPerfil() {
 export function EsqueletoDaConta() {
   return (
     <Esqueleto className="partes-da-conta">
-      {vezes(4).map((parte) => (
+      {vezes(6).map((parte) => (
         <div key={parte} className="parte-da-conta">
           <Bloco largura={120} altura={20} />
           <div className="cartao-de-numero">
@@ -131,6 +131,15 @@ export function EsqueletoDaConta() {
           </div>
         </div>
       ))}
+    </Esqueleto>
+  );
+}
+
+/** O círculo do avatar, ao lado do título do Perfil. */
+export function EsqueletoDeQuemEntrou() {
+  return (
+    <Esqueleto className="quem-entrou-carregando">
+      <Bloco largura={56} altura={56} className="rounded-full" />
     </Esqueleto>
   );
 }
