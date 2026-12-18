@@ -213,6 +213,19 @@ describe("NovaQuest, criar", () => {
 });
 
 describe("NovaQuest, calendário do prazo", () => {
+  it("NovaQuest_PrimeiroDiaDoMes_NomeAcessivelContemOTextoVisivel", async () => {
+    // Arrange
+    await abrir();
+    const dia = screen.getByRole("button", { name: "1º de janeiro de 2027" });
+
+    // Act
+    const visivel = dia.textContent?.trim();
+
+    // Assert
+    expect(visivel).toBe("1º de jan");
+    expect(dia.getAttribute("aria-label")).toContain(visivel);
+  });
+
   it("NovaQuest_AbrirCalendario_HojeETrintaDiasNaMesmaGrade", async () => {
     // Arrange
     const { usuario } = await abrir();
