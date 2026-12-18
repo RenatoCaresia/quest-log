@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { CreditoDoLivro } from "./CreditoDoLivro";
 import { Icone } from "@/components/Icone";
 import { IconeDaMidia } from "@/components/IconeDaMidia";
 import { nomeDoStatus, type StatusDoItem } from "@/domain/backlog/status";
@@ -69,6 +70,7 @@ export function LinhaDaFita({ resultado, status, aoAdicionar, aoEscolherStatus, 
         </span>
       </span>
       <AcaoDaLinha resultado={resultado} status={status} aoAdicionar={aoAdicionar} aoEscolherStatus={aoEscolherStatus} />
+      <CreditoDoLivro resultado={resultado} />
     </li>
   );
 }
