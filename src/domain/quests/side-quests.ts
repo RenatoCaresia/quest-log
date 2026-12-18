@@ -4,7 +4,7 @@
 // a quest segue o estado atual dos itens. O banco faz a mesma conta, num gatilho
 // (supabase/migrations/…_side_quests.sql), e os dois são testados com os mesmos casos.
 import type { StatusDoItem } from "@/domain/backlog/status";
-import type { Relogio } from "@/domain/backlog/texto-do-status";
+import { diaNoFuso, type Relogio } from "@/domain/datas";
 import { xpDeConcluir } from "@/domain/progressao/xp";
 import type { Midia } from "@/lib/busca/resultado";
 
@@ -62,11 +62,6 @@ const UM_DIA = 86_400_000;
 /** Quantos dias faltam para o último dia de um prazo, sem contar hoje (decidido em 15/12/2026): no último dia, 0. */
 export function diasQueFaltam(relogio: Relogio, ultimoDia: string): number {
   return (Date.parse(ultimoDia) - Date.parse(diaNoFuso(relogio.agora, relogio.fuso))) / UM_DIA;
-}
-
-/** A data de um instante no fuso de quem usa, como "2026-12-10": 23h em São Paulo ainda é hoje. */
-export function diaNoFuso(instante: Date, fuso: string): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: fuso, year: "numeric", month: "2-digit", day: "2-digit" }).format(instante);
 }
 
 /**

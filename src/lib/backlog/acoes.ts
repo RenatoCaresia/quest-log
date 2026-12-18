@@ -3,8 +3,10 @@
 // As Server Actions do backlog, que a tela chama. Cada uma é um endpoint público do app:
 // a sessão vem dos cookies, e o banco recusa o que não for da própria pessoa.
 import { revalidatePath } from "next/cache";
+import { dataVale } from "@/domain/backlog/data-do-status";
 import { notaValida } from "@/domain/backlog/nota";
 import { podeEntrarComo, STATUS, type StatusDoItem } from "@/domain/backlog/status";
+import { diaNoFuso } from "@/domain/datas";
 import { paginaValida, totalValido } from "@/domain/progresso/livro";
 import type { ProgressoDoItem } from "@/domain/progresso/progresso";
 import { episodioValido, maisUmEpisodio } from "@/domain/progresso/serie";
@@ -15,7 +17,8 @@ import { camposParaVoltar, episodiosDaSerie, faltamOsNumeros, numerosQueCabem, p
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import type { RespostaDeAdicionar } from "./adicionar";
 import type { ItemDoBacklog } from "./lista";
-import { adicionar, buscarItem, darNota, desfazerVerDeNovo, marcarFavorito, mudarStatus, registrarProgresso, tirar } from "./servidor";
+import { ERRO_DA_DATA } from "./mudar-data";
+import { adicionar, buscarItem, darNota, desfazerVerDeNovo, marcarFavorito, mudarData, mudarStatus, registrarProgresso, tirar } from "./servidor";
 
 type Cliente = Awaited<ReturnType<typeof criarClienteDoServidor>>;
 
@@ -86,6 +89,18 @@ export async function verDeNovoOItem(idNaFonte: string): Promise<RespostaDeRever
 export async function desfazerVerDeNovoDoItem(idNaFonte: string, dia: string): Promise<{ erro?: string }> {
   const deu = await desfazerVerDeNovo(await criarClienteDoServidor(), idNaFonte, dia);
   if (!deu) return { erro: ERRO_DE_DESFAZER };
+  revalidatePath("/backlog", "layout");
+  return {};
+}
+
+/** Onde o dia começa antes no mundo. Quem sabe o "hoje" de verdade, o do fuso da conta, é o banco. */
+const FUSO_MAIS_ADIANTADO = "Pacific/Kiritimati";
+
+/** "Mudar data" (QL-04): o dia que a pessoa diz para o status de agora, sem mexer no que ele já contou. */
+export async function mudarDataDoItem(idNaFonte: string, data: string): Promise<{ erro?: string }> {
+  if (typeof data !== "string" || !dataVale(data, diaNoFuso(new Date(), FUSO_MAIS_ADIANTADO))) return { erro: ERRO_DA_DATA };
+  const deu = await mudarData(await criarClienteDoServidor(), idNaFonte, data);
+  if (!deu) return { erro: ERRO_DA_DATA };
   revalidatePath("/backlog", "layout");
   return {};
 }

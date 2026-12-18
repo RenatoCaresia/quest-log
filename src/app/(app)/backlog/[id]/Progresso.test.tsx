@@ -370,7 +370,8 @@ describe("Progresso, o Desfazer", () => {
     // Assert: volta a página, o campo e o aviso, que não tem mais o Desfazer
     expect(voltar).toHaveBeenCalledWith(ID, livro(120, 605));
     expect(await regiao().findByText("Desfeito: Página 120 de 605.")).toBeInTheDocument();
-    expect(regiao().getByRole("button", { name: "Salvar página" })).toBeEnabled();
+    // O aviso chega um instante antes de a gravação terminar e o botão voltar.
+    await vi.waitFor(() => expect(regiao().getByRole("button", { name: "Salvar página" })).toBeEnabled());
     expect(regiao().getByLabelText("Em que página você está?")).toHaveValue(120);
     expect(regiao().queryByRole("button", { name: "Desfazer" })).not.toBeInTheDocument();
   });

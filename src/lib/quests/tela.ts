@@ -1,9 +1,8 @@
 // O que a tela de Quests escreve sobre as side quests (QL-07, docs/features/ql-07-quests-e-metas.feature).
 // As regras (o que conta, o estado e a recompensa) estão em src/domain/quests/side-quests.ts.
-import type { Relogio } from "@/domain/backlog/texto-do-status";
+import { dataDoDia, diaNoFuso, type Relogio } from "@/domain/datas";
 import { xpDeConcluir } from "@/domain/progressao/xp";
 import {
-  diaNoFuso,
   diasQueFaltam,
   QUESTS_ATIVAS_NO_MAXIMO,
   recompensaDaNovaQuest,
@@ -177,19 +176,6 @@ export function textoDaQuestCompletada(titulo: string): string {
 /** Para onde vai o "Ver em Quests" do aviso: com uma quest completada, o histórico abre; a meta já está à vista. */
 export function ondeVerOQueCompletou(textos: readonly string[]): string {
   return textos.some((texto) => texto.startsWith(textoDaQuestCompletada(""))) ? `/quests#${ID_DO_HISTORICO}` : "/quests";
-}
-
-/** "8 de janeiro", de um dia como "2027-01-08", com o ano só quando não é o de agora; "1º de" no dia 1. */
-export function dataDoDia(dia: string, relogio: Relogio): string {
-  const anoDeAgora = diaNoFuso(relogio.agora, relogio.fuso).slice(0, 4);
-  return new Intl.DateTimeFormat("pt-BR", {
-    timeZone: "UTC",
-    day: "numeric",
-    month: "long",
-    ...(dia.slice(0, 4) === anoDeAgora ? {} : { year: "numeric" }),
-  })
-    .format(new Date(`${dia}T12:00:00Z`))
-    .replace(/^1 de/, "1º de");
 }
 
 /**

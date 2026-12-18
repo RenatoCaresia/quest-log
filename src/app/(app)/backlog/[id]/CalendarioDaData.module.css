@@ -1,0 +1,38 @@
+/* O mês e o ano dividem a linha, também num celular de 360 px; abaixo disso, o ano desce. */
+.navegacao {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-bottom: var(--espaco-2);
+}
+
+.navegacao > div {
+  gap: 0;
+}
+
+.navegacao h3 {
+  min-width: 76px;
+  text-align: center;
+}
+
+.ano {
+  width: 56px;
+  height: 44px;
+  border: 1px solid var(--color-texto-2);
+  border-radius: 8px;
+  background: var(--color-superficie);
+  color: var(--color-creme);
+  /* Com menos de 16px, o Safari do iPhone aproxima a tela ao tocar no campo. */
+  font-size: max(16px, var(--text-item));
+  font-weight: 700;
+  text-align: center;
+}
+
+.ano:focus-visible {
+  outline: 3px solid var(--color-jogo);
+  outline-offset: 2px;
+}
+
+.vazio {
+  height: 44px;
+}

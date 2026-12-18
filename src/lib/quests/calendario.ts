@@ -1,5 +1,5 @@
-import type { Relogio } from "@/domain/backlog/texto-do-status";
-import { diaNoFuso, diasQueFaltam, PRAZO_DA_QUEST, ultimoDiaDeUmaNovaQuest } from "@/domain/quests/side-quests";
+import { diaNoFuso, type Relogio } from "@/domain/datas";
+import { diasQueFaltam, PRAZO_DA_QUEST, ultimoDiaDeUmaNovaQuest } from "@/domain/quests/side-quests";
 
 type Dia = { data: string; numero: number; prazo: number | null };
 type Mes = { titulo: string; dias: Dia[] };

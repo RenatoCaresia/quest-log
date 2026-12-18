@@ -9,7 +9,7 @@ import { ConcluirEAvaliar } from "./Concluir";
 import { LinhaDoStatus } from "./LinhaDoStatus";
 import { MudarStatus } from "./MudarStatus";
 
-vi.mock("@/lib/backlog/acoes", () => ({ darNotaAoItem: vi.fn(), mudarStatusDoItem: vi.fn(), verDeNovoOItem: vi.fn(), desfazerVerDeNovoDoItem: vi.fn() }));
+vi.mock("@/lib/backlog/acoes", () => ({ darNotaAoItem: vi.fn(), mudarStatusDoItem: vi.fn(), mudarDataDoItem: vi.fn(), verDeNovoOItem: vi.fn(), desfazerVerDeNovoDoItem: vi.fn() }));
 vi.mock("./CompartilharNosStories", () => ({ CompartilharNosStories: () => null }));
 
 /** O MudarStatus de Duna, um livro, com o XP da página em volta. */
@@ -112,7 +112,7 @@ describe("MudarStatus", () => {
     // Arrange: o servidor ainda não respondeu
     const servidor = Promise.withResolvers<RespostaDaMudanca>();
     const mudar = vi.fn(() => servidor.promise);
-    const item = { id: "ol-OL893415W", status: "quero" as const, midia: "livro" as const, nota: null, statusDesde: "2026-12-05T13:00:00+00:00" };
+    const item = { id: "ol-OL893415W", status: "quero" as const, midia: "livro" as const, nota: null, statusDesde: "2026-12-05T13:00:00+00:00", dataDoStatus: null };
     render(
       <AvisoDeXpDaPagina>
         <LinhaDoStatus item={item} />
@@ -325,7 +325,7 @@ describe("MudarStatus, enquanto outro botão da ficha conclui", () => {
     const servidor = Promise.withResolvers<RespostaDaMudanca>();
     const concluir = vi.fn(() => servidor.promise);
     const mudar = vi.fn();
-    const item = { id: "igdb-113112", titulo: "Hades", status: "em_andamento" as const, midia: "jogo" as const, nota: null, statusDesde: "2026-12-05T13:00:00+00:00" };
+    const item = { id: "igdb-113112", titulo: "Hades", status: "em_andamento" as const, midia: "jogo" as const, nota: null, statusDesde: "2026-12-05T13:00:00+00:00", dataDoStatus: null };
     render(
       <AvisoDeXpDaPagina>
         <LinhaDoStatus item={item} />

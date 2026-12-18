@@ -203,7 +203,10 @@ Cada sprint tem um arquivo em `docs/sprints/` (decidido em 15/12/2026, na retros
   - **Minha conta (QL-12), primeira fatia:** trocar o e-mail e a senha, baixar os dados e excluir a conta, em `/perfil/conta` (`docs/backlog/QL-12.md`). Uma tabela nova com dado de uma pessoa entra em `meus_dados` e em `minha-conta.test.sql`, que falha até ela entrar.
   - **O nome e o avatar (QL-12), segunda fatia:** prontos em 18/12/2026. O avatar é um de seis desenhos do app, vale no toque e aparece na barra do computador e no Perfil. Um desenho novo entra em `src/domain/conta/avatar.ts` e numa migration.
   - **Escolher o status ao adicionar (QL-03):** pronto em 18/12/2026. A seta ao lado do "Adicionar" e do selo, em todo lugar que adiciona, pelo mesmo `EscolherStatus`. Um concluído simples mostra o XP no aviso, e a comemoração abre por cima da Busca quando há mais alguma coisa. As decisões em `docs/backlog/QL-03.md`.
-  - **Com os cenários aprovados pelo Renato, um PR para cada:** a data do status editável (QL-04) e o calendário da nova quest (QL-07).
+  - **O calendário da nova quest (QL-07):** pronto em 18/12/2026 (#194), com o número de dias como atalho.
+  - **A data do status (QL-04):** pronta em 18/12/2026. "Mudar data" ao lado da linha, na ficha. São duas datas: `status_desde`, o registro, que só o banco grava e de onde sai tudo o que conta, e `data_do_status`, o dia que a pessoa disse, para a ficha, o card e o "Concluídos em". Uma tela nova que mostre a data usa `diaDoStatus`. As decisões em `docs/backlog/QL-04.md`.
+  - **Com isso, os dez itens do documento estão feitos.**
+- **As datas na tela** saem todas de `src/domain/datas.ts` (`diaNoFuso`, `dataDoDia` e `dataNoFuso`).
 - **Pendências antigas:**
   - a tarefa Encontrar da revisão integrada, que fecha a rodada da Busca e do Backlog;
   - os três mutantes sobreviventes nas regras, em `nivel.ts`, `metas.ts` e `side-quests.ts`;

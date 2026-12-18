@@ -1,7 +1,7 @@
 // Os números do Perfil no banco (QL-08). Só roda no servidor, com a sessão dos cookies: o banco
 // mostra a cada pessoa só os próprios itens, eventos de XP e progresso. As contas são as regras
 // de src/domain/perfil/numeros.ts.
-import type { Relogio } from "@/domain/backlog/texto-do-status";
+import type { Relogio } from "@/domain/datas";
 import {
   anosDaConta,
   numerosDoPerfil,

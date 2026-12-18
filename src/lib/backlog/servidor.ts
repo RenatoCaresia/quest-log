@@ -206,6 +206,18 @@ export async function desfazerVerDeNovo(supabase: Cliente, idNaFonte: string, di
   return !error;
 }
 
+/**
+ * Grava o dia que a pessoa disse para o status de agora (QL-04). Não passa por `mudar_item`: a data
+ * não dá nem tira XP. O banco confere o status, o primeiro dia e que não é depois de hoje no fuso da
+ * conta. Devolve se deu certo.
+ */
+export async function mudarData(supabase: Cliente, idNaFonte: string, data: string): Promise<boolean> {
+  const mudado = await supabase.from(TABELA).update({ data_do_status: data }).eq("id_na_fonte", idNaFonte).select("id_na_fonte");
+  if (mudado.error) console.error("[Backlog] não deu para mudar a data do status", { codigo: mudado.error.code });
+  // Sem erro e sem linha: o item não é de quem pediu (o RLS não deixa nem achar).
+  return !mudado.error && (mudado.data ?? []).length === 1;
+}
+
 /** Marca ou desmarca o favorito (QL-04), em qualquer status. */
 export async function marcarFavorito(supabase: Cliente, idNaFonte: string, favorito: boolean): Promise<boolean> {
   const { data, error } = await supabase.from(TABELA).update({ favorito }).eq("id_na_fonte", idNaFonte).select("id_na_fonte");
