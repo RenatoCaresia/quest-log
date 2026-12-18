@@ -88,13 +88,13 @@ export function TelaDeBusca({
   const { estado, resposta, digitar, confirmar, tentarDeNovo } = useBusca({ termoInicial, pedir });
   // Com o campo vazio ou com 1 letra, o "Em alta" toma o lugar dos resultados (QL-11).
   const emAlta = useEmAlta(estado.fase === "curta", pedirEmAlta);
-  const backlog = useBacklogDaBusca(acoes);
   const idDaDica = useId();
   const campo = useRef<HTMLInputElement>(null);
   // Quem busca é o campo da barra do app, que fica no topo durante a busca. No primeiro
   // acesso, que não tem a barra, a tela continua com o campo dela.
   const contexto = useBuscaDoApp();
   const buscaDoApp = dentroDeOutraTela ? null : contexto;
+  const backlog = useBacklogDaBusca(acoes, buscaDoApp?.atualizarONivel);
   const noComputador = useNoComputador() && buscaDoApp !== null;
   const termoDaBarra = buscaDoApp?.termo ?? "";
   const ultimoTermoDaBarra = useRef("");

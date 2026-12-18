@@ -30,8 +30,8 @@ type Props = {
  * A região de status existe sempre, para o leitor de tela anunciar cada aviso novo.
  */
 export function AvisoDoBacklog({ aviso, aoDesfazer, aoTentarDeNovo, fichaDe, aoAbrirFicha, aoFechar, aoSegurar, aoSoltar, naBarra = false }: Props) {
-  // Por cima da página do celular, o texto fica numa linha e os botões na de baixo.
-  const texto = naBarra ? "flex-1" : "flex-1 max-md:basis-[calc(100%-40px)]";
+  // No celular, o texto fica numa linha e os botões na de baixo.
+  const texto = "flex-1 max-md:basis-[calc(100%-40px)]";
   return (
     <div
       role="status"

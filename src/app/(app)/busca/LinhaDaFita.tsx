@@ -5,7 +5,7 @@ import { IconeDaMidia } from "@/components/IconeDaMidia";
 import { nomeDoStatus, type StatusDoItem } from "@/domain/backlog/status";
 import { esperarGravarAntesDeIr } from "@/lib/backlog/gravacoes";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
-import { nomeDaMidia, notaNaCapa, rotuloDoAdicionar, rotuloDoSelo, seloDoBacklog } from "@/lib/busca/tela";
+import { nomeDaMidia, notaNaCapa, rotuloDoAdicionar, rotuloDoSelo } from "@/lib/busca/tela";
 import { EscolherStatus, type AoEscolherStatus } from "./EscolherStatus";
 import { INFO_DAS_MIDIAS } from "./midias";
 
@@ -58,7 +58,11 @@ export function LinhaDaFita({ resultado, status, aoAdicionar, aoEscolherStatus, 
           <span className="sr-only">{nomeDaMidia(resultado.midia)}</span>
           <Etiqueta autoria={resultado.autoria} ano={resultado.ano} />
           {status ? (
-            <span className="linha-da-fita-selo">{seloDoBacklog(status, resultado.midia)}</span>
+            // No celular, o ✓ do botão já diz que está no backlog: sobra lugar para o status inteiro.
+            <span className="linha-da-fita-selo">
+              <span className="max-md:sr-only">No backlog · </span>
+              {nomeDoStatus(status, resultado.midia)}
+            </span>
           ) : (
             <NotaDaLinha nota={resultado.nota} />
           )}

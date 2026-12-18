@@ -4721,7 +4721,7 @@ body {
 
   /* No celular, os botões ficam embaixo do texto: lado a lado, ele quebrava em quatro linhas. */
   @media (width < 48rem) {
-    .aviso-do-backlog-lugar:not(.aviso-do-backlog-na-barra) .aviso-do-backlog {
+    .aviso-do-backlog {
       padding-block: var(--espaco-3) var(--espaco-1);
       row-gap: 0;
     }
@@ -4817,6 +4817,31 @@ body {
   .acao-com-seta-na-fileira {
     width: 100%;
     margin-top: auto;
+  }
+
+  /* No card estreito, o texto cabe ao lado da seta: "ABANDONADO" é o maior. */
+  .acao-com-seta-na-fileira .linha-acao {
+    width: auto;
+    min-width: 0;
+    flex: 1;
+    gap: var(--espaco-1);
+    padding: 0;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  @media (width < 48rem) {
+    .acao-com-seta-na-fileira .linha-acao:has(+ .seta-da-linha) svg {
+      display: none;
+    }
+
+    .resultado-da-busca .resultado-da-busca-adicionar:has(+ .seta-do-status) {
+      margin-right: -1px;
+    }
+
+    .resultado-da-busca-seta-do-status {
+      margin-right: var(--espaco-2);
+    }
   }
 
   .acao-com-seta .linha-acao:has(+ .seta-da-linha) {

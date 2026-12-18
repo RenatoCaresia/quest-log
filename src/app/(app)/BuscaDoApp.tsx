@@ -26,6 +26,8 @@ type Busca = {
   verASaida: () => SaidaDaLista | null;
   /** De onde a pessoa saiu, uma vez só: depois disso, a volta já aconteceu. */
   voltarALista: () => SaidaDaLista | null;
+  /** Adicionar ou trocar deu XP: o nível da barra do computador é pedido de novo (QL-03). */
+  atualizarONivel: () => void;
 };
 
 const ContextoDaBusca = createContext<Busca | null>(null);
@@ -98,6 +100,7 @@ export function BuscaDoApp({ children }: { children: ReactNode }) {
         saida.current = null;
         return daqui;
       },
+      atualizarONivel: () => router.refresh(),
     }),
     [termo, digitar, confirmacoes, verASaida, router],
   );
