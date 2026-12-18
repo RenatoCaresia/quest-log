@@ -3,12 +3,12 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   concluirPelaFicha,
   contaComOsItens,
-  esperarATelaParar,
   esperarGravar,
   esperarOEfeitoDaFita,
   esperarOTitulo,
   mudarStatusPara,
   type ItemDaBuscaFalsa,
+  medir,
 } from "./apoio/backlog";
 
 // As side quests (QL-07): docs/features/ql-07-quests-e-metas.feature. A busca é simulada; as
@@ -87,10 +87,9 @@ test("completar a primeira quest dá a recompensa, no aviso e na tela de Quests"
     await expect(fim).toHaveAccessibleName(/fim do prazo, 2 dias$/);
     await campo.fill("90");
     await expect(fim).toHaveAccessibleName(/fim do prazo, 90 dias$/);
-    await esperarATelaParar(page);
-    const tamanho = await fim.boundingBox();
-    expect(tamanho?.height).toBeGreaterThanOrEqual(44);
-    expect(tamanho?.width).toBeGreaterThanOrEqual(44);
+    const tamanho = await medir(fim);
+    expect(tamanho.height).toBeGreaterThanOrEqual(44);
+    expect(tamanho.width).toBeGreaterThanOrEqual(44);
     expect(await caixa.evaluate((elemento) => elemento.scrollWidth <= elemento.clientWidth)).toBe(true);
     await campo.fill("7");
     await expect(fim).toHaveAccessibleName(/fim do prazo, 7 dias$/);
