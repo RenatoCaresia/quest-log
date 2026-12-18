@@ -2,33 +2,28 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Bloco } from "@/components/Esqueleto";
 import { calcularNivel } from "@/domain/progressao/nivel";
+import { apresentacaoDeQuemEntrou } from "@/lib/conta/servidor";
 import { xpTotal } from "@/lib/progressao/servidor";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
+import { AvatarDaConta } from "./AvatarDaConta";
 
 const foco = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-jogo";
 
-/** Nível, XP e a inicial de quem entrou, levando ao Perfil. Lê a sessão, por isso chega depois. */
+/** Nível, XP e o avatar de quem entrou (QL-12), levando ao Perfil. Lê a sessão, por isso chega depois. */
 export async function ChipDoPerfil() {
   // Só na hora do pedido: a leitura da sessão usa o relógio, e o Next não deixa isso
   // acontecer enquanto pré-renderiza (nem no pré-carregamento dos links).
   await connection();
   const supabase = await criarClienteDoServidor();
-  const { data } = await supabase.auth.getClaims();
-  const email = typeof data?.claims.email === "string" ? data.claims.email : "";
-
   // O XP é a soma do que concluir e avaliar deram (QL-05). Se o banco não respondeu, o chip
   // leva ao Perfil sem os números, em vez de mostrar um XP que não é o da pessoa.
-  const xp = await xpTotal(supabase);
-  const inicial = (
-    <span aria-hidden="true" className="flex size-10 items-center justify-center rounded-full border-2 border-borda-forte bg-superficie-2 text-item font-bold">
-      {email.charAt(0).toUpperCase() || "?"}
-    </span>
-  );
+  const [xp, { avatar, inicial }] = await Promise.all([xpTotal(supabase), apresentacaoDeQuemEntrou()]);
+  const quemEntrou = <AvatarDaConta avatar={avatar} inicial={inicial} />;
   if (xp === null) {
     return (
       <Link href="/perfil" className={`flex h-12 items-center gap-3 rounded-[10px] text-creme no-underline ${foco}`}>
         <span className="sr-only">Seu perfil</span>
-        {inicial}
+        {quemEntrou}
       </Link>
     );
   }
@@ -38,7 +33,7 @@ export async function ChipDoPerfil() {
   return (
     // O nome do link vem do próprio texto, e não de um aria-label: quem usa comando de voz
     // fala o que vê ("nível"), então o texto visível precisa estar no nome (WCAG 2.5.3).
-    // Fica "Seu perfil: Nível 1, 0 XP"; o número no quadrado e a inicial são só visuais.
+    // Fica "Seu perfil: Nível 1, 0 XP"; o número no quadrado e o avatar são só visuais.
     <Link
       href="/perfil"
       className={`flex h-12 items-center gap-3 rounded-[10px] text-creme no-underline ${foco}`}
@@ -53,7 +48,7 @@ export async function ChipDoPerfil() {
       <span aria-hidden="true" className="mb-2 flex size-10 items-center justify-center rounded-[10px] border-2 border-creme bg-superficie text-corpo font-bold shadow-[0_2px_0_var(--color-filme),0_4px_0_var(--color-serie),0_6px_0_var(--color-jogo),0_8px_0_var(--color-livro)]">
         {nivel}
       </span>
-      {inicial}
+      {quemEntrou}
     </Link>
   );
 }

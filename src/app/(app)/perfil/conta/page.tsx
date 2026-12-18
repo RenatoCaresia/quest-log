@@ -6,13 +6,16 @@ import { AvisoNeutro } from "@/app/(conta)/avisos";
 import { oQueSePerde } from "@/domain/conta/exclusao";
 import { TAMANHO_MINIMO_DA_SENHA } from "@/domain/conta/senha";
 import { sessaoEncerrada } from "@/lib/conta/sessao-encerrada";
+import { apresentacaoDeQuemEntrou } from "@/lib/conta/servidor";
 import { descobertasDeQuemEntrou } from "@/lib/conquistas/servidor";
 import { xpTotal } from "@/lib/progressao/servidor";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { EsqueletoDaConta } from "../../esqueletos";
 import { BaixarMeusDados } from "./BaixarMeusDados";
+import { EscolherAvatar } from "./EscolherAvatar";
 import { ExcluirConta } from "./ExcluirConta";
 import { Parte } from "./Parte";
+import { SalvarNome } from "./SalvarNome";
 import { TrocarEmail } from "./TrocarEmail";
 import { TrocarSenha } from "./TrocarSenha";
 
@@ -21,7 +24,7 @@ export const metadata: Metadata = { title: "Minha conta · Quest Log" };
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 /**
- * Minha conta (QL-12): o e-mail, a senha, a cópia dos dados e, por último, excluir. Critérios em
+ * Minha conta (QL-12): o nome, o avatar, o e-mail, a senha, a cópia dos dados e, por último, excluir. Critérios em
  * docs/features/ql-12-minha-conta.feature.
  */
 export default function PaginaDaConta({ searchParams }: Props) {
@@ -42,11 +45,12 @@ async function ContaDeQuemEntrou({ searchParams }: Props) {
   await connection();
   const { email: veioDoLink } = await searchParams;
   const supabase = await criarClienteDoServidor();
-  const [quem, titulos, xp, descobertas] = await Promise.all([
+  const [quem, titulos, xp, descobertas, apresentacao] = await Promise.all([
     supabase.auth.getUser(),
     supabase.from("itens_do_backlog").select("id", { count: "exact", head: true }),
     xpTotal(supabase),
     descobertasDeQuemEntrou(supabase),
+    apresentacaoDeQuemEntrou(),
   ]);
   // A conta acabou de ser excluída, ou a sessão acabou em outro aparelho: a tela de entrar já vem.
   if (sessaoEncerrada(quem)) return <EsqueletoDaConta />;
@@ -63,6 +67,12 @@ async function ContaDeQuemEntrou({ searchParams }: Props) {
     <div className="chegou flex flex-col gap-6">
       <AvisoDoLink veioDoLink={veioDoLink} email={email} />
       <div className="partes-da-conta">
+        <Parte titulo="Nome">
+          <SalvarNome nome={apresentacao.nome} />
+        </Parte>
+        <Parte titulo="Avatar">
+          <EscolherAvatar avatar={apresentacao.avatar} inicial={apresentacao.inicial} />
+        </Parte>
         <Parte titulo="E-mail">
           <p className="m-0 text-subtitulo font-bold [overflow-wrap:anywhere]">{email}</p>
           <TrocarEmail email={email} esperando={emailNovo || null} />

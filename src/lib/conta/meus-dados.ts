@@ -7,7 +7,7 @@ type Linha = Record<string, unknown>;
 
 /** O que a função meus_dados devolve: uma lista por tabela. */
 export type DadosDoBanco = {
-  conta: { fuso: string | null };
+  conta: { nome: string | null; avatar: string | null; fuso: string | null };
   titulos: Linha[];
   sessoes: Linha[];
   temporadas_terminadas: Linha[];
@@ -56,7 +56,7 @@ export function montarMeusDados(dono: Dono, banco: DadosDoBanco, { agora }: Relo
   return {
     app: "Quest Log",
     gerado_em: agora.toISOString(),
-    conta: semVazios({ email: dono.email, criada_em: dono.criadaEm, fuso: banco.conta.fuso }),
+    conta: semVazios({ email: dono.email, criada_em: dono.criadaEm, ...banco.conta }),
     xp_total: xpTotal,
     nivel: calcularNivel(xpTotal),
     // Uma parte vazia sai do arquivo: quem não descobriu nenhuma conquista não fica sabendo delas por aqui.

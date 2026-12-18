@@ -2842,6 +2842,125 @@ body {
     }
   }
 
+  /* Quem entrou (QL-12): o desenho escolhido ou a inicial, na barra e no Perfil. */
+  .avatar-da-conta {
+    display: flex;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--color-borda-forte);
+    border-radius: 50%;
+    background-color: var(--color-superficie-2);
+    font-size: var(--text-item);
+    font-weight: 700;
+  }
+
+  .avatar-da-conta[data-grande] {
+    width: 56px;
+    height: 56px;
+    font-size: var(--text-subtitulo);
+  }
+
+  .desenho-do-avatar {
+    flex: none;
+  }
+
+  .desenho-claquete { color: var(--color-filme); }
+  .desenho-televisao { color: var(--color-serie); }
+  .desenho-controle { color: var(--color-jogo); }
+  .desenho-livro { color: var(--color-livro); }
+  .desenho-coracao { color: var(--color-ametista); }
+  .desenho-estrela { color: var(--color-estrela); }
+
+  /* O avatar à esquerda, com o título e o nome ao lado. O lugar dos dois já fica guardado. */
+  .quem-entrou {
+    display: grid;
+    min-height: 64px;
+    grid-template-columns: 56px minmax(0, 1fr);
+    align-content: center;
+    column-gap: var(--espaco-4);
+  }
+
+  .quem-entrou > h1 {
+    grid-column: 2;
+    align-self: center;
+  }
+
+  /* Sem nome embaixo, o título fica no meio do círculo. */
+  .quem-entrou:not(:has(.quem-entrou-nome)) > h1 {
+    grid-row: 1 / span 2;
+  }
+
+  .quem-entrou > .avatar-da-conta,
+  .quem-entrou > .quem-entrou-carregando {
+    grid-row: 1 / span 2;
+    grid-column: 1;
+    align-self: center;
+  }
+
+  .quem-entrou-nome {
+    margin: 0;
+    color: var(--color-texto-2);
+    font-size: var(--text-subtitulo);
+    grid-column: 2;
+    overflow-wrap: anywhere;
+  }
+
+  /* A escolha do avatar: cada desenho é um rádio, com o alvo do tamanho do círculo. */
+  .escolher-avatar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-3);
+  }
+
+  .opcao-de-avatar {
+    position: relative;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .opcao-de-avatar input {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+    inset: 0;
+    opacity: 0;
+  }
+
+  .opcao-de-avatar .avatar-da-conta {
+    width: 48px;
+    height: 48px;
+  }
+
+  .opcao-de-avatar:hover .avatar-da-conta,
+  .opcao-de-avatar:has(input:checked) .avatar-da-conta {
+    border-color: var(--color-creme);
+  }
+
+  .opcao-de-avatar:has(input:focus-visible) {
+    outline: 3px solid var(--color-jogo);
+    outline-offset: 2px;
+  }
+
+  /* O escolhido tem a marca, e não só a borda: a cor nunca vai sozinha. */
+  .marca-do-avatar {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    display: flex;
+    width: 20px;
+    height: 20px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: var(--color-creme);
+    color: var(--color-fundo);
+  }
+
   /* O botão que ainda não pode ser tocado, porque falta a palavra de confirmar: apagado e sem o eco. */
   .botao-principal[data-desligado] {
     border-color: var(--color-borda-forte);
