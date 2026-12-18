@@ -83,7 +83,7 @@ test("busca: no celular, a lista compacta, os filtros e o aviso", async ({ page 
 
   await test.step("digitar duna busca uma vez só e mostra as linhas", async () => {
     await page.getByRole("searchbox", { name: "Filme, série, jogo ou livro" }).pressSequentially("duna", { delay: 60 });
-    await expect(lista.getByRole("button", { name: /^Adicionar/ })).toHaveCount(4);
+    await expect(lista.getByRole("button", { name: /^Adicionar .* ao backlog$/ })).toHaveCount(4);
     expect(termos).toEqual(["duna"]);
     await expect(page.getByRole("status").filter({ hasText: "4 fitas encontradas" })).toBeAttached();
   });
@@ -95,7 +95,7 @@ test("busca: no celular, a lista compacta, os filtros e o aviso", async ({ page 
 
   await test.step("o filtro de livros mostra só os livros", async () => {
     await page.getByRole("button", { name: "Livros: 2 resultados" }).click();
-    await expect(lista.getByRole("button", { name: /^Adicionar/ })).toHaveCount(2);
+    await expect(lista.getByRole("button", { name: /^Adicionar .* ao backlog$/ })).toHaveCount(2);
   });
 
   await test.step("sem problemas de acessibilidade", async () => {
@@ -112,7 +112,7 @@ test("busca: no celular, a lista compacta, os filtros e o aviso", async ({ page 
 
   await test.step("pelo menos 6 resultados na tela, sem rolar", async () => {
     await page.getByRole("searchbox", { name: "Filme, série, jogo ou livro" }).fill("filmes");
-    await expect(lista.getByRole("button", { name: /^Adicionar Filme/ })).toHaveCount(14);
+    await expect(lista.getByRole("button", { name: /^Adicionar Filme .* ao backlog$/ })).toHaveCount(14);
     await esperarAsCapasEntrarem(page);
     // Conta as linhas inteiras acima da barra de fitas, que fica por cima do fim da página.
     // (O papel acha só a barra visível: a estante do computador também se chama "Principal".)
@@ -167,8 +167,8 @@ test("busca: no computador, a página com a prévia, do campo à ficha e de volt
   await test.step("as setas andam pela lista e levam a prévia, e o Tab vai para ela", async () => {
     for (let vez = 0; vez < 8; vez++) await page.keyboard.press("ArrowDown");
     await expect(oitavo).toBeFocused();
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Tab");
+    // A linha tem o "Adicionar" e a seta de escolher o status antes da prévia.
+    for (let vez = 0; vez < 3; vez++) await page.keyboard.press("Tab");
     await expect(previa.getByRole("button", { name: "Adicionar ao backlog" })).toBeFocused();
     await expect(previa.getByRole("heading", { name: "Filme 8" })).toBeVisible();
   });

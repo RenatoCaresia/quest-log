@@ -143,8 +143,10 @@ test("em alta: no computador, o campo vazio da barra leva à Busca", async ({ pa
     // Numa janela estreita de computador, os 5 títulos não cabem lado a lado.
     await page.setViewportSize({ width: 800, height: 800 });
     const filmes = page.getByRole("list", { name: "Filmes em alta" });
-    const botoes = filmes.getByRole("button", { name: /^Adicionar/ });
+    const botoes = filmes.getByRole("button", { name: /^Adicionar .* ao backlog$/ });
     await botoes.nth(3).focus();
+    // O primeiro Tab vai para a seta de escolher o status, no mesmo card.
+    await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     await expect(botoes.nth(4)).toBeFocused();
     await expect.poll(() => filmes.evaluate((lista) => lista.scrollLeft)).toBeGreaterThan(0);
