@@ -15,7 +15,7 @@ vi.mock("next/navigation", () => ({
   usePathname: () => navegacao.caminho,
   useRouter: () => ({ push: navegacao.push }),
 }));
-vi.mock("@/lib/backlog/acoes", () => ({ adicionarAoBacklog: vi.fn(), tirarDoBacklog: vi.fn() }));
+vi.mock("@/lib/backlog/acoes", () => ({ adicionarAoBacklog: vi.fn(), mudarStatusPelaBusca: vi.fn(), tirarDoBacklog: vi.fn() }));
 vi.mock("next/link", () => ({
   // O jsdom não troca de página: o clique chega ao onClick do Link, e a navegação para aí.
   default: ({ href, children, onClick, prefetch, ...resto }: ComponentProps<"a"> & { href: string; prefetch?: boolean }) => (
@@ -40,6 +40,7 @@ const ADICIONAR_O_FILME = "Adicionar Duna (filme) ao backlog";
 async function buscar(pedir = vi.fn<PedirBusca>().mockResolvedValue(COM_O_LIVRO)) {
   const acoes: AcoesDoBacklog = {
     adicionar: vi.fn<AcoesDoBacklog["adicionar"]>().mockResolvedValue({ resultado: "adicionado" }),
+    mudar: vi.fn<AcoesDoBacklog["mudar"]>().mockResolvedValue({}),
     tirar: vi.fn<AcoesDoBacklog["tirar"]>().mockResolvedValue(true),
   };
   // Sem matchMedia, o jsdom tem a largura do celular.
@@ -79,7 +80,10 @@ describe("ResultadosNoCelular", () => {
     // Assert
     expect(within(livro).getByRole("link", { name: LIVRO })).toHaveAttribute("href", "/backlog/ol-OL893415W?de=busca");
     expect(within(filme).queryByRole("link")).toBeNull();
-    expect(within(filme).getAllByRole("button").map((botao) => botao.getAttribute("aria-label"))).toEqual([ADICIONAR_O_FILME]);
+    expect(within(filme).getAllByRole("button").map((botao) => botao.getAttribute("aria-label"))).toEqual([
+      ADICIONAR_O_FILME,
+      "Adicionar Duna (filme) com outro status",
+    ]);
     expect(within(filme).getByText("Filme")).toBeInTheDocument();
   });
 

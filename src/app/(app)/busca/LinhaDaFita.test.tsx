@@ -23,7 +23,7 @@ describe("LinhaDaFita, a etiqueta", () => {
     // Act
     render(
       <ul>
-        <LinhaDaFita resultado={fita} status={null} aoAdicionar={() => {}} posicao={0} />
+        <LinhaDaFita resultado={fita} status={null} aoAdicionar={() => {}} aoEscolherStatus={() => {}} posicao={0} />
       </ul>,
     );
 
