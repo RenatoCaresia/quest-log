@@ -60,11 +60,14 @@ type Opcoes = {
   gravacoes?: typeof gravacoesDoBacklog;
 };
 
-export function criarBacklogDaBusca({ acoes, aoMudar, agendar = agendarDeVerdade, gravacoes = gravacoesDoBacklog }: Opcoes) {
+export function criarBacklogDaBusca({ acoes, aoMudar, aoMudarOXp, agendar = agendarDeVerdade, gravacoes = gravacoesDoBacklog }: Opcoes) {
   let estado = NADA_MUDOU;
   let cancelarRelogio = () => {};
   // A última gravação de cada item: a seguinte espera ela terminar.
   const gravando = new Map<string, Promise<unknown>>();
+
+  // Os que deram XP nesta tela: tirar um deles muda o nível de novo.
+  const deramXp = new Set<string>();
 
   function mudar(novo: Partial<EstadoDoBacklog>) {
     estado = { ...estado, ...novo };
@@ -93,8 +96,11 @@ export function criarBacklogDaBusca({ acoes, aoMudar, agendar = agendarDeVerdade
 
   /** O XP que chegou: no próprio aviso ou, com mais alguma coisa junto, na comemoração. */
   function contarOXp(tipo: AvisoDeQueDeuCerto["tipo"], resultado: ResultadoDaBusca, status: StatusDoItem, xp: MudancaDeXp | undefined) {
-    // Sem XP, ou a pessoa já desfez ou mudou de novo: não há o que contar.
-    if (!xp || xp.depois <= xp.antes || estado.marcas[resultado.id] !== status) return;
+    if (!xp || xp.depois === xp.antes) return;
+    deramXp.add(resultado.id);
+    aoMudarOXp?.();
+    // O XP só saiu, ou a pessoa já desfez ou mudou de novo: não há o que contar.
+    if (xp.depois < xp.antes || estado.marcas[resultado.id] !== status) return;
     if (deuMaisQueOXpDoTitulo(xp)) return mudar({ comemoracoes: [...estado.comemoracoes, { resultado, status, xp }] });
     if (estado.aviso && estado.aviso.resultado.id !== resultado.id) return;
     mudar({ aviso: { tipo, resultado, status, xp } });
@@ -160,6 +166,7 @@ export function criarBacklogDaBusca({ acoes, aoMudar, agendar = agendarDeVerdade
         .catch(() => false)
         .then((tirou) => {
           if (!tirou) mudar({ marcas: marcar(id, status), aviso: { tipo: "nao_desfez", resultado } });
+          else if (deramXp.delete(id)) aoMudarOXp?.();
         });
     },
   };
