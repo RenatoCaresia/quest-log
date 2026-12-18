@@ -1,6 +1,7 @@
 import type { FonteDaBusca } from "../buscar";
 import { POR_FONTE, type ResultadoDaBusca } from "../resultado";
 import { formatosDoIsbn } from "../isbn";
+import { juntarLivros } from "../livros";
 import { fonteDeLivrosDaOpenLibrary, paraResultado, pedirObras, type LivroDaOpenLibrary } from "./openlibrary";
 import { pedirJson, TEMPO_LIMITE } from "./pedir";
 
@@ -71,6 +72,6 @@ export function fonteDeLivros(email?: string, chave?: string, prazo = TEMPO_LIMI
     const porIsbn = email && obras.status === "fulfilled" && isbns.length && restante > 0
       ? await pedirObras(email, `isbn:(${isbns.join(" OR ")})`, restante, true).catch(() => [])
       : [];
-    return [...encontradas, ...volumes.value.map((edicao) => ligarPorIsbn(edicao, porIsbn))];
+    return juntarLivros(encontradas, volumes.value.map((edicao) => ligarPorIsbn(edicao, porIsbn)));
   };
 }
