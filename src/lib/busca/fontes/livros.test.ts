@@ -1,6 +1,7 @@
 import { http, HttpResponse } from "msw/http";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, expect, it } from "vitest";
+import { responderBusca } from "../rota";
 import { criarFontes } from "./servidor";
 
 const GOOGLE = "https://www.googleapis.com/books/v1/volumes";
@@ -64,4 +65,26 @@ it("buscarLivros_ParUnicoComMesmoTituloEAutor_UmaSoObra", async () => {
 
   // Assert
   expect(livros.map(({ id }) => id)).toEqual(["ol-OL123W"]);
+});
+
+it("responderBusca_VolumeSalvoAntesDoVinculo_MantemAFichaDoVolume", async () => {
+  // Arrange
+  servidor.use(http.get(OPEN, () => HttpResponse.json({ docs: [obra] })), http.get(GOOGLE, () => HttpResponse.json({ items: [comIsbn] })));
+  const vazia = async () => [];
+  const { livros } = criarFontes(ambiente);
+
+  // Act
+  const { corpo } = await responderBusca({
+    logado: true, termo: titulo, fontes: () => ({ filmes: vazia, jogos: vazia, series: vazia, livros }),
+    consultarBacklog: async (ids) => ({
+      noBacklog: ids.includes("gb-livro_1-a") ? { ["gb-livro_1-a"]: "em_andamento" as const } : {},
+      progressos: {},
+    }),
+  });
+
+  // Assert
+  expect(corpo).toMatchObject({
+    resultados: [{ id: "gb-livro_1-a", nota: null }],
+    noBacklog: { "gb-livro_1-a": "em_andamento" },
+  });
 });
