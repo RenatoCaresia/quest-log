@@ -192,7 +192,8 @@ describe("Progresso, a ficha do livro", () => {
     // Assert
     expect(registrarPagina).toHaveBeenCalledWith(ID, 200, 352);
     expect(screen.getByText("Página 200 de 352")).toBeInTheDocument();
-    expect(regiao().getByRole("button", { name: "Salvar página" })).toBeDisabled();
+    expect(regiao().getByRole("button", { name: "Salvando…" })).toBeDisabled();
+    expect(regiao().queryByRole("button", { name: "Salvo" })).not.toBeInTheDocument();
   });
 
   it("progresso_SalvarAPagina200_AvisaComDesfazer", async () => {
@@ -205,7 +206,36 @@ describe("Progresso, a ficha do livro", () => {
     // Assert
     const aviso = await regiao().findByText("Página 200 de 352 salva.");
     expect(aviso.closest("[role=status]")).toBeInTheDocument();
+    const botao = await regiao().findByRole("button", { name: "Salvo" });
+    expect(botao.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
     expect(regiao().getByRole("button", { name: "Desfazer" })).toBeInTheDocument();
+  });
+
+  it("progresso_AvancarDepoisDeSalvar_OfereceANovaPaginaNaHora", async () => {
+    // Arrange
+    desenhar(livro(120, 352));
+    await preencher(regiao(), { "Em que página você está?": "130" }, "Salvar página");
+    await regiao().findByRole("button", { name: "Salvo" });
+
+    // Act
+    await userEvent.click(regiao().getByRole("button", { name: "+5 páginas" }));
+
+    // Assert
+    expect(regiao().getByRole("button", { name: "Salvar página 135" })).toBeEnabled();
+  });
+
+  it("progresso_EditarEnquantoGrava_NaoConfirmaAPaginaQueAindaNaoEnviei", async () => {
+    // Arrange
+    desenhar(livro(120, 352), "em_andamento", { progresso: "pendente" });
+    await preencher(regiao(), { "Em que página você está?": "130" }, "Salvar página");
+
+    // Act
+    await userEvent.click(regiao().getByRole("button", { name: "+5 páginas" }));
+    pendentes.splice(0).forEach((terminar) => terminar());
+
+    // Assert
+    expect(await regiao().findByText("Página 130 de 352 salva.")).toBeInTheDocument();
+    await waitFor(() => expect(regiao().getByRole("button", { name: "Salvar página 135" })).toBeEnabled());
   });
 
   it("progresso_Atalhos_SomamNoCampoESoGravamNoBotao", async () => {
@@ -325,6 +355,7 @@ describe("Progresso, a ficha do livro", () => {
     // Assert
     expect(await regiao().findByRole("alert")).toHaveTextContent("Não deu para salvar a página agora. Tente de novo.");
     expect(await screen.findByText("Página 120 de 352")).toBeInTheDocument();
+    expect(regiao().getByRole("button", { name: "Salvar página 200" })).toBeEnabled();
   });
 });
 
@@ -340,6 +371,7 @@ describe("Progresso, o Desfazer", () => {
     // Assert: volta a página, o campo e o aviso, que não tem mais o Desfazer
     expect(voltar).toHaveBeenCalledWith(ID, livro(120, 605));
     expect(await regiao().findByText("Desfeito: Página 120 de 605.")).toBeInTheDocument();
+    expect(regiao().getByRole("button", { name: "Salvar página" })).toBeEnabled();
     expect(regiao().getByLabelText("Em que página você está?")).toHaveValue(120);
     expect(regiao().queryByRole("button", { name: "Desfazer" })).not.toBeInTheDocument();
   });

@@ -78,7 +78,10 @@ test("progresso: o livro mostra a página perto do título, desfaz, pergunta na 
 
   await test.step("a página 120 fica gravada, logo abaixo do título, com a barra em 19%", async () => {
     await preencher(doLivro(page), { [PAGINA]: "120" }, "Salvar página");
+    await expect(doLivro(page).getByRole("button", { name: "Salvo", exact: true })).toBeVisible();
     await expect(doLivro(page).getByText("Página 120 de 605 salva.")).toBeVisible();
+    await expect(doLivro(page).getByRole("button", { name: "Salvar página", exact: true })).toBeEnabled();
+    await expect(doLivro(page).getByRole("button", { name: "Desfazer" })).toBeEnabled();
     await page.reload();
     await expect(ficha(page).getByText("Página 120 de 605", { exact: true })).toBeVisible();
     await expect(doLivro(page).getByLabel(PAGINA)).toHaveValue("120");
