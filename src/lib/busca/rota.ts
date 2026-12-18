@@ -24,10 +24,20 @@ export async function responderBusca(pedido: PedidoDeBusca): Promise<RespostaDaR
   if (!pedido.consultarBacklog || resposta.resultados.length === 0) return { status: 200, corpo: resposta };
   // Buscar vale mais que o selo: se o banco falhar, as capas só mostram "Adicionar". E, se
   // alguém adicionar o que já estava lá, a regra do banco avisa (ResultadoDeAdicionar "ja_estava").
+  const ids = new Set(resposta.resultados.map(({ id }) => id));
+  for (const { volumeGoogle } of resposta.resultados) {
+    if (volumeGoogle) ids.add(`gb-${volumeGoogle}`);
+  }
   const doBacklog = await pedido
-    .consultarBacklog(resposta.resultados.map((resultado) => resultado.id))
-    .catch(() => ({ noBacklog: {}, progressos: {} }));
-  return { status: 200, corpo: { ...resposta, ...doBacklog } };
+    .consultarBacklog([...ids])
+    .catch((): NoBacklogDaBusca => ({ noBacklog: {}, progressos: {} }));
+  // Um vínculo novo não muda o endereço ou o progresso de um volume que já estava salvo.
+  const resultados = resposta.resultados.map((livro) => {
+    if (!livro.volumeGoogle || doBacklog.noBacklog[livro.id]) return livro;
+    const id = `gb-${livro.volumeGoogle}`;
+    return doBacklog.noBacklog[id] ? { ...livro, id, nota: null } : livro;
+  });
+  return { status: 200, corpo: { ...resposta, resultados, ...doBacklog } };
 }
 
 export type PedidoDoEmAlta = {
