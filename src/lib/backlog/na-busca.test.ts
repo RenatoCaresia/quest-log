@@ -48,8 +48,9 @@ function montar(acoes: Partial<AcoesDoBacklog> = {}) {
     ...acoes,
   };
   const gravacoes = criarGravacoes();
-  const backlog = criarBacklogDaBusca({ acoes: todas, aoMudar: (estado) => estados.push(estado), agendar: relogio.agendar, gravacoes });
-  return { backlog, acoes: todas, estados, ultimo: () => estados.at(-1), avancar: relogio.avancar, gravacoes };
+  const aoMudarOXp = vi.fn();
+  const backlog = criarBacklogDaBusca({ acoes: todas, aoMudar: (estado) => estados.push(estado), aoMudarOXp, agendar: relogio.agendar, gravacoes });
+  return { backlog, aoMudarOXp, acoes: todas, estados, ultimo: () => estados.at(-1), avancar: relogio.avancar, gravacoes };
 }
 
 // Critérios em docs/features/ql-03-adicionar.feature.
@@ -409,6 +410,56 @@ describe("criarBacklogDaBusca, com outro status", () => {
 
     // Assert
     expect(ordem).toEqual(["entrou", "saiu", "entrou"]);
+  });
+
+  // O nível na barra do computador mostra o mesmo número (as Regras de UX, "resposta na hora em todos os lugares").
+  it.each([
+    ["ComXp", { resultado: "adicionado", xp: SO_O_FILME }, 1],
+    ["SemMudarOXp", { resultado: "adicionado", xp: { antes: 1000, depois: 1000 } }, 0],
+    ["ComoQuero", { resultado: "adicionado" }, 0],
+  ] as const)("adicionar_%s_AvisaQueOXpMudou", async (_cenario, resposta, vezes) => {
+    // Arrange
+    const { backlog, aoMudarOXp, avancar } = montar({ adicionar: vi.fn<AcoesDoBacklog["adicionar"]>().mockResolvedValue(resposta) });
+
+    // Act
+    backlog.adicionar(DUNA, "concluido");
+    await avancar(0);
+
+    // Assert
+    expect(aoMudarOXp).toHaveBeenCalledTimes(vezes);
+  });
+
+  it.each([
+    ["UmConcluido", SO_O_FILME, true, 2],
+    ["UmConcluidoQueNaoSaiu", SO_O_FILME, false, 1],
+    ["UmSemXp", undefined, true, 0],
+  ])("desfazer_%s_AvisaQueOXpMudou", async (_cenario, xp, tirou, vezes) => {
+    // Arrange
+    const { backlog, aoMudarOXp, avancar } = montar({
+      adicionar: vi.fn<AcoesDoBacklog["adicionar"]>().mockResolvedValue({ resultado: "adicionado", xp }),
+      tirar: vi.fn<AcoesDoBacklog["tirar"]>().mockResolvedValue(tirou),
+    });
+    backlog.adicionar(DUNA, "concluido");
+    await avancar(0);
+
+    // Act
+    backlog.desfazer();
+    await avancar(0);
+
+    // Assert: uma vez ao entrar e outra ao sair
+    expect(aoMudarOXp).toHaveBeenCalledTimes(vezes);
+  });
+
+  it("trocar_DeuXp_AvisaQueOXpMudou", async () => {
+    // Arrange
+    const { backlog, aoMudarOXp, avancar } = montar({ mudar: vi.fn<AcoesDoBacklog["mudar"]>().mockResolvedValue({ xp: SO_O_FILME }) });
+
+    // Act
+    backlog.trocar(DUNA, "quero", "concluido");
+    await avancar(0);
+
+    // Assert
+    expect(aoMudarOXp).toHaveBeenCalledTimes(1);
   });
 
   it("trocar_DeQueroParaEmAndamento_OSeloEOAvisoMudamNaHora", async () => {

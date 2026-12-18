@@ -53,6 +53,8 @@ function semAMarca(marcas: EstadoDoBacklog["marcas"], id: string): EstadoDoBackl
 type Opcoes = {
   acoes: AcoesDoBacklog;
   aoMudar: (estado: EstadoDoBacklog) => void;
+  /** O XP total mudou: o nível, que aparece em outros lugares da tela, precisa ser pedido de novo. */
+  aoMudarOXp?: () => void;
   agendar?: Agendar;
   /** Onde os links para o Backlog veem o que ainda está a caminho do servidor. */
   gravacoes?: typeof gravacoesDoBacklog;
