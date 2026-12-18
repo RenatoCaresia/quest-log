@@ -27,3 +27,29 @@ it("buscarLivros_SoGoogleEncontraATraducao_VolumeSemNotaPublica", async () => {
   // Assert
   expect(livros).toMatchObject([{ id: "gb-livro_1-a", midia: "livro", titulo, autoria: "Arkady Martine", ano: 2024, tituloOriginal: null, nota: null }]);
 });
+
+const obra = {
+  key: "/works/OL123W", title: "A Memory Called Empire", author_name: ["Arkady Martine"],
+  isbn: ["0306406152"], ratings_average: 4.2, ratings_count: 6,
+};
+const comIsbn = {
+  ...volume,
+  volumeInfo: { ...volume.volumeInfo, industryIdentifiers: [{ type: "ISBN_13", identifier: "978-0-306-40615-7" }] },
+};
+
+it("buscarLivros_TituloSoNoGoogleEIsbnEquivalente_LigaAObraOriginal", async () => {
+  // Arrange
+  servidor.use(
+    http.get(GOOGLE, () => HttpResponse.json({ items: [comIsbn] })),
+    http.get(OPEN, ({ request }) => {
+      const q = new URL(request.url).searchParams.get("q");
+      return HttpResponse.json({ docs: q?.includes("isbn:") && q.includes("0306406152") ? [obra] : [] });
+    }),
+  );
+
+  // Act
+  const livros = await criarFontes(ambiente).livros(titulo);
+
+  // Assert
+  expect(livros).toMatchObject([{ id: "ol-OL123W", titulo, tituloOriginal: obra.title, nota: 4.2 }]);
+});
