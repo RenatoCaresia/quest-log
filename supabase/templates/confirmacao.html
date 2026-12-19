@@ -1,20 +1,26 @@
 <!doctype html>
 <html lang="pt-BR">
-  <body style="margin: 0; padding: 32px 16px; background: #08060d; font-family: Arial, Helvetica, sans-serif; color: #f4ebd0">
-    <div style="max-width: 480px; margin: 0 auto; padding: 32px; border-radius: 16px; background: #14111c">
-      <h1 style="margin: 0 0 16px; font-size: 24px">Confirme seu e-mail</h1>
-      <p style="margin: 0 0 24px; font-size: 16px; line-height: 1.6">
-        Falta só um passo para começar o seu Quest Log. Toque no botão abaixo: você confirma o e-mail e já entra no app.
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Confirme seu e-mail · Quest Log</title>
+  </head>
+  <body style="margin: 0; padding: 24px 16px; background: #08060d; font-family: Arial, Helvetica, sans-serif; color: #f4ebd0">
+    <div style="max-width: 480px; margin: 0 auto; padding: 24px; border-radius: 16px; background: #14111c">
+      <p style="margin: 0 0 16px; font-size: 16px; font-weight: bold; color: #ffcb2e">Quest Log</p>
+      <h1 style="margin: 0 0 16px; font-size: 20px; line-height: 1.4; color: #f4ebd0">Confirme seu e-mail</h1>
+      <p style="margin: 0 0 24px; font-size: 16px; line-height: 1.6; color: #f4ebd0">
+        Use o botão para confirmar seu cadastro e entrar no Quest Log.
       </p>
       <p style="margin: 0 0 24px">
         <a
-          href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email"
-          style="display: inline-block; padding: 14px 24px; border-radius: 10px; background: #f4ebd0; color: #08060d; font-weight: bold; text-decoration: none; letter-spacing: 2px"
-          >CONFIRMAR E ENTRAR</a
+          href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=email"
+          style="display: inline-block; padding: 12px 16px; border-radius: 10px; background: #f4ebd0; color: #08060d; font-size: 16px; line-height: 24px; font-weight: bold; text-align: center; text-decoration: underline"
+          >Confirmar e entrar</a
         >
       </p>
-      <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #a69fb8">
-        Se você não criou uma conta no Quest Log, pode ignorar este e-mail.
+      <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #a69fb8">
+        Se você não criou essa conta, ignore a mensagem. Não encaminhe este link.
       </p>
     </div>
   </body>
