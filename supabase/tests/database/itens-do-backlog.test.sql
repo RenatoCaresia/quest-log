@@ -2,7 +2,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(25);
+select plan(31);
 
 -- A Ana e o Bruno, duas contas do Quest Log.
 insert into auth.users (id, email) values
@@ -58,6 +58,36 @@ select lives_ok(
   'o livro "Duna" entra também: o mesmo título em outra mídia é outro item'
 );
 
+-- Arrange: o mesmo usuário pode começar um livro de qualquer uma das fontes.
+-- Act / Assert: o id do volume e a capa são verificados também quando não vêm da tela.
+select lives_ok(
+  $$insert into public.itens_do_backlog (id_na_fonte, midia, titulo, capa)
+    values ('gb-livro_1-a', 'livro', 'Uma memória chamada império',
+      'https://books.google.com/books/content?id=livro_1-a&printsec=frontcover&img=1&zoom=1')$$,
+  'adicionar_VolumeDoGoogleComCapa_EntraNoBacklog'
+);
+select throws_ok(
+  $$insert into public.itens_do_backlog (id_na_fonte, midia, titulo) values ('gb-livro_1-a', 'livro', 'Outra vez')$$,
+  '23505', null, 'adicionar_VolumeRepetido_Recusa'
+);
+select throws_ok(
+  $$insert into public.itens_do_backlog (id_na_fonte, midia, titulo) values ('gb-', 'livro', 'Sem id')$$,
+  '23514', null, 'adicionar_IdDeVolumeVazio_Recusa'
+);
+select throws_ok(
+  $$insert into public.itens_do_backlog (id_na_fonte, midia, titulo) values ('gb-um/dois', 'livro', 'Caminho')$$,
+  '23514', null, 'adicionar_IdComBarra_Recusa'
+);
+select throws_ok(
+  $$insert into public.itens_do_backlog (id_na_fonte, midia, titulo) values ('gb-outro', 'filme', 'Filme')$$,
+  '23514', null, 'adicionar_VolumeComoFilme_Recusa'
+);
+select throws_ok(
+  $$insert into public.itens_do_backlog (id_na_fonte, midia, titulo, capa)
+    values ('gb-outro', 'livro', 'Desvio', 'https://books.google.com/url?q=https://exemplo.test/')$$,
+  '23514', null, 'adicionar_LinkQueNaoEDaCapa_Recusa'
+);
+
 -- Só entram dados no formato da busca.
 select throws_ok(
   $$insert into public.itens_do_backlog (id_na_fonte, midia, titulo) values ('igdb-1942', 'filme', 'Dune')$$,
@@ -81,7 +111,7 @@ select throws_ok(
     values ('igdb-2001', 'jogo', 'Dune 2001', 'https://rastreador.exemplo/pixel.gif')$$,
   '23514',
   null,
-  'uma capa de fora das três fontes não entra (ela vira uma imagem na tela)'
+  'uma capa de fora das fontes não entra (ela vira uma imagem na tela)'
 );
 select throws_ok(
   $$insert into public.itens_do_backlog (id_na_fonte, midia, titulo, capa)

@@ -8,6 +8,7 @@ import { pedirJson, TEMPO_LIMITE } from "./pedir";
 
 export type LivroDaOpenLibrary = {
   key: string;
+  isbn?: string[];
   title: string;
   author_name?: string[];
   first_publish_year?: number;
@@ -68,7 +69,7 @@ function umCompletaOOutro(um: string, outro: string): boolean {
   return curto.length > 0 && curto.every((palavra, posicao) => palavra === longo[posicao]);
 }
 
-function paraResultado(livro: LivroDaOpenLibrary): ResultadoDaBusca {
+export function paraResultado(livro: LivroDaOpenLibrary): ResultadoDaBusca {
   return {
     // A chave vem como "/works/OL893414W"; o id fica só com a parte final.
     id: `ol-${livro.key.split("/").pop()}`,
@@ -87,15 +88,20 @@ export function converterLivrosEmAltaDaOpenLibrary(resposta: { works: LivroDaOpe
   return resposta.works.slice(0, EM_ALTA_POR_MIDIA).map(paraResultado);
 }
 
+/** As obras por termo ou pelo lote de ISBNs, sempre com o mesmo contato e prazo. */
+export async function pedirObras(email: string, consulta: string, tempoLimite: number, comIsbn = false) {
+  const fields = comIsbn ? CAMPOS + ",isbn" : CAMPOS;
+  const parametros = new URLSearchParams({ q: consulta, fields, lang: LINGUA, limit: String(PEDIDOS) });
+  const resposta = await pedirJson<{ docs: LivroDaOpenLibrary[] }>(`${API}?${parametros}`, {
+    headers: { "User-Agent": `QuestLog/0.1 (${email})`, accept: "application/json" },
+  }, tempoLimite);
+  if (!Array.isArray(resposta.docs)) throw new Error("Resposta de livros inválida da Open Library.");
+  return resposta.docs.filter((obra) => /^\/works\/OL[0-9]+W$/.test(obra.key) && !!obra.title);
+}
+
 /** A busca de livros da Open Library, pronta para o orquestrador. */
 export function fonteDeLivrosDaOpenLibrary(email: string, tempoLimite = TEMPO_LIMITE): FonteDaBusca {
-  return async (termo) => {
-    const parametros = new URLSearchParams({ q: termo, fields: CAMPOS, lang: LINGUA, limit: String(PEDIDOS) });
-    const resposta = await pedirJson<{ docs: LivroDaOpenLibrary[] }>(`${API}?${parametros}`, {
-      headers: { "User-Agent": `QuestLog/0.1 (${email})`, accept: "application/json" },
-    }, tempoLimite);
-    return converterLivrosDaOpenLibrary(resposta, termo);
-  };
+  return async (termo) => converterLivrosDaOpenLibrary({ docs: await pedirObras(email, termo, tempoLimite) }, termo);
 }
 
 /** Os livros em alta da semana na Open Library (QL-11). */

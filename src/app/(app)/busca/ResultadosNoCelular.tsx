@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { CreditoDoLivro } from "./CreditoDoLivro";
 import { Icone } from "@/components/Icone";
 import type { StatusDoItem } from "@/domain/backlog/status";
 import type { Midia, ResultadoDaBusca } from "@/lib/busca/resultado";
@@ -125,6 +126,7 @@ function Linha({ resultado, status, aoAdicionar, aoEscolherStatus, aoAbrir }: Pr
         </>
       )}
       <EscolherStatus resultado={resultado} status={status} aoEscolher={aoEscolherStatus} className="resultado-da-busca-seta-do-status" />
+      <CreditoDoLivro resultado={resultado} />
     </li>
   );
 }
