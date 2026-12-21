@@ -9,6 +9,7 @@ import { NOME_DA_RARIDADE, rotuloDaDescoberta, type ConquistaDeAgora } from "@/l
 import { vibrar } from "@/lib/vibrar";
 import { ObrasDaConquista } from "../../perfil/ObrasDaConquista";
 import { FAGULHAS, pararARevelacao, POEIRA, revelar } from "./revelacao";
+import "./TelinhaDaConquista.css";
 
 const numero = (valor: number) => valor.toLocaleString("pt-BR");
 const somar = (conquistas: readonly ConquistaDeAgora[]) => conquistas.reduce((soma, { xp }) => soma + xp, 0);

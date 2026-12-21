@@ -20,6 +20,7 @@ import { BotaoDoSom } from "./BotaoDoSom";
 import { CORES_DO_ECO, ecoDoNumero } from "./eco-do-numero";
 import { SubidaDeNivel } from "./SubidaDeNivel";
 import { TelinhaDaConquista, type Telinha } from "./TelinhaDaConquista";
+import "./Comemoracao.css";
 
 const numero = (valor: number) => valor.toLocaleString("pt-BR");
 

@@ -1,7 +1,7 @@
 // A revelação da estrela na telinha de uma conquista (QL-06, o protótipo aprovado pelo Renato em
 // 16/12/2026). Tudo é marcado de uma vez, quando o painel chega, contra a hora do auge da música
 // (src/lib/conquistas/partitura.ts): a estrela acende a cada pulso, a poeira se junta enquanto a fita
-// volta, e o nome só aparece com o acorde. Como cada parte fica parada no fim está em globals.css.
+// volta, e o nome só aparece com o acorde. Como cada parte fica parada no fim está em TelinhaDaConquista.css.
 import type { Raridade } from "@/domain/conquistas/descobertas";
 import { animar } from "@/lib/animacao";
 import type { Partitura } from "@/lib/conquistas/partitura";
