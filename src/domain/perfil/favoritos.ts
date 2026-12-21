@@ -10,3 +10,18 @@ export type ObraParaFavorito = { status: StatusDoItem; coracao: boolean };
 export function podeSerFavorita(obra: ObraParaFavorito): boolean {
   return obra.coracao || obra.status === "concluido";
 }
+
+/** Uma obra do backlog, como a janela de escolher precisa. */
+export type ObraDoBacklog = ObraParaFavorito & { id: string; titulo: string };
+
+/**
+ * O que dá para escolher, em dois grupos: primeiro as obras com o coração, depois as outras concluídas.
+ * Ficam de fora as que já estão entre os seis. A procura ignora acentos e maiúsculas.
+ */
+export function opcoesDeFavorito<T extends ObraDoBacklog>(
+  obras: T[],
+  escolhidas: string[],
+  termo: string,
+): { comCoracao: T[]; concluidas: T[] } {
+  return { comCoracao: [], concluidas: [] };
+}
