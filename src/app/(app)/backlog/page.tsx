@@ -6,6 +6,7 @@ import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { EsqueletoDoBacklog } from "../esqueletos";
 import { AvisoDaVolta } from "./AvisoDaVolta";
 import { BacklogFiltrado } from "./BacklogFiltrado";
+import "./lista.css";
 
 export const metadata: Metadata = { title: "Backlog · Quest Log" };
 
