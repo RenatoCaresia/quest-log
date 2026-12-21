@@ -181,7 +181,10 @@ export function revelar(dialogo: HTMLElement, { momentos, auge }: Pick<CenaDaAca
   entra("lista", auge + 0.3);
   entra("soma", auge + 0.34);
   entra("frase", auge + ate.texto);
-  for (const botoes of ["mais", "pe"]) entra(botoes, auge + ate.texto + (ate.texto > 0.4 ? 0.3 : 0.16));
+  const botoes = auge + ate.texto + (ate.texto > 0.4 ? 0.3 : 0.16);
+  // No fim do que rola, subir passaria da borda e piscaria uma barra de rolagem: ele só aparece.
+  animar(parte("mais"), [{ opacity: 0 }, { opacity: 1 }], { duration: 380, delay: daqui(botoes) });
+  entra("pe", botoes);
 }
 
 /** Para tudo no meio: cada parte vai direto para o lugar em que fica. */
