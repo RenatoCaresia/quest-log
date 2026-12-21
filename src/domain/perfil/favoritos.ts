@@ -23,5 +23,12 @@ export function opcoesDeFavorito<T extends ObraDoBacklog>(
   escolhidas: string[],
   termo: string,
 ): { comCoracao: T[]; concluidas: T[] } {
-  return { comCoracao: [], concluidas: [] };
+  const procurado = semAcento(termo.trim());
+  const daqui = obras.filter(
+    (obra) => podeSerFavorita(obra) && !escolhidas.includes(obra.id) && semAcento(obra.titulo).includes(procurado),
+  );
+  return { comCoracao: daqui.filter((obra) => obra.coracao), concluidas: daqui.filter((obra) => !obra.coracao) };
 }
+
+/** Sem acentos e em minúsculas, para "orbita" achar "Órbita". */
+const semAcento = (texto: string) => texto.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
