@@ -1,4 +1,5 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { preencherEEnviar } from "./apoio/conta";
 import { contaComOsItens, esperarGravar, esperarOEfeitoDaFita, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
 
 const filme: ItemDaBuscaFalsa = { id: "tmdb-filme-603", titulo: "Matrix", midia: "filme", ano: 1999, autoria: null, tituloOriginal: null, capa: null, nota: null };
@@ -18,7 +19,7 @@ async function registrarTela(page: Page, info: TestInfo, nome: string) {
   await info.attach(nome, { body: await page.screenshot({ fullPage: true }), contentType: "image/png" });
 }
 
-test("fichas: diário local, histórico, edição e exclusão sem campanha no jogo", { tag: "@celular" }, async ({ page }, info) => {
+test("fichas: diário na conta, histórico, edição e exclusão sem campanha no jogo", { tag: "@celular" }, async ({ page }, info) => {
   test.slow();
   await contaComOsItens(page, [filme, jogo]);
   const botao = (name: string) => page.getByRole("button", { name, exact: true });
@@ -27,7 +28,8 @@ test("fichas: diário local, histórico, edição e exclusão sem campanha no jo
   await page.getByLabel("Onde assisti").selectOption({ label: "Cinema" });
   // A opção do select também contém "Cinema" até o evento close desmontar a janela.
   const fechar = async (nome: string) => {
-    await botao(nome).click();
+    if (nome === "Cancelar") await botao(nome).click();
+    else await esperarGravar(page, () => botao(nome).click());
     await expect(page.locator("dialog.janela-de-criar")).toHaveCount(0);
   };
   await fechar("Salvar alterações");
@@ -79,4 +81,61 @@ test("fichas: temporadas e ritmo de leitura acompanham o progresso salvo", { tag
   await registrarTela(page, info, "livro");
   await page.getByRole("button", { name: "Novo registro" }).click();
   await expect(page.getByLabel("Página ou capítulo")).toHaveValue("Página 100 de 605");
+});
+
+test("diário: importação opcional, navegadores distintos e edição concorrente", { tag: "@celular" }, async ({ page, browser, baseURL }) => {
+  test.slow();
+  const email = await contaComOsItens(page, [jogo]);
+  // Simula a versão anterior na primeira leitura da chave desta conta e desta inclusão.
+  await page.addInitScript(() => {
+    const ler = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (chave: string) {
+      if (chave.startsWith('["quest-log:ficha:1",') && !sessionStorage.getItem("copia-semeada")) {
+        sessionStorage.setItem("copia-semeada", "sim");
+        this.setItem(chave, JSON.stringify({
+          registros: [{ id: crypto.randomUUID(), tipo: "Memória", dia: "2026-01-01", texto: "Anotação antiga", onde: "" }],
+          eventos: [], repeticoes: [], escolha: "",
+        }));
+      }
+      return ler.call(this, chave);
+    };
+  });
+  const caminho = "/backlog/" + jogo.id;
+  const dadosLocais = page.getByText("Ver dados só deste navegador");
+  await page.goto(caminho);
+  await dadosLocais.click();
+  await expect(page.getByText("Anotação antiga")).toBeVisible();
+  const outro = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 } });
+  try {
+    const celular = await outro.newPage();
+    await celular.goto("/entrar");
+    await preencherEEnviar(celular, email, "Entrar");
+    await expect(celular).toHaveURL(/\/(inicio|primeiro-acesso)/);
+    await celular.goto(caminho);
+    const texto = (alvo: Page) => alvo.getByLabel("O que quer guardar?");
+    const clicar = (alvo: Page, name: string) => alvo.getByRole("button", { name, exact: true }).click();
+    await expect(celular.getByRole("heading", { name: "Hades", level: 1 })).toBeVisible();
+    await expect(celular.getByText("Anotação antiga")).toHaveCount(0);
+    await esperarGravar(page, () => clicar(page, "Importar para minha conta"));
+    await expect(dadosLocais).toHaveCount(0);
+    await celular.reload();
+    await expect(celular.getByText("Anotação antiga")).toBeVisible();
+    await clicar(celular, "Editar");
+    await texto(celular).fill("Meu rascunho no celular");
+    await clicar(page, "Editar");
+    await texto(page).fill("Confirmada no computador");
+    await esperarGravar(page, () => clicar(page, "Guardar registro"));
+    await esperarGravar(celular, () => clicar(celular, "Guardar registro"));
+    await expect(celular.getByText(/Esta ficha mudou/)).toBeVisible();
+    await expect(texto(celular)).toHaveValue("Meu rascunho no celular");
+    await celular.reload();
+    await expect(celular.getByText("Confirmada no computador")).toBeVisible();
+    await clicar(celular, "Excluir");
+    await esperarGravar(celular, () => clicar(celular, "Excluir registro"));
+    await page.reload();
+    await expect(page.getByText("Confirmada no computador")).toHaveCount(0);
+    await expect(page.getByText("Anotação antiga")).toHaveCount(0);
+  } finally {
+    await outro.close();
+  }
 });

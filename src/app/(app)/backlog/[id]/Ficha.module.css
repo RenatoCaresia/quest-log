@@ -125,3 +125,14 @@
   .ficha { grid-template-columns: 84px minmax(0, 1fr); gap: var(--espaco-3); margin-inline: -8px; }
   .ficha :global(.pagina-do-item-corpo) :global(.botao) { letter-spacing: .6px; padding-inline: 10px; }
 }
+
+.antigos {
+  color: var(--color-texto-2);
+  overflow-wrap: anywhere;
+}
+.antigos summary {
+  cursor: pointer;
+  padding-block: var(--espaco-3);
+  font-weight: 600;
+}
+.antigos[open] > * + * { margin-block-start: var(--espaco-3); }

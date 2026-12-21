@@ -64,8 +64,8 @@ function Sessoes({ item }: { item: ItemDoBacklog }) {
 }
 
 export function ResumoDaObra({ item }: { item: ItemDoBacklog }) {
-  const [aberta, abrir] = useState(false);
-  const { caderno, atualizar, erro } = useCaderno();
+  const [origem, abrir] = useState<number | null>(null);
+  const { caderno, atualizar, erro, versao, gravando, indisponivel } = useCaderno();
   const janela = useRef<HTMLDialogElement>(null);
   if (item.status === "quero" || item.midia === "jogo") return null;
   if (item.midia === "serie") return <Temporadas item={item} />;
@@ -74,23 +74,23 @@ export function ResumoDaObra({ item }: { item: ItemDoBacklog }) {
   return (
     <div className={estilos.extra}>
       {livro ? <Leitura item={item} /> : <Sessoes item={item} />}
-      <button type="button" className={estilos.link} onClick={() => abrir(true)}>Editar</button>
-      {aberta && (
-        <Janela ref={janela} titulo={livro ? "Minha leitura" : "Minha sessão"} aoFechar={() => abrir(false)}>
-          <form className={estilos.formulario} onSubmit={(e) => {
+      <button type="button" className={estilos.link} disabled={gravando || indisponivel} onClick={() => abrir(versao)}>Editar</button>
+      {origem !== null && (
+        <Janela ref={janela} titulo={livro ? "Minha leitura" : "Minha sessão"} aoFechar={() => abrir(null)}>
+          <form className={estilos.formulario} onSubmit={async (e) => {
             e.preventDefault();
             const escolha = String(new FormData(e.currentTarget).get("escolha") ?? "");
-            if (atualizar((antes) => ({ ...antes, escolha }))) janela.current?.close();
+            if (await atualizar({ acao: "escolher", escolha }, origem)) janela.current?.close();
           }}>
             <label className="campo">
               <span className="campo-rotulo">{livro ? "Formato" : "Onde assisti"}</span>
-              <select className="campo-input" name="escolha" defaultValue={caderno.escolha}>
+              <select className="campo-input" name="escolha" disabled={gravando} defaultValue={caderno.escolha}>
                 <option value="">Não informado</option>
                 {opcoes.map((opcao) => <option key={opcao}>{opcao}</option>)}
               </select>
             </label>
             {erro && <p role="alert">{erro}</p>}
-            <button className="botao botao-principal">Salvar alterações</button>
+            <button className="botao botao-principal" disabled={gravando}>Salvar alterações</button>
           </form>
           <button type="button" className="botao botao-secundario" onClick={() => janela.current?.close()}>Cancelar</button>
         </Janela>

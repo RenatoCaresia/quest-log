@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
-import { acompanhar, chaveDaFicha, contexto, historico, lerCaderno, ritmoDaLeitura, vazio } from "./registros";
+import { descrever } from "./diario-da-conta";
+import { chaveDaFicha, contexto, historico, lerCaderno, ritmoDaLeitura, vazio } from "./registros";
 
 const item: ItemDoBacklog = {
   id: "ol-OL893414W", midia: "livro", titulo: "Duna", tituloOriginal: null, autoria: "Frank Herbert",
@@ -35,10 +36,11 @@ describe("diário da ficha", () => {
     // Arrange
     const novo = { ...item, dataDoStatus: "2026-12-02", progresso: { midia: "livro" as const, pagina: 100, totalDePaginas: 300 } };
     // Act
-    const atual = acompanhar(vazio, item, novo, "UTC", "2026-12-10");
+    const progresso = descrever({ dia: "2026-12-10", pagina: 100, total: 300 }, "livro");
+    const atual = { ...vazio, eventos: [progresso] };
     // Assert
     expect(historico(atual, novo, "UTC").map((r) => r.dia)).toEqual(["2026-12-10", "2026-12-02", "2026-11-01"]);
-    expect(acompanhar(atual, novo, novo, "UTC", "2026-12-10")).toBe(atual);
+    expect(progresso.texto).toBe("Página 100 de 300");
     expect(contexto(novo, "")).toBe("Página 100 de 300");
     expect(contexto({ ...novo, midia: "jogo", progresso: null }, "68 h")).toBe("");
   });

@@ -16,10 +16,10 @@ Funcionalidade: Fichas das obras
     E no livro posso registrar o formato e ver quanto falta quando há dados suficientes
     E no jogo não há campanha, horas jogadas, dificuldade, plataforma pessoal nem missão
 
-  Cenário: Diário privado neste navegador
+  Cenário: Diário privado da conta
     Dado que abri uma ficha na minha conta
     Quando guardo uma memória, uma citação ou uma anotação com data e contexto
-    Então posso reler, editar e excluir com confirmação ao voltar no mesmo navegador
+    Então posso reler, editar e excluir com confirmação ao voltar em outro navegador
     E a ficha de outra obra ou conta não mostra o registro
     E o histórico reúne mudanças confirmadas e registros da obra
     E uma falha ao guardar não fecha o editor nem informa sucesso
