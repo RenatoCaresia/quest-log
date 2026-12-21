@@ -258,6 +258,7 @@ A comemoração de concluir entrou em 15/12/2026, escolhida pelo Renato num prot
 - **O eco se abre:** o número para, e as quatro cores saem de baixo dele, uma de cada vez.
 - **O carimbo:** o símbolo da mídia, cada quest e cada meta batem na caixa, um pouco maiores, e assentam.
 - **A subida de nível** é o único momento que passa por cima da tela, com as listras das quatro mídias, e não recebe toque.
+- **A quest e a meta completadas** têm uma cena cada (aprovadas num protótipo em 21/12/2026, [QL-07](backlog/QL-07.md)). Na quest, as capas que contaram caem numa telinha, e a última fecha o lugar que faltava. Na meta, a maior de todas, a tela inteira escurece, as lombadas da Minha estante enchem a prateleira do ano, e o ano acende com o eco e as listras. O verde de Quests só aparece quando a quest fecha.
 - **A conquista descoberta** tem uma telinha no centro, a mesma para as quatro raridades, com o fundo escuro e desfocado (aprovada no protótipo em 16/12/2026, [QL-06](backlog/QL-06.md)). O que cresce com a raridade é a estrela, o brilho, as fagulhas, o tempo e a música; só a Lendária tem o anel dourado. Antes da estrela, os textos esperam: a luz fica no meio do painel e sobe para o lugar dela no auge.
 - **A cena da descoberta segue a música**, e não o contrário: uma frase só, no mesmo tom, do carimbo ao último acorde (`src/lib/conquistas/partitura.ts`).
 - **Todo ganho de XP comemora**, por qualquer caminho, e **as estrelas tocam em todo toque** (decidido em 16/12/2026). Só perder XP, ao desmarcar a conclusão, mostra um aviso parado e sem som.

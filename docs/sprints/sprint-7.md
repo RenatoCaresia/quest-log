@@ -76,3 +76,7 @@ Cada etapa é um PR, menos a 1, que é só um protótipo, e a 6, que é privada.
 ## Acabamento do Backlog em paralelo à sprint (21/12/2026)
 
 A [QL-04](../backlog/QL-04.md) abre em **Na lista** e reúne os concluídos em **Minha estante**, uma prateleira contínua por mídia. O ano de conclusão fica na estante. Os status e os dados gravados permanecem iguais.
+
+## A comemoração das quests e das metas, em paralelo à sprint (21/12/2026)
+
+Completar uma quest ou uma meta anual ganha uma cena própria, com as capas e a estante do ano da pessoa e uma música para cada uma. As decisões estão na [QL-07](../backlog/QL-07.md).

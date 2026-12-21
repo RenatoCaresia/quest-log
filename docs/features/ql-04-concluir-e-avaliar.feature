@@ -84,12 +84,13 @@ Funcionalidade: Concluir e avaliar pela ficha
       Então a barra do nível 4 enche, o número 5 passa por cima da tela e pousa na caixa
       E vejo "Você chegou ao nível 5", "Aventureiro" e "Faltam 4.800 XP para o nível 6"
 
-    # Quando a ação também descobre uma conquista, a cena continua até a telinha: ql-06-conquistas.feature.
+    # Desde 21/12/2026, cada uma tem a sua cena: ql-07-quests-e-metas.feature. Quando a ação também
+    # descobre uma conquista, ela vem por último: ql-06-conquistas.feature.
     Cenário: Quests e metas chegam uma a uma
       Dado que concluir Matrix completa uma quest e a meta do ano
       Quando confirmo a conclusão
-      Então cada uma bate na caixa na sua vez, e o XP dela entra na mesma barra
-      E no fim vejo "Ver em Quests"
+      Então cada uma abre por cima da ficha na sua vez, e o XP dela entra na mesma barra
+      E, ao fechar, a caixa mostra as duas, com o XP de cada uma e "Ver em Quests"
 
     Cenário: A primeira nota soma na mesma barra
       Dado que acabei de concluir Matrix
