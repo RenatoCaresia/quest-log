@@ -7,6 +7,7 @@ import type { Midia } from "@/lib/busca/resultado";
 import { criarMetaAnual } from "@/lib/quests/acoes";
 import { explicacaoDaRecompensa } from "@/lib/quests/tela";
 import {
+  ancoraDaNovaMeta,
   ERRO_DE_CRIAR_META,
   fimDaNovaMeta,
   idDoTituloDoAno,
@@ -15,6 +16,7 @@ import {
   recompensaDaNovaMetaNaTela,
   tituloDaMeta,
 } from "@/lib/quests/tela-das-metas";
+import { useAbrirPeloEndereco } from "./abrir-pelo-endereco";
 import { Janela } from "./Janela";
 
 type Props = {
@@ -38,6 +40,8 @@ type Props = {
 export function CriarMeta({ midia, ano, concluidos, dica, fuso, agora, criar = criarMetaAnual }: Props) {
   const [aberta, setAberta] = useState(false);
   const janela = useRef<HTMLDialogElement>(null);
+  const botao = useRef<HTMLButtonElement>(null);
+  useAbrirPeloEndereco(ancoraDaNovaMeta(midia, ano), botao);
   const idDaDica = useId();
   const nome = nomeDoLugar(midia).toLowerCase();
   const temDica = concluidos > 0;
@@ -51,7 +55,7 @@ export function CriarMeta({ midia, ano, concluidos, dica, fuso, agora, criar = c
 
   return (
     <>
-      <button type="button" className="botao botao-secundario" aria-describedby={temDica ? idDaDica : undefined} onClick={() => setAberta(true)}>
+      <button ref={botao} type="button" className="botao botao-secundario" aria-describedby={temDica ? idDaDica : undefined} onClick={() => setAberta(true)}>
         + Criar <span className="sr-only">{`meta de ${nome} de ${ano}`}</span>
       </button>
       {temDica && (

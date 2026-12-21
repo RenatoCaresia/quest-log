@@ -92,18 +92,3 @@ export async function questsDesfeitasAoDesmarcar(supabase: Cliente, idNaFonte: s
     .map(({ quest, ...resto }) => ({ titulo: tituloDaQuest(resto), xp: xpQueAQuestPerde(quest, lido.itens, depois, agora) }))
     .filter((quest) => quest.xp > 0);
 }
-
-/** As quests que a mudança completou, com o título e o XP de cada uma. Sem os títulos, o aviso fica sem elas. */
-export async function questsCompletadas(supabase: Cliente, xpPorQuest: ReadonlyMap<string, number>): Promise<QuestCompletada[]> {
-  if (xpPorQuest.size === 0) return [];
-  const { data, error } = await supabase
-    .from("side_quests")
-    .select("id, midia, quantidade, dias, criada_em")
-    .in("id", [...xpPorQuest.keys()])
-    .order("criada_em");
-  if (error) {
-    console.error("[Quests] não deu para ler as quests completadas", { codigo: error.code });
-    return [];
-  }
-  return (data ?? []).map((quest) => ({ titulo: tituloDaQuest(quest), xp: xpPorQuest.get(quest.id) ?? 0 }));
-}

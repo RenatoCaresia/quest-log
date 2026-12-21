@@ -3,6 +3,7 @@ import type { Agendar } from "@/lib/busca/espera";
 import type { StatusDoItem } from "@/domain/backlog/status";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
 import type { MudancaDeXp } from "@/lib/progressao/servidor";
+import { premioDeTeste } from "@/lib/quests/premio-de-teste";
 import { criarGravacoes } from "./gravacoes";
 import { criarBacklogDaBusca, statusNaTela, TEMPO_DO_AVISO, type AcoesDoBacklog, type EstadoDoBacklog } from "./na-busca";
 
@@ -263,7 +264,7 @@ describe("criarBacklogDaBusca, com outro status", () => {
   /** 500 XP do filme, sem subir de nível. */
   const SO_O_FILME: MudancaDeXp = { antes: 1000, depois: 1500 };
   /** Os mesmos 500 e os 250 de uma quest. */
-  const COM_QUEST: MudancaDeXp = { antes: 1000, depois: 1750, quests: [{ titulo: "Concluir 1 filme em 7 dias", xp: 250 }] };
+  const COM_QUEST: MudancaDeXp = { antes: 1000, depois: 1750, quests: [premioDeTeste({ titulo: "Concluir 1 filme em 7 dias", xp: 250 })] };
   const entrouCom = (xp: MudancaDeXp) => ({ adicionar: vi.fn<AcoesDoBacklog["adicionar"]>().mockResolvedValue({ resultado: "adicionado", xp }) });
 
   it("adicionar_ComoConcluido_MarcaEAvisaNaHoraEMandaOStatus", async () => {

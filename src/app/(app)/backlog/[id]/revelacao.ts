@@ -1,10 +1,10 @@
 // A revelação da estrela na telinha de uma conquista (QL-06, o protótipo aprovado pelo Renato em
 // 16/12/2026). Tudo é marcado de uma vez, quando o painel chega, contra a hora do auge da música
 // (src/lib/conquistas/partitura.ts): a estrela acende a cada pulso, a poeira se junta enquanto a fita
-// volta, e o nome só aparece com o acorde. Como cada parte fica parada no fim está em globals.css.
+// volta, e o nome só aparece com o acorde. Como cada parte fica parada no fim está em TelinhaDaConquista.css.
 import type { Raridade } from "@/domain/conquistas/descobertas";
 import { animar } from "@/lib/animacao";
-import type { Partitura } from "@/lib/conquistas/partitura";
+import type { CenaDaAcao } from "@/lib/quests/partitura";
 
 type Fagulha = { x: number; y: number; tamanho: number; brilho: number };
 
@@ -32,7 +32,7 @@ const AUGE: Record<Raridade, { luz: number; abre: number; estrela: number; fica:
 };
 
 /** Marca toda a revelação, a partir do instante `em` da partitura, quando o painel chega. */
-export function revelar(dialogo: HTMLElement, { momentos, auge }: Pick<Partitura, "momentos" | "auge">, em: number): void {
+export function revelar(dialogo: HTMLElement, { momentos, auge }: Pick<CenaDaAcao, "momentos" | "auge">, em: number): void {
   const raridade = dialogo.dataset.raridade as Raridade;
   const parte = (classe: string) => dialogo.querySelector(`.telinha-${classe}`);
   const partes = (classe: string) => dialogo.querySelectorAll(`.telinha-${classe}`);
@@ -181,7 +181,10 @@ export function revelar(dialogo: HTMLElement, { momentos, auge }: Pick<Partitura
   entra("lista", auge + 0.3);
   entra("soma", auge + 0.34);
   entra("frase", auge + ate.texto);
-  entra("pe", auge + ate.texto + (ate.texto > 0.4 ? 0.3 : 0.16));
+  const botoes = auge + ate.texto + (ate.texto > 0.4 ? 0.3 : 0.16);
+  // No fim do que rola, subir passaria da borda e piscaria uma barra de rolagem: ele só aparece.
+  animar(parte("mais"), [{ opacity: 0 }, { opacity: 1 }], { duration: 380, delay: daqui(botoes) });
+  entra("pe", botoes);
 }
 
 /** Para tudo no meio: cada parte vai direto para o lugar em que fica. */

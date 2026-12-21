@@ -42,6 +42,23 @@ describe("CriarMeta, o lugar vazio", () => {
     expect(screen.getByRole("button", { name: "+ Criar meta de livros de 2026" })).toBeVisible();
   });
 
+  // O "Criar a meta de 2027" da comemoração (21/12/2026).
+  it.each([
+    ["AJanelaDela", "livro" as const, 2027, "Meta de livros de 2027"],
+    ["OutraMidia", "filme" as const, 2027, null],
+    ["OutroAno", "livro" as const, 2026, null],
+  ])("CriarMeta_ChegaPeloConviteDeLivros2027_%s", (_nome, midia, ano, janela) => {
+    // Arrange
+    window.history.replaceState(null, "", "/quests#criar-meta-livro-2027");
+
+    // Act
+    desenhar({ midia, ano, concluidos: 0 });
+
+    // Assert
+    expect(screen.queryAllByRole("dialog").map((aberta) => aberta.querySelector("h2")!.textContent)).toEqual(janela ? [janela] : []);
+    window.history.replaceState(null, "", "/quests");
+  });
+
   it("CriarMeta_Abrir_OFocoVaiParaAQuantidade", async () => {
     // Arrange
     const { usuario } = desenhar();

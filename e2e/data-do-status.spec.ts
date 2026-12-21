@@ -16,6 +16,8 @@ async function violacoes(page: Page) {
 }
 
 test("data do status: a pessoa diz quando terminou, e a ficha, o card e o filtro seguem essa data", { tag: "@celular" }, async ({ page }) => {
+  // Mede cada botão do calendário e passa o axe: sozinho, leva até 24 s, perto do limite de 30.
+  test.slow();
   await contaComDuna(page);
   await page.goto("/backlog/ol-OL893415W");
   const mudarData = page.getByRole("button", { name: "Mudar data" });

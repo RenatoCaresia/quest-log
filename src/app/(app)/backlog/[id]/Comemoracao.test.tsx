@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { Activity } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MudancaDeXp } from "@/lib/progressao/servidor";
+import { premioDeTeste } from "@/lib/quests/premio-de-teste";
 import { esquecerEscolha } from "@/lib/som/preferencia";
 import { som } from "@/lib/som/som";
 import { Comemoracao } from "./Comemoracao";
@@ -44,15 +45,15 @@ describe("Comemoracao, com a tela parada", () => {
     expect(document.querySelector(".subida-de-nivel")).not.toBeInTheDocument();
   });
 
-  it("comemoracao_QuestEMeta_CadaUmaComOXpEOLink", () => {
+  it("comemoracao_QuestEMeta_CadaUmaComOXpEOLink", async () => {
     // Act
-    desenhar({ antes: 14_000, depois: 15_250, quests: [{ titulo: "Concluir 1 filme em 7 dias", xp: 250 }], metas: [{ titulo: "Assistir 2 filmes", xp: 500 }] });
+    desenhar({ antes: 14_000, depois: 15_250, quests: [premioDeTeste({ titulo: "Concluir 1 filme em 7 dias", xp: 250 })], metas: [premioDeTeste({ titulo: "Assistir 2 filmes", xp: 500, ano: 2026 })] });
 
     // Assert: o desenho é para os olhos, e a frase pronta, para o leitor de tela
     const premios = [...caixa().querySelectorAll(".comemoracao-premio")].map((premio) => premio.textContent);
     expect(premios).toEqual(["Quest completadaConcluir 1 filme em 7 dias+250 XP", "Meta completadaAssistir 2 filmes+500 XP"]);
     expect(screen.getByRole("link", { name: "Ver em Quests" })).toHaveAttribute("href", "/quests#historico");
-    expect(screen.getByRole("heading", { name: "Filme concluído" })).toHaveAccessibleDescription(
+    expect(await screen.findByRole("dialog")).toHaveAccessibleDescription(
       "+500 XP, Você chegou ao nível 6, Quest completada: Concluir 1 filme em 7 dias, +250 XP, Meta completada: Assistir 2 filmes, +500 XP",
     );
   });
@@ -72,10 +73,10 @@ describe("Comemoracao, com a tela parada", () => {
 
   it("comemoracao_PrimeiraNotaComPremio_EntraNaMesmaCaixa", () => {
     // Arrange
-    const { chegaANota } = desenhar({ antes: 3750, depois: 4750, quests: [{ titulo: "Concluir 1 filme em 7 dias", xp: 500 }] });
+    const { chegaANota } = desenhar({ antes: 3750, depois: 4750, quests: [premioDeTeste({ titulo: "Concluir 1 filme em 7 dias", xp: 500 })] });
 
     // Act: 200 XP da nota e 500 de um prêmio que chegou com ela
-    chegaANota({ antes: 4750, depois: 5450, metas: [{ titulo: "Assistir 2 filmes", xp: 500 }] });
+    chegaANota({ antes: 4750, depois: 5450, metas: [premioDeTeste({ titulo: "Assistir 2 filmes", xp: 500, ano: 2026 })] });
 
     // Assert
     const premios = [...caixa().querySelectorAll(".comemoracao-premio")];
@@ -142,7 +143,7 @@ describe("Comemoracao, com movimento", () => {
 
   it("comemoracao_SobeDeNivelComQuest_CadaParteNaSuaVez", async () => {
     // Act: começa do zero, com o nível de antes
-    desenhar({ antes: 9700, depois: 10_700, quests: [{ titulo: "Concluir 1 filme em 7 dias", xp: 500 }] });
+    desenhar({ antes: 9700, depois: 10_700, quests: [premioDeTeste({ titulo: "Concluir 1 filme em 7 dias", xp: 500 })] });
 
     // Assert
     expect(caixa()).toHaveAttribute("data-animando");
@@ -156,8 +157,8 @@ describe("Comemoracao, com movimento", () => {
     expect(subida()).toHaveTextContent("Nível5");
     expect(subida()).toHaveAttribute("aria-hidden", "true");
 
-    // Ele pousa na caixa, e a quest bate por último, com o XP dela na barra
-    await passar(3000);
+    // Ele pousa na caixa, e a quest abre por último, com o XP dela na barra
+    await passar(6000);
     expect(subida()).not.toBeInTheDocument();
     expect(caixa().querySelector(".comemoracao-nivel")).toHaveTextContent("5Você chegou ao nível 5AventureiroFaltam 4.300 XP para o nível 6");
     expect(caixa().querySelector(".comemoracao-premio")).not.toHaveAttribute("data-por-vir");
@@ -178,25 +179,24 @@ describe("Comemoracao, com movimento", () => {
     expect(caixa()).not.toHaveAttribute("data-animando");
   });
 
-  it("comemoracao_NotaComPremio_BateDepoisDosDaConclusao", async () => {
-    // Arrange: a conclusão já terminou, com uma quest
-    const premio = vi.spyOn(som, "premio");
-    const { chegaANota } = desenhar({ antes: 3700, depois: 4700, quests: [{ titulo: "Concluir 1 filme em 7 dias", xp: 500 }] });
-    await passar(3000);
-    expect(premio).toHaveBeenCalledTimes(1);
+  it("comemoracao_NotaComMeta_AbreDepoisDeATelinhaDaQuestFechar", async () => {
+    // Arrange: a conclusão já terminou, com a telinha da quest aberta
+    const { chegaANota } = desenhar({ antes: 3700, depois: 4700, quests: [premioDeTeste({ titulo: "Concluir 1 filme em 7 dias", xp: 500 })] });
+    await passar(6000);
+    const daQuest = screen.getByRole<HTMLDialogElement>("dialog", { name: "Quest completada Concluir 1 filme em 7 dias" });
 
-    // Act
-    chegaANota({ antes: 4700, depois: 5400, metas: [{ titulo: "Assistir 2 filmes", xp: 500 }] });
-    await passar(50);
-    const antesDaVez = caixa().querySelectorAll(".comemoracao-premio[data-por-vir]").length;
+    // Act: a nota espera; fechar a da quest abre a da meta
+    chegaANota({ antes: 4700, depois: 5400, metas: [premioDeTeste({ titulo: "Assistir 2 filmes", xp: 500, ano: 2026 })] });
     await passar(3000);
+    const antesDaVez = caixa().querySelectorAll(".comemoracao-premio[data-por-vir]").length;
+    act(() => daQuest.close());
+    await passar(9000);
 
     // Assert
     expect(antesDaVez).toBe(1);
+    expect(screen.getByRole("dialog")).toHaveAccessibleName("Meta anual completada Assistir 2 filmes");
     expect(caixa().querySelectorAll(".comemoracao-premio[data-por-vir]")).toHaveLength(0);
-    expect(premio).toHaveBeenLastCalledWith(1);
     expect(caixa().querySelector(".comemoracao-falta")).toHaveTextContent("Faltam 600 XP para o nível 4");
-    premio.mockRestore();
   });
 
   // Ao sair da ficha, o Next a guarda escondida (a Activity do React), e voltar a mostra de novo.

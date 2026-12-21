@@ -3,10 +3,8 @@
 // no backlog (supabase/migrations/20261207120000_xp.sql), e é ele que diz o que cada mudança deu
 // (supabase/migrations/20261216130000_resultado_da_acao.sql e 20261216160000_ver_de_novo.sql).
 import type { ConquistaDeAgora } from "@/lib/conquistas/tela";
-import { questsCompletadas } from "@/lib/quests/servidor";
-import { metasCompletadas } from "@/lib/quests/servidor-das-metas";
-import type { QuestCompletada } from "@/lib/quests/tela";
-import type { MetaCompletada } from "@/lib/quests/tela-das-metas";
+import { recompensasCompletadas } from "@/lib/quests/completadas";
+import type { PremioCompletado } from "@/lib/quests/premio";
 import type { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { lerResultado, type ResultadoDaAcao } from "./resultado";
 
@@ -19,8 +17,8 @@ type Cliente = Awaited<ReturnType<typeof criarClienteDoServidor>>;
 export type MudancaDeXp = {
   antes: number;
   depois: number;
-  quests?: QuestCompletada[];
-  metas?: MetaCompletada[];
+  quests?: PremioCompletado[];
+  metas?: PremioCompletado[];
   descobertas?: ConquistaDeAgora[];
 };
 
@@ -44,7 +42,7 @@ export async function mudarItemMedindoOXp(supabase: Cliente, idNaFonte: string, 
   const { data, error } = await supabase.rpc("mudar_item", { item: idNaFonte, mudancas });
   if (error) console.error("[Backlog] não deu para mudar o item", { campos: Object.keys(mudancas), codigo: error.code });
   if (error || data === null) return null;
-  return comOsNomes(supabase, data as ResultadoDaAcao);
+  return comAsRecompensas(supabase, data as ResultadoDaAcao, idNaFonte);
 }
 
 /**
@@ -58,7 +56,7 @@ export async function adicionarMedindoOXp(
 ): Promise<{ erro: { code?: string } | null; xp?: MudancaDeXp }> {
   const { data, error } = await supabase.rpc("adicionar_item", { dados, mudancas });
   if (error) return { erro: error };
-  return { erro: null, xp: await comOsNomes(supabase, data as ResultadoDaAcao) };
+  return { erro: null, xp: await comAsRecompensas(supabase, data as ResultadoDaAcao, String(dados.id_na_fonte)) };
 }
 
 /** Uma sessão de hoje: se ela é nova ou já estava registrada, o dia dela e o XP do que ela descobriu. */
@@ -70,12 +68,11 @@ export async function verDeNovoMedindoOXp(supabase: Cliente, idNaFonte: string):
   if (error) console.error("[Backlog] não deu para registrar a sessão", { codigo: error.code });
   if (error || data === null) return null;
   const { nova, dia, ...resultado } = data as ResultadoDaAcao & Pick<SessaoDeHoje, "nova" | "dia">;
-  return { nova, dia, xp: await comOsNomes(supabase, resultado) };
+  return { nova, dia, xp: await comAsRecompensas(supabase, resultado, idNaFonte) };
 }
 
-/** O resultado da gravação, com o título de cada quest e de cada meta que ela completou. */
-async function comOsNomes(supabase: Cliente, resultadoDaAcao: ResultadoDaAcao): Promise<MudancaDeXp> {
+/** O resultado da gravação, com o que a comemoração mostra de cada quest e de cada meta que ela completou. */
+async function comAsRecompensas(supabase: Cliente, resultadoDaAcao: ResultadoDaAcao, idNaFonte: string): Promise<MudancaDeXp> {
   const { quests, metas, ...resultado } = lerResultado(resultadoDaAcao);
-  const [questsDaAcao, metasDaAcao] = await Promise.all([questsCompletadas(supabase, quests), metasCompletadas(supabase, metas)]);
-  return { ...resultado, quests: questsDaAcao, metas: metasDaAcao };
+  return { ...resultado, ...(await recompensasCompletadas(supabase, { quests, metas }, idNaFonte)) };
 }

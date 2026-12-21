@@ -4,6 +4,7 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { StatusDoItem } from "@/domain/backlog/status";
 import type { RespostaDaMudanca } from "@/lib/backlog/acoes";
+import { premioDeTeste } from "@/lib/quests/premio-de-teste";
 import { AvisoDeXpDaPagina } from "./AvisoDeXp";
 import { ConcluirEAvaliar } from "./Concluir";
 import { LinhaDoStatus } from "./LinhaDoStatus";
@@ -274,7 +275,7 @@ describe("MudarStatus, o XP da mudança", () => {
   it("mudarStatus_ConcluiECompletaUmaQuest_AQuestNaCaixaComOVerEmQuests", async () => {
     // Arrange: 1.500 de Duna e 500 da quest (docs/features/ql-07-quests-e-metas.feature)
     desenharAFicha({
-      xp: { antes: 3500, depois: 5500, quests: [{ titulo: "Concluir 2 livros em 7 dias", xp: 500 }] },
+      xp: { antes: 3500, depois: 5500, quests: [premioDeTeste({ titulo: "Concluir 2 livros em 7 dias", xp: 500 })] },
     });
     const lista = aFileira();
 
@@ -291,7 +292,7 @@ describe("MudarStatus, o XP da mudança", () => {
 
   it("mudarStatus_ConcluiECompletaAMeta_AMetaNaCaixaComOVerEmQuests", async () => {
     // Arrange: 1.500 do livro e 7.500 da meta (docs/features/ql-07-quests-e-metas.feature)
-    desenharAFicha({ xp: { antes: 50000, depois: 59000, metas: [{ titulo: "Ler 10 livros", xp: 7500 }] } });
+    desenharAFicha({ xp: { antes: 50000, depois: 59000, metas: [premioDeTeste({ titulo: "Ler 10 livros", xp: 7500, ano: 2026 })] } });
     const lista = aFileira();
 
     // Act

@@ -67,6 +67,9 @@ export function tituloDaQuest({ midia, quantidade, dias }: NovaSideQuest): strin
 /** O id do título da lista de quests: depois de desistir, a quest sai da tela, e o foco vai para ele. */
 export const ID_DO_TITULO_DAS_QUESTS = "titulo-das-side-quests";
 
+/** O endereço que já chega com a janela de criar aberta, como o "Criar outra quest" da comemoração. */
+export const ANCORA_DA_NOVA_QUEST = "nova-quest";
+
 /** "Side quests · 2 de 3 ativas". */
 export function cabecalhoDasQuests(ativas: number): string {
   return `Side quests · ${ativas} de ${QUESTS_ATIVAS_NO_MAXIMO} ativas`;

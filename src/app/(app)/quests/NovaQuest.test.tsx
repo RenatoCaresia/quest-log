@@ -46,6 +46,34 @@ describe("NovaQuest, a janela", () => {
     expect(screen.getByRole("radio", { name: "Jogo" })).toHaveFocus();
   });
 
+  // O "Criar outra quest" da comemoração (21/12/2026).
+  it("NovaQuest_ChegaPeloConvite_AJanelaAbreUmaVezSo", async () => {
+    // Arrange
+    window.history.replaceState(null, "", "/quests#nova-quest");
+    const usuario = userEvent.setup();
+
+    // Act
+    render(<NovaQuest ativas={2} fuso="America/Sao_Paulo" agora={AGORA} />);
+
+    // Assert
+    expect(screen.getByRole("dialog", { name: "Nova quest" })).toBeVisible();
+    expect(window.location.hash).toBe("");
+    await usuario.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("NovaQuest_ChegaPeloConviteComTresAtivas_SoOPorque", () => {
+    // Arrange
+    window.history.replaceState(null, "", "/quests#nova-quest");
+
+    // Act
+    render(<NovaQuest ativas={3} fuso="America/Sao_Paulo" agora={AGORA} />);
+
+    // Assert
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    window.history.replaceState(null, "", "/quests");
+  });
+
   it("NovaQuest_CancelarEAbrirDeNovo_ComecaDoZero", async () => {
     // Arrange
     const { criar, usuario } = await abrir();

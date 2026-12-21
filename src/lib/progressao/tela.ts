@@ -58,6 +58,9 @@ export function frasesDoAviso(aviso: AvisoDeXp): string {
   return [aviso.xp, aviso.nivel, ...recompensas].filter(Boolean).join(", ");
 }
 
+/** De quanto a quanto o XP foi, e o de cada recompensa: tudo o que a soma precisa saber. */
+type XpDaAcao = Pick<MudancaDeXp, "antes" | "depois"> & Partial<Record<"quests" | "metas" | "descobertas", readonly { xp: number }[]>>;
+
 /** O que deu o XP da ação: concluir o item, ou a primeira nota. */
 type DeQue = EstadoDoItem["midia"] | "nota";
 
@@ -94,7 +97,7 @@ const enumerar = (partes: string[]) => `${partes.slice(0, -1).join(", ")} e ${pa
  * (QL-06): "500 do filme e 5.000 da conquista", "+5.500 XP". null quando ele veio só da conquista,
  * que já mostra o número dela.
  */
-export function somaDaAcao({ antes, depois, quests = [], metas = [], descobertas = [] }: MudancaDeXp, deQue: DeQue): { parcelas: string; total: string } | null {
+export function somaDaAcao({ antes, depois, quests = [], metas = [], descobertas = [] }: XpDaAcao, deQue: DeQue): { parcelas: string; total: string } | null {
   const somar = (recompensas: readonly { xp: number }[]) => recompensas.reduce((soma, { xp }) => soma + xp, 0);
   const parcelas = [
     { xp: depois - antes - somar([...quests, ...metas, ...descobertas]), deOnde: DO_QUE[deQue] },

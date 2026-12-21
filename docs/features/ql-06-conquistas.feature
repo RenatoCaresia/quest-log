@@ -300,7 +300,7 @@ Funcionalidade: Descobrir conquistas secretas
     Cenário: As quests e as metas vêm antes
       Dado que a conclusão também completa uma quest e uma meta
       Então a barra soma a conclusão, a quest, a meta e, por último, a conquista
-      E as quests e as metas mantêm o som delas
+      E cada quest e cada meta tem a cena e a música dela antes da conquista (ql-07-quests-e-metas.feature)
 
     Cenário: O XP é só o desta ação
       Dado que, em outra aba, ganhei 2.000 XP no mesmo instante

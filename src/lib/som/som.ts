@@ -1,6 +1,7 @@
 // O som da ficha (QL-05): as estrelas da nota e a comemoração de cada ganho de XP. Ele é um enfeite:
 // sem Web Audio, com o som desligado ou se algo falhar, a tela segue igual, em silêncio.
 import { NOTAS_DAS_DESCOBERTAS, type Musica } from "@/lib/conquistas/partitura";
+import { NOTAS_DAS_RECOMPENSAS } from "@/lib/quests/partitura";
 import { FRASES, NOTAS_DAS_FRASES } from "./frases";
 import { Motor } from "./motor";
 import { somLigado } from "./preferencia";
@@ -34,8 +35,9 @@ export function calcularAsNotas(): void {
       if (aparelho) aparelho.motor.guardar(nome, onda);
       else prontas.set(nome, onda);
     };
-    // As de toda comemoração primeiro: as das conquistas (QL-06) só tocam de vez em quando.
-    worker.postMessage([...new Set([...NOTAS_DAS_FRASES, ...NOTAS_DAS_DESCOBERTAS])]);
+    // As de toda comemoração primeiro: as das quests e das metas (QL-07) e as das conquistas (QL-06)
+    // só tocam de vez em quando.
+    worker.postMessage([...new Set([...NOTAS_DAS_FRASES, ...NOTAS_DAS_RECOMPENSAS, ...NOTAS_DAS_DESCOBERTAS])]);
   } catch (erro) {
     falhou(erro);
   }
@@ -148,12 +150,7 @@ export const som = {
       motor.encaixe(0.5, em);
       motor.frase(FRASES.pouso, em);
     }),
-  premio: (posicao: number, em = 0) =>
-    tocar((motor) => {
-      motor.encaixe(0.3, em);
-      motor.frase(FRASES.premios[posicao % FRASES.premios.length], em);
-    }),
-  /** A cena de uma descoberta, do carimbo à última nota. */
+  /** A cena de uma quest, de uma meta ou de uma descoberta, do carimbo à última nota. */
   musica: tocarMusica,
   estrelas: (quantas: number) =>
     tocar((motor) => motor.estrelas(FRASES.estrelas.slice(0, quantas), INTERVALO_DAS_ESTRELAS_MS / 1000)),

@@ -10,6 +10,7 @@ import {
   type ItemDaBuscaFalsa,
   medir,
 } from "./apoio/backlog";
+import { escutarOApp } from "./apoio/som";
 
 // As side quests (QL-07): docs/features/ql-07-quests-e-metas.feature. A busca é simulada; as
 // quests e o XP gravam no Supabase local, e quem dá a recompensa é o banco.
@@ -51,8 +52,12 @@ async function criarQuest(page: Page, midia: string, quantidade: number, dias: s
   await expect(janela(page)).toHaveCount(0);
 }
 
-test("completar a primeira quest dá a recompensa, no aviso e na tela de Quests", { tag: "@celular" }, async ({ page }) => {
+/** A telinha de completar uma quest, por cima da ficha. */
+const telinha = (page: Page) => page.getByRole("dialog", { name: /^Quest completada/ });
+
+test("completar a primeira quest dá a recompensa, na telinha e na tela de Quests", { tag: "@celular" }, async ({ page }) => {
   test.slow();
+  const som = await escutarOApp(page);
   await contaComOsItens(page, [MATRIX]);
   await page.goto("/quests");
   await expect(page.getByRole("heading", { name: "Side quests · 0 de 3 ativas" })).toBeVisible();
@@ -115,13 +120,25 @@ test("completar a primeira quest dá a recompensa, no aviso e na tela de Quests"
     await semViolacoes(page);
   });
 
-  await test.step("concluir Matrix completa a quest, e o aviso mostra a quest", async () => {
+  await test.step("concluir Matrix completa a quest, e a telinha comemora com a música e o título", async () => {
     await page.goto(`/backlog/${MATRIX.id}`);
     await esperarGravar(page, () => mudarStatusPara(page, "Assistindo"));
+    await som.zerar();
     await esperarGravar(page, () => concluirPelaFicha(page, "Marcar como assistido"));
-    await expect(page.getByRole("heading", { name: "Filme concluído" })).toHaveAccessibleDescription(
-      "+500 XP, Quest completada: Concluir 1 filme em 7 dias, +250 XP",
-    );
+    await expect(telinha(page)).toHaveAccessibleName("Quest completada Concluir 1 filme em 7 dias");
+    await expect(telinha(page)).toHaveAccessibleDescription("+500 XP, Quest completada: Concluir 1 filme em 7 dias, +250 XP");
+    await esperarOEfeitoDaFita(page);
+    await expect(telinha(page)).toContainText("6 dias antes do prazo");
+    await expect(telinha(page)).toContainText("500 do filme e 250 da quest. +750 XP no total");
+    await expect(telinha(page).locator(".comemoracao-nivel")).toContainText("750 de 1.000 XP");
+    await expect(telinha(page).getByRole("link", { name: "Criar outra quest" })).toBeInViewport({ ratio: 1 });
+    expect((await som.ouvido()).pico).toBeGreaterThan(0.01);
+    await semViolacoes(page);
+  });
+
+  await test.step("Continuar volta à ficha, com a quest na caixa", async () => {
+    await telinha(page).getByRole("button", { name: "Continuar" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     const comemoracao = page.locator(".comemoracao");
     await expect(comemoracao.locator(".comemoracao-xp")).toHaveText("+500 XP");
     await expect(comemoracao.locator(".comemoracao-premio")).toHaveText("Quest completadaConcluir 1 filme em 7 dias+250 XP");
@@ -153,6 +170,47 @@ test("completar a primeira quest dá a recompensa, no aviso e na tela de Quests"
     const pergunta = page.getByRole("dialog", { name: "Desmarcar conclusão" });
     await expect(pergunta).toHaveAccessibleDescription('Desmarcar a conclusão tira 750 XP: 500 do filme e 250 da quest "Concluir 1 filme em 7 dias".');
     await pergunta.getByRole("button", { name: "Cancelar" }).click();
+  });
+});
+
+// O convite da telinha (21/12/2026): quem acabou de completar uma quest cria a próxima dali mesmo.
+test("com menos movimento, a telinha já aparece pronta, e o convite abre a janela da nova quest", { tag: "@celular" }, async ({ page }) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await contaComOsItens(page, [MATRIX]);
+  await page.goto("/quests");
+  await criarQuest(page, "Filme", 1, "7");
+  await page.goto(`/backlog/${MATRIX.id}`);
+  await esperarGravar(page, () => mudarStatusPara(page, "Concluído"));
+
+  await test.step("a quest completada, com o título que contou, cabe na tela", async () => {
+    await expect(telinha(page).getByRole("heading", { name: "Concluir 1 filme em 7 dias" })).toBeFocused();
+    await expect(telinha(page)).toContainText("+250 XP");
+    for (const tamanho of [{ width: 320, height: 568 }, { width: 844, height: 390 }]) {
+      await page.setViewportSize(tamanho);
+      for (const nome of ["Fechar", "Continuar"]) await expect(telinha(page).getByRole("button", { name: nome })).toBeInViewport({ ratio: 1 });
+      await expect(telinha(page).getByRole("link", { name: "Criar outra quest" })).toBeInViewport({ ratio: 1 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+      // O que não cabe rola: não passa por cima dos botões.
+      await expect(telinha(page).locator(".telinha-rola")).toHaveCSS("overflow-y", "auto");
+    }
+    await semViolacoes(page);
+  });
+
+  await test.step("Criar outra quest leva à janela aberta, e fechar devolve o foco ao botão", async () => {
+    await telinha(page).getByRole("link", { name: "Criar outra quest" }).click();
+    await expect(janela(page)).toBeVisible();
+    await expect(page).toHaveURL(/\/quests$/);
+    await expect(page.getByRole("dialog")).toHaveCount(1);
+    await page.getByRole("button", { name: "Cancelar" }).click();
+    await expect(janela(page)).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "+ Nova quest" })).toBeFocused();
+  });
+
+  await test.step("recarregar não abre a janela de novo", async () => {
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Side quests · 0 de 3 ativas" })).toBeVisible();
+    await expect(janela(page)).toHaveCount(0);
   });
 });
 

@@ -70,7 +70,7 @@ describe("notaDoPiano", () => {
 describe("FRASES", () => {
   it("frases_TodasAsNotas_ExistemNoTecladoETemForca", () => {
     // Act
-    const notas = Object.values(FRASES).flat(2);
+    const notas = Object.values(FRASES).flat();
 
     // Assert
     expect(notas.filter(({ nome, forca, em }) => teclaDaNota(nome) < 36 || forca <= 0 || forca > 1 || em < 0)).toEqual([]);

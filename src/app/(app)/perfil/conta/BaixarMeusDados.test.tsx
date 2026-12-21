@@ -23,11 +23,12 @@ it("BaixarMeusDados_SemConexao_AvisaEDeixaTentarDeNovo", async () => {
 
   // Act
   await userEvent.click(screen.getByRole("button", { name: "Baixar meus dados" }));
-  const aviso = screen.getByRole("alert").textContent;
-  await userEvent.click(screen.getByRole("button", { name: "Baixar meus dados" }));
+  const aviso = (await screen.findByRole("alert")).textContent;
+  // O aviso aparece um instante antes de o botão deixar de dizer "Preparando…".
+  await userEvent.click(await screen.findByRole("button", { name: "Baixar meus dados" }));
 
   // Assert
   expect(aviso).toBe("Não deu para baixar agora. Tente de novo.");
+  await vi.waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Arquivo baixado."));
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-  expect(screen.getByRole("status")).toHaveTextContent("Arquivo baixado.");
 });

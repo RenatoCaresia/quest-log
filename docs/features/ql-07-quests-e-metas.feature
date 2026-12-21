@@ -420,6 +420,93 @@ Funcionalidade: Side quests e metas anuais
       E a meta volta a ficar ativa, com 29 / 30
       E concluir outro filme em 2026 a completa de novo, com os 7.500 XP
 
+  # Decidido em 21/12/2026, com um protótipo (docs/backlog/QL-07.md). O que conta e quanto dá não mudam.
+  Regra: completar uma quest ou uma meta tem uma comemoração só dela
+
+    Cenário: A quest junta as capas do que contou
+      Dado que tenho a quest "Concluir 3 filmes em 30 dias", com 2 / 3
+      Quando concluo Matrix, o 3º filme, 9 dias antes do fim do prazo
+      Então, depois do XP do filme, a quest abre por cima da ficha
+      E as capas dos 2 primeiros caem nos lugares delas, cada uma numa nota
+      E a música espera, e a capa de Matrix fecha o último lugar
+      E vejo "Quest completada", "3 / 3", "9 dias antes do prazo" e "+750 XP"
+      E o XP da quest enche a barra do nível, que também aparece ali
+
+    Cenário: A meta enche a estante do ano
+      Dado que tenho a meta "Ler 24 livros" de 2026, com 23 / 24
+      Quando concluo Duna
+      Então a tela inteira escurece, com um "2026" apagado e uma prateleira vazia
+      E os livros que li no ano entram na prateleira, na ordem em que contaram, com o mês de cada um
+      E a música para, a fita volta, e Duna cai no último lugar
+      E o "2026" acende, com as listras das quatro mídias, numa música maior que a da quest
+      E vejo "Meta anual completada", "24 / 24", "7.412 páginas lidas no ano" e "+18.000 XP"
+
+    Esquema do Cenário: Os títulos da estante são os meus
+      Quando completo uma meta de <quantos> títulos
+      Então eles aparecem <como>
+
+      Exemplos:
+        | quantos | como                                                     |
+        | 1       | com a capa de frente                                     |
+        | 8       | com a capa de frente                                     |
+        | 9       | pela lombada, com a cor que cada um tem na Minha estante |
+        | 100     | pela lombada, em mais de uma prateleira                  |
+
+    Esquema do Cenário: O que a comemoração conta sobre o prazo
+      Quando completo <o quê> <quando>
+      Então vejo "<fato>"
+
+      Exemplos:
+        | o quê             | quando                              | fato                          |
+        | uma quest         | 9 dias antes do último dia          | 9 dias antes do prazo         |
+        | uma quest         | na véspera do último dia            | 1 dia antes do prazo          |
+        | uma quest         | no último dia                       | no último dia do prazo        |
+        | a meta de filmes  | em 21 de dezembro                   | 10 dias antes de o ano acabar |
+        | a meta de filmes  | em 31 de dezembro                   | no último dia do ano          |
+        | a meta de livros  | com 7.412 páginas lidas no ano      | 7.412 páginas lidas no ano    |
+        | a meta de livros  | sem nenhuma página marcada, em 21/12 | 10 dias antes de o ano acabar |
+
+    Esquema do Cenário: O próximo passo
+      Quando completo <o quê>
+      Então, embaixo de "Continuar", vejo <convite>
+
+      Exemplos:
+        | o quê                                                        | convite                                         |
+        | uma quest                                                    | "Criar outra quest", que abre a janela de criar |
+        | a meta de livros, em dezembro, sem a de 2027                 | "Criar a meta de 2027", que abre a janela dela  |
+        | a meta de livros, em dezembro, já com a de 2027              | nada                                            |
+        | a meta de livros, em julho                                   | nada                                            |
+
+    Cenário: Várias de uma vez
+      Dado que concluir Duna completa uma quest e a meta do ano, e descobre uma conquista
+      Quando confirmo a conclusão
+      Então a quest vem mais curta, depois a meta inteira e, por último, a conquista, numa música só
+      E a barra soma cada uma na sua vez
+
+    Cenário: Fechar no meio
+      Dado que a comemoração da quest ainda está acontecendo
+      Quando toco no X, fora do painel ou no Esc
+      Então o som para, e a ficha mostra tudo pronto, com a quest e o XP dela na caixa
+
+    Cenário: Concluir de novo o que já tinha contado
+      Dado que completei a quest "Concluir 2 filmes em 7 dias" com Matrix e Duna, nesta ordem
+      E que desmarquei a conclusão de Matrix
+      Quando concluo Matrix de novo, ainda no prazo
+      Então a quest comemora outra vez, e a capa de Matrix é a última a cair
+
+    Cenário: As capas não chegam
+      Dado que o banco dá a recompensa, mas não responde quando a tela pede os títulos
+      Então a comemoração acontece igual, com os lugares marcados pelo ícone da mídia
+
+    Cenário: Com o movimento reduzido ou com o leitor de tela
+      Dado que o meu aparelho pede menos movimento
+      Então a quest ou a meta já aparece pronta, e só a música acompanha
+      E o leitor de tela ouve de uma vez tudo o que a conclusão deu
+
+    Cenário: Num celular baixo ou deitado
+      Então o X e o "Continuar" ficam sempre à vista, e só o meio rola
+      E nada sai para os lados
+
   Regra: dá para apagar uma meta ativa e criar outra
 
     Cenário: Apagar uma meta
