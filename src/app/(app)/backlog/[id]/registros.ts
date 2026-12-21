@@ -45,19 +45,6 @@ function situacao(item: ItemDoBacklog, fuso: string): Evento {
   };
 }
 
-/** Só compara respostas confirmadas pelo servidor. A data editada substitui a do mesmo status. */
-export function acompanhar(caderno: Caderno, antes: ItemDoBacklog, item: ItemDoBacklog, fuso: string, hoje: string): Caderno {
-  const eventos = [...caderno.eventos];
-  if (antes.status !== item.status && antes.status !== "quero") eventos.unshift(situacao(antes, fuso));
-  const onde = contexto(item, "");
-  if (onde && onde !== contexto(antes, "")) eventos.unshift({ chave: "progresso", dia: hoje, texto: onde });
-  if (item.nota && item.nota !== antes.nota) {
-    const estrelas = (item.nota / 2).toLocaleString("pt-BR");
-    eventos.unshift({ chave: "nota", dia: hoje, texto: "Avaliei com " + estrelas + (item.nota === 2 ? " estrela" : " estrelas") });
-  }
-  return eventos.length === caderno.eventos.length ? caderno : { ...caderno, eventos };
-}
-
 export function historico(caderno: Caderno, item: ItemDoBacklog, fuso: string) {
   const deNovo = { livro: "Li de novo", jogo: "Joguei de novo", filme: "Assisti de novo", serie: "Assisti de novo" };
   const adicao = diaNoFuso(new Date(item.adicionadoEm), fuso);
