@@ -70,6 +70,7 @@ const UUID = "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}";
 export type ImagensDaConta = { imagemDoAvatar: ImagemPropria | null; imagemDoFundo: ImagemPropria | null };
 
 /** Os caminhos que saem do balde depois de salvar: os das imagens trocadas ou apagadas. */
-export function imagensParaApagar(_antes: ImagensDaConta, _depois: ImagensDaConta): string[] {
-  return [];
+export function imagensParaApagar(antes: ImagensDaConta, depois: ImagensDaConta): string[] {
+  const ficam = new Set([depois.imagemDoAvatar?.caminho, depois.imagemDoFundo?.caminho]);
+  return [antes.imagemDoAvatar?.caminho, antes.imagemDoFundo?.caminho].filter((caminho): caminho is string => caminho !== undefined && !ficam.has(caminho));
 }
