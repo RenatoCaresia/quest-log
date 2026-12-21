@@ -35,15 +35,19 @@ const semAcento = (texto: string) => texto.normalize("NFD").replace(/\p{M}/gu, "
 
 /** Põe a obra no primeiro lugar vazio. */
 export function escolher(favoritos: string[], id: string): string[] {
-  return favoritos;
+  if (favoritos.length >= LUGARES_DOS_FAVORITOS || favoritos.includes(id)) return favoritos;
+  return [...favoritos, id];
 }
 
 /** Leva a obra para outro lugar, contado do zero; as outras andam um lugar. */
 export function levar(favoritos: string[], id: string, para: number): string[] {
-  return favoritos;
+  if (!favoritos.includes(id) || para < 0 || para >= favoritos.length) return favoritos;
+  const novos = tirar(favoritos, id);
+  novos.splice(para, 0, id);
+  return novos;
 }
 
 /** Tira a obra, e as que vinham depois andam um lugar. */
 export function tirar(favoritos: string[], id: string): string[] {
-  return favoritos;
+  return favoritos.filter((cada) => cada !== id);
 }
