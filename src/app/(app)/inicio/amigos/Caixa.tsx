@@ -180,7 +180,7 @@ export function Caixa({ janela: j, fechar, voltar, anterior, erro, ...ambiente }
     escolher: "Indicar para " + pessoa, privacidade: "Privacidade", enviadas: "Indicações enviadas",
     opcoes: "Opções da atividade", denunciar: "Denunciar atividade?", indicar: "Indicar a um amigo", obra: "Obra",
   };
-  async function concluir(acao: Acao, mensagem: string, desfazer?: Acao) {
+  async function concluir(acao: Acao, mensagem?: string, desfazer?: Acao) {
     const ok = await enviar(acao, mensagem, desfazer);
     if (ok) fechar();
     return ok;
@@ -217,7 +217,7 @@ export function Caixa({ janela: j, fechar, voltar, anterior, erro, ...ambiente }
         {j.tipo === "denunciar" && <><p>A atividade será ocultada e a denúncia ficará registrada para análise.</p>
           <button className="botao botao-secundario" onClick={() => concluir({ tipo: "denunciar", alvo: j.post.id }, "Denúncia registrada")}>Denunciar e ocultar</button></>}
         {(j.tipo === "remover" || j.tipo === "bloquear") && <><p>{pessoa} deixará de aparecer nas suas amizades e atividades.</p>
-          <button className="botao botao-secundario" onClick={() => concluir({ tipo: j.tipo, alvo: j.pessoa.chave }, j.tipo === "bloquear" ? "Pessoa bloqueada" : "Amizade desfeita")}>{j.tipo === "bloquear" ? "Bloquear" : "Desfazer amizade"}</button></>}
+          <button className="botao botao-secundario" onClick={() => concluir({ tipo: j.tipo === "bloquear" ? "bloquear" : "remover", alvo: j.pessoa.chave }, j.tipo === "bloquear" ? "Pessoa bloqueada" : "Amizade desfeita")}>{j.tipo === "bloquear" ? "Bloquear" : "Desfazer amizade"}</button></>}
         {erro && <p role="alert">{erro}</p>}
         <button className={css.texto} onClick={voltar}>{anterior ? "Voltar" : "Fechar janela"}</button>
       </div>
