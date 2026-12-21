@@ -254,3 +254,20 @@ it("buscarLivros_SemChaveDoGoogle_RegistraUmaVezSoQueElaFalta", async () => {
   expect(log).toHaveBeenCalledExactlyOnceWith("[Busca] Google Books fora do ar", { mensagem: "Falta GOOGLE_BOOKS_API_KEY. Veja o .env.example." });
   log.mockRestore();
 });
+
+it("buscarLivros_ChaveMalColada_NaoVaiParaORegistro", async () => {
+  // Arrange: com uma quebra de linha no meio, o fetch recusa o cabeçalho e repete o valor dele no erro
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  servidor.use(http.get(OPEN, () => HttpResponse.json({ docs: [] })));
+  const chave = "chave-de\n-teste";
+
+  // Act
+  await criarFontes({ ...ambiente, GOOGLE_BOOKS_API_KEY: chave }).livros(titulo);
+
+  // Assert
+  expect(log).toHaveBeenCalledOnce();
+  const registro = JSON.stringify(log.mock.calls);
+  expect(registro).toContain("Google Books fora do ar");
+  for (const parte of chave.split("\n")) expect(registro).not.toContain(parte);
+  log.mockRestore();
+});
