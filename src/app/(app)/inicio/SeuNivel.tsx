@@ -1,16 +1,13 @@
 import Link from "next/link";
 import { progressoNoNivel, tituloDoNivel } from "@/domain/progressao/nivel";
-import type { NumeroDoResumo } from "@/lib/inicio/quests-e-resumo";
 
 const numero = (valor: number) => valor.toLocaleString("pt-BR");
 
 /**
  * "Seu nível" no Início em lista (14/12/2026): o número no quadrado das fitas, o título do nível,
- * o XP total, a barra e quanto falta para o próximo. O cartão inteiro leva ao Perfil. No
- * computador, quando a lateral ficaria comprida demais, os números do resumo entram embaixo, e o
- * cartão "Seu resumo" sai (`resumo`); no celular, eles ficam sempre no cartão próprio.
+ * o XP total, a barra e quanto falta para o próximo. O cartão inteiro leva ao Perfil.
  */
-export function SeuNivel({ xp, resumo }: { xp: number; resumo: readonly NumeroDoResumo[] | null }) {
+export function SeuNivel({ xp }: { xp: number }) {
   const { nivel, xpNoNivel, xpDoNivel } = progressoNoNivel(xp);
   const titulo = tituloDoNivel(nivel);
   const faltam = xpDoNivel - xpNoNivel;
@@ -27,7 +24,6 @@ export function SeuNivel({ xp, resumo }: { xp: number; resumo: readonly NumeroDo
         <Link href="/perfil" className="card-do-inicio-link">
           <span className="sr-only">
             {`Perfil: nível ${nivel}, ${titulo}, ${numero(xp)} XP no total. ${falta}`}
-            {resumo && <span className="hidden md:inline">{`. ${resumo.map((um) => `${um.numero} ${um.legenda}`).join(", ")}`}</span>}
           </span>
         </Link>
         <div aria-hidden="true" className="flex items-center gap-4">
@@ -45,15 +41,6 @@ export function SeuNivel({ xp, resumo }: { xp: number; resumo: readonly NumeroDo
             {faltam === 1 ? "Falta" : "Faltam"} <strong className="text-creme">{numero(faltam)} XP</strong> para o nível {nivel + 1}
           </span>
         </div>
-        {resumo && (
-          <ul aria-hidden="true" className="numeros-do-inicio numeros-no-nivel">
-            {resumo.map(({ numero: valor, legenda }) => (
-              <li key={legenda}>
-                <strong>{valor}</strong> {legenda}
-              </li>
-            ))}
-          </ul>
-        )}
       </div>
     </section>
   );
