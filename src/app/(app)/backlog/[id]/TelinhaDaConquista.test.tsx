@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { montarPartitura } from "@/lib/conquistas/partitura";
 import type { ConquistaDeAgora } from "@/lib/conquistas/tela";
 import type { MudancaDeXp } from "@/lib/progressao/servidor";
+import { premioDeTeste } from "@/lib/quests/premio-de-teste";
 import { som } from "@/lib/som/som";
 import { Comemoracao } from "./Comemoracao";
 
@@ -293,11 +294,11 @@ describe("TelinhaDaConquista, com movimento", () => {
 
   it("descoberta_PelaNotaDepoisDaConclusao_SegueNaMesmaCaixaComOsPremiosDela", async () => {
     // Arrange: a conclusão completou uma quest, e já terminou
-    const { chegaANota } = desenhar({ antes: 3700, depois: 4700, quests: [{ titulo: "Concluir 1 filme em 7 dias", xp: 500 }] });
+    const { chegaANota } = desenhar({ antes: 3700, depois: 4700, quests: [premioDeTeste({ titulo: "Concluir 1 filme em 7 dias", xp: 500 })] });
     await passar(3000);
 
     // Act
-    chegaANota({ antes: 4700, depois: 6900, metas: [{ titulo: "Assistir 2 filmes", xp: 1000 }], descobertas: [FAROIS] });
+    chegaANota({ antes: 4700, depois: 6900, metas: [premioDeTeste({ titulo: "Assistir 2 filmes", xp: 1000, ano: 2026 })], descobertas: [FAROIS] });
     await passar(50);
     const antesDaVez = caixa().querySelectorAll(".comemoracao-premio[data-por-vir]").length;
     await passar(9000);

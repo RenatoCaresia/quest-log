@@ -9,6 +9,7 @@ import type { RespostaDaBusca } from "@/lib/busca/buscar";
 import type { MudancaDeXp } from "@/lib/progressao/servidor";
 import type { PedirBusca } from "@/lib/busca/espera";
 import type { PedirEmAlta } from "@/lib/busca/useEmAlta";
+import { premioDeTeste } from "@/lib/quests/premio-de-teste";
 import { BuscaDoApp, useBuscaDoApp } from "../BuscaDoApp";
 import { BUSCA_COM_14, BUSCA_DUNA } from "./resultados-de-teste";
 import { BuscarOTermoDoEndereco, TelaDeBusca } from "./TelaDeBusca";
@@ -266,7 +267,7 @@ describe("TelaDeBusca", () => {
 
   it("telaDeBusca_ConcluidoQueCompletaUmaQuest_ComemoraPorCimaEFechaNaBusca", async () => {
     // Arrange
-    await concluirODuna({ antes: 1000, depois: 1750, quests: [{ titulo: "Concluir 1 filme em 7 dias", xp: 250 }] });
+    await concluirODuna({ antes: 1000, depois: 1750, quests: [premioDeTeste({ titulo: "Concluir 1 filme em 7 dias", xp: 250 })] });
     const comemoracao = await screen.findByRole("dialog", { name: "Duna: Filme concluído" });
     const premio = within(comemoracao).getByText("Concluir 1 filme em 7 dias");
 

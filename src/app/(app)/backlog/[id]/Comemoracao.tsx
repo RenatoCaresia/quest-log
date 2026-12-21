@@ -195,20 +195,20 @@ function Premios({ premios, chegaram }: { premios: PremioDaComemoracao[]; chegar
   return (
     <>
       <ul aria-hidden="true" className="comemoracao-premios">
-        {premios.map(({ rotulo, nome, xp }, i) => (
-          <li key={`${rotulo} ${nome}`} className="comemoracao-premio" data-por-vir={i >= chegaram || undefined}>
+        {premios.map(({ rotulo, titulo, xp }, i) => (
+          <li key={`${rotulo} ${titulo}`} className="comemoracao-premio" data-por-vir={i >= chegaram || undefined}>
             <span className="comemoracao-premio-desenho">
               <Icone nome="quests" tamanho={44} />
               <span className="comemoracao-anel" />
             </span>
             <span className="comemoracao-premio-rotulo">{rotulo}</span>
-            <span className="comemoracao-premio-nome">{nome}</span>
+            <span className="comemoracao-premio-nome">{titulo}</span>
             <span className="comemoracao-premio-xp">+{numero(xp)} XP</span>
           </li>
         ))}
       </ul>
       <div className="comemoracao-links">
-        <Link href={ondeVerOQueCompletou(premios.map(({ rotulo, nome }) => `${rotulo}: ${nome}`))} className="link-solto">
+        <Link href={ondeVerOQueCompletou(premios.map(({ rotulo, titulo }) => `${rotulo}: ${titulo}`))} className="link-solto">
           Ver em Quests
         </Link>
       </div>

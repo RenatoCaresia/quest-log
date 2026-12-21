@@ -77,14 +77,3 @@ export async function metaDesfeitaAoDesmarcar(supabase: Cliente, idNaFonte: stri
       .find((meta) => meta.xp > 0) ?? null
   );
 }
-
-/** As metas que a mudança completou, com o título e o XP de cada uma. Sem os títulos, o aviso fica sem elas. */
-export async function metasCompletadas(supabase: Cliente, xpPorMeta: ReadonlyMap<string, number>): Promise<MetaCompletada[]> {
-  if (xpPorMeta.size === 0) return [];
-  const { data, error } = await supabase.from("metas_anuais").select("id, midia, quantidade, ano").in("id", [...xpPorMeta.keys()]).order("ano");
-  if (error) {
-    console.error("[Metas] não deu para ler as metas completadas", { codigo: error.code });
-    return [];
-  }
-  return (data ?? []).map((meta) => ({ titulo: tituloDaMeta(meta), xp: xpPorMeta.get(meta.id) ?? 0 }));
-}

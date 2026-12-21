@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { MudancaDeXp } from "./servidor";
 import { barraDoNivel, deuMaisQueOXpDoTitulo, juntarAsMudancas, planoDaComemoracao, trechosDoXp } from "./comemoracao";
+import { premioDeTeste } from "@/lib/quests/premio-de-teste";
 
 // Critérios em docs/features/ql-04-concluir-e-avaliar.feature (a comemoração). Os níveis começam em
 // 0, 1.000, 3.000, 6.000 e 10.000 XP (docs/regras-do-jogo.md).
@@ -30,7 +31,7 @@ describe("planoDaComemoracao", () => {
     const farois = { id: "a", nome: "Dois Faróis", frase: "Um pisca. O outro responde.", raridade: "incomum" as const, xp: 1000, obras: [] };
 
     // Act
-    const plano = planoDaComemoracao({ antes: 0, depois: 1750, quests: [{ titulo: "Concluir 1 filme em 7 dias", xp: 250 }], descobertas: [farois] });
+    const plano = planoDaComemoracao({ antes: 0, depois: 1750, quests: [premioDeTeste({ titulo: "Concluir 1 filme em 7 dias", xp: 250 })], descobertas: [farois] });
 
     // Assert
     expect(plano).toMatchObject({ acao: 500, premios: [{ xp: 250 }], descobertas: [farois] });
@@ -41,8 +42,8 @@ describe("planoDaComemoracao", () => {
     const mudanca = {
       antes: 0,
       depois: 2250,
-      quests: [{ titulo: "Concluir 1 filme em 7 dias", xp: 250 }],
-      metas: [{ titulo: "Assistir 6 filmes", xp: 1500 }],
+      quests: [premioDeTeste({ titulo: "Concluir 1 filme em 7 dias", xp: 250 })],
+      metas: [premioDeTeste({ titulo: "Assistir 6 filmes", xp: 1500, ano: 2026 })],
     };
 
     // Act
@@ -51,17 +52,17 @@ describe("planoDaComemoracao", () => {
     // Assert
     expect(plano?.acao).toBe(500);
     expect(plano?.premios).toEqual([
-      { rotulo: "Quest completada", nome: "Concluir 1 filme em 7 dias", xp: 250 },
-      { rotulo: "Meta completada", nome: "Assistir 6 filmes", xp: 1500 },
+      { ...mudanca.quests[0], tipo: "quest", rotulo: "Quest completada" },
+      { ...mudanca.metas[0], tipo: "meta", rotulo: "Meta completada" },
     ]);
   });
 
   it("planoDaComemoracao_SoOPremio_SemXpDaAcao", () => {
     // Act
-    const plano = planoDaComemoracao({ antes: 1000, depois: 1500, quests: [{ titulo: "Concluir 1 filme em 7 dias", xp: 500 }] });
+    const plano = planoDaComemoracao({ antes: 1000, depois: 1500, quests: [premioDeTeste({ titulo: "Concluir 1 filme em 7 dias", xp: 500 })] });
 
     // Assert
-    expect(plano).toMatchObject({ acao: 0, premios: [{ nome: "Concluir 1 filme em 7 dias", xp: 500 }] });
+    expect(plano).toMatchObject({ acao: 0, premios: [{ titulo: "Concluir 1 filme em 7 dias", xp: 500 }] });
   });
 });
 
@@ -122,7 +123,7 @@ describe("juntarAsMudancas", () => {
   it("juntarAsMudancas_OEpisodioDescobreEASerieConclui_UmaCenaSo", () => {
     // Arrange: 1.500 da conquista e, depois, 1.500 da série e 500 de uma quest
     const doEpisodio: MudancaDeXp = { antes: 800, depois: 2300, quests: [], metas: [], descobertas: [conquista("Três Portas", 1500)] };
-    const daSerie: MudancaDeXp = { antes: 2300, depois: 4300, quests: [{ titulo: "Concluir 1 série", xp: 500 }], metas: [], descobertas: [] };
+    const daSerie: MudancaDeXp = { antes: 2300, depois: 4300, quests: [premioDeTeste({ titulo: "Concluir 1 série", xp: 500 })], metas: [], descobertas: [] };
 
     // Act
     const juntas = juntarAsMudancas(doEpisodio, daSerie);
@@ -177,8 +178,8 @@ describe("juntarAsMudancas", () => {
 
 // "O aviso ou a comemoração" (docs/features/ql-03-adicionar.feature). O nível 3 começa em 3.000 XP.
 describe("deuMaisQueOXpDoTitulo", () => {
-  const quest = { titulo: "Concluir 1 jogo em 7 dias", xp: 250 };
-  const meta = { titulo: "Zerar 1 jogo", xp: 250 };
+  const quest = premioDeTeste({ titulo: "Concluir 1 jogo em 7 dias", xp: 250 });
+  const meta = premioDeTeste({ titulo: "Zerar 1 jogo", xp: 250 });
   const conquista = { id: "a", nome: "Dois Faróis", frase: "Um pisca. O outro responde.", raridade: "incomum" as const, xp: 1000, obras: [] };
 
   it.each<[string, MudancaDeXp, boolean]>([

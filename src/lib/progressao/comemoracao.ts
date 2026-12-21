@@ -3,10 +3,11 @@
 // nenhuma muda aqui.
 import { calcularNivel, xpParaAlcancarNivel } from "@/domain/progressao/nivel";
 import type { ConquistaDeAgora } from "@/lib/conquistas/tela";
+import type { PremioCompletado } from "@/lib/quests/premio";
 import type { MudancaDeXp } from "./servidor";
 
-/** Uma quest ou meta completada, com o seu XP. */
-export type PremioDaComemoracao = { rotulo: string; nome: string; xp: number };
+/** Uma quest ou meta completada, com o seu XP e o que a cena dela mostra. */
+export type PremioDaComemoracao = PremioCompletado & { tipo: "quest" | "meta"; rotulo: string };
 
 export type PlanoDaComemoracao = {
   /** O XP total antes e depois de concluir. */
@@ -24,8 +25,8 @@ export type PlanoDaComemoracao = {
 export function planoDaComemoracao({ antes, depois, quests = [], metas = [], descobertas = [] }: MudancaDeXp): PlanoDaComemoracao | null {
   if (depois <= antes) return null;
   const premios: PremioDaComemoracao[] = [
-    ...quests.map(({ titulo, xp }) => ({ rotulo: "Quest completada", nome: titulo, xp })),
-    ...metas.map(({ titulo, xp }) => ({ rotulo: "Meta completada", nome: titulo, xp })),
+    ...quests.map((quest) => ({ ...quest, tipo: "quest" as const, rotulo: "Quest completada" })),
+    ...metas.map((meta) => ({ ...meta, tipo: "meta" as const, rotulo: "Meta completada" })),
   ];
   const dasRecompensas = [...premios, ...descobertas].reduce((soma, { xp }) => soma + xp, 0);
   return { antes, depois, acao: Math.max(0, depois - antes - dasRecompensas), premios, descobertas };
