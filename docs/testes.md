@@ -190,6 +190,9 @@ O Stryker roda nas regras de `src/domain/` com `npm run test:mutacao` (desde 07/
 - **Quando rodar:** ao fechar uma história que mexe em `src/domain/` (na QL-05, as contas de XP e de nível) e antes de mexer numa regra antiga. Para um arquivo só: `npx stryker run --mutate src/domain/progressao/nivel.ts`.
 - **Sobrevivente vira teste**, num commit `test:`, com um comentário dizendo o que o Stryker apontou. Um sobrevivente que não muda nada que alguém veja (um mutante equivalente) fica anotado no PR, e não vira teste.
 - A primeira rodada deu 98% (197 mortos, 8 por tempo esgotado e 4 sobreviventes: a ordem dos anos de "Concluídos em" e a mensagem do XP negativo). Os 4 viraram testes.
+- **Três equivalentes conhecidos** (conferidos em 21/12/2026), que continuam no relatório e não pedem teste:
+  - em `nivel.ts`, `depois > antes` virar `>=`: os dois iguais já saíram na linha de cima;
+  - em `metas.ts` e em `side-quests.ts`, tirar o `primeiraConclusao === null`: a data vazia vira `NaN`, que não cabe em período nenhum, e o item fica fora do mesmo jeito. A conferência fica pelo TypeScript.
 
 ## Bugs
 
