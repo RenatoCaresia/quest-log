@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { esperarOEfeitoDaFita } from "./apoio/backlog";
 import { criarContaConfirmada } from "./apoio/conta";
 
 test("início: as abas preservam as fitas e o uso individual", { tag: "@celular" }, async ({ page, isMobile }) => {
@@ -6,7 +7,10 @@ test("início: as abas preservam as fitas e o uso individual", { tag: "@celular"
   await criarContaConfirmada(page);
   const abas = page.getByRole("navigation", { name: "Abas do Início" });
   const barra = page.getByRole("navigation", { name: "Principal" });
-  const largura = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const largura = async () => {
+    await esperarOEfeitoDaFita(page);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  };
 
   // Act
   await expect(abas.getByRole("link", { name: "Meu início" })).toHaveAttribute("aria-current", "page");
@@ -19,6 +23,8 @@ test("início: as abas preservam as fitas e o uso individual", { tag: "@celular"
   // Assert
   await expect(page).toHaveURL(/\/inicio\/amigos$/);
   await expect(abas.getByRole("link", { name: "Amigos" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("heading", { name: "Atividade recente" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Buscar pessoas" })).toBeVisible();
   await expect(barra.getByRole("link", { name: "Início" })).toHaveAttribute("aria-current", "page");
   if (isMobile) await expect(barra.getByRole("link")).toHaveCount(4);
   await largura();
