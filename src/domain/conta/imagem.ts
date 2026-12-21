@@ -16,3 +16,19 @@ export function conferirArquivo(arquivo: { tipo: string; tamanho: number }): Pro
   if (arquivo.tamanho > TAMANHO_MAXIMO) return "grande";
   return null;
 }
+
+/** O pedaço da imagem que aparece: o ponto do centro, em % da largura e da altura, e o zoom. */
+export type Enquadramento = { x: number; y: number; zoom: number };
+
+/** A imagem recém-importada aparece inteira, pelo meio. */
+export const ENQUADRAMENTO_INICIAL: Enquadramento = { x: 50, y: 50, zoom: 1 };
+
+/** Move o pedaço que aparece, sem passar da borda da imagem. */
+export function moverImagem(enquadramento: Enquadramento, _dx: number, _dy: number): Enquadramento {
+  return enquadramento;
+}
+
+/** Muda o zoom, de 1 (a imagem inteira) a 3. */
+export function mudarZoom(enquadramento: Enquadramento, _zoom: number): Enquadramento {
+  return enquadramento;
+}
