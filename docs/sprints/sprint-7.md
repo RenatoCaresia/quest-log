@@ -71,3 +71,4 @@ Cada etapa é um PR, menos a 1, que é só um protótipo, e a 6, que é privada.
 ## Trabalho fora da meta da sprint
 
 - Em 18/12/2026, o Renato aprovou a busca de livros em português com uma segunda fonte (#121). Os critérios de identificação por ISBN e de agrupamento dos resultados estão na [QL-02](../backlog/QL-02.md).
+- Em 19/12/2026, preparação dos [e-mails de conta](../emails-da-conta.md) para a abertura a outras pessoas (QL-01 e QL-12). O envio real requer configuração e teste pelo Renato nos dois ambientes.
