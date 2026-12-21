@@ -285,3 +285,9 @@ export function estadoDaCena(p: CenaDaAcao, t: number): EstadoDaCena {
     xpDoPremio: doPremio ? valorEm(doPremio.contar, t) : 0,
   };
 }
+
+export function musicaDaCenaParada(_: CenaDasRecompensas): Musica & { fim: number } {
+  return { notas: [], encaixes: [], puxadas: [], fim: 99 };
+}
+
+export const NOTAS_DAS_RECOMPENSAS: readonly string[] = [];
