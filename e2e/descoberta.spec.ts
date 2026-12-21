@@ -122,6 +122,25 @@ test("descobrir uma Lendária com menos movimento: a telinha já aparece pronta"
   await semViolacoes(page);
 });
 
+// Achado no protótipo das quests e das metas (21/12/2026): com o celular deitado, ou baixo, o painel rolava
+// inteiro, e o "Continuar" ficava fora da tela.
+test("descobrir num celular baixo ou deitado: o X e o Continuar ficam à vista, e só o meio rola", { tag: "@celular" }, async ({ page }) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await contaComOsItens(page, [MARE]);
+  await page.goto(`/backlog/${MARE.id}`);
+  await esperarGravar(page, () => mudarStatusPara(page, "Concluído"));
+  await expect(telinha(page)).toBeVisible();
+
+  for (const tamanho of [{ width: 320, height: 568 }, { width: 844, height: 390 }]) {
+    await page.setViewportSize(tamanho);
+    for (const nome of ["Fechar", "Continuar"]) await expect(telinha(page).getByRole("button", { name: nome })).toBeInViewport({ ratio: 1 });
+  }
+  await telinha(page).getByRole("button", { name: "Como desbloqueei?" }).click();
+  await expect(telinha(page).getByRole("listitem").last()).toBeInViewport({ ratio: 1 });
+  await expect(telinha(page).getByRole("button", { name: "Continuar" })).toBeInViewport({ ratio: 1 });
+});
+
 // Achado pelo Renato em 17/12/2026, num iPhone: uma moldura azul em volta do nome da conquista. Ao
 // abrir, a telinha leva o foco para o nome, e o leitor de tela o anuncia. No iPhone, um botão tocado
 // não recebe o foco, e o Safari trata o do nome como se viesse do teclado. Aqui, o Tab faz esse papel.
