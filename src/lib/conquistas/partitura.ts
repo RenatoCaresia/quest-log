@@ -59,12 +59,12 @@ export type Partitura = Musica & {
 };
 
 /** A subida de nível, do começo das listras até o número pousar (SubidaDeNivel.tsx). */
-const SUBIDA = 1.32;
+export const SUBIDA = 1.32;
 /** O XP da ação sobe neste trecho, e as quatro cores do eco se abrem logo depois, como em toda comemoração. */
-const CONTAR = { em: 0.2, fim: 0.82 };
-const ENTRE_AS_CORES = 0.075;
+export const CONTAR = { em: 0.2, fim: 0.82 };
+export const ENTRE_AS_CORES = 0.075;
 const CORES = 4;
-const FIM_DO_ECO = CONTAR.fim + (CORES - 1) * ENTRE_AS_CORES;
+export const FIM_DO_ECO = CONTAR.fim + (CORES - 1) * ENTRE_AS_CORES;
 
 /** A nota de cada nível do meio do caminho; depois da quarta, recomeça. */
 const DEGRAUS = ["Bb4", "C5", "D5", "F5"];
@@ -152,7 +152,7 @@ export function montarPartitura({ antes, acao, premios, descobertas, continuaDe 
 export type Estado = { xp: number; nivel: number; premios: number; acao?: number; cores?: number };
 
 /** Onde tudo está num instante, em segundos: a tela pergunta a cada quadro, e um quadro perdido não perde nada. */
-export function estadoEm(p: Partitura, t: number): Estado {
+export function estadoEm(p: Omit<Partitura, "momentos"> & { momentos: readonly { em: number; tipo: string }[] }, t: number): Estado {
   const trecho = p.barra.findLast(({ em }) => em <= t);
   const premios = p.premiosDeAntes + p.momentos.filter(({ tipo, em }) => tipo === "premio" && em <= t).length;
   const estado = { xp: trecho ? valorEm(trecho, t) : p.barra[0].de, nivel: p.niveis.findLast(({ em }) => em <= t)!.nivel, premios };
@@ -162,7 +162,7 @@ export function estadoEm(p: Partitura, t: number): Estado {
 }
 
 /** Rápido no começo e devagar no fim, como em toda comemoração (src/lib/animacao.ts). */
-function valorEm({ em, fim, de, ate }: Trecho, t: number): number {
+export function valorEm({ em, fim, de, ate }: Trecho, t: number): number {
   const parte = Math.min(1, Math.max(0, (t - em) / (fim - em)));
   return Math.round(de + (ate - de) * (1 - (1 - parte) ** 2.4));
 }
@@ -187,7 +187,7 @@ export function musicaParada({ acao, premios, descobertas, continuaDe }: CenaDaD
 type Palco = Musica & Pick<Partitura, "momentos">;
 
 /** O símbolo da mídia bate na caixa e, quando o XP chega, as quatro notas do eco. */
-function tocarAAcao(p: Palco, eco: number) {
+export function tocarAAcao(p: Musica, eco: number) {
   p.notas.push(...FRASES.carimbo, ...FRASES.eco.map((nota, i) => ({ ...nota, em: eco + i * ENTRE_AS_CORES })));
   p.encaixes.push({ em: 0, volume: 0.5 });
 }
@@ -199,10 +199,10 @@ function tocarOPremio(p: Palco, posicao: number, em: number) {
 }
 
 /** Uma frase inteira, a partir de um instante. */
-const aPartirDe = (em: number, notas: readonly NotaDaFrase[]): NotaDaFrase[] => notas.map((nota) => ({ ...nota, em: em + nota.em }));
+export const aPartirDe = (em: number, notas: readonly NotaDaFrase[]): NotaDaFrase[] => notas.map((nota) => ({ ...nota, em: em + nota.em }));
 
 /** Um acorde, com as notas quase juntas, como uma mão no teclado. */
-function acorde(nomes: string[], forca: number, em: number, ate?: number): NotaDaFrase[] {
+export function acorde(nomes: string[], forca: number, em: number, ate?: number): NotaDaFrase[] {
   return nomes.map((nome, i) => ({ nome, forca: forca - i * 0.035, em: em + i * 0.014, ate }));
 }
 

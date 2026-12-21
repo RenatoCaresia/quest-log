@@ -6,8 +6,8 @@ import { estadoDaCena, montarCena, type CenaDaAcao, type CenaDasRecompensas, typ
 const quest = (quantidade: number, xp = 750): PremioDaCena => ({ tipo: "quest", quantidade, xp });
 const meta = (quantidade: number, xp = 18_000): PremioDaCena => ({ tipo: "meta", quantidade, xp });
 
-/** Concluir um filme no nível 15, longe do próximo (120.000), a não ser que o teste diga outra coisa. */
-const cena = (mudanca: Partial<CenaDasRecompensas>): CenaDasRecompensas => ({ antes: 100_500, acao: 500, premios: [quest(3)], descobertas: [], ...mudanca });
+/** Concluir um filme no nível 20, longe do próximo (210.000), a não ser que o teste diga outra coisa. */
+const cena = (mudanca: Partial<CenaDasRecompensas>): CenaDasRecompensas => ({ antes: 190_500, acao: 500, premios: [quest(3)], descobertas: [], ...mudanca });
 
 const tipos = ({ momentos }: CenaDaAcao) => momentos.map(({ tipo }) => tipo);
 const quando = ({ momentos }: CenaDaAcao, tipo: string) => momentos.filter((momento) => momento.tipo === tipo).map(({ em }) => em);
@@ -102,17 +102,17 @@ describe("montarCena, a barra", () => {
 
     // Assert: o da quest só entra com a quest completa
     expect(caminho(partitura)).toEqual([
-      [100_500, 101_000],
-      [101_000, 101_750],
+      [190_500, 191_000],
+      [191_000, 191_750],
     ]);
     expect(partitura.barra[1].em).toBeGreaterThan(quando(partitura, "premio")[0]);
-    expect(partitura.niveis.map(({ nivel }) => nivel)).toEqual([15]);
+    expect(partitura.niveis.map(({ nivel }) => nivel)).toEqual([20]);
   });
 
-  // O nível 16 começa em 120.000: 500 do filme e 750 da quest.
+  // O nível 21 começa em 210.000: 500 do filme e 750 da quest.
   it.each([
-    ["UmXpAntes", 118_749, [15]],
-    ["NoLimiteExato", 118_750, [15, 16]],
+    ["UmXpAntes", 208_749, [20]],
+    ["NoLimiteExato", 208_750, [20, 21]],
   ])("montarCena_%s_SoSobeQuandoChega", (_nome, antes, niveis) => {
     // Act
     const partitura = montarCena(cena({ antes }));
@@ -124,26 +124,26 @@ describe("montarCena, a barra", () => {
 
   it("montarCena_AQuestLevaAoNivel_ONumeroPousaNaTelinhaEOFimEspera", () => {
     // Act
-    const partitura = montarCena(cena({ antes: 119_000 }));
+    const partitura = montarCena(cena({ antes: 209_000 }));
 
     // Assert
     const nivel = partitura.momentos.find((momento) => momento.tipo === "nivel")!;
-    expect(nivel).toMatchObject({ nivel: 16, naTelinha: true });
+    expect(nivel).toMatchObject({ nivel: 21, naTelinha: true });
     expect(nivel.em).toBeGreaterThan(quando(partitura, "premio")[0]);
     expect(caminho(partitura).slice(1)).toEqual([
-      [119_500, 120_000],
-      [120_000, 120_250],
+      [209_500, 210_000],
+      [210_000, 210_250],
     ]);
     expect(partitura.fim).toBeGreaterThan(partitura.barra.at(-1)!.fim);
   });
 
   it("montarCena_OFilmeLevaAoNivel_ONumeroPousaNaCaixaAntesDeATelinhaAbrir", () => {
     // Act
-    const partitura = montarCena(cena({ antes: 119_600 }));
+    const partitura = montarCena(cena({ antes: 209_600 }));
 
     // Assert
     const nivel = partitura.momentos.find((momento) => momento.tipo === "nivel")!;
-    expect(nivel).toMatchObject({ nivel: 16, naTelinha: false });
+    expect(nivel).toMatchObject({ nivel: 21, naTelinha: false });
     expect(quando(partitura, "abrir")[0]).toBeGreaterThan(partitura.niveis[1].em);
   });
 
