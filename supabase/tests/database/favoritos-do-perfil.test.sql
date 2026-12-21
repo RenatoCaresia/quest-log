@@ -86,9 +86,9 @@ select throws_ok($$delete from public.favoritos_do_perfil$$, '42501', null, 'nem
 
 reset role;
 update public.itens_do_backlog set favorito = false where id = pg_temp.obra(2);
-update public.itens_do_backlog set status = 'em_andamento' where id = pg_temp.obra(1);
+update public.itens_do_backlog set status = 'em_andamento' where id in (pg_temp.obra(1), pg_temp.obra(2));
 select pg_temp.entrar_como('ana@teste.quest');
-select is(cardinality(pg_temp.meus()), 6, 'tirar o coração de Matrix e desmarcar a conclusão de Duna não tiram as duas dos seis');
+select is(cardinality(pg_temp.meus()), 6, 'tirar o coração e a conclusão de Matrix, e a conclusão de Duna, não tiram as duas dos seis');
 select lives_ok($$select public.guardar_favoritos(pg_temp.obras(2, 1, 3, 5, 6, 7))$$, 'e ela ainda arruma a ordem com as duas');
 select lives_ok($$select public.guardar_favoritos(pg_temp.obras(1, 3, 5, 6, 7))$$, 'tira Matrix, que não tem mais o coração nem está concluída');
 select throws_ok($$select public.guardar_favoritos(pg_temp.obras(1, 3, 5, 6, 7, 2))$$, '23514', null, 'e aí Matrix não volta, porque não pode mais ser favorita');
@@ -115,6 +115,7 @@ select throws_ok($$select public.guardar_favoritos(pg_temp.obras(1))$$, '42501',
 select lives_ok($$select public.guardar_favoritos(pg_temp.obras(8))$$, 'e escolhe a dele');
 select is(pg_temp.meus(), array['Lume do Bruno'], 'que fica só com ele');
 
+reset role;
 select pg_temp.entrar_como('ana@teste.quest');
 select is(pg_temp.meus(), array['Duna de Teste', 'Órbita Zero', 'Farol', 'Vidro'], 'e os da Ana continuam os mesmos');
 
