@@ -35,17 +35,17 @@ select lives_ok($$update public.contas set usuario = 'anap'$$, '4 cabem');
 select lives_ok($$update public.contas set usuario = 'ana_lima_2024_filme'$$, '19 cabem');
 select lives_ok($$update public.contas set usuario = 'ana_lima_2024_filmes'$$, '20 cabem');
 select throws_ok($$update public.contas set usuario = 'ana_lima_2024_filmes1'$$, '23514', null, '21 não cabem');
-select throws_ok(format($$update public.contas set usuario = %L$$, usuario), '23514', null, format('%L não entra', usuario))
+select throws_ok(format($$update public.contas set usuario = %L$$, usuario), '23514', null, format('"%s" não entra', replace(usuario, E'\n', '⏎')))
   from unnest(array['', 'AnaLima', 'ana lima', 'ana.lima', 'joão', E'ana\nlima', E'analima\n']) usuario;
 select throws_ok(format($$update public.contas set usuario = %L$$, usuario), '23514', null, usuario || ' é do app')
   from unnest(array['astralyze', 'questlog', 'quest_log', 'admin', 'suporte', 'ajuda', 'perfil', 'conta', 'moderacao']) usuario;
 
 -- O tamanho da biografia: de 1 a 120, sem espaço nas pontas e numa linha corrida.
 select lives_ok($$update public.contas set biografia = 'a'$$, '1 caractere cabe');
-select lives_ok(format($update public.contas set biografia = %L$, repeat('a', 119)), '119 cabem');
-select lives_ok(format($update public.contas set biografia = %L$, repeat('🎬', 120)), '120 emojis cabem');
+select lives_ok(format($$update public.contas set biografia = %L$$, repeat('a', 119)), '119 cabem');
+select lives_ok(format($$update public.contas set biografia = %L$$, repeat('🎬', 120)), '120 emojis cabem');
 select throws_ok(format($$update public.contas set biografia = %L$$, repeat('a', 121)), '23514', null, '121 não cabem');
-select throws_ok(format($$update public.contas set biografia = %L$$, biografia), '23514', null, format('%L não entra', biografia))
+select throws_ok(format($$update public.contas set biografia = %L$$, biografia), '23514', null, format('"%s" não entra', replace(biografia, E'\n', '⏎')))
   from unnest(array['', ' Leio.', E'Leio.\nJogo.']) biografia;
 
 -- Só os itens que existem.
