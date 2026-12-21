@@ -72,7 +72,8 @@ test("backlog: a volta da ficha devolve o ponto da lista, e a barra do app come�
     await barra.getByRole("link", { name: "Início" }).click();
     await expect(page).toHaveURL(/\/inicio$/);
     await barra.getByRole("link", { name: "Backlog" }).click();
-    await expect(page.getByRole("list", { name: "Seu backlog" }).getByRole("listitem")).toHaveCount(QUANTOS);
+    await expect(page.getByText("Sua lista está vazia.")).toBeVisible();
+    await expect(card(page, "21")).toHaveCount(0);
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
 });

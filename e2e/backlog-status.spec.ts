@@ -13,7 +13,7 @@ test("backlog: o card abre a página do item, e o status muda só pela tabela", 
 
   await test.step("o card do Backlog abre a página do item", async () => {
     await page.goto("/backlog");
-    await page.getByRole("link", { name: /^Duna, livro, Frank Herbert · 1965, Quero · desde/ }).click();
+    await page.getByRole("link", { name: /^Duna, livro, Frank Herbert · 1965, Na lista · desde/ }).click();
     await expect(page).toHaveURL(/\/backlog\/ol-OL893415W$/);
     await expect(page.getByRole("heading", { name: "Duna", level: 1 })).toBeVisible();
     await expect(status(page, /^Quero · desde \d/)).toBeVisible();
@@ -52,6 +52,7 @@ test("backlog: o card abre a página do item, e o status muda só pela tabela", 
   await test.step("o Backlog mostra o status novo", async () => {
     await page.getByRole("link", { name: "Backlog", exact: true }).first().click();
     await expect(page).toHaveURL(/\/backlog$/);
+    await page.getByRole("link", { name: "Ver em andamento" }).click();
     await expect(page.getByRole("link", { name: /^Duna, livro, Frank Herbert · 1965, Lendo · desde/ })).toBeVisible();
   });
 });

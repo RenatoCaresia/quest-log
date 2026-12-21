@@ -61,6 +61,7 @@ test("data do status: a pessoa diz quando terminou, e a ficha, o card e o filtro
     await page.reload();
     await expect(linha(page, "Concluído · em 3 de março de 2024")).toBeVisible();
     await page.goto("/backlog?status=concluido&ano=2024");
+    await page.getByRole("button", { name: "Ampliar Livros" }).click();
     await expect(page.getByRole("link", { name: /^Duna, livro, Frank Herbert · 1965, Concluído · em 3 de março de 2024/ })).toBeVisible();
   });
 

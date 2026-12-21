@@ -162,7 +162,7 @@ test("progresso: o livro sem o número na fonte registra só a página, e o tota
   });
 
   await test.step("no Backlog, o card mostra a página", async () => {
-    await page.goto("/backlog");
+    await page.goto("/backlog?status=em_andamento");
     const card = page.getByRole("list", { name: "Seu backlog" }).getByRole("listitem");
     await expect(card.getByText("Página 40 de 300", { exact: true })).toBeVisible();
   });
@@ -234,7 +234,7 @@ test("progresso: a série mostra o último visto, marca o próximo, desfaz, corr
   });
 
   await test.step("no Backlog, o card diz que não há próximo episódio, e o leitor de tela ouve", async () => {
-    await page.goto("/backlog");
+    await page.goto("/backlog?status=pausado");
     const card = page.getByRole("list", { name: "Seu backlog" }).getByRole("listitem");
     await expect(card.getByText("Você viu o último episódio", { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: /^Duna: A Profecia, série, .*Pausado.*, Você viu o último episódio/ })).toBeVisible();

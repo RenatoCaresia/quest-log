@@ -49,15 +49,16 @@ test("backlog: a nota só existe em item concluído, troca sem voltar a sem nota
     await expect(nota.getByRole("radio", { checked: true })).toHaveCount(0);
   });
 
-  await test.step("dar 4 estrelas e meia: fica gravada e aparece no card", async () => {
+  await test.step("dar 4 estrelas e meia: fica gravada e aparece na estante", async () => {
     await esperarGravar(page, () => nota.getByRole("radio", { name: "4 estrelas e meia" }).check());
     await page.reload();
     await expect(nota.getByRole("radio", { name: "4 estrelas e meia" })).toBeChecked();
     await esperarOEfeitoDaFita(page);
     const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     expect(axe.violations.map((violacao) => violacao.id)).toEqual([]);
-    await page.goto("/backlog");
-    await expect(page.getByRole("link", { name: /^Duna, .*Concluído · em .*, nota 4 estrelas e meia$/ })).toBeVisible();
+    await page.goto("/backlog?status=concluido");
+    await page.getByRole("button", { name: "Ampliar Livros" }).click();
+    await expect(page.getByRole("link", { name: /^Duna, .*Concluído · em .*, nota 4 estrelas e meia\. Abrir ficha$/ })).toBeVisible();
   });
 
   await test.step("trocar para 3 estrelas", async () => {
@@ -70,7 +71,7 @@ test("backlog: a nota só existe em item concluído, troca sem voltar a sem nota
   await test.step("desmarcar a conclusão apaga a nota", async () => {
     await desmarcarAConclusao(page);
     await expect(nota).toHaveCount(0);
-    await page.goto("/backlog");
+    await page.goto("/backlog?status=em_andamento");
     await expect(page.getByRole("link", { name: /^Duna, .*Lendo · desde [^,]*$/ })).toBeVisible();
   });
 });

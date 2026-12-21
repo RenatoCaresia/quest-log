@@ -29,7 +29,7 @@ describe("ListaDoBacklog", () => {
     // O ano só aparece se não for o de agora, então a data é conferida até o mês.
     const rotulos = itens.map((item) => item.querySelector(".sr-only")?.textContent);
     expect(rotulos[0]).toMatch(/^Duna, livro, Frank Herbert · 1965, Lendo · desde 4 de dezembro/);
-    expect(rotulos[1]).toMatch(/^Duna, filme, 2021, Quero · desde 4 de dezembro/);
+    expect(rotulos[1]).toMatch(/^Duna, filme, 2021, Na lista · desde 4 de dezembro/);
   });
 
   it("listaDoBacklog_Card_AbreAPaginaDoItem", () => {
@@ -54,7 +54,7 @@ describe("ListaDoBacklog", () => {
   it.each<[string, ItemDoBacklog, RegExp[]]>([
     ["LivroLendo", ITENS[0], [/^Lendo$/, /^Duna$/, /^Página 120 de 352$/, /^Livro · desde 4 de dezembro/]],
     ["FilmeConcluidoComNota", { ...ITENS[1], status: "concluido", nota: 9 }, [/^Concluído$/, /^Duna$/, /^4,5$/, /^Filme · em 4 de dezembro/]],
-    ["FilmeEmQuero", ITENS[1], [/^Quero$/, /^Duna$/, /^Filme · desde 4 de dezembro/]],
+    ["FilmeEmQuero", ITENS[1], [/^Na lista$/, /^Duna$/, /^Filme · desde 4 de dezembro/]],
   ])("listaDoBacklog_%s_OStatusOTituloOQueImportaEADataNessaOrdem", (_cenario, item, ordem) => {
     // Act
     render(<ListaDoBacklog itens={[item]} />);
