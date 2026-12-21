@@ -114,6 +114,29 @@ describe("TelinhaDoPremio, com a tela parada", () => {
     expect(caixa().querySelectorAll(".comemoracao-premio:not([data-por-vir])")).toHaveLength(2);
   });
 
+  it("telinha_GiraOCelular_OMeioPassaARolarSoQuandoNaoCabe", async () => {
+    // Arrange: em pé, tudo cabe
+    let alturaDoTexto = 400;
+    vi.spyOn(Element.prototype, "scrollHeight", "get").mockImplementation(() => alturaDoTexto);
+    vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(400);
+    desenhar(COM_QUEST);
+    const aberta = await screen.findByRole("dialog");
+    const meio = aberta.querySelector(".telinha-rola")!;
+    const girar = (width: number, height: number) => act(() => void (Object.assign(window, { innerWidth: width, innerHeight: height }), window.dispatchEvent(new Event("resize"))));
+    const emPe = meio.getAttribute("tabindex");
+
+    // Act: deitado, não cabe mais
+    alturaDoTexto = 700;
+    girar(844, 390);
+    const deitado = meio.getAttribute("tabindex");
+    alturaDoTexto = 400;
+    girar(390, 844);
+
+    // Assert: quem rola também recebe o foco, para rolar pelo teclado
+    expect([emPe, deitado, meio.getAttribute("tabindex")]).toEqual([null, "0", null]);
+    girar(1024, 768);
+  });
+
   it("telinha_Continuar_FechaEDeixaACaixa", async () => {
     // Arrange
     desenhar(COM_QUEST);
