@@ -295,13 +295,14 @@ describe("TelinhaDaConquista, com movimento", () => {
   it("descoberta_PelaNotaDepoisDaConclusao_SegueNaMesmaCaixaComOsPremiosDela", async () => {
     // Arrange: a conclusão completou uma quest, e já terminou
     const { chegaANota } = desenhar({ antes: 3700, depois: 4700, quests: [premioDeTeste({ titulo: "Concluir 1 filme em 7 dias", xp: 500 })] });
-    await passar(3000);
+    await passar(6000);
+    act(() => screen.getByRole<HTMLDialogElement>("dialog").close());
 
     // Act
     chegaANota({ antes: 4700, depois: 6900, metas: [premioDeTeste({ titulo: "Assistir 2 filmes", xp: 1000, ano: 2026 })], descobertas: [FAROIS] });
     await passar(50);
     const antesDaVez = caixa().querySelectorAll(".comemoracao-premio[data-por-vir]").length;
-    await passar(9000);
+    await passar(15_000);
 
     // Assert
     expect(antesDaVez).toBe(1);

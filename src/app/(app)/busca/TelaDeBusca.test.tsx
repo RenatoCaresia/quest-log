@@ -269,13 +269,15 @@ describe("TelaDeBusca", () => {
     // Arrange
     await concluirODuna({ antes: 1000, depois: 1750, quests: [premioDeTeste({ titulo: "Concluir 1 filme em 7 dias", xp: 250 })] });
     const comemoracao = await screen.findByRole("dialog", { name: "Duna: Filme concluído" });
-    const premio = within(comemoracao).getByText("Concluir 1 filme em 7 dias");
 
-    // Act
+    // Act: fecha a telinha da quest, que abre por cima da caixa, e depois a caixa
+    await userEvent.click(await screen.findByRole("button", { name: "Continuar" }));
+    const [daQuest] = comemoracao.querySelectorAll(".comemoracao-premio");
+    const textoDaQuest = daQuest.textContent;
     await userEvent.click(within(comemoracao).getByRole("button", { name: "Voltar à Busca" }));
 
     // Assert: a lista continua, com o aviso, que ainda deixa desfazer
-    expect(premio).toBeDefined();
+    expect(textoDaQuest).toBe("Quest completadaConcluir 1 filme em 7 dias+250 XP");
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByRole("link", { name: "Duna (filme), no backlog · Concluído: ver o backlog" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Desfazer" })).toBeInTheDocument();
