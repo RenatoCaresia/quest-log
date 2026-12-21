@@ -23,12 +23,17 @@ export type Enquadramento = { x: number; y: number; zoom: number };
 /** A imagem recém-importada aparece inteira, pelo meio. */
 export const ENQUADRAMENTO_INICIAL: Enquadramento = { x: 50, y: 50, zoom: 1 };
 
+export const ZOOM_MINIMO = 1;
+export const ZOOM_MAXIMO = 3;
+
+const entre = (menor: number, valor: number, maior: number) => Math.min(maior, Math.max(menor, valor));
+
 /** Move o pedaço que aparece, sem passar da borda da imagem. */
-export function moverImagem(enquadramento: Enquadramento, _dx: number, _dy: number): Enquadramento {
-  return enquadramento;
+export function moverImagem(enquadramento: Enquadramento, dx: number, dy: number): Enquadramento {
+  return { ...enquadramento, x: entre(0, enquadramento.x + dx, 100), y: entre(0, enquadramento.y + dy, 100) };
 }
 
 /** Muda o zoom, de 1 (a imagem inteira) a 3. */
-export function mudarZoom(enquadramento: Enquadramento, _zoom: number): Enquadramento {
-  return enquadramento;
+export function mudarZoom(enquadramento: Enquadramento, zoom: number): Enquadramento {
+  return { ...enquadramento, zoom: entre(ZOOM_MINIMO, zoom, ZOOM_MAXIMO) };
 }
