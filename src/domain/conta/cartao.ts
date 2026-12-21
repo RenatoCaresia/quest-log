@@ -1,4 +1,7 @@
 import type { Avatar } from "./avatar";
+import { biografiaParaGuardar } from "./biografia";
+import { nomeParaGuardar } from "./nome";
+import { usuarioParaGuardar } from "./usuario";
 import type { Fundo, Moldura } from "./vestir";
 
 /**
@@ -20,6 +23,19 @@ export type Rascunho = Omit<Cartao, "nome" | "usuario" | "biografia"> & { nome: 
 /** O que impede cada campo de ser salvo. */
 export type Problemas = { nome?: "longo"; usuario?: "formato" | "reservado"; biografia?: "longa" };
 
+/** O cartão inteiro, pronto para guardar, ou o que impede. Um campo com problema segura todos: nada é salvo pela metade. */
 export function cartaoParaGuardar(rascunho: Rascunho): { cartao: Cartao; problemas?: undefined } | { cartao?: undefined; problemas: Problemas } {
-  return { cartao: rascunho };
+  const nome = nomeParaGuardar(rascunho.nome);
+  const usuario = usuarioParaGuardar(rascunho.usuario);
+  const biografia = biografiaParaGuardar(rascunho.biografia);
+  if (typeof nome === "object" && typeof usuario === "object" && typeof biografia === "object") {
+    return { cartao: { ...rascunho, ...nome, ...usuario, ...biografia } };
+  }
+  return {
+    problemas: {
+      ...(typeof nome === "string" && { nome }),
+      ...(typeof usuario === "string" && { usuario }),
+      ...(typeof biografia === "string" && { biografia }),
+    },
+  };
 }
