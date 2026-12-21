@@ -18,6 +18,7 @@ import { AvisoDeXpDaPagina } from "./AvisoDeXp";
 import { ConcluirEAvaliar } from "./Concluir";
 import { LinhaDoStatus } from "./LinhaDoStatus";
 import { MudarStatus } from "./MudarStatus";
+import { inicial, type DadosDaFicha } from "./diario-da-conta";
 import { CadernoDaObra } from "./CadernoDaObra";
 import { CabecalhoDaObra, Sobre } from "./Sobre";
 import { Diario } from "./Diario";
@@ -66,10 +67,18 @@ async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "pa
 
   // Concluído, desmarcar pode desfazer quests e a meta do ano: a pergunta conta o XP delas (QL-07).
   const agora = new Date();
-  const [questsDesfeitas, metaDesfeita] =
-    item.status === "concluido"
-      ? await Promise.all([questsDesfeitasAoDesmarcar(supabase, item.id, agora), metaDesfeitaAoDesmarcar(supabase, item.id, agora)])
-      : [[], null];
+  const [questsDesfeitas, metaDesfeita, dados, sessoes] = await Promise.all([
+    item.status === "concluido" ? questsDesfeitasAoDesmarcar(supabase, item.id, agora) : [],
+    item.status === "concluido" ? metaDesfeitaAoDesmarcar(supabase, item.id, agora) : null,
+    supabase.from("itens_do_backlog").select("diario,atividade_da_ficha")
+      .eq("id_na_fonte", item.id).eq("adicionado_em", item.adicionadoEm).maybeSingle(),
+    supabase.rpc("repeticoes_da_ficha", { obra: item.id, inclusao: item.adicionadoEm }),
+  ]);
+  const dadosDaFicha: DadosDaFicha | null = dados.error || !dados.data ? null : {
+    diario: dados.data.diario ?? inicial,
+    atividades: dados.data.atividade_da_ficha ?? [],
+    repeticoes: sessoes.data ?? [],
+  };
   const info = INFO_DAS_MIDIAS[item.midia];
   const luz = { filme: "#80b4d4", serie: "#d6a734", jogo: "#99bcc5", livro: "#358aff" }[item.midia];
 
@@ -100,7 +109,7 @@ async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "pa
           <CabecalhoDaObra item={item} />
         </Suspense>
       </div>
-      <CadernoDaObra key={JSON.stringify([conta, item.id, item.adicionadoEm])} conta={conta} item={item}>
+      <CadernoDaObra key={JSON.stringify([conta, item.id, item.adicionadoEm])} conta={conta} item={item} dados={dadosDaFicha} falhaSessoes={!!sessoes.error}>
         <div className="pagina-do-item-corpo">
           <Suspense fallback={
             <Esqueleto className="flex min-h-11 flex-col gap-3">
