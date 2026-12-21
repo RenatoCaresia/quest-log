@@ -15,7 +15,7 @@ export default function PaginaBacklog() {
       <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-0.5px] md:text-titulo md:tracking-[-1px]">
         Backlog
       </h1>
-      {/* "Matrix foi para Concluídos", uma vez só, na volta da ficha. */}
+      {/* "Matrix foi para Minha estante", uma vez só, na volta da ficha. */}
       <AvisoDaVolta />
       <Suspense fallback={<EsqueletoDoBacklog />}>
         <BacklogDeQuemEntrou />

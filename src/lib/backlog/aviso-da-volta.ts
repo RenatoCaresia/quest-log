@@ -1,5 +1,5 @@
 // O aviso na volta da ficha (docs/features/ql-04-concluir-e-avaliar.feature): "Matrix foi para
-// Concluídos", uma vez só, no Backlog ou no Início. A ficha guarda a mudança de status na sessão do
+// Minha estante", uma vez só, no Backlog ou no Início. A ficha guarda a mudança de status na sessão do
 // navegador, e a tela da volta a tira de lá. Assim, ele vale para o "← Backlog", o "← Início" e o
 // voltar do navegador, e some ao recarregar.
 import { SEM_FILTROS } from "@/domain/backlog/filtros";
@@ -62,10 +62,10 @@ function lerMudanca(guarda: Guarda | null): MudancaDeStatus | null {
 
 /** Para onde o título foi e o link que leva até lá, em cada status. */
 const DESTINOS: Record<StatusDoItem, readonly [nome: string, link: string]> = {
-  quero: ["Quero", "Ver no Quero"],
+  quero: ["a lista", "Ver na lista"],
   em_andamento: ["Em andamento", "Ver em andamento"],
   pausado: ["Pausados", "Ver nos pausados"],
-  concluido: ["Concluídos", "Ver nos concluídos"],
+  concluido: ["Minha estante", "Ver na estante"],
   abandonado: ["Abandonados", "Ver nos abandonados"],
 };
 

@@ -72,7 +72,7 @@ export function ListaDoBacklog({ itens, consulta = "", aoAbrirAFicha }: Props) {
                 <div className="item-do-backlog-topo">
                   <span aria-hidden="true" className="item-do-backlog-status">
                     <IconeDaMidia midia={item.midia} tamanho={16} />
-                    {nomeDoStatus(item.status, item.midia)}
+                    {item.status === "quero" ? "Na lista" : nomeDoStatus(item.status, item.midia)}
                   </span>
                   <Coracao idNaFonte={item.id} titulo={item.titulo} favorito={item.favorito} className="item-do-backlog-coracao" />
                 </div>

@@ -20,5 +20,5 @@ export function DataDoStatus({ item }: { item: Item }) {
 
 /** O nome do item para o leitor de tela, com o mesmo status com data que o card mostra. */
 export function RotuloComData({ item }: { item: ItemDoBacklog }) {
-  return <>{rotuloDoItem(item, useTextoDoStatus(item))}</>;
+  return <>{rotuloDoItem(item, useTextoDoStatus(item).replace(/^Quero · /, "Na lista · "))}</>;
 }
