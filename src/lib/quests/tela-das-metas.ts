@@ -74,6 +74,11 @@ export function idDoTituloDoAno(ano: number): string {
   return `titulo-das-metas-de-${ano}`;
 }
 
+/** O endereço que já chega com a janela de uma nova meta aberta: "criar-meta-livro-2027". */
+export function ancoraDaNovaMeta(midia: Midia, ano: number): string {
+  return `criar-meta-${midia}-${ano}`;
+}
+
 /** Uma meta na tela: o que se vê no cartão e a frase que o leitor de tela ouve depois do título. */
 export type CartaoDaMeta = {
   id: string;
