@@ -7,6 +7,7 @@ import { confirmouAExclusao, PALAVRA_DA_EXCLUSAO } from "@/domain/conta/exclusao
 import { Janela } from "../../quests/Janela";
 import { excluirMinhaConta, type RespostaDaExclusao } from "./acoes";
 import { BaixarMeusDados } from "./BaixarMeusDados";
+import estilos from "./Conta.module.css";
 import { Formulario } from "./Formulario";
 import { ERRO_DE_EXCLUIR } from "./mensagens";
 
@@ -38,7 +39,7 @@ export function ExcluirConta({ perdas, excluir = excluirMinhaConta, sair = irPar
         <Janela ref={janela} titulo="Excluir minha conta" comecarPeloTitulo aoFechar={() => setAberta(false)}>
           <div className="flex flex-col gap-3">
             <p className="m-0 text-corpo font-bold">Isto não tem volta. Somem para sempre:</p>
-            <ul className="o-que-se-perde">
+            <ul className={estilos.perdas}>
               {perdas.map((perda) => (
                 <li key={perda}>{perda}</li>
               ))}

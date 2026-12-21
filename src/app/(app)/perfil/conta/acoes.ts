@@ -3,13 +3,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { enderecoDeVolta } from "@/app/(conta)/endereco-de-volta";
-import { ehAvatar, type Avatar } from "@/domain/conta/avatar";
 import { problemaDoEmailNovo } from "@/domain/conta/email";
 import { confirmouAExclusao } from "@/domain/conta/exclusao";
-import { nomeParaGuardar } from "@/domain/conta/nome";
 import { senhaValida, TAMANHO_MINIMO_DA_SENHA } from "@/domain/conta/senha";
 import { resultadoDaSenhaNova } from "@/lib/conta/senha-nova";
-import { gravarApresentacao } from "@/lib/conta/servidor";
 import { resultadoDaTroca } from "@/lib/conta/trocar-email";
 import { conferirASenha, esquecer } from "@/lib/supabase/conferir-senha";
 import { registrarErroDoSupabase } from "@/lib/supabase/registrar-erro";
@@ -18,23 +15,17 @@ import {
   ERRO_DE_EXCLUIR,
   ERRO_DE_TROCAR_EMAIL,
   ERRO_DE_TROCAR_SENHA,
-  ERRO_DO_AVATAR,
-  ERRO_DO_NOME,
   NAO_DEU_PARA_CONFERIR,
-  NOME_LONGO,
   SEM_SENHA,
   SENHA_ERRADA,
 } from "./mensagens";
 
 // Editar e excluir a conta (QL-12). O e-mail, a senha e a exclusão pedem a senha de agora, para um
-// aparelho destravado não bastar; o nome e o avatar, não. Critérios em docs/features/ql-12-minha-conta.feature.
+// aparelho destravado não bastar. O nome e o avatar ficam em "Editar perfil" (QL-13). Critérios em docs/features/ql-12-minha-conta.feature.
 
 export type RespostaDoEmail = { pedida?: boolean; erroDoEmail?: string; erroDaSenha?: string; erro?: string };
 export type RespostaDaSenha = { trocada?: boolean; erroDaSenha?: string; erroDaSenhaNova?: string; erro?: string };
 export type RespostaDaExclusao = { excluida?: boolean; erroDaSenha?: string; erro?: string };
-
-/** O que a página recebe ao salvar o nome: como ele ficou guardado, ou o aviso. */
-export type RespostaDoNome = { nome: string | null; erroDoNome?: undefined } | { nome?: undefined; erroDoNome: string };
 
 /** A sessão à parte de quem digitou a senha de agora, ou o aviso para a tela. */
 async function pedirASenha(email: string, senha: string): Promise<{ cliente: SupabaseClient } | { cliente?: undefined; erroDaSenha?: string; erro?: string }> {
@@ -124,21 +115,4 @@ export async function excluirMinhaConta(confirmacao: string, senha: string): Pro
   // A conta já não existe: isto só limpa os cookies deste navegador.
   await supabase.auth.signOut({ scope: "local" });
   return { excluida: true };
-}
-
-/** Salva o nome, ou fica sem nome quando ele vem vazio. A barra e o Perfil mudam junto. */
-export async function salvarNome(texto: string): Promise<RespostaDoNome> {
-  const pronto = nomeParaGuardar(texto);
-  if (pronto === "longo") return { erroDoNome: NOME_LONGO };
-  if (!(await gravarApresentacao(await criarClienteDoServidor(), pronto))) return { erroDoNome: ERRO_DO_NOME };
-  revalidatePath("/", "layout");
-  return pronto;
-}
-
-/** Troca o avatar por um desenho do app, ou volta para a inicial com null. */
-export async function escolherAvatar(avatar: Avatar | null): Promise<{ erro?: string }> {
-  if (avatar !== null && !ehAvatar(avatar)) return { erro: ERRO_DO_AVATAR };
-  if (!(await gravarApresentacao(await criarClienteDoServidor(), { avatar }))) return { erro: ERRO_DO_AVATAR };
-  revalidatePath("/", "layout");
-  return {};
 }

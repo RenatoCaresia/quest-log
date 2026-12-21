@@ -1,4 +1,6 @@
 import { Bloco, Esqueleto } from "@/components/Esqueleto";
+import cartao from "./perfil/Cartao.module.css";
+import conta from "./perfil/conta/Conta.module.css";
 
 // A forma de cada tela enquanto ela carrega, com as mesmas classes da tela pronta: assim nada pula
 // de lugar quando o conteúdo chega. Uma tela nova ganha o seu esqueleto aqui.
@@ -94,14 +96,31 @@ export function EsqueletoDasQuests() {
   );
 }
 
-/** O Perfil: o nível e os números das quatro mídias. */
+/** O cartão do Perfil: a cena, o retrato, o nome e o nível, nos lugares do cartão pronto. */
+export function EsqueletoDoCartao() {
+  return (
+    <Esqueleto className={cartao.cartao}>
+      <span className={cartao.cena} />
+      <div className={cartao.dentro}>
+        <Bloco largura="var(--retrato)" altura={0} className="aspect-square rounded-full" />
+        <div className="flex flex-col gap-3">
+          <Bloco largura="60%" altura={36} />
+          <Bloco largura="40%" altura={16} />
+          <Bloco largura="50%" altura={16} />
+        </div>
+        <div className={cartao.nivel}>
+          <ComOSelo />
+          <Bloco altura={12} />
+        </div>
+      </div>
+    </Esqueleto>
+  );
+}
+
+/** O resto do Perfil: os números das quatro mídias. */
 export function EsqueletoDoPerfil() {
   return (
     <Esqueleto className="flex flex-col gap-10">
-      <div className="nivel-no-inicio">
-        <ComOSelo />
-        <Bloco altura={8} />
-      </div>
       <div className="flex flex-col gap-4">
         <Bloco largura={120} altura={12} />
         <div className="numeros-do-perfil">
@@ -121,9 +140,9 @@ export function EsqueletoDoPerfil() {
 /** Minha conta: as quatro partes, cada uma com o título, o texto e o botão. */
 export function EsqueletoDaConta() {
   return (
-    <Esqueleto className="partes-da-conta">
-      {vezes(6).map((parte) => (
-        <div key={parte} className="parte-da-conta">
+    <Esqueleto className={conta.partes}>
+      {vezes(4).map((parte) => (
+        <div key={parte} className={conta.parte}>
           <Bloco largura={120} altura={20} />
           <div className="cartao-de-numero">
             <Bloco largura="80%" altura={48} />
@@ -131,15 +150,6 @@ export function EsqueletoDaConta() {
           </div>
         </div>
       ))}
-    </Esqueleto>
-  );
-}
-
-/** O círculo do avatar, ao lado do título do Perfil. */
-export function EsqueletoDeQuemEntrou() {
-  return (
-    <Esqueleto className="quem-entrou-carregando">
-      <Bloco largura={56} altura={56} className="rounded-full" />
     </Esqueleto>
   );
 }

@@ -5,36 +5,33 @@ import { Suspense } from "react";
 import { Botao } from "@/components/Botao";
 import { Icone } from "@/components/Icone";
 import { contarPorRaridade } from "@/domain/conquistas/descobertas";
-import { apresentacaoDeQuemEntrou, fusoDaConta } from "@/lib/conta/servidor";
+import { desdeQuando } from "@/domain/conta/desde";
+import { contaDeQuemEntrou } from "@/lib/conta/servidor";
 import { descobertasDeQuemEntrou } from "@/lib/conquistas/servidor";
 import { colecaoNaTela } from "@/lib/conquistas/tela";
 import { numerosDeQuemEntrou } from "@/lib/perfil/servidor";
 import { xpTotal } from "@/lib/progressao/servidor";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { sair } from "../acoes";
-import { AvatarDaConta } from "../AvatarDaConta";
-import { EsqueletoDeQuemEntrou, EsqueletoDoPerfil } from "../esqueletos";
-import { NivelNoInicio } from "../inicio/NivelNoInicio";
+import { EsqueletoDoCartao, EsqueletoDoPerfil } from "../esqueletos";
+import { CartaoDoPerfil } from "./CartaoDoPerfil";
 import { ConquistasNoPerfil } from "./ConquistasNoPerfil";
 import { NumerosDoPerfil } from "./NumerosDoPerfil";
+import estilos from "./Perfil.module.css";
 
 export const metadata: Metadata = { title: "Perfil · Quest Log" };
 
 /**
- * O Perfil (QL-08): de cima para baixo, o avatar e o nome (QL-12), o nível, as conquistas que a pessoa descobriu (QL-06), os
- * números de cada mídia, os de cada status, as páginas e os episódios e o caminho para a conta (QL-12).
- * No celular, o Sair fica no fim.
- * Critérios em docs/features/ql-08-inicio-e-perfil.feature.
+ * O Perfil, de cima para baixo: o cartão de identidade, com o nível (QL-13), as conquistas que a pessoa
+ * descobriu (QL-06), os números de cada mídia (QL-08) e o caminho para a conta (QL-12). No celular, o Sair
+ * fica no fim. Critérios em docs/features/ql-13-perfil.feature e docs/features/ql-08-inicio-e-perfil.feature.
  */
 export default function PaginaPerfil() {
   return (
-    <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-10">
-      <div className="quem-entrou">
-        <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-1px] md:text-titulo">Seu perfil</h1>
-        <Suspense fallback={<EsqueletoDeQuemEntrou />}>
-          <QuemEntrou />
-        </Suspense>
-      </div>
+    <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-10 md:gap-14">
+      <Suspense fallback={<EsqueletoDoCartao />}>
+        <CartaoDeQuemEntrou />
+      </Suspense>
       <Suspense fallback={<EsqueletoDoPerfil />}>
         <PerfilDeQuemEntrou />
       </Suspense>
@@ -49,40 +46,40 @@ export default function PaginaPerfil() {
   );
 }
 
-/** O avatar e, embaixo do título, o nome, se a pessoa pôs um. */
-async function QuemEntrou() {
+/** O cartão de quem entrou, com o dia em que a conta foi criada, no fuso dela. */
+async function CartaoDeQuemEntrou() {
   await connection();
-  const { nome, avatar, inicial } = await apresentacaoDeQuemEntrou();
-  return (
-    <>
-      <AvatarDaConta avatar={avatar} inicial={inicial} grande />
-      {nome && <p className="quem-entrou-nome">{nome}</p>}
-    </>
-  );
+  const supabase = await criarClienteDoServidor();
+  const [{ cartao, fuso, inicialDoEmail }, xp, { data: quem }] = await Promise.all([
+    contaDeQuemEntrou(),
+    xpTotal(supabase),
+    supabase.auth.getUser(),
+  ]);
+  if (!cartao) {
+    return (
+      <div className="flex flex-col gap-4">
+        <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-1px] md:text-titulo">Seu perfil</h1>
+        <p role="alert" className="aviso-da-busca m-0">
+          Não deu para abrir o seu cartão agora. Recarregue a página.
+        </p>
+      </div>
+    );
+  }
+  const criadaEm = quem.user?.created_at;
+  const desde = criadaEm ? desdeQuando(new Date(criadaEm), { agora: new Date(), fuso }) : null;
+  return <CartaoDoPerfil cartao={cartao} inicialDoEmail={inicialDoEmail} desde={desde} xp={xp} />;
 }
 
-/** O nível, as conquistas e os números de quem entrou, no fuso da conta. */
+/** As conquistas, os números e o caminho para a conta, no fuso da conta. */
 async function PerfilDeQuemEntrou() {
   await connection();
   const supabase = await criarClienteDoServidor();
-  const fuso = await fusoDaConta(supabase);
+  const [{ fuso }, { data: quem }] = await Promise.all([contaDeQuemEntrou(), supabase.auth.getClaims()]);
   const relogio = { agora: new Date(), fuso };
-  const [xp, descobertas, numeros, { data: quem }] = await Promise.all([
-    xpTotal(supabase),
-    descobertasDeQuemEntrou(supabase),
-    numerosDeQuemEntrou(supabase, relogio),
-    supabase.auth.getClaims(),
-  ]);
+  const [descobertas, numeros] = await Promise.all([descobertasDeQuemEntrou(supabase), numerosDeQuemEntrou(supabase, relogio)]);
   const [maisRecente] = colecaoNaTela(descobertas ?? [], relogio);
   return (
     <div className="chegou flex flex-col gap-10">
-      {xp === null ? (
-        <p role="alert" className="aviso-da-busca m-0">
-          Não deu para abrir o seu nível agora. Recarregue a página.
-        </p>
-      ) : (
-        <NivelNoInicio xp={xp} />
-      )}
       {/* O aviso não fala em conquistas: quem não tem nenhuma não pode saber por ele que elas existem. */}
       {descobertas === null && (
         <p role="alert" className="aviso-da-busca m-0">
@@ -103,10 +100,10 @@ async function PerfilDeQuemEntrou() {
         <h2 id="minha-conta" className="m-0 text-rotulo font-bold tracking-[3px] text-texto-2 uppercase">
           Minha conta
         </h2>
-        <Link href="/perfil/conta" className="abrir-a-conta">
+        <Link href="/perfil/conta" className={estilos.conta}>
           <span className="flex min-w-0 flex-col gap-1">
             <strong className="text-corpo [overflow-wrap:anywhere]">{String(quem?.claims.email ?? "E-mail e senha")}</strong>
-            <span className="text-item text-texto-2">Mudar o nome, o avatar, o e-mail ou a senha, baixar os dados ou excluir a conta</span>
+            <span className="text-item text-texto-2">Mudar o e-mail ou a senha, baixar os dados ou excluir a conta</span>
           </span>
           <Icone nome="avancar" className="shrink-0" />
         </Link>

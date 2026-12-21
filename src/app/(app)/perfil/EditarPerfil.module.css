@@ -1,0 +1,228 @@
+/* A janela "Editar perfil" (QL-13). No computador, a prévia à esquerda e as partes à direita, com a altura
+   fixa, para a janela não pular de tamanho entre uma parte e outra. No celular, a prévia fica presa no alto
+   enquanto a pessoa rola. */
+.janela {
+  max-height: 94svh;
+  overflow-y: auto;
+}
+
+.editar {
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+.previa {
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--color-fundo);
+}
+
+.partes {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+.abas {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--color-borda-forte);
+}
+
+.abas button {
+  min-height: 44px;
+  padding: 3px 2px 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--color-texto-2);
+  font: inherit;
+  font-size: var(--text-item);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.abas button:hover {
+  color: var(--color-creme);
+}
+
+.abas button[aria-selected="true"] {
+  border-color: var(--color-creme);
+  color: var(--color-creme);
+}
+
+.abas button:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--color-jogo);
+  outline-offset: 2px;
+}
+
+.painel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+.painel :is(:global(.campo-dica), :global(.campo-erro)) {
+  margin: 0;
+  font-size: var(--text-detalhe);
+}
+
+.painel textarea {
+  padding-block: var(--espaco-3);
+  font-family: inherit;
+  line-height: 1.4;
+  resize: none;
+}
+
+/* O "@" fica dentro do campo, antes do que a pessoa digita. */
+.arroba {
+  position: relative;
+  display: block;
+}
+
+.arroba > span {
+  position: absolute;
+  top: 50%;
+  left: var(--espaco-4);
+  color: var(--color-texto-2);
+  transform: translateY(-50%);
+}
+
+.arroba input {
+  box-sizing: border-box;
+  width: 100%;
+  padding-left: 38px;
+}
+
+/* Os itens para escolher: o desenho, o nome e a marca do escolhido. */
+.opcoes {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.opcoes[data-largas] {
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+}
+
+.opcao {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--espaco-2);
+  border: 2px solid transparent;
+  border-radius: 12px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.opcao:hover {
+  background: #ffffff0d;
+}
+
+.opcao:has(:checked) {
+  border-color: var(--color-creme);
+  background: var(--color-superficie-2);
+}
+
+.opcao:has(:focus-visible) {
+  outline: 3px solid var(--color-jogo);
+  outline-offset: 2px;
+}
+
+.opcao strong {
+  font-size: var(--text-detalhe);
+  line-height: 1.25;
+}
+
+.desenho {
+  position: relative;
+  display: block;
+  margin-bottom: var(--espaco-1);
+}
+
+.opcoes[data-largas] .desenho {
+  width: 100%;
+}
+
+.marca {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-creme);
+  color: var(--color-fundo);
+  place-items: center;
+}
+
+.redondo {
+  display: grid;
+  width: 60px;
+  height: 60px;
+  overflow: hidden;
+  border: 2px solid var(--color-borda-forte);
+  border-radius: 50%;
+  background: var(--color-superficie-2);
+  font-size: var(--text-subtitulo);
+  font-weight: 700;
+  place-items: center;
+}
+
+.largo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.retrato {
+  --retrato: 84px;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+}
+
+@media (width >= 48rem) {
+  .janela {
+    max-width: 940px;
+  }
+
+  .editar {
+    grid-template-columns: 336px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--espaco-8);
+  }
+
+  .painel {
+    height: 380px;
+    margin-inline: -4px;
+    padding: 4px;
+    overflow-y: auto;
+  }
+}
+
+@media (width < 48rem) {
+  .previa {
+    position: sticky;
+    z-index: 2;
+    top: var(--espaco-2);
+    box-shadow: 0 8px 20px rgb(5 4 9 / 0.8);
+  }
+}
