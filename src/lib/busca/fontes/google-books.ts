@@ -6,6 +6,7 @@ import { semAcento } from "../texto";
 import { juntarLivros } from "../livros";
 import { converterLivrosDaOpenLibrary, fonteDeLivrosDaOpenLibrary, paraResultado, pedirObras, type LivroDaOpenLibrary } from "./openlibrary";
 import { pedirJson, TEMPO_LIMITE } from "./pedir";
+import { registrarForaDoAr } from "./registro";
 
 type Volume = {
   id?: string;
@@ -67,9 +68,17 @@ function ligarPorIsbn({ livro, codigos }: Edicao, obras: LivroDaOpenLibrary[]): 
   };
 }
 
+/**
+ * A busca de livros nas duas fontes. Quando só uma falha, a busca continua com a outra, e a tela não
+ * avisa: o motivo fica no log, para uma chave que parou de valer não passar despercebida (21/12/2026).
+ */
 export function fonteDeLivros(email?: string, chave?: string, prazo = TEMPO_LIMITE): FonteDaBusca {
+  let avisouQueFaltaAChave = false;
   return async (termo) => {
     if (!chave) {
+      // Uma vez por servidor: todas as buscas repetiriam o mesmo recado.
+      if (!avisouQueFaltaAChave) registrarForaDoAr("Google Books", "Falta GOOGLE_BOOKS_API_KEY. Veja o .env.example.");
+      avisouQueFaltaAChave = true;
       if (!email) throw new Error("Falta OPEN_LIBRARY_CONTACT_EMAIL. Veja o .env.example.");
       return fonteDeLivrosDaOpenLibrary(email, prazo)(termo);
     }
@@ -78,6 +87,8 @@ export function fonteDeLivros(email?: string, chave?: string, prazo = TEMPO_LIMI
       email ? pedirObras(email, termo, prazo, true) : Promise.reject(new Error("Falta o contato da Open Library.")),
       buscarVolumes(termo, chave, prazo),
     ]);
+    if (volumes.status === "rejected") registrarForaDoAr("Google Books", volumes.reason);
+    if (obras.status === "rejected") registrarForaDoAr("Open Library", obras.reason);
     if (obras.status === "rejected" && volumes.status === "rejected") throw new Error("As duas fontes de livros falharam.");
     const docs = obras.status === "fulfilled" ? obras.value : [];
     const encontradas = converterLivrosDaOpenLibrary({ docs }, termo);
