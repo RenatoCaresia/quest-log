@@ -24,7 +24,7 @@ function desenhar(status: StatusDoItem, resposta: RespostaDaMudanca = {}, nota: 
   return { mudar };
 }
 
-/** A ficha de Duna em Quero: ao mudar, o status novo chega junto com a resposta, como no app. */
+/** A ficha de Duna em Na lista: ao mudar, o status novo chega junto com a resposta, como no app. */
 function desenharAFicha(resposta: RespostaDaMudanca) {
   const mudar = vi.fn().mockResolvedValue(resposta);
   function Ficha() {
@@ -57,7 +57,7 @@ function aFileira() {
   return within(screen.getByRole("list", { name: "Status" }));
 }
 
-/** O nome das opções, com a de agora entre colchetes: "[Quero]", "Lendo"… */
+/** O nome das opções, com a de agora entre colchetes: "[Na lista]", "Lendo"… */
 function nomesNaFileira() {
   return aFileira()
     .getAllByRole("button")
@@ -66,14 +66,14 @@ function nomesNaFileira() {
 
 // Critérios em docs/features/ql-04-backlog.feature ("Mudar o status na página do item").
 describe("MudarStatus", () => {
-  // Uma linha por status, com as transições da tabela das regras do jogo. De Quero e de Abandonado não
+  // Uma linha por status, com as transições da tabela das regras do jogo. De Na lista e de Abandonado não
   // dá para pausar; em andamento, concluir é pelo botão "Marcar como lido", que pergunta antes.
   it.each<[StatusDoItem, string[]]>([
-    ["quero", ["[Quero]", "Lendo", "Concluído", "Abandonado"]],
-    ["em_andamento", ["Quero", "[Lendo]", "Pausado", "Abandonado"]],
-    ["pausado", ["Quero", "Lendo", "[Pausado]", "Concluído", "Abandonado"]],
+    ["quero", ["[Na lista]", "Lendo", "Concluído", "Abandonado"]],
+    ["em_andamento", ["Na lista", "[Lendo]", "Pausado", "Abandonado"]],
+    ["pausado", ["Na lista", "Lendo", "[Pausado]", "Concluído", "Abandonado"]],
     ["concluido", ["[Concluído]", "Desmarcar conclusão"]],
-    ["abandonado", ["Quero", "Lendo", "Concluído", "[Abandonado]"]],
+    ["abandonado", ["Na lista", "Lendo", "Concluído", "[Abandonado]"]],
   ])("mudarStatus_LivroEm_%s_AsOpcoesAVistaComODeAgoraDestacado", (status, esperado) => {
     // Arrange
     desenhar(status);
@@ -90,7 +90,7 @@ describe("MudarStatus", () => {
     const { mudar } = desenhar("quero");
 
     // Act
-    await userEvent.click(aFileira().getByRole("button", { name: "Quero" }));
+    await userEvent.click(aFileira().getByRole("button", { name: "Na lista" }));
 
     // Assert
     expect(mudar).not.toHaveBeenCalled();
@@ -126,7 +126,7 @@ describe("MudarStatus", () => {
     await userEvent.click(aFileira().getByRole("button", { name: "Abandonado" }));
 
     // Assert: a fileira e a linha já mostram o status novo
-    expect(nomesNaFileira()).toEqual(["Quero", "[Lendo]", "Pausado", "Abandonado"]);
+    expect(nomesNaFileira()).toEqual(["Na lista", "[Lendo]", "Pausado", "Abandonado"]);
     expect(screen.getByText("Lendo · salvando…")).toBeInTheDocument();
     expect(mudar).toHaveBeenCalledTimes(1);
 
@@ -135,8 +135,8 @@ describe("MudarStatus", () => {
 
     // Assert: tudo volta ao que está gravado
     await screen.findByRole("alert");
-    await vi.waitFor(() => expect(nomesNaFileira()).toEqual(["[Quero]", "Lendo", "Concluído", "Abandonado"]));
-    expect(screen.getByText("Quero · desde 5 de dezembro")).toBeInTheDocument();
+    await vi.waitFor(() => expect(nomesNaFileira()).toEqual(["[Na lista]", "Lendo", "Concluído", "Abandonado"]));
+    expect(screen.getByText("Na lista · desde 5 de dezembro")).toBeInTheDocument();
   });
 
   it("mudarStatus_ServidorRecusou_AvisaEContinuaNoStatusDeAntes", async () => {
@@ -149,7 +149,7 @@ describe("MudarStatus", () => {
 
     // Assert
     expect(await screen.findByRole("alert")).toHaveTextContent("Não deu para mudar o status agora. Tente de novo.");
-    await vi.waitFor(() => expect(nomesNaFileira()[0]).toBe("[Quero]"));
+    await vi.waitFor(() => expect(nomesNaFileira()[0]).toBe("[Na lista]"));
   });
 
   it("mudarStatus_Mudou_OFocoFicaNaOpcaoEscolhida", async () => {
