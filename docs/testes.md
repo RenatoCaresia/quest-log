@@ -152,13 +152,14 @@ Ele espera a resposta do `POST` com o cabeçalho `next-action`, que é como o Ne
 
 ### Esperar antes de conferir
 
-Três causas de teste instável, todas com a conferência feita cedo demais (medidas em 18/12/2026, repetindo cada teste):
+Quatro causas de teste instável, todas com a conferência feita cedo demais (as três primeiras medidas em 18/12/2026, repetindo cada teste; a última, achada em 21/12/2026 com o computador ocupado):
 
 | O que se confere | Por que falhava de vez em quando | O que usar |
 |---|---|---|
 | **A posição ou o tamanho** de uma parte da tela | No meio de uma animação, a posição é um número quebrado, e um botão de 48 px que cruza os 512 px da tela mede 47,99997 | `medir` (`e2e/apoio/backlog.ts`), que espera tudo parar e mede no mesmo passo, no lugar do `boundingBox()` |
 | **O axe**, depois de trocar de tela | O efeito de fita ainda esmaecia, e o axe acusava o contraste | `esperarOEfeitoDaFita`, antes do axe |
 | **O foco**, num teste de componente, depois de um `findBy…` | O `findBy` responde quando o elemento aparece, e o foco só chega depois, num efeito do React | `await vi.waitFor(() => expect(elemento).toHaveFocus())` |
+| **O botão de volta**, num teste de componente, depois de uma ação que falha | O aviso de erro aparece um instante antes de o botão sair de "Excluindo…" (a transição do React termina depois) | `await screen.findByRole("button", { name: … })` |
 
 Uma tolerância na medida, um tempo maior ou uma nova tentativa só escondem o problema: a espera tem de ser pelo que falta acontecer.
 
