@@ -29,7 +29,9 @@ export function cartaoParaGuardar(rascunho: Rascunho): { cartao: Cartao; problem
   const usuario = usuarioParaGuardar(rascunho.usuario);
   const biografia = biografiaParaGuardar(rascunho.biografia);
   if (typeof nome === "object" && typeof usuario === "object" && typeof biografia === "object") {
-    return { cartao: { ...rascunho, ...nome, ...usuario, ...biografia } };
+    // Campo por campo: o que chega de fora não leva outra coluna junto.
+    const { avatar, fundo, moldura } = rascunho;
+    return { cartao: { ...nome, ...usuario, ...biografia, avatar, fundo, moldura } };
   }
   return {
     problemas: {

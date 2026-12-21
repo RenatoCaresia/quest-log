@@ -44,7 +44,7 @@ select lives_ok($$update public.contas set avatar = null$$, 'dá para voltar par
 
 -- O arquivo dos dados leva os dois.
 update public.contas set nome = 'Ana', avatar = 'estrela';
-select is(public.meus_dados() -> 'conta', '{"fuso": "America/Sao_Paulo", "nome": "Ana", "avatar": "estrela"}'::jsonb, 'o arquivo leva o nome e o avatar');
+select ok(public.meus_dados() -> 'conta' @> '{"fuso": "America/Sao_Paulo", "nome": "Ana", "avatar": "estrela"}'::jsonb, 'o arquivo leva o nome e o avatar');
 
 -- O Bruno não vê nem muda os da Ana.
 reset role;

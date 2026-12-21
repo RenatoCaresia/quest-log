@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { fundoDaConta, molduraDaConta } from "./vestir";
+import { fundoDaConta, FUNDOS, molduraDaConta, MOLDURAS } from "./vestir";
 
 // Regras em docs/features/ql-13-perfil.feature: o cartão de quem acabou de chegar e os itens livres.
 
@@ -32,5 +33,21 @@ describe("molduraDaConta", () => {
 
     // Assert
     expect(moldura).toBe(esperado);
+  });
+});
+
+describe("os itens do cartão", () => {
+  it.each([
+    ["fundo", FUNDOS],
+    ["moldura", MOLDURAS],
+  ])("%s_SaoOsMesmosQueOBancoAceita", (coluna, itens) => {
+    // Arrange
+    const migration = readFileSync("supabase/migrations/20261221180000_cartao_do_perfil.sql", "utf8");
+
+    // Act
+    const doBanco = new RegExp(`${coluna} in \\(([^)]*)\\)`).exec(migration)![1].split(",").map((item) => item.trim().replaceAll("'", ""));
+
+    // Assert
+    expect(doBanco).toEqual([...itens]);
   });
 });

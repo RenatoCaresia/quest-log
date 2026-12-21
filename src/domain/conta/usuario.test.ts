@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { usuarioParaGuardar } from "./usuario";
+import { RESERVADOS, usuarioParaGuardar } from "./usuario";
 
 // Regras em docs/features/ql-13-perfil.feature, "o nome de usuário é opcional e só de uma pessoa".
 
@@ -42,5 +43,16 @@ describe("usuarioParaGuardar", () => {
 
     // Assert
     expect(resultado).toEqual({ usuario: "admin1" });
+  });
+
+  it("RESERVADOS_SaoOsMesmosQueOBancoRecusa", () => {
+    // Arrange
+    const migration = readFileSync("supabase/migrations/20261221180000_cartao_do_perfil.sql", "utf8");
+
+    // Act
+    const doBanco = /usuario not in \(([^)]*)\)/.exec(migration)![1].split(",").map((nome) => nome.trim().replaceAll("'", ""));
+
+    // Assert
+    expect(doBanco).toEqual([...RESERVADOS]);
   });
 });
