@@ -14,6 +14,7 @@ type Props = {
   ficha: string;
   aoAbrirFicha: (evento: MouseEvent<HTMLAnchorElement>, id: string) => void;
   aoFechar: () => void;
+  voltar?: string;
 };
 
 /**
@@ -21,7 +22,7 @@ type Props = {
  * o status deu mais que o XP do título. Ao fechar, a Busca continua no mesmo ponto, com o foco de onde
  * a pessoa saiu: o <dialog> nativo cuida disso.
  */
-export function ComemorarNaBusca({ comemoracao: { resultado, status, xp }, ficha, aoAbrirFicha, aoFechar }: Props) {
+export function ComemorarNaBusca({ comemoracao: { resultado, status, xp }, ficha, aoAbrirFicha, aoFechar, voltar = "Voltar à Busca" }: Props) {
   const dialogo = useRef<HTMLDialogElement>(null);
   const conclusao = useMemo(() => ({ xp, nota: null }), [xp]);
   const concluiu = status === "concluido";
@@ -54,7 +55,7 @@ export function ComemorarNaBusca({ comemoracao: { resultado, status, xp }, ficha
         <Comemoracao midia={resultado.midia} titulo={titulo} conclusao={conclusao} />
         <div className="flex flex-wrap gap-3">
           <button type="button" className="botao botao-principal" onClick={() => dialogo.current?.close()}>
-            Voltar à Busca
+            {voltar}
           </button>
           {concluiu && (
             <Link href={ficha} prefetch={false} className="botao botao-secundario" onClick={(evento) => aoAbrirFicha(evento, resultado.id)}>

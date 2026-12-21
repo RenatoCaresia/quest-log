@@ -19,6 +19,8 @@ import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { AvisoDaVolta } from "../backlog/AvisoDaVolta";
 import { CabecalhoDoInicio, EsperaDoInicio } from "./CabecalhoDoInicio";
 import estilos from "./Inicio.module.css";
+import { lerPessoal } from "./amigos/acoes";
+import { Social } from "./amigos/Social";
 import { EmAndamentoNoInicio } from "./EmAndamentoNoInicio";
 import { QuestsNoInicio } from "./QuestsNoInicio";
 import { SecaoQueFalhou } from "./SecaoQueFalhou";
@@ -52,7 +54,7 @@ async function InicioDeQuemEntrou() {
   const agora = new Date();
   // getUser, e não getClaims: o "Agora não" muda os dados do usuário, e o token só traz os
   // dados novos quando é renovado. Ler do Supabase evita mandar a pessoa de volta.
-  const [{ data }, itens, concluidos, quero, emAndamento, xp, fuso] = await Promise.all([
+  const [{ data }, itens, concluidos, quero, emAndamento, xp, fuso, pessoal] = await Promise.all([
     supabase.auth.getUser(),
     contarBacklog(supabase),
     contarConcluidos(supabase),
@@ -60,6 +62,7 @@ async function InicioDeQuemEntrou() {
     listarEmAndamento(supabase, EM_ANDAMENTO_NO_INICIO),
     xpTotal(supabase),
     fusoDaConta(supabase),
+    lerPessoal(),
   ]);
   const pulou = pulouOPrimeiroAcesso(data.user?.user_metadata);
 
@@ -83,7 +86,7 @@ async function InicioDeQuemEntrou() {
         {emAndamento === null ? (
           <SecaoQueFalhou id="em-andamento" titulo="Em andamento" oQue="o que está em andamento" />
         ) : emAndamento.length > 0 ? (
-          <EmAndamentoNoInicio itens={emAndamento} />
+          <EmAndamentoNoInicio itens={emAndamento} companhia={pessoal?.companhia} />
         ) : itens === 0 ? (
           <Convite titulo="Sua estante está vazia" texto="Encontre seu primeiro filme, série, jogo ou livro." href="/busca" botao="Buscar meu primeiro título" />
         ) : quero === 0 ? (
@@ -96,6 +99,7 @@ async function InicioDeQuemEntrou() {
             botao="Escolher na estante"
           />
         )}
+        {pessoal && <Social indicacoes={pessoal.indicacoes} />}
       </div>
       <div className={estilos.quests}>
         {naTela === null ? (
