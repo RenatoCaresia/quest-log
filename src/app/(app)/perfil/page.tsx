@@ -9,20 +9,22 @@ import { desdeQuando } from "@/domain/conta/desde";
 import { contaDeQuemEntrou } from "@/lib/conta/servidor";
 import { descobertasDeQuemEntrou } from "@/lib/conquistas/servidor";
 import { colecaoNaTela } from "@/lib/conquistas/tela";
+import { favoritosDeQuemEntrou } from "@/lib/perfil/favoritos";
 import { numerosDeQuemEntrou } from "@/lib/perfil/servidor";
 import { xpTotal } from "@/lib/progressao/servidor";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { sair } from "../acoes";
-import { EsqueletoDoCartao, EsqueletoDoPerfil } from "../esqueletos";
+import { EsqueletoDoCartao, EsqueletoDoPerfil, EsqueletoDosFavoritos } from "../esqueletos";
 import { CartaoDoPerfil } from "./CartaoDoPerfil";
 import { ConquistasNoPerfil } from "./ConquistasNoPerfil";
+import { Favoritos } from "./Favoritos";
 import { NumerosDoPerfil } from "./NumerosDoPerfil";
 import estilos from "./Perfil.module.css";
 
 export const metadata: Metadata = { title: "Perfil · Quest Log" };
 
 /**
- * O Perfil, de cima para baixo: o cartão de identidade, com o nível (QL-13), as conquistas que a pessoa
+ * O Perfil, de cima para baixo: o cartão de identidade, com o nível, e os seis favoritos (QL-13), as conquistas que a pessoa
  * descobriu (QL-06), os números de cada mídia (QL-08) e o caminho para a conta (QL-12). No celular, o Sair
  * fica no fim. Critérios em docs/features/ql-13-perfil.feature e docs/features/ql-08-inicio-e-perfil.feature.
  */
@@ -31,6 +33,9 @@ export default function PaginaPerfil() {
     <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-10 md:gap-14">
       <Suspense fallback={<EsqueletoDoCartao />}>
         <CartaoDeQuemEntrou />
+      </Suspense>
+      <Suspense fallback={<EsqueletoDosFavoritos />}>
+        <FavoritosDeQuemEntrou />
       </Suspense>
       <Suspense fallback={<EsqueletoDoPerfil />}>
         <PerfilDeQuemEntrou />
@@ -68,6 +73,28 @@ async function CartaoDeQuemEntrou() {
   const criadaEm = quem.user?.created_at;
   const desde = criadaEm ? desdeQuando(new Date(criadaEm), { agora: new Date(), fuso }) : null;
   return <CartaoDoPerfil cartao={cartao} inicialDoEmail={inicialDoEmail} desde={desde} xp={xp} />;
+}
+
+/**
+ * Os seis favoritos e as obras que dá para escolher. A chave refaz a prateleira quando o servidor manda outra
+ * lista, como depois de uma obra sair do backlog; enquanto a pessoa mexe, a tela é quem manda.
+ */
+async function FavoritosDeQuemEntrou() {
+  await connection();
+  const dados = await favoritosDeQuemEntrou(await criarClienteDoServidor());
+  if (!dados) {
+    return (
+      <section aria-labelledby="meus-favoritos" className="flex flex-col gap-4">
+        <h2 id="meus-favoritos" className="m-0 text-rotulo font-bold tracking-[3px] text-texto-2 uppercase">
+          Meus favoritos
+        </h2>
+        <p role="alert" className="aviso-da-busca m-0">
+          Não deu para abrir os seus favoritos agora. Recarregue a página.
+        </p>
+      </section>
+    );
+  }
+  return <Favoritos key={dados.favoritos.map((obra) => obra.id).join(",")} favoritos={dados.favoritos} obras={dados.obras} />;
 }
 
 /** As conquistas, os números e o caminho para a conta, no fuso da conta. */

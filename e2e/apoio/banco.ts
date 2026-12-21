@@ -167,3 +167,22 @@ export function encherOBacklog(email: string, quantos: number) {
       from generate_series(1, ${Math.trunc(quantos)}) n;
   `);
 }
+
+/** Uma obra posta direto no backlog, para os testes que só precisam dela pronta. */
+export type ObraDeTeste = { titulo: string; midia: "filme" | "serie" | "jogo" | "livro"; status: string; coracao?: boolean };
+
+/** Põe obras no backlog de uma conta, com o status e o coração, sem passar pela busca. A primeira é a mais recente. */
+export function porNoBacklog(email: string, obras: ObraDeTeste[]) {
+  const conta = contaDe(email);
+  const idNaFonte = { filme: "tmdb-filme-", serie: "tmdb-serie-", jogo: "igdb-", livro: "ol-OL" } as const;
+  const linhas = obras.map((obra, posicao) => {
+    const numero = 800000000 + Math.floor(Math.random() * 99000000) + posicao;
+    const id = `${idNaFonte[obra.midia]}${numero}${obra.midia === "livro" ? "W" : ""}`;
+    const titulo = obra.titulo.replaceAll("'", "''");
+    return `(${conta}, '${id}', '${obra.midia}', '${titulo}', '${obra.status}', ${obra.coracao ? "true" : "false"}, now() - ${posicao} * interval '1 minute')`;
+  });
+  noBancoLocal(`
+    insert into public.itens_do_backlog (usuario_id, id_na_fonte, midia, titulo, status, favorito, adicionado_em)
+    values ${linhas.join(",\n")};
+  `);
+}

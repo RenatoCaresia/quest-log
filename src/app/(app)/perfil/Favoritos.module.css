@@ -1,0 +1,390 @@
+/* "Meus favoritos" no Perfil (QL-13): seis lugares numa prateleira acesa. O visual é o da proposta aprovada em
+   21/12/2026. No celular, três por linha e a prateleira até as bordas; no computador, os seis lado a lado, com
+   o título embaixo. */
+
+.cabecalho {
+  display: flex;
+  min-height: 44px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--espaco-4);
+}
+
+.arrumarOuPronto {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-texto-2);
+  font: inherit;
+  font-size: var(--text-detalhe);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.capa {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 2 / 3;
+  border-radius: 5px;
+  background: linear-gradient(165deg, var(--cor-da-midia), var(--color-superficie-2) 90%);
+  box-shadow: 0 6px 12px rgb(0 0 0 / 0.5);
+  color: var(--color-creme);
+}
+
+.capa img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-user-drag: none;
+}
+
+.vitrine {
+  margin-inline: calc(var(--espaco-6) * -1);
+  padding: var(--espaco-6) var(--espaco-3) var(--espaco-4);
+  background:
+    radial-gradient(75% 60% at 50% 0%, color-mix(in srgb, var(--color-ametista) 30%, transparent), transparent),
+    linear-gradient(180deg, #171122, var(--color-fundo));
+}
+
+.capas {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  row-gap: var(--espaco-6);
+}
+
+.capas > li {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.capas > li[data-levando] {
+  z-index: 5;
+}
+
+.capaDaVitrine,
+.capaDeArrumar,
+.tracejado,
+.escolherUm {
+  width: calc(100% - 14px);
+  margin: 0 auto;
+}
+
+.capaDaVitrine {
+  display: block;
+  border-radius: 5px;
+}
+
+.capaDaVitrine .capa,
+.capaDeArrumar .capa {
+  box-shadow:
+    0 2px 5px #000,
+    0 14px 26px -10px var(--cor-da-midia);
+}
+
+.capaDeArrumar {
+  position: relative;
+  z-index: 1;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+li[data-levando] .capaDeArrumar {
+  cursor: grabbing;
+}
+
+li[data-levando] .capaDeArrumar .capa {
+  box-shadow:
+    0 24px 40px rgb(0 0 0 / 0.7),
+    0 0 0 3px var(--color-creme);
+}
+
+.tabua {
+  position: relative;
+  display: block;
+  height: 11px;
+  background: linear-gradient(#8b8199, #57516270 12%, #3a3546 46%, #17151e 48%, #29252e);
+  box-shadow: 0 8px 16px #000a;
+}
+
+.tabua::before {
+  position: absolute;
+  height: 2px;
+  background: var(--cor-da-midia);
+  box-shadow:
+    0 1px 6px var(--cor-da-midia),
+    0 4px 20px 1px var(--cor-da-midia);
+  content: "";
+  inset: auto 14% 1px;
+  opacity: 0.75;
+}
+
+.lugarVazio .tabua::before {
+  display: none;
+}
+
+.capas > li:nth-child(3n + 1) .tabua {
+  border-radius: 3px 0 0 5px;
+}
+
+.capas > li:nth-child(3n) .tabua {
+  border-radius: 0 3px 5px 0;
+}
+
+.etiqueta {
+  display: none;
+}
+
+.setas {
+  display: flex;
+  justify-content: center;
+}
+
+.setas button,
+.tirar {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--color-creme);
+  cursor: pointer;
+  place-items: center;
+}
+
+.setas button:disabled {
+  cursor: default;
+  opacity: 0.3;
+}
+
+.virada {
+  transform: scaleX(-1);
+}
+
+.tirar {
+  position: absolute;
+  z-index: 2;
+  top: -14px;
+  right: -6px;
+}
+
+.tirar > span:first-child {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--color-creme);
+  border-radius: 50%;
+  background: var(--color-fundo);
+  place-items: center;
+}
+
+.tracejado,
+.escolherUm {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 2 / 3;
+  gap: var(--espaco-1);
+  border: 2px dashed var(--color-borda-clara);
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
+}
+
+.tracejado {
+  border-color: var(--color-borda-forte);
+}
+
+.escolherUm {
+  padding: var(--espaco-2);
+  background: rgb(8 6 13 / 0.5);
+  color: var(--color-creme);
+  font: inherit;
+  font-size: var(--text-detalhe);
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.legenda {
+  margin: var(--espaco-4) auto 0;
+  color: var(--color-texto-2);
+  font-size: var(--text-item);
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .capaDaVitrine .capa {
+    transition:
+      transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+      box-shadow 0.2s;
+  }
+
+  .capaDaVitrine:focus-visible .capa {
+    box-shadow:
+      0 2px 5px #000,
+      0 26px 34px -12px var(--cor-da-midia);
+    transform: translateY(-10px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .capaDaVitrine:hover .capa {
+    box-shadow:
+      0 2px 5px #000,
+      0 26px 34px -12px var(--cor-da-midia);
+    transform: translateY(-10px);
+  }
+}
+
+@media (width >= 48rem) {
+  .vitrine {
+    margin-inline: 0;
+    padding: var(--espaco-10) var(--espaco-6) var(--espaco-6);
+    border-radius: 20px;
+  }
+
+  .capas {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .capaDaVitrine,
+  .capaDeArrumar,
+  .tracejado,
+  .escolherUm {
+    width: calc(100% - 26px);
+  }
+
+  .capas > li:nth-child(n) .tabua {
+    border-radius: 0;
+  }
+
+  .capas > li:first-child .tabua {
+    border-radius: 3px 0 0 5px;
+  }
+
+  .capas > li:last-child .tabua {
+    border-radius: 0 3px 5px 0;
+  }
+
+  .etiqueta {
+    display: flex;
+    min-height: 44px;
+    align-items: flex-start;
+    padding: var(--espaco-3) 13px 0;
+    font-size: var(--text-detalhe);
+    gap: 6px;
+    line-height: 1.35;
+  }
+
+  .etiqueta svg {
+    flex: none;
+    color: var(--cor-da-midia);
+  }
+
+  .etiqueta span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .tirar {
+    right: 0;
+  }
+}
+
+/* Os efeitos de passar o mouse ficam só onde há mouse: num toque, eles ficavam presos na capa tocada. */
+@media (hover: hover) {
+  .arrumarOuPronto:hover {
+    color: var(--color-creme);
+  }
+
+  .setas button:hover:not(:disabled) {
+    background: #ffffff14;
+  }
+
+  .escolherUm:hover {
+    border-color: var(--color-creme);
+    background: #ffffff0d;
+  }
+
+  .opcoes button:hover .capa {
+    outline: 3px solid var(--color-creme);
+  }
+}
+
+/* A janela de escolher um favorito. */
+.janela {
+  max-height: 94svh;
+  overflow-y: auto;
+}
+
+.opcoes {
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+.opcoes h3 {
+  margin: 0 0 var(--espaco-2);
+  font-size: var(--text-item);
+  font-weight: 700;
+}
+
+.opcoes ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: var(--espaco-3);
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  list-style: none;
+}
+
+.opcoes button {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--color-creme);
+  font: inherit;
+  gap: var(--espaco-1);
+  text-align: left;
+  cursor: pointer;
+}
+
+.tituloDaOpcao {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  font-size: var(--text-detalhe);
+  -webkit-line-clamp: 2;
+  line-height: 1.3;
+}
+
+@media (width >= 48rem) {
+  .janela {
+    max-width: 720px;
+  }
+}

@@ -25,6 +25,8 @@ export type DadosDoBanco = {
   metas_anuais: Linha[];
   conquistas: Linha[];
   conquistas_antigas: Linha[];
+  /** Os seis do Perfil, na ordem, com o título e a mídia (QL-13). */
+  favoritos: Linha[];
 };
 
 export type Dono = { email: string; criadaEm: string };
@@ -59,6 +61,7 @@ export function montarMeusDados(dono: Dono, banco: DadosDoBanco, { agora }: Relo
     metas_anuais: banco.metas_anuais.map(semOId),
     conquistas: banco.conquistas.map(semOId),
     conquistas_antigas: banco.conquistas_antigas,
+    favoritos: banco.favoritos,
   };
 
   return {
