@@ -41,7 +41,11 @@ export function mudarZoom(enquadramento: Enquadramento, zoom: number): Enquadram
 /** Onde a imagem vai: o avatar, redondo e pequeno, ou o fundo do cartão, largo. */
 export type LugarDaImagem = "avatar" | "fundo";
 
+/** O lado maior da cópia, em pixels: o bastante para o cartão numa tela de alta densidade. */
+export const LADO_MAXIMO: Record<LugarDaImagem, number> = { avatar: 512, fundo: 1600 };
+
 /** As medidas da cópia que o app guarda, sem aumentar uma imagem pequena. */
-export function medidasDaCopia(medidas: { largura: number; altura: number }, _lugar: LugarDaImagem): { largura: number; altura: number } {
-  return medidas;
+export function medidasDaCopia(medidas: { largura: number; altura: number }, lugar: LugarDaImagem): { largura: number; altura: number } {
+  const escala = Math.min(1, LADO_MAXIMO[lugar] / Math.max(medidas.largura, medidas.altura));
+  return { largura: Math.round(medidas.largura * escala), altura: Math.round(medidas.altura * escala) };
 }
