@@ -25,10 +25,6 @@
   cursor: pointer;
 }
 
-.arrumarOuPronto:hover {
-  color: var(--color-creme);
-}
-
 .capa {
   position: relative;
   display: flex;
@@ -171,10 +167,6 @@ li[data-levando] .capaDeArrumar .capa {
   place-items: center;
 }
 
-.setas button:hover:not(:disabled) {
-  background: #ffffff14;
-}
-
 .setas button:disabled {
   cursor: default;
   opacity: 0.3;
@@ -230,11 +222,6 @@ li[data-levando] .capaDeArrumar .capa {
   cursor: pointer;
 }
 
-.escolherUm:hover {
-  border-color: var(--color-creme);
-  background: #ffffff0d;
-}
-
 .legenda {
   margin: var(--espaco-4) auto 0;
   color: var(--color-texto-2);
@@ -251,7 +238,16 @@ li[data-levando] .capaDeArrumar .capa {
       box-shadow 0.2s;
   }
 
-  .capaDaVitrine:is(:hover, :focus-visible) .capa {
+  .capaDaVitrine:focus-visible .capa {
+    box-shadow:
+      0 2px 5px #000,
+      0 26px 34px -12px var(--cor-da-midia);
+    transform: translateY(-10px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .capaDaVitrine:hover .capa {
     box-shadow:
       0 2px 5px #000,
       0 26px 34px -12px var(--cor-da-midia);
@@ -316,6 +312,26 @@ li[data-levando] .capaDeArrumar .capa {
   }
 }
 
+/* Os efeitos de passar o mouse ficam só onde há mouse: num toque, eles ficavam presos na capa tocada. */
+@media (hover: hover) {
+  .arrumarOuPronto:hover {
+    color: var(--color-creme);
+  }
+
+  .setas button:hover:not(:disabled) {
+    background: #ffffff14;
+  }
+
+  .escolherUm:hover {
+    border-color: var(--color-creme);
+    background: #ffffff0d;
+  }
+
+  .opcoes button:hover .capa {
+    outline: 3px solid var(--color-creme);
+  }
+}
+
 /* A janela de escolher um favorito. */
 .janela {
   max-height: 94svh;
@@ -356,10 +372,6 @@ li[data-levando] .capaDeArrumar .capa {
   gap: var(--espaco-1);
   text-align: left;
   cursor: pointer;
-}
-
-.opcoes button:hover .capa {
-  outline: 3px solid var(--color-creme);
 }
 
 .tituloDaOpcao {
