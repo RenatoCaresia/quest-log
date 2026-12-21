@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { caminhoDaImagem, conferirArquivo, ehCaminhoDaConta, medidasDaCopia, moverImagem, mudarZoom } from "./imagem";
+import { caminhoDaImagem, conferirArquivo, ehCaminhoDaConta, imagensParaApagar, medidasDaCopia, moverImagem, mudarZoom } from "./imagem";
 
 // Regras em docs/features/ql-13-perfil.feature, fatia 3: "posso usar uma imagem minha no avatar e no fundo".
 
@@ -120,5 +120,33 @@ describe("ehCaminhoDaConta", () => {
 
     // Assert
     expect(daConta).toBe(esperado);
+  });
+});
+
+describe("imagensParaApagar", () => {
+  const imagem = (caminho: string) => ({ caminho, x: 50, y: 50, zoom: 1 });
+  const AVATAR = imagem(`${ANA}/avatar-${NOME}.jpg`);
+  const OUTRO_AVATAR = imagem(`${ANA}/avatar-${BRUNO}.jpg`);
+  const FUNDO = imagem(`${ANA}/fundo-${NOME}.jpg`);
+  const OUTRO_FUNDO = imagem(`${ANA}/fundo-${BRUNO}.jpg`);
+
+  it.each([
+    ["sem imagem antes nem depois", null, null, null, null, []],
+    ["a primeira imagem", null, null, AVATAR, null, []],
+    ["a mesma imagem, com outro enquadramento", AVATAR, FUNDO, { ...AVATAR, zoom: 2 }, FUNDO, []],
+    ["trocar o fundo", AVATAR, FUNDO, AVATAR, OUTRO_FUNDO, [FUNDO.caminho]],
+    ["apagar o avatar", AVATAR, FUNDO, null, FUNDO, [AVATAR.caminho]],
+    ["trocar as duas", AVATAR, FUNDO, OUTRO_AVATAR, OUTRO_FUNDO, [AVATAR.caminho, FUNDO.caminho]],
+    ["apagar as duas", AVATAR, FUNDO, null, null, [AVATAR.caminho, FUNDO.caminho]],
+  ])("imagensParaApagar_%s", (_caso, avatarAntes, fundoAntes, avatarDepois, fundoDepois, esperado) => {
+    // Arrange
+    const antes = { imagemDoAvatar: avatarAntes, imagemDoFundo: fundoAntes };
+    const depois = { imagemDoAvatar: avatarDepois, imagemDoFundo: fundoDepois };
+
+    // Act
+    const caminhos = imagensParaApagar(antes, depois);
+
+    // Assert
+    expect(caminhos).toEqual(esperado);
   });
 });

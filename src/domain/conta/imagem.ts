@@ -65,3 +65,11 @@ export function ehCaminhoDaConta(caminho: string, usuarioId: string, lugar: Luga
 }
 
 const UUID = "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}";
+
+/** As imagens guardadas de uma conta: a do avatar e a do fundo, mesmo quando o cartão usa um desenho. */
+export type ImagensDaConta = { imagemDoAvatar: ImagemPropria | null; imagemDoFundo: ImagemPropria | null };
+
+/** Os caminhos que saem do balde depois de salvar: os das imagens trocadas ou apagadas. */
+export function imagensParaApagar(_antes: ImagensDaConta, _depois: ImagensDaConta): string[] {
+  return [];
+}
