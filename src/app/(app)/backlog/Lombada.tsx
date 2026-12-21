@@ -7,12 +7,13 @@ const TINTAS = ["#252231", "#542722", "#143945", "#392c42", "#c4ab80", "#16273b"
   "#244239", "#342d2e", "#b4c1c6", "#4f283a", "#252b37", "#1e1d20", "#705239", "#ddd1ba"];
 
 type Props = {
-  obra: ItemDoBacklog;
+  obra: Pick<ItemDoBacklog, "id" | "midia" | "titulo" | "autoria" | "capa">;
   x: number;
   largura: number;
   altura: number;
   selecionada: boolean;
   apontada: boolean;
+  /** Pequena demais para a arte da capa: só a tinta e o título. */
   mapa: boolean;
 };
 

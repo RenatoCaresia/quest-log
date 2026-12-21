@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { IconeDaMidia } from "@/components/IconeDaMidia";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
 import type { Midia } from "@/lib/busca/resultado";
+import { medirALombada } from "@/lib/quests/estante-do-ano";
 import { INFO_DAS_MIDIAS } from "../busca/midias";
 import { Lombada } from "./Lombada";
 import estilos from "./Estante.module.css";
@@ -22,16 +23,6 @@ function limitar(n: number, maximo: number) {
   return Math.max(0, Math.min(n, maximo));
 }
 
-/** Frações da altura de uma caixa de DVD. As lombadas ficam alinhadas pela base. */
-function medir(midia: Midia, i: number) {
-  switch (midia) {
-    case "filme": return { largura: 0.0805, altura: 1 };
-    case "jogo": return { largura: 0.081, altura: 0.935 };
-    case "livro": return { largura: 0.104 + (i * 7 % 5) * 0.014, altura: 1.045 - (i * 5 % 9) * 0.016 };
-    case "serie": return { largura: 0.142 + (i % 4) * 0.014, altura: 1 };
-  }
-}
-
 export function Prateleira({ largura, base, midia, nome, obras, oculta, zoom, selecionada, aoEscolher }: Props) {
   const faixa = useRef<HTMLButtonElement>(null);
   const [sobre, apontar] = useState<number | null>(null);
@@ -45,7 +36,7 @@ export function Prateleira({ largura, base, midia, nome, obras, oculta, zoom, se
     let total = 0;
     const caixas = [];
     for (const [i, obra] of obras.entries()) {
-      const medida = medir(midia, i);
+      const medida = medirALombada(midia, i);
       caixas.push({ obra, i, x: total, ...medida });
       total += medida.largura;
     }
