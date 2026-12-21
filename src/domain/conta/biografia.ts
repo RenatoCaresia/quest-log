@@ -1,8 +1,11 @@
 /** A maior biografia que cabe no cartão (QL-13). */
 export const TAMANHO_MAXIMO_DA_BIOGRAFIA = 120;
 
-/** Numa linha corrida: no cartão, uma quebra de linha abriria um buraco. */
-const corrida = (texto: string) => texto.replace(/\s*[\r\n]+\s*/g, " ");
+/**
+ * Numa linha corrida: no cartão, uma quebra de linha abriria um buraco. Os espaços em volta já levam as
+ * outras quebras do mesmo trecho, e tudo vira um espaço só.
+ */
+const corrida = (texto: string) => texto.replace(/\s*[\r\n]\s*/g, " ");
 
 /** O que o campo mostra enquanto a pessoa escreve, que para em 120 caracteres, e quantos ainda cabem. */
 export function biografiaDigitada(texto: string): { texto: string; sobram: number } {
