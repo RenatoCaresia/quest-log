@@ -57,6 +57,21 @@ describe("montarMeusDados", () => {
     });
   });
 
+  // Achado em 21/12/2026: o livro que só o Google Books tem entrou no app, e o arquivo o deixava sem nome.
+  it.each(["tmdb-filme-990000001", "tmdb-serie-990000001", "igdb-990000001", "ol-OL990000001W", "gb-livro_1-a"])(
+    "montarMeusDados_ProgressoDe_%s_TemOTituloEOId",
+    (id) => {
+      // Arrange
+      const banco = { ...VAZIO, titulos: [{ ...FAROL, id_na_fonte: id }], progresso: [{ id_na_fonte: id, pagina: 40 }] };
+
+      // Act
+      const arquivo = montarMeusDados(DONO, banco, RELOGIO);
+
+      // Assert
+      expect(arquivo.progresso).toEqual([{ titulo: "Farol de Zinco", id_na_fonte: id, pagina: 40 }]);
+    },
+  );
+
   it("montarMeusDados_SemNenhumaDescoberta_NaoFalaEmConquistas", () => {
     // Act
     const texto = JSON.stringify(montarMeusDados(DONO, { ...VAZIO, titulos: [FAROL] }, RELOGIO));
