@@ -1,5 +1,4 @@
 # language: pt
-# Proposta para revisão. A ficha publicada ainda usa o armazenamento do navegador.
 Funcionalidade: Diário privado da obra na conta (QL-04)
   Como pessoa que usa o Quest Log no celular e no computador
   Quero encontrar meus registros ao abrir a mesma obra nos dois aparelhos
@@ -55,3 +54,23 @@ Funcionalidade: Diário privado da obra na conta (QL-04)
     Então consigo consultar essas lembranças
     E uma falha de sincronização não apaga a cópia local
     E nenhuma outra conta no mesmo aparelho tem acesso a elas pela ficha
+
+  Cenário: Importação opcional por obra
+    Dado que o navegador tem anotações que ainda não estão na conta
+    Quando adio a importação
+    Então posso consultar a cópia sem enviá-la
+    Quando escolho importar na mesma conta e obra
+    Então os registros e o histórico local entram uma vez, sem alterar sessões ou XP
+    E a cópia só pode sair do aparelho depois de confirmada a gravação
+
+  Cenário: Duas edições da mesma obra
+    Dado que iniciei uma edição no celular
+    Quando salvo outra alteração pelo computador e tento gravar a primeira
+    Então recebo um aviso e continuo com meu texto
+    E a alteração do computador permanece intacta
+
+  Cenário: Preferências e dados da conta
+    Quando escolho o formato do livro ou o local da sessão de um filme
+    Então vejo minha escolha ao reabrir a obra em outro dispositivo
+    E ao baixar meus dados encontro o diário junto ao título
+    E excluir a obra ou a conta remove o diário sincronizado
