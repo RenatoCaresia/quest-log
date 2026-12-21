@@ -5,7 +5,7 @@
 // num gatilho (supabase/migrations/…_metas_anuais.sql), e os dois são testados com os mesmos casos.
 import { diaNoFuso, type Relogio } from "@/domain/datas";
 import { xpDeConcluir } from "@/domain/progressao/xp";
-import type { ItemParaQuests } from "./side-quests";
+import { comODeAgoraNoFim, daPrimeiraConclusaoAUltima, type ItemParaQuests } from "./side-quests";
 import type { Midia } from "@/lib/busca/resultado";
 
 /** Uma meta que a pessoa está montando. */
@@ -78,7 +78,7 @@ export type AndamentoDaMeta = {
 /** O andamento de uma meta pelos itens de agora. */
 export function andamentoDaMeta(meta: MetaAnual, itens: readonly ItemParaQuests[], agora: Date): AndamentoDaMeta {
   // Os que contam, do primeiro concluído ao último: a meta completa no item da quantidade pedida.
-  const contados = itensQueContam(meta, itens).sort((a, b) => Date.parse(a.primeiraConclusao) - Date.parse(b.primeiraConclusao));
+  const contados = daPrimeiraConclusaoAUltima(itensQueContam(meta, itens));
   const placar = { atual: contados.length, meta: meta.quantidade };
   const recompensa = recompensaDaMeta(meta);
   const ultimo = contados[meta.quantidade - 1];
@@ -105,17 +105,17 @@ export function xpQueAMetaPerde(meta: MetaAnual, antes: readonly ItemParaQuests[
  * Os itens que contam para a meta: da mídia dela, concluídos agora, e concluídos pela primeira vez
  * no ano da meta (decidido em 11/12/2026).
  */
-function itensQueContam(meta: Omit<MetaAnual, "quantidade">, itens: readonly ItemParaQuests[]): ItemQueConta[] {
+function itensQueContam<Item extends ItemParaQuests>(meta: Omit<MetaAnual, "quantidade">, itens: readonly Item[]): QueConta<Item>[] {
   const comeca = Date.parse(meta.comecaEm);
   const termina = Date.parse(meta.terminaEm);
-  return itens.filter((item): item is ItemQueConta => {
+  return itens.filter((item): item is QueConta<Item> => {
     if (item.status !== "concluido" || item.primeiraConclusao === null || item.midia !== meta.midia) return false;
     const primeira = Date.parse(item.primeiraConclusao);
     return primeira >= comeca && primeira < termina;
   });
 }
 
-type ItemQueConta = ItemParaQuests & { primeiraConclusao: string };
+type QueConta<Item extends ItemParaQuests> = Item & { primeiraConclusao: string };
 
 /**
  * O ano no fuso de quem usa, como o banco grava na meta: da meia-noite de 1º de janeiro à de 1º
@@ -166,6 +166,7 @@ export function concluidosNoAno(ano: Omit<MetaAnual, "quantidade">, itens: reado
   return itensQueContam(ano, itens).length;
 }
 
-export function osQueCompletaramAMeta<Item extends ItemParaQuests>(_: MetaAnual, __: readonly Item[], ___: Item | undefined): Item[] {
-  return [];
+/** Os itens que completaram a meta, na ordem em que entram na estante do ano, como na side quest. */
+export function osQueCompletaramAMeta<Item extends ItemParaQuests>(meta: MetaAnual, itens: readonly Item[], deAgora: Item | undefined): Item[] {
+  return comODeAgoraNoFim(itensQueContam(meta, itens), meta.quantidade, deAgora);
 }

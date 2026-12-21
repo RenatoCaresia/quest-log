@@ -97,7 +97,7 @@ export type AndamentoDaQuest = {
 /** O andamento de uma quest pelos itens de agora. */
 export function andamentoDaQuest(quest: SideQuest, itens: readonly ItemParaQuests[], agora: Date): AndamentoDaQuest {
   // Os que contam, do primeiro concluído ao último: a quest completa no item da quantidade pedida.
-  const contados = itensQueContam(quest, itens).sort((a, b) => Date.parse(a.primeiraConclusao) - Date.parse(b.primeiraConclusao));
+  const contados = daPrimeiraConclusaoAUltima(itensQueContam(quest, itens));
   const placar = { atual: Math.min(contados.length, quest.quantidade), meta: quest.quantidade };
   // Quem desistiu não completa mais: a quest sai da lista, sem XP (decidido em 10/12/2026).
   if (quest.desistidaEm !== null) return { estado: "desistida", placar, completadaEm: null, recompensa: recompensaDaNovaQuest(quest) };
@@ -126,17 +126,17 @@ export function xpQueAQuestPerde(quest: SideQuest, antes: readonly ItemParaQuest
   return vale(antes) - vale(depois);
 }
 
-type ItemQueConta = ItemParaQuests & { primeiraConclusao: string };
+type QueConta<Item extends ItemParaQuests> = Item & { primeiraConclusao: string };
 
 /**
  * Os itens que contam para a quest: da mídia pedida (ou de qualquer uma), concluídos agora, e
  * concluídos pela primeira vez entre a criação e o fim do prazo (decidido em 01/12/2026). Um item
  * concluído antes da quest, desmarcado e concluído de novo depois, não conta.
  */
-function itensQueContam(quest: SideQuest, itens: readonly ItemParaQuests[]): ItemQueConta[] {
+function itensQueContam<Item extends ItemParaQuests>(quest: SideQuest, itens: readonly Item[]): QueConta<Item>[] {
   const criada = Date.parse(quest.criadaEm);
   const termina = Date.parse(quest.terminaEm);
-  return itens.filter((item): item is ItemQueConta => {
+  return itens.filter((item): item is QueConta<Item> => {
     if (item.status !== "concluido" || item.primeiraConclusao === null) return false;
     if (quest.midia !== null && item.midia !== quest.midia) return false;
     const primeira = Date.parse(item.primeiraConclusao);
@@ -144,6 +144,26 @@ function itensQueContam(quest: SideQuest, itens: readonly ItemParaQuests[]): Ite
   });
 }
 
-export function osQueCompletaramAQuest<Item extends ItemParaQuests>(_: SideQuest, __: readonly Item[], ___: Item | undefined): Item[] {
-  return [];
+/** Os itens que contam, do primeiro concluído ao último. */
+export function daPrimeiraConclusaoAUltima<Item extends { primeiraConclusao: string }>(contados: readonly Item[]): Item[] {
+  return [...contados].sort((a, b) => Date.parse(a.primeiraConclusao) - Date.parse(b.primeiraConclusao));
+}
+
+/**
+ * Os itens que completaram a quest, na ordem em que a comemoração os mostra (decidido em 21/12/2026).
+ * `deAgora` é o que a pessoa acabou de concluir.
+ */
+export function osQueCompletaramAQuest<Item extends ItemParaQuests>(quest: SideQuest, itens: readonly Item[], deAgora: Item | undefined): Item[] {
+  return comODeAgoraNoFim(itensQueContam(quest, itens), quest.quantidade, deAgora);
+}
+
+/**
+ * Os itens pedidos, do primeiro concluído ao último, com o de agora fechando: ele é o último mesmo
+ * quando já tinha contado, foi desmarcado e concluído de novo.
+ */
+export function comODeAgoraNoFim<Item extends { primeiraConclusao: string }>(contados: readonly Item[], quantidade: number, deAgora: unknown): Item[] {
+  const emOrdem = daPrimeiraConclusaoAUltima(contados);
+  const agora = emOrdem.filter((item) => item === deAgora);
+  const outros = emOrdem.filter((item) => item !== deAgora);
+  return [...outros.slice(0, quantidade - agora.length), ...agora];
 }
