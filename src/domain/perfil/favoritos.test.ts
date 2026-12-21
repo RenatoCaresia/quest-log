@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StatusDoItem } from "../backlog/status";
-import { opcoesDeFavorito, podeSerFavorita, type ObraDoBacklog } from "./favoritos";
+import { escolher, levar, opcoesDeFavorito, podeSerFavorita, tirar, type ObraDoBacklog } from "./favoritos";
 
 // Os seis favoritos do Perfil (QL-13): docs/features/ql-13-perfil.feature, fatia 2.
 
@@ -68,5 +68,62 @@ describe("opcoesDeFavorito", () => {
 
     // Assert
     expect([...ids(opcoes.comCoracao), ...ids(opcoes.concluidas)].sort()).toEqual([...esperadas].sort());
+  });
+});
+
+describe("escolher", () => {
+  // Entra no primeiro lugar vazio. A prateleira cheia ou a obra que já está nela não mudam nada.
+  it.each([
+    ["nenhum", [], ["matrix"]],
+    ["3", ["duna", "ruptura", "orbita"], ["duna", "ruptura", "orbita", "matrix"]],
+    ["5", ["a", "b", "c", "d", "e"], ["a", "b", "c", "d", "e", "matrix"]],
+    ["6", ["a", "b", "c", "d", "e", "f"], ["a", "b", "c", "d", "e", "f"]],
+    ["o mesmo", ["duna", "matrix"], ["duna", "matrix"]],
+  ])("escolher_Com %s_%j", (_, antes, depois) => {
+    // Arrange
+    const favoritos = antes;
+
+    // Act
+    const novos = escolher(favoritos, "matrix");
+
+    // Assert
+    expect(novos).toEqual(depois);
+  });
+});
+
+describe("levar", () => {
+  const TRES = ["matrix", "duna", "ruptura"];
+
+  // Os cenários "Mudar a ordem arrastando" e "com as setas", e as pontas da prateleira.
+  it.each([
+    ["ruptura", 0, ["ruptura", "matrix", "duna"]],
+    ["matrix", 1, ["duna", "matrix", "ruptura"]],
+    ["matrix", 2, ["duna", "ruptura", "matrix"]],
+    ["duna", 1, ["matrix", "duna", "ruptura"]],
+    ["matrix", -1, TRES],
+    ["ruptura", 3, TRES],
+    ["outra", 0, TRES],
+  ])("levar_%s para o lugar %i_%j", (id, para, depois) => {
+    // Arrange
+    const favoritos = TRES;
+
+    // Act
+    const novos = levar(favoritos, id, para);
+
+    // Assert
+    expect(novos).toEqual(depois);
+  });
+});
+
+describe("tirar", () => {
+  it("tirar_DoMeio_OsOutrosFicamSemBuraco", () => {
+    // Arrange
+    const favoritos = ["matrix", "duna", "ruptura"];
+
+    // Act
+    const novos = tirar(favoritos, "duna");
+
+    // Assert
+    expect(novos).toEqual(["matrix", "ruptura"]);
   });
 });

@@ -32,3 +32,18 @@ export function opcoesDeFavorito<T extends ObraDoBacklog>(
 
 /** Sem acentos e em minúsculas, para "orbita" achar "Órbita". */
 const semAcento = (texto: string) => texto.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+/** Põe a obra no primeiro lugar vazio. */
+export function escolher(favoritos: string[], id: string): string[] {
+  return favoritos;
+}
+
+/** Leva a obra para outro lugar, contado do zero; as outras andam um lugar. */
+export function levar(favoritos: string[], id: string, para: number): string[] {
+  return favoritos;
+}
+
+/** Tira a obra, e as que vinham depois andam um lugar. */
+export function tirar(favoritos: string[], id: string): string[] {
+  return favoritos;
+}
