@@ -4454,11 +4454,11 @@ body {
   /*
    * Um título que recebe o foco por código, para o leitor de tela o anunciar, não é um controle. No
    * iPhone, o botão tocado não recebe o foco, e o Safari desenhava o contorno do teclado em volta do
-   * título. No toque, ele fica sem contorno; no computador, quem usa o teclado continua vendo. Fica no
-   * fim da camada, depois dos contornos de cada título.
+   * título. No toque, ele fica sem contorno; no computador, quem usa o teclado continua vendo. O
+   * ":root" faz a regra vencer o contorno de cada título, mesmo o do CSS de uma tela, que carrega depois.
    */
   @media (hover: none) {
-    :is(h1, h2, h3, h4)[tabindex="-1"]:focus-visible {
+    :root :is(h1, h2, h3, h4)[tabindex="-1"]:focus-visible {
       outline: none;
     }
   }
