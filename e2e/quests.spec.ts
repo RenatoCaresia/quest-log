@@ -191,6 +191,8 @@ test("com menos movimento, a telinha já aparece pronta, e o convite abre a jane
       for (const nome of ["Fechar", "Continuar"]) await expect(telinha(page).getByRole("button", { name: nome })).toBeInViewport({ ratio: 1 });
       await expect(telinha(page).getByRole("link", { name: "Criar outra quest" })).toBeInViewport({ ratio: 1 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+      // O que não cabe rola: não passa por cima dos botões.
+      await expect(telinha(page).locator(".telinha-rola")).toHaveCSS("overflow-y", "auto");
     }
     await semViolacoes(page);
   });

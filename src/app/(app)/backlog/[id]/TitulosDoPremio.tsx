@@ -61,12 +61,14 @@ function Capa({ obra, midia, medida }: PropsDaCapa) {
   );
 }
 
-/** A estante do ano: as capas de frente, com poucos títulos, ou a lombada de cada um, a mesma da Minha estante. */
-export const EstanteDaMeta = memo(function EstanteDaMeta({ premio }: { premio: PremioDaComemoracao }) {
+/**
+ * A estante do ano: as capas de frente, com poucos títulos, ou a lombada de cada um, a mesma da Minha
+ * estante. `tela` é o tamanho dela: `useTamanhoDaTela`.
+ */
+export const EstanteDaMeta = memo(function EstanteDaMeta({ premio, tela }: { premio: PremioDaComemoracao; tela: string }) {
   const { quantidade } = premio;
   // Uma meta tem sempre uma mídia; o tipo é o mesmo da quest, que pode não ter.
   const midia = premio.midia!;
-  const tela = useTamanhoDaTela();
   const estante = useMemo(() => {
     const [largura, altura] = tela.split("x").map(Number);
     return arrumarAEstante(quantidade, midia, Math.min(652, largura - 48), Math.min(172, Math.max(84, altura * 0.2)));
@@ -115,8 +117,8 @@ function aoMudarDeTamanho(avisar: () => void) {
   return () => window.removeEventListener("resize", avisar);
 }
 
-/** "390x844". No servidor, um celular comum: a estante só aparece depois de um toque. */
-function useTamanhoDaTela(): string {
+/** "390x844". No servidor, um celular comum: a telinha só aparece depois de um toque. */
+export function useTamanhoDaTela(): string {
   return useSyncExternalStore(
     aoMudarDeTamanho,
     () => `${window.innerWidth}x${window.innerHeight}`,

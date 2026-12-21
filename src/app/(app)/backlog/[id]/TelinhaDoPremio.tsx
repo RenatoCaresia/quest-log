@@ -11,7 +11,7 @@ import { acender, cair, chegar, pousar, pular } from "./cena-do-premio";
 import { CORES_DO_ECO } from "./eco-do-numero";
 import { pararARevelacao } from "./revelacao";
 import type { Telinha } from "./TelinhaDaConquista";
-import { CapasDaQuest, EstanteDaMeta } from "./TitulosDoPremio";
+import { CapasDaQuest, EstanteDaMeta, useTamanhoDaTela } from "./TitulosDoPremio";
 import "./TelinhaDaConquista.css";
 import estilos from "./TelinhaDoPremio.module.css";
 
@@ -55,6 +55,8 @@ type Props = {
 /** Um segundo toque, ainda do botão de concluir, não fecha o que acabou de abrir. */
 const TOQUE_DUPLO_MS = 600;
 
+const cabeInteiro = (meio: HTMLElement) => meio.scrollHeight <= meio.clientHeight + 1;
+
 /**
  * Completar uma quest ou uma meta (QL-07, o protótipo aprovado pelo Renato em 21/12/2026): os títulos
  * que contaram caem um a um, o último fecha o lugar que faltava, e o prêmio se acende. A quest é uma
@@ -69,14 +71,14 @@ export function TelinhaDoPremio({ ref, premio, frases, soma, titulos, xp, segue,
   const [fase, setFase] = useState<"espera" | "chega" | "falta" | "auge">("espera");
   const [trimestre, setTrimestre] = useState<number | null>(null);
   const [cabe, setCabe] = useState(true);
+  const tela = useTamanhoDaTela();
   const id = useId();
   const ehMeta = premio.tipo === "meta";
   const completa = pronta || fase === "auge";
   const caidos = completa ? premio.quantidade : titulos;
 
-  function verSeCabe() {
-    setCabe(rola.current!.scrollHeight <= rola.current!.clientHeight + 1);
-  }
+  // A pessoa girou o celular: o que cabia pode não caber mais.
+  useLayoutEffect(() => setCabe(cabeInteiro(rola.current!)), [tela]);
 
   useImperativeHandle(ref, () => ({
     dialogo: dialogo.current!,
@@ -90,7 +92,7 @@ export function TelinhaDoPremio({ ref, premio, frases, soma, titulos, xp, segue,
     },
     chegar() {
       setFase("chega");
-      verSeCabe();
+      setCabe(cabeInteiro(rola.current!));
       chegar(dialogo.current!, premio.tipo);
     },
     cair: (titulo, dura) => cair(dialogo.current!, premio.tipo, titulo, dura, titulo === premio.quantidade - 1),
@@ -111,7 +113,7 @@ export function TelinhaDoPremio({ ref, premio, frases, soma, titulos, xp, segue,
       pararARevelacao(dialogo.current!);
       setTrimestre(null);
       setFase("auge");
-      verSeCabe();
+      setCabe(cabeInteiro(rola.current!));
     },
   }));
 
@@ -179,7 +181,7 @@ export function TelinhaDoPremio({ ref, premio, frases, soma, titulos, xp, segue,
           <h2 ref={nome} id={`${id}nome`} tabIndex={-1} className="telinha-nome">
             {premio.titulo}
           </h2>
-          {ehMeta ? <EstanteDaMeta premio={premio} /> : <CapasDaQuest premio={premio} />}
+          {ehMeta ? <EstanteDaMeta premio={premio} tela={tela} /> : <CapasDaQuest premio={premio} />}
           {ehMeta && (
             <div aria-hidden="true" className={estilos.linha}>
               <i style={{ transform: `scaleX(${caidos / premio.quantidade})` }} />
