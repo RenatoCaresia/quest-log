@@ -16,6 +16,7 @@ const VAZIO: DadosDoBanco = {
   metas_anuais: [],
   conquistas: [],
   conquistas_antigas: [],
+  favoritos: [],
 };
 const FAROL = {
   id_na_fonte: "tmdb-filme-990000001",
@@ -87,6 +88,20 @@ describe("montarMeusDados", () => {
     // Assert
     const semNota = { id_na_fonte: "tmdb-filme-990000001", midia: "filme", titulo: "Farol de Zinco", status: "concluido", favorito: true };
     expect(titulos).toEqual([{ ...semNota, nota_em_estrelas: 4.5 }, semNota]);
+  });
+
+  it("montarMeusDados_Favoritos_NaOrdemDoPerfil", () => {
+    // Arrange
+    const favoritos = [
+      { lugar: 1, titulo: "Farol de Zinco", midia: "filme", id_na_fonte: "tmdb-filme-990000001" },
+      { lugar: 2, titulo: "Vidro", midia: "livro", id_na_fonte: "ol-OL990000004W" },
+    ];
+
+    // Act
+    const dados = montarMeusDados(DONO, { ...VAZIO, favoritos }, RELOGIO);
+
+    // Assert
+    expect(dados.favoritos).toEqual(favoritos);
   });
 
   it("montarMeusDados_EventosDeUmTitulo_TrazemONomeDele", () => {
