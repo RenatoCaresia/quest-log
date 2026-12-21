@@ -202,12 +202,15 @@ const barraComABusca = () => (
 const gaveta = (container: HTMLElement) => container.querySelector<HTMLElement>(".gaveta-da-busca")!;
 const aVista = (container: HTMLElement) => gaveta(container).style.height;
 
-/** Aperta a linha, move o dedo para cima (ou para baixo, com um número negativo) e solta. */
+/**
+ * Aperta a linha, move o dedo para cima (ou para baixo, com um número negativo) e solta. O ponteiro é
+ * o 1, o único que o jsdom considera ativo: a captura do arrasto recusa os outros, como o navegador.
+ */
 function arrastarALinha(linha: HTMLElement, paraCima: number, soltar = true) {
-  fireEvent.pointerDown(linha, { clientY: 400, pointerId: 2 });
-  fireEvent.pointerMove(linha, { clientY: 400 - paraCima, pointerId: 2 });
+  fireEvent.pointerDown(linha, { clientY: 400, pointerId: 1 });
+  fireEvent.pointerMove(linha, { clientY: 400 - paraCima, pointerId: 1 });
   if (soltar) {
-    fireEvent.pointerUp(linha, { clientY: 400 - paraCima, pointerId: 2 });
+    fireEvent.pointerUp(linha, { clientY: 400 - paraCima, pointerId: 1 });
     // O navegador dispara um clique depois de soltar, como faz depois de um toque.
     fireEvent.click(linha);
   }

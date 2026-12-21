@@ -152,13 +152,14 @@ Ele espera a resposta do `POST` com o cabeçalho `next-action`, que é como o Ne
 
 ### Esperar antes de conferir
 
-Três causas de teste instável, todas com a conferência feita cedo demais (medidas em 18/12/2026, repetindo cada teste):
+Quatro causas de teste instável, todas com a conferência feita cedo demais (as três primeiras medidas em 18/12/2026, repetindo cada teste; a última, achada em 21/12/2026 com o computador ocupado):
 
 | O que se confere | Por que falhava de vez em quando | O que usar |
 |---|---|---|
 | **A posição ou o tamanho** de uma parte da tela | No meio de uma animação, a posição é um número quebrado, e um botão de 48 px que cruza os 512 px da tela mede 47,99997 | `medir` (`e2e/apoio/backlog.ts`), que espera tudo parar e mede no mesmo passo, no lugar do `boundingBox()` |
 | **O axe**, depois de trocar de tela | O efeito de fita ainda esmaecia, e o axe acusava o contraste | `esperarOEfeitoDaFita`, antes do axe |
 | **O foco**, num teste de componente, depois de um `findBy…` | O `findBy` responde quando o elemento aparece, e o foco só chega depois, num efeito do React | `await vi.waitFor(() => expect(elemento).toHaveFocus())` |
+| **O botão de volta**, num teste de componente, depois de uma ação que falha | O aviso de erro aparece um instante antes de o botão sair de "Excluindo…" (a transição do React termina depois) | `await screen.findByRole("button", { name: … })` |
 
 Uma tolerância na medida, um tempo maior ou uma nova tentativa só escondem o problema: a espera tem de ser pelo que falta acontecer.
 
@@ -189,6 +190,9 @@ O Stryker roda nas regras de `src/domain/` com `npm run test:mutacao` (desde 07/
 - **Quando rodar:** ao fechar uma história que mexe em `src/domain/` (na QL-05, as contas de XP e de nível) e antes de mexer numa regra antiga. Para um arquivo só: `npx stryker run --mutate src/domain/progressao/nivel.ts`.
 - **Sobrevivente vira teste**, num commit `test:`, com um comentário dizendo o que o Stryker apontou. Um sobrevivente que não muda nada que alguém veja (um mutante equivalente) fica anotado no PR, e não vira teste.
 - A primeira rodada deu 98% (197 mortos, 8 por tempo esgotado e 4 sobreviventes: a ordem dos anos de "Concluídos em" e a mensagem do XP negativo). Os 4 viraram testes.
+- **Três equivalentes conhecidos** (conferidos em 21/12/2026), que continuam no relatório e não pedem teste:
+  - em `nivel.ts`, `depois > antes` virar `>=`: os dois iguais já saíram na linha de cima;
+  - em `metas.ts` e em `side-quests.ts`, tirar o `primeiraConclusao === null`: a data vazia vira `NaN`, que não cabe em período nenhum, e o item fica fora do mesmo jeito. A conferência fica pelo TypeScript.
 
 ## Bugs
 
