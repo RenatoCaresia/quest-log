@@ -425,6 +425,9 @@ test("barra: as telas da conta não rolam para o lado em 360 px", { tag: "@celul
 });
 
 test("barra: no celular, nenhuma página rola para o lado e o Início passa no axe", { tag: "@celular" }, async ({ page }) => {
+  // Cria a conta (uns 10 s), abre cinco páginas (uns 3 s cada) e passa o axe (uns 6 s): passava dos 30 s
+  // por pouco num computador com dois testes ao mesmo tempo.
+  test.slow();
   await page.setViewportSize({ width: 360, height: 800 });
   await criarContaConfirmada(page);
 
