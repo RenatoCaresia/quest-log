@@ -150,12 +150,7 @@ export const som = {
       motor.encaixe(0.5, em);
       motor.frase(FRASES.pouso, em);
     }),
-  premio: (posicao: number, em = 0) =>
-    tocar((motor) => {
-      motor.encaixe(0.3, em);
-      motor.frase(FRASES.premios[posicao % FRASES.premios.length], em);
-    }),
-  /** A cena de uma descoberta, do carimbo à última nota. */
+  /** A cena de uma quest, de uma meta ou de uma descoberta, do carimbo à última nota. */
   musica: tocarMusica,
   estrelas: (quantas: number) =>
     tocar((motor) => motor.estrelas(FRASES.estrelas.slice(0, quantas), INTERVALO_DAS_ESTRELAS_MS / 1000)),

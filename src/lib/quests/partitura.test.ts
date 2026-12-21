@@ -251,7 +251,7 @@ describe("montarCena, várias de uma vez", () => {
 
   it("montarCena_ComConquista_ElaVemPorUltimoComAMusicaDela", () => {
     // Arrange
-    const sozinha = montarPartitura({ antes: 191_750, acao: 0, premios: [], descobertas: [FAROIS] });
+    const sozinha = montarPartitura({ antes: 191_750, acao: 0, descobertas: [FAROIS] });
 
     // Act
     const partitura = montarCena(cena({ descobertas: [FAROIS] }));
@@ -297,7 +297,18 @@ describe("montarCena, várias de uma vez", () => {
     const acao = { antes: 190_500, acao: 500, premios: [], descobertas: [FAROIS] };
 
     // Act e Assert
-    expect(montarCena(acao)).toEqual({ ...montarPartitura(acao), palcos: [] });
+    expect(montarCena(acao)).toEqual({ ...montarPartitura(acao), palcos: [], premiosDeAntes: 0 });
+  });
+
+  it("montarCena_ANotaSoDescobre_OsPremiosDaCaixaContinuamNela", () => {
+    // Act: a nota deu 100 XP e uma conquista; a caixa já mostrava duas quests
+    const partitura = montarCena({ antes: 190_500, acao: 100, premios: [], descobertas: [FAROIS], continuaDe: 2 });
+
+    // Assert
+    expect(partitura.contar).toBeNull();
+    expect(tipos(partitura)).not.toContain("carimbo");
+    expect(estadoDaCena(partitura, 0).premios).toBe(2);
+    expect(estadoDaCena(partitura, partitura.fim).premios).toBe(2);
   });
 
   it("montarCena_PelaNota_SegueDaCaixaSemBaterOSeloDeNovo", () => {

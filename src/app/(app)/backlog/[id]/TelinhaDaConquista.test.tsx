@@ -160,7 +160,7 @@ describe("TelinhaDaConquista, com movimento", () => {
   });
 
   const passar = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
-  const { momentos, auge, fim } = montarPartitura({ antes: 115_000, acao: 500, premios: [], descobertas: [FAROL] });
+  const { momentos, auge, fim } = montarPartitura({ antes: 115_000, acao: 500, descobertas: [FAROL] });
   const instante = (tipo: string) => momentos.find((momento) => momento.tipo === tipo)!.em * 1000;
 
   /** Aparece o escuro, com a música a caminho. A folga é a da música e a de um quadro da tela. */

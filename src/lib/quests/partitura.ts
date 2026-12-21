@@ -29,12 +29,18 @@ import { FRASES } from "@/lib/som/frases";
 export type PremioDaCena = { tipo: "quest" | "meta"; quantidade: number; xp: number };
 
 /** O que a ação deu, na ordem em que entra na barra: a ação, as quests, as metas e as conquistas. */
-export type CenaDasRecompensas = Omit<CenaDaDescoberta, "premios"> & { premios: PremioDaCena[] };
+export type CenaDasRecompensas = Omit<CenaDaDescoberta, "continua"> & {
+  premios: PremioDaCena[];
+  /** A nota dada no meio de uma comemoração segue dali: aqui, quantos prêmios já estavam na caixa. */
+  continuaDe?: number;
+};
 
 export type MomentoDaCena =
   | Momento
   /** A tela escurece com o lugar do prêmio; o painel chega um instante depois. */
   | { em: number; tipo: "abrir" | "palco"; premio: number }
+  /** O último título completou a quest ou a meta: ela entra na caixa. */
+  | { em: number; tipo: "premio" }
   /** Um título começa a cair e, `dura` depois, pousa no lugar dele. */
   | { em: number; tipo: "cai"; titulo: number; dura: number }
   | { em: number; tipo: "pousa"; titulo: number }
@@ -48,7 +54,12 @@ export type MomentoDaCena =
 /** O lugar de um prêmio na cena: quando chega, quando cada título pousa e quando o XP dele conta. */
 export type PalcoDoPremio = { em: number; pousos: number[]; contar: Trecho };
 
-export type CenaDaAcao = Omit<Partitura, "momentos"> & { momentos: MomentoDaCena[]; palcos: PalcoDoPremio[] };
+export type CenaDaAcao = Omit<Partitura, "momentos"> & {
+  momentos: MomentoDaCena[];
+  palcos: PalcoDoPremio[];
+  /** Quantos prêmios já estavam na caixa quando a cena começou. */
+  premiosDeAntes: number;
+};
 
 /** Quanto dura a queda de um título: a do último é maior, porque vem de mais longe. */
 const QUEDA = { quest: 0.21, meta: 0.17, ultimo: 0.34 };
@@ -137,9 +148,10 @@ const soma = (parcelas: readonly { xp: number }[]) => parcelas.reduce((total, { 
 
 export function montarCena(cena: CenaDasRecompensas): CenaDaAcao {
   const { antes, acao, premios, descobertas, continuaDe } = cena;
+  const premiosDeAntes = continuaDe ?? 0;
   // Só a conquista: a partitura dela, como sempre foi.
-  if (premios.length === 0) return { ...montarPartitura({ ...cena, premios: [] }), palcos: [] };
-  const p: CenaDaAcao = { momentos: [], barra: [], niveis: [{ em: 0, nivel: calcularNivel(antes) }], premiosDeAntes: continuaDe ?? 0, contar: null, auge: 0, fim: 0, notas: [], encaixes: [], puxadas: [], palcos: [] };
+  if (premios.length === 0) return { ...montarPartitura({ antes, acao, descobertas, continua: continuaDe !== undefined }), palcos: [], premiosDeAntes };
+  const p: CenaDaAcao = { momentos: [], barra: [], niveis: [{ em: 0, nivel: calcularNivel(antes) }], premiosDeAntes, contar: null, auge: 0, fim: 0, notas: [], encaixes: [], puxadas: [], palcos: [] };
   const ultimoNivel = calcularNivel(antes + acao + soma(premios) + soma(descobertas));
   let xp = antes;
 
@@ -201,7 +213,7 @@ export function montarCena(cena: CenaDasRecompensas): CenaDaAcao {
 
   if (descobertas.length > 0) {
     // A conquista fecha a cena com a música dela, sem mudar uma nota.
-    const c = montarPartitura({ antes: xp, acao: 0, premios: [], descobertas });
+    const c = montarPartitura({ antes: xp, acao: 0, descobertas });
     const atraso = t - 0.09;
     juntarAMusica(p, c, atraso);
     p.momentos.push(...c.momentos.map((momento) => (momento.tipo === "nivel" ? { ...momento, em: momento.em + atraso, pousa: momento.pousa + atraso } : { ...momento, em: momento.em + atraso })));
@@ -302,14 +314,15 @@ function tocarOTema(p: Palco, { passo, melodia, mao, fim, volume }: Tema, auge: 
   return auge + acaba * passo;
 }
 
-/** O que a tela mostra num instante: além do nível e da barra, em que prêmio está e o que já caiu nele. */
-export type EstadoDaCena = Estado & { palco: number; titulos: number; xpDoPremio: number };
+/** O que a tela mostra num instante: além do nível e da barra, quantos prêmios já estão na caixa, em qual está e o que já caiu nele. */
+export type EstadoDaCena = Estado & { premios: number; palco: number; titulos: number; xpDoPremio: number };
 
 export function estadoDaCena(p: CenaDaAcao, t: number): EstadoDaCena {
   const palco = p.palcos.findLastIndex(({ em }) => em <= t);
   const doPremio = p.palcos[palco];
   return {
     ...estadoEm(p, t),
+    premios: p.premiosDeAntes + p.momentos.filter(({ tipo, em }) => tipo === "premio" && em <= t).length,
     palco,
     titulos: doPremio?.pousos.filter((em) => em <= t).length ?? 0,
     xpDoPremio: doPremio ? valorEm(doPremio.contar, t) : 0,
@@ -319,7 +332,7 @@ export function estadoDaCena(p: CenaDaAcao, t: number): EstadoDaCena {
 /** Com a tela parada, o resultado já está lá: só a música do que a pessoa ganhou, a partir do auge. */
 export function musicaDaCenaParada(cena: CenaDasRecompensas): Musica & { fim: number } {
   const { antes, acao, premios, descobertas, continuaDe } = cena;
-  if (premios.length === 0) return musicaParada({ ...cena, premios: [] });
+  if (premios.length === 0) return musicaParada({ antes, acao, descobertas, continua: continuaDe !== undefined });
   const p: Palco = { momentos: [], notas: [], encaixes: [], puxadas: [] };
   let t = 0.3;
   if (acao > 0 && continuaDe === undefined) {
@@ -332,7 +345,7 @@ export function musicaDaCenaParada(cena: CenaDasRecompensas): Musica & { fim: nu
     t = tocarOTema(p, TEMA[tipo], t, curta) + (curta ? 0.45 : 0);
   });
   if (descobertas.length === 0) return { notas: p.notas, encaixes: p.encaixes, puxadas: p.puxadas, fim: t + 1 };
-  const daConquista = musicaParada({ antes, acao: 0, premios: [], descobertas });
+  const daConquista = musicaParada({ antes, acao: 0, descobertas });
   juntarAMusica(p, daConquista, t);
   return { notas: p.notas, encaixes: p.encaixes, puxadas: p.puxadas, fim: t + daConquista.fim };
 }
