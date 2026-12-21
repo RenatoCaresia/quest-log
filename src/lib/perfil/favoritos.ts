@@ -8,6 +8,8 @@ import type { Cliente } from "@/lib/quests/servidor";
 /** Uma obra como a prateleira e a janela de escolher mostram. */
 export type ObraDoPerfil = {
   id: string;
+  /** O endereço da ficha: `/backlog/<idNaFonte>`. */
+  idNaFonte: string;
   titulo: string;
   midia: Midia;
   capa: string | null;
@@ -18,9 +20,9 @@ export type ObraDoPerfil = {
 /** Os favoritos, na ordem, e as obras que dá para escolher. */
 export type FavoritosDeQuemEntrou = { favoritos: ObraDoPerfil[]; obras: ObraDoPerfil[] };
 
-type LinhaDaObra = { id: string; titulo: string; midia: Midia; capa: string | null; status: StatusDoItem; favorito: boolean };
+type LinhaDaObra = { id: string; id_na_fonte: string; titulo: string; midia: Midia; capa: string | null; status: StatusDoItem; favorito: boolean };
 
-const daLinha = ({ favorito, ...obra }: LinhaDaObra): ObraDoPerfil => ({ ...obra, coracao: favorito });
+const daLinha = ({ favorito, id_na_fonte, ...obra }: LinhaDaObra): ObraDoPerfil => ({ ...obra, idNaFonte: id_na_fonte, coracao: favorito });
 
 /**
  * Os favoritos de quem entrou, na ordem, e as obras com o coração ou concluídas, da mudança mais recente para a
@@ -36,7 +38,7 @@ export async function favoritosDeQuemEntrou(supabase: Cliente): Promise<Favorito
   const filtro = ["favorito.eq.true", "status.eq.concluido", ...(ids.length ? [`id.in.(${ids.join(",")})`] : [])].join(",");
   const linhas = await supabase
     .from("itens_do_backlog")
-    .select("id, titulo, midia, capa, status, favorito")
+    .select("id, id_na_fonte, titulo, midia, capa, status, favorito")
     .or(filtro)
     .order("status_desde", { ascending: false })
     .order("titulo");

@@ -11,6 +11,7 @@ vi.mock("./acoes", () => ({ guardarFavoritos: vi.fn() }));
 
 const obra = (id: string, titulo: string, extra: Partial<ObraDoPerfil> = {}): ObraDoPerfil => ({
   id,
+  idNaFonte: `tmdb-${id}`,
   titulo,
   midia: "filme",
   capa: `https://image.tmdb.org/t/p/w342/${id}.jpg`,
@@ -45,7 +46,7 @@ describe("Favoritos", () => {
 
     // Assert
     expect(naPrateleira()).toEqual(["Matrix, Filme", "Duna, Livro"]);
-    expect(screen.getByRole("link", { name: "Matrix, Filme" })).toHaveAttribute("href", "/backlog/matrix?de=perfil");
+    expect(screen.getByRole("link", { name: "Matrix, Filme" })).toHaveAttribute("href", "/backlog/tmdb-matrix?de=perfil");
     // Duna não tem capa: o símbolo da mídia fica no lugar.
     expect(screen.getByRole("link", { name: "Duna, Livro" }).querySelector("img")).toBeNull();
     expect(screen.getByRole("link", { name: "Matrix, Filme" }).querySelector("img")).not.toBeNull();
@@ -97,7 +98,7 @@ describe("Favoritos", () => {
 
     // Assert
     const janela = screen.getByRole("dialog", { name: "Escolher um favorito" });
-    const grupo = (nome: string) => within(within(janela).getByRole("region", { name: nome })).getAllByRole("button").map((botao) => botao.textContent);
+    const grupo = (nome: string) => within(within(janela).getByRole("region", { name: nome })).getAllByRole("button").map((botao) => botao.getAttribute("aria-label"));
     expect(grupo("Com o coração")).toEqual(["Matrix, Filme", "Ruptura, Série"]);
     expect(grupo("Outras que você concluiu")).toEqual(["Duna, Livro"]);
   });
@@ -117,7 +118,7 @@ describe("Favoritos", () => {
     // Assert
     const botoes = within(janela)
       .queryAllByRole("button")
-      .map((botao) => botao.textContent)
+      .map((botao) => botao.getAttribute("aria-label") ?? botao.textContent)
       .filter((texto) => texto !== "Cancelar");
     expect(botoes).toEqual(achadas);
     if (semNada) expect(within(janela).getByText(semNada)).toBeInTheDocument();

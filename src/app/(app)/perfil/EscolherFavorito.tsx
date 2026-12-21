@@ -62,6 +62,9 @@ export function EscolherFavorito({
                         <li key={obra.id}>
                           <button
                             type="button"
+                            // O nome diz a mídia, que não aparece. Um trecho escondido dentro do botão fazia o
+                            // Chromium ler "Duna , Livro".
+                            aria-label={`${obra.titulo}, ${INFO_DAS_MIDIAS[obra.midia].nome}`}
                             onClick={() => {
                               aoEscolher(obra.id);
                               janela.current?.close();
@@ -69,7 +72,6 @@ export function EscolherFavorito({
                           >
                             <CapaDoFavorito obra={obra} />
                             <span className={estilos.tituloDaOpcao}>{obra.titulo}</span>
-                            <span className="sr-only">, {INFO_DAS_MIDIAS[obra.midia].nome}</span>
                           </button>
                         </li>
                       ))}

@@ -190,7 +190,7 @@ export function Favoritos({
                     <CapaDoFavorito obra={obra} />
                   </span>
                 ) : (
-                  <Link href={`/backlog/${id}?de=perfil`} className={estilos.capaDaVitrine}>
+                  <Link href={`/backlog/${obra.idNaFonte}?de=perfil`} className={estilos.capaDaVitrine}>
                     <CapaDoFavorito obra={obra} />
                     <span className="sr-only">
                       {obra.titulo}, {midia}
