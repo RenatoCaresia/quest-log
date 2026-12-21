@@ -147,6 +147,14 @@ export function darConquistasAntigas(email: string) {
   `);
 }
 
+/** Soma XP a uma conta, sem passar por nenhuma obra: para ver a tela com um XP grande. */
+export function darXp(email: string, xp: number) {
+  noBancoLocal(`
+    insert into public.eventos_de_xp (usuario_id, id_na_fonte, motivo, xp)
+    values (${contaDe(email)}, 'e2e-xp-' || gen_random_uuid(), 'conquista', ${Math.trunc(xp)});
+  `);
+}
+
 /**
  * Enche o Backlog de uma conta com filmes em andamento ("Filme 01", "Filme 02"…), para a lista
  * rolar. Pela tela, um por um, levaria minutos. O "Filme 01" é o mais recente, então vem primeiro.

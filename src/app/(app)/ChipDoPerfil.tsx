@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Bloco } from "@/components/Esqueleto";
+import { Retrato } from "@/components/Retrato";
+import { inicialDaConta } from "@/domain/conta/nome";
 import { calcularNivel } from "@/domain/progressao/nivel";
-import { apresentacaoDeQuemEntrou } from "@/lib/conta/servidor";
+import { contaDeQuemEntrou } from "@/lib/conta/servidor";
 import { xpTotal } from "@/lib/progressao/servidor";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
-import { AvatarDaConta } from "./AvatarDaConta";
 
 const foco = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-jogo";
 
-/** Nível, XP e o avatar de quem entrou (QL-12), levando ao Perfil. Lê a sessão, por isso chega depois. */
+/** Nível, XP e o avatar de quem entrou, com a moldura (QL-13), levando ao Perfil. Lê a sessão, por isso chega depois. */
 export async function ChipDoPerfil() {
   // Só na hora do pedido: a leitura da sessão usa o relógio, e o Next não deixa isso
   // acontecer enquanto pré-renderiza (nem no pré-carregamento dos links).
@@ -17,8 +18,15 @@ export async function ChipDoPerfil() {
   const supabase = await criarClienteDoServidor();
   // O XP é a soma do que concluir e avaliar deram (QL-05). Se o banco não respondeu, o chip
   // leva ao Perfil sem os números, em vez de mostrar um XP que não é o da pessoa.
-  const [xp, { avatar, inicial }] = await Promise.all([xpTotal(supabase), apresentacaoDeQuemEntrou()]);
-  const quemEntrou = <AvatarDaConta avatar={avatar} inicial={inicial} />;
+  const [xp, { cartao, inicialDoEmail }] = await Promise.all([xpTotal(supabase), contaDeQuemEntrou()]);
+  const quemEntrou = (
+    <Retrato
+      avatar={cartao?.avatar ?? null}
+      inicial={inicialDaConta({ nome: cartao?.nome ?? null, email: inicialDoEmail })}
+      moldura={cartao?.moldura ?? "simples"}
+      className="-m-1 [--retrato:48px]"
+    />
+  );
   if (xp === null) {
     return (
       <Link href="/perfil" className={`flex h-12 items-center gap-3 rounded-[10px] text-creme no-underline ${foco}`}>

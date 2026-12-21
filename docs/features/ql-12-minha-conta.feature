@@ -6,6 +6,10 @@
 # Três ajustes feitos ao escrever o código, depois da aprovação, para o Renato conferir na prévia:
 # a troca de e-mail pede o link dos dois e-mails, como o Supabase já protege; os outros aparelhos saem
 # da conta quando o app abre de novo neles; e quem não descobriu nenhuma conquista não lê essa palavra.
+#
+# Desde 21/12/2026, o nome e o avatar saem de Minha conta e vão para o "Editar perfil" do cartão, no
+# Perfil (docs/features/ql-13-perfil.feature). As regras do nome e do avatar continuam as mesmas; muda
+# onde se mexe neles e que tudo grava junto, no "Salvar" da janela.
 
 Funcionalidade: Minha conta
   Como dono dos meus dados
@@ -147,7 +151,7 @@ Funcionalidade: Minha conta
       Quando alguém tenta excluir a conta da Ana sem ser a Ana
       Então nada é apagado
 
-  # ---------- Segunda fatia: nome e avatar ----------
+  # ---------- Segunda fatia: nome e avatar (no cartão do Perfil desde 21/12/2026) ----------
 
   Regra: o nome é opcional
 
@@ -164,22 +168,23 @@ Funcionalidade: Minha conta
         | 41      | nada muda, e vejo "O nome tem no máximo 40 caracteres." |
 
     Cenário: Onde o nome aparece
-      Quando salvo o nome "Ana"
-      Então o Perfil mostra "Ana", e a barra do computador, a inicial "A"
+      Quando salvo o nome "Ana" no "Editar perfil"
+      Então o cartão do Perfil mostra "Ana", e a barra do computador, a inicial "A"
       E nenhuma outra pessoa vê o meu nome
 
   Regra: o avatar é um desenho do app, e não uma foto
 
     Cenário: Escolher o avatar
-      Quando escolho um dos desenhos
-      Então ele aparece na hora na barra do computador e no Perfil, no lugar da inicial
+      Quando escolho um dos desenhos no "Editar perfil"
+      Então ele aparece na hora na prévia do cartão
+      E, depois do "Salvar", no cartão e na barra do computador, no lugar da inicial
 
     Cenário: O avatar não foi salvo
       Dado que estou sem conexão
-      Quando escolho um dos desenhos
-      Então o de antes volta, e vejo "Não deu para salvar o avatar agora. Tente de novo."
+      Quando escolho um dos desenhos e toco em "Salvar"
+      Então a janela continua aberta com o que escolhi, e vejo "Não deu para salvar agora. Tente de novo."
 
     Cenário: Voltar para a inicial
       Dado que escolhi um desenho
-      Quando escolho "Usar a inicial"
-      Então a barra e o Perfil voltam a mostrar a inicial
+      Quando escolho "Inicial" e salvo
+      Então o cartão e a barra voltam a mostrar a inicial

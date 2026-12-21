@@ -29,7 +29,7 @@ test("perfil: a conta vazia mostra o nível 1, tudo zerado e sem nota, e nada de
   await criarContaConfirmada(page);
   await page.goto("/perfil");
 
-  await expect(page.getByRole("heading", { name: "Nível 1 · Aprendiz" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Cartão de identidade" })).toContainText("Nível 1, Aprendiz, 0 XP no total");
   for (const nome of ["Filmes", "Séries", "Livros", "Jogos"]) {
     await expect(midia(page, nome).locator(".sr-only")).toHaveText(`${nome}: 0 no backlog, 0 concluídos, 0 em ${ANO}, sem nota`);
   }

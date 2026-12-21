@@ -1,8 +1,10 @@
-// A conta no banco: o fuso (QL-06), o nome e o avatar (QL-12). Só roda no servidor, com a sessão dos
+// A conta no banco: o fuso (QL-06) e o cartão de identidade (QL-13). Só roda no servidor, com a sessão dos
 // cookies; o banco deixa cada pessoa ler e gravar só a própria conta.
 import { cache } from "react";
-import { ehAvatar, type Avatar } from "@/domain/conta/avatar";
+import { ehAvatar } from "@/domain/conta/avatar";
+import type { Cartao } from "@/domain/conta/cartao";
 import { inicialDaConta } from "@/domain/conta/nome";
+import { fundoDaConta, molduraDaConta } from "@/domain/conta/vestir";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { FUSO_PADRAO } from "./fuso";
 
@@ -34,26 +36,43 @@ export async function gravarFusoDaConta(supabase: Cliente, fuso: string): Promis
   return true;
 }
 
-/** Como a pessoa aparece no app (QL-12): o nome e o avatar que ela escolheu, e a inicial. */
-export type Apresentacao = { nome: string | null; avatar: Avatar | null; inicial: string };
+/** A conta de quem entrou: o cartão, o fuso e a inicial do e-mail, para quem não pôs um nome. */
+export type Conta = { cartao: Cartao | null; fuso: string; inicialDoEmail: string };
 
-/** A apresentação de quem entrou. Uma leitura só por pedido, para a barra e o Perfil. */
-export const apresentacaoDeQuemEntrou = cache(async (): Promise<Apresentacao> => {
+/**
+ * A conta de quem entrou. Uma leitura só por pedido, para a barra e o Perfil. Se o banco não respondeu, o
+ * cartão vem null: mostrar um vazio deixaria a pessoa salvar por cima do que ela tem.
+ */
+export const contaDeQuemEntrou = cache(async (): Promise<Conta> => {
   const supabase = await criarClienteDoServidor();
   const [{ data: quem }, { data, error }] = await Promise.all([
     supabase.auth.getClaims(),
-    supabase.from("contas").select("nome, avatar").maybeSingle(),
+    supabase.from("contas").select("fuso, nome, usuario, biografia, avatar, fundo, moldura").maybeSingle(),
   ]);
-  // Sem resposta, fica a inicial do e-mail: melhor que uma barra sem ninguém.
-  if (error) console.error("[Conta] não deu para ler o nome e o avatar", { codigo: error.code });
-  const email = typeof quem?.claims.email === "string" ? quem.claims.email : "";
-  const nome = typeof data?.nome === "string" ? data.nome : null;
-  return { nome, avatar: ehAvatar(data?.avatar) ? data.avatar : null, inicial: inicialDaConta({ nome, email }) };
+  if (error) console.error("[Conta] não deu para ler o cartão", { codigo: error.code });
+  const texto = (valor: unknown) => (typeof valor === "string" ? valor : null);
+  return {
+    cartao: error
+      ? null
+      : {
+          nome: texto(data?.nome),
+          usuario: texto(data?.usuario),
+          biografia: texto(data?.biografia),
+          avatar: ehAvatar(data?.avatar) ? data.avatar : null,
+          fundo: fundoDaConta(data?.fundo),
+          moldura: molduraDaConta(data?.moldura),
+        },
+    fuso: texto(data?.fuso) ?? FUSO_PADRAO,
+    inicialDoEmail: inicialDaConta({ nome: null, email: texto(quem?.claims.email) ?? "" }),
+  };
 });
 
-/** Guarda o nome ou o avatar na conta de quem entrou. false se o banco recusou. */
-export async function gravarApresentacao(supabase: Cliente, mudanca: { nome?: string | null; avatar?: Avatar | null }): Promise<boolean> {
-  const { error } = await supabase.from("contas").upsert(mudanca, { onConflict: "usuario_id" });
-  if (error) console.error("[Conta] não deu para gravar o nome ou o avatar", { codigo: error.code });
-  return !error;
+/** Guarda o cartão inteiro. "em-uso" quando o nome de usuário é de outra pessoa: só o banco sabe. */
+export async function gravarCartao(supabase: Cliente, cartao: Cartao): Promise<"salvo" | "em-uso" | "erro"> {
+  const { error } = await supabase.from("contas").upsert(cartao, { onConflict: "usuario_id" });
+  if (!error) return "salvo";
+  // 23505: já existe. A única coluna do cartão que não se repete é o nome de usuário.
+  if (error.code === "23505") return "em-uso";
+  console.error("[Conta] não deu para gravar o cartão", { codigo: error.code });
+  return "erro";
 }

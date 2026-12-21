@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { criarContaConfirmada } from "./apoio/conta";
 import { esperarOEfeitoDaFita } from "./apoio/backlog";
+import { darXp } from "./apoio/banco";
 
 // A barra do app no navegador de verdade: docs/features/s2-02-barra-do-app.feature.
 const CELULAR = { width: 390, height: 844 };
@@ -179,6 +180,39 @@ test("barra: no computador, as teclas do deck travam, afundam e mudam com a larg
       .analyze();
     expect(resultado.violations.map((violacao) => violacao.id)).toEqual([]);
   });
+});
+
+// O XP cresce no chip do perfil, e o campo da busca encolhe para ele caber: a barra não quebra em duas linhas.
+// Antes, a partir de 10.000 XP, ela quebrava numa tela de 1280 px (docs/backlog/QL-13.md). Abaixo de 1280 px,
+// a barra já ia para duas linhas antes disso, como o cabeçalho prevê.
+test("barra: em 1280 px, o chip com um XP de cinco e de seis algarismos cabe na mesma linha", async ({ page }) => {
+  // Cria a conta e recarrega três vezes, com o XP gravado direto no banco: sozinho, leva uns 18 s.
+  test.slow();
+
+  // Arrange
+  const email = await criarContaConfirmada(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const chip = page.getByRole("link", { name: /^Seu perfil/ });
+  const deck = page.getByRole("navigation", { name: "Principal" });
+
+  for (const [somar, total] of [
+    [9_900, "9.900 XP"],
+    [100, "10.000 XP"],
+    [116_600, "126.600 XP"],
+  ] as const) {
+    darXp(email, somar);
+    await page.reload();
+    await test.step(total, async () => {
+      // Act
+      await expect(chip).toContainText(total);
+
+      // Assert
+      const [doChip, doDeck] = await Promise.all([chip.boundingBox(), deck.boundingBox()]);
+      const meio = (caixa: typeof doChip) => caixa!.y + caixa!.height / 2;
+      expect(Math.abs(meio(doChip) - meio(doDeck))).toBeLessThan(24);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1280);
+    });
+  }
 });
 
 test("barra: quem pede menos movimento troca de tela sem o efeito", async ({ page }) => {
@@ -391,6 +425,9 @@ test("barra: as telas da conta não rolam para o lado em 360 px", { tag: "@celul
 });
 
 test("barra: no celular, nenhuma página rola para o lado e o Início passa no axe", { tag: "@celular" }, async ({ page }) => {
+  // Cria a conta (uns 10 s), abre cinco páginas (uns 3 s cada) e passa o axe (uns 6 s): passava dos 30 s
+  // por pouco num computador com dois testes ao mesmo tempo.
+  test.slow();
   await page.setViewportSize({ width: 360, height: 800 });
   await criarContaConfirmada(page);
 

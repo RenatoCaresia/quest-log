@@ -996,6 +996,12 @@ body {
       box-shadow 0.15s;
   }
 
+  /* Na barra do computador, o campo começa menor e cresce no que sobra: com 280 px, o chip de um XP de
+     cinco algarismos já não cabia na linha numa tela de 1280 px (QL-13). */
+  header .campo-de-busca {
+    flex-basis: 200px;
+  }
+
   .campo-de-busca-largo {
     flex: none;
     max-width: none;
@@ -1584,37 +1590,6 @@ body {
     display: block;
     height: 100%;
     background-color: var(--cor-da-midia, var(--color-creme));
-  }
-
-  /* O nível no Perfil: o número no quadrado das fitas, como no chip da barra, e a barra até o próximo. */
-  .nivel-no-inicio {
-    display: flex;
-    max-width: 560px;
-    flex-direction: column;
-    gap: var(--espaco-4);
-    padding: var(--espaco-4);
-    border-radius: 16px;
-    background-color: var(--color-superficie);
-  }
-
-  .nivel-no-inicio-numero {
-    display: flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 56px;
-    height: 56px;
-    margin-bottom: var(--espaco-2);
-    border: 2px solid var(--color-creme);
-    border-radius: 12px;
-    background-color: var(--color-superficie-2);
-    font-size: var(--text-subtitulo);
-    font-weight: 700;
-    box-shadow:
-      0 2px 0 var(--color-filme),
-      0 4px 0 var(--color-serie),
-      0 6px 0 var(--color-jogo),
-      0 8px 0 var(--color-livro);
   }
 
   .opcoes-de-status {
@@ -2689,56 +2664,7 @@ body {
     background-color: var(--color-superficie);
   }
 
-  /* Minha conta (QL-12): uma coluna no celular e duas no computador, com os cartões de uma linha da
-     mesma altura e o botão sempre no pé do cartão. */
-  .partes-da-conta {
-    display: grid;
-    gap: var(--espaco-8) var(--espaco-6);
-  }
-
-  .parte-da-conta {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: var(--espaco-3);
-  }
-
-  .parte-da-conta .cartao-de-numero {
-    flex: 1;
-    gap: var(--espaco-4);
-  }
-
-  .parte-da-conta .cartao-de-numero > .botao {
-    margin-top: auto;
-  }
-
-  @media (width >= 48rem) {
-    .partes-da-conta {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  /* Quem entrou (QL-12): o desenho escolhido ou a inicial, na barra e no Perfil. */
-  .avatar-da-conta {
-    display: flex;
-    width: 40px;
-    height: 40px;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    border: 2px solid var(--color-borda-forte);
-    border-radius: 50%;
-    background-color: var(--color-superficie-2);
-    font-size: var(--text-item);
-    font-weight: 700;
-  }
-
-  .avatar-da-conta[data-grande] {
-    width: 56px;
-    height: 56px;
-    font-size: var(--text-subtitulo);
-  }
-
+  /* Os desenhos do avatar (QL-12), cada um na cor dele. */
   .desenho-do-avatar {
     flex: none;
   }
@@ -2750,93 +2676,6 @@ body {
   .desenho-coracao { color: var(--color-ametista); }
   .desenho-estrela { color: var(--color-estrela); }
 
-  /* O avatar à esquerda, com o título e o nome ao lado. O lugar dos dois já fica guardado. */
-  .quem-entrou {
-    display: grid;
-    min-height: 64px;
-    grid-template-columns: 56px minmax(0, 1fr);
-    align-content: center;
-    column-gap: var(--espaco-4);
-  }
-
-  .quem-entrou > h1 {
-    grid-column: 2;
-    align-self: center;
-  }
-
-  /* Sem nome embaixo, o título fica no meio do círculo. */
-  .quem-entrou:not(:has(.quem-entrou-nome)) > h1 {
-    grid-row: 1 / span 2;
-  }
-
-  .quem-entrou > .avatar-da-conta,
-  .quem-entrou > .quem-entrou-carregando {
-    grid-row: 1 / span 2;
-    grid-column: 1;
-    align-self: center;
-  }
-
-  .quem-entrou-nome {
-    margin: 0;
-    color: var(--color-texto-2);
-    font-size: var(--text-subtitulo);
-    grid-column: 2;
-    overflow-wrap: anywhere;
-  }
-
-  /* A escolha do avatar: cada desenho é um rádio, com o alvo do tamanho do círculo. */
-  .escolher-avatar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--espaco-3);
-  }
-
-  .opcao-de-avatar {
-    position: relative;
-    border-radius: 50%;
-    cursor: pointer;
-  }
-
-  .opcao-de-avatar input {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    cursor: pointer;
-    inset: 0;
-    opacity: 0;
-  }
-
-  .opcao-de-avatar .avatar-da-conta {
-    width: 48px;
-    height: 48px;
-  }
-
-  .opcao-de-avatar:hover .avatar-da-conta,
-  .opcao-de-avatar:has(input:checked) .avatar-da-conta {
-    border-color: var(--color-creme);
-  }
-
-  .opcao-de-avatar:has(input:focus-visible) {
-    outline: 3px solid var(--color-jogo);
-    outline-offset: 2px;
-  }
-
-  /* O escolhido tem a marca, e não só a borda: a cor nunca vai sozinha. */
-  .marca-do-avatar {
-    position: absolute;
-    right: -4px;
-    bottom: -4px;
-    display: flex;
-    width: 20px;
-    height: 20px;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background-color: var(--color-creme);
-    color: var(--color-fundo);
-  }
-
   /* O botão que ainda não pode ser tocado, porque falta a palavra de confirmar: apagado e sem o eco. */
   .botao-principal[data-desligado] {
     border-color: var(--color-borda-forte);
@@ -2845,41 +2684,6 @@ body {
     color: var(--color-texto-2);
     cursor: not-allowed;
     transform: none;
-  }
-
-  .o-que-se-perde {
-    display: flex;
-    flex-direction: column;
-    gap: var(--espaco-1);
-    margin: 0;
-    padding-left: var(--espaco-6);
-    list-style: disc;
-    line-height: 1.5;
-  }
-
-  /* O cartão do Perfil que abre a conta. */
-  .abrir-a-conta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--espaco-4);
-    padding: var(--espaco-6);
-    border: 1px solid var(--color-borda-forte);
-    border-radius: 16px;
-    background-color: var(--color-superficie);
-    color: var(--color-creme);
-    text-decoration: none;
-  }
-
-  .abrir-a-conta:focus-visible {
-    outline: 2px solid var(--color-jogo);
-    outline-offset: 2px;
-  }
-
-  @media (hover: hover) {
-    .abrir-a-conta:hover {
-      border-color: var(--color-borda-clara);
-    }
   }
 
   .cartao-da-midia[data-midia="filme"] {

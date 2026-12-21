@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react"
 
 /**
  * A janela de criar uma quest ou uma meta (decidido em 15/12/2026), a do detalhe de uma conquista
- * (QL-06) e as da conta (QL-12): no celular, uma folha que sobe do pé da tela; no computador, uma caixa no meio. O <dialog> nativo prende o foco, fecha com Esc e
+ * (QL-06), as da conta (QL-12) e a de editar o perfil (QL-13): no celular, uma folha que sobe do pé da tela; no computador, uma caixa no meio. O <dialog> nativo prende o foco, fecha com Esc e
  * devolve o foco ao botão que a abriu; tocar fora dela também fecha. Quem a usa só a desenha
  * enquanto está aberta, para o formulário começar sempre do zero.
  */
@@ -13,6 +13,7 @@ export function Janela({
   titulo,
   topo,
   comecarPeloTitulo = false,
+  className,
   aoFechar,
   children,
 }: {
@@ -23,6 +24,8 @@ export function Janela({
   topo?: ReactNode;
   /** O foco começa no título, e não no primeiro campo, quando há algo para ler antes de preencher. */
   comecarPeloTitulo?: boolean;
+  /** Para uma janela com outra medida, como a de editar o perfil. */
+  className?: string;
   aoFechar: () => void;
   children: ReactNode;
 }) {
@@ -42,7 +45,7 @@ export function Janela({
   return (
     <dialog
       ref={janela}
-      className="folha-mostrar folha-de-confirmar janela-de-criar"
+      className={`folha-mostrar folha-de-confirmar janela-de-criar ${className ?? ""}`}
       aria-labelledby={idDoTitulo}
       onClose={aoFechar}
       onClick={(evento) => {

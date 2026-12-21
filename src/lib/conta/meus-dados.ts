@@ -7,7 +7,15 @@ type Linha = Record<string, unknown>;
 
 /** O que a função meus_dados devolve: uma lista por tabela. */
 export type DadosDoBanco = {
-  conta: { nome: string | null; avatar: string | null; fuso: string | null };
+  conta: {
+    nome: string | null;
+    usuario: string | null;
+    biografia: string | null;
+    avatar: string | null;
+    fundo: string | null;
+    moldura: string | null;
+    fuso: string | null;
+  };
   titulos: Linha[];
   sessoes: Linha[];
   temporadas_terminadas: Linha[];
