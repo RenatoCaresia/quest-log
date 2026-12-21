@@ -29,7 +29,11 @@ test("amigos: aceite, atividade nova, spoiler e obra no meu backlog", { tag: "@c
     await busca.getByRole("searchbox").fill("@" + meuUsuario);
     await busca.getByRole("button", { name: "Buscar", exact: true }).click();
     await busca.getByRole("button", { name: "Adicionar", exact: true }).click();
-    await expect(busca.getByRole("button", { name: "Cancelar pedido" }).first()).toBeVisible();
+    await expect(busca.getByRole("button", { name: "Cancelar pedido" })).toHaveCount(1);
+    await busca.getByRole("button", { name: "@" + meuUsuario, exact: true }).click();
+    const pendente = amiga.getByRole("dialog", { name: "Perfil", exact: true });
+    await expect(pendente.getByRole("button", { name: "Cancelar pedido" })).toBeVisible();
+    await expect(pendente.getByRole("region", { name: "Prévia do cartão" })).toHaveCount(0);
 
     // Act: aceitar e só depois iniciar o livro.
     await page.goto("/inicio/amigos");
@@ -65,6 +69,7 @@ test("amigos: aceite, atividade nova, spoiler e obra no meu backlog", { tag: "@c
     await expect(post.getByText("A última página.")).toHaveCount(0);
     await post.getByRole("button", { name: "Mostrar spoiler" }).click();
     await expect(post.getByText("A última página.")).toBeVisible();
+    await expect(post.getByText("Você", { exact: true })).toBeVisible();
     if (isMobile) await page.setViewportSize({ width: 360, height: 740 });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     await esperarGravar(page, () => post.getByRole("button", { name: "Adicionar", exact: true }).click());

@@ -52,6 +52,25 @@ begin
   if public.inicio_social(jsonb_build_object('tipo','curtir','alvo',post)) is distinct from 'true' then raise exception 'curtida'; end if;
   perform public.inicio_social(jsonb_build_object('tipo','comentar','alvo',post,'texto','Segredo','spoiler',true));
   if public.inicio_social(mural) #>> '{atividades,0,respostas,0,spoiler}' is distinct from 'true' then raise exception 'spoiler'; end if;
+  if public.inicio_social('{"tipo":"feed","filtro":"Quests"}')->'atividades' <> '[]' or
+      public.inicio_social('{"tipo":"feed","filtro":"Obras"}') #>> '{atividades,0,id}' is distinct from post then raise exception 'filtros'; end if;
+  if public.inicio_social(jsonb_build_object('tipo','excluir','alvo',public.inicio_social(mural) #>> '{atividades,0,respostas,0,id}')) is distinct from 'true' or
+      public.inicio_social(mural) #>> '{atividades,0,total}' is distinct from '0' then raise exception 'exclusão de comentário'; end if;
+  perform public.inicio_social(jsonb_build_object('tipo','descurtir','alvo',post));
+  if public.inicio_social(mural) #>> '{atividades,0,curtidas}' is distinct from '0' then raise exception 'descurtir'; end if;
+  perform public.inicio_social(jsonb_build_object('tipo','ocultar','alvo',post));
+  if public.inicio_social(mural)->'atividades' <> '[]' then raise exception 'ocultar'; end if;
+  perform public.inicio_social(jsonb_build_object('tipo','mostrar','alvo',post));
+  if public.inicio_social(mural) #>> '{atividades,0,id}' is distinct from post then raise exception 'mostrar'; end if;
+  resposta := public.inicio_social('{"tipo":"pessoal"}');
+  perform public.inicio_social(jsonb_build_object('tipo','dispensar','alvo',resposta #>> '{indicacoes,0,id}'));
+  if public.inicio_social('{"tipo":"pessoal"}')->'indicacoes' <> '[]' then raise exception 'dispensar'; end if;
+  perform public.inicio_social(jsonb_build_object('tipo','restaurar','alvo',resposta #>> '{indicacoes,0,id}'));
+  if public.inicio_social('{"tipo":"pessoal"}') #>> '{indicacoes,0,texto}' is distinct from 'Só para Bruno' then raise exception 'restaurar'; end if;
+  insert into public.itens_do_backlog(id_na_fonte,midia,titulo) values ('tmdb-filme-875430099','filme','Depois');
+  perform public.mudar_item('tmdb-filme-875430099','{"status":"em_andamento"}');
+  resposta := public.inicio_social('{"tipo":"pessoal"}');
+  if resposta->'indicacoes' <> '[]' or resposta #>> '{companhia,tmdb-filme-875430099,0,chave}' is distinct from a then raise exception 'companhia'; end if;
   perform set_config('request.jwt.claims', json_build_object('sub',caio,'role','authenticated')::text, true);
   if public.inicio_social(mural)->'atividades' <> '[]' or public.inicio_social('{"tipo":"pessoal"}')->'indicacoes' <> '[]' or
     public.inicio_social(jsonb_build_object('tipo','curtir','alvo',post)) is distinct from 'false' then raise exception 'terceiro'; end if;
