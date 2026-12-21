@@ -165,3 +165,7 @@ function adiantamento(instante: number, fuso: string): number {
 export function concluidosNoAno(ano: Omit<MetaAnual, "quantidade">, itens: readonly ItemParaQuests[]): number {
   return itensQueContam(ano, itens).length;
 }
+
+export function osQueCompletaramAMeta<Item extends ItemParaQuests>(_: MetaAnual, __: readonly Item[], ___: Item | undefined): Item[] {
+  return [];
+}

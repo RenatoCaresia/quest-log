@@ -143,3 +143,7 @@ function itensQueContam(quest: SideQuest, itens: readonly ItemParaQuests[]): Ite
     return primeira >= criada && primeira < termina;
   });
 }
+
+export function osQueCompletaramAQuest<Item extends ItemParaQuests>(_: SideQuest, __: readonly Item[], ___: Item | undefined): Item[] {
+  return [];
+}
