@@ -6,7 +6,7 @@ import { buscarItem } from "@/lib/backlog/servidor";
 import { questsDesfeitasAoDesmarcar } from "@/lib/quests/servidor";
 import { metaDesfeitaAoDesmarcar } from "@/lib/quests/servidor-das-metas";
 import { IconeDaMidia } from "@/components/IconeDaMidia";
-import { detalheDaCapa } from "@/lib/busca/tela";
+import { Bloco, Esqueleto } from "@/components/Esqueleto";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { CapaVhs } from "../../busca/CapaVhs";
 import { EsqueletoDaFicha } from "../../esqueletos";
@@ -18,7 +18,6 @@ import { AvisoDeXpDaPagina } from "./AvisoDeXp";
 import { ConcluirEAvaliar } from "./Concluir";
 import { LinhaDoStatus } from "./LinhaDoStatus";
 import { MudarStatus } from "./MudarStatus";
-import { LinhaDaNotaDoPublico } from "./NotaDoPublico";
 import { CadernoDaObra } from "./CadernoDaObra";
 import { CabecalhoDaObra, Sobre } from "./Sobre";
 import { Diario } from "./Diario";
@@ -73,7 +72,6 @@ async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "pa
       : [[], null];
   const info = INFO_DAS_MIDIAS[item.midia];
   const luz = { filme: "#80b4d4", serie: "#d6a734", jogo: "#99bcc5", livro: "#358aff" }[item.midia];
-  const detalhe = detalheDaCapa(item);
 
   return (
     <article className={`pagina-do-item chegou ${estilos.ficha}`} style={{ "--cor-da-midia": info.cor, "--luz": luz } as CSSProperties}>
@@ -92,16 +90,24 @@ async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "pa
           </h1>
           <Coracao idNaFonte={item.id} titulo={item.titulo} favorito={item.favorito} tamanho={38} className="coracao-da-ficha" />
         </div>
-        <Suspense fallback={<>
-          {detalhe && <p>{detalhe}</p>}
-          <LinhaDaNotaDoPublico nota="buscando" midia={item.midia} />
-        </>}>
+        <Suspense fallback={
+          <Esqueleto className="flex flex-col gap-2">
+            <Bloco largura="62%" altura={20} />
+            <Bloco largura="48%" altura={16} />
+            <Bloco largura="45%" altura={16} />
+          </Esqueleto>
+        }>
           <CabecalhoDaObra item={item} />
         </Suspense>
       </div>
       <CadernoDaObra key={JSON.stringify([conta, item.id, item.adicionadoEm])} conta={conta} item={item}>
         <div className="pagina-do-item-corpo">
-          <Suspense fallback={<div className="min-h-11" aria-hidden="true" />}>
+          <Suspense fallback={
+            <Esqueleto className="flex min-h-11 flex-col gap-3">
+              <Bloco largura="72%" altura={16} />
+              <Bloco largura={112} altura={16} />
+            </Esqueleto>
+          }>
             <Sobre id={item.id} midia={item.midia} titulo={item.titulo} />
           </Suspense>
           <AvisoDeXpDaPagina>
