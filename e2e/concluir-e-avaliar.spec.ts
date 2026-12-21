@@ -22,7 +22,7 @@ const DUNA: ItemDaBuscaFalsa = { ...MATRIX, id: "ol-OL893414W", midia: "livro", 
 const MATRIX_RELOADED: ItemDaBuscaFalsa = { ...MATRIX, id: "tmdb-filme-604", titulo: "Matrix Reloaded", ano: 2003 };
 
 const nota = (page: Page) => page.getByRole("group", { name: "Sua nota" });
-const notaDoPublico = (page: Page) => page.getByRole("article").getByText(/^Nota do público:/);
+const notaDoPublico = (page: Page) => page.getByRole("article").locator(".nota-do-publico");
 const concluido = (page: Page) => page.getByRole("article").getByText(/^Concluído · em \d/);
 
 async function semViolacoes(page: Page) {

@@ -1,0 +1,127 @@
+/* A grade base também é usada pelo esqueleto. As alterações ficam só na ficha. */
+.ficha {
+  grid-template-rows: auto auto auto;
+  overflow-wrap: anywhere;
+}
+.ficha :global(.pagina-do-item-topo) { gap: 6px; }
+.ficha :global(.pagina-do-item-corpo) { gap: var(--espaco-3); }
+.capa { position: relative; isolation: isolate; }
+.capa::before {
+  content: "";
+  position: absolute;
+  inset: -16%;
+  z-index: -1;
+  background: radial-gradient(ellipse closest-side, color-mix(in srgb, var(--luz) 32%, transparent), transparent);
+  filter: blur(20px);
+  pointer-events: none;
+}
+.link, .menu button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--color-creme);
+  font-size: var(--text-item);
+  cursor: pointer;
+  text-underline-offset: 4px;
+}
+.link:hover { text-decoration: underline; }
+.link:focus-visible, .menu button:focus-visible {
+  outline: 2px solid var(--color-jogo);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.link[aria-expanded="true"] svg, .dados details[open] summary svg { transform: rotate(180deg); }
+.dados { border-bottom: 1px solid var(--color-borda); padding-bottom: 4px; }
+.dados summary { list-style: none; }
+.dados summary::-webkit-details-marker { display: none; }
+.dados details > p { line-height: 1.6; }
+.dados dl { margin: var(--espaco-4) 0; }
+.dados dl > div { margin-top: var(--espaco-2); }
+.dados dd, .dados dt { display: inline; font-size: var(--text-item); }
+.dados dt { margin-right: var(--espaco-2); color: var(--color-texto-2); }
+.extra, .menu, .menu > div, .meta, .temporada {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+.extra, .menu { justify-content: space-between; }
+.extra small, .formulario small, .meta {
+  display: block;
+  color: var(--color-texto-2);
+  font-size: var(--text-detalhe);
+  margin-top: var(--espaco-1);
+}
+.formulario { display: flex; flex-direction: column; gap: var(--espaco-4); }
+.formulario :global(.campo-input) { width: 100%; min-width: 0; }
+.formulario textarea { padding: var(--espaco-3) var(--espaco-4); }
+.temporada { padding: 6px 0; font-size: var(--text-item); }
+.temporada :global(.progresso-barra) { flex: 1; }
+.temporada span { min-width: 76px; text-align: right; }
+.diario {
+  grid-column: 1 / -1;
+  margin-top: var(--espaco-6);
+  border-top: 1px solid var(--color-borda);
+  padding-top: var(--espaco-6);
+  min-width: 0;
+}
+.menu, .meta { flex-wrap: wrap; }
+.menu > div { gap: var(--espaco-6); }
+.menu > div button {
+  font-size: var(--text-subtitulo);
+  color: var(--color-texto-2);
+  border-bottom: 3px solid transparent;
+  min-height: 48px;
+}
+.menu > div button[aria-pressed="true"] { border-color: var(--cor-da-midia); color: var(--color-creme); }
+.meta { display: flex; gap: 6px; margin-top: 0; }
+.diario > .meta { margin: var(--espaco-4) 0 var(--espaco-2); }
+.meta strong { color: var(--cor-da-midia); }
+.notas li { padding: var(--espaco-4) 0 var(--espaco-2); }
+.notas li + li { border-top: 1px solid var(--color-borda); }
+.notas p, .linha p { margin: 6px 0; line-height: 1.6; white-space: pre-wrap; }
+.notas .link { color: var(--color-texto-2); }
+.linha { padding-left: var(--espaco-2); margin-top: var(--espaco-6); }
+.linha li {
+  position: relative;
+  border-left: 1px solid var(--color-borda-forte);
+  padding: 0 0 var(--espaco-4) var(--espaco-6);
+}
+.linha li::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: -4.5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cor-da-midia);
+  box-shadow: 0 0 10px var(--cor-da-midia);
+}
+@media (width >= 48rem) {
+  .ficha { grid-template-columns: minmax(200px, 30%) minmax(0, 1fr); }
+  .capa { position: sticky; top: var(--espaco-8); }
+  .capa::before { inset: -21%; }
+  .ficha :global(.pagina-do-item-corpo) :global(.botao) { letter-spacing: 1.5px; padding-inline: var(--espaco-4); }
+  .ficha :global(.concluir-e-avaliar):not(:has(:global(.comemoracao))) {
+    flex-flow: row wrap;
+    gap: var(--espaco-3);
+  }
+  .ficha :global(.concluir-e-avaliar) > :global(.relative) { flex-basis: 100%; }
+}
+@media (width < 48rem) {
+  .ficha { margin-inline: -4px; }
+  .ficha h1 { font-size: clamp(22px, 6.6vw, 30px); line-height: 1.12; }
+  .ficha :global(.pagina-do-item-topo), .ficha :global(.nota-do-publico), .dados > p { font-size: var(--text-item); }
+  .ficha :global(.coracao-da-ficha) { flex: none; margin-right: -8px; }
+  .menu > div { gap: var(--espaco-3); }
+  .menu > div button { font-size: var(--text-corpo); }
+  .menu > .link { font-size: var(--text-detalhe); }
+  .diario { margin-top: var(--espaco-3); }
+}
+@media (width <= 365px) {
+  .ficha { grid-template-columns: 84px minmax(0, 1fr); gap: var(--espaco-3); margin-inline: -8px; }
+  .ficha :global(.pagina-do-item-corpo) :global(.botao) { letter-spacing: .6px; padding-inline: 10px; }
+}

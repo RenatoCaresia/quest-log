@@ -40,7 +40,8 @@ export function LinhaDoStatus({ item, mudar = mudarDataDoItem }: Props) {
   const janela = useRef<HTMLDialogElement>(null);
   const gravado = useTextoDoStatus({ ...item, dataDoStatus: data });
   const status = destino ?? item.status;
-  const texto = destino ? `${nomeDoStatus(destino, item.midia)} · salvando…` : gravado;
+  const linha = destino ? `${nomeDoStatus(destino, item.midia)} · salvando…` : gravado;
+  const texto = linha.replace(/^Quero · /, "Na lista · ");
 
   // Só o que a pessoa troca tem movimento: o status ou a data, e não o fuso do navegador, que chega depois.
   const mostrado = `${status} ${data}`;

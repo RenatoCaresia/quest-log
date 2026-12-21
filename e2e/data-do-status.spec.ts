@@ -22,8 +22,8 @@ test("data do status: a pessoa diz quando terminou, e a ficha, o card e o filtro
   await page.goto("/backlog/ol-OL893415W");
   const mudarData = page.getByRole("button", { name: "Mudar data" });
 
-  await test.step("Quero não tem: é o dia em que o título entrou no backlog", async () => {
-    await expect(linha(page, /^Quero · desde \d/)).toBeVisible();
+  await test.step("Na lista não tem: é o dia em que o título entrou no backlog", async () => {
+    await expect(linha(page, /^Na lista · desde \d/)).toBeVisible();
     await expect(mudarData).toHaveCount(0);
   });
 

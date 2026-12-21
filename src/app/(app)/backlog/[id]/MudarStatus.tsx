@@ -58,6 +58,11 @@ export function MudarStatus({ item, questsDesfeitas = [], metaDesfeita = null, m
   // quando a ficha abre, fora da linha principal.
   useEffect(calcularAsNotas, []);
 
+  function rotulo(status: StatusDoItem) {
+    if (status === "quero") return "Na lista";
+    return status === atual ? nomeDoStatus(status, item.midia) : rotuloDaMudanca(atual, status, item.midia);
+  }
+
   function escolher(para: StatusDoItem) {
     setErro(null);
     setEscolhido(para);
@@ -72,7 +77,7 @@ export function MudarStatus({ item, questsDesfeitas = [], metaDesfeita = null, m
           setErro(resposta.erro);
           return false;
         }
-        setAviso(`Status mudado para ${nomeDoStatus(para, item.midia)}.`);
+        setAviso(`Status mudado para ${para === "quero" ? "Na lista" : nomeDoStatus(para, item.midia)}.`);
         if (para === "concluido") mostrarConclusao(resposta.xp);
         else if (resposta.xp) mostrarMudanca(resposta.xp, { midia: item.midia, titulo: nomeDoStatus(para, item.midia) });
         return true;
@@ -108,7 +113,7 @@ export function MudarStatus({ item, questsDesfeitas = [], metaDesfeita = null, m
                 }}
               >
                 {ehOAtual && <Icone nome="certo" tamanho={16} />}
-                {ehOAtual ? nomeDoStatus(status, item.midia) : rotuloDaMudanca(atual, status, item.midia)}
+                {rotulo(status)}
               </button>
             </li>
           );

@@ -80,3 +80,7 @@ A [QL-04](../backlog/QL-04.md) abre em **Na lista** e reúne os concluídos em *
 ## A comemoração das quests e das metas, em paralelo à sprint (21/12/2026)
 
 Completar uma quest ou uma meta anual ganha uma cena própria, com as capas e a estante do ano da pessoa e uma música para cada uma. As decisões estão na [QL-07](../backlog/QL-07.md).
+
+## Fichas das obras (21/12/2026)
+
+A [QL-04](../backlog/QL-04.md) ganha detalhes por mídia, diário e histórico local. A mudança fica restrita às fichas e preserva a evolução do perfil em paralelo.

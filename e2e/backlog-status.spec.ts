@@ -16,15 +16,15 @@ test("backlog: o card abre a página do item, e o status muda só pela tabela", 
     await page.getByRole("link", { name: /^Duna, livro, Frank Herbert · 1965, Na lista · desde/ }).click();
     await expect(page).toHaveURL(/\/backlog\/ol-OL893415W$/);
     await expect(page.getByRole("heading", { name: "Duna", level: 1 })).toBeVisible();
-    await expect(status(page, /^Quero · desde \d/)).toBeVisible();
+    await expect(status(page, /^Na lista · desde \d/)).toBeVisible();
   });
 
   // As opções ficam à vista desde 17/12/2026, com o status de agora destacado entre elas.
   const opcoes = page.getByRole("list", { name: "Status" }).getByRole("button");
 
-  await test.step("de Quero: Lendo, Concluído e Abandonado, sem Pausado", async () => {
-    await expect(opcoes).toHaveText(["Quero", "Lendo", "Concluído", "Abandonado"]);
-    await expect(opcoes.and(page.locator("[aria-pressed=true]"))).toHaveText(["Quero"]);
+  await test.step("de Na lista: Lendo, Concluído e Abandonado, sem Pausado", async () => {
+    await expect(opcoes).toHaveText(["Na lista", "Lendo", "Concluído", "Abandonado"]);
+    await expect(opcoes.and(page.locator("[aria-pressed=true]"))).toHaveText(["Na lista"]);
     // O card acabou de abrir a ficha: o "▶ PLAY" ainda esmaecia, e o axe acusava o contraste dele.
     await esperarOEfeitoDaFita(page);
     const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();

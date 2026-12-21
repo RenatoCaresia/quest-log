@@ -38,7 +38,7 @@ const campoDoAno = () => janela().getByRole("textbox", { name: "Ano" });
 
 describe("LinhaDoStatus, quando a data é da pessoa", () => {
   it.each([
-    ["quero", "Quero · desde 17 de dezembro", false],
+    ["quero", "Na lista · desde 17 de dezembro", false],
     ["em_andamento", "Lendo · desde 17 de dezembro", true],
     ["pausado", "Pausado · desde 17 de dezembro", true],
     ["concluido", "Concluído · em 17 de dezembro", true],
