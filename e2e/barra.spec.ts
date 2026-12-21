@@ -186,6 +186,9 @@ test("barra: no computador, as teclas do deck travam, afundam e mudam com a larg
 // Antes, a partir de 10.000 XP, ela quebrava numa tela de 1280 px (docs/backlog/QL-13.md). Abaixo de 1280 px,
 // a barra já ia para duas linhas antes disso, como o cabeçalho prevê.
 test("barra: em 1280 px, o chip com um XP de cinco e de seis algarismos cabe na mesma linha", async ({ page }) => {
+  // Cria a conta e recarrega três vezes, com o XP gravado direto no banco: sozinho, leva uns 18 s.
+  test.slow();
+
   // Arrange
   const email = await criarContaConfirmada(page);
   await page.setViewportSize({ width: 1280, height: 800 });
