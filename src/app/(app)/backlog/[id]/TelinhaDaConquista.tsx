@@ -4,8 +4,8 @@ import { useEffect, useImperativeHandle, useId, useLayoutEffect, useRef, useStat
 import { EstrelaDaConquista } from "@/components/EstrelaDaConquista";
 import { Icone } from "@/components/Icone";
 import { animar, semMovimento } from "@/lib/animacao";
-import type { Partitura } from "@/lib/conquistas/partitura";
 import { NOME_DA_RARIDADE, rotuloDaDescoberta, type ConquistaDeAgora } from "@/lib/conquistas/tela";
+import type { CenaDaAcao } from "@/lib/quests/partitura";
 import { vibrar } from "@/lib/vibrar";
 import { ObrasDaConquista } from "../../perfil/ObrasDaConquista";
 import { FAGULHAS, pararARevelacao, POEIRA, revelar } from "./revelacao";
@@ -14,23 +14,27 @@ import "./TelinhaDaConquista.css";
 const numero = (valor: number) => valor.toLocaleString("pt-BR");
 const somar = (conquistas: readonly ConquistaDeAgora[]) => conquistas.reduce((soma, { xp }) => soma + xp, 0);
 
-/** O que o roteiro da comemoração manda a telinha fazer, cada coisa na hora da música. */
+/** O que a comemoração manda toda telinha fazer: a da conquista e as das quests e das metas. */
 export type Telinha = {
   dialogo: HTMLDialogElement;
   /** O quadrado do nível, para onde o número que passa pela tela vai. */
   quadroDoNivel: RefObject<HTMLSpanElement | null>;
-  /** Escurece a tela. O painel só chega depois. */
-  abrir: () => void;
-  /** O painel chega, e a estrela acende com a música até o auge. */
-  revelar: (partitura: Partitura, em: number) => void;
-  /** O auge: a estrela se abriu, e os botões respondem. */
-  acender: () => void;
+  /** Escurece a tela, se ela já não estava escura por outra telinha. O painel só chega depois. */
+  abrir: (deOutra?: boolean) => void;
   /** A cena foi interrompida, ou a tela fica parada: tudo pronto de uma vez. */
   mostrarTudo: () => void;
 };
 
+/** E o que é só da estrela, cada coisa na hora da música. */
+export type TelinhaDaEstrela = Telinha & {
+  /** O painel chega, e a estrela acende com a música até o auge. */
+  revelar: (partitura: CenaDaAcao, em: number) => void;
+  /** O auge: a estrela se abriu, e os botões respondem. */
+  acender: () => void;
+};
+
 type Props = {
-  ref: Ref<Telinha>;
+  ref: Ref<TelinhaDaEstrela>;
   /** A que conduz a cena vem primeiro. */
   descobertas: ConquistaDeAgora[];
   /** Tudo o que a ação deu, numa frase, para o leitor de tela ouvir de uma vez quando a telinha abre. */
@@ -66,12 +70,12 @@ export function TelinhaDaConquista({ ref, descobertas, frases, soma, pronta, niv
   const xp = `+${numero(somar(descobertas))} XP`;
   const aberta = pronta || fase === "auge";
 
-  function abrir() {
+  function abrir(deOutra = false) {
     if (dialogo.current!.open) return;
     dialogo.current!.showModal();
     abriuEm.current = performance.now();
     nome.current!.focus({ preventScroll: true });
-    animar(dialogo.current!.querySelector(".telinha-noite"), [{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: "ease-out" });
+    if (!deOutra) animar(dialogo.current!.querySelector(".telinha-noite"), [{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: "ease-out" });
   }
 
   useImperativeHandle(ref, () => ({

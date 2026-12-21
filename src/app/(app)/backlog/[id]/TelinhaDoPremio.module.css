@@ -1,0 +1,503 @@
+/* A telinha de uma quest completada e a tela de uma meta (QL-07, o protótipo aprovado em 21/12/2026).
+   A noite, o painel, o nível e os botões são os da telinha da conquista (TelinhaDaConquista.css); aqui,
+   o que é só delas, como fica parado no fim. Os movimentos estão em cena-do-premio.ts. */
+.premio {
+  --cor-da-raridade: var(--cor-do-premio);
+}
+
+/* O verde de Quests só aparece quando a quest fecha. */
+.quest[data-fase="auge"] {
+  --cor-da-raridade: var(--color-livro);
+}
+
+/* A barra do nível enche na cor do título, como a da caixa. */
+.premio :global(.telinha-nivel) {
+  --cor-da-midia: inherit;
+}
+
+/* O X e os botões ficam sempre à vista: só o meio rola, quando a tela é baixa. */
+.painel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.rola {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin-inline: calc(-1 * var(--espaco-6));
+  padding-inline: var(--espaco-6);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+.painel[data-solta],
+.painel[data-solta] .rola {
+  overflow: visible;
+}
+
+.pe {
+  flex: none;
+}
+
+.premio:not([data-fase="auge"]) :is(.xp, .pe, :global(.telinha-soma)) {
+  opacity: 0;
+}
+
+/* Enquanto vem mais uma parte da cena, os botões esperam. */
+.premio[data-segue] .pe {
+  visibility: hidden;
+}
+
+.pe :global(.telinha-continuar) {
+  margin-top: var(--espaco-3);
+}
+
+.convite {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  margin-top: var(--espaco-1);
+  padding: 0 var(--espaco-4);
+  border-radius: 8px;
+  color: var(--color-creme);
+  font-size: var(--text-item);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--color-borda-clara);
+  text-underline-offset: 4px;
+}
+
+.convite:hover {
+  text-decoration-color: currentColor;
+}
+
+.convite:focus-visible {
+  outline: 2px solid var(--color-jogo);
+  outline-offset: 3px;
+}
+
+.rotulo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-texto-2);
+  gap: var(--espaco-2);
+}
+
+.premio[data-fase="auge"] .rotulo {
+  color: var(--cor-da-raridade);
+}
+
+.alvo {
+  flex: none;
+  overflow: visible;
+}
+
+.premio:not([data-fase="auge"]) [data-flecha] {
+  opacity: 0;
+}
+
+.quest :global(.telinha-nome) {
+  margin: var(--espaco-1) auto var(--espaco-4);
+  font-size: clamp(1.4rem, 6vw, 1.75rem);
+}
+
+/* ----- Os títulos ----- */
+.peca {
+  position: relative;
+  display: block;
+  flex: none;
+  opacity: 0;
+}
+
+.peca[data-caiu],
+.premio[data-fase="auge"] .peca {
+  opacity: 1;
+}
+
+.peca :global(.capa-vhs) {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+/* Só falta o último: a luz baixa nos outros. */
+.capas :global(.capa-vhs),
+.grupo {
+  transition: filter 0.25s;
+}
+
+.premio[data-fase="falta"] .capas :global(.capa-vhs),
+.premio[data-fase="falta"] .grupo:not([data-ultimo]) {
+  filter: brightness(0.5);
+}
+
+.capas {
+  position: relative;
+  display: grid;
+  max-width: 360px;
+  justify-content: center;
+  margin: 0 auto;
+  gap: 10px;
+  grid-template-columns: repeat(var(--quantos), minmax(0, 84px));
+}
+
+.capas[data-linhas="2"] {
+  gap: var(--espaco-2);
+  grid-template-columns: repeat(5, minmax(0, 52px));
+}
+
+.lugar {
+  position: relative;
+  display: grid;
+  border: 2px dashed var(--color-borda-forte);
+  border-radius: 10px;
+  aspect-ratio: 2 / 3;
+  color: var(--color-borda-forte);
+  place-items: center;
+}
+
+.lugar .peca {
+  position: absolute;
+  inset: -2px;
+}
+
+.lugar .peca :global(.capa-vhs) {
+  border-radius: 10px;
+}
+
+.premio[data-fase="falta"] .lugar:last-of-type {
+  border-color: var(--cor-do-premio);
+  color: var(--cor-do-premio);
+}
+
+.quest[data-fase="auge"] .lugar :global(.capa-vhs) {
+  outline: 2px solid var(--color-livro);
+  outline-offset: -2px;
+}
+
+.anel {
+  position: absolute;
+  border: 3px solid var(--color-livro);
+  border-radius: 18px;
+  inset: -10px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.placar {
+  margin: var(--espaco-3) 0 0;
+}
+
+.placar strong {
+  display: inline-block;
+  font-size: 1.375rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+.fato {
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--color-texto-2);
+  font-size: var(--text-item);
+}
+
+.xp {
+  margin: 6px 0 var(--espaco-3);
+  font-size: 2.25rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  line-height: 1.1;
+}
+
+.xp small {
+  font-size: 0.5em;
+  letter-spacing: 0;
+  text-shadow: none;
+}
+
+.premio[data-fase="auge"] .xp {
+  --eco: 2px;
+}
+
+.xp,
+.ano span {
+  text-shadow: none;
+}
+
+.premio[data-fase="auge"] :is(.xp, .ano span) {
+  text-shadow:
+    0 var(--eco) 0 var(--color-filme),
+    0 calc(2 * var(--eco)) 0 var(--color-serie),
+    0 calc(3 * var(--eco)) 0 var(--color-jogo),
+    0 calc(4 * var(--eco)) 0 var(--color-livro);
+}
+
+/* A luz passa por dentro da moldura, mesmo quando o último título cai de fora dela. */
+.luz {
+  position: absolute;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: inherit;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ----- A meta: a tela inteira, sem moldura ----- */
+.meta {
+  padding-block: 0;
+}
+
+.meta > :global(.telinha-noite) {
+  background: #040309;
+  backdrop-filter: none;
+}
+
+.meta .painel {
+  width: min(660px, 100%);
+  max-height: 100dvh;
+  padding-inline: 0;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+.meta .rola {
+  margin-inline: 0;
+  padding-inline: 0;
+}
+
+.meta .pe,
+.meta :global(.telinha-nivel) {
+  width: 100%;
+  max-width: 446px;
+  margin-inline: auto;
+}
+
+.meta :global(.telinha-nivel) {
+  margin-top: 14px;
+  background: rgb(20 17 28 / 0.9);
+}
+
+.meta :global(.telinha-nome) {
+  margin: 0 auto 14px;
+}
+
+/* O ano fica apagado até a estante encher. */
+.ano {
+  margin: 6px 0 clamp(16px, 5vw, 30px);
+  line-height: 0.95;
+}
+
+.ano span {
+  --eco: 5px;
+
+  display: inline-block;
+  color: var(--color-borda);
+  font-size: clamp(5rem, min(30vw, 16vh), 10.5rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  transition: color 0.12s;
+}
+
+@media (width >= 600px) {
+  .ano span {
+    --eco: 7px;
+  }
+}
+
+.meta[data-fase="auge"] .ano span {
+  color: var(--color-creme);
+}
+
+.fileira {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.grupo {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+}
+
+.madeira {
+  height: 5px;
+  margin-bottom: 9px;
+  border-radius: 2px 2px 5px 5px;
+  background: linear-gradient(#736c7e, #47434e 14%, #302c38 46%, #17151e 47%, #29252e);
+  box-shadow: 0 4px 14px #000a;
+}
+
+.estante > :last-child .madeira {
+  height: 9px;
+  margin-bottom: 0;
+}
+
+/* A luz da base enche com o ano. */
+.linha {
+  height: 3px;
+  margin-top: -3px;
+  overflow: visible;
+}
+
+.linha i {
+  position: relative;
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: var(--cor-do-premio);
+  box-shadow:
+    0 0 10px var(--cor-do-premio),
+    0 2px 18px var(--cor-do-premio);
+  transform-origin: 0 50%;
+}
+
+.luzes,
+.listras {
+  position: absolute;
+  overflow: hidden;
+  inset: 0;
+  pointer-events: none;
+}
+
+.luzes i {
+  position: absolute;
+  background: radial-gradient(ellipse 46% 44% at var(--onde) 38%, color-mix(in srgb, var(--cor) 30%, transparent), transparent);
+  inset: 0;
+  opacity: 0;
+}
+
+.luzes i[data-acesa] {
+  opacity: 1;
+}
+
+.meta[data-fase="auge"] .luzes i {
+  opacity: 0.55;
+}
+
+.listras {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  inset: auto -10%;
+  transform: translateY(-50%) rotate(-7deg);
+}
+
+.listras i {
+  display: block;
+  height: clamp(12px, 2.4vh, 20px);
+  background: var(--cor);
+  opacity: 0.92;
+  transform: scaleX(0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .linha i {
+    transition: transform 0.12s linear;
+  }
+
+  .luzes i {
+    transition: opacity 0.45s;
+  }
+}
+
+/* ----- Telas baixas ----- */
+@media (height <= 760px) {
+  .capas {
+    grid-template-columns: repeat(var(--quantos), minmax(0, 60px));
+  }
+
+  .capas[data-linhas="2"] {
+    grid-template-columns: repeat(5, minmax(0, 44px));
+  }
+
+  .xp {
+    margin: var(--espaco-1) 0 var(--espaco-2);
+    font-size: 1.75rem;
+  }
+
+  .quest :global(.telinha-nome) {
+    margin-bottom: var(--espaco-3);
+  }
+}
+
+/* A meta tem o ano a mais: ela aperta antes, já na tela de um notebook. */
+@media (height <= 780px) {
+  .meta .painel {
+    padding-block: var(--espaco-3);
+  }
+
+  .meta :is(.placar, .fato) {
+    display: inline-block;
+    margin: 6px var(--espaco-1) 0;
+  }
+
+  .meta .ano {
+    margin: 2px 0 18px;
+  }
+
+  .meta :global(.telinha-nivel) {
+    margin-top: var(--espaco-2);
+  }
+}
+
+@media (height <= 700px) {
+  .painel {
+    padding-block: var(--espaco-3);
+  }
+
+  .placar,
+  .fato {
+    display: inline-block;
+    margin: 6px var(--espaco-1) 0;
+  }
+
+  .premio :global(.telinha-nivel) {
+    margin-top: var(--espaco-2);
+    padding-block: 10px var(--espaco-2);
+  }
+
+  .premio :global(:is(.comemoracao-barra, .comemoracao-falta)) {
+    margin-top: var(--espaco-1);
+  }
+
+  .pe :global(.telinha-continuar) {
+    margin-top: 10px;
+  }
+
+  .convite {
+    margin-top: 2px;
+  }
+}
+
+@media (height <= 480px) {
+  .premio {
+    padding-block: var(--espaco-2);
+  }
+
+  .painel {
+    max-height: calc(100dvh - 16px);
+  }
+}
+
+/* Um celular deitado ou um notebook: os dois botões lado a lado. */
+@media (width >= 600px) and (height <= 780px) {
+  .pe {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-3);
+  }
+
+  .pe :global(.telinha-continuar),
+  .convite {
+    flex: 1;
+    margin-top: var(--espaco-2);
+  }
+}

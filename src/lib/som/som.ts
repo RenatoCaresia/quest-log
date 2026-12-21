@@ -1,6 +1,7 @@
 // O som da ficha (QL-05): as estrelas da nota e a comemoração de cada ganho de XP. Ele é um enfeite:
 // sem Web Audio, com o som desligado ou se algo falhar, a tela segue igual, em silêncio.
 import { NOTAS_DAS_DESCOBERTAS, type Musica } from "@/lib/conquistas/partitura";
+import { NOTAS_DAS_RECOMPENSAS } from "@/lib/quests/partitura";
 import { FRASES, NOTAS_DAS_FRASES } from "./frases";
 import { Motor } from "./motor";
 import { somLigado } from "./preferencia";
@@ -34,8 +35,9 @@ export function calcularAsNotas(): void {
       if (aparelho) aparelho.motor.guardar(nome, onda);
       else prontas.set(nome, onda);
     };
-    // As de toda comemoração primeiro: as das conquistas (QL-06) só tocam de vez em quando.
-    worker.postMessage([...new Set([...NOTAS_DAS_FRASES, ...NOTAS_DAS_DESCOBERTAS])]);
+    // As de toda comemoração primeiro: as das quests e das metas (QL-07) e as das conquistas (QL-06)
+    // só tocam de vez em quando.
+    worker.postMessage([...new Set([...NOTAS_DAS_FRASES, ...NOTAS_DAS_RECOMPENSAS, ...NOTAS_DAS_DESCOBERTAS])]);
   } catch (erro) {
     falhou(erro);
   }

@@ -1,16 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type Ref, type RefObject } from "react";
+import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref, type RefObject } from "react";
 import { Icone } from "@/components/Icone";
 import { IconeDaMidia } from "@/components/IconeDaMidia";
 import { calcularNivel, progressoNoNivel, tituloDoNivel, xpParaAlcancarNivel } from "@/domain/progressao/nivel";
 import { animar, contar, espera, seguir, semMovimento } from "@/lib/animacao";
 import type { Midia } from "@/lib/busca/resultado";
-import { estadoEm, montarPartitura, musicaParada, type Momento } from "@/lib/conquistas/partitura";
 import { barraDoNivel, planoDaComemoracao, trechosDoXp, type PlanoDaComemoracao, type PremioDaComemoracao } from "@/lib/progressao/comemoracao";
 import type { MudancaDeXp } from "@/lib/progressao/servidor";
 import { avisoDeXp, frasesDoAviso, somaDaAcao } from "@/lib/progressao/tela";
+import { estadoDaCena, montarCena, musicaDaCenaParada, type MomentoDaCena } from "@/lib/quests/partitura";
 import { ondeVerOQueCompletou } from "@/lib/quests/tela";
 import { som } from "@/lib/som/som";
 import { vibrar } from "@/lib/vibrar";
@@ -19,7 +19,8 @@ import type { ConclusaoDeAgora } from "./AvisoDeXp";
 import { BotaoDoSom } from "./BotaoDoSom";
 import { CORES_DO_ECO, ecoDoNumero } from "./eco-do-numero";
 import { SubidaDeNivel } from "./SubidaDeNivel";
-import { TelinhaDaConquista, type Telinha } from "./TelinhaDaConquista";
+import { TelinhaDaConquista, type Telinha, type TelinhaDaEstrela } from "./TelinhaDaConquista";
+import { TelinhaDoPremio } from "./TelinhaDoPremio";
 import "./Comemoracao.css";
 
 const numero = (valor: number) => valor.toLocaleString("pt-BR");
@@ -35,9 +36,16 @@ type Cena = {
   nivel: number;
   /** Quantos prêmios já bateram na caixa. */
   premios: number;
+  /** Qual prêmio está na telinha dele, quantos títulos já caíram ali e quanto do XP dele já contou. */
+  palco: number;
+  titulos: number;
+  xpDoPremio: number;
 };
 
 type Subida = { nivel: number; aoPousar: () => void; destino: RefObject<HTMLElement | null>; dentro?: HTMLElement };
+
+/** As telinhas de uma ação, na ordem em que abrem: cada quest, cada meta e, por último, a conquista. */
+type Telinhas = { premios: TelinhaDoPremio[]; conquista: TelinhaDaEstrela | null };
 
 /** O que o roteiro e a nota dividem: o XP em que a barra está e a fila de quem vai enchê-la. */
 type Palco = { sinal: AbortSignal; xp: number; fila: Promise<void>; somarANota: (nota: PlanoDaComemoracao, jaChegaram: number) => Promise<void> };
@@ -52,38 +60,44 @@ type Props = {
   comBotaoDoSom?: boolean;
 };
 
-const ANTES = (plano: PlanoDaComemoracao): Cena => ({ acao: 0, cores: 0, xp: plano.antes, nivel: calcularNivel(plano.antes), premios: 0 });
+const ANTES = (plano: PlanoDaComemoracao): Cena => ({ acao: 0, cores: 0, xp: plano.antes, nivel: calcularNivel(plano.antes), premios: 0, palco: -1, titulos: 0, xpDoPremio: 0 });
+
+/** Se a ação deu mais do que o XP dela e um nível: aí a comemoração abre por cima da ficha. */
+const temTelinhas = ({ premios, descobertas }: PlanoDaComemoracao) => premios.length > 0 || descobertas.length > 0;
+/** Quanto antes de um prêmio terminar de contar uma tela baixa desce até o nível, em segundos. */
+const DESCE_ANTES = 0.25;
 
 /**
  * A comemoração de ganhar XP (QL-05, o protótipo aprovado pelo Renato em 15/12/2026): o símbolo da
- * mídia bate, o XP sobe e enche a barra do nível, o nível novo passa pela tela, e cada quest e
- * cada meta chega com o seu XP. Logo depois de concluir, a primeira nota soma na mesma barra. Vale
- * para todo ganho de XP na ficha, por qualquer caminho (decidido em 16/12/2026).
+ * mídia bate, o XP sobe e enche a barra do nível, e o nível novo passa pela tela. Logo depois de
+ * concluir, a primeira nota soma na mesma barra. Vale para todo ganho de XP na ficha, por qualquer
+ * caminho (decidido em 16/12/2026).
  *
  * O foco vai para "Filme concluído", e o leitor de tela ouve tudo de uma vez, numa frase pronta; a
  * parte que se mexe é só desenho. Com o movimento reduzido, tudo já aparece pronto.
  *
- * Quando a ação também descobre uma conquista (QL-06, decidido em 16/12/2026), a cena continua até a
- * telinha, com uma música só, e é ela que diz tudo ao leitor de tela.
+ * Quando a ação também completa uma quest ou uma meta (QL-07, decidido em 21/12/2026) ou descobre uma
+ * conquista (QL-06, decidido em 16/12/2026), a cena continua nas telinhas, uma depois da outra, com
+ * uma música só, e são elas que dizem tudo ao leitor de tela.
  */
 export function Comemoracao({ midia, titulo, conclusao, daNota = false, comBotaoDoSom = true }: Props) {
   const caixa = useRef<HTMLElement>(null);
   const cabecalho = useRef<HTMLHeadingElement>(null);
   const quadroDoNivel = useRef<HTMLSpanElement>(null);
-  const telinhaDaConclusao = useRef<Telinha>(null);
-  const telinhaDaNota = useRef<Telinha>(null);
+  const telinhasDaConclusao = useRef<Telinhas>(null);
+  const telinhasDaNota = useRef<Telinhas>(null);
   const idDasFrases = useId();
   const plano = useMemo(() => (conclusao.xp ? planoDaComemoracao(conclusao.xp) : null), [conclusao.xp]);
   const nota = useMemo(() => (conclusao.nota ? planoDaComemoracao(conclusao.nota) : null), [conclusao.nota]);
   const premios = [...(plano?.premios ?? []), ...(nota?.premios ?? [])];
-  const { cena, subida, animando, pronta } = useCenas(plano, nota, !daNota, caixa, quadroDoNivel, telinhaDaConclusao, telinhaDaNota);
+  const { cena, subida, animando, pronta } = useCenas(plano, nota, !daNota, caixa, quadroDoNivel, telinhasDaConclusao, telinhasDaNota);
 
   useEffect(() => {
     if (!daNota) cabecalho.current?.focus({ preventScroll: true });
   }, [daNota]);
 
   const aviso = conclusao.xp && avisoDaMudanca(conclusao.xp);
-  const descobriu = plano !== null && plano.descobertas.length > 0;
+  const comTelinhas = plano !== null && temTelinhas(plano);
   const xpNoFim = nota?.depois ?? plano?.depois ?? 0;
   return (
     <section ref={caixa} className="comemoracao" data-animando={animando || undefined}>
@@ -91,7 +105,7 @@ export function Comemoracao({ midia, titulo, conclusao, daNota = false, comBotao
         <span className="comemoracao-selo">
           <IconeDaMidia midia={midia} tamanho={32} />
         </span>
-        <h2 ref={cabecalho} tabIndex={-1} aria-describedby={aviso && !descobriu ? idDasFrases : undefined}>
+        <h2 ref={cabecalho} tabIndex={-1} aria-describedby={aviso && !comTelinhas ? idDasFrases : undefined}>
           {titulo}
         </h2>
       </div>
@@ -117,8 +131,8 @@ export function Comemoracao({ midia, titulo, conclusao, daNota = false, comBotao
         </>
       )}
       {premios.length > 0 && <Premios premios={premios} chegaram={cena.premios} />}
-      {descobriu && <DescobertaDaAcao ref={telinhaDaConclusao} xp={conclusao.xp!} deQue={daNota ? "nota" : midia} cena={cena} pronta={pronta} />}
-      {nota && nota.descobertas.length > 0 && <DescobertaDaAcao ref={telinhaDaNota} xp={conclusao.nota!} deQue="nota" cena={cena} pronta={pronta} />}
+      {comTelinhas && <TelinhasDaAcao ref={telinhasDaConclusao} plano={plano} xp={conclusao.xp!} deQue={daNota ? "nota" : midia} jaChegaram={0} cena={cena} pronta={pronta} />}
+      {plano && nota && temTelinhas(nota) && <TelinhasDaAcao ref={telinhasDaNota} plano={nota} xp={conclusao.nota!} deQue="nota" jaChegaram={plano.premios.length} cena={cena} pronta={pronta} />}
       {subida && <SubidaDeNivel key={subida.nivel} {...subida} cor={INFO_DAS_MIDIAS[midia].cor} />}
     </section>
   );
@@ -126,20 +140,59 @@ export function Comemoracao({ midia, titulo, conclusao, daNota = false, comBotao
 
 const avisoDaMudanca = ({ antes, depois, quests, metas, descobertas }: MudancaDeXp) => avisoDeXp(antes, depois, quests, metas, descobertas);
 
-type PropsDaDescoberta = { ref: Ref<Telinha>; xp: MudancaDeXp; deQue: Midia | "nota"; cena: Cena; pronta: boolean };
+type PropsDasTelinhas = {
+  ref: Ref<Telinhas>;
+  plano: PlanoDaComemoracao;
+  xp: MudancaDeXp;
+  deQue: Midia | "nota";
+  /** Os prêmios que já estavam na caixa quando esta ação chegou. */
+  jaChegaram: number;
+  cena: Cena;
+  pronta: boolean;
+};
 
-/** A telinha do que esta ação descobriu, com a barra do nível que enche junto com a da caixa. */
-function DescobertaDaAcao({ ref, xp, deQue, cena, pronta }: PropsDaDescoberta) {
+/** Uma telinha para cada quest e cada meta e a da conquista, com a barra do nível que enche junto com a da caixa. */
+function TelinhasDaAcao({ ref, plano, xp, deQue, jaChegaram, cena, pronta }: PropsDasTelinhas) {
+  const premios = useRef<TelinhaDoPremio[]>([]);
+  const conquista = useRef<TelinhaDaEstrela>(null);
+  useImperativeHandle(ref, () => ({ premios: premios.current, conquista: conquista.current }));
+  const frases = frasesDoAviso(avisoDaMudanca(xp)!);
+  const nivel = (quadro: RefObject<HTMLSpanElement | null>) => <NivelDaComemoracao cena={cena} antes={plano.antes} quadro={quadro} naTelinha />;
   return (
-    <TelinhaDaConquista
-      ref={ref}
-      descobertas={xp.descobertas ?? []}
-      frases={frasesDoAviso(avisoDaMudanca(xp)!)}
-      soma={somaDaAcao(xp, deQue)}
-      pronta={pronta}
-      nivel={(quadro) => <NivelDaComemoracao cena={cena} antes={xp.antes} quadro={quadro} naTelinha />}
-    />
+    <>
+      {plano.premios.map((premio, i) => {
+        const vez = cena.palco - jaChegaram;
+        return (
+          <TelinhaDoPremio
+            key={`${premio.rotulo} ${premio.titulo}`}
+            ref={(telinha) => {
+              if (telinha) premios.current[i] = telinha;
+            }}
+            premio={premio}
+            frases={frases}
+            soma={somaDaAcao(ateOPremio(plano, i), deQue)}
+            titulos={i < vez ? premio.quantidade : i === vez ? cena.titulos : 0}
+            xp={pronta || i < vez ? premio.xp : i === vez ? cena.xpDoPremio : 0}
+            segue={i < plano.premios.length - 1 || plano.descobertas.length > 0}
+            pronta={pronta}
+            nivel={nivel}
+          />
+        );
+      })}
+      {plano.descobertas.length > 0 && <TelinhaDaConquista ref={conquista} descobertas={plano.descobertas} frases={frases} soma={somaDaAcao(xp, deQue)} pronta={pronta} nivel={nivel} />}
+    </>
   );
+}
+
+/** O que a ação deu até um prêmio, para a soma dele não contar antes da hora o que ainda vem. */
+function ateOPremio({ antes, acao, premios }: PlanoDaComemoracao, i: number) {
+  const chegaram = premios.slice(0, i + 1);
+  return {
+    antes,
+    depois: chegaram.reduce((xp, premio) => xp + premio.xp, antes + acao),
+    quests: chegaram.filter(({ tipo }) => tipo === "quest"),
+    metas: chegaram.filter(({ tipo }) => tipo === "meta"),
+  };
 }
 
 /** "Nível 4, Aprendiz. Faltam 3.800 XP para o nível 5.", para quem ouve a tela. */
@@ -218,7 +271,7 @@ function Premios({ premios, chegaram }: { premios: PremioDaComemoracao[]; chegar
 }
 
 /**
- * O roteiro da comemoração, do carimbo ao último prêmio, e depois a nota, que espera a vez dela.
+ * O roteiro da comemoração, do carimbo à última telinha, e depois a nota, que espera a vez dela.
  * Sem movimento, a cena do fim aparece de uma vez, só com o som. Na volta à ficha, também, e em
  * silêncio: ao sair, o Next guarda a página escondida, e o React refaz os efeitos quando ela volta.
  */
@@ -228,11 +281,11 @@ function useCenas(
   calarAntes: boolean,
   caixa: RefObject<HTMLElement | null>,
   quadroDoNivel: RefObject<HTMLElement | null>,
-  telinhaDaConclusao: RefObject<Telinha | null>,
-  telinhaDaNota: RefObject<Telinha | null>,
+  telinhasDaConclusao: RefObject<Telinhas | null>,
+  telinhasDaNota: RefObject<Telinhas | null>,
 ) {
   const [parada] = useState(semMovimento);
-  const [cena, setCena] = useState<Cena>(() => (plano ? ANTES(plano) : { acao: 0, cores: 0, xp: 0, nivel: 1, premios: 0 }));
+  const [cena, setCena] = useState<Cena>(() => (plano ? ANTES(plano) : { acao: 0, cores: 0, xp: 0, nivel: 1, premios: 0, palco: -1, titulos: 0, xpDoPremio: 0 }));
   const [subida, setSubida] = useState<Subida | null>(null);
   const [animando, setAnimando] = useState(!parada);
   const [saiu, setSaiu] = useState(false);
@@ -258,7 +311,7 @@ function useCenas(
       comecou.current = true;
       ficha.scrollIntoView({ block: "nearest", behavior: parada ? "auto" : "smooth" });
       if (calarAntes) som.calar();
-      if (plano && plano.descobertas.length > 0) return descobrir(plano, telinhaDaConclusao.current!);
+      if (plano && temTelinhas(plano)) return encenar(plano, telinhasDaConclusao.current!);
       som.carimbo();
       if (parada) return tocarParado(plano);
       if (plano) setCena(ANTES(plano));
@@ -266,8 +319,7 @@ function useCenas(
       if (!plano) return;
 
       await espera(200, sinal);
-      await Promise.all([subirOXp(plano), encherABarra(plano.antes + plano.acao, 620)]);
-      await baterOsPremios(plano.premios, 0);
+      await Promise.all([subirOXp(plano), encherABarra(plano.depois, 620)]);
     }
 
     /** O símbolo da mídia bate na caixa, e a luz passa pela capa. */
@@ -278,25 +330,12 @@ function useCenas(
       passarALuz(ficha.closest(".pagina-do-item")?.querySelector(".capa-vhs"));
     }
 
-    /** Uma quest ou uma meta bate na caixa. */
+    /** Uma quest ou uma meta completa bate na caixa, atrás da telinha dela. */
     function baterOPremio(i: number) {
       const linha = ficha.querySelectorAll(".comemoracao-premio")[i];
       if (acompanha) linha.scrollIntoView({ block: "nearest", behavior: "smooth" });
-      vibrar(20);
       animar(linha, [{ opacity: 0 }, { opacity: 1 }], { duration: 140 });
       carimbar(linha.querySelector(".comemoracao-premio-desenho")?.firstElementChild, linha.querySelector(".comemoracao-anel"));
-    }
-
-    /** Cada quest e cada meta bate na caixa na sua vez, e o XP dela entra na barra. */
-    async function baterOsPremios(premios: PremioDaComemoracao[], jaChegaram: number) {
-      for (const [vez, premio] of premios.entries()) {
-        const i = jaChegaram + vez;
-        await espera(vez === 0 ? 180 : 260, sinal);
-        mudar({ premios: i + 1 });
-        som.premio(i);
-        baterOPremio(i);
-        await encherABarra(palco.current!.xp + premio.xp, 420);
-      }
     }
 
     /** O número sobe e, no fim, o eco se abre embaixo dele, uma cor e uma nota de cada vez. */
@@ -329,24 +368,39 @@ function useCenas(
     }
 
     async function somarANota(daNota: PlanoDaComemoracao, jaChegaram: number) {
-      if (daNota.descobertas.length > 0) return descobrir(daNota, telinhaDaNota.current!, jaChegaram);
-      await encherABarra(daNota.antes + daNota.acao, 420);
-      await baterOsPremios(daNota.premios, jaChegaram);
+      if (temTelinhas(daNota)) return encenar(daNota, telinhasDaNota.current!, jaChegaram);
+      await encherABarra(daNota.depois, 420);
     }
 
     /**
-     * A ação descobriu uma conquista (QL-06): uma música só, do carimbo à estrela, e a tela segue o
-     * relógio dela. Fechar a telinha, sair da ficha ou trocar de aplicativo cala o que falta e mostra
-     * tudo pronto. A nota que descobre no meio da comemoração segue dali, com `continuaDe` prêmios.
+     * A ação completou uma quest ou uma meta (QL-07) ou descobriu uma conquista (QL-06): uma música só, do
+     * carimbo ao último auge, e a tela segue o relógio dela, uma telinha de cada vez. Fechar a que
+     * está aberta, sair da ficha ou trocar de aplicativo cala o que falta e mostra tudo pronto. A nota
+     * que chega no meio da comemoração segue dali, com `continuaDe` prêmios.
      */
-    async function descobrir({ antes, depois, acao, premios, descobertas }: PlanoDaComemoracao, telinha: Telinha, continuaDe?: number) {
-      const daAcao = { antes, acao, premios: premios.map(({ xp }) => xp), descobertas, continuaDe };
-      const partitura = montarPartitura(daAcao);
-      if (parada) {
-        telinha.abrir();
-        telinha.mostrarTudo();
+    async function encenar(daAcao: PlanoDaComemoracao, { premios, conquista }: Telinhas, continuaDe?: number) {
+      const cenaDaAcao = { ...daAcao, continuaDe };
+      const partitura = montarCena(cenaDaAcao);
+      const telinhas: Telinha[] = conquista ? [...premios, conquista] : premios;
+      const ultima = telinhas.at(-1)!;
+      const naCaixa = (agora: number) => {
+        const estado = estadoDaCena(partitura, agora);
+        return { ...estado, palco: (continuaDe ?? 0) + estado.palco };
+      };
+      let aberta: Telinha | null = null;
+      /** Troca de telinha no mesmo quadro: a tela continua escura. */
+      function abrir(telinha: Telinha) {
+        if (telinha === aberta) return;
+        const anterior = aberta;
+        aberta = telinha;
+        anterior?.dialogo.close();
+        telinha.abrir(anterior !== null);
       }
-      const musica = parada ? musicaParada(daAcao) : partitura;
+      if (parada) {
+        abrir(ultima);
+        ultima.mostrarTudo();
+      }
+      const musica = parada ? musicaDaCenaParada(cenaDaAcao) : partitura;
       const relogio = await som.musica(musica);
 
       const cena = new AbortController();
@@ -356,29 +410,64 @@ function useCenas(
       };
       const ateOFim = { signal: cena.signal };
       sinal.addEventListener("abort", interromper, ateOFim);
-      telinha.dialogo.addEventListener("close", interromper, ateOFim);
+      // A que fechou para dar lugar à próxima não conta.
+      for (const telinha of telinhas) telinha.dialogo.addEventListener("close", () => telinha === aberta && interromper(), ateOFim);
       document.addEventListener("visibilitychange", () => document.hidden && interromper(), ateOFim);
       // Tudo isto também pode ter acontecido enquanto o aparelho liberava o som.
-      const fechouAntes = parada && !telinha.dialogo.open;
+      const fechouAntes = parada && !ultima.dialogo.open;
       if (sinal.aborted || document.hidden || fechouAntes) interromper();
 
-      let premio = continuaDe ?? 0;
+      let naLinha = continuaDe ?? 0;
+      let palcoAtual = 0;
+      let desceu = -1;
       let pouso: { em: number; onde: RefObject<HTMLElement | null> } | null = null;
-      function fazer(momento: Momento) {
-        if (momento.tipo === "carimbo") baterOSelo();
-        if (momento.tipo === "premio") baterOPremio(premio++);
-        if (momento.tipo === "degrau") animar(quadroDoNivel.current, [{ transform: "scale(1.3)" }, { transform: "none" }], { duration: 220 });
-        if (momento.tipo === "noite") telinha.abrir();
-        if (momento.tipo === "telinha") telinha.revelar(partitura, momento.em);
-        if (momento.tipo === "auge") telinha.acender();
-        if (momento.tipo !== "nivel") return;
-        const onde = momento.naTelinha ? telinha.quadroDoNivel : quadroDoNivel;
-        vibrar([25, 60, 50]);
-        setSubida({ nivel: momento.nivel, aoPousar: () => {}, destino: onde, dentro: momento.naTelinha ? telinha.dialogo : janela });
-        pouso = { em: momento.pousa, onde };
+      function fazer(momento: MomentoDaCena) {
+        const doPremio = premios[palcoAtual];
+        switch (momento.tipo) {
+          case "carimbo":
+            return baterOSelo();
+          case "abrir":
+            palcoAtual = momento.premio;
+            return abrir(premios[momento.premio]);
+          case "palco":
+            return doPremio.chegar();
+          case "cai":
+            return doPremio.cair(momento.titulo, momento.dura);
+          case "pousa":
+            return doPremio.pousar(momento.titulo);
+          case "trimestre":
+            return doPremio.passarOTrimestre(momento.qual);
+          case "falta":
+            return doPremio.esperar();
+          case "premio":
+            doPremio.acender();
+            return baterOPremio(naLinha++);
+          case "salto":
+            return doPremio.pular(momento.nota);
+          case "degrau":
+            for (const quadro of [quadroDoNivel, aberta?.quadroDoNivel]) animar(quadro?.current, [{ transform: "scale(1.3)" }, { transform: "none" }], { duration: 220 });
+            return;
+          case "noite":
+            return abrir(conquista!);
+          case "telinha":
+            return conquista!.revelar(partitura, momento.em);
+          case "auge":
+            return conquista!.acender();
+          case "nivel": {
+            const onde = momento.naTelinha ? aberta! : { quadroDoNivel, dialogo: janela };
+            vibrar([25, 60, 50]);
+            setSubida({ nivel: momento.nivel, aoPousar: () => {}, destino: onde.quadroDoNivel, dentro: onde.dialogo });
+            pouso = { em: momento.pousa, onde: onde.quadroDoNivel };
+          }
+        }
       }
       function acompanhar(agora: number) {
-        mudar(estadoEm(partitura, agora));
+        mudar(naCaixa(agora));
+        const palcoDaVez = partitura.palcos[palcoAtual];
+        if (palcoDaVez && desceu < palcoAtual && agora >= palcoDaVez.contar.fim - DESCE_ANTES) {
+          desceu = palcoAtual;
+          premios[palcoAtual].rolar("nivel");
+        }
         if (pouso === null || agora < pouso.em) return;
         setSubida(null);
         pousar(pouso.onde.current);
@@ -388,13 +477,15 @@ function useCenas(
 
       const interrompida = cena.signal.aborted;
       cena.abort();
-      palco.current!.xp = depois;
-      if (!interrompida || sinal.aborted) return;
+      palco.current!.xp = daAcao.depois;
+      if (sinal.aborted) return;
+      // Numa tela baixa, ela tinha descido até o nível: volta para o ano ou para as capas.
+      if (!interrompida) return premios.at(-1)?.rolar("comeco");
       setSubida(null);
-      // Trocou de aplicativo antes de a telinha abrir: ela espera pronta, para a descoberta não passar em branco.
-      if (document.hidden) telinha.abrir();
-      telinha.mostrarTudo();
-      mudar(estadoEm(partitura, partitura.fim));
+      // Trocou de aplicativo no meio: a última espera pronta, para nada passar em branco.
+      if (document.hidden) abrir(ultima);
+      for (const telinha of telinhas) telinha.mostrarTudo();
+      mudar(naCaixa(partitura.fim));
     }
 
     palco.current = { sinal, xp: plano?.antes ?? 0, fila: Promise.resolve(), somarANota };
@@ -405,7 +496,7 @@ function useCenas(
       parar.abort();
       if (comecou.current) setSaiu(true);
     };
-  }, [plano, parada, calarAntes, caixa, quadroDoNivel, telinhaDaConclusao, telinhaDaNota]);
+  }, [plano, parada, calarAntes, caixa, quadroDoNivel, telinhasDaConclusao, telinhasDaNota]);
 
   // A nota pode chegar no meio da comemoração: o XP dela espera o fim.
   useEffect(() => {
@@ -414,25 +505,24 @@ function useCenas(
     const { sinal, fila, somarANota } = palco.current;
     const somar = () => naVez(() => somarANota(nota, plano.premios.length), sinal, setAnimando);
     if (parada) {
-      if (nota.descobertas.length > 0) return void somar();
+      if (temTelinhas(nota)) return void somar();
       // As estrelas já tocaram: o som conta só o que veio a mais.
       if (calcularNivel(nota.depois) > calcularNivel(nota.antes)) som.pouso(0.4);
-      nota.premios.forEach((_, i) => som.premio(plano.premios.length + i, 0.6 + i * 0.4));
       return;
     }
-    // Com a telinha aberta, a barra da caixa está atrás dela: o XP da nota entra quando ela fecha.
-    palco.current.fila = fila.then(() => fechar(telinhaDaConclusao.current?.dialogo, sinal)).then(somar);
-  }, [nota, plano, parada, telinhaDaConclusao]);
+    // Com uma telinha aberta, a barra da caixa está atrás dela: o XP da nota entra quando ela fecha.
+    palco.current.fila = fila.then(() => fechar(caixa.current?.querySelector<HTMLDialogElement>("dialog[open]"), sinal)).then(somar);
+  }, [nota, plano, parada, caixa]);
 
   if (!parada && !saiu) return { cena, subida, animando, pronta: false };
   if (!plano) return { cena, subida: null, animando: false, pronta: true };
   const xp = nota?.depois ?? plano.depois;
   const premios = plano.premios.length + (nota?.premios.length ?? 0);
-  return { cena: { acao: plano.acao, cores: CORES_DO_ECO.length, xp, nivel: calcularNivel(xp), premios }, subida: null, animando: false, pronta: true };
+  return { cena: { acao: plano.acao, cores: CORES_DO_ECO.length, xp, nivel: calcularNivel(xp), premios, palco: premios, titulos: 0, xpDoPremio: 0 }, subida: null, animando: false, pronta: true };
 }
 
 /** Espera a telinha fechar, se está aberta, ou a pessoa sair da ficha. */
-function fechar(dialogo: HTMLDialogElement | undefined, sinal: AbortSignal): Promise<void> {
+function fechar(dialogo: HTMLDialogElement | null | undefined, sinal: AbortSignal): Promise<void> {
   return new Promise((fechou) => {
     if (!dialogo?.open || sinal.aborted) return fechou();
     dialogo.addEventListener("close", () => fechou(), { once: true, signal: sinal });
@@ -452,12 +542,11 @@ async function naVez(parte: () => Promise<void> | void, sinal: AbortSignal, avis
   if (!sinal.aborted) avisar(false);
 }
 
-/** Com a tela parada, o som conta o mesmo: o XP, o nível e cada prêmio. */
+/** Com a tela parada, o som conta o mesmo: o XP e o nível. */
 function tocarParado(plano: PlanoDaComemoracao | null) {
   if (!plano) return;
   if (plano.acao > 0) som.eco(0.4);
   if (calcularNivel(plano.depois) > calcularNivel(plano.antes)) som.pouso(0.95);
-  plano.premios.forEach((_, i) => som.premio(i, 1.1 + i * 0.4));
 }
 
 /** O número do nível chega ao quadrado dele. */

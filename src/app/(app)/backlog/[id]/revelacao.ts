@@ -4,7 +4,7 @@
 // volta, e o nome só aparece com o acorde. Como cada parte fica parada no fim está em TelinhaDaConquista.css.
 import type { Raridade } from "@/domain/conquistas/descobertas";
 import { animar } from "@/lib/animacao";
-import type { Partitura } from "@/lib/conquistas/partitura";
+import type { CenaDaAcao } from "@/lib/quests/partitura";
 
 type Fagulha = { x: number; y: number; tamanho: number; brilho: number };
 
@@ -32,7 +32,7 @@ const AUGE: Record<Raridade, { luz: number; abre: number; estrela: number; fica:
 };
 
 /** Marca toda a revelação, a partir do instante `em` da partitura, quando o painel chega. */
-export function revelar(dialogo: HTMLElement, { momentos, auge }: Pick<Partitura, "momentos" | "auge">, em: number): void {
+export function revelar(dialogo: HTMLElement, { momentos, auge }: Pick<CenaDaAcao, "momentos" | "auge">, em: number): void {
   const raridade = dialogo.dataset.raridade as Raridade;
   const parte = (classe: string) => dialogo.querySelector(`.telinha-${classe}`);
   const partes = (classe: string) => dialogo.querySelectorAll(`.telinha-${classe}`);
