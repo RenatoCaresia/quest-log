@@ -103,8 +103,8 @@ describe("AvisoDaVolta", () => {
     render(<AvisoDaVolta />);
 
     // Assert
-    expect(screen.getByRole("status")).toHaveTextContent("Matrix foi para ConcluídosVer nos concluídos");
-    expect(screen.getByRole("link", { name: "Ver nos concluídos" })).toHaveAttribute("href", "/backlog?status=concluido");
+    expect(screen.getByRole("status")).toHaveTextContent("Matrix foi para Minha estanteVer na estante");
+    expect(screen.getByRole("link", { name: "Ver na estante" })).toHaveAttribute("href", "/backlog?status=concluido");
   });
 
   it("AvisoDaVolta_DepoisDeMostrar_NaoApareceDeNovo", async () => {
@@ -134,7 +134,7 @@ describe("AvisoDaVolta", () => {
     );
 
     // Assert
-    expect(screen.getByRole("status")).toHaveTextContent("Matrix foi para Concluídos");
+    expect(screen.getByRole("status")).toHaveTextContent("Matrix foi para Minha estante");
   });
 
   it("AvisoDaVolta_PaginaEscondidaQueVolta_LeASessaoDeNovo", async () => {
@@ -148,7 +148,7 @@ describe("AvisoDaVolta", () => {
     rerender(<NaPagina modo="visible" />);
 
     // Assert
-    expect(screen.getByRole("status")).toHaveTextContent("Matrix foi para Concluídos");
+    expect(screen.getByRole("status")).toHaveTextContent("Matrix foi para Minha estante");
   });
 
   it("AvisoDaVolta_VoltaDeNovoSemNadaNovo_OAvisoSai", async () => {
@@ -204,7 +204,7 @@ describe("AvisoDaVolta", () => {
     render(<AvisoDaVolta />);
 
     // Act
-    fireEvent.click(screen.getByRole("link", { name: "Ver nos concluídos" }));
+    fireEvent.click(screen.getByRole("link", { name: "Ver na estante" }));
 
     // Assert
     expect(screen.getByRole("status")).toBeEmptyDOMElement();

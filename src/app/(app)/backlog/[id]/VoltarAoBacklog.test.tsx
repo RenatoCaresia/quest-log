@@ -42,7 +42,7 @@ describe("VoltarAoBacklog", () => {
     render(<VoltarAoBacklog />);
 
     // Assert
-    expect(screen.getByRole("link", { name: "Backlog" })).toHaveAttribute("href", "/backlog?ano=2026");
+    expect(screen.getByRole("link", { name: "Backlog" })).toHaveAttribute("href", "/backlog?status=concluido&ano=2026");
   });
 
   it("voltarAoBacklog_VindoDoInicio_VoltaAoInicioComOCardNaAncora", () => {

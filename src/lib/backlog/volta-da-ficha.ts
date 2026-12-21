@@ -26,6 +26,11 @@ export const voltaDaFicha = {
   },
   /** Se há um ponto para onde voltar. */
   temSaida: () => saida !== null,
+  /** Se a estante foi desmontada, reabre o destaque antes de devolver o foco ao link. */
+  obraDaVolta(): string | null {
+    if (!saida) return null;
+    return voltando || window.history.state?.[MARCA]?.id === saida.id ? saida.id : null;
+  },
   /** O Backlog apareceu: o ponto da volta, uma vez só, ou null para quem veio de outro lugar. */
   chegar(): SaidaDoBacklog | null {
     const { [MARCA]: marcada, ...resto } = (window.history.state ?? {}) as Record<string, unknown>;

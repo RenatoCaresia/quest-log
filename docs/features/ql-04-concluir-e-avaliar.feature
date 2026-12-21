@@ -260,21 +260,21 @@ Funcionalidade: Concluir e avaliar pela ficha
     Cenário: Voltar ao Backlog depois de concluir
       Dado que concluí Matrix pela ficha, aberta pelo Backlog filtrado por "Em andamento"
       Quando toco em "← Backlog"
-      Então vejo o aviso "Matrix foi para Concluídos" e o link "Ver nos concluídos"
-      E o link abre o Backlog filtrado por "Concluído", com Matrix lá
+      Então vejo o aviso "Matrix foi para Minha estante" e o link "Ver na estante"
+      E o link abre "Minha estante", com Matrix lá
 
     Cenário: Era o último em andamento
       Dado que Matrix era o único título em andamento
       Quando concluo Matrix e volto ao Início
-      Então vejo "Nada em andamento" e, junto, "Matrix foi para Concluídos", com "Ver nos concluídos"
+      Então vejo "Nada em andamento" e, junto, "Matrix foi para Minha estante", com "Ver na estante"
 
     Cenário: O aviso acompanha a rolagem até eu fechar
-      Dado que vi o aviso "Matrix foi para Concluídos"
+      Dado que vi o aviso "Matrix foi para Minha estante"
       Quando rolo a lista
       Então o aviso continua à vista, e o "×" o fecha
 
     Cenário: O aviso aparece uma vez só
-      Dado que vi o aviso "Matrix foi para Concluídos"
+      Dado que vi o aviso "Matrix foi para Minha estante"
       Quando recarrego a página ou abro o Backlog de novo
       Então o aviso não aparece mais
 

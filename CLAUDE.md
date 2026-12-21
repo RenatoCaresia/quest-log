@@ -155,7 +155,7 @@ Cada sprint tem um arquivo em `docs/sprints/` (decidido em 15/12/2026, na retros
 
 - **Sprints 0 a 2:** concluídas.
 - **Sprint 3, concluída** (`docs/sprints/sprint-3.md`):
-  - **QL-04 (gerenciar o backlog):** concluída em 07/12/2026, em três PRs: status e página do item (#93), nota e favorito (#94) e os filtros (#96).
+  - **QL-04 (gerenciar o backlog):** concluída em 07/12/2026, em três PRs: status e página do item (#93), nota e favorito (#94) e os filtros (#96). Em 21/12/2026, o Backlog passa a abrir em Na lista e as conclusões ficam em Minha estante (ver `docs/backlog/QL-04.md`).
   - **QL-05 (XP e níveis):** concluída em 07/12/2026, em dois PRs: o domínio e o banco (#101) e a tela (#102).
   - **QL-10 (progresso dentro do item):** concluída em 07/12/2026, em dois PRs: o domínio e o banco (#103) e a tela, com os números do TMDB e da Open Library e o progresso no card (#104).
   - **Versão B do protótipo Início → ficha (decidida em 08/12/2026):** a ficha da QL-10 (#107) e a primeira fatia da QL-08, com o "Continue de onde parou" e o nível no Início (#108).

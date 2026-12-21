@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { contaComDuna, esperarOEfeitoDaFita, mudarStatusPara as mudarPara } from "./apoio/backlog";
+import { contaComDuna, esperarGravar, esperarOEfeitoDaFita, mudarStatusPara as mudarPara } from "./apoio/backlog";
 import { criarContaConfirmada } from "./apoio/conta";
 
 // Gerenciar o backlog, parte do status (QL-04): docs/features/ql-04-backlog.feature.
@@ -13,7 +13,7 @@ test("backlog: o card abre a página do item, e o status muda só pela tabela", 
 
   await test.step("o card do Backlog abre a página do item", async () => {
     await page.goto("/backlog");
-    await page.getByRole("link", { name: /^Duna, livro, Frank Herbert · 1965, Quero · desde/ }).click();
+    await page.getByRole("link", { name: /^Duna, livro, Frank Herbert · 1965, Na lista · desde/ }).click();
     await expect(page).toHaveURL(/\/backlog\/ol-OL893415W$/);
     await expect(page.getByRole("heading", { name: "Duna", level: 1 })).toBeVisible();
     await expect(status(page, /^Quero · desde \d/)).toBeVisible();
@@ -45,13 +45,14 @@ test("backlog: o card abre a página do item, e o status muda só pela tabela", 
     await expect(opcoes).toHaveText(["Concluído", "Desmarcar conclusão"]);
     await page.getByRole("button", { name: "Desmarcar conclusão" }).click();
     // A pergunta com o XP que sai está em xp.spec.ts (QL-05).
-    await page.getByRole("dialog", { name: "Desmarcar conclusão" }).getByRole("button", { name: "Desmarcar", exact: true }).click();
+    await esperarGravar(page, () => page.getByRole("dialog", { name: "Desmarcar conclusão" }).getByRole("button", { name: "Desmarcar", exact: true }).click());
     await expect(status(page, /^Lendo · desde \d/)).toBeVisible();
   });
 
   await test.step("o Backlog mostra o status novo", async () => {
     await page.getByRole("link", { name: "Backlog", exact: true }).first().click();
     await expect(page).toHaveURL(/\/backlog$/);
+    await page.getByRole("link", { name: "Ver em andamento" }).click();
     await expect(page.getByRole("link", { name: /^Duna, livro, Frank Herbert · 1965, Lendo · desde/ })).toBeVisible();
   });
 });

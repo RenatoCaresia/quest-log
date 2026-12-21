@@ -3,11 +3,14 @@
 import { useId, useRef, useState, type CSSProperties } from "react";
 import { Icone } from "@/components/Icone";
 import type { FiltrosDoBacklog as Filtros } from "@/domain/backlog/filtros";
-import { STATUS, type StatusDoItem } from "@/domain/backlog/status";
+import type { StatusDoItem } from "@/domain/backlog/status";
 import type { Midia } from "@/lib/busca/resultado";
 import { proximoFiltro } from "@/lib/busca/tela";
 import { FiltrosDaBusca } from "../busca/PecasDaBusca";
 import { AnosDaFolha, MenuDoAno } from "./EscolherAno";
+import "./filtros.css";
+
+const SECOES: readonly StatusDoItem[] = ["quero", "em_andamento", "pausado", "abandonado", "concluido"];
 
 type Props = {
   filtros: Filtros;
@@ -25,10 +28,10 @@ type Props = {
 
 /** O nome de cada status no filtro: Em andamento vale para todas as mídias. */
 const ROTULOS: Record<StatusDoItem, string> = {
-  quero: "Quero",
+  quero: "Na lista",
   em_andamento: "Em andamento",
   pausado: "Pausado",
-  concluido: "Concluído",
+  concluido: "Minha estante",
   abandonado: "Abandonado",
 };
 
@@ -42,7 +45,8 @@ export function FiltrosDoBacklog({ filtros, contagemPorMidia, contagemPorStatus,
   const [aberta, setAberta] = useState(false);
   const idDoTitulo = useId();
   const mudar = aoMudar;
-  const statusAtual = [filtros.status ? ROTULOS[filtros.status] : "Todos os itens", filtros.ano].filter((parte) => parte !== null).join(" · ");
+  const estante = filtros.status === "concluido";
+  const statusAtual = [ROTULOS[filtros.status ?? "quero"], filtros.ano].filter((parte) => parte !== null).join(" · ");
 
   function abrirFolha() {
     folha.current?.showModal();
@@ -55,22 +59,24 @@ export function FiltrosDoBacklog({ filtros, contagemPorMidia, contagemPorStatus,
 
   return (
     <div className="filtros-do-backlog">
-      <button
-        type="button"
-        className="botao-mostrar md:hidden"
-        aria-haspopup="dialog"
-        aria-expanded={aberta}
-        onClick={abrirFolha}
-      >
-        Mostrar: <strong>{statusAtual}</strong>
-        <Icone nome="abrir" tamanho={18} />
-      </button>
+      <div className="secoes-do-celular flex md:hidden">
+        <button
+          type="button"
+          className="botao-mostrar"
+          aria-haspopup="dialog"
+          aria-expanded={aberta}
+          onClick={abrirFolha}
+        >
+          Mostrar: <strong>{statusAtual}</strong>
+          <Icone nome="abrir" tamanho={18} />
+        </button>
+        <button type="button" className="atalho-estante" onClick={() => mudar({ status: estante ? "quero" : "concluido" })}>
+          {estante ? "Na lista" : "Minha estante"}
+        </button>
+      </div>
 
       <div role="group" aria-label="Filtrar por status" className="abas-de-status hidden md:flex">
-        <button type="button" className="aba-de-status" aria-pressed={filtros.status === null} onClick={() => mudar({ status: null })}>
-          Todos
-        </button>
-        {STATUS.map((status) => (
+        {SECOES.map((status) => (
           <button
             key={status}
             type="button"
@@ -101,7 +107,7 @@ export function FiltrosDoBacklog({ filtros, contagemPorMidia, contagemPorStatus,
         <Icone nome="coracao" tamanho={18} className="filtro-da-busca-icone" />
         Só favoritos
       </button>
-      <MenuDoAno ano={filtros.ano} anos={anos} aoEscolher={(ano) => mudar({ ano })} className="hidden md:block" />
+      {estante && <MenuDoAno ano={filtros.ano} anos={anos} aoEscolher={(ano) => mudar({ ano })} className="hidden md:block" />}
       <p role="status" className="resumo-do-backlog">
         {resumo}
       </p>
@@ -122,13 +128,13 @@ export function FiltrosDoBacklog({ filtros, contagemPorMidia, contagemPorStatus,
             Mostrar
           </h2>
           <ul className="m-0 flex list-none flex-col gap-1 p-0">
-            {[null, ...STATUS].map((status) => {
+            {SECOES.map((status) => {
               const escolhido = filtros.status === status;
-              const quantos = contagemPorStatus[status ?? "todos"];
-              const rotulo = status ? ROTULOS[status] : "Todos os itens";
+              const quantos = contagemPorStatus[status];
+              const rotulo = ROTULOS[status];
               return (
-                <li key={status ?? "todos"}>
-                  {/* O nome é o que se vê, "Quero 3", mais o "itens" só para o leitor de tela
+                <li key={status}>
+                  {/* O nome é o que se vê, "Na lista 3", mais o "itens" só para o leitor de tela
                       (WCAG 2.5.3): um aria-label diferente do texto quebraria o comando de voz. */}
                   <button
                     type="button"
@@ -150,7 +156,7 @@ export function FiltrosDoBacklog({ filtros, contagemPorMidia, contagemPorStatus,
               );
             })}
           </ul>
-          <AnosDaFolha ano={filtros.ano} anos={anos} aoEscolher={(ano) => mudar({ ano })} />
+          {estante && <AnosDaFolha ano={filtros.ano} anos={anos} aoEscolher={(ano) => mudar({ ano })} />}
           <button type="button" className="botao botao-secundario" onClick={fecharFolha}>
             Fechar
           </button>

@@ -229,11 +229,36 @@ Funcionalidade: Gerenciar o backlog
       Então ele entra nos meus favoritos
       E quando toco de novo, ele sai
 
+  Regra: o Backlog abre em "Na lista" e os concluídos ficam em "Minha estante"
+
+    Cenário: Abrir o Backlog pela barra no computador e no celular
+      Dado que deixei Duna para depois, estou lendo O Hobbit e concluí Matrix
+      Quando abro o Backlog
+      Então vejo só Duna em "Na lista"
+      E posso ir para "Em andamento", "Pausado", "Abandonado" e "Minha estante"
+
+    Cenário: A lista vazia não mistura os outros status
+      Dado que só tenho itens concluídos
+      Quando abro o Backlog
+      Então vejo que "Na lista" está vazia e posso abrir "Minha estante"
+
+    Cenário: Uma prateleira contínua por mídia com conclusões
+      Dado que concluí 120 filmes e dois jogos
+      Quando abro "Minha estante"
+      Então vejo uma prateleira de filmes e outra de jogos
+      E posso arrastar os filmes até o último sem mover os jogos
+      E posso afastar para ver a coleção inteira ou ampliar uma lombada e abrir a ficha
+
+    Cenário: O ano fica na estante
+      Dado que filtrei "Minha estante" por ano
+      Quando volto a "Na lista"
+      Então o ano sai e vejo os itens que ainda quero começar
+
   Regra: os filtros de mídia, status, favoritos e ano se combinam
 
     Cenário: Filtrar por mídia e status
       Dado um backlog com livros e jogos em vários status
-      Quando escolho "Livros" e "Concluído"
+      Quando escolho "Livros" e "Minha estante"
       Então vejo só os livros concluídos
 
     Cenário: Só favoritos
@@ -259,7 +284,7 @@ Funcionalidade: Gerenciar o backlog
     Cenário: Nenhum item com esses filtros
       Quando a combinação de filtros não tem nenhum item
       Então vejo "Nada por aqui com esses filtros." e o botão "Limpar filtros"
-      E ao tocar nele, vejo todos os itens, com o foco em "Tudo"
+      E ao tocar nele, vejo todos os itens da seção, com o foco em "Tudo"
 
     Cenário: O filtro ligado não se confunde com a mídia que tem itens
       Quando escolho "Livros"
@@ -268,7 +293,7 @@ Funcionalidade: Gerenciar o backlog
       E as mídias sem nenhum item ficam apagadas e não respondem ao toque
 
     Cenário: "Tudo" tira só o filtro de mídia
-      Dado os filtros "Livros" e "Concluído" ligados
+      Dado os filtros "Livros" e "Minha estante" ligados
       Quando escolho "Tudo"
       Então vejo os concluídos de todas as mídias
 
@@ -295,10 +320,11 @@ Funcionalidade: Gerenciar o backlog
       Então vejo o aviso "Matrix foi para Pausados", com "Ver nos pausados", à vista mesmo com a lista rolada
       E o card que ficou no lugar dele está com o foco
 
-    Cenário: Sem filtro de status, a obra continua na lista
-      Dado que abri o Matrix sem nenhum filtro e mudei o status para "Pausado"
+    Cenário: Começar uma obra que estava na lista
+      Dado que abri o Matrix por "Na lista" e comecei a assistir
       Quando volto ao Backlog
-      Então não há aviso, e o card do Matrix mostra "Pausado"
+      Então vejo "Matrix foi para Em andamento" com "Ver em andamento"
+      E Matrix sai de "Na lista"
 
     Cenário: Chegar por outro caminho
       Quando abro o Backlog pela barra do app

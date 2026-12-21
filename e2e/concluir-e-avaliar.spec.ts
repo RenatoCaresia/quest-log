@@ -239,7 +239,7 @@ async function contornoVisivel(alvo: Locator) {
 test("concluir: na volta ao Backlog, o aviso diz para onde Matrix foi, uma vez só", async ({ page }) => {
   test.slow();
   await matrixAssistindo(page);
-  const aviso = page.getByRole("status").filter({ hasText: "Matrix foi para Concluídos" });
+  const aviso = page.getByRole("status").filter({ hasText: "Matrix foi para Minha estante" });
 
   await test.step("pelo Backlog filtrado por Em andamento, a ficha conclui Matrix", async () => {
     await page.goto("/backlog?status=em_andamento");
@@ -262,17 +262,19 @@ test("concluir: na volta ao Backlog, o aviso diz para onde Matrix foi, uma vez s
     await semViolacoes(page);
   });
 
-  await test.step("Ver nos concluídos abre o Backlog filtrado por Concluído, com Matrix lá", async () => {
-    await aviso.getByRole("link", { name: "Ver nos concluídos" }).click();
+  await test.step("Ver na estante abre Minha estante com Matrix", async () => {
+    await aviso.getByRole("link", { name: "Ver na estante" }).click();
     await expect(page).toHaveURL(/\/backlog\?status=concluido$/);
+    await page.getByRole("button", { name: "Ampliar Filmes" }).click();
     await expect(page.getByRole("link", { name: /^Matrix, filme/ })).toBeVisible();
     await expect(aviso).toHaveCount(0);
   });
 
   await test.step("ao recarregar, o aviso não aparece de novo", async () => {
     await page.reload();
+    await page.getByRole("button", { name: "Ampliar Filmes" }).click();
     await expect(page.getByRole("link", { name: /^Matrix, filme/ })).toBeVisible();
-    await expect(page.getByText("Matrix foi para Concluídos")).toHaveCount(0);
+    await expect(page.getByText("Matrix foi para Minha estante")).toHaveCount(0);
   });
 });
 
@@ -424,6 +426,9 @@ test("volta: com a nota a caminho, o ← Backlog avisa que está salvando, fica 
     // A volta soma a gravação e a navegação, que espera a página nova do servidor: com a suíte
     // inteira rodando, passa dos 5 s de costume.
     await expect(page).toHaveURL(/\/backlog$/, { timeout: 15_000 });
+    await expect(page.getByText("Sua lista está vazia.")).toBeVisible();
+    await page.getByRole("link", { name: "Ver na estante" }).click();
+    await page.getByRole("button", { name: "Ampliar Filmes" }).click();
     await expect(page.getByRole("link", { name: /^Matrix, filme/ })).toBeVisible();
   });
 

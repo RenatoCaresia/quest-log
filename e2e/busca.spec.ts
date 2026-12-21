@@ -248,12 +248,12 @@ for (const [tela, tamanho] of [
       await expect(page.getByRole("link", { name: "Duna, filme, 2021, no backlog · Quero: abrir a ficha" })).toBeVisible();
     });
 
-    await test.step("o filme aparece no Backlog como Quero", async () => {
+    await test.step("o filme aparece no Backlog em Na lista", async () => {
       await page.getByRole("link", { name: "Ver o backlog" }).first().click();
       await expect(page).toHaveURL(/\/backlog$/);
       const lista = page.getByRole("list", { name: "Seu backlog" });
       await expect(lista.getByRole("listitem")).toHaveCount(1);
-      await expect(lista.getByText("Duna, filme, 2021, Quero")).toBeAttached();
+      await expect(lista.getByText("Duna, filme, 2021, Na lista")).toBeAttached();
     });
 
     // "O Backlog em cada tela" (docs/features/ql-03-adicionar.feature): a posição de cada parte.
@@ -337,7 +337,7 @@ test("ver o backlog logo depois de adicionar mostra o item", async ({ page }) =>
   await page.getByRole("link", { name: "Ver o backlog" }).first().click();
 
   await expect(page).toHaveURL(/\/backlog$/);
-  await expect(page.getByRole("list", { name: "Seu backlog" }).getByText("Duna, filme, 2021, Quero")).toBeAttached();
+  await expect(page.getByRole("list", { name: "Seu backlog" }).getByText("Duna, filme, 2021, Na lista")).toBeAttached();
 });
 
 // A Open Library nem sempre tem a edição brasileira (QL-02, "sem nenhum livro, a busca sugere o

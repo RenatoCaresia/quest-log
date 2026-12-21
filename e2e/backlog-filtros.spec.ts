@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { contaComDunaEHades, esperarOEfeitoDaFita, mudarStatusPara } from "./apoio/backlog";
+import { contaComDunaEHades, esperarATelaParar, esperarGravar, esperarOEfeitoDaFita, mudarStatusPara } from "./apoio/backlog";
 
 // Gerenciar o backlog, parte dos filtros (QL-04): docs/features/ql-04-backlog.feature, regra
 // "os filtros de mídia, status, favoritos e ano se combinam". No computador, o status fica em
@@ -45,20 +45,31 @@ test("backlog: os filtros de mídia, status, favoritos e ano se combinam e volta
 
   await test.step("Duna concluído e Hades favorito", async () => {
     await page.goto("/backlog/ol-OL893415W");
-    await mudarStatusPara(page, "Concluído");
+    await esperarGravar(page, () => mudarStatusPara(page, "Concluído"));
     await page.goto("/backlog");
-    await page.getByRole("button", { name: "Favorito: Hades" }).click();
+    await esperarGravar(page, () => page.getByRole("button", { name: "Favorito: Hades" }).click());
     await expect(page.getByRole("button", { name: "Favorito: Hades" })).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByRole("status").filter({ hasText: /^2 itens$/ })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: /^1 item$/ })).toBeVisible();
+    await expect(cards(page)).toHaveCount(1);
+    await expect(page.getByRole("link", { name: /^Duna, livro/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^Concluídos em / })).toHaveCount(0);
   });
 
-  await test.step("Livros e Concluído mostram só os livros concluídos", async () => {
+  await test.step("Minha estante mostra os livros concluídos, com mapa e destaque", async () => {
+    await page.getByRole("button", { name: "Minha estante", exact: true }).click();
     await page.getByRole("button", { name: "Livros: 1 item" }).click();
-    await escolherStatus(page, "Concluído", 1);
     await expect(page).toHaveURL(/\/backlog\?midia=livro&status=concluido$/);
-    await expect(cards(page)).toHaveCount(1);
+    await expect(page.getByRole("button", { name: "Ampliar Jogos" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Diminuir zoom" }).click();
+    await expect(page.getByText("Mapa", { exact: true })).toBeVisible();
+    const livros = page.getByRole("button", { name: "Ampliar Livros" });
+    if (noCelular()) await livros.tap();
+    else await livros.press("Enter");
     await expect(page.getByRole("link", { name: /^Duna, livro/ })).toBeVisible();
-    await expect(page.getByText("1 de 2 itens")).toBeVisible();
+    await esperarATelaParar(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    const axe = await new AxeBuilder({ page }).withTags(REGRAS).analyze();
+    expect(axe.violations.map(({ id, nodes }) => ({ id, alvos: nodes.map((no) => no.target) }))).toEqual([]);
   });
 
   await test.step("a volta da página do item encontra os filtros ligados", async () => {
@@ -68,13 +79,14 @@ test("backlog: os filtros de mídia, status, favoritos e ano se combinam e volta
     await page.getByRole("main").getByRole("link", { name: "Backlog", exact: true }).click();
     await expect(page).toHaveURL(/\/backlog\?midia=livro&status=concluido$/);
     await expect(page.getByRole("button", { name: "Livros: 1 item" })).toHaveAttribute("aria-pressed", "true");
-    await expect(cards(page)).toHaveCount(1);
+    await expect(page.getByRole("link", { name: /^Duna, livro/ })).toBeFocused();
   });
 
   await test.step("Concluídos em, no ano de agora, mostra o Duna", async () => {
     const anoDeAgora = String(await page.evaluate(() => new Date().getFullYear()));
     await escolherAno(page, anoDeAgora);
     await expect(page).toHaveURL(new RegExp(`ano=${anoDeAgora}$`));
+    await page.getByRole("button", { name: "Ampliar Livros" }).click();
     await expect(page.getByRole("link", { name: /^Duna, livro/ })).toBeVisible();
   });
 
@@ -86,14 +98,16 @@ test("backlog: os filtros de mídia, status, favoritos e ano se combinam e volta
     expect(axe.violations.map((violacao) => violacao.id)).toEqual([]);
   });
 
-  await test.step("Limpar filtros mostra tudo de novo", async () => {
+  await test.step("Limpar filtros fica na estante", async () => {
     await page.getByRole("button", { name: "Limpar filtros" }).click();
-    await expect(page).toHaveURL(/\/backlog$/);
-    await expect(cards(page)).toHaveCount(2);
-    await expect(page.getByRole("button", { name: "Tudo: 2 itens" })).toBeFocused();
+    await expect(page).toHaveURL(/\/backlog\?status=concluido$/);
+    await expect(page.getByRole("button", { name: "Ampliar Livros" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Tudo: 1 item" })).toBeFocused();
   });
 
-  await test.step("só favoritos, sem os outros filtros, mostra o Hades", async () => {
+  await test.step("só favoritos em Na lista mostra o Hades", async () => {
+    await escolherStatus(page, "Na lista", 1);
+    await expect(page).toHaveURL(/\/backlog$/);
     await page.getByRole("button", { name: "Só favoritos" }).click();
     await expect(page).toHaveURL(/\/backlog\?favoritos=1$/);
     await expect(cards(page)).toHaveCount(1);
@@ -106,7 +120,7 @@ test("backlog: a folha Mostrar do celular abre, fecha com Esc e devolve o foco",
   await contaComDunaEHades(page);
   await page.goto("/backlog");
 
-  const botao = page.getByRole("button", { name: "Mostrar: Todos os itens" });
+  const botao = page.getByRole("button", { name: "Mostrar: Na lista" });
   await botao.click();
   const folha = page.getByRole("dialog", { name: "Mostrar" });
   await expect(folha).toBeVisible();

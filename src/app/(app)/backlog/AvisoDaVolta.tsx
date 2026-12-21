@@ -24,7 +24,7 @@ export function LembrarMudanca({ titulo, status }: MudancaDeStatus) {
 }
 
 /**
- * No Backlog e no Início: "Matrix foi para Concluídos", com "Ver nos concluídos", uma vez só
+ * No Backlog e no Início: "Matrix foi para Minha estante", com "Ver na estante", uma vez só
  * (docs/features/ql-04-concluir-e-avaliar.feature). Fica à vista na rolagem até a pessoa fechar ou
  * sair, porque a lista volta no ponto em que ela estava. A região de status existe sempre, para o
  * leitor de tela anunciar o aviso quando ele aparece.
@@ -67,7 +67,8 @@ function criarAviso() {
     assinar(novoAvisar: () => void) {
       avisar = novoAvisar;
       const mudanca = tirarNestaPassada();
-      mostrado = mudanca && avisoDaVolta(mudanca, filtrosDoEndereco(new URLSearchParams(window.location.search)).status);
+      const filtro = window.location.pathname === "/backlog" ? filtrosDoEndereco(new URLSearchParams(window.location.search)).status : null;
+      mostrado = mudanca && avisoDaVolta(mudanca, filtro);
       avisar();
       return () => {
         // A página saiu da tela: o aviso já foi visto.

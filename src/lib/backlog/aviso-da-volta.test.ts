@@ -109,14 +109,14 @@ describe("o aviso da volta", () => {
 
   // Concluir avisa sempre; os outros, só quando a obra saiu do filtro de status (15/12/2026).
   it.each([
-    ["concluido", null, "Matrix foi para Concluídos"],
-    ["concluido", "em_andamento", "Matrix foi para Concluídos"],
-    ["concluido", "concluido", "Matrix foi para Concluídos"],
+    ["concluido", null, "Matrix foi para Minha estante"],
+    ["concluido", "em_andamento", "Matrix foi para Minha estante"],
+    ["concluido", "concluido", "Matrix foi para Minha estante"],
     ["pausado", "em_andamento", "Matrix foi para Pausados"],
     ["pausado", "pausado", null],
     ["pausado", null, null],
     ["abandonado", "quero", "Matrix foi para Abandonados"],
-    ["quero", "abandonado", "Matrix foi para Quero"],
+    ["quero", "abandonado", "Matrix foi para a lista"],
     ["em_andamento", "quero", "Matrix foi para Em andamento"],
     ["em_andamento", "em_andamento", null],
   ] as const)("avisoDaVolta_Para_%s_ComOFiltro_%s_%s", (status, filtro, esperado) => {

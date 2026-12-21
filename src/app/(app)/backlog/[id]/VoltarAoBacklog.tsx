@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useRef, useState, type MouseEvent } from "react";
-import { consultaDosFiltros, filtrosDoEndereco } from "@/lib/backlog/filtros-no-endereco";
+import { consultaDaSecao, filtrosDoEndereco } from "@/lib/backlog/filtros-no-endereco";
 import { gravacoesDoBacklog } from "@/lib/backlog/gravacoes";
 import { voltaDaFicha } from "@/lib/backlog/volta-da-ficha";
 import { ANCORA_DO_CARD } from "@/lib/inicio/tela";
@@ -24,7 +24,7 @@ export function VoltarAoBacklog() {
   if (parametros.get("de") === "inicio") return <LinkDeVolta href={`/inicio#${ANCORA_DO_CARD}${encodeURIComponent(id)}`} destino="Início" />;
   // A Busca guarda o termo, o filtro, a posição e o foco (BuscaDoApp): a volta não sobe a página.
   if (parametros.get("de") === "busca") return <LinkDeVolta href="/busca" destino="Busca" scroll={false} />;
-  return <LinkDoBacklog consulta={consultaDosFiltros(filtrosDoEndereco(parametros))} />;
+  return <LinkDoBacklog consulta={consultaDaSecao(filtrosDoEndereco(parametros))} />;
 }
 
 export function LinkDoBacklog({ consulta = "" }: { consulta?: string }) {
