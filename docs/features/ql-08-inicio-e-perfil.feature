@@ -272,10 +272,12 @@ Funcionalidade: Início e Perfil
 
   Regra: o Perfil mostra o meu nível e a barra até o próximo
 
+    # Desde 21/12/2026, o nível fica no cartão de identidade, no alto do Perfil, e diz quanto falta,
+    # como no Início (docs/features/ql-13-perfil.feature).
     Cenário: O nível no Perfil
       Dado que tenho 71.500 XP
       Quando abro o Perfil
-      Então vejo, no alto, o nível 12, "Veterano", 71.500 XP e "5.500 / 12.000 XP até o nível 13"
+      Então vejo, no cartão, o nível 12, "Veterano", "71.500 XP no total" e "Faltam 6.500 XP para o nível 13", com a barra
 
   Regra: o Perfil mostra os números de cada mídia, desde sempre e no ano
 
@@ -322,9 +324,10 @@ Funcionalidade: Início e Perfil
 
   Regra: o Perfil mostra as conquistas descobertas e, no celular, o Sair
 
-    # Mudou em 16/12/2026, com as conquistas secretas: antes, elas ficavam no fim.
+    # Mudou em 16/12/2026, com as conquistas secretas: antes, elas ficavam no fim. Em 21/12/2026, o
+    # nível passou para o cartão (docs/features/ql-13-perfil.feature).
     Cenário: A ordem do Perfil
       Dado que já descobri uma conquista
       Quando abro o Perfil
-      Então vejo, de cima para baixo, o nível, as conquistas, os números de cada mídia, os de cada status e as páginas e os episódios
+      Então vejo, de cima para baixo, o cartão, com o nível, as conquistas, os números de cada mídia, os de cada status e as páginas e os episódios
       E, no celular, o "Sair" fica no fim
