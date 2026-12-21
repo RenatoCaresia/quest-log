@@ -137,6 +137,20 @@ describe("TelinhaDoPremio, com a tela parada", () => {
     girar(1024, 768);
   });
 
+  it("telinha_DuasQuestsIguais_CadaUmaComASua", async () => {
+    // Arrange: nada impede criar a mesma quest duas vezes
+    const erro = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    // Act
+    desenhar({ antes: 190_500, depois: 192_500, quests: [QUEST, QUEST] });
+
+    // Assert
+    expect(await screen.findByRole("dialog")).toHaveTextContent("500 do filme e 1.500 das quests. +2.000 XP no total");
+    expect(caixa().querySelectorAll(".comemoracao-premio")).toHaveLength(2);
+    expect(document.querySelectorAll("dialog")).toHaveLength(2);
+    expect(erro).not.toHaveBeenCalled();
+  });
+
   it("telinha_Continuar_FechaEDeixaACaixa", async () => {
     // Arrange
     desenhar(COM_QUEST);
