@@ -17,6 +17,12 @@ export class RespostaComErro extends Error {
 /** Pede à fonte e devolve o JSON. Falha se a fonte responder com erro ou passar do tempo limite. */
 export async function pedirJson<T>(url: string, opcoes: RequestInit = {}, tempoLimite = TEMPO_LIMITE): Promise<T> {
   const fonte = new URL(url).host;
+  try {
+    new Headers(opcoes.headers);
+  } catch {
+    // O erro do fetch repete o valor do cabeçalho, que pode ser a chave, e iria para o log.
+    throw new Error(`${fonte} não foi chamado: a chave tem um caractere inválido. Copie-a de novo.`);
+  }
   const prazo = AbortSignal.timeout(tempoLimite);
   try {
     const resposta = await fetch(url, { ...opcoes, signal: prazo });
