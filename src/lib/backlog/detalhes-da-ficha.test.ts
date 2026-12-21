@@ -7,7 +7,7 @@ import { consultarDetalhes, dadosDaTela, dadosDoJogo, dadosDoLivro } from "./det
 const servidor = setupServer();
 const tmdb = "https://api.themoviedb.org/3/movie/603";
 const ambiente = { TMDB_READ_ACCESS_TOKEN: "teste" };
-beforeAll(() => servidor.listen({ onUnhandledRequest: "error" }));
+beforeAll(() => servidor.listen({ onUnhandledFrame: "error" }));
 afterEach(() => servidor.resetHandlers());
 afterAll(() => servidor.close());
 
