@@ -54,11 +54,14 @@ export function medidasDaCopia(medidas: { largura: number; altura: number }, lug
 export type ImagemPropria = Enquadramento & { caminho: string };
 
 /** O caminho de uma imagem nova: a pasta da conta, o lugar e um nome que não se repete. */
-export function caminhoDaImagem(_usuarioId: string, _lugar: LugarDaImagem, _id: string): string {
-  return "";
+export function caminhoDaImagem(usuarioId: string, lugar: LugarDaImagem, id: string): string {
+  return `${usuarioId}/${lugar}-${id}.jpg`;
 }
 
 /** Se o caminho é de uma imagem desta conta, para este lugar. O que vem da tela não escolhe a conta. */
-export function ehCaminhoDaConta(_caminho: string, _usuarioId: string, _lugar: LugarDaImagem): boolean {
-  return true;
+export function ehCaminhoDaConta(caminho: string, usuarioId: string, lugar: LugarDaImagem): boolean {
+  const [pasta, nome, ...resto] = caminho.split("/");
+  return pasta === usuarioId && resto.length === 0 && new RegExp(`^${lugar}-${UUID}\\.jpg$`).test(nome ?? "");
 }
+
+const UUID = "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}";
