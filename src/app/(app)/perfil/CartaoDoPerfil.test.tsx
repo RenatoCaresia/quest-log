@@ -169,6 +169,23 @@ describe("CartaoDoPerfil", () => {
     expect(screen.getByLabelText("Biografia")).toHaveAccessibleDescription(sobram);
   });
 
+  it.each([
+    ["40 letras", "a".repeat(40), "a".repeat(40)],
+    ["41 letras: para em 40", "a".repeat(41), "a".repeat(40)],
+    ["41 emojis: para em 40, que contam um cada, como no banco", "🎬".repeat(41), "🎬".repeat(40)],
+  ])("CartaoDoPerfil_Nome_%s", async (_caso, colado, fica) => {
+    // Arrange
+    const { usuario } = abrir({ cartao: { ...DA_ANA, nome: null } });
+    await usuario.click(screen.getByRole("button", { name: "Editar perfil" }));
+
+    // Act
+    await usuario.click(screen.getByLabelText("Nome"));
+    await usuario.paste(colado);
+
+    // Assert
+    expect(screen.getByLabelText("Nome")).toHaveValue(fica);
+  });
+
   it("CartaoDoPerfil_EscreverUmaBiografiaCurta_AbreNoCampoDaBiografia", async () => {
     // Arrange
     const { usuario } = abrir();
