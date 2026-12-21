@@ -90,11 +90,11 @@ Funcionalidade: Buscar filmes, séries, jogos e livros num campo só
       Dado que a Open Library informa "Itamar Vieira Junior" e "Itamar Vieira Júnior"
       Então o resultado guarda o autor uma vez só
 
-  Regra: os resultados das três fontes aparecem juntos
+  Regra: os resultados das quatro mídias aparecem juntos
 
     Cenário: Ordem dos resultados
       Quando busco "duna"
-      Então os resultados das fontes aparecem intercalados: o mais relevante de cada uma primeiro
+      Então os resultados aparecem intercalados, com o mais relevante de cada mídia primeiro
       E nenhuma mídia fica escondida no fim da lista
 
     Cenário: Jogos pelo título original
@@ -145,24 +145,134 @@ Funcionalidade: Buscar filmes, séries, jogos e livros num campo só
       Dado que adicionei "The Name of the Wind" antes desta mudança
       Então ele continua no meu backlog com esse título, e a busca ainda o reconhece como meu
 
-  Regra: sem nenhum livro, a busca sugere o título original ou o autor
-    # A Open Library nem sempre tem a edição brasileira: "A Memory Called Empire" só tem as
-    # edições em inglês, e "uma memória chamada império" não acha nada (decidido em 09/12/2026).
+  Regra: o Google Books complementa a Open Library na busca de livros
+    # Issue #121, aprovada pelo Renato em 18/12/2026. Os testes usam MSW, sem pedidos reais.
+    # A chave GOOGLE_BOOKS_API_KEY fica só no servidor. No .env.example entra apenas o nome, sem valor.
 
-    Esquema do Cenário: Quando aparece a dica dos livros
-      Dado que a Open Library <situação>
-      Quando busco <termo>
-      Então <o que vejo>
+    Cenário: Encontrar pelo título brasileiro o livro que a Open Library só conhece em inglês
+      Dado que a Open Library não encontra "A Memory Called Empire" pelo título em português
+      E o Google Books encontra "Uma memória chamada império", de Arkady Martine
+      Quando busco "uma memória chamada império"
+      Então vejo "Uma memória chamada império", de Arkady Martine, entre os livros
+      E vejo o crédito do Google Books junto do resultado, sem a dica de buscar pelo título original
+
+    Cenário: A tradução aparece mesmo quando a Open Library encontra outros livros
+      Dado que a Open Library encontra outros livros com a palavra "império"
+      E o Google Books encontra o livro de Arkady Martine pelo título completo
+      Quando busco "uma memória chamada império"
+      Então encontro o livro de Arkady Martine no mesmo filtro "Livros"
+
+    Cenário: O ISBN confirma o título original mesmo quando a busca pelo título não o encontra
+      Dado que o Google Books encontra "Uma memória chamada império", de Arkady Martine
+      E o ISBN dessa edição identifica só a obra "A Memory Called Empire" na Open Library
+      Quando busco "uma memória chamada império" e adiciono o livro
+      Então o livro entra com o id da obra da Open Library, que começa com "ol-"
+      E a prévia e a ficha mostram "Título original: A Memory Called Empire"
+      E a nota do público e o total de páginas seguem as regras da Open Library
+
+    Esquema do Cenário: Um livro sem ligação confirmada também entra no backlog
+      Dado que só o Google Books encontra o livro pelo título buscado
+      E <situação>
+      Quando adiciono o livro como "Lendo" e abro a ficha
+      Então o livro tem um id próprio formado por "gb-" e o id do volume do Google Books
+      E na busca e na ficha vejo "sem nota", mesmo se o Google Books informar uma avaliação
+      E se o título original for desconhecido, a ficha não mostra um título original presumido
+      E o total de páginas fica em branco para eu preencher, mesmo se o Google Books informar um total
+      E ao buscar o mesmo volume de novo vejo que já está no meu backlog
 
       Exemplos:
-        | situação                          | termo                         | o que vejo                                                                                                      |
-        | não tem a edição brasileira       | "uma memória chamada império" | no fim da lista, "Não achou o livro? Busque pelo título original ou pelo nome do autor."                        |
-        | não acha nada, nem as outras fontes | "xyzxyz"                    | "Nenhuma fita nessa prateleira", a dica de conferir a grafia e, abaixo, a dica dos livros                       |
-        | acha livros                       | "duna"                        | os livros, sem a dica                                                                                           |
-        | está fora do ar                   | "duna"                        | o aviso de que não deu para buscar livros agora, sem a dica                                                     |
+        | situação                                              |
+        | a edição não informa ISBN                             |
+        | o ISBN não corresponde a nenhuma obra na Open Library |
+        | o ISBN aponta para mais de uma obra na Open Library   |
 
-    Cenário: Seguir a dica
-      Dado que busquei "uma memória chamada império" e vi a dica dos livros
+    Cenário: Salvar o progresso sem um total de páginas fornecido pela fonte
+      Dado que estou lendo um livro com id próprio do Google Books
+      Quando registro a página 40 sem informar o total
+      Então a ficha mostra "Página 40"
+      E se eu informar o total de 300 páginas, ao reabrir a ficha vejo "Página 40 de 300"
+
+    Cenário: Compartilhar um livro que só o Google Books encontrou
+      Dado que concluí um livro com id próprio do Google Books e dei minha nota
+      Quando gero o card de story
+      Então o card mostra o título e a minha nota
+      E se a capa não estiver disponível, o card usa o bloco de livro
+
+  Regra: o mesmo livro encontrado nas duas fontes aparece uma vez
+    # A comparação pelo texto vale só para a lista. Ela não cria um vínculo permanente entre ids.
+    # Entre resultados equivalentes, fica o que já está no backlog ou, se nenhum está, o da Open Library.
+
+    Cenário: O mesmo ISBN em dois formatos
+      Dado que a Open Library informa o ISBN de 10 dígitos e o Google Books o equivalente de 13 dígitos
+      Quando as duas encontram a mesma edição com títulos diferentes
+      Então vejo um resultado só, com o título em português e o id da obra da Open Library
+      E o filtro "Livros" e o leitor de tela contam o livro uma vez
+
+    Esquema do Cenário: Comparar os resultados quando o ISBN não resolve
+      Dado que o ISBN não permite ligar o livro a uma obra da Open Library
+      E as duas fontes têm <comparação>
+      Quando busco o livro
+      Então vejo <quantidade>
+
+      Exemplos:
+        | comparação                                                            | quantidade              |
+        | um único par com o mesmo título completo e a mesma autoria            | um livro                |
+        | um único par que só difere nas maiúsculas, nos acentos ou nos espaços | um livro                |
+        | o mesmo título, mas autores diferentes                                | dois livros             |
+        | o mesmo título, mas sem autoria em uma das fontes                     | dois livros             |
+        | o mesmo autor, mas volumes diferentes no título                       | dois livros             |
+        | mais de uma obra possível para o mesmo título e autoria               | os resultados separados |
+
+    Cenário: Encontrar uma tradução de um livro que já está no backlog
+      Dado que tenho "Dune" da Open Library no backlog, na página 40
+      E o ISBN de "Duna" do Google Books identifica essa mesma obra
+      Quando busco "duna"
+      Então vejo um único livro, marcado como "No backlog · Lendo"
+      E ele abre a ficha que eu já tinha, com o mesmo id, o título "Dune" e a página 40
+
+    Cenário: Uma ligação descoberta depois não troca o livro que já salvei
+      Dado que salvei um volume com id próprio do Google Books
+      E agora o ISBN desse volume identifica uma obra da Open Library
+      Quando as duas fontes encontram o livro
+      Então o único resultado abre a ficha que já salvei, com o mesmo id e progresso
+
+  Regra: a busca de livros continua enquanto uma das fontes responder
+
+    Cenário: A chave de busca fica no servidor
+      Dado que a busca no Google Books está configurada
+      Quando busco um livro
+      Então a chave não aparece nos pedidos do navegador, nas respostas da busca nem nos endereços das capas
+      E mesmo se a busca falhar, a chave e o termo buscado ficam fora dos registros de erro
+
+    Esquema do Cenário: Uma fonte de livros continua disponível
+      Dado que a Open Library <situação da Open Library>
+      E o Google Books <situação do Google Books>
+      Quando busco "duna"
+      Então vejo o livro encontrado pela fonte disponível
+      E o filtro "Livros" continua disponível, sem aviso de falha nem dica de buscar pelo autor
+
+      Exemplos:
+        | situação da Open Library | situação do Google Books   |
+        | encontra o livro         | está sem chave configurada |
+        | encontra o livro         | esgotou a cota             |
+        | encontra o livro         | responde com erro          |
+        | encontra o livro         | demora mais de 5 segundos  |
+        | está fora do ar          | encontra o livro           |
+
+    Cenário: O motivo de uma fonte de livros falhar fica registrado
+      Dado que uma das duas fontes de livros falhou ou está sem chave
+      Quando busco um livro
+      Então a tela continua sem aviso de falha
+      E o log do servidor diz qual fonte falhou e por quê
+
+    Cenário: A dica dos livros quando nenhum livro combina com a busca
+      Dado que pelo menos uma fonte de livros responde e nenhuma encontra o livro
+      Quando a busca termina
+      Então vejo "Não achou o livro? Busque pelo título original ou pelo nome do autor."
+      E se nenhuma mídia tiver resultados, vejo também "Nenhuma fita nessa prateleira" e a dica de conferir a grafia
+
+    Cenário: Seguir a dica quando a tradução não aparece
+      Dado que nenhuma das fontes encontrou o livro pelo título em português e vi a dica dos livros
       Quando busco "Arkady Martine"
       Então vejo o livro "A Memory Called Empire"
 
@@ -230,7 +340,7 @@ Funcionalidade: Buscar filmes, séries, jogos e livros num campo só
 
   Regra: se uma fonte falhar, as outras continuam
 
-    Esquema do Cenário: Uma fonte fora do ar ou demorando
+    Esquema do Cenário: Nenhuma fonte da mídia responde a tempo
       Dado que <fonte> <problema>
       Quando busco "duna"
       Então vejo os resultados das outras fontes
@@ -238,13 +348,13 @@ Funcionalidade: Buscar filmes, séries, jogos e livros num campo só
       E o filtro de <mídia> aparece como fora do ar
 
       Exemplos:
-        | fonte            | problema                      | mídia            |
-        | o TMDB           | responde com erro             | filmes e séries  |
-        | o IGDB           | responde com erro             | jogos            |
-        | a Open Library   | demora mais de 5 segundos     | livros           |
+        | fonte                    | problema          | mídia           |
+        | o TMDB                   | responde com erro | filmes e séries |
+        | o IGDB                   | responde com erro | jogos           |
+        | as duas fontes de livros | falham            | livros          |
 
     Cenário: Todas as fontes fora do ar
-      Dado que as três fontes estão fora do ar
+      Dado que todas as fontes estão fora do ar
       Quando busco "duna"
       Então vejo o aviso de que não deu para buscar agora, com "Tentar de novo"
 

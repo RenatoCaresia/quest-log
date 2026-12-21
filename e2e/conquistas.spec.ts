@@ -61,7 +61,7 @@ test("conquistas: quem tinha as antigas continua com o XP, e elas não aparecem"
   await expect(secao(page)).toHaveCount(0);
 });
 
-test("conquistas: o Perfil, a coleção com o filtro e o detalhe mostram só o que a pessoa descobriu", async ({ page }) => {
+test("conquistas: o Perfil, a coleção com o filtro e o detalhe mostram só o que a pessoa descobriu", { tag: "@celular" }, async ({ page }) => {
   test.slow();
   darDescobertas({ email: await criarContaConfirmada(page), descobertas: [...QUATRO] });
 

@@ -4,11 +4,11 @@ import {
   concluirPelaFicha,
   contaComOsItens,
   esperarGravar,
-  esperarATelaParar,
   esperarOEfeitoDaFita,
   esperarOTitulo,
   mudarStatusPara,
   type ItemDaBuscaFalsa,
+  medir,
 } from "./apoio/backlog";
 import { esperarResponder } from "./apoio/conta";
 
@@ -158,7 +158,7 @@ test("comemoração: o nível novo passa pela tela, a nota soma na mesma barra, 
   await test.step("sem som, a primeira nota soma 200 XP na mesma barra, em silêncio", async () => {
     const som = comemoracao.getByRole("button", { name: "Som", exact: true });
     await expect(som).toHaveAttribute("aria-pressed", "true");
-    const lado = (await som.boundingBox())!;
+    const lado = await medir(som);
     expect([lado.width, lado.height]).toEqual([44, 44]);
     await som.click();
     await expect(som).toHaveAttribute("aria-pressed", "false");
@@ -309,7 +309,6 @@ test("concluir: com o TMDB fora do ar, a nota do público fica indisponível, e 
 });
 
 test("concluir: no computador, concluir e dar nota só com o teclado", async ({ page }) => {
-  test.skip(test.info().project.name === "celular", "O teclado é o caminho do computador.");
   test.slow();
   await matrixAssistindo(page);
 
@@ -339,7 +338,7 @@ test("concluir: no computador, concluir e dar nota só com o teclado", async ({ 
   await expect(nota(page).getByRole("radio", { name: "4 estrelas e meia" })).toBeChecked();
 });
 
-test("concluir: no celular, deslizar o dedo pelas estrelas dá meia estrela", async ({ page }) => {
+test("concluir: no celular, deslizar o dedo pelas estrelas dá meia estrela", { tag: "@celular" }, async ({ page }) => {
   test.skip(test.info().project.name !== "celular", "O dedo é o caminho do celular.");
   test.slow();
   await contaComOsItens(page, [MATRIX]);
@@ -354,8 +353,7 @@ test("concluir: no celular, deslizar o dedo pelas estrelas dá meia estrela", as
   await expect(page.locator(".comemoracao")).toBeVisible();
   await expect(page.locator(".comemoracao")).not.toHaveAttribute("data-animando", "true");
   await faixa.evaluate((estrelas) => estrelas.scrollIntoView({ block: "center", behavior: "instant" }));
-  const caixa = await faixa.boundingBox();
-  if (!caixa) throw new Error("A faixa das estrelas não apareceu.");
+  const caixa = await medir(faixa);
 
   await test.step("a faixa das estrelas tem pelo menos 44 px de altura", async () => {
     expect(caixa.height).toBeGreaterThanOrEqual(44);
@@ -382,9 +380,8 @@ test("concluir: no celular, deslizar o dedo pelas estrelas dá meia estrela", as
     // A faixa sem nota foi medida antes do dedo: se o número tomasse espaço ao aparecer, as
     // estrelas encolheriam debaixo do dedo no primeiro toque.
     const largura = page.viewportSize()?.width ?? 0;
-    const faixaComNumero = await faixa.boundingBox();
-    const numero = await nota(page).locator(".dar-nota-numero").boundingBox();
-    if (!faixaComNumero || !numero) throw new Error("A faixa ou o número da nota não apareceu.");
+    const faixaComNumero = await medir(faixa);
+    const numero = await medir(nota(page).locator(".dar-nota-numero"));
     expect(faixaComNumero.width).toBeCloseTo(caixa.width, 0);
     expect(faixaComNumero.x + faixaComNumero.width).toBeLessThanOrEqual(largura);
     expect(numero.x + numero.width).toBeLessThanOrEqual(largura);
@@ -439,18 +436,17 @@ test("volta: com a nota a caminho, o ← Backlog avisa que está salvando, fica 
 
 // O P6 da revisão integrada: o cenário "A meia estrela cabe o dedo", em
 // docs/features/ql-04-concluir-e-avaliar.feature.
-test("concluir: no celular, a Sua nota fica abaixo da capa, e cada meia estrela cabe o dedo", async ({ page }) => {
+test("concluir: no celular, a Sua nota fica abaixo da capa, e cada meia estrela cabe o dedo", { tag: "@celular" }, async ({ page }) => {
   test.slow();
   await contaComOsItens(page, [MATRIX]);
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto(`/backlog/${MATRIX.id}`);
   await esperarGravar(page, () => mudarStatusPara(page, "Concluído"));
   const ficha = page.getByRole("article");
-  const capa = await ficha.locator(".pagina-do-item-capa").boundingBox();
-  const fichaInteira = await ficha.boundingBox();
-  const sua = await nota(page).boundingBox();
-  const titulo = await page.getByRole("heading", { level: 1, name: "Matrix" }).boundingBox();
-  if (!capa || !fichaInteira || !sua || !titulo) throw new Error("A ficha não apareceu inteira.");
+  const capa = await medir(ficha.locator(".pagina-do-item-capa"));
+  const fichaInteira = await medir(ficha);
+  const sua = await medir(nota(page));
+  const titulo = await medir(page.getByRole("heading", { level: 1, name: "Matrix" }));
 
   await test.step("a Sua nota fica abaixo da capa, com a largura toda da ficha", async () => {
     expect(sua.y).toBeGreaterThanOrEqual(capa.y + capa.height);
@@ -473,9 +469,8 @@ test("concluir: no celular, a Sua nota fica abaixo da capa, e cada meia estrela 
 
   await test.step("no computador, a Sua nota continua na coluna ao lado da capa", async () => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    const capaNoComputador = await ficha.locator(".pagina-do-item-capa").boundingBox();
-    const suaNoComputador = await nota(page).boundingBox();
-    if (!capaNoComputador || !suaNoComputador) throw new Error("A ficha não apareceu inteira.");
+    const capaNoComputador = await medir(ficha.locator(".pagina-do-item-capa"));
+    const suaNoComputador = await medir(nota(page));
     expect(suaNoComputador.x).toBeGreaterThanOrEqual(capaNoComputador.x + capaNoComputador.width);
   });
 
@@ -492,29 +487,22 @@ test("concluir: no celular, logo depois de concluir, o resultado, a nota, o card
   await page.setViewportSize({ width: 360, height: 780 });
   await matrixAssistindo(page);
   const ficha = page.getByRole("article");
-  const caixa = async (alvo: Locator) => {
-    await esperarATelaParar(page);
-    const medida = await alvo.boundingBox();
-    if (!medida) throw new Error("A ficha não apareceu inteira.");
-    return medida;
-  };
-  const capa = await caixa(ficha.locator(".pagina-do-item-capa"));
+  const capa = await medir(ficha.locator(".pagina-do-item-capa"));
 
   // Decidido em 15/12/2026: antes, só o item concluído descia para baixo da capa.
   await test.step("em andamento, o Marcar como assistido já fica abaixo da capa, com a largura toda e numa linha só", async () => {
-    const marcar = await caixa(page.getByRole("button", { name: "Marcar como assistido", exact: true }));
+    const marcar = await medir(page.getByRole("button", { name: "Marcar como assistido", exact: true }));
     expect(marcar.y).toBeGreaterThanOrEqual(capa.y + capa.height);
-    expect(marcar.width).toBeCloseTo((await caixa(ficha)).width, 0);
-    // A transição de entrada pode devolver 47,99997 px para a tecla de 48 px no Chromium.
-    expect(marcar.height).toBeCloseTo(48, 2);
+    expect(marcar.width).toBeCloseTo((await medir(ficha)).width, 0);
+    expect(marcar.height).toBe(48);
   });
 
   await test.step("a pergunta aparece inteira, com os dois botões acima da barra de fitas", async () => {
     await page.getByRole("button", { name: "Marcar como assistido", exact: true }).click();
-    const barra = await caixa(page.getByRole("navigation", { name: "Principal" }).filter({ visible: true }));
-    const confirmar = await caixa(page.getByRole("button", { name: "Confirmar +500 XP" }));
-    const cancelar = await caixa(page.getByRole("button", { name: "Cancelar" }));
-    expect(confirmar.height).toBeCloseTo(48, 2);
+    const barra = await medir(page.getByRole("navigation", { name: "Principal" }).filter({ visible: true }));
+    const confirmar = await medir(page.getByRole("button", { name: "Confirmar +500 XP" }));
+    const cancelar = await medir(page.getByRole("button", { name: "Cancelar" }));
+    expect(confirmar.height).toBe(48);
     expect(cancelar.y + cancelar.height).toBeLessThanOrEqual(barra.y);
     await page.getByRole("button", { name: "Cancelar" }).click();
   });
@@ -523,8 +511,8 @@ test("concluir: no celular, logo depois de concluir, o resultado, a nota, o card
     await esperarGravar(page, () => concluirPelaFicha(page, "Marcar como assistido"));
     // A página rola para a comemoração caber: a capa é medida de novo, junto com as partes.
     await expect(page.locator(".comemoracao")).not.toHaveAttribute("data-animando");
-    const capaAgora = await caixa(ficha.locator(".pagina-do-item-capa"));
-    const fichaInteira = await caixa(ficha);
+    const capaAgora = await medir(ficha.locator(".pagina-do-item-capa"));
+    const fichaInteira = await medir(ficha);
     const partes = {
       resultado: page.locator(".comemoracao"),
       nota: nota(page),
@@ -532,17 +520,17 @@ test("concluir: no celular, logo depois de concluir, o resultado, a nota, o card
       status: page.getByRole("list", { name: "Status" }),
     };
     for (const [nome, parte] of Object.entries(partes)) {
-      const medida = await caixa(parte);
+      const medida = await medir(parte);
       expect(medida.y, nome).toBeGreaterThanOrEqual(capaAgora.y + capaAgora.height);
       expect(medida.x, nome).toBeCloseTo(fichaInteira.x, 0);
     }
-    expect((await caixa(partes.resultado)).width).toBeCloseTo(fichaInteira.width, 0);
+    expect((await medir(partes.resultado)).width).toBeCloseTo(fichaInteira.width, 0);
   });
 
   await test.step("no computador, o resultado continua na coluna ao lado da capa", async () => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    const capaNoComputador = await caixa(ficha.locator(".pagina-do-item-capa"));
-    const resultado = await caixa(page.locator(".comemoracao"));
+    const capaNoComputador = await medir(ficha.locator(".pagina-do-item-capa"));
+    const resultado = await medir(page.locator(".comemoracao"));
     expect(resultado.x).toBeGreaterThanOrEqual(capaNoComputador.x + capaNoComputador.width);
   });
 

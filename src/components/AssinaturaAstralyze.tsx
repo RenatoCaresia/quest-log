@@ -1,7 +1,7 @@
 import Image from "next/image";
 
 /**
- * A assinatura da Astralyze, a empresa do Renato por trás do Quest Log: o selo simplificado
+ * A assinatura da Astralyze, o nome que o Renato dá aos projetos dele: o selo simplificado
  * da logo (sem o anel, que fica ilegível pequeno) e o "Um projeto Astralyze". O selo é
  * decorativo; o nome já está no texto.
  */

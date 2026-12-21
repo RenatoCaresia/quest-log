@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { contaComDuna, esperarATelaParar, esperarGravar, esperarOEfeitoDaFita, esperarOTitulo, mudarStatusPara } from "./apoio/backlog";
+import { contaComDuna, esperarATelaParar, esperarGravar, esperarOEfeitoDaFita, esperarOTitulo, medir, mudarStatusPara } from "./apoio/backlog";
 
 // A data do status é da pessoa (QL-04): docs/features/ql-04-backlog.feature. As datas do teste são
 // de 2024, para não depender do dia em que ele roda.
@@ -15,7 +15,7 @@ async function violacoes(page: Page) {
   return axe.violations.map((violacao) => [violacao.id, violacao.nodes.map((no) => no.target.join(" "))]);
 }
 
-test("data do status: a pessoa diz quando terminou, e a ficha, o card e o filtro seguem essa data", async ({ page }) => {
+test("data do status: a pessoa diz quando terminou, e a ficha, o card e o filtro seguem essa data", { tag: "@celular" }, async ({ page }) => {
   await contaComDuna(page);
   await page.goto("/backlog/ol-OL893415W");
   const mudarData = page.getByRole("button", { name: "Mudar data" });
@@ -40,7 +40,7 @@ test("data do status: a pessoa diz quando terminou, e a ficha, o card e o filtro
     expect(await violacoes(page)).toEqual([]);
     const sobra = await janela.evaluate((caixa) => caixa.scrollWidth - caixa.clientWidth);
     expect(sobra).toBeLessThanOrEqual(0);
-    for (const botao of await janela.getByRole("button").all()) expect((await botao.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    for (const botao of await janela.getByRole("button").all()) expect((await medir(botao)).height).toBeGreaterThanOrEqual(44);
   });
 
   await test.step("o ano pelo campo, o mês pelas setas, e o dia grava", async () => {

@@ -20,7 +20,7 @@ async function violacoes(page: Page) {
 }
 
 for (const caminho of ["/", "/entrar", "/criar-conta", "/esqueci-a-senha"]) {
-  test(`acessibilidade: ${caminho} sem violações`, async ({ page }) => {
+  test(`acessibilidade: ${caminho} sem violações`, { tag: "@celular" }, async ({ page }) => {
     await page.goto(caminho);
     // "Um projeto Astralyze" só na página de entrar (05/12/2026).
     await expect(page.locator("p", { hasText: "Um projeto Astralyze" })).toHaveCount(caminho === "/entrar" ? 1 : 0);
@@ -28,7 +28,7 @@ for (const caminho of ["/", "/entrar", "/criar-conta", "/esqueci-a-senha"]) {
   });
 }
 
-test("acessibilidade: o Início, com a barra do app, sem violações", async ({ page }) => {
+test("acessibilidade: o Início, com a barra do app, sem violações", { tag: "@celular" }, async ({ page }) => {
   await criarContaConfirmada(page);
   // No computador, espera o chip do perfil chegar; no celular, a barra de fitas.
   const celular = test.info().project.name === "celular";

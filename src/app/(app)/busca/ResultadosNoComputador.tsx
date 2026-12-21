@@ -11,6 +11,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
+import { CreditoDoLivro } from "./CreditoDoLivro";
 import { Icone } from "@/components/Icone";
 import { IconeDaMidia } from "@/components/IconeDaMidia";
 import type { StatusDoItem } from "@/domain/backlog/status";
@@ -261,6 +262,7 @@ function Linha({ resultado, status, naPrevia, aoMostrar, aoMoverOMouse, aoTirarO
         className="resultado-da-busca-seta-do-status"
         tabIndex={naPrevia ? 0 : -1}
       />
+      <CreditoDoLivro resultado={resultado} tabIndex={naPrevia ? 0 : -1} />
     </li>
   );
 }

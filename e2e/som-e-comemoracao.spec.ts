@@ -52,7 +52,7 @@ async function verABarra(page: Page) {
   };
 }
 
-test("ganhar XP sempre enche a barra e toca, e mexer nas estrelas sempre toca", async ({ page }) => {
+test("ganhar XP sempre enche a barra e toca, e mexer nas estrelas sempre toca", { tag: "@celular" }, async ({ page }) => {
   // São duas contas de gravações: cria a conta, conclui um livro e um filme e dá quatro notas.
   test.setTimeout(150_000);
   const som = await escutarOApp(page);

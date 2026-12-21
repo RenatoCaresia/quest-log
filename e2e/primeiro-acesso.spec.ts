@@ -45,7 +45,7 @@ async function violacoes(page: Page) {
   return resultado.violations.map((violacao) => ({ regra: violacao.id, onde: violacao.nodes.map((no) => no.target.join(" ")) }));
 }
 
-test("primeiro acesso: adicionar 2, sair, voltar e completar os 3 até o Início", async ({ page }) => {
+test("primeiro acesso: adicionar 2, sair, voltar e completar os 3 até o Início", { tag: "@celular" }, async ({ page }) => {
   // A jornada é longa: cria a conta, adiciona 3, sai e entra de novo. No celular, com outro teste
   // da mesma tela rodando junto, passou dos 30 s (09/12/2026); slow dá 90 s, sem repetir.
   test.slow();
@@ -125,7 +125,6 @@ test("primeiro acesso: o Agora não leva ao Início com o convite, e o pedido n�
 // backlog" ficava por cima do resultado seguinte. Como o aviso não some com o mouse em cima
 // (WCAG 2.2.1), quem mirava o "Adicionar" parava sobre ele, e o clique nunca chegava ao botão.
 test("primeiro acesso: num notebook, o aviso de adicionado não cobre o resultado seguinte", async ({ page }) => {
-  test.skip(test.info().project.name === "celular", "a altura de um notebook só vale no computador");
   // Arrange
   await page.setViewportSize({ width: 1366, height: 768 });
   await criarContaConfirmada(page, emailNovo(), { primeiroAcesso: "ficar" });

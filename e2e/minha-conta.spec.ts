@@ -100,7 +100,7 @@ test("minha conta: trocar a senha tira os outros aparelhos", async ({ page, brow
   await celular.context().close();
 });
 
-test("minha conta: o nome e o avatar aparecem na barra e no Perfil", async ({ page, isMobile }) => {
+test("minha conta: o nome e o avatar aparecem na barra e no Perfil", { tag: "@celular" }, async ({ page, isMobile }) => {
   // Entra, grava três vezes e recarrega: num computador lento, chega perto dos 30 s.
   test.slow();
   await criarContaConfirmada(page);
@@ -222,7 +222,7 @@ test("minha conta: baixar os dados e excluir tudo", async ({ page, browser }) =>
   });
 });
 
-test("minha conta: a página sem violações de acessibilidade, com um lugar só marcado na barra", async ({ page, isMobile }) => {
+test("minha conta: a página sem violações de acessibilidade, com um lugar só marcado na barra", { tag: "@celular" }, async ({ page, isMobile }) => {
   await criarContaConfirmada(page);
   await abrirAConta(page);
   // No computador, o Perfil é o nível no canto, que não faz parte da estante: nenhuma opção fica marcada.

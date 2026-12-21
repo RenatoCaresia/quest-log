@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { esperarATelaParar, esperarGravar, esperarOEfeitoDaFita } from "./apoio/backlog";
+import { esperarATelaParar, esperarGravar, esperarOEfeitoDaFita, esperarOTitulo, medir } from "./apoio/backlog";
 import { criarContaConfirmada } from "./apoio/conta";
 
 // Adicionar já com um status e trocar sem sair da Busca (QL-03): docs/features/ql-03-adicionar.feature.
@@ -35,11 +35,12 @@ async function escolher(page: Page, posicao: number, status: string) {
 async function semViolacoes(page: Page) {
   await esperarOEfeitoDaFita(page);
   await esperarATelaParar(page);
+  await esperarOTitulo(page);
   const axe = await new AxeBuilder({ page }).withTags(REGRAS).analyze();
   expect(axe.violations.map((violacao) => violacao.id)).toEqual([]);
 }
 
-test("status ao adicionar: começar, concluir, comemorar, desfazer e trocar pela Busca", async ({ page }) => {
+test("status ao adicionar: começar, concluir, comemorar, desfazer e trocar pela Busca", { tag: "@celular" }, async ({ page }) => {
   test.slow();
   await buscar(page);
   const noComputador = test.info().project.name === "chromium";
@@ -50,7 +51,7 @@ test("status ao adicionar: começar, concluir, comemorar, desfazer e trocar pela
     await expect(menu.getByRole("menuitem")).toHaveText(["Jogando", "Concluído", "Abandonado"]);
     await expect(menu.getByRole("menuitem", { name: "Jogando" })).toBeFocused();
     await expect(menu.getByRole("menuitem", { name: "Abandonado" })).toBeInViewport({ ratio: 1 });
-    expect((await menu.getByRole("menuitem", { name: "Jogando" }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect((await medir(menu.getByRole("menuitem", { name: "Jogando" }))).height).toBeGreaterThanOrEqual(44);
     await semViolacoes(page);
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();
@@ -81,8 +82,9 @@ test("status ao adicionar: começar, concluir, comemorar, desfazer e trocar pela
     await expect(aviso).toContainText("+500 XP");
     await expect(aviso.getByRole("link", { name: "Dar nota" })).toHaveAttribute("href", "/backlog/tmdb-filme-438631?de=busca");
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    await semViolacoes(page);
+    // A mudança de XP atualiza a página. O Next pode tirar o título durante a troca.
     if (noComputador) await expect(page.getByRole("link", { name: /^Seu perfil/ })).toHaveText(/2\.500 XP/);
+    await semViolacoes(page);
     await esperarGravar(page, () => aviso.getByRole("button", { name: "Desfazer" }).click());
     if (noComputador) await expect(page.getByRole("link", { name: /^Seu perfil/ })).toHaveText(/2\.000 XP/);
     await expect(linha(page, 1).getByRole("button", { name: "Adicionar Duna (filme) ao backlog" })).toBeVisible();

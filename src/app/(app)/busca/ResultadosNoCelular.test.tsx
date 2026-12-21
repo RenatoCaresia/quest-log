@@ -43,7 +43,7 @@ async function buscar(pedir = vi.fn<PedirBusca>().mockResolvedValue(COM_O_LIVRO)
     mudar: vi.fn<AcoesDoBacklog["mudar"]>().mockResolvedValue({}),
     tirar: vi.fn<AcoesDoBacklog["tirar"]>().mockResolvedValue(true),
   };
-  // Sem matchMedia, o jsdom tem a largura do celular.
+  // A largura é a do celular (vitest.setup.ts).
   const app = () => (
     <BuscaDoApp>
       <Activity mode={navegacao.caminho === "/busca" ? "visible" : "hidden"}>
@@ -70,6 +70,20 @@ describe("ResultadosNoCelular", () => {
   beforeEach(() => {
     navegacao.caminho = "/busca";
     window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+  });
+
+  it("linhas_LivroDoGoogle_CreditoSeparadoDaFicha", async () => {
+    // Arrange
+    const livro = { ...BUSCA_DUNA.resultados[2], volumeGoogle: "edicao_1" };
+    const pedir = vi.fn<PedirBusca>().mockResolvedValue({ ...COM_O_LIVRO, resultados: [livro] });
+
+    // Act
+    await buscar(pedir);
+    const linha = within(linhas()[0]);
+
+    // Assert
+    expect(linha.getByRole("link", { name: /Google Books: Duna/ })).toHaveAttribute("href", "https://books.google.com/books?id=edicao_1");
+    expect(linha.getByRole("link", { name: LIVRO })).toHaveAttribute("href", "/backlog/ol-OL893415W?de=busca");
   });
 
   it("linhas_OSalvoAbreAFichaEONaoSalvoSoAdiciona", async () => {
@@ -128,7 +142,9 @@ describe("ResultadosNoCelular", () => {
     navegar("/busca");
 
     // Assert
-    expect(await screen.findByRole("link", { name: LIVRO })).toHaveFocus();
+    const link = await screen.findByRole("link", { name: LIVRO });
+    // O foco e a rolagem voltam num efeito, logo depois de a lista aparecer.
+    await vi.waitFor(() => expect(link).toHaveFocus());
     expect(window.scrollTo).toHaveBeenLastCalledWith(0, 240);
     expect(screen.getByRole("button", { name: "Livros: 2 resultados" })).toHaveAttribute("aria-pressed", "true");
   });

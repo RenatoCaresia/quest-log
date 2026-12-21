@@ -24,6 +24,34 @@ async function tamanhoDoPng(resposta: APIResponse) {
   return { largura: bytes.readUInt32BE(16), altura: bytes.readUInt32BE(20) };
 }
 
+test("story: da edição brasileira sem vínculo à página salva e ao card de livro", async ({ page }) => {
+  // Arrange: a busca do primeiro acesso é simulada. Nenhuma chamada sai para o Google.
+  const livro = {
+    id: "gb-livro_1-a", midia: "livro", titulo: "Uma memória chamada império", autoria: "Arkady Martine",
+    tituloOriginal: null, ano: null, capa: null, nota: null, volumeGoogle: "livro_1-a",
+  } as const;
+  await page.route("https://www.google.com/**", (rota) => rota.fulfill({ status: 204 }));
+  await contaComOsItens(page, [livro]);
+  await page.goto(`/backlog/${livro.id}`);
+  await expect(page.getByRole("article").getByText("Nota do público: sem nota")).toBeVisible();
+
+  // Act
+  await esperarGravar(page, () => mudarStatusPara(page, "Lendo"));
+  const caixa = page.getByRole("region", { name: "Progresso" });
+  await expect(caixa.getByLabel("Total de páginas")).toHaveValue("");
+  await caixa.getByLabel("Em que página você está?", { exact: true }).fill("40");
+  await caixa.getByLabel("Total de páginas").fill("300");
+  await esperarGravar(page, () => caixa.getByRole("button", { name: "Salvar página" }).click());
+
+  // Assert
+  await page.reload();
+  await expect(page.getByRole("article").getByText("Página 40 de 300", { exact: true })).toBeVisible();
+  await esperarGravar(page, () => concluirPelaFicha(page, "Marcar como lido"));
+  const resposta = await page.request.get(`/api/story/${livro.id}`);
+  expect(resposta.status()).toBe(200);
+  expect(await tamanhoDoPng(resposta)).toEqual({ largura: 1080, altura: 1920 });
+});
+
 test("story: o card do filme concluído é um PNG de 1080 × 1920, e só de quem é dono e concluiu", async ({ page }, testInfo) => {
   test.slow();
   await contaComOsItens(page, [MATRIX]);
@@ -89,7 +117,7 @@ async function semViolacoes(page: Page) {
   expect(violations).toEqual([]);
 }
 
-test("story: prévia do concluído sem nota, envio só por escolha e download explícito", async ({ page }, testInfo) => {
+test("story: prévia do concluído sem nota, envio só por escolha e download explícito", { tag: "@celular" }, async ({ page }, testInfo) => {
   test.slow();
   const celular = testInfo.project.name === "celular";
   const downloads: string[] = [];

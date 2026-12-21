@@ -29,8 +29,8 @@ export function nomeDoArquivo({ agora, fuso }: Relogio): string {
   return `quest-log-meus-dados-${dia}.json`;
 }
 
-/** Os ids de uma obra nas fontes (TMDB, IGDB e Open Library). Os outros são internos do app. */
-const ID_DE_OBRA = /^(tmdb|igdb|ol)-/;
+/** Os ids de uma obra nas fontes (TMDB, IGDB, Open Library e Google Books). Os outros são internos do app. */
+const ID_DE_OBRA = /^(tmdb|igdb|ol|gb)-/;
 
 /** O conteúdo do arquivo. */
 export function montarMeusDados(dono: Dono, banco: DadosDoBanco, { agora }: Relogio): Linha {

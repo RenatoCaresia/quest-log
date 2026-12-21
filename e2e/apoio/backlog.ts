@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { criarContaConfirmada } from "./conta";
 
 const DUNA = { id: "ol-OL893415W", midia: "livro", titulo: "Duna", tituloOriginal: null, ano: 1965, autoria: "Frank Herbert", capa: null, nota: null };
@@ -105,13 +105,35 @@ export async function esperarOEfeitoDaFita(page: Page) {
 }
 
 /**
- * Espera tudo parar de se mexer antes de medir: no meio de uma animação, um botão de 48 px mede
- * 47,99997, pelo arredondamento da posição. O que gira sem fim, como os carretéis da barra, não conta.
+ * Espera tudo parar de se mexer. O que gira sem fim, como os carretéis da barra, não conta. Para
+ * medir uma parte da tela, use `medir`, que espera e mede de uma vez só.
  */
 export async function esperarATelaParar(page: Page) {
   await page.waitForFunction(() =>
     document.getAnimations().every((animacao) => animacao.playState !== "running" || animacao.effect?.getComputedTiming().endTime === Infinity),
   );
+}
+
+/**
+ * A posição e o tamanho de uma parte da tela, com tudo parado. Use no lugar do boundingBox(): no meio
+ * de uma animação, a posição é um número quebrado, e um botão de 48 px que cruza os 512 px da tela
+ * mede 47,99997 ou 48,00003 (18/12/2026). A espera e a medida são um passo só, no navegador: entre as
+ * duas, outra animação poderia começar.
+ */
+export async function medir(alvo: Locator) {
+  for (;;) {
+    const medida = await alvo.evaluate(async (elemento) => {
+      // Se o React trocar o elemento durante a espera, ele é procurado de novo.
+      while (elemento.isConnected) {
+        const mexendo = document.getAnimations().some((animacao) => animacao.playState === "running" && animacao.effect?.getComputedTiming().endTime !== Infinity);
+        const { x, y, width, height } = elemento.getBoundingClientRect();
+        if (!mexendo && width > 0 && height > 0) return { x, y, width, height };
+        await new Promise((proximo) => requestAnimationFrame(proximo));
+      }
+      return null;
+    });
+    if (medida) return medida;
+  }
 }
 
 /** Escolhe um episódio na grade de "Corrigir episódio", na ficha da série, e salva. */

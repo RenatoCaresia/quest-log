@@ -693,7 +693,9 @@ describe("Progresso, a ficha da série", () => {
   it("progresso_CorrigirParaOUltimo_GravaUmaVezEConfirmaSoAConclusao", async () => {
     const { registrarEpisodio, concluir } = desenhar(serie({ temporada: 1, episodio: 3 }));
     await corrigirPara(2, 8);
-    expect(await screen.findByRole("heading", { name: "T2 E8 é o último episódio. Terminou?" })).toHaveFocus();
+    const pergunta = await screen.findByRole("heading", { name: "T2 E8 é o último episódio. Terminou?" });
+    // O foco chega num efeito, logo depois de a pergunta aparecer.
+    await vi.waitFor(() => expect(pergunta).toHaveFocus());
     expect(registrarEpisodio).toHaveBeenCalledWith(ID, 2, 8);
     expect(concluir).not.toHaveBeenCalled();
 

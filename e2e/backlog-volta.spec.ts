@@ -22,7 +22,7 @@ async function alturaNaJanela(page: Page, numero: string) {
 /** O "← Backlog" da ficha, e não o da barra do app. */
 const voltar = (page: Page) => page.getByRole("main").getByRole("link", { name: "Backlog", exact: true }).click();
 
-test("backlog: a volta da ficha devolve o ponto da lista, e a barra do app começa do alto", async ({ page }) => {
+test("backlog: a volta da ficha devolve o ponto da lista, e a barra do app começa do alto", { tag: "@celular" }, async ({ page }) => {
   test.slow();
   const email = emailNovo();
   await criarContaConfirmada(page, email);

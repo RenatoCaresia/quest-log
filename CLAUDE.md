@@ -2,9 +2,9 @@
 
 # Quest Log: como trabalhamos
 
-O Quest Log é um backlog gamificado de filmes, séries, jogos e livros: o projeto de portfólio do Renato Caresia, pela Astralyze, a empresa dele. Escreva tudo em português do Brasil: conversa, código, testes, commits e docs. O Renato prefere que o Claude execute, e não que explique como fazer.
+O Quest Log é um backlog gamificado de filmes, séries, jogos e livros: o projeto de portfólio do Renato Caresia, com a assinatura Astralyze, o nome que ele dá aos projetos dele. Ela ainda não é uma empresa: nenhum texto do app a apresenta assim (21/12/2026). Escreva tudo em português do Brasil: conversa, código, testes, commits e docs. O Renato prefere que o Claude execute, e não que explique como fazer.
 
-Este arquivo resume os acordos feitos com o Renato desde a Sprint 0. Quando um acordo novo aparecer, ele entra aqui no mesmo PR.
+Este arquivo resume os acordos de trabalho feitos com o Renato desde a Sprint 0. Acordos novos sobre o processo entram aqui no mesmo PR.
 
 ## Estratégia atual (desde 05/12/2026)
 
@@ -24,7 +24,7 @@ Terminar o MVP funcional primeiro e cuidar do design aos poucos, em rodadas de a
 
 Nas mudanças de interface:
 
-- O Gherkin é atualizado no mesmo PR, curto, sem aprovação separada: o Renato aprova tudo testando a prévia.
+- Atualize o Gherkin no mesmo PR, de forma breve. O Renato aprova a mudança de interface na prévia, sem aprovação separada do Gherkin.
 - No computador, rode só os testes da tela que mudou. O CI roda o resto.
 - Capturas: uma no computador e uma no celular. Outras larguras, só quando o layout mudar nelas.
 - Junte os ajustes pequenos num PR só.
@@ -49,14 +49,15 @@ A estratégia completa está em `docs/testes.md`. O essencial:
   - **Red:** UM teste falhando pelo motivo certo (a asserção, e não um erro de import ou de compilação).
   - **Green:** o mínimo para passar.
   - **Refactor:** só com tudo verde.
-  - Cada fase é um commit (`red:`, `green:`, `refactor:`). **Mostre ao Renato a saída do teste no Red e no Green.**
+  - Cada fase tem seu commit (`red:`, `green:`, `refactor:`). Mostre ao Renato a saída do Red e do Green na hora só para uma regra ou um comportamento novo. Nas variações do que já existe, mantenha um commit por fase e resuma a saída no fim.
 - **Componentes de tela** entram como commits `feat:` seguidos de `test:`.
 - **Todo bug vira primeiro um teste que falha**, e a correção é um `fix:`.
 - **Nome dos testes:** `metodo_Cenario_ResultadoEsperado`, com comentários Arrange / Act / Assert.
-- **Cobertura dos limites:** valores-limite (o valor exato, um abaixo e um acima) e tabelas de decisão com uma linha por célula (`it.each`).
+- **Variações de uma regra** ficam nos testes de unidade ou no pgTAP. Cubra cada linha da tabela de decisão (`it.each` na unidade) e os valores-limite (o exato, um abaixo e um acima).
+- **Ponta a ponta** cobre o caminho principal de cada jornada e o que só aparece no navegador.
 - **Ferramentas:**
   - APIs externas simuladas com MSW.
-  - Ponta a ponta com Playwright e axe, nos projetos `chromium` e `celular`.
+  - Playwright e axe no ponta a ponta. O projeto `chromium` roda tudo e o `celular` roda os casos com `@celular`, conforme `docs/testes.md`.
   - Banco com pgTAP em `supabase/tests/database/`.
 - **Teste instável é problema a corrigir.** Nunca rode de novo até passar.
 - **Ponta a ponta com a tela otimista:** toda ação que grava por uma Server Action e depois recarrega, navega ou confere o banco espera a gravação com `esperarGravar` (`e2e/apoio/backlog.ts`).
@@ -89,15 +90,17 @@ Rode o que a mudança toca antes de subir. O CI confere tudo de novo em cada PR,
 Cada sprint tem um arquivo em `docs/sprints/` (decidido em 15/12/2026, na retrospectiva das Sprints 2 a 5):
 
 - **Antes de começar:** o período, a meta e os itens, escritos com o Renato.
+- **Durante a sprint**, registre as decisões em `docs/backlog/<id>.md` e no arquivo da sprint (`docs/sprints/sprint-<n>.md`). Atualize “Onde paramos” só no PR que fecha a sprint.
 - **No fim:** a revisão (o que foi entregue e o que ficou para depois) e a retrospectiva, no mesmo arquivo, sem acumular sprints.
 
 ## Commits, PRs e prévias
 
 - **Prefixos dos commits:** `red:`, `green:`, `refactor:`, `test:`, `feat:`, `fix:`, `docs:`, `ci:`, `chore:`.
 - **Autoria:** os commits saem só com o nome do Renato, sem a linha `Co-Authored-By` do Claude, e o corpo dos PRs sai sem o rodapé "Generated with Claude Code" (decidido em 07/12/2026).
-- **Um branch por fatia** (`feat/…`, `fix/…`, `docs/…`), nunca direto no `main`, e um PR por fatia. Nada de force push.
-- **Corpo do PR** segundo o modelo (`.github/pull_request_template.md`): o que muda, testes, checklist de design e um "Para testar na prévia" com passos numerados.
-- **Prévia:** a Vercel gera uma prévia por PR, em `https://quest-log-git-<branch>-caresia-labs.vercel.app`. O Renato testa todas as mudanças na prévia antes de aprovar.
+- **Um branch por fatia** (`feat/…`, `fix/…`, `docs/…`), nunca direto no `main`, e um PR por fatia. Nada de force push. Mantenha no máximo dois PRs abertos ao mesmo tempo, em áreas diferentes.
+- **Corpo do PR** conforme o modelo em `.github/pull_request_template.md`. Inclua o que muda, os testes e o checklist de design. Quando houver teste manual, escreva os passos numerados em “Para testar na prévia”.
+- **Prévia manual** só quando mudar algo que a pessoa vê ou usa. O Renato testa na prévia da Vercel em `https://quest-log-git-<branch>-caresia-labs.vercel.app`. PRs de documentação, dependências, CI ou refatoração sem mudança de tela ou de uso podem ser juntados sem prévia manual, com o CI verde e a autorização do Renato.
+- **Antes de pedir para juntar**, no branch do PR, rode `git fetch origin` e `git merge origin/main`. Espere o CI ficar verde no último commit.
 - **Juntar:** só junte um PR quando o Renato mandar juntar. Depois de juntado, lembre ele de rodar `git switch main`, `git pull` e `git branch -d <branch>`.
 - **Fim de etapa:** uma etapa grande termina com um parágrafo "📘 Conceito aplicado", explicando o conceito usado.
 
@@ -130,6 +133,7 @@ Cada sprint tem um arquivo em `docs/sprints/` (decidido em 15/12/2026, na retros
 ## Design
 
 - **Referências:** princípios em `docs/principios-de-design.md`, com o checklist no modelo de PR, e identidade visual em `docs/identidade-visual.md` (cores, fitas VHS, coração ametista, estrelas).
+- **CSS de cada tela.** Antes de mexer, consulte a documentação de CSS do Next.js 16 em `node_modules/next/dist/docs/`. Ao alterar uma tela, mova as regras dela de `src/app/globals.css` para um arquivo ao lado da tela, no mesmo PR. Por exemplo, importe `Tela.module.css` com `import estilos from "./Tela.module.css"` e use `className={estilos.titulo}`. Não abra um PR só para mover todo o CSS.
 - **Escalas:** espaço 4, 8, 12, 16, 24, 32, 40, 48 e 64 (`var(--espaco-N)` e as classes do Tailwind); texto pelos tokens `text-micro` a `text-display`.
 - **Regras de UX** (decidido em 17/12/2026): toda mudança de interface, nova ou de ajuste, segue as dez regras de `docs/principios-de-design.md`, "Regras de UX", e o PR responde ao checklist delas. Em resumo: sem clique a mais, resposta na hora em todos os lugares que mostram o dado, um lugar só marcado na navegação, uma grade só com título em toda seção, o esqueleto padrão em toda espera, ícone do tamanho do texto ao lado, datas honestas e corrigíveis, prazo em calendário, estado escolhido na hora da ação e conta que a pessoa edita e apaga. Uma tela existente que for mexida e ainda não seguir uma regra é corrigida no mesmo PR, se for pequeno; se não, vira um item no documento.
 - **Alvos de toque:** pelo menos 44 px.
@@ -147,7 +151,7 @@ Cada sprint tem um arquivo em `docs/sprints/` (decidido em 15/12/2026, na retros
 - Mudanças de configuração (Vercel, Supabase, GitHub, CI) precisam do OK explícito do Renato.
 - Downloads precisam de permissão explícita.
 
-## Onde paramos (atualize ao fechar cada história)
+## Onde paramos (atualize só no PR que fecha a sprint)
 
 - **Sprints 0 a 2:** concluídas.
 - **Sprint 3, concluída** (`docs/sprints/sprint-3.md`):
@@ -199,8 +203,9 @@ Cada sprint tem um arquivo em `docs/sprints/` (decidido em 15/12/2026, na retros
   - **O "Assisti de novo" (etapa 5, primeira parte):** na produção desde 16/12/2026 (#176 e #182). `ver_de_novo` registra a sessão de hoje, no máximo uma por dia de cada obra, e devolve o resultado da ação, como `mudar_item`.
   - **As temporadas (etapa 5, segunda parte):** prontas em 17/12/2026. O progresso grava por `mudar_item`, e terminar uma temporada pode descobrir. `temporadas_terminadas` guarda só a primeira vez de cada uma. O último episódio e a conclusão são duas gravações, que `juntarAsMudancas` soma numa cena só.
   - **A seguir:** os anos, as contagens, as sequências, os dias e os pares (etapa 5), o resto do catálogo, em privado, e o que a pessoa já tinha visto (etapa 7).
-- **O livro com o título em português na busca** (decidido em 16/12/2026): a edição em português da Open Library dá o título, e o original aparece na prévia e na ficha. O Google Books (#121) fica para depois das conquistas. As decisões em `docs/backlog/QL-02.md`.
-- **Depois do MVP:** as ideias das issues #54 a #67, a #112 (escolher a edição de um livro) e a #121 (o Google Books).
+- **O livro com o título em português na busca** (decidido em 16/12/2026): a edição em português da Open Library dá o título, e o original aparece na prévia e na ficha. Em 18/12/2026, a busca ganhou o Google Books como segunda fonte (#121). O ISBN liga a edição à obra quando há uma única correspondência. Um volume sem vínculo usa `gb-…`, sem nota pública nem total automático de páginas. As decisões em `docs/backlog/QL-02.md`.
+- **E-mails da conta (QL-01 e QL-12, 19/12/2026):** os três modelos e o [roteiro do SMTP](docs/emails-da-conta.md) estão preparados. O Renato configura e testa primeiro no staging e depois na produção. O merge não altera o painel do Supabase.
+- **Depois do MVP:** as ideias das issues #54 a #67 e a #112 (escolher a edição de um livro).
 - **Ajustes de 17/12/2026, achados pelo Renato no iPhone:** "Entrar" e "Criar conta" não mudam mais de altura, e no celular o formulário vem antes da apresentação (`docs/backlog/QL-01.md`). Um título que recebe o foco por código não leva contorno no toque, porque o Safari o trata como foco do teclado.
 - **Os ajustes do documento de UX** (17/12/2026), dez itens de uma revisão especialista:
   - **Feitos num PR só:** o coração maior na ficha, as opções de status à vista e com resposta na hora (`docs/backlog/QL-04.md`), o Início numa grade só (`docs/backlog/QL-08.md`), o carregamento padrão em todas as telas e a navegação com um lugar só marcado.

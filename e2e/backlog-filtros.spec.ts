@@ -37,7 +37,7 @@ async function escolherAno(page: Page, ano: string) {
 
 const cards = (page: Page) => page.getByRole("list", { name: "Seu backlog" }).getByRole("listitem");
 
-test("backlog: os filtros de mídia, status, favoritos e ano se combinam e voltam da página do item", async ({ page }) => {
+test("backlog: os filtros de mídia, status, favoritos e ano se combinam e voltam da página do item", { tag: "@celular" }, async ({ page }) => {
   // A jornada é longa: cria a conta, adiciona dois itens esperando o servidor e passa por sete
   // etapas. Com o servidor dividido entre os workers, passava dos 30 s; slow dá 90 s, sem repetir.
   test.slow();
@@ -101,7 +101,7 @@ test("backlog: os filtros de mídia, status, favoritos e ano se combinam e volta
   });
 });
 
-test("backlog: a folha Mostrar do celular abre, fecha com Esc e devolve o foco", async ({ page }) => {
+test("backlog: a folha Mostrar do celular abre, fecha com Esc e devolve o foco", { tag: "@celular" }, async ({ page }) => {
   test.skip(!noCelular(), "A folha é do celular; no computador, o status fica em abas.");
   await contaComDunaEHades(page);
   await page.goto("/backlog");
