@@ -69,7 +69,7 @@ test("backlog: os filtros de mídia, status, favoritos e ano se combinam e volta
     await esperarATelaParar(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     const axe = await new AxeBuilder({ page }).withTags(REGRAS).analyze();
-    expect(axe.violations.map((violacao) => violacao.id)).toEqual([]);
+    expect(axe.violations.map(({ id, nodes }) => ({ id, alvos: nodes.map((no) => no.target) }))).toEqual([]);
   });
 
   await test.step("a volta da página do item encontra os filtros ligados", async () => {

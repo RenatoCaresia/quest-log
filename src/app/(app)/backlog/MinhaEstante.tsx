@@ -93,9 +93,13 @@ export function MinhaEstante({ itens, consulta, aoAbrirAFicha }: Props) {
           <h2>Minha estante</h2>
         )}
         <div role="group" aria-label="Zoom da estante" className={estilos.zoom}>
-          <button type="button" aria-label="Diminuir zoom" disabled={zoom === 0} onClick={() => mudarZoom(-1)}>−</button>
+          <button type="button" aria-label="Diminuir zoom" disabled={zoom === 0} onClick={() => mudarZoom(-1)}>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M2 9h14" stroke="currentColor" strokeWidth="2" /></svg>
+          </button>
           <span aria-live="polite">{zoom === 0 ? "Mapa" : zoom + "×"}</span>
-          <button type="button" aria-label="Aumentar zoom" disabled={zoom === maximo} onClick={() => mudarZoom(1)}>+</button>
+          <button type="button" aria-label="Aumentar zoom" disabled={zoom === maximo} onClick={() => mudarZoom(1)}>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M2 9h14M9 2v14" stroke="currentColor" strokeWidth="2" /></svg>
+          </button>
         </div>
       </div>
       {atual && fileiras.length > 1 && (

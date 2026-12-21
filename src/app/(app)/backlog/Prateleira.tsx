@@ -34,6 +34,7 @@ function medir(midia: Midia, i: number) {
 
 export function Prateleira({ largura, base, midia, nome, obras, oculta, zoom, selecionada, aoEscolher }: Props) {
   const faixa = useRef<HTMLButtonElement>(null);
+  const [sobre, apontar] = useState<number | null>(null);
   const [inicio, deslocar] = useState(0);
   const arrasto = useRef<{ x: number; base: number; moveu: boolean; id: number } | null>(null);
   const perto = zoom > 1;
@@ -109,42 +110,57 @@ export function Prateleira({ largura, base, midia, nome, obras, oculta, zoom, se
           </div>
         )}
       </div>
-      <button type="button" ref={faixa} data-fileira={midia} className={estilos.faixa}
-        style={{ height: Math.max(54, escala * 1.05 + 18) }}
-        aria-label={(perto ? "Selecionar em " : "Ampliar ") + nome}
-        onPointerDown={(e) => {
-          if (!e.isPrimary || e.button !== 0) return;
-          arrasto.current = { x: e.clientX, base: posicao, moveu: false, id: e.pointerId };
-          e.currentTarget.setPointerCapture(e.pointerId);
-        }}
-        onPointerMove={(e) => {
-          const gesto = arrasto.current;
-          if (!gesto || gesto.id !== e.pointerId || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
-          const delta = gesto.x - e.clientX;
-          if (!gesto.moveu && Math.abs(delta) < 6) return;
-          gesto.moveu = true;
-          if (!mapa) ir(gesto.base + delta / (perto ? escala * total / obras.length : 1));
-        }}
-        onPointerCancel={() => { arrasto.current = null; }}
-        onClick={(e) => {
-          if (e.detail && arrasto.current?.moveu) return;
-          const x = e.clientX - e.currentTarget.getBoundingClientRect().left;
-          const indice = e.detail ? indiceEm(x) : perto ? selecionada : primeiro;
-          aoEscolher(indice);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowRight") ir(posicao + passo);
-          else if (e.key === "ArrowLeft") ir(posicao - passo);
-          else if (e.key === "Home") ir(0);
-          else if (e.key === "End") ir(maximo);
-          else return;
-          e.preventDefault();
-        }}>
-        {visiveis.map(({ obra, x, largura, altura, i }) => (
-          <Lombada key={obra.id} obra={obra} x={8 + x * escala - esquerda}
-            largura={largura * escala} altura={altura * escala} selecionada={perto && i === selecionada} mapa={mapa} />
-        ))}
-      </button>
+      {/* As palavras das lombadas fazem parte da arte. O botão cobre a fileira
+          como no card da lista, com um único nome para os comandos de voz. */}
+      <div className={estilos.recorte} style={{ height: Math.max(54, escala * 1.05 + 18) }}>
+        <div aria-hidden="true" data-lombadas={midia}>
+          {visiveis.map(({ obra, x, largura, altura, i }) => (
+            <Lombada key={obra.id} obra={obra} x={8 + x * escala - esquerda}
+              largura={largura * escala} altura={altura * escala} selecionada={perto && i === selecionada}
+              apontada={sobre === i} mapa={mapa} />
+          ))}
+        </div>
+        <button type="button" ref={faixa} data-fileira={midia} className={estilos.faixa}
+          title={sobre === null ? undefined : obras[sobre]?.titulo}
+          aria-label={(perto ? "Selecionar em " : "Ampliar ") + nome}
+          onPointerDown={(e) => {
+            if (!e.isPrimary || e.button !== 0) return;
+            apontar(null);
+            arrasto.current = { x: e.clientX, base: posicao, moveu: false, id: e.pointerId };
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }}
+          onPointerLeave={() => apontar(null)}
+          onPointerMove={(e) => {
+            const gesto = arrasto.current;
+            if (!gesto || gesto.id !== e.pointerId || !e.currentTarget.hasPointerCapture(e.pointerId)) {
+              if (e.pointerType === "mouse") {
+                const x = e.clientX - e.currentTarget.getBoundingClientRect().left;
+                apontar(x >= 8 && x < total * escala - esquerda + 8 ? indiceEm(x) : null);
+              }
+              return;
+            }
+            const delta = gesto.x - e.clientX;
+            if (!gesto.moveu && Math.abs(delta) < 6) return;
+            gesto.moveu = true;
+            if (!mapa) ir(gesto.base + delta / (perto ? escala * total / obras.length : 1));
+          }}
+          onPointerCancel={() => { arrasto.current = null; }}
+          onClick={(e) => {
+            if (e.detail && arrasto.current?.moveu) return;
+            const x = e.clientX - e.currentTarget.getBoundingClientRect().left;
+            const indice = e.detail ? indiceEm(x) : perto ? selecionada : primeiro;
+            aoEscolher(indice);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight") ir(posicao + passo);
+            else if (e.key === "ArrowLeft") ir(posicao - passo);
+            else if (e.key === "Home") ir(0);
+            else if (e.key === "End") ir(maximo);
+            else return;
+            e.preventDefault();
+          }}
+        />
+      </div>
       <div className={estilos.base}>
         {!mapa && maximo > 0 && (
           <input type="range" min={0} max={maximo} step={1} value={posicao}

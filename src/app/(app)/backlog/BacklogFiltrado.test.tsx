@@ -407,12 +407,15 @@ describe("BacklogFiltrado", () => {
     const filmes = Array.from({ length: 2000 }, (_, i) => item("f-" + i, "Filme " + i, { midia: "filme", status: "concluido" }));
     abrirEm("/backlog?status=concluido", [...filmes, DUNA]);
     const filmesNaTela = screen.getByRole("button", { name: "Ampliar Filmes" });
-    expect(filmesNaTela.children.length).toBeLessThan(100);
+    const arte = screen.getByRole("region", { name: "Filmes" }).querySelector('[data-lombadas="filme"]')!;
+    expect(filmesNaTela).toBeEmptyDOMElement();
+    expect(arte.children.length).toBeGreaterThan(0);
+    expect(arte.children.length).toBeLessThan(100);
 
     // Act
     fireEvent.click(screen.getByRole("button", { name: "Diminuir zoom" }));
     expect(screen.getByText("Mapa")).toBeVisible();
-    expect(filmesNaTela.children.length).toBeLessThanOrEqual(360);
+    expect(arte.children.length).toBeLessThanOrEqual(360);
     fireEvent.click(filmesNaTela);
     fireEvent.keyDown(screen.getByRole("button", { name: "Selecionar em Filmes" }), { key: "End" });
 

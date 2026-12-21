@@ -12,11 +12,12 @@ type Props = {
   largura: number;
   altura: number;
   selecionada: boolean;
+  apontada: boolean;
   mapa: boolean;
 };
 
 /** O miolo é vetorial para conservar o título nítido ao ampliar. */
-export function Lombada({ obra, x, largura, altura, selecionada, mapa }: Props) {
+export function Lombada({ obra, x, largura, altura, selecionada, apontada, mapa }: Props) {
   const codigo = Array.from(obra.id).reduce((n, letra) => (n * 31 + letra.charCodeAt(0)) >>> 0, 0);
   const indice = codigo % TINTAS.length;
   const livro = obra.midia === "livro";
@@ -31,7 +32,7 @@ export function Lombada({ obra, x, largura, altura, selecionada, mapa }: Props) 
   const titulo = codigo % 3 === 0 && !livro ? obra.titulo.toUpperCase() : obra.titulo;
   const simples = largura < 4;
   return (
-    <span aria-hidden="true" title={obra.titulo} data-midia={obra.midia}
+    <span data-apontada={apontada || undefined} data-midia={obra.midia}
       data-selecionada={selecionada || undefined} data-simples={simples || undefined}
       className={estilos.lombada}
       style={{ left: x, width: Math.max(1, largura), height: Math.max(26, altura),
