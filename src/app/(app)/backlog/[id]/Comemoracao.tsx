@@ -164,7 +164,8 @@ function TelinhasDaAcao({ ref, plano, xp, deQue, jaChegaram, cena, pronta }: Pro
         const vez = cena.palco - jaChegaram;
         return (
           <TelinhaDoPremio
-            key={`${premio.rotulo} ${premio.titulo}`}
+            // A lista não muda, e duas quests podem ter o mesmo título.
+            key={i}
             ref={(telinha) => {
               if (telinha) premios.current[i] = telinha;
             }}
@@ -250,7 +251,7 @@ function Premios({ premios, chegaram }: { premios: PremioDaComemoracao[]; chegar
     <>
       <ul aria-hidden="true" className="comemoracao-premios">
         {premios.map(({ rotulo, titulo, xp }, i) => (
-          <li key={`${rotulo} ${titulo}`} className="comemoracao-premio" data-por-vir={i >= chegaram || undefined}>
+          <li key={i} className="comemoracao-premio" data-por-vir={i >= chegaram || undefined}>
             <span className="comemoracao-premio-desenho">
               <Icone nome="quests" tamanho={44} />
               <span className="comemoracao-anel" />
