@@ -21,12 +21,28 @@ describe("filtrosDoEndereco", () => {
     ["ano=26", "um ano sem quatro dígitos"],
     ["ano=2026a", "um ano com letra"],
     ["", "nada"],
-  ])("filtrosDoEndereco_Com %s_FicaSemFiltro (%s)", (consulta) => {
+  ])("filtrosDoEndereco_Com %s_AbreNaLista (%s)", (consulta) => {
     // Act
     const filtros = filtrosDoEndereco(new URLSearchParams(consulta));
 
     // Assert
-    expect(filtros).toEqual(SEM_FILTROS);
+    expect(filtros).toEqual({ ...SEM_FILTROS, status: "quero" });
+  });
+
+  it.each([
+    ["ano=2025", "concluido", 2025],
+    ["status=pausado&ano=2025", "pausado", null],
+    ["status=quero&ano=2026", "quero", null],
+    ["status=concluido", "concluido", null],
+  ] as const)("filtrosDoEndereco_Com_%s_AbreEm_%s_ComAno_%s", (consulta, status, ano) => {
+    // Arrange
+    const parametros = new URLSearchParams(consulta);
+
+    // Act
+    const filtros = filtrosDoEndereco(parametros);
+
+    // Assert
+    expect(filtros).toEqual({ ...SEM_FILTROS, status, ano });
   });
 });
 
@@ -49,12 +65,13 @@ describe("consultaDosFiltros", () => {
 
   it("consultaDosFiltros_IdaEVolta_DevolveOsMesmosFiltros", () => {
     // Arrange
-    const filtros = { midia: "jogo" as const, status: null, soFavoritos: true, ano: null };
+    const filtros = { midia: "jogo" as const, status: "quero" as const, soFavoritos: true, ano: null };
 
     // Act
     const devolta = filtrosDoEndereco(new URLSearchParams(consultaDosFiltros(filtros)));
 
     // Assert
     expect(devolta).toEqual(filtros);
+    expect(consultaDosFiltros(filtros)).toBe("?midia=jogo&favoritos=1");
   });
 });
