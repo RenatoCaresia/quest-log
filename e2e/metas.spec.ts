@@ -85,14 +85,26 @@ test("completar uma meta dá a recompensa, no aviso e na tela, e desmarcar avisa
     await semViolacoes(page);
   });
 
-  await test.step("concluir Matrix completa a meta, e o aviso mostra a meta", async () => {
+  await test.step("concluir Matrix completa a meta, e a tela do ano comemora", async () => {
     await page.goto(`/backlog/${MATRIX.id}`);
     await esperarGravar(page, () => mudarStatusPara(page, "Assistindo"));
     await esperarGravar(page, () => concluirPelaFicha(page, "Marcar como assistido"));
-    await expect(page.getByRole("heading", { name: "Filme concluído" })).toHaveAccessibleDescription(
-      "+500 XP, Meta completada: Assistir 1 filme, +250 XP",
-    );
+    const telinha = page.getByRole("dialog", { name: "Meta anual completada Assistir 1 filme" });
+    await expect(telinha).toHaveAccessibleDescription("+500 XP, Meta completada: Assistir 1 filme, +250 XP");
+    await esperarOEfeitoDaFita(page);
+    await expect(telinha).toContainText(String(ANO));
+    await expect(telinha).toContainText("500 do filme e 250 da meta. +750 XP no total");
+    await expect(telinha.getByRole("button", { name: "Continuar" })).toBeInViewport({ ratio: 1 });
     await semViolacoes(page);
+  });
+
+  await test.step("em dezembro, o convite abre a janela da meta do ano seguinte", async () => {
+    const convite = page.getByRole("link", { name: `Criar a meta de ${ANO + 1}` });
+    await expect(convite).toHaveCount(EM_DEZEMBRO ? 1 : 0);
+    if (!EM_DEZEMBRO) return;
+    await convite.click();
+    await expect(page.getByRole("dialog", { name: `Meta de filmes de ${ANO + 1}` })).toBeVisible();
+    await page.goBack();
   });
 
   await test.step("desmarcar Matrix avisa que a meta também seria desfeita", async () => {
