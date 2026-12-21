@@ -7,6 +7,7 @@ import type { ItemDoBacklog } from "@/lib/backlog/lista";
 import type { Midia } from "@/lib/busca/resultado";
 import { liberarOSom } from "@/lib/som/som";
 import { useXpDaFicha } from "./AvisoDeXp";
+import { useRegistrarSessao } from "./CadernoDaObra";
 import { Comemoracao } from "./Comemoracao";
 
 const DE_NOVO: Record<Midia, { botao: string; titulo: string }> = {
@@ -40,6 +41,7 @@ export function VerDeNovo({ item, rever = verDeNovoOItem, desfazer = desfazerVer
   const [erro, setErro] = useState("");
   const [gravando, iniciar] = useTransition();
   const { deNovo, mostrarDeNovo } = useXpDaFicha();
+  const registrarSessao = useRegistrarSessao();
   const botao = useRef<HTMLButtonElement>(null);
   const conclusao = useMemo(() => ({ xp: deNovo, nota: null }), [deNovo]);
 
@@ -56,6 +58,7 @@ export function VerDeNovo({ item, rever = verDeNovoOItem, desfazer = desfazerVer
           setErro(falha ?? NAO_REGISTROU.erro);
           return false;
         }
+        if (sessao.nova) registrarSessao(sessao.dia);
         const descobriu = sessao.xp.depois > sessao.xp.antes;
         if (descobriu) mostrarDeNovo(sessao.xp);
         if (descobriu) setRegistro(null);
@@ -77,6 +80,7 @@ export function VerDeNovo({ item, rever = verDeNovoOItem, desfazer = desfazerVer
           setErro(falha);
           return false;
         }
+        registrarSessao(dia, true);
         setRegistro({ aviso: "Sessão desfeita.", dia: null });
         // O "Desfazer" sai da tela: o foco volta ao botão que registrou.
         botao.current?.focus();

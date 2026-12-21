@@ -92,10 +92,10 @@ export async function notaDoPublicoNaFonte(
   }
 }
 
-function noTmdb(caminho: string, ambiente: AmbienteDaNota, tempoLimite: number) {
+export function noTmdb<T extends NotaDoTmdb = NotaDoTmdb>(caminho: string, ambiente: AmbienteDaNota, tempoLimite: number) {
   const token = ambiente.TMDB_READ_ACCESS_TOKEN;
   if (!token) throw new Error("Falta TMDB_READ_ACCESS_TOKEN. Veja o .env.example.");
-  return pedirJson<NotaDoTmdb>(
+  return pedirJson<T>(
     `${ambiente.TMDB_API_URL ?? TMDB}/${caminho}`,
     { headers: { Authorization: `Bearer ${token}`, accept: "application/json" } },
     tempoLimite,
@@ -105,7 +105,7 @@ function noTmdb(caminho: string, ambiente: AmbienteDaNota, tempoLimite: number) 
 /** O token da Twitch guardado entre as fichas, como na busca. Outra chave pede outro token. */
 let twitch: { chave: string; token: ReturnType<typeof guardarTokenDaTwitch> } | null = null;
 
-async function noIgdb(id: string, ambiente: AmbienteDaNota, tempoLimite: number) {
+export async function noIgdb<T extends NotaDoIgdb = NotaDoIgdb>(id: string, ambiente: AmbienteDaNota, tempoLimite: number, detalhes = false) {
   const { TWITCH_CLIENT_ID: clientId, TWITCH_CLIENT_SECRET: clientSecret } = ambiente;
   if (!clientId || !clientSecret) throw new Error("Falta TWITCH_CLIENT_ID ou TWITCH_CLIENT_SECRET. Veja o .env.example.");
   // "igdb-113112" é o jogo 113112 do IGDB. O número vai dentro da consulta: só passa se for um número.
@@ -117,12 +117,15 @@ async function noIgdb(id: string, ambiente: AmbienteDaNota, tempoLimite: number)
   if (twitch?.chave !== chave) twitch = { chave, token: guardarTokenDaTwitch({ clientId, clientSecret }, tempoLimite, endereco) };
   const { token } = twitch;
   try {
-    return await pedirJson<NotaDoIgdb>(
+    const campos = detalhes
+      ? "total_rating,total_rating_count,summary,genres.name,game_modes.name,platforms.name,videos.name,videos.video_id,involved_companies.company.name,involved_companies.publisher,involved_companies.developer"
+      : "total_rating,total_rating_count";
+    return await pedirJson<T>(
       ambiente.IGDB_API_URL ?? IGDB,
       {
         method: "POST",
         headers: { "Client-ID": clientId, Authorization: `Bearer ${await token.valido()}`, accept: "application/json" },
-        body: `fields total_rating,total_rating_count; where id = ${jogo};`,
+        body: `fields ${campos}; where id = ${jogo};`,
       },
       tempoLimite,
     );

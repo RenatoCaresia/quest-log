@@ -29,7 +29,7 @@ async function notaGuardada(id: string, midia: Midia): Promise<NotaGuardada> {
 }
 
 /** Só as variáveis que a nota do público lê. */
-function ambienteDaNota(): AmbienteDaNota {
+export function ambienteDaNota(): AmbienteDaNota {
   const { TMDB_READ_ACCESS_TOKEN, TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET, OPEN_LIBRARY_CONTACT_EMAIL } = process.env;
   const { TMDB_API_URL, IGDB_API_URL, TWITCH_TOKEN_URL, OPEN_LIBRARY_URL } = process.env;
   return {
@@ -62,7 +62,7 @@ export async function NotaDoPublico({ id, midia }: { id: string; midia: Midia })
 export function LinhaDaNotaDoPublico({ nota, midia }: { nota: NotaDoPublicoNaFicha | "buscando"; midia: Midia }) {
   return (
     <p className="nota-do-publico">
-      Nota do público:{" "}
+      {typeof nota === "number" ? <span className="sr-only">Nota do público:{" "}</span> : "Nota do público: "}
       {nota === "buscando" ? (
         "buscando…"
       ) : typeof nota === "number" ? (
