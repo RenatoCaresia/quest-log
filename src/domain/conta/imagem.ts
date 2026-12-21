@@ -49,3 +49,16 @@ export function medidasDaCopia(medidas: { largura: number; altura: number }, lug
   const escala = Math.min(1, LADO_MAXIMO[lugar] / Math.max(medidas.largura, medidas.altura));
   return { largura: Math.round(medidas.largura * escala), altura: Math.round(medidas.altura * escala) };
 }
+
+/** Uma imagem guardada: o caminho no balde, dentro da pasta da conta, e o pedaço que aparece. */
+export type ImagemPropria = Enquadramento & { caminho: string };
+
+/** O caminho de uma imagem nova: a pasta da conta, o lugar e um nome que não se repete. */
+export function caminhoDaImagem(_usuarioId: string, _lugar: LugarDaImagem, _id: string): string {
+  return "";
+}
+
+/** Se o caminho é de uma imagem desta conta, para este lugar. O que vem da tela não escolhe a conta. */
+export function ehCaminhoDaConta(_caminho: string, _usuarioId: string, _lugar: LugarDaImagem): boolean {
+  return true;
+}

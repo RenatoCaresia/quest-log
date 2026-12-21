@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { conferirArquivo, medidasDaCopia, moverImagem, mudarZoom } from "./imagem";
+import { caminhoDaImagem, conferirArquivo, ehCaminhoDaConta, medidasDaCopia, moverImagem, mudarZoom } from "./imagem";
 
 // Regras em docs/features/ql-13-perfil.feature, fatia 3: "posso usar uma imagem minha no avatar e no fundo".
 
@@ -82,5 +82,43 @@ describe("medidasDaCopia", () => {
 
     // Assert
     expect(copia).toEqual({ largura: larguraEsperada, altura: alturaEsperada });
+  });
+});
+
+const ANA = "0b6a1f0e-1c2d-4e5f-8a9b-0c1d2e3f4a5b";
+const BRUNO = "9f8e7d6c-5b4a-4321-9fed-cba987654321";
+const NOME = "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f";
+
+describe("caminhoDaImagem", () => {
+  it.each([
+    ["o avatar", "avatar", `${ANA}/avatar-${NOME}.jpg`],
+    ["o fundo", "fundo", `${ANA}/fundo-${NOME}.jpg`],
+  ] as const)("caminhoDaImagem_%s_NaPastaDaConta", (_caso, lugar, esperado) => {
+    // Act
+    const caminho = caminhoDaImagem(ANA, lugar, NOME);
+
+    // Assert
+    expect(caminho).toBe(esperado);
+  });
+});
+
+describe("ehCaminhoDaConta", () => {
+  it.each([
+    ["o avatar da Ana", `${ANA}/avatar-${NOME}.jpg`, "avatar", true],
+    ["o fundo da Ana no lugar do avatar", `${ANA}/fundo-${NOME}.jpg`, "avatar", false],
+    ["o avatar do Bruno", `${BRUNO}/avatar-${NOME}.jpg`, "avatar", false],
+    ["fora da pasta", `avatar-${NOME}.jpg`, "avatar", false],
+    ["numa pasta dentro da da Ana", `${ANA}/outra/avatar-${NOME}.jpg`, "avatar", false],
+    ["subindo de pasta", `${ANA}/../${BRUNO}/avatar-${NOME}.jpg`, "avatar", false],
+    ["com outro formato", `${ANA}/avatar-${NOME}.png`, "avatar", false],
+    ["com um nome qualquer", `${ANA}/avatar-gato.jpg`, "avatar", false],
+    ["com algo depois do nome", `${ANA}/avatar-${NOME}.jpg?x=1`, "avatar", false],
+    ["vazio", "", "avatar", false],
+  ] as const)("ehCaminhoDaConta_%s", (_caso, caminho, lugar, esperado) => {
+    // Act
+    const daConta = ehCaminhoDaConta(caminho, ANA, lugar);
+
+    // Assert
+    expect(daConta).toBe(esperado);
   });
 });
