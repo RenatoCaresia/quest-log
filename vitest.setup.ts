@@ -26,3 +26,10 @@ if (typeof HTMLDialogElement !== "undefined" && !HTMLDialogElement.prototype.sho
 if (typeof Element !== "undefined" && !Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = function () {};
 }
+
+// A janela do jsdom tem sempre 1024 px, e desde a versão 31.3 ele responde ao matchMedia por ela, como
+// um computador. Os testes começam num celular, sem pedir menos movimento; o do computador troca
+// a resposta (ResultadosNoComputador.test.tsx).
+if (typeof window !== "undefined") {
+  window.matchMedia = (consulta) => Object.assign(new EventTarget(), { matches: false, media: consulta }) as unknown as MediaQueryList;
+}

@@ -68,9 +68,9 @@ it.each<[string, () => Promise<RespostaDaExclusao>, string]>([
   await usuario.type(screen.getByLabelText("Escreva EXCLUIR para confirmar"), "EXCLUIR");
   await usuario.click(screen.getByRole("button", { name: "Excluir para sempre" }));
 
-  // Assert
+  // Assert: o aviso aparece um instante antes de o botão voltar de "Excluindo…"
   expect(screen.getByRole("alert")).toHaveTextContent(aviso);
-  expect(screen.getByRole("button", { name: "Excluir para sempre" })).toBeEnabled();
+  expect(await screen.findByRole("button", { name: "Excluir para sempre" })).toBeEnabled();
   expect(sair).not.toHaveBeenCalled();
 });
 
