@@ -84,3 +84,7 @@ Completar uma quest ou uma meta anual ganha uma cena própria, com as capas e a 
 ## Fichas das obras (21/12/2026)
 
 A [QL-04](../backlog/QL-04.md) ganha detalhes por mídia, diário e histórico local. A mudança fica restrita às fichas e preserva a evolução do perfil em paralelo.
+
+## O perfil completo, em paralelo à sprint (21/12/2026)
+
+O Renato aprovou a proposta visual do Perfil. A [QL-13](../backlog/QL-13.md) tem as decisões e as cinco partes, e a primeira é a do cartão e dos favoritos. A etapa 5 das conquistas continua em pausa, a pedido do Renato.
