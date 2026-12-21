@@ -8,5 +8,5 @@ export type ObraParaFavorito = { status: StatusDoItem; coracao: boolean };
 
 /** As obras com o coração, em qualquer status, e as concluídas. */
 export function podeSerFavorita(obra: ObraParaFavorito): boolean {
-  return false;
+  return obra.coracao || obra.status === "concluido";
 }
