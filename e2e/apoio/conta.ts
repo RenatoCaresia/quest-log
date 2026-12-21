@@ -73,6 +73,9 @@ export async function criarContaConfirmada(
   await page.goto(await linkDoEmail(email));
   await expect(page).toHaveURL(/\/primeiro-acesso$/);
   if (primeiroAcesso === "pular") {
+    // Com o servidor recém-ligado, a página leva segundos para responder, e um clique antes disso só chega
+    // depois: o teste desistia esperando o Início.
+    await esperarResponder(page, ".contador-do-primeiro-acesso");
     await page.getByRole("button", { name: "Agora não" }).click();
     await expect(page).toHaveURL(/\/inicio$/);
     // O "Agora não" abre o Início num carregamento completo.
