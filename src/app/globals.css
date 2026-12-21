@@ -996,6 +996,12 @@ body {
       box-shadow 0.15s;
   }
 
+  /* Na barra do computador, o campo começa menor e cresce no que sobra: com 280 px, o chip de um XP de
+     cinco algarismos já não cabia na linha numa tela de 1280 px (QL-13). */
+  header .campo-de-busca {
+    flex-basis: 200px;
+  }
+
   .campo-de-busca-largo {
     flex: none;
     max-width: none;
