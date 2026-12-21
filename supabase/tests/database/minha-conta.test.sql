@@ -5,7 +5,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(37);
+select plan(38);
 
 select has_function('public', 'excluir_minha_conta', array[]::text[], 'excluir a conta é uma função do banco');
 select function_privs_are('public', 'excluir_minha_conta', array[]::text[], 'authenticated', array['EXECUTE'], 'quem entrou chama');
@@ -52,6 +52,8 @@ begin
   insert into public.metas_anuais (usuario_id, midia, ano, quantidade, comeca_em, termina_em) values (dono, 'livro', 2027, 24, '2027-01-01 03:00Z', '2028-01-01 03:00Z');
   insert into public.temporadas_terminadas (usuario_id, id_na_fonte, temporada, em, dia, fuso) values (dono, 'tmdb-serie-990000001', 1, '2026-05-10 15:00Z', '2026-05-10', 'America/Recife');
   insert into public.conquistas (usuario_id, conquista, desbloqueada_em) values (dono, 'primeiro-passo', '2026-05-10 15:00Z');
+  insert into public.favoritos_do_perfil (usuario_id, item_id, lugar)
+    select dono, id, 1 from public.itens_do_backlog where usuario_id = dono and midia = 'filme';
 end;
 $$;
 select pg_temp.encher(pg_temp.ana(), 'Ana');
@@ -90,7 +92,7 @@ select pg_temp.entrar_como('ana@teste.quest');
 create temporary table copia on commit drop as select public.meus_dados() as dados;
 reset role;
 
-select is((select count(*)::int from jsonb_object_keys((select dados from copia))), 10, 'a cópia tem uma parte para cada tabela');
+select is((select count(*)::int from jsonb_object_keys((select dados from copia))), 11, 'a cópia tem uma parte para cada tabela');
 select is((select dados #>> '{conta,fuso}' from copia), 'America/Recife', 'com o fuso da conta');
 select is((select jsonb_array_length(dados -> 'titulos') from copia), 2, 'os dois títulos da Ana');
 select results_eq(
@@ -107,6 +109,7 @@ select is((select dados #>> '{temporadas_terminadas,0,dia}' from copia), '2026-0
 select is((select jsonb_array_length(dados -> 'progresso') from copia), 1, 'o progresso registrado');
 select is((select dados #>> '{conquistas_antigas,0,conquista}' from copia), 'primeiro-passo', 'as conquistas antigas');
 select is((select dados #>> '{conquistas,0,nome}' from copia), 'Luz Acesa', 'e a conquista que a Ana descobriu');
+select is((select dados #>> '{favoritos,0,titulo}' from copia), 'Farol de Ana', 'os favoritos do Perfil');
 
 select unalike((select dados::text from copia), '%Maré Cheia%', 'a que ela não descobriu não aparece');
 select unalike((select dados::text from copia), '%teste-%', 'nem o código do catálogo');
