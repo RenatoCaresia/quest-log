@@ -25,8 +25,13 @@ test("fichas: diário local, histórico, edição e exclusão sem campanha no jo
   await abrir(page, filme, "Assistindo");
   await botao("Editar").click();
   await page.getByLabel("Onde assisti").selectOption({ label: "Cinema" });
-  await botao("Salvar alterações").click();
-  await expect(page.getByText("Cinema", { exact: true })).toBeVisible();
+  // A opção do select também contém "Cinema" até o evento close desmontar a janela.
+  const fechar = async (nome: string) => {
+    await botao(nome).click();
+    await expect(page.locator("dialog.janela-de-criar")).toHaveCount(0);
+  };
+  await fechar("Salvar alterações");
+  await expect(page.getByRole("article").getByRole("strong").filter({ hasText: /^Cinema$/ })).toBeVisible();
   await registrarTela(page, info, "filme");
 
   await abrir(page, jogo, "Jogando");
@@ -36,7 +41,7 @@ test("fichas: diário local, histórico, edição e exclusão sem campanha no jo
   await botao("Novo registro").click();
   await expect(page.getByLabel("Contexto (opcional)")).toHaveValue("");
   await page.getByLabel("O que quer guardar?").fill("Uma lembrança de Hades");
-  await botao("Guardar registro").click();
+  await fechar("Guardar registro");
   await page.reload();
   await expect(ficha.getByText("Uma lembrança de Hades")).toBeVisible();
   await registrarTela(page, info, "jogo");
@@ -48,13 +53,13 @@ test("fichas: diário local, histórico, edição e exclusão sem campanha no jo
   await page.goto("/backlog/" + jogo.id);
   await botao("Editar").click();
   await page.getByLabel("O que quer guardar?").fill("Outra lembrança");
-  await botao("Guardar registro").click();
+  await fechar("Guardar registro");
   await expect(ficha.getByText("Outra lembrança")).toBeVisible();
   await botao("Excluir").click();
-  await botao("Cancelar").click();
+  await fechar("Cancelar");
   await expect(ficha.getByText("Outra lembrança")).toBeVisible();
   await botao("Excluir").click();
-  await botao("Excluir registro").click();
+  await fechar("Excluir registro");
   await expect(ficha.getByText("Outra lembrança")).toHaveCount(0);
 });
 
