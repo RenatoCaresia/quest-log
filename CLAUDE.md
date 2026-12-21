@@ -2,7 +2,7 @@
 
 # Quest Log: como trabalhamos
 
-O Quest Log é um backlog gamificado de filmes, séries, jogos e livros: o projeto de portfólio do Renato Caresia, pela Astralyze, a empresa dele. Escreva tudo em português do Brasil: conversa, código, testes, commits e docs. O Renato prefere que o Claude execute, e não que explique como fazer.
+O Quest Log é um backlog gamificado de filmes, séries, jogos e livros: o projeto de portfólio do Renato Caresia, com a assinatura Astralyze, o nome que ele dá aos projetos dele. Ela ainda não é uma empresa: nenhum texto do app a apresenta assim (21/12/2026). Escreva tudo em português do Brasil: conversa, código, testes, commits e docs. O Renato prefere que o Claude execute, e não que explique como fazer.
 
 Este arquivo resume os acordos de trabalho feitos com o Renato desde a Sprint 0. Acordos novos sobre o processo entram aqui no mesmo PR.
 
