@@ -219,9 +219,9 @@ function Sobre({ rascunho, erros, aoEscrever }: { rascunho: Rascunho; erros: Err
             {...ligar}
             className="campo-input"
             autoComplete="name"
-            maxLength={TAMANHO_MAXIMO_DO_NOME}
             value={rascunho.nome}
-            onChange={(evento) => aoEscrever("nome", evento.target.value)}
+            // O campo para em 40 caracteres, contados como o banco conta: o maxLength contaria um emoji como dois.
+            onChange={(evento) => aoEscrever("nome", [...evento.target.value].slice(0, TAMANHO_MAXIMO_DO_NOME).join(""))}
           />
         )}
       </Linha>
