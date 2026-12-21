@@ -6,6 +6,7 @@ import { problemaDaNovaQuest, PRAZO_DA_QUEST, QUANTIDADE_DA_QUEST, QUESTS_ATIVAS
 import type { Midia } from "@/lib/busca/resultado";
 import { criarSideQuest } from "@/lib/quests/acoes";
 import {
+  ANCORA_DA_NOVA_QUEST,
   ERRO_DE_CRIAR,
   explicacaoDaRecompensa,
   fimDaNovaQuest,
@@ -15,6 +16,7 @@ import {
   tituloDaQuest,
 } from "@/lib/quests/tela";
 import { PRAZO_INICIAL } from "@/lib/quests/calendario";
+import { useAbrirPeloEndereco } from "./abrir-pelo-endereco";
 import { Calendario, type Navegacao } from "./Calendario";
 import { Janela } from "./Janela";
 
@@ -43,6 +45,8 @@ export function NovaQuest({ ativas, fuso, agora, criar = criarSideQuest }: Props
   const [aberta, setAberta] = useState(false);
   const [criada, setCriada] = useState("");
   const janela = useRef<HTMLDialogElement>(null);
+  const botao = useRef<HTMLButtonElement>(null);
+  useAbrirPeloEndereco(ANCORA_DA_NOVA_QUEST, botao);
 
   function aoCriar(titulo: string) {
     setCriada(`Quest criada: ${titulo}.`);
@@ -57,6 +61,7 @@ export function NovaQuest({ ativas, fuso, agora, criar = criarSideQuest }: Props
         <p className="m-0 text-item text-texto-2">{MENSAGEM_DO_PROBLEMA.limite}</p>
       ) : (
         <button
+          ref={botao}
           type="button"
           className="botao botao-principal"
           onClick={() => {
