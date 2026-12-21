@@ -154,7 +154,9 @@ Aprovadas pelo Renato em 2026-12-16 ([cenários](features/ql-06-conquistas.featu
 
 ## Decisões pendentes
 
-Nenhuma no momento. Toda regra nova que aparecer sem valor definido entra aqui e é decidida antes do TDD da funcionalidade.
+Toda regra nova que aparecer sem valor definido entra aqui e é decidida antes do TDD da funcionalidade.
+
+- **Os itens que se desbloqueiam no Perfil** ([QL-13](backlog/QL-13.md)): quais avatares, fundos, molduras e títulos existem, e o que cada um pede (um nível, uma meta ou uma conquista). Os da proposta visual de 2026-12-21 são só exemplos. Um item que vem de uma conquista secreta não pode aparecer antes da descoberta.
 
 Histórico: as decisões de 2026-11-27 (nível máximo e XP negativo) e de 2026-12-01 (transições de status, Maratonista, fuso dos prazos, estorno de quest, troca de nota, concluir de novo, metas no meio do ano, quests de qualquer mídia) e de 2026-12-07 (XP retroativo e tirar do backlog) estão registradas nas seções acima.
 

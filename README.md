@@ -30,6 +30,7 @@ Quem consome muita mídia tem listas espalhadas: a watchlist do streaming, a lis
 | QL-10 | Registrar a página do livro e o episódio da série |
 | QL-11 | Ver o que está em alta na busca |
 | QL-12 | Corrigir, baixar e apagar os dados da minha conta |
+| QL-13 | Ver o meu perfil completo, com o cartão, os favoritos e a trajetória |
 
 ## Stack
 
