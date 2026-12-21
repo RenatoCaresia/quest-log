@@ -42,7 +42,7 @@ describe("os itens do cartão", () => {
     ["moldura", MOLDURAS],
   ])("%s_SaoOsMesmosQueOBancoAceita", (coluna, itens) => {
     // Arrange
-    const migration = readFileSync("supabase/migrations/20261221180000_cartao_do_perfil.sql", "utf8");
+    const migration = readFileSync("supabase/migrations/20261221230000_cartao_do_perfil.sql", "utf8");
 
     // Act
     const doBanco = new RegExp(`${coluna} in \\(([^)]*)\\)`).exec(migration)![1].split(",").map((item) => item.trim().replaceAll("'", ""));

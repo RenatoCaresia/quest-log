@@ -47,7 +47,7 @@ describe("usuarioParaGuardar", () => {
 
   it("RESERVADOS_SaoOsMesmosQueOBancoRecusa", () => {
     // Arrange
-    const migration = readFileSync("supabase/migrations/20261221180000_cartao_do_perfil.sql", "utf8");
+    const migration = readFileSync("supabase/migrations/20261221230000_cartao_do_perfil.sql", "utf8");
 
     // Act
     const doBanco = /usuario not in \(([^)]*)\)/.exec(migration)![1].split(",").map((nome) => nome.trim().replaceAll("'", ""));
