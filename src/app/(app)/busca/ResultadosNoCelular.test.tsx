@@ -43,7 +43,7 @@ async function buscar(pedir = vi.fn<PedirBusca>().mockResolvedValue(COM_O_LIVRO)
     mudar: vi.fn<AcoesDoBacklog["mudar"]>().mockResolvedValue({}),
     tirar: vi.fn<AcoesDoBacklog["tirar"]>().mockResolvedValue(true),
   };
-  // Sem matchMedia, o jsdom tem a largura do celular.
+  // A largura é a do celular (vitest.setup.ts).
   const app = () => (
     <BuscaDoApp>
       <Activity mode={navegacao.caminho === "/busca" ? "visible" : "hidden"}>
