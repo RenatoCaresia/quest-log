@@ -1,6 +1,7 @@
 import { Bloco, Esqueleto } from "@/components/Esqueleto";
 import cartao from "./perfil/Cartao.module.css";
 import conta from "./perfil/conta/Conta.module.css";
+import favoritos from "./perfil/Favoritos.module.css";
 
 // A forma de cada tela enquanto ela carrega, com as mesmas classes da tela pronta: assim nada pula
 // de lugar quando o conteúdo chega. Uma tela nova ganha o seu esqueleto aqui.
@@ -112,6 +113,27 @@ export function EsqueletoDoCartao() {
           <ComOSelo />
           <Bloco altura={12} />
         </div>
+      </div>
+    </Esqueleto>
+  );
+}
+
+/** Os favoritos do Perfil: o título e os seis lugares da prateleira. */
+export function EsqueletoDosFavoritos() {
+  return (
+    <Esqueleto className="flex flex-col gap-4">
+      <div className={favoritos.cabecalho}>
+        <Bloco largura={160} altura={14} />
+      </div>
+      <div className={favoritos.vitrine}>
+        <ul className={favoritos.capas}>
+          {vezes(6).map((lugar) => (
+            <li key={lugar} className={favoritos.lugarVazio}>
+              <span className={favoritos.tracejado} />
+              <span className={favoritos.tabua} />
+            </li>
+          ))}
+        </ul>
       </div>
     </Esqueleto>
   );

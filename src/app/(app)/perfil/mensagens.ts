@@ -18,3 +18,8 @@ export function errosDoCartao({ nome, usuario, biografia }: Problemas): ErrosDoC
     ...(biografia && { biografia: `A biografia tem no máximo ${TAMANHO_MAXIMO_DA_BIOGRAFIA} caracteres.` }),
   };
 }
+
+// Os favoritos do Perfil (QL-13, fatia 2).
+export const ERRO_DOS_FAVORITOS = "Não deu para salvar os favoritos agora. Tente de novo.";
+export const CONVITE_DOS_FAVORITOS = "Seis lugares para o que mais marcou você: filme, série, livro ou jogo.";
+export const SEM_OBRAS_PARA_FAVORITO = "Seus favoritos saem das obras que você concluiu ou marcou com o coração.";
