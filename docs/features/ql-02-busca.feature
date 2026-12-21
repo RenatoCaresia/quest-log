@@ -259,6 +259,12 @@ Funcionalidade: Buscar filmes, séries, jogos e livros num campo só
         | encontra o livro         | demora mais de 5 segundos  |
         | está fora do ar          | encontra o livro           |
 
+    Cenário: O motivo de uma fonte de livros falhar fica registrado
+      Dado que uma das duas fontes de livros falhou ou está sem chave
+      Quando busco um livro
+      Então a tela continua sem aviso de falha
+      E o log do servidor diz qual fonte falhou e por quê
+
     Cenário: A dica dos livros quando nenhum livro combina com a busca
       Dado que pelo menos uma fonte de livros responde e nenhuma encontra o livro
       Quando a busca termina

@@ -1,7 +1,7 @@
 import { delay } from "msw";
 import { http, HttpResponse } from "msw/http";
 import { setupServer } from "msw/node";
-import { afterAll, afterEach, beforeAll, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { responderBusca, type NoBacklogDaBusca } from "../rota";
 import { fonteDeLivros } from "./google-books";
 import { criarFontes } from "./servidor";
@@ -215,4 +215,59 @@ it("buscarLivros_TermoSoNaDescricao_NaoMostraOutroLivro", async () => {
 
   // Assert
   expect(livros).toEqual([]);
+});
+
+// Achado em 21/12/2026: com uma fonte só, a busca continua, e o motivo da outra ter falhado se perdia.
+it.each([
+  ["GoogleComErro", 403, 200, [["Google Books", "www.googleapis.com respondeu HTTP 403"]]],
+  ["OpenLibraryComErro", 200, 503, [["Open Library", "openlibrary.org respondeu HTTP 503"]]],
+  ["AsDuasComErro", 429, 503, [["Google Books", "www.googleapis.com respondeu HTTP 429"], ["Open Library", "openlibrary.org respondeu HTTP 503"]]],
+  ["NenhumaComErro", 200, 200, []],
+] as const)("buscarLivros_%s_RegistraOMotivoDeCadaFonte", async (_, google, open, registros) => {
+  // Arrange
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  servidor.use(
+    http.get(GOOGLE, () => HttpResponse.json({ items: [volume] }, { status: google })),
+    http.get(OPEN, () => HttpResponse.json({ docs: [] }, { status: open })),
+  );
+
+  // Act
+  await criarFontes(ambiente).livros(titulo).catch(() => {});
+
+  // Assert: só o endereço e o status, sem o termo nem a chave
+  expect(log.mock.calls).toHaveLength(registros.length);
+  for (const [fonte, mensagem] of registros) expect(log).toHaveBeenCalledWith(`[Busca] ${fonte} fora do ar`, { mensagem });
+  log.mockRestore();
+});
+
+it("buscarLivros_SemChaveDoGoogle_RegistraUmaVezSoQueElaFalta", async () => {
+  // Arrange
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  servidor.use(http.get(OPEN, () => HttpResponse.json({ docs: [] })));
+  const { livros } = criarFontes({ ...ambiente, GOOGLE_BOOKS_API_KEY: undefined });
+
+  // Act: duas buscas no mesmo servidor
+  await livros(titulo);
+  await livros(titulo);
+
+  // Assert
+  expect(log).toHaveBeenCalledExactlyOnceWith("[Busca] Google Books fora do ar", { mensagem: "Falta GOOGLE_BOOKS_API_KEY. Veja o .env.example." });
+  log.mockRestore();
+});
+
+it("buscarLivros_ChaveMalColada_NaoVaiParaORegistro", async () => {
+  // Arrange: com uma quebra de linha no meio, o fetch recusa o cabeçalho e repete o valor dele no erro
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  servidor.use(http.get(OPEN, () => HttpResponse.json({ docs: [] })));
+  const chave = "chave-de\n-teste";
+
+  // Act
+  await criarFontes({ ...ambiente, GOOGLE_BOOKS_API_KEY: chave }).livros(titulo);
+
+  // Assert
+  expect(log).toHaveBeenCalledOnce();
+  const registro = JSON.stringify(log.mock.calls);
+  expect(registro).toContain("Google Books fora do ar");
+  for (const parte of chave.split("\n")) expect(registro).not.toContain(parte);
+  log.mockRestore();
 });

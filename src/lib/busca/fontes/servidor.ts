@@ -5,6 +5,7 @@ import type { FontesDoEmAlta } from "../emAlta";
 import { emAltaDeJogosDoIgdb, fonteDeJogosDoIgdb } from "./igdb";
 import { emAltaDeLivrosDaOpenLibrary } from "./openlibrary";
 import { fonteDeLivros } from "./google-books";
+import { registrarForaDoAr } from "./registro";
 import { emAltaDeFilmesDoTmdb, emAltaDeSeriesDoTmdb, fonteDeFilmesDoTmdb, fonteDeSeriesDoTmdb } from "./tmdb";
 
 /** As variáveis de ambiente que a busca lê. */
@@ -77,7 +78,7 @@ function oQueFaltaNaTwitch({ TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET }: AmbienteD
     .map(([nome]) => nome);
 }
 
-/** Registra no log do servidor por que uma fonte falhou; a tela só mostra "fora do ar". */
+/** Registra a falha de cada fonte (registro.ts) e continua falhando, para a tela avisar "fora do ar". */
 export function registrarFalhas(fontes: Fontes): Fontes {
   const comRegistro =
     (nome: keyof Fontes): FonteDaBusca =>
@@ -85,8 +86,7 @@ export function registrarFalhas(fontes: Fontes): Fontes {
       try {
         return await fontes[nome](termo);
       } catch (erro) {
-        // Só o motivo (host e status, ou a variável que falta): nem o termo nem chave nenhuma.
-        console.error(`[Busca] ${nome} fora do ar`, { mensagem: erro instanceof Error ? erro.message : String(erro) });
+        registrarForaDoAr(nome, erro);
         throw erro;
       }
     };
