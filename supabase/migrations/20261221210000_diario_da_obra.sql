@@ -5,8 +5,12 @@ alter table public.itens_do_backlog add column diario jsonb;
 alter table public.itens_do_backlog add column atividade_da_ficha jsonb;
 grant update (diario) on public.itens_do_backlog to authenticated;
 
+-- Mantém os auxiliares fora da API e separados do catálogo de conquistas.
+create schema diario_privado;
+revoke all on schema diario_privado from public, anon, authenticated;
+
 -- A versão é conferida já com a linha bloqueada, inclusive em gravações pela API.
-create function segredos.validar_diario() returns trigger
+create function diario_privado.validar_diario() returns trigger
 language plpgsql security invoker set search_path = '' as $$
 declare
   d jsonb := new.diario;
@@ -52,13 +56,13 @@ begin
   return new;
 end;
 $$;
-revoke all on function segredos.validar_diario() from public, anon, authenticated;
-create trigger validar_diario before update of diario on public.itens_do_backlog
-  for each row execute function segredos.validar_diario();
+revoke all on function diario_privado.validar_diario() from public, anon, authenticated;
+create trigger conferir_diario before update of diario on public.itens_do_backlog
+  for each row execute function diario_privado.validar_diario();
 
 -- O mesmo commit que grava o progresso guarda a atividade, mesmo se a aba fechar.
 -- O status atual continua vindo do item para refletir a correção da data.
-create function segredos.historico_da_ficha() returns trigger
+create function diario_privado.historico_da_ficha() returns trigger
 language plpgsql security invoker set search_path = '' as $$
 declare
   zona text := coalesce((select fuso from public.contas where usuario_id=new.usuario_id),'America/Sao_Paulo');
@@ -82,13 +86,13 @@ begin
   return new;
 end;
 $$;
-revoke all on function segredos.historico_da_ficha() from public, anon, authenticated;
+revoke all on function diario_privado.historico_da_ficha() from public, anon, authenticated;
 create trigger historico_da_ficha before update of status,pagina,temporada,episodio,nota on public.itens_do_backlog
-  for each row execute function segredos.historico_da_ficha();
+  for each row execute function diario_privado.historico_da_ficha();
 
 -- A tabela de sessões não é exposta. Só devolve dias de repetição da inclusão atual
 -- da obra e da sessão autenticada. A ligação SQL é resolvida na criação da função.
-create function segredos.repeticoes_da_ficha(obra text, inclusao timestamptz) returns date[]
+create function diario_privado.repeticoes_da_ficha(obra text, inclusao timestamptz) returns date[]
 language sql stable security definer set search_path = '' as $$
   select array(
     select s.dia from public.sessoes s
@@ -97,10 +101,10 @@ language sql stable security definer set search_path = '' as $$
       and s.de_novo and s.em>=i.adicionado_em order by s.dia desc
   )
 $$;
-revoke all on function segredos.repeticoes_da_ficha(text,timestamptz) from public, anon;
-grant execute on function segredos.repeticoes_da_ficha(text,timestamptz) to authenticated;
+revoke all on function diario_privado.repeticoes_da_ficha(text,timestamptz) from public, anon;
+grant execute on function diario_privado.repeticoes_da_ficha(text,timestamptz) to authenticated;
 create function public.repeticoes_da_ficha(obra text, inclusao timestamptz) returns date[]
 language sql stable security invoker set search_path = ''
-return segredos.repeticoes_da_ficha(obra,inclusao);
+return diario_privado.repeticoes_da_ficha(obra,inclusao);
 revoke all on function public.repeticoes_da_ficha(text,timestamptz) from public, anon;
 grant execute on function public.repeticoes_da_ficha(text,timestamptz) to authenticated;

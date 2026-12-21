@@ -3,6 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select no_plan();
 select has_column('public', 'itens_do_backlog', 'diario', 'o diário acompanha a obra na conta');
+select schema_privs_are('diario_privado','authenticated',array[]::text[],'sem acesso direto ao esquema do diário');
 select ok(not has_column_privilege('anon','public.itens_do_backlog','diario','select'), 'sem acesso anônimo');
 select ok(not has_column_privilege('authenticated','public.itens_do_backlog','atividade_da_ficha','update'), 'histórico automático protegido');
 select ok(not has_function_privilege('anon','public.repeticoes_da_ficha(text,timestamptz)','execute'), 'sem sessões anônimas');
