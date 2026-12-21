@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { esperarGravar, esperarOEfeitoDaFita, esperarOTitulo } from "./apoio/backlog";
 import { criarContaConfirmada } from "./apoio/conta";
 
-// As quests e as metas ativas no Início e o resumo (QL-08):
+// As quests e as metas ativas no Início (QL-08):
 // docs/features/ql-08-inicio-e-perfil.feature. As quests e as metas gravam no Supabase local.
 
 // O ano de hoje no fuso do navegador, que é o que a conta guarda.
@@ -23,7 +23,7 @@ async function semViolacoes(page: Page) {
   expect(violations).toEqual([]);
 }
 
-test("início: sem quest ativa, convida a criar uma; o resumo mostra os zeros e leva ao Perfil", async ({ page }) => {
+test("início: sem quest ativa, convida a criar uma; só o nível leva ao Perfil", async ({ page }) => {
   await criarContaConfirmada(page);
 
   await test.step("em Quests, Nenhuma quest ativa e o Criar uma quest", async () => {
@@ -31,8 +31,12 @@ test("início: sem quest ativa, convida a criar uma; o resumo mostra os zeros e 
     await expect(quests(page).getByRole("link", { name: "Criar uma quest" })).toHaveAttribute("href", "/quests");
   });
 
-  await test.step("o resumo mostra os zeros e leva ao Perfil", async () => {
-    const cartao = resumo(page).getByRole("link", { name: `Perfil: 0 no backlog, 0 concluídos em ${ANO}, 0 páginas lidas, 0 episódios vistos` });
+  await test.step("o resumo saiu da tela e do cartão de nível", async () => {
+    await expect(page.getByRole("link", { name: "Meu início", exact: true })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("link", { name: "Amigos", exact: true })).toHaveAttribute("href", "/inicio/amigos");
+    await expect(resumo(page)).toHaveCount(0);
+    const cartao = page.getByRole("region", { name: "Seu nível" }).getByRole("link");
+    await expect(cartao).not.toHaveAccessibleName(/no backlog/);
     await expect(cartao).toBeVisible();
     await expect(quests(page).getByRole("link", { name: "Ver todas" })).toHaveCount(0);
     await semViolacoes(page);
