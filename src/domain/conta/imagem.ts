@@ -37,3 +37,11 @@ export function moverImagem(enquadramento: Enquadramento, dx: number, dy: number
 export function mudarZoom(enquadramento: Enquadramento, zoom: number): Enquadramento {
   return { ...enquadramento, zoom: entre(ZOOM_MINIMO, zoom, ZOOM_MAXIMO) };
 }
+
+/** Onde a imagem vai: o avatar, redondo e pequeno, ou o fundo do cartão, largo. */
+export type LugarDaImagem = "avatar" | "fundo";
+
+/** As medidas da cópia que o app guarda, sem aumentar uma imagem pequena. */
+export function medidasDaCopia(medidas: { largura: number; altura: number }, _lugar: LugarDaImagem): { largura: number; altura: number } {
+  return medidas;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { conferirArquivo, moverImagem, mudarZoom } from "./imagem";
+import { conferirArquivo, medidasDaCopia, moverImagem, mudarZoom } from "./imagem";
 
 // Regras em docs/features/ql-13-perfil.feature, fatia 3: "posso usar uma imagem minha no avatar e no fundo".
 
@@ -62,5 +62,25 @@ describe("mudarZoom", () => {
 
     // Assert
     expect(mudado).toEqual({ x: 30, y: 70, zoom: esperado });
+  });
+});
+
+describe("medidasDaCopia", () => {
+  it.each([
+    ["avatar deitado", "avatar", 4000, 3000, 512, 384],
+    ["avatar em pé", "avatar", 3000, 4000, 384, 512],
+    ["avatar com 512 exatos", "avatar", 512, 300, 512, 300],
+    ["avatar com 513", "avatar", 513, 100, 512, 100],
+    ["avatar com 511, não aumenta", "avatar", 511, 200, 511, 200],
+    ["fundo largo", "fundo", 3200, 1800, 1600, 900],
+    ["fundo com 1600 exatos", "fundo", 1600, 1600, 1600, 1600],
+    ["fundo com 1601", "fundo", 1601, 1601, 1600, 1600],
+    ["fundo pequeno, não aumenta", "fundo", 800, 450, 800, 450],
+  ] as const)("medidasDaCopia_%s", (_caso, lugar, largura, altura, larguraEsperada, alturaEsperada) => {
+    // Act
+    const copia = medidasDaCopia({ largura, altura }, lugar);
+
+    // Assert
+    expect(copia).toEqual({ largura: larguraEsperada, altura: alturaEsperada });
   });
 });
