@@ -73,14 +73,16 @@ export function Foto({ pessoa, tamanho = 44 }: { pessoa: Pessoa; tamanho?: numbe
   );
 }
 
-export function Nome({ pessoa, sub, tamanho }: { pessoa: Pessoa; sub?: string; tamanho?: number }) {
+export function Nome({ pessoa, sub, tamanho, estatico = false }: { pessoa: Pessoa; sub?: string; tamanho?: number; estatico?: boolean }) {
   const { abrir } = useObras();
-  return (
-    <button type="button" className={css.nome} onClick={() => abrir({ tipo: "perfil", pessoa })}>
+  const conteudo = (
+    <>
       <Foto pessoa={pessoa} tamanho={tamanho} />
-      <span><strong>{nome(pessoa)}</strong>{sub && <small>{sub}</small>}</span>
-    </button>
+      <span><strong>{nome(pessoa)}</strong>{sub && sub !== nome(pessoa) && <small>{sub}</small>}</span>
+    </>
   );
+  if (estatico) return <span className={css.nome}>{conteudo}</span>;
+  return <button type="button" className={css.nome} onClick={() => abrir({ tipo: "perfil", pessoa })}>{conteudo}</button>;
 }
 
 export function useStatus(obra: Obra) {

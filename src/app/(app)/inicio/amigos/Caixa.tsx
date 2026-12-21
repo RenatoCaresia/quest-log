@@ -29,12 +29,12 @@ function tem(lista: Pessoa[], pessoa: Pessoa) {
   return lista.some((p) => p.chave === pessoa.chave);
 }
 
-export function Candidato({ pessoa, dados, enviar }: Pick<Ambiente, "dados" | "enviar"> & { pessoa: Pessoa }) {
+export function Candidato({ pessoa, dados, enviar, noPerfil = false }: Pick<Ambiente, "dados" | "enviar"> & { pessoa: Pessoa; noPerfil?: boolean }) {
   const alvo = pessoa.chave;
   const solicitado = tem(dados.solicitados, pessoa);
   return (
     <div className={css.candidato}>
-      <Nome pessoa={pessoa} sub={pessoa.usuario ? "@" + pessoa.usuario : undefined} />
+      <Nome pessoa={pessoa} estatico={noPerfil} sub={pessoa.usuario ? "@" + pessoa.usuario : undefined} />
       {tem(dados.pedidos, pessoa) ? (
         <div className="flex items-center">
           <button className={css.enviar} aria-label={"Aceitar " + nome(pessoa)} onClick={() => enviar({ tipo: "aceitar", alvo }, "Pedido aceito")}>Aceitar</button>
@@ -47,7 +47,12 @@ export function Candidato({ pessoa, dados, enviar }: Pick<Ambiente, "dados" | "e
   );
 }
 
-function Pesquisa<T>({ buscar, rotulo, mostrar }: { buscar: (q: string) => Promise<T[]>; rotulo: string; mostrar: (r: T[]) => React.ReactNode }) {
+function Pesquisa<T>({ buscar, rotulo, mostrar, aoFiltrar }: {
+  buscar: (q: string) => Promise<T[]>;
+  rotulo: string;
+  mostrar: (r: T[]) => React.ReactNode;
+  aoFiltrar?: (filtrando: boolean) => void;
+}) {
   const [q, digitar] = useState("");
   const [lista, receber] = useState<T[] | null>(null);
   const [esperando, esperar] = useState(false);
@@ -64,7 +69,7 @@ function Pesquisa<T>({ buscar, rotulo, mostrar }: { buscar: (q: string) => Promi
         finally { esperar(false); }
       }}>
         <input className={css.campo} type="search" aria-label={rotulo} placeholder={rotulo} maxLength={100}
-          value={q} disabled={esperando} onChange={(e) => { digitar(e.target.value); receber(null); falhar(false); }} />
+          value={q} disabled={esperando} onChange={(e) => { digitar(e.target.value); aoFiltrar?.(!!e.target.value.trim()); receber(null); falhar(false); }} />
         <button className={css.quadrado} disabled={esperando || !q.trim()} aria-label="Buscar"><Icone nome="busca" tamanho={18} /></button>
       </form>
       {esperando && <p role="status">Buscando…</p>}
@@ -75,6 +80,7 @@ function Pesquisa<T>({ buscar, rotulo, mostrar }: { buscar: (q: string) => Promi
 
 function Pessoas({ dados, enviar, procurar }: Ambiente) {
   const { abrir } = useObras();
+  const [filtrando, filtrar] = useState(false);
   const grupos = [
     { titulo: "Pedidos de amizade", pessoas: dados.pedidos },
     { titulo: "Pedidos enviados", pessoas: dados.solicitados },
@@ -82,10 +88,13 @@ function Pessoas({ dados, enviar, procurar }: Ambiente) {
   ];
   return (
     <>
-      {dados.meuUsuario ? <Pesquisa buscar={procurar} rotulo="Buscar por @usuário" mostrar={(lista) => lista.map((p) =>
+      {dados.meuUsuario ? <Pesquisa buscar={procurar} aoFiltrar={filtrar} rotulo="Buscar por @usuário" mostrar={(lista) => lista.map((p) =>
         <Candidato key={p.chave} pessoa={p} dados={dados} enviar={enviar} />)} /> :
         <Link className={css.linhaLink} href="/perfil">Defina seu @usuário no Perfil para fazer amigos <Icone nome="avancar" tamanho={16} /></Link>}
-      {grupos.map((grupo) => grupo.pessoas.length > 0 && (
+      {dados.preferencias.amigos && (filtrando || dados.pedidos.length > 0) && (
+        <p className={css.detalhe}>Após o aceite, seus amigos veem suas novas atividades. Para mantê-las privadas, escolha “Só eu” em Privacidade.</p>
+      )}
+      {!filtrando && grupos.map((grupo) => grupo.pessoas.length > 0 && (
         <section key={grupo.titulo}>
           <h3 className={css.etiqueta}>{grupo.titulo} · {grupo.pessoas.length}</h3>
           {grupo.pessoas.map((p) => <Candidato key={p.chave} pessoa={p} dados={dados} enviar={enviar} />)}
@@ -99,19 +108,25 @@ function Pessoas({ dados, enviar, procurar }: Ambiente) {
 
 function Privacidade({ dados, enviar }: Ambiente) {
   const pref = dados.preferencias;
+  const [salvando, salvarEmCurso] = useState(false);
   const grupos = { obras: "Obras iniciadas e concluídas", notas: "Notas", quests: "Quests", conquistas: "Conquistas e níveis" };
-  function salvar(mudanca: Partial<Preferencias>) {
-    return enviar({ tipo: "privacidade", preferencias: { ...pref, ...mudanca } });
+  async function salvar(mudanca: Partial<Preferencias>) {
+    salvarEmCurso(true);
+    try {
+      await enviar({ tipo: "privacidade", preferencias: { ...pref, ...mudanca } });
+    } finally {
+      salvarEmCurso(false);
+    }
   }
   return (
     <>
       <label>Quem vê minha atividade?
-        <select className={css.campo} value={pref.amigos ? "amigos" : "eu"} onChange={(e) => salvar({ amigos: e.target.value === "amigos" })}>
+        <select className={css.campo} disabled={salvando} value={pref.amigos ? "amigos" : "eu"} onChange={(e) => salvar({ amigos: e.target.value === "amigos" })}>
           <option value="amigos">Só amigos</option><option value="eu">Só eu</option>
         </select>
       </label>
       {pref.amigos && <div>{(Object.keys(grupos) as (keyof typeof grupos)[]).map((k) =>
-        <label className={css.check} key={k}><input type="checkbox" checked={pref[k]} onChange={(e) => salvar({ [k]: e.target.checked })} />{grupos[k]}</label>)}</div>}
+        <label className={css.check} key={k}><input type="checkbox" disabled={salvando} checked={pref[k]} onChange={(e) => salvar({ [k]: e.target.checked })} />{grupos[k]}</label>)}</div>}
       <p className={css.detalhe}>Seu diário, a página atual e o último episódio visto continuam privados.</p>
       {!!dados.bloqueados.length && <section><h3 className={css.etiqueta}>Bloqueados</h3>
         {dados.bloqueados.map((p) => <Candidato key={p.chave} pessoa={p} dados={dados} enviar={enviar} />)}</section>}
@@ -127,17 +142,17 @@ function Perfil({ pessoa, dados, enviar }: Pick<Ambiente, "dados" | "enviar"> & 
   const comuns = p.favoritos?.filter((o) => o.status).map((o) => o.titulo);
   return (
     <>
-      <Cartao cartao={{ ...p, nome: nome(p) }} inicialDoEmail={nome(p).replace(/^@/, "")} desde={null} xp={p.xp ?? 0} previa />
-      {p.biografia && <p className="text-item md:hidden">{p.biografia}</p>}
       {amigo ? (
         <>
+          <Cartao cartao={{ ...p, nome: nome(p) }} inicialDoEmail={nome(p).replace(/^@/, "")} desde={null} xp={p.xp ?? null} previa />
+          {p.biografia && <p className="text-item md:hidden">{p.biografia}</p>}
           {!!p.favoritos?.length && <><h3 className={css.etiqueta}>Favoritos</h3><div className={css.favoritos}>
             {p.favoritos.map((o) => <LinkDaObra key={o.id} obra={o} capa />)}
           </div></>}
           {!!comuns?.length && <p className={css.detalhe}>No seu backlog também · {comuns.join(", ")}</p>}
           <button className="botao botao-secundario" onClick={() => abrir({ tipo: "escolher", pessoa })}>Indicar uma obra</button>
         </>
-      ) : <Candidato pessoa={p} dados={dados} enviar={enviar} />}
+      ) : <Candidato pessoa={p} dados={dados} enviar={enviar} noPerfil />}
       {!tem(dados.bloqueados, p) && <div className={css.entre}>
         {amigo && <button className={css.texto} onClick={() => abrir({ tipo: "remover", pessoa })}>Desfazer amizade</button>}
         <button className={css.texto} onClick={() => abrir({ tipo: "bloquear", pessoa })}>Bloquear</button>

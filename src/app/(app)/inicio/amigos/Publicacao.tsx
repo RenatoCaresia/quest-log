@@ -6,7 +6,7 @@ import { Icone } from "@/components/Icone";
 import { tituloDoNivel } from "@/domain/progressao/nivel";
 import { alturaDoTeclado } from "@/lib/navegacao/teclado";
 import { Estrelas } from "../../backlog/Estrelas";
-import { Incluir, Linha, LinkDaObra, Nome, useObras } from "./Obras";
+import { Foto, Incluir, Linha, LinkDaObra, Nome, useObras } from "./Obras";
 import { nome, type Acao, type Atividade, type Comentario } from "./tipos";
 import css from "./Social.module.css";
 
@@ -17,7 +17,9 @@ function Resposta({ item, enviar }: { item: Comentario; enviar: Enviar }) {
   return (
     <div className={css.resposta}>
       <div className={css.entre}>
-        <Nome pessoa={item.autor} tamanho={36} />
+        {item.meu ? (
+          <span className={css.nome}><Foto pessoa={item.autor} tamanho={36} /><strong>Você</strong></span>
+        ) : <Nome pessoa={item.autor} tamanho={36} />}
         {item.meu && <button className={css.texto} onClick={() => enviar({ tipo: "excluir", alvo: item.id })}>Excluir</button>}
       </div>
       <div className="ml-11">
