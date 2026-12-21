@@ -54,10 +54,11 @@ export function tirar(favoritos: string[], id: string): string[] {
 
 /** O botão do primeiro lugar vazio, ou nada com a prateleira cheia. */
 export function conviteDosFavoritos(quantos: number): string | null {
-  return null;
+  if (quantos >= LUGARES_DOS_FAVORITOS) return null;
+  return quantos === 0 ? "Escolher o primeiro" : "Escolher mais um";
 }
 
 /** O que o leitor de tela ouve depois de levar uma obra: o lugar contado do zero vira "lugar 1". */
 export function lugarDito(titulo: string, lugar: number, total: number): string {
-  return "";
+  return `${titulo}: lugar ${lugar + 1} de ${total}.`;
 }
