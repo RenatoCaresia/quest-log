@@ -125,6 +125,6 @@ describe("o aviso da volta", () => {
 
     // Assert
     expect(aviso?.texto ?? null).toBe(esperado);
-    if (aviso) expect(aviso.href).toBe(status === "quero" ? "/backlog" : `/backlog?status=${status}`);
+    if (aviso) expect(aviso.href).toBe(`/backlog?status=${status}`);
   });
 });

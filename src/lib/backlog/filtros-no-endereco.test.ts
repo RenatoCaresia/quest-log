@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SEM_FILTROS } from "@/domain/backlog/filtros";
-import { consultaDosFiltros, filtrosDoEndereco } from "./filtros-no-endereco";
+import { consultaDaSecao, consultaDosFiltros, filtrosDoEndereco } from "./filtros-no-endereco";
 
 describe("filtrosDoEndereco", () => {
   it("filtrosDoEndereco_ComOsQuatroFiltros_LeCadaUm", () => {
@@ -72,6 +72,7 @@ describe("consultaDosFiltros", () => {
 
     // Assert
     expect(devolta).toEqual(filtros);
-    expect(consultaDosFiltros(filtros)).toBe("?midia=jogo&favoritos=1");
+    expect(consultaDosFiltros(filtros)).toBe("?midia=jogo&status=quero&favoritos=1");
+    expect(consultaDaSecao(filtros)).toBe("?midia=jogo&favoritos=1");
   });
 });

@@ -25,9 +25,14 @@ export function filtrosDoEndereco(parametros: Pick<URLSearchParams, "get">): Fil
 export function consultaDosFiltros(filtros: FiltrosDoBacklog): string {
   const parametros = new URLSearchParams();
   if (filtros.midia) parametros.set("midia", filtros.midia);
-  if (filtros.status && filtros.status !== "quero") parametros.set("status", filtros.status);
+  if (filtros.status) parametros.set("status", filtros.status);
   if (filtros.soFavoritos) parametros.set("favoritos", "1");
   if (filtros.status === "concluido" && filtros.ano !== null) parametros.set("ano", String(filtros.ano));
   const consulta = parametros.toString();
   return consulta ? `?${consulta}` : "";
+}
+
+/** Na navegação do Backlog a seção inicial já é implícita. As Quests podem pedir "quero" explicitamente. */
+export function consultaDaSecao(filtros: FiltrosDoBacklog): string {
+  return consultaDosFiltros(filtros.status === "quero" ? { ...filtros, status: null, ano: null } : filtros);
 }

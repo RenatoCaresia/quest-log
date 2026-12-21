@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { contaComDuna, esperarOEfeitoDaFita, mudarStatusPara as mudarPara } from "./apoio/backlog";
+import { contaComDuna, esperarGravar, esperarOEfeitoDaFita, mudarStatusPara as mudarPara } from "./apoio/backlog";
 import { criarContaConfirmada } from "./apoio/conta";
 
 // Gerenciar o backlog, parte do status (QL-04): docs/features/ql-04-backlog.feature.
@@ -45,7 +45,7 @@ test("backlog: o card abre a página do item, e o status muda só pela tabela", 
     await expect(opcoes).toHaveText(["Concluído", "Desmarcar conclusão"]);
     await page.getByRole("button", { name: "Desmarcar conclusão" }).click();
     // A pergunta com o XP que sai está em xp.spec.ts (QL-05).
-    await page.getByRole("dialog", { name: "Desmarcar conclusão" }).getByRole("button", { name: "Desmarcar", exact: true }).click();
+    await esperarGravar(page, () => page.getByRole("dialog", { name: "Desmarcar conclusão" }).getByRole("button", { name: "Desmarcar", exact: true }).click());
     await expect(status(page, /^Lendo · desde \d/)).toBeVisible();
   });
 

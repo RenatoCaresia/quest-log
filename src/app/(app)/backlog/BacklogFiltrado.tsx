@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { anosDeConclusao, contarPorStatus, filtrarBacklog, SEM_FILTROS, type FiltrosDoBacklog as Filtros } from "@/domain/backlog/filtros";
-import { consultaDosFiltros, filtrosDoEndereco } from "@/lib/backlog/filtros-no-endereco";
+import { consultaDaSecao, filtrosDoEndereco } from "@/lib/backlog/filtros-no-endereco";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
 import { contarPorMidia } from "@/lib/busca/tela";
 import { useFuso } from "@/lib/fuso";
@@ -33,13 +33,13 @@ export function BacklogFiltrado({ itens }: { itens: readonly ItemDoBacklog[] }) 
   // Cada número diz quantos itens apareceriam ao escolher aquela opção, com os outros filtros.
   const contagemPorMidia = contarPorMidia(filtrarBacklog(itens, { ...filtros, midia: null }, fuso));
   const contagemPorStatus = contarPorStatus(filtrarBacklog(itens, { ...filtros, status: null, ano: null }, fuso));
-  const consulta = consultaDosFiltros(filtros);
+  const consulta = consultaDaSecao(filtros);
 
   // Junta a mudança com o endereço de agora, e não com o do último desenho: um segundo toque
   // pode chegar antes de o endereço novo chegar à tela, e aí o primeiro filtro se perderia.
   function mudar(mudanca: Partial<Filtros>) {
     const atuais = filtrosDoEndereco(new URLSearchParams(window.location.search));
-    window.history.replaceState(null, "", `/backlog${consultaDosFiltros({ ...atuais, ...mudanca })}`);
+    window.history.replaceState(null, "", `/backlog${consultaDaSecao({ ...atuais, ...mudanca })}`);
   }
 
   function limpar() {
