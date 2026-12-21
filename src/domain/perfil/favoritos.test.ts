@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StatusDoItem } from "../backlog/status";
-import { escolher, levar, opcoesDeFavorito, podeSerFavorita, tirar, type ObraDoBacklog } from "./favoritos";
+import { conviteDosFavoritos, escolher, levar, lugarDito, opcoesDeFavorito, podeSerFavorita, tirar, type ObraDoBacklog } from "./favoritos";
 
 // Os seis favoritos do Perfil (QL-13): docs/features/ql-13-perfil.feature, fatia 2.
 
@@ -125,5 +125,37 @@ describe("tirar", () => {
 
     // Assert
     expect(novos).toEqual(["matrix", "ruptura"]);
+  });
+});
+
+describe("conviteDosFavoritos", () => {
+  // O esquema "Quantos lugares sobram".
+  it.each([
+    [0, "Escolher o primeiro"],
+    [1, "Escolher mais um"],
+    [5, "Escolher mais um"],
+    [6, null],
+  ])("conviteDosFavoritos_Com %i_%j", (quantos, esperado) => {
+    // Arrange
+    const favoritos = quantos;
+
+    // Act
+    const convite = conviteDosFavoritos(favoritos);
+
+    // Assert
+    expect(convite).toBe(esperado);
+  });
+});
+
+describe("lugarDito", () => {
+  it("lugarDito_MatrixNoSegundoDeTres_OQueOLeitorDeTelaOuve", () => {
+    // Arrange
+    const titulo = "Matrix";
+
+    // Act
+    const dito = lugarDito(titulo, 1, 3);
+
+    // Assert
+    expect(dito).toBe("Matrix: lugar 2 de 3.");
   });
 });

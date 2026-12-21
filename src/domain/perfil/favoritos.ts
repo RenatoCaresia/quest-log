@@ -51,3 +51,13 @@ export function levar(favoritos: string[], id: string, para: number): string[] {
 export function tirar(favoritos: string[], id: string): string[] {
   return favoritos.filter((cada) => cada !== id);
 }
+
+/** O botão do primeiro lugar vazio, ou nada com a prateleira cheia. */
+export function conviteDosFavoritos(quantos: number): string | null {
+  return null;
+}
+
+/** O que o leitor de tela ouve depois de levar uma obra: o lugar contado do zero vira "lugar 1". */
+export function lugarDito(titulo: string, lugar: number, total: number): string {
+  return "";
+}
