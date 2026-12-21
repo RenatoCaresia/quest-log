@@ -67,12 +67,29 @@ export async function consultarBacklogDaBusca(supabase: Cliente, ids: string[]):
 
 /** O backlog de quem entrou, do mais recente para o mais antigo; null se o banco não respondeu. */
 export async function listarBacklog(supabase: Cliente): Promise<ItemDoBacklog[] | null> {
-  const { data, error } = await supabase.from(TABELA).select(COLUNAS_DA_LISTA).order("adicionado_em", { ascending: false });
-  if (error) {
-    console.error("[Backlog] não deu para listar", { codigo: error.code });
-    return null;
-  }
-  return ((data ?? []) as LinhaDoBacklog[]).map(itemDaLinha);
+  // A API corta respostas grandes. A data pode empatar, por isso cada página
+  // usa também o identificador único por pessoa. Só a primeira pede o total.
+  const tamanho = 500;
+  const itens: ItemDoBacklog[] = [];
+  let total: number | null = null;
+  do {
+    const inicio = itens.length;
+    const { data, error, count } = await supabase
+      .from(TABELA)
+      .select(COLUNAS_DA_LISTA, inicio === 0 ? { count: "exact" } : {})
+      .order("adicionado_em", { ascending: false })
+      .order("id_na_fonte", { ascending: true })
+      .range(inicio, inicio + tamanho - 1);
+    if (error) {
+      console.error("[Backlog] não deu para listar", { codigo: error.code });
+      return null;
+    }
+    if (!data?.length) break;
+    total ??= count;
+    itens.push(...(data as LinhaDoBacklog[]).map(itemDaLinha));
+    if (total === null && data.length < tamanho) break;
+  } while (total === null || itens.length < total);
+  return itens;
 }
 
 /**
