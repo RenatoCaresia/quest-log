@@ -10,6 +10,8 @@ import {
   ENTRE_AS_CORES,
   estadoEm,
   FIM_DO_ECO,
+  montarPartitura,
+  musicaParada,
   SUBIDA,
   tocarAAcao,
   valorEm,
@@ -133,7 +135,10 @@ const NOTAS_DO_ANO = 24;
 
 const soma = (parcelas: readonly { xp: number }[]) => parcelas.reduce((total, { xp }) => total + xp, 0);
 
-export function montarCena({ antes, acao, premios, descobertas, continuaDe }: CenaDasRecompensas): CenaDaAcao {
+export function montarCena(cena: CenaDasRecompensas): CenaDaAcao {
+  const { antes, acao, premios, descobertas, continuaDe } = cena;
+  // Só a conquista: a partitura dela, como sempre foi.
+  if (premios.length === 0) return { ...montarPartitura({ ...cena, premios: [] }), palcos: [] };
   const p: CenaDaAcao = { momentos: [], barra: [], niveis: [{ em: 0, nivel: calcularNivel(antes) }], premiosDeAntes: continuaDe ?? 0, contar: null, auge: 0, fim: 0, notas: [], encaixes: [], puxadas: [], palcos: [] };
   const ultimoNivel = calcularNivel(antes + acao + soma(premios) + soma(descobertas));
   let xp = antes;
@@ -171,38 +176,61 @@ export function montarCena({ antes, acao, premios, descobertas, continuaDe }: Ce
   }
 
   let t = 0.12;
+  if (acao > 0 && continuaDe !== undefined) t = encher(antes + acao, t, t + 0.42, false) + 0.3;
   if (acao > 0 && continuaDe === undefined) {
     p.momentos.push({ em: 0, tipo: "carimbo" }, { em: CONTAR.fim, tipo: "eco" });
     tocarAAcao(p, CONTAR.fim);
     p.contar = { ...CONTAR, de: 0, ate: acao };
-    t = Math.max(encher(antes + acao, CONTAR.em, CONTAR.fim, false), FIM_DO_ECO + ENTRE_AS_CORES);
+    t = Math.max(encher(antes + acao, CONTAR.em, CONTAR.fim, false), FIM_DO_ECO + ENTRE_AS_CORES) + 0.3;
   }
-  t += 0.3;
 
   premios.forEach(({ tipo, quantidade, xp: xpDoPremio }, premio) => {
     p.momentos.push({ em: t, tipo: "abrir", premio });
     const em = t + 0.1;
     p.momentos.push({ em, tipo: "palco", premio });
-    const pousos = tipo === "quest" ? encherAQuest(p, quantidade, em) : encherOAno(p, quantidade, em);
+    const curta = vemCurta(cena, premio);
+    const pousos = tipo === "quest" ? encherAQuest(p, quantidade, em, curta) : encherOAno(p, quantidade, em);
     const auge = pousos.at(-1)!;
     p.auge = auge;
     p.momentos.push({ em: auge, tipo: "premio" });
-    const acaba = tocarOTema(p, TEMA[tipo], auge);
+    const acaba = tocarOTema(p, TEMA[tipo], auge, curta) + (curta ? 0.28 : 0);
     p.palcos.push({ em, pousos, contar: { em: auge + 0.3, fim: acaba, de: 0, ate: xpDoPremio } });
-    t = encher(xp + xpDoPremio, auge + 0.3, acaba, true) + 0.5;
+    t = encher(xp + xpDoPremio, auge + 0.3, acaba, true) + (curta ? 0.3 : 0.5);
   });
-  p.momentos.sort((a, b) => a.em - b.em);
   p.fim = t + 0.7;
+
+  if (descobertas.length > 0) {
+    // A conquista fecha a cena com a música dela, sem mudar uma nota.
+    const c = montarPartitura({ antes: xp, acao: 0, premios: [], descobertas });
+    const atraso = t - 0.09;
+    juntarAMusica(p, c, atraso);
+    p.momentos.push(...c.momentos.map((momento) => (momento.tipo === "nivel" ? { ...momento, em: momento.em + atraso, pousa: momento.pousa + atraso } : { ...momento, em: momento.em + atraso })));
+    p.barra.push(...c.barra.map((trecho) => ({ ...trecho, em: trecho.em + atraso, fim: trecho.fim + atraso })));
+    p.niveis.push(...c.niveis.slice(1).map((nivel) => ({ ...nivel, em: nivel.em + atraso })));
+    p.auge = c.auge + atraso;
+    p.fim = c.fim + atraso;
+  }
+  p.momentos.sort((a, b) => a.em - b.em);
   return p;
 }
 
+/** Com mais uma parte por vir, a quest vai direto ao ponto. A meta, a maior de todas, nunca encurta. */
+const vemCurta = ({ premios, descobertas }: CenaDasRecompensas, qual: number) => premios[qual].tipo === "quest" && (qual < premios.length - 1 || descobertas.length > 0);
+
+/** Põe uma música inteira dentro de outra, a partir de um atraso. */
+function juntarAMusica(p: Musica, { notas, encaixes, puxadas }: Musica, atraso: number) {
+  p.notas.push(...notas.map((nota) => ({ ...nota, em: nota.em + atraso, ate: nota.ate === undefined ? undefined : nota.ate + atraso })));
+  p.encaixes.push(...encaixes.map((encaixe) => ({ ...encaixe, em: encaixe.em + atraso })));
+  p.puxadas.push(...puxadas.map((puxada) => ({ ...puxada, fim: puxada.fim + atraso })));
+}
+
 /** Os títulos caem um a um, cada um numa nota; sobra um lugar, a música espera, e o de agora o fecha. */
-function encherAQuest(p: Palco, quantidade: number, em: number): number[] {
+function encherAQuest(p: Palco, quantidade: number, em: number, curta: boolean): number[] {
   const faltava = quantidade - 1;
-  const passo = faltava <= 2 ? 0.26 : faltava <= 5 ? 0.18 : 0.12;
-  const chega = em + 0.42;
-  const espera = chega + faltava * passo;
-  const auge = espera + 0.56;
+  const passo = curta ? Math.min(0.13, 0.5 / faltava) : faltava <= 2 ? 0.26 : faltava <= 5 ? 0.18 : 0.12;
+  const chega = em + (curta ? 0.24 : 0.42);
+  const espera = faltava === 0 ? chega : chega + faltava * passo;
+  const auge = espera + (curta ? 0.34 : 0.56);
   const pousos = Array.from({ length: faltava }, (_, i) => chega + i * passo);
   if (faltava > 0) p.notas.push(...acorde(["Ab2", "Eb3"], 0.34, chega - 0.04, espera + 0.02));
   const escada = ESCADA.slice(ESCADA.length - faltava);
@@ -257,9 +285,11 @@ function derrubar(p: Palco, pousos: number[], queda: number): number[] {
 type Palco = Musica & Pick<CenaDaAcao, "momentos">;
 
 /** O tema, a partir do auge; devolve quando a última nota dele toca. */
-function tocarOTema(p: Palco, { passo, melodia, mao, fim, volume }: Tema, auge: number): number {
+function tocarOTema(p: Palco, { passo, melodia, mao, fim, volume }: Tema, auge: number, curta: boolean): number {
+  const acaba = curta ? FIM_DA_CURTA : fim;
   const saltos = new Set<number>();
   for (const [posicao, nome, forca] of melodia) {
+    if (posicao > acaba) continue;
     const em = auge + posicao * passo;
     // A oitava de baixo só engrossa: ela sai antes de a harmonia mudar.
     const dobra = posicao >= 8 && posicao < fim && nome.endsWith("5");
@@ -267,9 +297,9 @@ function tocarOTema(p: Palco, { passo, melodia, mao, fim, volume }: Tema, auge: 
     if (posicao > 0) saltos.add(em);
   }
   [...saltos].forEach((em, nota) => p.momentos.push({ em, tipo: "salto", nota }));
-  for (const [posicao, nomes, forca, solta] of mao) p.notas.push(...acorde(nomes, forca * volume, auge + posicao * passo, solta === undefined ? undefined : auge + solta * passo + 0.03));
-  p.encaixes.push({ em: auge + fim * passo, volume: 0.28 });
-  return auge + fim * passo;
+  for (const [posicao, nomes, forca, solta] of mao.filter(([posicao]) => posicao <= acaba)) p.notas.push(...acorde(nomes, forca * volume, auge + posicao * passo, solta === undefined ? undefined : auge + solta * passo + 0.03));
+  if (!curta) p.encaixes.push({ em: auge + fim * passo, volume: 0.28 });
+  return auge + acaba * passo;
 }
 
 /** O que a tela mostra num instante: além do nível e da barra, em que prêmio está e o que já caiu nele. */
@@ -286,8 +316,36 @@ export function estadoDaCena(p: CenaDaAcao, t: number): EstadoDaCena {
   };
 }
 
-export function musicaDaCenaParada(_: CenaDasRecompensas): Musica & { fim: number } {
-  return { notas: [], encaixes: [], puxadas: [], fim: 99 };
+/** Com a tela parada, o resultado já está lá: só a música do que a pessoa ganhou, a partir do auge. */
+export function musicaDaCenaParada(cena: CenaDasRecompensas): Musica & { fim: number } {
+  const { antes, acao, premios, descobertas, continuaDe } = cena;
+  if (premios.length === 0) return musicaParada({ ...cena, premios: [] });
+  const p: Palco = { momentos: [], notas: [], encaixes: [], puxadas: [] };
+  let t = 0.3;
+  if (acao > 0 && continuaDe === undefined) {
+    tocarAAcao(p, 0.4);
+    t = 1.15;
+  }
+  premios.forEach(({ tipo }, premio) => {
+    const curta = vemCurta(cena, premio);
+    p.encaixes.push({ em: t, volume: 0.5 });
+    t = tocarOTema(p, TEMA[tipo], t, curta) + (curta ? 0.45 : 0);
+  });
+  if (descobertas.length === 0) return { notas: p.notas, encaixes: p.encaixes, puxadas: p.puxadas, fim: t + 1 };
+  const daConquista = musicaParada({ antes, acao: 0, premios: [], descobertas });
+  juntarAMusica(p, daConquista, t);
+  return { notas: p.notas, encaixes: p.encaixes, puxadas: p.puxadas, fim: t + daConquista.fim };
 }
 
-export const NOTAS_DAS_RECOMPENSAS: readonly string[] = [];
+/** As notas das quests e das metas, sem repetir, para calcular antes de a pessoa concluir. As do nível estão em frases.ts. */
+export const NOTAS_DAS_RECOMPENSAS: readonly string[] = [
+  ...new Set(
+    [
+      { tipo: "quest" as const, quantidade: ESCADA.length + 1, xp: 1 },
+      { tipo: "meta" as const, quantidade: NOTAS_DO_ANO + 1, xp: 1 },
+    ].flatMap((premio) => {
+      const { notas, puxadas } = montarCena({ antes: 0, acao: 0, premios: [premio], descobertas: [] });
+      return [...notas.map(({ nome }) => nome), ...puxadas.flatMap(({ nomes }) => nomes)];
+    }),
+  ),
+];
