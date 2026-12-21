@@ -72,6 +72,19 @@ describe("VoltarAoBacklog, vindo da Busca", () => {
   });
 });
 
+describe("VoltarAoBacklog, vindo dos favoritos do Perfil", () => {
+  it("voltarAoBacklog_VindoDoPerfil_VoltaParaOPerfil", () => {
+    // Arrange
+    window.history.replaceState(null, "", "/backlog/ol-1?de=perfil");
+
+    // Act
+    render(<VoltarAoBacklog />);
+
+    // Assert
+    expect(screen.getByRole("link", { name: "Perfil" })).toHaveAttribute("href", "/perfil");
+  });
+});
+
 /** Uma gravação da ficha que o teste termina quando quiser, dizendo se deu certo. */
 function gravacaoACaminho() {
   let terminar: (deuCerto: boolean) => void = () => {};
