@@ -86,16 +86,31 @@
 
   .telinha-painel {
     position: relative;
+    display: flex;
+    flex-direction: column;
     isolation: isolate;
     width: min(446px, 100%);
     max-height: calc(100dvh - 32px);
     padding: 20px var(--espaco-6) var(--espaco-6);
     border: 1px solid var(--color-borda);
     border-radius: 24px;
-    overflow: hidden auto;
-    overscroll-behavior: contain;
+    overflow: hidden;
     background: var(--color-superficie);
     text-align: center;
+  }
+
+  /* O X e o Continuar ficam sempre à vista: só o meio rola, quando a tela é baixa. */
+  .telinha-rola {
+    flex: 0 1 auto;
+    min-height: 0;
+    margin-inline: calc(-1 * var(--espaco-6));
+    padding-inline: var(--espaco-6);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+
+  .telinha-pe {
+    flex: none;
   }
 
   .telinha[data-fase="auge"] .telinha-painel {
@@ -110,7 +125,7 @@
     opacity: 0;
   }
 
-  .telinha:not([data-fase="auge"]) .telinha-pe {
+  .telinha:not([data-fase="auge"]) :is(.telinha-mais, .telinha-pe) {
     pointer-events: none;
   }
 
@@ -358,7 +373,7 @@
     transform: rotate(180deg);
   }
 
-  .telinha-pe .obras-da-conquista {
+  .telinha-mais .obras-da-conquista {
     margin-bottom: var(--espaco-2);
     padding: 14px var(--espaco-4);
     border-radius: 12px;
@@ -401,6 +416,16 @@
 
     .telinha-nivel {
       margin-top: var(--espaco-3);
+    }
+  }
+
+  @media (height <= 480px) {
+    .telinha {
+      padding-block: var(--espaco-2);
+    }
+
+    .telinha-painel {
+      max-height: calc(100dvh - 16px);
     }
   }
 }

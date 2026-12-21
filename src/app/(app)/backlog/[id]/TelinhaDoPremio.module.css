@@ -15,29 +15,10 @@
   --cor-da-midia: inherit;
 }
 
-/* O X e os botões ficam sempre à vista: só o meio rola, quando a tela é baixa. */
-.painel {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.rola {
-  flex: 0 1 auto;
-  min-height: 0;
-  margin-inline: calc(-1 * var(--espaco-6));
-  padding-inline: var(--espaco-6);
-  overflow: hidden auto;
-  overscroll-behavior: contain;
-}
-
-.painel[data-solta],
-.painel[data-solta] .rola {
+/* Quando tudo cabe, o último título pode cair de fora da moldura. */
+.painel[data-cabe],
+.painel[data-cabe] :global(.telinha-rola) {
   overflow: visible;
-}
-
-.pe {
-  flex: none;
 }
 
 .premio:not([data-fase="auge"]) :is(.xp, .pe, :global(.telinha-soma)) {
@@ -266,7 +247,7 @@
   box-shadow: none;
 }
 
-.meta .rola {
+.meta :global(.telinha-rola) {
   margin-inline: 0;
   padding-inline: 0;
 }
@@ -474,16 +455,6 @@
 
   .convite {
     margin-top: 2px;
-  }
-}
-
-@media (height <= 480px) {
-  .premio {
-    padding-block: var(--espaco-2);
-  }
-
-  .painel {
-    max-height: calc(100dvh - 16px);
   }
 }
 

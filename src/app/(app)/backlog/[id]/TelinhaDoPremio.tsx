@@ -68,11 +68,15 @@ export function TelinhaDoPremio({ ref, premio, frases, soma, titulos, xp, segue,
   const abriuEm = useRef(0);
   const [fase, setFase] = useState<"espera" | "chega" | "falta" | "auge">("espera");
   const [trimestre, setTrimestre] = useState<number | null>(null);
-  const [solta, setSolta] = useState(false);
+  const [cabe, setCabe] = useState(true);
   const id = useId();
   const ehMeta = premio.tipo === "meta";
   const completa = pronta || fase === "auge";
   const caidos = completa ? premio.quantidade : titulos;
+
+  function verSeCabe() {
+    setCabe(rola.current!.scrollHeight <= rola.current!.clientHeight + 1);
+  }
 
   useImperativeHandle(ref, () => ({
     dialogo: dialogo.current!,
@@ -86,8 +90,7 @@ export function TelinhaDoPremio({ ref, premio, frases, soma, titulos, xp, segue,
     },
     chegar() {
       setFase("chega");
-      // Quando tudo cabe, o último título pode cair de fora da moldura.
-      setSolta(rola.current!.scrollHeight <= rola.current!.clientHeight + 1);
+      verSeCabe();
       chegar(dialogo.current!, premio.tipo);
     },
     cair: (titulo, dura) => cair(dialogo.current!, premio.tipo, titulo, dura, titulo === premio.quantidade - 1),
@@ -108,6 +111,7 @@ export function TelinhaDoPremio({ ref, premio, frases, soma, titulos, xp, segue,
       pararARevelacao(dialogo.current!);
       setTrimestre(null);
       setFase("auge");
+      verSeCabe();
     },
   }));
 
@@ -154,9 +158,10 @@ export function TelinhaDoPremio({ ref, premio, frases, soma, titulos, xp, segue,
           {botaoDeFechar}
         </>
       )}
-      <div className={`telinha-painel ${estilos.painel}`} data-solta={solta || undefined}>
+      <div className={`telinha-painel ${estilos.painel}`} data-cabe={cabe || undefined}>
         {!ehMeta && botaoDeFechar}
-        <div ref={rola} className={estilos.rola}>
+        {/* O que rola precisa receber o foco, para rolar também pelo teclado. */}
+        <div ref={rola} className="telinha-rola" {...(!cabe && { tabIndex: 0, role: "group", "aria-labelledby": `${id}nome` })}>
           <p id={`${id}rotulo`} className={`telinha-rotulo ${estilos.rotulo}`}>
             <Alvo />
             {/* Enquanto os títulos caem, a tela ainda não conta o fim; quem ouve já sabe dele. */}

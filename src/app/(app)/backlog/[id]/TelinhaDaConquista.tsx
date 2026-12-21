@@ -59,7 +59,7 @@ export function TelinhaDaConquista({ ref, descobertas, frases, soma, pronta, niv
   const dialogo = useRef<HTMLDialogElement>(null);
   const quadroDoNivel = useRef<HTMLSpanElement>(null);
   const nome = useRef<HTMLHeadingElement>(null);
-  const continuar = useRef<HTMLButtonElement>(null);
+  const mais = useRef<HTMLDivElement>(null);
   const abriuEm = useRef(0);
   const [fase, setFase] = useState<"espera" | "chega" | "auge">("espera");
   const [revendo, setRevendo] = useState(false);
@@ -105,9 +105,9 @@ export function TelinhaDaConquista({ ref, descobertas, frases, soma, pronta, niv
     };
   }, []);
 
-  // Numa tela baixa, as obras empurram o botão para fora do painel.
+  // Numa tela baixa, as obras abrem abaixo do que se vê.
   useEffect(() => {
-    if (comObras) continuar.current!.scrollIntoView({ block: "nearest" });
+    if (comObras) mais.current!.scrollIntoView({ block: "nearest" });
   }, [comObras]);
 
   function tocarFora() {
@@ -152,56 +152,60 @@ export function TelinhaDaConquista({ ref, descobertas, frases, soma, pronta, niv
           <button type="button" className="telinha-fechar" aria-label="Fechar" onClick={() => dialogo.current!.close()}>
             <Icone nome="fechar" tamanho={20} />
           </button>
-          <p id={`${id}rotulo`} className="telinha-rotulo">
-            {rotuloDaDescoberta(descobertas.length)}
-          </p>
-          {!revendo && (
-            <p id={`${id}frases`} className="sr-only">
-              {frases}
+          <div className="telinha-rola">
+            <p id={`${id}rotulo`} className="telinha-rotulo">
+              {rotuloDaDescoberta(descobertas.length)}
             </p>
-          )}
-          <Arte conquista={primeira} />
-          {!varias && (
-            <p className="telinha-raridade">
-              {NOME_DA_RARIDADE[primeira.raridade].uma} <span aria-hidden="true">·</span> {xp}
-            </p>
-          )}
-          <h2 ref={nome} id={`${id}nome`} tabIndex={-1} className="telinha-nome">
-            {varias ? xp : primeira.nome}
-          </h2>
-          {varias ? (
-            <ul className="telinha-lista">
-              {descobertas.map((conquista) => (
-                <li key={conquista.id} data-raridade={conquista.raridade}>
-                  <h3>{conquista.nome}</h3>{" "}
-                  <span className="telinha-lista-xp">
-                    {NOME_DA_RARIDADE[conquista.raridade].uma} · +{numero(conquista.xp)} XP
-                  </span>
-                  <p>{conquista.frase}</p>
-                  {comObras && <ObrasDaConquista obras={conquista.obras} />}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="telinha-frase">{primeira.frase}</p>
-          )}
-          {!revendo && (
-            <div className="telinha-nivel">
-              {nivel(quadroDoNivel)}
-              {soma && (
-                <p className="telinha-soma">
-                  {soma.parcelas}. <strong>{soma.total} no total</strong>
-                </p>
-              )}
+            {!revendo && (
+              <p id={`${id}frases`} className="sr-only">
+                {frases}
+              </p>
+            )}
+            <Arte conquista={primeira} />
+            {!varias && (
+              <p className="telinha-raridade">
+                {NOME_DA_RARIDADE[primeira.raridade].uma} <span aria-hidden="true">·</span> {xp}
+              </p>
+            )}
+            <h2 ref={nome} id={`${id}nome`} tabIndex={-1} className="telinha-nome">
+              {varias ? xp : primeira.nome}
+            </h2>
+            {varias ? (
+              <ul className="telinha-lista">
+                {descobertas.map((conquista) => (
+                  <li key={conquista.id} data-raridade={conquista.raridade}>
+                    <h3>{conquista.nome}</h3>{" "}
+                    <span className="telinha-lista-xp">
+                      {NOME_DA_RARIDADE[conquista.raridade].uma} · +{numero(conquista.xp)} XP
+                    </span>
+                    <p>{conquista.frase}</p>
+                    {comObras && <ObrasDaConquista obras={conquista.obras} />}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="telinha-frase">{primeira.frase}</p>
+            )}
+            {!revendo && (
+              <div className="telinha-nivel">
+                {nivel(quadroDoNivel)}
+                {soma && (
+                  <p className="telinha-soma">
+                    {soma.parcelas}. <strong>{soma.total} no total</strong>
+                  </p>
+                )}
+              </div>
+            )}
+            <div ref={mais} className="telinha-mais">
+              <button type="button" className="telinha-como" aria-expanded={comObras} onClick={() => setComObras(!comObras)}>
+                Como desbloqueei?
+                <Icone nome="abrir" tamanho={16} />
+              </button>
+              {comObras && !varias && <ObrasDaConquista obras={primeira.obras} />}
             </div>
-          )}
+          </div>
           <div className="telinha-pe">
-            <button type="button" className="telinha-como" aria-expanded={comObras} onClick={() => setComObras(!comObras)}>
-              Como desbloqueei?
-              <Icone nome="abrir" tamanho={16} />
-            </button>
-            {comObras && !varias && <ObrasDaConquista obras={primeira.obras} />}
-            <button ref={continuar} type="button" className="telinha-continuar" onClick={() => dialogo.current!.close()}>
+            <button type="button" className="telinha-continuar" onClick={() => dialogo.current!.close()}>
               {revendo ? "Voltar" : "Continuar"}
             </button>
           </div>
