@@ -94,7 +94,8 @@ describe("escolher", () => {
 describe("levar", () => {
   const TRES = ["matrix", "duna", "ruptura"];
 
-  // Os cenários "Mudar a ordem arrastando" e "com as setas", e as pontas da prateleira.
+  // Os cenários "Mudar a ordem arrastando" e "com as setas", e as pontas da prateleira. O lugar 3 com
+  // Matrix veio do Stryker: sem a conferência do fim, ela iria para o fim.
   it.each([
     ["ruptura", 0, ["ruptura", "matrix", "duna"]],
     ["matrix", 1, ["duna", "matrix", "ruptura"]],
@@ -102,6 +103,7 @@ describe("levar", () => {
     ["duna", 1, ["matrix", "duna", "ruptura"]],
     ["matrix", -1, TRES],
     ["ruptura", 3, TRES],
+    ["matrix", 3, TRES],
     ["outra", 0, TRES],
   ])("levar_%s para o lugar %i_%j", (id, para, depois) => {
     // Arrange
