@@ -82,9 +82,17 @@ export type FiltroDoHistorico = (typeof FILTROS_DO_HISTORICO)[number];
 /** O que uma linha do histórico pode ser. */
 export type TipoDeMarco = "obra" | "de_novo" | "nota" | "conquista" | "nivel" | "quest" | "meta" | "entrada";
 
-/** Se a linha aparece no filtro. */
-export function passaNoFiltro(linha: { tipo: TipoDeMarco; nota?: number | null }, filtro: FiltroDoHistorico): boolean {
-  void linha;
-  void filtro;
-  return false;
+/** O que cada filtro mostra. "Tudo" não está aqui: ele mostra qualquer linha. */
+const TIPOS_DO_FILTRO: Record<Exclude<FiltroDoHistorico, "tudo">, readonly TipoDeMarco[]> = {
+  obras: ["obra", "de_novo"],
+  notas: ["nota"],
+  conquistas: ["conquista"],
+  niveis: ["nivel"],
+  metas: ["quest", "meta"],
+};
+
+/** Se a linha aparece no filtro. A nota que está na linha da conclusão também é uma nota. */
+export function passaNoFiltro({ tipo, nota }: { tipo: TipoDeMarco; nota?: number | null }, filtro: FiltroDoHistorico): boolean {
+  if (filtro === "tudo") return true;
+  return TIPOS_DO_FILTRO[filtro].includes(tipo) || (filtro === "notas" && tipo === "obra" && nota != null);
 }
