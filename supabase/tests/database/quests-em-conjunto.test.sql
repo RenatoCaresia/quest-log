@@ -1,0 +1,73 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(2);
+select ok(to_regprocedure('public.quests_em_conjunto(jsonb)') is not null,'existe uma entrada autenticada para quests em conjunto');
+
+insert into auth.users(id,email)
+select ('91aceb90-8502-410c-8536-84237072300'||n)::uuid,'grupo'||n||'@example.invalid' from generate_series(1,3) n;
+insert into public.contas(usuario_id,nome,usuario)
+select id,'Teste '||right(id::text,1),'ql_grupo_'||right(id::text,1) from auth.users where id::text like '91aceb90-8502-410c-8536-84237072300%';
+insert into social.pessoas(dono,chave)
+select usuario_id,('91aceb90-8502-410c-8536-84237072301'||right(usuario_id::text,1))::uuid from public.contas where usuario like 'ql_grupo_%';
+insert into social.lacos(de,para,aceite) values ('91aceb90-8502-410c-8536-842370723001','91aceb90-8502-410c-8536-842370723002',now());
+
+set local role authenticated;
+do $t$
+declare
+  a text:='91aceb90-8502-410c-8536-842370723001';
+  b text:='91aceb90-8502-410c-8536-842370723002';
+  c text:='91aceb90-8502-410c-8536-842370723003';
+  nova jsonb:='{"acao":"criar","nome":"Cinema","midia":"filme","meta":2,"dias":12,"amigos":["91aceb90-8502-410c-8536-842370723012"]}';
+  chave text;
+  q jsonb;
+  r jsonb;
+  i integer;
+begin
+  if has_function_privilege('anon','public.quests_em_conjunto(jsonb)','execute')
+    or has_table_privilege('authenticated','social.grupos','select') then raise exception 'permissões'; end if;
+  perform set_config('request.jwt.claims',json_build_object('sub',a,'role','authenticated')::text,true);
+  if public.quests_em_conjunto(nova||'{"dias":0}')<>'false' or public.quests_em_conjunto(nova||'{"dias":91}')<>'false'
+     or public.quests_em_conjunto(nova||'{"amigos":[]}')<>'false'
+     or public.quests_em_conjunto(nova||'{"amigos":["91aceb90-8502-410c-8536-842370723013"]}')<>'false'
+     then raise exception 'limites ou desconhecido'; end if;
+  insert into public.itens_do_backlog(id_na_fonte,midia,titulo) values('tmdb-filme-4120001','filme','Teste');
+  r:=public.quests_em_conjunto(nova);
+  chave:=r->>'id';
+  q:=jsonb_build_object('id',chave);
+  if chave is null or public.quests_em_conjunto(q||'{"acao":"iniciar"}')<>'false' then raise exception 'início sem aceite'; end if;
+  perform set_config('request.jwt.claims',json_build_object('sub',c,'role','authenticated')::text,true);
+  if public.quests_em_conjunto('{}')->'quests'<>'[]' or public.quests_em_conjunto(q||'{"acao":"aceitar"}')<>'false'
+    then raise exception 'intruso'; end if;
+  perform set_config('request.jwt.claims',json_build_object('sub',b,'role','authenticated')::text,true);
+  if public.quests_em_conjunto(q||'{"acao":"falar","texto":"oi"}')<>'false' then raise exception 'conversa sem aceite'; end if;
+  if public.quests_em_conjunto(q||'{"acao":"aceitar"}')='false' or public.quests_em_conjunto(q||'{"acao":"iniciar"}')<>'false'
+    then raise exception 'só o criador inicia'; end if;
+  perform set_config('request.jwt.claims',json_build_object('sub',a,'role','authenticated')::text,true);
+  perform public.quests_em_conjunto(q||'{"acao":"iniciar"}');
+  perform public.quests_em_conjunto(q||'{"acao":"falar","texto":"final secreto","spoiler":true}');
+  perform public.mudar_item('tmdb-filme-4120001','{"status":"concluido"}');
+  r:=public.quests_em_conjunto('{}');
+  if r#>>'{quests,0,feitos}' is distinct from '1' or r#>>'{quests,0,xp}' is distinct from '0'
+    or r#>>'{quests,0,mensagens,0,spoiler}' is distinct from 'true' then raise exception 'parcial e conversa'; end if;
+  perform set_config('request.jwt.claims',json_build_object('sub',b,'role','authenticated')::text,true);
+  insert into public.itens_do_backlog(id_na_fonte,midia,titulo) values ('tmdb-filme-4120002','filme','Segredo'),('tmdb-filme-4120003','filme','Final');
+  perform public.inicio_social('{"tipo":"privacidade","preferencias":{"amigos":false}}');
+  perform public.mudar_item('tmdb-filme-4120002','{"status":"concluido"}');
+  perform public.inicio_social('{"tipo":"privacidade","preferencias":{"amigos":true}}');
+  if public.quests_em_conjunto('{}')#>>'{quests,0,feitos}' is distinct from '1' then raise exception 'só eu'; end if;
+  perform public.mudar_item('tmdb-filme-4120003','{"status":"concluido"}');
+  if public.quests_em_conjunto('{}')#>>'{quests,0,xp}' is distinct from '250' then raise exception 'bônus individual'; end if;
+  perform public.quests_em_conjunto(q||'{"acao":"publicar","valor":true}');
+  if exists(select from public.eventos_de_xp where motivo='grupo' and xp<0) then raise exception 'estorno prematuro'; end if;
+  perform set_config('request.jwt.claims',json_build_object('sub',a,'role','authenticated')::text,true);
+  if public.quests_em_conjunto('{}')#>>'{quests,0,xp}' is distinct from '250' then raise exception 'bônus do criador'; end if;
+  perform public.mudar_item('tmdb-filme-4120001','{"status":"quero"}');
+  if public.quests_em_conjunto('{}')#>>'{quests,0,xp}' is distinct from '0' then raise exception 'estorno'; end if;
+  for i in 1..2 loop perform public.quests_em_conjunto(nova); end loop;
+  if public.quests_em_conjunto(nova)<>'false' then raise exception 'quarta vaga'; end if;
+end;
+$t$;
+reset role;
+select pass('aceite, visibilidade, primeira conclusão, bônus, estorno e limite');
+select * from finish();
+rollback;

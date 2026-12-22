@@ -44,6 +44,7 @@ Um item do backlog está sempre em um destes status: Quero, Em andamento, Pausad
 - As 15 transições permitidas e as 5 proibidas viram testes.
 - **Ao adicionar,** o item entra como Quero, ou já como Em andamento, Concluído ou Abandonado, se a pessoa escolher. Pausado não: ele só vem de Em andamento. Decidido em 2026-12-17.
 - **A data do status é da pessoa:** ela vem com a de hoje, e dá para trocar por uma anterior, nunca no futuro, em todos os status menos Quero. Ela vale para o que se mostra e para o filtro de ano do Backlog. O XP, as side quests, as metas, as conquistas e os números do ano contam sempre pelo dia em que a mudança foi registrada, para uma data antiga não dar nem tirar prêmio. Decidido em 2026-12-17.
+- **Na trajetória do Perfil,** cada obra concluída conta uma vez, no mês e no ano da data da pessoa. As páginas lidas e os episódios vistos continuam no ano em que foram registrados. Decidido em 2026-12-22 (QL-13).
 
 ## Progresso dentro de um item
 
@@ -134,6 +135,12 @@ Aprovadas pelo Renato em 2026-12-16 ([cenários](features/ql-06-conquistas.featu
 - **Desistir:** dá para desistir de uma quest ativa. Ela sai da lista, sem XP, e libera a vaga. As completadas e as que falharam não têm "Desistir". Decidido em 2026-12-10.
 - **O limite de 3 vale para criar:** uma quest completada que volta a ficar ativa (um item desmarcado) continua lá, mesmo passando de 3; até ficar com menos de 3, não dá para criar outra. Decidido em 2026-12-10.
 - **A tela de Quests** mostra as ativas em cima, do prazo mais perto para o mais longe, e embaixo todas as completadas e as que falharam, da mais recente para a mais antiga. Decidido em 2026-12-10.
+
+## Quests em conjunto
+
+Decidido em 22/12/2026. Até três vagas independentes das individuais, de duas a seis pessoas e de 1 a 90 dias. O criador inicia depois de ao menos um aceite. Só entram os confirmados. A conversa é privada do grupo. Compartilhar no feed exige consentimento de todos.
+
+Na cooperativa vale a soma das primeiras conclusões elegíveis até atingir a meta. Na mesma obra todos precisam concluí-la. Só contam primeiras conclusões durante a quest, sem itens privados. Uma saída antes do fim retira as contribuições. O bônus de cada participante é metade do XP base dos itens que contou, somente quando o grupo cumpre o objetivo. Desmarcar ajusta o bônus, sem duplicar XP. O catálogo de conquistas permanece privado.
 
 ## Metas anuais
 
