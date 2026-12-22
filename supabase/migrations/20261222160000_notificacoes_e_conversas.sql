@@ -309,8 +309,9 @@ language sql stable security definer set search_path = '' as $$
   select jsonb_build_object(
     'conta', (select jsonb_build_object('nome', conta.nome, 'avatar', conta.avatar, 'fuso', conta.fuso,
                                                  'usuario', conta.usuario, 'biografia', conta.biografia, 'fundo', conta.fundo, 'moldura', conta.moldura,
-                                                 'notificacoes', social.minhas_notificacoes(eu.id),
-                                                 'imagem_do_avatar', conta.imagem_do_avatar, 'imagem_do_fundo', conta.imagem_do_fundo) from eu left join public.contas conta on conta.usuario_id = eu.id),
+                                                 'imagem_do_avatar', conta.imagem_do_avatar, 'imagem_do_fundo', conta.imagem_do_fundo)
+                    || jsonb_strip_nulls(jsonb_build_object('notificacoes',social.minhas_notificacoes(eu.id)))
+                 from eu left join public.contas conta on conta.usuario_id = eu.id),
     'titulos', (select coalesce(jsonb_agg(to_jsonb(item) - 'usuario_id' - 'id' order by item.adicionado_em, item.titulo), '[]')
                   from public.itens_do_backlog item join eu on item.usuario_id = eu.id),
     'sessoes', (select coalesce(jsonb_agg(to_jsonb(sessao) - 'usuario_id' - 'id' order by sessao.em, sessao.id), '[]')

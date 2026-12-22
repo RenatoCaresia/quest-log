@@ -89,7 +89,7 @@ select is_empty(
 -- ---------- Baixar os meus dados ----------
 
 select pg_temp.entrar_como('ana@teste.quest');
-do $ begin perform public.inicio_social('{"tipo":"preferencia_aviso","chave":"curtidas","ativa":false}'); end $;
+do $aviso$ begin perform public.inicio_social('{"tipo":"preferencia_aviso","chave":"curtidas","ativa":false}'); end $aviso$;
 create temporary table copia on commit drop as select public.meus_dados() as dados;
 reset role;
 
