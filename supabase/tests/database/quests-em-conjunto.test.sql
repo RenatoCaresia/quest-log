@@ -61,7 +61,7 @@ begin
   if exists(select from public.eventos_de_xp where motivo='grupo' and xp<0) then raise exception 'estorno prematuro'; end if;
   perform set_config('request.jwt.claims',json_build_object('sub',a,'role','authenticated')::text,true);
   if public.quests_em_conjunto('{}')#>>'{quests,0,xp}' is distinct from '250' then raise exception 'bônus do criador'; end if;
-  perform public.mudar_item('tmdb-filme-4120001','{"status":"quero"}');
+  perform public.mudar_item('tmdb-filme-4120001','{"status":"em_andamento"}');
   if public.quests_em_conjunto('{}')#>>'{quests,0,xp}' is distinct from '0' then raise exception 'estorno'; end if;
   for i in 1..2 loop perform public.quests_em_conjunto(nova); end loop;
   if public.quests_em_conjunto(nova)<>'false' then raise exception 'quarta vaga'; end if;
