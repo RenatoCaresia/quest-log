@@ -311,5 +311,5 @@ Funcionalidade: Início e Perfil
     Cenário: A ordem do Perfil
       Dado que já descobri uma conquista
       Quando abro o Perfil
-      Então vejo, de cima para baixo, o cartão, com o nível, as conquistas, os números de cada mídia, os de cada status e as páginas e os episódios
+      Então vejo, de cima para baixo, o cartão, com o nível, os favoritos, Atualmente, as conquistas, os números de cada mídia, os de cada status e as páginas e os episódios
       E, no celular, o "Sair" fica no fim
