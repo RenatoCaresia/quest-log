@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { xpParaAlcancarNivel } from "../progressao/nivel";
-import { marcosDasObras, niveisAlcancados, type ItemDoHistorico } from "./historico";
+import { marcosDasObras, niveisAlcancados, porDia, type ItemDoHistorico } from "./historico";
 
 // docs/features/ql-13-perfil.feature, fatia 8: "O que entra", "O que o app deu fica no dia em que deu" e "Desfazer".
 const dia = (n: number) => `2026-12-${String(n).padStart(2, "0")}T15:00:00+00:00`;
@@ -49,5 +49,40 @@ describe("marcosDasObras", () => {
   ])("marcosDasObras_%s", (_, item, esperados) => {
     // Act + Assert
     expect(marcosDasObras([item], FUSO)).toEqual(esperados);
+  });
+});
+
+describe("porDia", () => {
+  const linha = (nome: string, dia: string, em: string | null) => ({ nome, dia, em });
+  const nomes = (dias: { dia: string; linhas: { nome: string }[] }[]) => dias.map(({ dia, linhas }) => [dia, ...linhas.map(({ nome }) => nome)]);
+
+  it("porDia_SemNenhumaLinha_NenhumDia", () => {
+    // Act + Assert
+    expect(porDia([])).toEqual([]);
+  });
+
+  it("porDia_DiasMisturados_DoMaisRecenteAoMaisAntigo", () => {
+    // Arrange
+    const linhas = [linha("a", "2019-03-10", null), linha("b", "2026-12-22", "2026-12-22T15:00:00Z"), linha("c", "2026-12-21", "2026-12-21T15:00:00Z")];
+
+    // Act + Assert
+    expect(nomes(porDia(linhas))).toEqual([["2026-12-22", "b"], ["2026-12-21", "c"], ["2019-03-10", "a"]]);
+  });
+
+  it("porDia_NoMesmoDia_OMaisRecentePrimeiroEOSemHoraPorUltimo", () => {
+    // Arrange: o banco e o app escrevem o mesmo instante de jeitos diferentes
+    const linhas = [linha("sem hora", "2026-12-22", null), linha("cedo", "2026-12-22", "2026-12-22T09:00:00+00:00"), linha("tarde", "2026-12-22", "2026-12-22T07:00:00-03:00")];
+
+    // Act + Assert
+    expect(nomes(porDia(linhas))).toEqual([["2026-12-22", "tarde", "cedo", "sem hora"]]);
+  });
+
+  it("porDia_NoMesmoInstante_MantemAOrdemDada", () => {
+    // Arrange: a obra, a quest e o nível da mesma ação
+    const em = "2026-12-22T15:00:00Z";
+    const linhas = ["obra", "quest", "nivel"].map((nome) => linha(nome, "2026-12-22", em));
+
+    // Act + Assert
+    expect(nomes(porDia(linhas))).toEqual([["2026-12-22", "obra", "quest", "nivel"]]);
   });
 });

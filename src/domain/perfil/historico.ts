@@ -59,3 +59,12 @@ export function marcosDasObras(itens: readonly ItemDoHistorico[], fuso: string):
       return diaDaNota && diaDaNota !== dia ? [conclusao, { tipo: "nota" as const, id, dia: diaDaNota, em: avaliadoEm, nota }] : [conclusao];
     });
 }
+
+/** Quando uma linha aconteceu. Sem `em`, o dia não tem hora. */
+type NoTempo = { dia: string; em: string | null };
+
+/** As linhas separadas por dia, do mais recente ao mais antigo. */
+export function porDia<T extends NoTempo>(linhas: readonly T[]): { dia: string; linhas: T[] }[] {
+  void linhas;
+  return [];
+}
