@@ -48,7 +48,8 @@ export function progressoDoPeriodo(porAno: readonly ({ ano: number } & Progresso
 export function mesesDoAno(ano: number, hoje: string): { mes: string; chegou: boolean }[] {
   return Array.from({ length: 12 }, (_, posicao) => {
     const mes = `${ano}-${String(posicao + 1).padStart(2, "0")}`;
-    return { mes, chegou: mes <= hoje.slice(0, 7) };
+    // "2026-11" vem antes de "2026-11-01": o mês de hoje já conta desde o dia 1.
+    return { mes, chegou: mes <= hoje };
   });
 }
 

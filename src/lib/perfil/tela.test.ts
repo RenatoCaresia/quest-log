@@ -1,125 +1,139 @@
 import { describe, expect, it } from "vitest";
-import type { NumerosDeQuemEntrou } from "./servidor";
-import { cartoesDasMidias, cartoesDoProgresso, linhasDosStatus } from "./tela";
+import type { Midia } from "@/lib/busca/resultado";
+import { detalheDaMidia, linhasDosStatus, mesCurto, nomeDoMes, nomeDoRecorte, notaCurta, notaMedia, obrasPorMidia, oQueForamConcluidas, resumoDoMes } from "./tela";
 
-// Os números do Perfil, como no Gherkin: docs/features/ql-08-inicio-e-perfil.feature.
-const zerada = { noBacklog: 0, concluidos: 0, concluidosNoAno: 0, media: null };
+// Os textos da trajetória, como no Gherkin: docs/features/ql-13-perfil.feature, fatia 5.
+const de = (...midias: Midia[]) => midias.map((midia) => ({ midia }));
 
-const NUMEROS: NumerosDeQuemEntrou = {
-  ano: 2026,
-  midias: {
-    filme: { noBacklog: 20, concluidos: 15, concluidosNoAno: 6, media: 3.8 },
-    serie: { noBacklog: 8, concluidos: 3, concluidosNoAno: 1, media: null },
-    jogo: { noBacklog: 6, concluidos: 2, concluidosNoAno: 2, media: 5 },
-    livro: { noBacklog: 8, concluidos: 4, concluidosNoAno: 3, media: 3.8 },
-  },
-  status: { quero: 8, em_andamento: 7, pausado: 1, abandonado: 2, concluido: 24 },
-  progresso: { noAno: { paginas: 1830, episodios: 64 }, desdeSempre: { paginas: 2400, episodios: 120 } },
-};
+describe("detalheDaMidia", () => {
+  const DE_2026 = { progresso: { paginas: 2400, episodios: 120 }, anoDeAgora: 2026, noAnoDeAgora: 1 };
 
-describe("cartoesDasMidias", () => {
-  it("cartoesDasMidias_NumerosDoGherkin_FilmesSeriesLivrosEJogosNessaOrdem", () => {
+  it.each([
+    ["filme", "sempre", "1 em 2026"],
+    ["jogo", "sempre", "1 em 2026"],
+    ["serie", "sempre", "120 episódios"],
+    ["livro", "sempre", "2.400 páginas"],
+    ["livro", 2026, "2.400 páginas"],
+    ["filme", 2026, null],
+  ] as const)("detalheDaMidia_%sEm%s_%s", (midia, periodo, esperado) => {
     // Act
-    const cartoes = cartoesDasMidias(NUMEROS);
+    const detalhe = detalheDaMidia(midia, { periodo, ...DE_2026 });
 
     // Assert
-    expect(cartoes.map((cartao) => cartao.nome)).toEqual(["Filmes", "Séries", "Livros", "Jogos"]);
-  });
-
-  it("cartoesDasMidias_FilmesComMedia_OLeitorDeTelaOuveAFraseInteira", () => {
-    // Act
-    const [filmes] = cartoesDasMidias(NUMEROS);
-
-    // Assert
-    expect(filmes).toEqual({
-      midia: "filme",
-      nome: "Filmes",
-      total: "20",
-      legenda: "15 concluídos · 6 em 2026",
-      media: "3,8",
-      falado: "Filmes: 20 no backlog, 15 concluídos, 6 em 2026, nota 3,8",
-    });
+    expect(detalhe).toBe(esperado);
   });
 
   it.each([
-    ["serie", null, "Séries: 8 no backlog, 3 concluídos, 1 em 2026, sem nota"],
-    ["jogo", "5,0", "Jogos: 6 no backlog, 2 concluídos, 2 em 2026, nota 5,0"],
-  ] as const)("cartoesDasMidias_%s_AMediaComUmaCasaOuSemNota", (midia, media, falado) => {
+    ["livro", 0, "sem páginas registradas"],
+    ["livro", 1, "1 página"],
+    ["serie", 0, "sem episódios registrados"],
+    ["serie", 1, "1 episódio"],
+  ] as const)("detalheDaMidia_%sCom%i_%s", (midia, quantos, esperado) => {
     // Act
-    const cartao = cartoesDasMidias(NUMEROS).find((cada) => cada.midia === midia)!;
+    const detalhe = detalheDaMidia(midia, { ...DE_2026, periodo: 1998, progresso: { paginas: quantos, episodios: quantos } });
 
     // Assert
-    expect(cartao.media).toBe(media);
-    expect(cartao.falado).toBe(falado);
-  });
-
-  it.each([
-    [0, "0 concluídos · 0 em 2026"],
-    [1, "1 concluído · 0 em 2026"],
-    [2, "2 concluídos · 0 em 2026"],
-  ])("cartoesDasMidias_%iConcluidos_OSingularSoNoUm", (concluidos, legenda) => {
-    // Arrange
-    const numeros = { ano: 2026, midias: { filme: { ...zerada, concluidos }, serie: zerada, jogo: zerada, livro: zerada } };
-
-    // Act
-    const [filmes] = cartoesDasMidias(numeros);
-
-    // Assert
-    expect(filmes.legenda).toBe(legenda);
-  });
-
-  it("cartoesDasMidias_MilTitulos_ComOPontoDoMilhar", () => {
-    // Arrange
-    const numeros = { ano: 2026, midias: { filme: { ...zerada, noBacklog: 1200 }, serie: zerada, jogo: zerada, livro: zerada } };
-
-    // Act
-    const [filmes] = cartoesDasMidias(numeros);
-
-    // Assert
-    expect(filmes.total).toBe("1.200");
+    expect(detalhe).toBe(esperado);
   });
 });
 
-describe("linhasDosStatus", () => {
-  it("linhasDosStatus_NumerosDoGherkin_DoQueroAoConcluido", () => {
+describe("oQueForamConcluidas", () => {
+  it.each([
+    [null, 1, "obra concluída"],
+    [null, 0, "obras concluídas"],
+    ["filme", 1, "filme assistido"],
+    ["filme", 3, "filmes assistidos"],
+    ["serie", 2, "séries concluídas"],
+    ["livro", 1, "livro lido"],
+    ["jogo", 2, "jogos finalizados"],
+  ] as const)("oQueForamConcluidas_%sCom%i_%s", (midia, quantas, esperado) => {
     // Act
-    const linhas = linhasDosStatus(NUMEROS.status);
+    const texto = oQueForamConcluidas(quantas, midia);
 
     // Assert
-    expect(linhas).toEqual([
-      { nome: "Quero", total: "8" },
-      { nome: "Em andamento", total: "7" },
-      { nome: "Pausado", total: "1" },
-      { nome: "Abandonado", total: "2" },
-      { nome: "Concluído", total: "24" },
-    ]);
+    expect(texto).toBe(esperado);
   });
 });
 
-describe("cartoesDoProgresso", () => {
-  it("cartoesDoProgresso_NumerosDoGherkin_DesdeSempreComOAno", () => {
+describe("os meses", () => {
+  it("nomeDoMes_Marco_ComMaiusculaEOAno", () => {
     // Act
-    const cartoes = cartoesDoProgresso(NUMEROS);
+    const [nome, curto] = [nomeDoMes("2024-03"), mesCurto("2024-03")];
 
     // Assert
-    expect(cartoes).toEqual([
-      { total: "2.400", nome: "páginas lidas", noAno: "1.830 em 2026" },
-      { total: "120", nome: "episódios vistos", noAno: "64 em 2026" },
-    ]);
+    expect([nome, curto]).toEqual(["Março de 2024", "mar"]);
+  });
+
+  it("obrasPorMidia_ForaDeOrdem_NaOrdemDoPerfil", () => {
+    // Act
+    const texto = obrasPorMidia(de("jogo", "livro", "filme", "serie", "filme"));
+
+    // Assert
+    expect(texto).toBe("2 filmes, 1 série, 1 livro, 1 jogo");
+  });
+
+  it("obrasPorMidia_Nenhuma_NenhumaObra", () => {
+    // Act
+    const texto = obrasPorMidia([]);
+
+    // Assert
+    expect(texto).toBe("nenhuma obra");
   });
 
   it.each([
-    [0, "páginas lidas", "episódios vistos"],
-    [1, "página lida", "episódio visto"],
-    [2, "páginas lidas", "episódios vistos"],
-  ])("cartoesDoProgresso_%iDesdeSempre_OSingularSoNoUm", (total, paginas, episodios) => {
-    // Arrange
-    const numeros = { ano: 2026, progresso: { noAno: { paginas: total, episodios: total }, desdeSempre: { paginas: total, episodios: total } } };
-
+    ["ComObras", de("filme"), null, "1 filme"],
+    ["Vazio", [], null, "Nenhuma obra neste mês"],
+    ["SemAMidiaEscolhida", [], "livro", "Nada de livros neste mês"],
+  ] as const)("resumoDoMes_%s_%#", (_, obras, midia, esperado) => {
     // Act
-    const cartoes = cartoesDoProgresso(numeros);
+    const texto = resumoDoMes(obras, midia);
 
     // Assert
-    expect(cartoes.map((cartao) => cartao.nome)).toEqual([paginas, episodios]);
+    expect(texto).toBe(esperado);
+  });
+});
+
+describe("os números", () => {
+  it.each([
+    [3.8, "nota média 3,8"],
+    [4, "nota média 4,0"],
+    [null, "sem nota"],
+  ])("notaMedia_%s_%s", (media, esperado) => {
+    // Act
+    const texto = notaMedia(media);
+
+    // Assert
+    expect(texto).toBe(esperado);
+  });
+
+  it.each([
+    [1, "0,5"],
+    [7, "3,5"],
+    [10, "5"],
+  ])("notaCurta_%i_%s", (nota, esperado) => {
+    // Act
+    const texto = notaCurta(nota);
+
+    // Assert
+    expect(texto).toBe(esperado);
+  });
+
+  it.each([
+    [null, "sempre", "Todas as mídias, desde sempre"],
+    ["filme", 2026, "Filmes, em 2026"],
+  ] as const)("nomeDoRecorte_%sEm%s_%s", (midia, periodo, esperado) => {
+    // Act
+    const nome = nomeDoRecorte(midia, periodo);
+
+    // Assert
+    expect(nome).toBe(esperado);
+  });
+
+  it("linhasDosStatus_Todos_DasConcluidasAsAbandonadas", () => {
+    // Act
+    const linhas = linhasDosStatus({ quero: 8, em_andamento: 7, pausado: 1, abandonado: 2, concluido: 24 });
+
+    // Assert
+    expect(linhas.map(({ nome, quantas }) => `${nome} ${quantas}`)).toEqual(["Concluídas 24", "Em andamento 7", "Na lista 8", "Pausadas 1", "Abandonadas 2"]);
   });
 });

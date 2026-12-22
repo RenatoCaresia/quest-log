@@ -1,18 +1,5 @@
-// Os números do Perfil (QL-08, decididos em 14/12/2026): docs/features/ql-08-inicio-e-perfil.feature.
+// A média das notas e o progresso por ano, que a trajetória do Perfil mostra (docs/features/ql-13-perfil.feature).
 import { diaNoFuso, type Relogio } from "@/domain/datas";
-import { STATUS, type StatusDoItem } from "@/domain/backlog/status";
-import { concluidosNoAno, periodoDoAno } from "@/domain/quests/metas";
-import type { ItemParaQuests } from "@/domain/quests/side-quests";
-import type { Midia } from "@/lib/busca/resultado";
-
-/** Um item do backlog como o Perfil conta: a mídia, o status, a primeira conclusão e a nota (de 1 a 10). */
-export type ItemDoPerfil = ItemParaQuests & { nota: number | null };
-
-/** Os números de uma mídia: o total no backlog, os concluídos, os concluídos no ano e a média das notas. */
-export type NumerosDaMidia = { noBacklog: number; concluidos: number; concluidosNoAno: number; media: number | null };
-
-/** Os números do Perfil no ano de hoje, no fuso de quem usa. */
-export type NumerosDoPerfil = { ano: number; midias: Record<Midia, NumerosDaMidia>; status: Record<StatusDoItem, number> };
 
 /**
  * A média das notas que a pessoa deu, em estrelas, com uma casa e a metade para cima (3,75 fica
@@ -24,28 +11,6 @@ export function mediaDasNotas(notas: readonly number[]): number | null {
   // Em décimos de estrela: a soma em meias estrelas vezes 10, dividida por 2 por nota. A conta
   // começa em inteiros, para a metade exata (37,5) não virar 37,4999… e arredondar para baixo.
   return Math.round((soma * 10) / (2 * notas.length)) / 10;
-}
-
-/** Os números de cada mídia e de cada status, com os do ano de hoje. */
-export function numerosDoPerfil(itens: readonly ItemDoPerfil[], relogio: Relogio): NumerosDoPerfil {
-  const ano = Number(diaNoFuso(relogio.agora, relogio.fuso).slice(0, 4));
-  const periodo = periodoDoAno(ano, relogio.fuso);
-  const daMidia = (midia: Midia): NumerosDaMidia => {
-    const desta = itens.filter((item) => item.midia === midia);
-    return {
-      noBacklog: desta.length,
-      concluidos: desta.filter((item) => item.status === "concluido").length,
-      // O ano de uma conclusão é o da primeira, como nas metas (QL-07).
-      concluidosNoAno: concluidosNoAno({ midia, ...periodo }, desta),
-      media: mediaDasNotas(desta.flatMap((item) => (item.nota === null ? [] : [item.nota]))),
-    };
-  };
-  const doStatus = (status: StatusDoItem) => itens.filter((item) => item.status === status).length;
-  return {
-    ano,
-    midias: { filme: daMidia("filme"), serie: daMidia("serie"), jogo: daMidia("jogo"), livro: daMidia("livro") },
-    status: Object.fromEntries(STATUS.map((status) => [status, doStatus(status)])) as Record<StatusDoItem, number>,
-  };
 }
 
 /** As páginas lidas e os episódios vistos de um período. */
