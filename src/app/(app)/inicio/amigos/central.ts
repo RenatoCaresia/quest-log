@@ -7,12 +7,16 @@ export const categorias = {
   pedidos: "Pedidos de amizade",
   aceite: "Amizades aceitas",
   indicacoes: "Indicações de obras",
+  grupos: "Quests em conjunto",
 };
 export type Categoria = keyof typeof categorias;
 export type Evento = { id: string; acao: string; minha: boolean; autor: Pessoa; obra: Obra | null; titulo: string };
 export type Aviso = {
   id: string;
   tipo: Categoria;
+  grupo?: string;
+  nome?: string;
+  assunto?: "convite" | "aceite" | "inicio" | "conversa" | "conclusao";
   quando: string;
   quem: Pessoa[];
   lida: boolean;
