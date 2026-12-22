@@ -1,6 +1,22 @@
 import { describe, expect, it } from "vitest";
 import type { Midia } from "@/lib/busca/resultado";
-import { anosComConclusoes, conclusoes, mesAberto, mesesDoAno, noRecorte, obrasDoMes, progressoDoPeriodo, resumoDasObras, type ItemDaTrajetoria } from "./trajetoria";
+import {
+  ANOS_NA_ESTANTE,
+  anosComConclusoes,
+  CAPAS_DO_MES,
+  conclusoes,
+  contarNotas,
+  mesAberto,
+  mesesDoAno,
+  noRecorte,
+  obrasDoMes,
+  osPrimeiros,
+  progressoDoPeriodo,
+  resumoDasObras,
+  statusDaMidia,
+  statusPorMidia,
+  type ItemDaTrajetoria,
+} from "./trajetoria";
 
 // Critérios em docs/features/ql-13-perfil.feature, fatia 5.
 
@@ -197,5 +213,66 @@ describe("mesAberto", () => {
 
     // Assert
     expect(mes).toBe(esperado);
+  });
+});
+
+describe("osPrimeiros", () => {
+  it.each([
+    ["12Obras", 12, CAPAS_DO_MES, false, 12, 0],
+    ["13Obras", 13, CAPAS_DO_MES, false, 12, 1],
+    ["60Obras", 60, CAPAS_DO_MES, false, 12, 48],
+    ["60ObrasDepoisDoBotao", 60, CAPAS_DO_MES, true, 60, 0],
+    ["3Anos", 3, ANOS_NA_ESTANTE, false, 3, 0],
+    ["4Anos", 4, ANOS_NA_ESTANTE, false, 3, 1],
+  ])("osPrimeiros_%s_MostraAteOLimite", (_, quantos, limite, tudo, visiveis, resto) => {
+    // Arrange
+    const lista = Array.from({ length: quantos }, (_item, posicao) => posicao);
+
+    // Act
+    const corte = osPrimeiros(lista, limite, tudo);
+
+    // Assert
+    expect(corte).toEqual({ visiveis: lista.slice(0, visiveis), resto });
+  });
+});
+
+describe("contarNotas", () => {
+  it("contarNotas_DeMeiaACincoEstrelas_ContaCadaUmaEAsSemNota", () => {
+    // Arrange
+    const obras = [1, 7, 7, 10, null, null, null].map((nota) => ({ nota }));
+
+    // Act
+    const { porNota, semNota } = contarNotas(obras);
+
+    // Assert
+    expect(porNota.map(({ nota }) => nota)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(porNota.map(({ quantas }) => quantas)).toEqual([1, 0, 0, 0, 0, 0, 2, 0, 0, 1]);
+    expect(semNota).toBe(3);
+  });
+});
+
+describe("statusPorMidia", () => {
+  const itens = [
+    { midia: "filme", status: "concluido" },
+    { midia: "filme", status: "concluido" },
+    { midia: "filme", status: "quero" },
+    { midia: "serie", status: "em_andamento" },
+    { midia: "livro", status: "pausado" },
+    { midia: "jogo", status: "abandonado" },
+    { midia: "jogo", status: "quero" },
+  ] as const;
+
+  it.each([
+    ["filme", { quero: 1, em_andamento: 0, pausado: 0, abandonado: 0, concluido: 2 }],
+    ["serie", { quero: 0, em_andamento: 1, pausado: 0, abandonado: 0, concluido: 0 }],
+    ["livro", { quero: 0, em_andamento: 0, pausado: 1, abandonado: 0, concluido: 0 }],
+    ["jogo", { quero: 1, em_andamento: 0, pausado: 0, abandonado: 1, concluido: 0 }],
+    [null, { quero: 2, em_andamento: 1, pausado: 1, abandonado: 1, concluido: 2 }],
+  ] as const)("statusPorMidia_%s_ContaOBacklogDeAgora", (midia, esperado) => {
+    // Act
+    const totais = statusDaMidia(statusPorMidia(itens), midia);
+
+    // Assert
+    expect(totais).toEqual(esperado);
   });
 });

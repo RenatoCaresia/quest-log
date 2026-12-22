@@ -65,3 +65,35 @@ export function mesAberto(escolhido: string | null, anos: readonly number[], obr
   if (escolhido !== null && anos.includes(Number(escolhido.slice(0, 4)))) return escolhido;
   return obras.find((obra) => anos.includes(anoDe(obra)))?.dia.slice(0, 7) ?? null;
 }
+
+/** Quantas capas um mês mostra, e quantos anos a estante mostra, antes do botão de ver o resto. */
+export const CAPAS_DO_MES = 12;
+export const ANOS_NA_ESTANTE = 3;
+
+/** Os primeiros da lista, até o limite, e quantos ficam atrás do botão. Com `tudo`, a lista inteira. */
+export function osPrimeiros<T>(lista: readonly T[], limite: number, tudo: boolean): { visiveis: T[]; resto: number } {
+  void limite;
+  void tudo;
+  return { visiveis: [...lista], resto: 0 };
+}
+
+/** Quantas obras têm cada nota, de meia estrela a cinco (de 1 a 10), e quantas estão sem nota. */
+export function contarNotas(obras: readonly { nota: number | null }[]): { porNota: { nota: number; quantas: number }[]; semNota: number } {
+  void obras;
+  return { porNota: [], semNota: 0 };
+}
+
+/** Quantos títulos de cada mídia estão em cada status, agora. */
+export type StatusPorMidia = Record<Midia, Record<StatusDoItem, number>>;
+
+/** O backlog de agora, por mídia e por status, de qualquer ano. */
+export function statusPorMidia(itens: readonly { midia: Midia; status: StatusDoItem }[]): StatusPorMidia {
+  void itens;
+  const nenhum = { quero: 0, em_andamento: 0, pausado: 0, abandonado: 0, concluido: 0 };
+  return { filme: nenhum, serie: nenhum, jogo: nenhum, livro: nenhum };
+}
+
+/** Os totais por status de uma mídia; sem mídia, a soma de todas. */
+export function statusDaMidia(porMidia: StatusPorMidia, midia: Midia | null): Record<StatusDoItem, number> {
+  return porMidia[midia ?? "filme"];
+}
