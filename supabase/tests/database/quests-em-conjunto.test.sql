@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(3);
+select plan(5);
 select ok(to_regprocedure('public.quests_em_conjunto(jsonb)') is not null,'existe uma entrada autenticada para quests em conjunto');
 
 insert into auth.users(id,email)
@@ -10,6 +10,18 @@ select id,'Teste '||right(id::text,1),'ql_grupo_'||right(id::text,1) from auth.u
 insert into social.pessoas(dono,chave)
 select usuario_id,('91aceb90-8502-410c-8536-84237072301'||right(usuario_id::text,1))::uuid from public.contas where usuario like 'ql_grupo_%';
 insert into social.lacos(de,para,aceite) values ('91aceb90-8502-410c-8536-842370723001','91aceb90-8502-410c-8536-842370723002',now());
+
+-- Uma regra fictícia para qualquer modalidade e uma recompensa de teste.
+-- Antes da integração com o catálogo, o gancho não concedia nada.
+do $exemplo$
+begin
+  if exists(select from information_schema.columns where table_schema='segredos' and table_name='conquistas' and column_name='modalidade_grupo') then
+    insert into segredos.conquistas(codigo,ordem,lote,nome,frase,raridade,xp,regra,partes,ativa,modalidade_grupo,equipe_inteira)
+    values ('teste-ponte',31021,'teste-equipe','Ponte de papel','Uma frase inventada.','rara',1500,'grupo',0,true,null,false),
+           ('teste-pedra',31022,'teste-equipe','Pedra de papel','Uma frase inventada.','epica',2500,'grupo',0,false,null,false);
+  end if;
+end;
+$exemplo$;
 
 set local role authenticated;
 do $t$
@@ -126,6 +138,12 @@ $t$;
 reset role;
 select ok(not exists(select from social.primeiras_publicas where obra in ('tmdb-filme-4120000','tmdb-filme-4120002')),
   'o grupo só guarda referências a conclusões elegíveis');
+select is((select count(*) from public.descobertas d join segredos.conquistas c on c.id=d.conquista_id
+  where c.lote='teste-equipe' and d.usuario_id in ('91aceb90-8502-410c-8536-842370723001','91aceb90-8502-410c-8536-842370723002')
+    and d.obras='[]'::jsonb),2::bigint,'apenas a regra ativa, uma vez por integrante e sem revelar obras');
+select is((select sum(x.xp) from public.eventos_de_xp x join public.descobertas d on d.id::text=x.id_na_fonte and d.usuario_id=x.usuario_id
+  join segredos.conquistas c on c.id=d.conquista_id where c.lote='teste-equipe' and x.motivo='descoberta'),
+  3000::bigint,'a descoberta de teste entra uma vez no extrato de cada participante');
 select pass('aceite, visibilidade, primeira conclusão, bônus, estorno e limite');
 select * from finish();
 rollback;
