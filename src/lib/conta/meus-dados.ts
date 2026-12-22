@@ -15,6 +15,9 @@ export type DadosDoBanco = {
     fundo: string | null;
     moldura: string | null;
     fuso: string | null;
+    /** As imagens próprias do cartão: o caminho no balde e o enquadramento (QL-13). */
+    imagem_do_avatar?: { caminho: string; x: number; y: number; zoom: number } | null;
+    imagem_do_fundo?: { caminho: string; x: number; y: number; zoom: number } | null;
   };
   titulos: Linha[];
   sessoes: Linha[];
@@ -30,6 +33,9 @@ export type DadosDoBanco = {
 };
 
 export type Dono = { email: string; criadaEm: string };
+
+/** As imagens próprias, já em texto, pelo caminho delas no balde. */
+export type ImagensEmTexto = Map<string, string>;
 type Relogio = { agora: Date; fuso: string };
 
 /** O nome do arquivo, com o dia de hoje no fuso da conta. */
@@ -43,7 +49,7 @@ export function nomeDoArquivo({ agora, fuso }: Relogio): string {
 const ID_DE_OBRA = /^(tmdb|igdb|ol|gb)-/;
 
 /** O conteúdo do arquivo. */
-export function montarMeusDados(dono: Dono, banco: DadosDoBanco, { agora }: Relogio): Linha {
+export function montarMeusDados(dono: Dono, banco: DadosDoBanco, { agora }: Relogio, _imagens: ImagensEmTexto = new Map()): Linha {
   const tituloDe = new Map(banco.titulos.map((item) => [item.id_na_fonte, item.titulo]));
   /** Um evento com o nome da obra, se ela ainda está no backlog; sem obra, sem o id interno. */
   const comOTitulo = ({ id_na_fonte: id, ...evento }: Linha): Linha =>

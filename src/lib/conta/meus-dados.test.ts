@@ -104,6 +104,33 @@ describe("montarMeusDados", () => {
     expect(dados.favoritos).toEqual(favoritos);
   });
 
+  it("montarMeusDados_ComAsImagensProprias_LevaAImagemEOEnquadramentoSemOCaminho", () => {
+    // Arrange
+    const caminho = "0b6a1f0e-1c2d-4e5f-8a9b-0c1d2e3f4a5b/avatar-3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f.jpg";
+    const conta = { ...VAZIO.conta, avatar: "imagem", imagem_do_avatar: { caminho, x: 40, y: 30, zoom: 1.5 }, imagem_do_fundo: null };
+    const imagens = new Map([[caminho, "data:image/jpeg;base64,AAAA"]]);
+
+    // Act
+    const dados = montarMeusDados(DONO, { ...VAZIO, conta }, RELOGIO, imagens);
+
+    // Assert
+    expect(dados.conta).toMatchObject({ avatar: "imagem", imagem_do_avatar: { x: 40, y: 30, zoom: 1.5, imagem: "data:image/jpeg;base64,AAAA" } });
+    expect(dados.conta).not.toHaveProperty("imagem_do_fundo");
+    expect(JSON.stringify(dados)).not.toContain(caminho);
+  });
+
+  it("montarMeusDados_UmaImagemQueNaoAbriu_DizQueFaltou", () => {
+    // Arrange
+    const caminho = "0b6a1f0e-1c2d-4e5f-8a9b-0c1d2e3f4a5b/fundo-3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f.jpg";
+    const conta = { ...VAZIO.conta, fundo: "imagem", imagem_do_fundo: { caminho, x: 50, y: 50, zoom: 1 } };
+
+    // Act
+    const dados = montarMeusDados(DONO, { ...VAZIO, conta }, RELOGIO, new Map());
+
+    // Assert
+    expect(dados.conta).toMatchObject({ imagem_do_fundo: { x: 50, y: 50, zoom: 1, imagem: null } });
+  });
+
   it("montarMeusDados_EventosDeUmTitulo_TrazemONomeDele", () => {
     // Act
     const arquivo = montarMeusDados(
