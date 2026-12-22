@@ -1,3 +1,6 @@
+import { diaDoStatus } from "../backlog/data-do-status";
+import type { StatusDoItem } from "../backlog/status";
+import { diaNoFuso } from "../datas";
 import { calcularNivel } from "../progressao/nivel";
 
 /** Uma parcela do extrato de XP: positiva ao ganhar, negativa no estorno, com o instante da ação. */
@@ -25,4 +28,24 @@ export function niveisAlcancados(parcelas: readonly ParcelaDeXp[]): NivelAlcanca
     for (let novo = (alcancados.at(-1)?.nivel ?? 1) + 1; novo <= nivel; novo++) alcancados.push({ nivel: novo, em });
   }
   return alcancados.filter(({ em }, posicao) => em !== alcancados[posicao + 1]?.em);
+}
+
+/** O que o histórico precisa de um item do backlog. */
+export type ItemDoHistorico = {
+  id: string;
+  status: StatusDoItem;
+  statusDesde: string;
+  dataDoStatus: string | null;
+  nota: number | null;
+  avaliadoEm: string | null;
+};
+
+/** Uma linha de obra: a conclusão, com a nota se foi dada no mesmo dia, ou a nota de outro dia. Sem `em`, o dia não tem hora. */
+export type MarcoDaObra = { tipo: "obra" | "nota"; id: string; dia: string; em: string | null; nota: number | null };
+
+/** As conclusões e as notas do histórico. */
+export function marcosDasObras(itens: readonly ItemDoHistorico[], fuso: string): MarcoDaObra[] {
+  void itens;
+  void fuso;
+  return [];
 }
