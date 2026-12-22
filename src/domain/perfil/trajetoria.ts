@@ -46,14 +46,15 @@ export function progressoDoPeriodo(porAno: readonly ({ ano: number } & Progresso
 
 /** Os doze meses de um ano ("2024-03"). Um mês que ainda não chegou não dá para abrir. */
 export function mesesDoAno(ano: number, hoje: string): { mes: string; chegou: boolean }[] {
-  void hoje;
-  return [{ mes: String(ano), chegou: true }];
+  return Array.from({ length: 12 }, (_, posicao) => {
+    const mes = `${ano}-${String(posicao + 1).padStart(2, "0")}`;
+    return { mes, chegou: mes <= hoje.slice(0, 7) };
+  });
 }
 
 /** As obras que terminaram num mês, na mesma ordem. */
 export function obrasDoMes<T extends NoDia>(obras: readonly T[], mes: string): T[] {
-  void mes;
-  return [...obras];
+  return obras.filter(({ dia }) => dia.startsWith(mes));
 }
 
 /**
@@ -61,7 +62,6 @@ export function obrasDoMes<T extends NoDia>(obras: readonly T[], mes: string): T
  * última conclusão desses anos. As obras vêm da mais recente para a mais antiga; null sem nenhuma.
  */
 export function mesAberto(escolhido: string | null, anos: readonly number[], obras: readonly NoDia[]): string | null {
-  void anos;
-  void obras;
-  return escolhido;
+  if (escolhido !== null && anos.includes(Number(escolhido.slice(0, 4)))) return escolhido;
+  return obras.find((obra) => anos.includes(anoDe(obra)))?.dia.slice(0, 7) ?? null;
 }
