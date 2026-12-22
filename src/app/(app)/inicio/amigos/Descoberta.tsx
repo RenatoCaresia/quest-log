@@ -221,7 +221,9 @@ export function Descoberta({ inicial, convite, dados, enviar, ocupado, fechar }:
             </section>
           </>}
       </div>
-    </> : pessoa ? <Detalhe pessoa={pessoa} comuns={comuns} relacoes={relacoes} voltar={voltar} />
+    </> : pessoa ? estado ?? (disponiveis[0] || eAmigo(pessoa) || rede?.buscaExata
+      ? <Detalhe pessoa={disponiveis[0] ?? pessoa} comuns={comuns} relacoes={relacoes} voltar={voltar} />
+      : <p className={c.estado} role="status">Esta pessoa não está disponível.</p>)
       : estado ?? (rede && (tela === "Compartilhar" ? <Convite eu={rede.eu} ver={() => trocar("Prévia")} />
         : (tela === "Prévia" || disponiveis[0]) ? <Receber autor={tela === "Prévia" ? rede.eu : disponiveis[0]}
           eu={rede.eu} dados={dados} ocupado={ocupado} enviar={async (acao) => {

@@ -42,9 +42,9 @@ export function Convite({ eu, ver }: { eu: Pessoa; ver: () => void }) {
     </div>
     <p>Aponte a câmera para o QR Code ou envie o link. Você decide se aceita cada pedido.</p>
     <div className={c.acoes}>
-      <button className={nativo ? "botao botao-secundario" : "botao botao-principal"} onClick={copiar}>
+      <button aria-label={estado === "copiado" ? "Link copiado" : "Copiar link"} className={nativo ? "botao botao-secundario" : "botao botao-principal"} onClick={copiar}>
         <Icone nome={estado === "copiado" ? "certo" : "copiar"} tamanho={17} />
-        <span role="status">{estado === "copiado" ? "Link copiado" : "Copiar link"}</span>
+        <span aria-live="polite">{estado === "copiado" ? "Link copiado" : "Copiar link"}</span>
       </button>
       {nativo && <button className="botao botao-principal" onClick={compartilhar}>
         <Icone nome="compartilhar" tamanho={17} />Compartilhar

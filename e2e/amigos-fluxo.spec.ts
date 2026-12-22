@@ -19,6 +19,7 @@ test("amigos: aceite, atividade nova, spoiler e obra no meu backlog", { tag: "@c
   try {
     // Arrange: contas e vínculos reais no banco local do CI. Somente a fonte de livros é simulada.
     const amiga = await outra.newPage();
+    await amiga.bringToFront();
     amiga.setDefaultTimeout(15_000);
     page.setDefaultTimeout(15_000);
     const email = await criarContaConfirmada(page);
@@ -28,7 +29,7 @@ test("amigos: aceite, atividade nova, spoiler e obra no meu backlog", { tag: "@c
     await amiga.goto("/inicio/amigos");
     await amiga.getByRole("button", { name: "Adicionar amigos", exact: true }).click();
     const busca = amiga.getByRole("dialog", { name: "Adicionar amigos" });
-    await busca.getByRole("searchbox").fill("@" + meuUsuario);
+    await busca.getByRole("searchbox").fill("@" + meuUsuario.slice(0, -2));
     await busca.getByRole("button", { name: /^Adicionar (?!amigos)/ }).click();
     await expect(busca.getByRole("button", { name: /^Cancelar pedido/ })).toHaveCount(1);
     await busca.getByRole("button", { name: /^Ver / }).click();
@@ -45,12 +46,12 @@ test("amigos: aceite, atividade nova, spoiler e obra no meu backlog", { tag: "@c
     const convite = amiga.getByRole("dialog", { name: "Convidar amigos" });
     await expect(convite.getByText("@" + usuarioAmiga, { exact: true })).toBeVisible();
     await expect(convite.locator("svg title")).toHaveText("Convite de @" + usuarioAmiga);
-    await amiga.bringToFront();
-    await outra.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await outra.grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(amiga.url()).origin });
     await convite.getByRole("button", { name: "Copiar link" }).click();
     await expect(convite.getByText("Link copiado")).toBeVisible();
     const link = await amiga.evaluate(() => navigator.clipboard.readText());
     expect(link.startsWith(new URL("/inicio/amigos/convite/", amiga.url()).href)).toBeTruthy();
+    expect(new URL(link).pathname).toMatch(/\/convite\/[a-f0-9-]{36}$/);
     await page.bringToFront();
     await sair(page);
     await page.waitForURL(/\/entrar$/);
