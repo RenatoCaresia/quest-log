@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -122,6 +123,8 @@ async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "pa
           <AvisoDeXpDaPagina>
             <Progresso item={item} status={<LinhaDoStatus item={item} />} />
             <ResumoDaObra item={item} />
+            {item.status !== "concluido" && <Link href={"/quests/conjunto?obra=" + encodeURIComponent(item.id)}
+              prefetch={false} className="link-do-inicio"><Icone nome="grupo" tamanho={17} />Criar quest com amigos</Link>}
             <ConcluirEAvaliar item={item} />
             <MudarStatus item={item} questsDesfeitas={questsDesfeitas} metaDesfeita={metaDesfeita} />
           </AvisoDeXpDaPagina>

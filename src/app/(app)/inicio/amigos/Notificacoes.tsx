@@ -124,6 +124,12 @@ function Sino({ inicial, comunidade, recarregar, children }: Props & { inicial: 
     navegar({ tipo: "conversa", id: alvo, curtidas, feed });
   }
   function abrir(aviso: Aviso) {
+    if (aviso.grupo) {
+      const destino = "/quests/conjunto?grupo=" + encodeURIComponent(aviso.grupo);
+      if (aviso.lida) window.location.assign(destino);
+      else void gravar({ tipo: "ler_avisos", chave: aviso.id, ate: dados.agora }).then(() => window.location.assign(destino));
+      return;
+    }
     if (aviso.evento) return conversar(aviso.evento.id, aviso.tipo === "curtidas");
     navegar({ tipo: "detalhe", chave: aviso.id });
     if (!aviso.lida) void gravar({ tipo: "ler_avisos", chave: aviso.id, ate: dados.agora });
