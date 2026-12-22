@@ -185,6 +185,7 @@
   width: 100%;
   aspect-ratio: 16 / 7;
   border-radius: 8px;
+  overflow: hidden;
   object-fit: cover;
 }
 
@@ -225,4 +226,127 @@
     top: var(--espaco-2);
     box-shadow: 0 8px 20px rgb(5 4 9 / 0.8);
   }
+}
+
+/* A imagem própria (fatia 3): importar, apagar e enquadrar, acima das opções. */
+.imagemPropria {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+.importar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-4);
+}
+
+.importar label {
+  position: relative;
+  letter-spacing: 1.5px;
+}
+
+.importar label:has(:focus-visible) {
+  outline: 3px solid var(--color-jogo);
+  outline-offset: 3px;
+}
+
+.importar p {
+  min-width: 0;
+  flex: 1 1 100%;
+  line-height: 1.45;
+}
+
+.apagar {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-texto-2);
+  font: inherit;
+  font-size: var(--text-item);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.apagar:hover {
+  color: var(--color-creme);
+}
+
+.apagar:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--color-jogo);
+  outline-offset: 2px;
+}
+
+.ajuste {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-4);
+}
+
+.quadro {
+  overflow: hidden;
+  padding: 0;
+  border: 2px solid var(--color-borda-clara);
+  background: var(--color-fundo);
+  cursor: move;
+  touch-action: none;
+}
+
+.quadro[data-forma="redonda"] {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+}
+
+.quadro[data-forma="larga"] {
+  width: 232px;
+  max-width: 100%;
+  aspect-ratio: 16 / 7;
+  border-radius: 10px;
+}
+
+.quadro:focus-visible {
+  outline: 3px solid var(--color-jogo);
+  outline-offset: 3px;
+}
+
+.quadro img,
+.miolo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.ajusteTextos {
+  min-width: 0;
+  flex: 1 1 170px;
+}
+
+.ajusteTextos p {
+  margin: 0 0 var(--espaco-2);
+  color: var(--color-texto-2);
+  line-height: 1.45;
+}
+
+.ajusteTextos label {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: var(--espaco-3);
+  font-size: var(--text-item);
+  font-weight: 700;
+}
+
+.ajusteTextos input {
+  min-width: 0;
+  flex: 1;
+  accent-color: var(--color-creme);
 }

@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
+import { estiloDaImagem } from "@/components/estiloDaImagem";
 import { Retrato } from "@/components/Retrato";
-import type { Cartao as DadosDoCartao } from "@/domain/conta/cartao";
 import { inicialDaConta } from "@/domain/conta/nome";
 import type { Fundo } from "@/domain/conta/vestir";
+import type { CartaoNaTela, ImagemNaTela } from "@/lib/conta/imagens";
 import { progressoNoNivel, tituloDoNivel } from "@/domain/progressao/nivel";
 import estilos from "./Cartao.module.css";
 
 export type PropsDoCartao = {
-  cartao: DadosDoCartao;
+  cartao: CartaoNaTela;
   inicialDoEmail: string;
   /** "3 de março de 2024" ou "hoje". null se o servidor não respondeu. */
   desde: string | null;
@@ -38,11 +39,12 @@ export function Cartao({
   const Nome = previa ? "p" : "h1";
   return (
     <section aria-label={previa ? "Prévia do cartão" : "Cartão de identidade"} className={estilos.cartao} data-previa={previa || undefined}>
-      <Cena fundo={cartao.fundo} />
+      <Cena fundo={cartao.fundo} imagem={cartao.imagemDoFundo} />
       {editar && <div className={estilos.editar}>{editar}</div>}
       <div className={estilos.dentro}>
         <Retrato
           avatar={cartao.avatar}
+          imagem={cartao.imagemDoAvatar}
           inicial={inicialDaConta({ nome: cartao.nome, email: inicialDoEmail })}
           moldura={cartao.moldura}
           className={estilos.retrato}
@@ -65,12 +67,23 @@ export function Cartao({
   );
 }
 
-/** O fundo do cartão, com as linhas de varredura e a sombra que seguram o texto. */
-function Cena({ fundo }: { fundo: Fundo }) {
+/**
+ * O fundo do cartão, com as linhas de varredura e a sombra que seguram o texto. Uma imagem própria ganha as
+ * mesmas linhas e a mesma sombra, e fica um pouco mais escura: assim, até uma foto clara deixa o nome legível.
+ */
+function Cena({ fundo, imagem }: { fundo: Fundo | "imagem"; imagem: ImagemNaTela | null }) {
+  const propria = fundo === "imagem" && imagem?.url ? imagem : null;
+  const comum = fundo === "imagem" ? "fita" : fundo;
   return (
-    <span aria-hidden="true" className={estilos.cena} data-fundo={fundo}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- os fundos já são WebP pequenos, feitos para o cartão. */}
-      <img src={`/cartao/${fundo}.webp`} alt="" decoding="async" />
+    <span aria-hidden="true" className={estilos.cena} data-fundo={propria ? "imagem" : comum}>
+      {propria ? (
+        // A imagem vem do Storage, com um endereço que expira: o otimizador do Next não serve aqui.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={propria.url} alt="" decoding="async" draggable={false} style={estiloDaImagem(propria)} />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element -- os fundos já são WebP pequenos, feitos para o cartão.
+        <img src={`/cartao/${comum}.webp`} alt="" decoding="async" />
+      )}
     </span>
   );
 }

@@ -6,6 +6,7 @@ import { enderecoDeVolta } from "@/app/(conta)/endereco-de-volta";
 import { problemaDoEmailNovo } from "@/domain/conta/email";
 import { confirmouAExclusao } from "@/domain/conta/exclusao";
 import { senhaValida, TAMANHO_MINIMO_DA_SENHA } from "@/domain/conta/senha";
+import { apagarTodasAsImagens } from "@/lib/conta/imagens";
 import { resultadoDaSenhaNova } from "@/lib/conta/senha-nova";
 import { resultadoDaTroca } from "@/lib/conta/trocar-email";
 import { conferirASenha, esquecer } from "@/lib/supabase/conferir-senha";
@@ -39,7 +40,7 @@ async function pedirASenha(email: string, senha: string): Promise<{ cliente: Sup
 async function quemEntrou() {
   const supabase = await criarClienteDoServidor();
   const { data } = await supabase.auth.getUser();
-  return { supabase, email: data.user?.email ?? null };
+  return { supabase, email: data.user?.email ?? null, id: data.user?.id ?? null };
 }
 
 /** Pede a troca do e-mail. Ele só muda depois de abrir o link que chega no novo e no antigo. */
@@ -97,15 +98,23 @@ export async function trocarSenha(deAgora: string, nova: string): Promise<Respos
   }
 }
 
-/** Exclui a conta de quem entrou, e tudo o que é dela. Não tem volta. */
+/**
+ * Exclui a conta de quem entrou, e tudo o que é dela. Não tem volta. As imagens próprias do cartão saem antes,
+ * porque o banco não apaga os arquivos do Storage: se elas não saírem, a conta continua, para não sobrar
+ * arquivo sem dono.
+ */
 export async function excluirMinhaConta(confirmacao: string, senha: string): Promise<RespostaDaExclusao> {
-  const { supabase, email } = await quemEntrou();
-  if (!email || !confirmouAExclusao(confirmacao)) return { erro: ERRO_DE_EXCLUIR };
+  const { supabase, email, id } = await quemEntrou();
+  if (!email || !id || !confirmouAExclusao(confirmacao)) return { erro: ERRO_DE_EXCLUIR };
   const senhaPedida = await pedirASenha(email, senha);
   if (!senhaPedida.cliente) return senhaPedida;
 
   // Pela sessão à parte, que tem a prova da senha de agora: sem ela, o banco recusa.
   const { cliente } = senhaPedida;
+  if (!(await apagarTodasAsImagens(supabase, id))) {
+    await esquecer(cliente);
+    return { erro: ERRO_DE_EXCLUIR };
+  }
   const { error } = await cliente.rpc("excluir_minha_conta");
   if (error) {
     console.error("[Conta] não deu para excluir", { codigo: error.code });
