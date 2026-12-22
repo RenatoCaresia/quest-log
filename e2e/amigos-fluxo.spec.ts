@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { contaComDuna, esperarGravar, esperarOEfeitoDaFita, mudarStatusPara } from "./apoio/backlog";
-import { criarContaConfirmada } from "./apoio/conta";
+import { criarContaConfirmada, preencherEEnviar, sair } from "./apoio/conta";
 
 async function escolherUsuario(page: Page) {
   const usuario = "ql_" + Math.random().toString(36).slice(2, 13);
@@ -14,33 +14,70 @@ async function escolherUsuario(page: Page) {
 }
 
 test("amigos: aceite, atividade nova, spoiler e obra no meu backlog", { tag: "@celular" }, async ({ page, browser, isMobile }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(150_000);
   const outra = await browser.newContext();
   try {
     // Arrange: contas e vínculos reais no banco local do CI. Somente a fonte de livros é simulada.
     const amiga = await outra.newPage();
-    await criarContaConfirmada(page);
+    await amiga.bringToFront();
+    amiga.setDefaultTimeout(15_000);
+    page.setDefaultTimeout(15_000);
+    const email = await criarContaConfirmada(page);
     const meuUsuario = await escolherUsuario(page);
     await contaComDuna(amiga);
-    await escolherUsuario(amiga);
+    const usuarioAmiga = await escolherUsuario(amiga);
     await amiga.goto("/inicio/amigos");
-    await amiga.getByRole("button", { name: "Pessoas", exact: true }).click();
-    const busca = amiga.getByRole("dialog", { name: "Pessoas" });
-    await busca.getByRole("searchbox").fill("@" + meuUsuario);
-    await busca.getByRole("button", { name: "Buscar", exact: true }).click();
-    await busca.getByRole("button", { name: "Adicionar", exact: true }).click();
-    await expect(busca.getByRole("button", { name: "Cancelar pedido" })).toHaveCount(1);
-    await busca.getByRole("button", { name: "@" + meuUsuario, exact: true }).click();
-    const pendente = amiga.getByRole("dialog", { name: "Perfil", exact: true });
+    await amiga.getByRole("button", { name: "Adicionar amigos", exact: true }).click();
+    const busca = amiga.getByRole("dialog", { name: "Adicionar amigos" });
+    await busca.getByRole("searchbox").fill("@" + meuUsuario.slice(0, -2));
+    await busca.getByRole("button", { name: /^Adicionar (?!amigos)/ }).click();
+    await expect(busca.getByRole("button", { name: /^Cancelar pedido/ })).toHaveCount(1);
+    await busca.getByRole("button", { name: /^Ver / }).click();
+    const pendente = amiga.getByRole("dialog", { name: "Pessoa", exact: true });
     await expect(pendente.getByRole("button", { name: "Cancelar pedido" })).toBeVisible();
     await expect(pendente.getByRole("region", { name: "Prévia do cartão" })).toHaveCount(0);
 
+    // Cancelar pela ficha e abrir um convite real também exercita a volta após entrar.
+    await pendente.getByRole("button", { name: "Cancelar pedido" }).click();
+    await expect(pendente.getByRole("button", { name: /^Adicionar / })).toBeVisible();
+    await amiga.goto("/inicio/amigos");
+    await amiga.getByRole("button", { name: /^Adicionar amigos/ }).click();
+    await busca.getByRole("button", { name: /Convidar amigos/ }).click();
+    const convite = amiga.getByRole("dialog", { name: "Convidar amigos" });
+    await expect(convite.getByText("@" + usuarioAmiga, { exact: true })).toBeVisible();
+    await expect(convite.locator("svg title")).toHaveText("Convite de @" + usuarioAmiga);
+    await outra.grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(amiga.url()).origin });
+    await convite.getByRole("button", { name: "Copiar link" }).click();
+    await expect(convite.getByText("Link copiado")).toBeVisible();
+    const link = await amiga.evaluate(() => navigator.clipboard.readText());
+    expect(link.startsWith(new URL("/inicio/amigos/convite/", amiga.url()).href)).toBeTruthy();
+    expect(new URL(link).pathname).toMatch(/\/convite\/[a-f0-9-]{36}$/);
+    await page.bringToFront();
+    await sair(page);
+    await page.waitForURL(/\/entrar$/);
+    await page.goto(link);
+    await expect(page).toHaveURL(/\/entrar\?proximo=/);
+    await preencherEEnviar(page, email, "Entrar");
+    const receber = page.getByRole("dialog", { name: "Convite", exact: true });
+    await expect(receber.getByRole("button", { name: "Enviar pedido" })).toBeVisible();
+    await expect(receber.getByText("@" + usuarioAmiga, { exact: true })).toBeVisible();
+    await receber.getByRole("button", { name: "Enviar pedido" }).click();
+    await receber.getByRole("button", { name: "Cancelar pedido" }).click();
+    await expect(receber.getByRole("button", { name: "Enviar pedido" })).toBeVisible();
+    // Sem vínculo, a outra pessoa ainda pode pedir pelo @.
+    await amiga.goto("/inicio/amigos");
+    await amiga.getByRole("button", { name: /^Adicionar amigos/ }).click();
+    await busca.getByRole("searchbox").fill("@" + meuUsuario);
+    await busca.getByRole("button", { name: /^Adicionar (?!amigos)/ }).click();
+    await expect(busca.getByRole("button", { name: /^Cancelar pedido/ })).toBeVisible();
+
     // Act: aceitar e só depois iniciar o livro.
     await page.goto("/inicio/amigos");
-    await page.getByRole("button", { name: /^Pessoas/ }).click();
-    const pessoas = page.getByRole("dialog", { name: "Pessoas" });
+    await page.getByRole("button", { name: /^Adicionar amigos/ }).click();
+    const pessoas = page.getByRole("dialog", { name: "Adicionar amigos" });
+    await pessoas.getByRole("button", { name: /^Pedidos/ }).click();
     await pessoas.getByRole("button", { name: /^Aceitar/ }).click();
-    await expect(pessoas.getByText("Amigos", { exact: true })).toBeVisible();
+    await expect(pessoas.getByRole("button", { name: /Amigos\s*1/ })).toBeVisible();
     await pessoas.getByRole("button", { name: "Fechar", exact: true }).click();
     await amiga.goto("/backlog/ol-OL893415W");
     await esperarGravar(amiga, () => mudarStatusPara(amiga, "Lendo"));

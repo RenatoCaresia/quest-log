@@ -2,6 +2,7 @@
 
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import type { Central, Conversa, Pedido } from "./central";
+import type { Consulta, RespostaPublica } from "./descobrir";
 import { FILTROS, type Acao, type Comunidade, type Filtro, type Obra, type Pessoa, type Pessoal } from "./tipos";
 
 // A conta vem exclusivamente da sessão. O contrato de leitura pessoal não inclui o feed,
@@ -55,4 +56,17 @@ export async function lerConversa(alvo: string) {
 
 export async function agirNoSino(pedido: Pedido) {
   return (await consultar<boolean>({ ...pedido })) === true;
+}
+
+
+/** A sessão define o autor. Um ambiente sem a nova RPC continua com a busca exata. */
+export async function descobrirAmigos({ tipo, valor }: Consulta): Promise<RespostaPublica | null> {
+  if (!["busca", "detalhe", "convite", "sugestoes"].includes(tipo) || typeof valor !== "string" || valor.length > 60) {
+    throw new Error("Consulta inválida.");
+  }
+  const cliente = await criarClienteDoServidor();
+  const { data, error } = await cliente.rpc("descobrir_amigos", { pedido: { tipo, valor } });
+  if (error?.code === "PGRST202" || error?.code === "42883") return null;
+  if (error || !data) throw new Error("Não foi possível buscar.");
+  return data as RespostaPublica;
 }
