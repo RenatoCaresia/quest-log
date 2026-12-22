@@ -136,6 +136,12 @@ Aprovadas pelo Renato em 2026-12-16 ([cenários](features/ql-06-conquistas.featu
 - **O limite de 3 vale para criar:** uma quest completada que volta a ficar ativa (um item desmarcado) continua lá, mesmo passando de 3; até ficar com menos de 3, não dá para criar outra. Decidido em 2026-12-10.
 - **A tela de Quests** mostra as ativas em cima, do prazo mais perto para o mais longe, e embaixo todas as completadas e as que falharam, da mais recente para a mais antiga. Decidido em 2026-12-10.
 
+## Quests em conjunto
+
+Decidido em 22/12/2026. Até três vagas independentes das individuais, de duas a seis pessoas e de 1 a 90 dias. O criador inicia depois de ao menos um aceite. Só entram os confirmados. A conversa é privada do grupo. Compartilhar no feed exige consentimento de todos.
+
+Na cooperativa vale a soma das primeiras conclusões elegíveis até atingir a meta. Na mesma obra todos precisam concluí-la. Só contam primeiras conclusões durante a quest, sem itens privados. Uma saída antes do fim retira as contribuições. O bônus de cada participante é metade do XP base dos itens que contou, somente quando o grupo cumpre o objetivo. Desmarcar ajusta o bônus, sem duplicar XP. O catálogo de conquistas permanece privado.
+
 ## Metas anuais
 
 - Uma por mídia.
