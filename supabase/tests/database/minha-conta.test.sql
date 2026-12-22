@@ -5,7 +5,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(38);
+select plan(39);
 
 select has_function('public', 'excluir_minha_conta', array[]::text[], 'excluir a conta é uma função do banco');
 select function_privs_are('public', 'excluir_minha_conta', array[]::text[], 'authenticated', array['EXECUTE'], 'quem entrou chama');
@@ -89,10 +89,12 @@ select is_empty(
 -- ---------- Baixar os meus dados ----------
 
 select pg_temp.entrar_como('ana@teste.quest');
+do $ begin perform public.inicio_social('{"tipo":"preferencia_aviso","chave":"curtidas","ativa":false}'); end $;
 create temporary table copia on commit drop as select public.meus_dados() as dados;
 reset role;
 
 select is((select count(*)::int from jsonb_object_keys((select dados from copia))), 11, 'a cópia tem uma parte para cada tabela');
+select is((select dados #>> '{conta,notificacoes,preferencias,curtidas}' from copia), 'false', 'o que escolhi receber no sino');
 select is((select dados #>> '{conta,fuso}' from copia), 'America/Recife', 'com o fuso da conta');
 select is((select jsonb_array_length(dados -> 'titulos') from copia), 2, 'os dois títulos da Ana');
 select results_eq(

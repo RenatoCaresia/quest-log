@@ -65,11 +65,19 @@ begin
   if public.inicio_social(jsonb_build_object('tipo','conversa','alvo',post))#>>'{respostas,0,texto}' is distinct from 'Segredo' then raise exception 'conversa após mudança'; end if;
   if public.inicio_social(jsonb_build_object('tipo','gostar','alvo',post,'comentario',comentario)) is distinct from 'true' then raise exception 'curtir comentário'; end if;
   if public.inicio_social(jsonb_build_object('tipo','responder','alvo',post,'para',comentario,'texto','Também achei!')) is distinct from 'true' then raise exception 'resposta do autor'; end if;
+  resposta := public.meus_dados()#>'{conta,notificacoes}';
+  if resposta#>>'{comentarios,0,texto}' is distinct from 'Também achei!' or resposta::text like '%Segredo%'
+     or resposta::text like '%902abb66%' or jsonb_array_length(resposta->'curtidas')<>1
+     or jsonb_array_length(resposta->'leituras')<>3 then raise exception 'cópia pessoal'; end if;
   if public.inicio_social(jsonb_build_object('tipo','excluir','alvo',comentario)) is distinct from 'false' then raise exception 'exclusão de terceiro'; end if;
   perform set_config('request.jwt.claims',json_build_object('sub',bruno,'role','authenticated')::text,true);
   if public.inicio_social(mural)->'atividades' <> '[]' then raise exception 'feed não arquivou'; end if;
   if public.inicio_social(central)#>>'{avisos,0,tipo}' is distinct from 'respostas' then raise exception 'resposta no sino'; end if;
+  -- Um toque antigo não pode ler uma resposta que só chegou depois.
+  perform public.inicio_social('{"tipo":"ler_avisos","ate":"2000-01-01T00:00:00Z"}');
+  if public.inicio_social(central)#>>'{avisos,0,lida}' is distinct from 'false' then raise exception 'leitura concorrente'; end if;
   perform public.inicio_social(jsonb_build_object('tipo','silenciar','alvo',post));
+  if jsonb_array_length(public.meus_dados()#>'{conta,notificacoes,silenciadas}') is distinct from 1 then raise exception 'cópia dos silêncios'; end if;
   if public.inicio_social(central)#>>'{avisos,0,tipo}' is distinct from 'indicacoes' then raise exception 'silenciar'; end if;
   perform public.inicio_social('{"tipo":"preferencia_aviso","chave":"indicacoes","ativa":false}');
   if public.inicio_social(central)->'avisos' is distinct from '[]' or jsonb_array_length(public.inicio_social(central)->'conversas')<>1 then raise exception 'preferências'; end if;
@@ -79,6 +87,11 @@ begin
   if public.inicio_social(jsonb_build_object('tipo','conversa','alvo',post)) is distinct from 'false' or
     public.inicio_social(jsonb_build_object('tipo','responder','alvo',post,'texto','teste')) is distinct from 'false' then raise exception 'acesso indevido'; end if;
   perform set_config('request.jwt.claims',json_build_object('sub',ana,'role','authenticated')::text,true);
+  if public.inicio_social(jsonb_build_object('tipo','responder','alvo',post,'texto',' ')) is distinct from 'false'
+    or public.inicio_social(jsonb_build_object('tipo','responder','alvo',post,'texto',repeat('a',501))) is distinct from 'false'
+    or public.inicio_social(jsonb_build_object('tipo','responder','alvo',post,'texto',repeat('a',500))) is distinct from 'true'
+    or public.inicio_social(jsonb_build_object('tipo','responder','alvo',post,'texto',repeat('a',499))) is distinct from 'true'
+    then raise exception 'limites do comentário'; end if;
   perform public.inicio_social('{"tipo":"privacidade","preferencias":{"amigos":false}}');
   perform set_config('request.jwt.claims',json_build_object('sub',bruno,'role','authenticated')::text,true);
   if public.inicio_social(central)->'conversas' <> '[]' then raise exception 'só eu'; end if;

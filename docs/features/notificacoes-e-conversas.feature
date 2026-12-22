@@ -24,3 +24,9 @@ Funcionalidade: Notificações e conversas em Amigos
     Quando desativo um tipo de aviso ou silencio uma conversa
     Então o sino não sinaliza esses avisos
     E posso rever a conversa e reativar os avisos
+
+
+  Cenário: Baixar os dados da minha conta
+    Quando baixo meus dados
+    Então recebo minhas preferências, leituras, conversas silenciadas, curtidas em comentários e os comentários que escrevi
+    E a cópia não contém textos escritos por outras pessoas
