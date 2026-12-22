@@ -180,20 +180,26 @@ export type ObraDeTeste = {
   id?: string;
   paginas?: number;
   episodios?: number[];
+  /** De 1 a 10, só no concluído. */
+  nota?: number;
+  /** O dia que a pessoa disse em "Mudar data" ("2024-03-03"). */
+  dia?: string;
+  capa?: string;
 };
 
 /** Põe obras no backlog de uma conta, com o status e o coração, sem passar pela busca. A primeira é a mais recente. */
 export function porNoBacklog(email: string, obras: ObraDeTeste[]) {
   const conta = contaDe(email);
   const idNaFonte = { filme: "tmdb-filme-", serie: "tmdb-serie-", jogo: "igdb-", livro: "ol-OL" } as const;
+  const texto = (valor?: string) => (valor ? `'${valor.replaceAll("'", "''")}'` : "null");
   const linhas = obras.map((obra, posicao) => {
     const numero = 800000000 + Math.floor(Math.random() * 99000000) + posicao;
     const id = obra.id ?? `${idNaFonte[obra.midia]}${numero}${obra.midia === "livro" ? "W" : ""}`;
     const titulo = obra.titulo.replaceAll("'", "''");
-    return `(${conta}, '${id}', '${obra.midia}', '${titulo}', '${obra.status}', ${obra.coracao ? "true" : "false"}, now() - ${posicao} * interval '1 minute', ${obra.paginas ?? "null"}, ${obra.episodios ? `array[${obra.episodios.join(", ")}]` : "null"})`;
+    return `(${conta}, '${id}', '${obra.midia}', '${titulo}', '${obra.status}', ${obra.coracao ? "true" : "false"}, now() - ${posicao} * interval '1 minute', ${obra.paginas ?? "null"}, ${obra.episodios ? `array[${obra.episodios.join(", ")}]` : "null"}, ${obra.nota ?? "null"}, ${texto(obra.dia)}, ${texto(obra.capa)})`;
   });
   noBancoLocal(`
-    insert into public.itens_do_backlog (usuario_id, id_na_fonte, midia, titulo, status, favorito, adicionado_em, total_de_paginas, episodios_por_temporada)
+    insert into public.itens_do_backlog (usuario_id, id_na_fonte, midia, titulo, status, favorito, adicionado_em, total_de_paginas, episodios_por_temporada, nota, data_do_status, capa)
     values ${linhas.join(",\n")};
   `);
 }

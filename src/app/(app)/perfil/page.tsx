@@ -14,24 +14,24 @@ import { descobertasDeQuemEntrou } from "@/lib/conquistas/servidor";
 import { colecaoNaTela } from "@/lib/conquistas/tela";
 import { EM_ANDAMENTO_NO_INICIO } from "@/lib/inicio/tela";
 import { favoritosDeQuemEntrou } from "@/lib/perfil/favoritos";
-import { numerosDeQuemEntrou } from "@/lib/perfil/servidor";
+import { trajetoriaDeQuemEntrou } from "@/lib/perfil/servidor";
 import { xpTotal } from "@/lib/progressao/servidor";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { sair } from "../acoes";
-import { EsqueletoDoAtualmente, EsqueletoDoCartao, EsqueletoDoPerfil, EsqueletoDosFavoritos } from "../esqueletos";
+import { EsqueletoDaTrajetoria, EsqueletoDoAtualmente, EsqueletoDoCartao, EsqueletoDoPerfil, EsqueletoDosFavoritos } from "../esqueletos";
 import { Atualmente } from "./Atualmente";
 import { CartaoDoPerfil } from "./CartaoDoPerfil";
 import { ConquistasNoPerfil } from "./ConquistasNoPerfil";
 import { Favoritos } from "./Favoritos";
-import { NumerosDoPerfil } from "./NumerosDoPerfil";
 import estilos from "./Perfil.module.css";
+import { Trajetoria } from "./Trajetoria";
 
 export const metadata: Metadata = { title: "Perfil · Quest Log" };
 
 /**
  * O Perfil, de cima para baixo: o cartão de identidade, com o nível, os seis favoritos e o que está em
- * andamento, com o próximo passo ali mesmo (QL-13), as conquistas que a pessoa descobriu (QL-06), os números de cada mídia (QL-08) e o caminho para a conta (QL-12). No celular, o Sair
- * fica no fim. Critérios em docs/features/ql-13-perfil.feature e docs/features/ql-08-inicio-e-perfil.feature.
+ * andamento, com o próximo passo ali mesmo, a trajetória (QL-13), as conquistas que a pessoa descobriu (QL-06) e
+ * o caminho para a conta (QL-12). No celular, o Sair fica no fim. Critérios em docs/features/ql-13-perfil.feature e docs/features/ql-08-inicio-e-perfil.feature.
  */
 export default function PaginaPerfil() {
   return (
@@ -44,6 +44,9 @@ export default function PaginaPerfil() {
       </Suspense>
       <Suspense fallback={<EsqueletoDoAtualmente />}>
         <AtualmenteDeQuemEntrou />
+      </Suspense>
+      <Suspense fallback={<EsqueletoDaTrajetoria />}>
+        <TrajetoriaDeQuemEntrou />
       </Suspense>
       <Suspense fallback={<EsqueletoDoPerfil />}>
         <PerfilDeQuemEntrou />
@@ -134,13 +137,33 @@ async function AtualmenteDeQuemEntrou() {
   return <Atualmente obras={obras} />;
 }
 
-/** As conquistas, os números e o caminho para a conta, no fuso da conta. */
+/** O que a pessoa concluiu, com os meses e os anos no fuso da conta. */
+async function TrajetoriaDeQuemEntrou() {
+  await connection();
+  const supabase = await criarClienteDoServidor();
+  const trajetoria = await trajetoriaDeQuemEntrou(supabase, { agora: new Date(), fuso: await fusoDaConta(supabase) });
+  if (!trajetoria) {
+    return (
+      <section aria-labelledby="minha-trajetoria" className="flex flex-col gap-4">
+        <h2 id="minha-trajetoria" className="m-0 text-rotulo font-bold tracking-[3px] text-texto-2 uppercase">
+          Minha trajetória
+        </h2>
+        <p role="alert" className="aviso-da-busca m-0">
+          Não deu para abrir a sua trajetória agora. Recarregue a página.
+        </p>
+      </section>
+    );
+  }
+  return <Trajetoria trajetoria={trajetoria} />;
+}
+
+/** As conquistas e o caminho para a conta, no fuso da conta. */
 async function PerfilDeQuemEntrou() {
   await connection();
   const supabase = await criarClienteDoServidor();
   const [{ fuso }, { data: quem }] = await Promise.all([contaDeQuemEntrou(), supabase.auth.getClaims()]);
   const relogio = { agora: new Date(), fuso };
-  const [descobertas, numeros] = await Promise.all([descobertasDeQuemEntrou(supabase), numerosDeQuemEntrou(supabase, relogio)]);
+  const descobertas = await descobertasDeQuemEntrou(supabase);
   const [maisRecente] = colecaoNaTela(descobertas ?? [], relogio);
   return (
     <div className="chegou flex flex-col gap-10">
@@ -152,13 +175,6 @@ async function PerfilDeQuemEntrou() {
       )}
       {descobertas !== null && maisRecente && (
         <ConquistasNoPerfil quantas={descobertas.length} porRaridade={contarPorRaridade(descobertas)} maisRecente={maisRecente} />
-      )}
-      {numeros === null ? (
-        <p role="alert" className="aviso-da-busca m-0">
-          Não deu para abrir os seus números agora. Recarregue a página.
-        </p>
-      ) : (
-        <NumerosDoPerfil numeros={numeros} />
       )}
       <section aria-labelledby="minha-conta" className="flex flex-col gap-4">
         <h2 id="minha-conta" className="m-0 text-rotulo font-bold tracking-[3px] text-texto-2 uppercase">
