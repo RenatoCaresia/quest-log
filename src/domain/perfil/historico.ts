@@ -94,5 +94,5 @@ const TIPOS_DO_FILTRO: Record<Exclude<FiltroDoHistorico, "tudo">, readonly TipoD
 /** Se a linha aparece no filtro. A nota que está na linha da conclusão também é uma nota. */
 export function passaNoFiltro({ tipo, nota }: { tipo: TipoDeMarco; nota?: number | null }, filtro: FiltroDoHistorico): boolean {
   if (filtro === "tudo") return true;
-  return TIPOS_DO_FILTRO[filtro].includes(tipo) || (filtro === "notas" && tipo === "obra" && nota != null);
+  return TIPOS_DO_FILTRO[filtro].includes(tipo) || (filtro === "notas" && nota != null);
 }
