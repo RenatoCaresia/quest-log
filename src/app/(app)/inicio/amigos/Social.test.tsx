@@ -43,6 +43,20 @@ describe("Início e Amigos", () => {
     expect(screen.queryByText("A última página.")).not.toBeInTheDocument();
   });
 
+  it("perfil_AmigoComImagensProprias_MostraAInicialEAFitaVirgem", async () => {
+    // Arrange
+    const usuario = userEvent.setup();
+    const comImagem: Pessoa = { ...amigo, avatar: "imagem", fundo: "imagem" };
+    render(<Social inicial={{ ...dados, amigos: [comImagem], atividades: [{ ...dados.atividades[0], autor: comImagem }] }} />);
+    // Act
+    await usuario.click(screen.getAllByRole("button", { name: /Ana/ })[0]);
+    // Assert
+    const cartao = within(screen.getByRole("dialog")).getByRole("region", { name: "Prévia do cartão" });
+    expect(cartao.querySelector("[data-avatar]")).toHaveAttribute("data-avatar", "inicial");
+    expect(cartao.querySelector("[data-avatar]")).toHaveTextContent("A");
+    expect(cartao.querySelector("[data-fundo] img")).toHaveAttribute("src", "/cartao/fita.webp");
+  });
+
   it("feed_FalhaAoCurtir_DesfazACurtida", async () => {
     // Arrange
     const usuario = userEvent.setup();
