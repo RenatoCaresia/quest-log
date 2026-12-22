@@ -2,7 +2,7 @@
 Funcionalidade: Quests em conjunto
 
   Cenário: Começar em grupo
-    Dado que tenho até duas quests em conjunto em andamento ou reservadas
+    Dado que tenho até duas das três vagas de quests em conjunto ocupadas
     Quando convido de um a cinco amigos para uma quest de 1 a 90 dias
     Então cada pessoa escolhe participar
     E só quem criou pode iniciar depois de pelo menos um aceite
