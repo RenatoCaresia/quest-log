@@ -3,7 +3,7 @@
 import { diaDoStatus } from "@/domain/backlog/data-do-status";
 import type { StatusDoItem } from "@/domain/backlog/status";
 import type { Midia } from "@/lib/busca/resultado";
-import type { ProgressoLido } from "./numeros";
+import { mediaDasNotas, progressoDesdeSempre, type ProgressoLido } from "./numeros";
 
 /** Um item do backlog como a trajetória lê. A nota vai de 1 a 10: cada ponto é meia estrela. */
 export type ItemDaTrajetoria = { midia: Midia; status: StatusDoItem; statusDesde: string; dataDoStatus: string | null; nota: number | null };
@@ -26,24 +26,20 @@ const anoDe = ({ dia }: NoDia) => Number(dia.slice(0, 4));
 
 /** As obras do período e da mídia escolhidos, na mesma ordem. */
 export function noRecorte<T extends NoDia & { midia: Midia }>(obras: readonly T[], recorte: Recorte): T[] {
-  void recorte;
-  return [...obras];
+  return obras.filter((obra) => (recorte.periodo === "sempre" || anoDe(obra) === recorte.periodo) && (recorte.midia === null || obra.midia === recorte.midia));
 }
 
 /** Os anos em que a pessoa concluiu alguma obra, do mais recente para o mais antigo. */
 export function anosComConclusoes(obras: readonly NoDia[]): number[] {
-  return obras.map(anoDe);
+  return [...new Set(obras.map(anoDe))].sort((um, outro) => outro - um);
 }
 
 /** Quantas obras são e a média das notas delas, em estrelas; null se nenhuma tem nota. */
 export function resumoDasObras(obras: readonly { nota: number | null }[]): { quantas: number; media: number | null } {
-  void obras;
-  return { quantas: 0, media: null };
+  return { quantas: obras.length, media: mediaDasNotas(obras.flatMap(({ nota }) => (nota === null ? [] : [nota]))) };
 }
 
 /** As páginas e os episódios registrados no período. O ano que não veio não teve registro. */
 export function progressoDoPeriodo(porAno: readonly ({ ano: number } & ProgressoLido)[], periodo: Periodo): ProgressoLido {
-  void periodo;
-  void porAno;
-  return { paginas: 0, episodios: 0 };
+  return progressoDesdeSempre(porAno.filter(({ ano }) => periodo === "sempre" || ano === periodo));
 }
