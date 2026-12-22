@@ -76,6 +76,14 @@ test("amigos: aceite, atividade nova, spoiler e obra no meu backlog", { tag: "@c
     await page.reload();
     await expect(post.getByRole("link", { name: "Na lista" })).toHaveAttribute("href", "/backlog/ol-OL893415W?de=amigos");
     await expect(post.getByRole("button", { name: "1 comentário" })).toBeVisible();
+    // O Perfil tem sua própria volta. Uma ficha aberta pelo feed volta para Amigos.
+    await post.getByRole("link", { name: "Na lista" }).click();
+    await expect(page).toHaveURL(/\/backlog\/ol-OL893415W\?de=amigos$/);
+    const voltar = page.getByRole("link", { name: "Amigos", exact: true });
+    await expect(voltar).toHaveAttribute("href", "/inicio/amigos");
+    await voltar.click();
+    await expect(page).toHaveURL(/\/inicio\/amigos$/);
+    await expect(post.getByRole("button", { name: "1 comentário" })).toBeVisible();
   } finally {
     await outra.close();
   }
