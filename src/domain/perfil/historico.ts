@@ -74,3 +74,17 @@ export function porDia<T extends NoTempo>(linhas: readonly T[]): { dia: string; 
     .sort(([um], [outro]) => outro.localeCompare(um))
     .map(([dia, doDia]) => ({ dia, linhas: doDia.toSorted((uma, outra) => hora(outra) - hora(uma)) }));
 }
+
+/** Os filtros do histórico, na ordem da tela. */
+export const FILTROS_DO_HISTORICO = ["tudo", "obras", "notas", "conquistas", "niveis", "metas"] as const;
+export type FiltroDoHistorico = (typeof FILTROS_DO_HISTORICO)[number];
+
+/** O que uma linha do histórico pode ser. */
+export type TipoDeMarco = "obra" | "de_novo" | "nota" | "conquista" | "nivel" | "quest" | "meta" | "entrada";
+
+/** Se a linha aparece no filtro. */
+export function passaNoFiltro(linha: { tipo: TipoDeMarco; nota?: number | null }, filtro: FiltroDoHistorico): boolean {
+  void linha;
+  void filtro;
+  return false;
+}

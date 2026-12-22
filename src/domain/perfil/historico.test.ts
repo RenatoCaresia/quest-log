@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { xpParaAlcancarNivel } from "../progressao/nivel";
-import { marcosDasObras, niveisAlcancados, porDia, type ItemDoHistorico } from "./historico";
+import { marcosDasObras, niveisAlcancados, passaNoFiltro, porDia, FILTROS_DO_HISTORICO, type ItemDoHistorico } from "./historico";
 
 // docs/features/ql-13-perfil.feature, fatia 8: "O que entra", "O que o app deu fica no dia em que deu" e "Desfazer".
 const dia = (n: number) => `2026-12-${String(n).padStart(2, "0")}T15:00:00+00:00`;
@@ -84,5 +84,26 @@ describe("porDia", () => {
 
     // Act + Assert
     expect(nomes(porDia(linhas))).toEqual([["2026-12-22", "obra", "quest", "nivel"]]);
+  });
+});
+
+describe("passaNoFiltro", () => {
+  // Em quais filtros cada linha aparece: a tabela de "Os filtros".
+  it.each([
+    ["uma conclusão sem nota", { tipo: "obra", nota: null }, ["tudo", "obras"]],
+    ["uma conclusão com a nota", { tipo: "obra", nota: 1 }, ["tudo", "obras", "notas"]],
+    ["o que a pessoa viu de novo", { tipo: "de_novo" }, ["tudo", "obras"]],
+    ["uma nota", { tipo: "nota", nota: 9 }, ["tudo", "notas"]],
+    ["uma conquista", { tipo: "conquista" }, ["tudo", "conquistas"]],
+    ["um nível", { tipo: "nivel" }, ["tudo", "niveis"]],
+    ["uma quest", { tipo: "quest" }, ["tudo", "metas"]],
+    ["uma meta", { tipo: "meta" }, ["tudo", "metas"]],
+    ["a entrada no Quest Log", { tipo: "entrada" }, ["tudo"]],
+  ] as const)("passaNoFiltro_%s", (_, linha, esperados) => {
+    // Act
+    const filtros = FILTROS_DO_HISTORICO.filter((filtro) => passaNoFiltro(linha, filtro));
+
+    // Assert
+    expect(filtros).toEqual(esperados);
   });
 });
