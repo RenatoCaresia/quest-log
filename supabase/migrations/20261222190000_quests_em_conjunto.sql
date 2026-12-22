@@ -51,9 +51,43 @@ create unique index uma_festa on social.eventos(grupo_id) where grupo_id is not 
 alter table public.eventos_de_xp drop constraint eventos_de_xp_motivo,
   add constraint eventos_de_xp_motivo check(motivo in ('conclusao','nota','conquista','quest','meta','descoberta','grupo'));
 
--- Ponto de integração com o catálogo particular, ausente em bancos novos.
-create function segredos.premiar_equipe(alvo uuid) returns void language plpgsql set search_path='' as $$
-begin return; end;
+-- O catálogo continua restrito ao esquema privado. Modalidade nula aceita qualquer grupo.
+alter table segredos.conquistas
+  add column modalidade_grupo text check (modalidade_grupo in ('cooperativa','mesma_obra')),
+  add column equipe_inteira boolean not null default false,
+  drop constraint conquistas_regra,
+  drop constraint conquistas_regra_completa,
+  add constraint conquistas_regra check (regra in ('combinacao','data','grupo')),
+  add constraint conquistas_regra_completa check (
+    (regra='grupo' or (modalidade_grupo is null and not equipe_inteira)) and
+    case regra
+      when 'combinacao' then partes>=1 and midia is null and dia is null and mes is null
+      when 'data' then dia is not null and mes is not null and make_date(2000,mes,dia) is not null
+        and ((midia is null and partes=1) or (midia is not null and partes=0))
+      when 'grupo' then partes=0 and midia is null and dia is null and mes is null
+      else false
+    end
+  );
+
+create function segredos.premiar_equipe(alvo uuid) returns void language sql set search_path='' as $$
+  with novas as (
+    insert into public.descobertas(usuario_id,conquista_id,nome,frase,raridade,xp,obras,descoberta_em)
+    select m.dono,c.id,c.nome,c.frase,c.raridade,c.xp,'[]'::jsonb,g.fim
+      from social.grupos g join social.equipe m on m.grupo=g.id
+      join segredos.conquistas c on c.ativa and c.regra='grupo'
+     where g.id=alvo and g.fim is not null and m.aceito and m.premio>0
+       and (c.modalidade_grupo is null or c.modalidade_grupo=case when g.obra is null then 'cooperativa' else 'mesma_obra' end)
+       and (not c.equipe_inteira or not exists(
+         select from social.equipe outra where outra.grupo=g.id and outra.aceito and outra.premio=0
+       ))
+     order by m.dono,c.ordem
+    on conflict(usuario_id,conquista_id) do nothing
+    returning id,usuario_id,xp,conquista_id
+  )
+  insert into public.eventos_de_xp(usuario_id,id_na_fonte,motivo,xp)
+    select d.usuario_id,d.id::text,'descoberta',d.xp from novas d
+    join segredos.conquistas c on c.id=d.conquista_id
+    order by d.usuario_id,d.xp desc,c.ordem
 $$;
 revoke all on function segredos.premiar_equipe(uuid) from public,anon,authenticated;
 

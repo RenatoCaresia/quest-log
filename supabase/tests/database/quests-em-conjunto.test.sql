@@ -13,15 +13,9 @@ insert into social.lacos(de,para,aceite) values ('91aceb90-8502-410c-8536-842370
 
 -- Uma regra fictícia para qualquer modalidade e uma recompensa de teste.
 -- Antes da integração com o catálogo, o gancho não concedia nada.
-do $exemplo$
-begin
-  if exists(select from information_schema.columns where table_schema='segredos' and table_name='conquistas' and column_name='modalidade_grupo') then
-    insert into segredos.conquistas(codigo,ordem,lote,nome,frase,raridade,xp,regra,partes,ativa,modalidade_grupo,equipe_inteira)
+insert into segredos.conquistas(codigo,ordem,lote,nome,frase,raridade,xp,regra,partes,ativa,modalidade_grupo,equipe_inteira)
     values ('teste-ponte',31021,'teste-equipe','Ponte de papel','Uma frase inventada.','rara',1500,'grupo',0,true,null,false),
            ('teste-pedra',31022,'teste-equipe','Pedra de papel','Uma frase inventada.','epica',2500,'grupo',0,false,null,false);
-  end if;
-end;
-$exemplo$;
 
 set local role authenticated;
 do $t$
