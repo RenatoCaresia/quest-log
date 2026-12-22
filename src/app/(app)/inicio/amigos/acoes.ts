@@ -1,0 +1,44 @@
+"use server";
+
+import { criarClienteDoServidor } from "@/lib/supabase/servidor";
+import { FILTROS, type Acao, type Comunidade, type Filtro, type Obra, type Pessoa, type Pessoal } from "./tipos";
+
+// A conta vem exclusivamente da sessão. O contrato de leitura pessoal não inclui o feed,
+// nem comentários ou a lista de pessoas. Falhas sociais não impedem retomar uma obra.
+async function consultar<T>(pedido: Record<string, unknown>): Promise<T | null> {
+  try {
+    const cliente = await criarClienteDoServidor();
+    const { data, error } = await cliente.rpc("inicio_social", { pedido });
+    if (error) return null;
+    return data as T;
+  } catch {
+    return null;
+  }
+}
+
+export async function lerPessoal(): Promise<Pessoal | null> {
+  return consultar<Pessoal>({ tipo: "pessoal" });
+}
+
+export async function lerComunidade({ filtro, limite, comentarios }: { filtro: Filtro; limite: number; comentarios: number }) {
+  if (!FILTROS.includes(filtro) || !Number.isSafeInteger(limite) || !Number.isSafeInteger(comentarios)) return null;
+  return consultar<Comunidade>({ tipo: "feed", filtro, limite, comentarios });
+}
+
+export async function buscarPessoas(termo: string) {
+  const q = termo.trim().replace(/^@/, "").toLowerCase();
+  if (!/^[a-z0-9_]{3,20}$/.test(q)) return [];
+  const pessoas = await consultar<Pessoa[]>({ tipo: "pessoas", texto: q });
+  if (!pessoas) throw new Error("Não foi possível buscar.");
+  return pessoas;
+}
+
+export async function buscarObras(termo: string) {
+  const obras = await consultar<Obra[]>({ tipo: "catalogo", texto: termo.trim().slice(0, 100) });
+  if (!obras) throw new Error("Não foi possível buscar.");
+  return obras;
+}
+
+export async function agir(acao: Acao) {
+  return (await consultar<boolean>({ ...acao })) === true;
+}

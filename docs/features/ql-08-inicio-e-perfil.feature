@@ -10,14 +10,14 @@ Funcionalidade: Início e Perfil
   # para concluir. Esta primeira fatia da QL-08 entra antes da QL-11.
   #
   # Na Sprint 5, em 14/12/2026, o Renato decidiu o resto: no Início, as quests e as metas
-  # ativas, cada uma com a barra, e o resumo, que leva ao Perfil; no Perfil, os números desde
+  # ativas, cada uma com a barra, e o nível; no Perfil, os números desde
   # sempre com os do ano ao lado, e a média das notas por mídia. As páginas lidas e os
   # episódios vistos seguem docs/regras-do-jogo.md (QL-10), e o que conta para o ano é o ano da
   # primeira conclusão, como nas metas (QL-07).
   #
   # Na Sprint 6, em 14/12/2026, o Renato aprovou o Início em lista (a opção B do modelo
   # Quest-Log-Inicio-Lista.html): "Em andamento" com o mais recente em destaque e os outros em
-  # linhas, e "Seu nível", "Quests" e "Seu resumo" ao lado, no computador, ou embaixo, no
+  # linhas, e "Seu nível", e "Quests" ao lado, no computador, ou embaixo, no
   # celular. A ordem passa a ser do que avançou por último. As métricas, os prazos, as
   # recompensas e os caminhos que já existiam continuam.
 
@@ -168,7 +168,7 @@ Funcionalidade: Início e Perfil
 
     Cenário: Os blocos alinhados no computador
       Dado que abro o Início no computador, com ou sem algo em andamento
-      Então cada bloco tem o seu título em cima: "Em andamento", "Seu nível", "Quests" e "Seu resumo"
+      Então cada bloco tem o seu título em cima: "Em andamento", "Seu nível" e "Quests"
       E os títulos e os cartões que ficam lado a lado começam na mesma altura
       E o "Ver todas" fica dentro da coluna das quests
 
@@ -237,38 +237,20 @@ Funcionalidade: Início e Perfil
       Quando o leitor de tela passa pela quest no Início
       Então ele ouve "Concluir 3 jogos em 30 dias, ativa, 1 de 3, faltam 29 dias, até 8 de janeiro de 2027, recompensa de 3.000 XP"
 
-  Regra: "Seu resumo" leva ao Perfil
+  Regra: O Início abre na parte individual e deixa os números detalhados no Perfil
 
-    Cenário: O resumo
-      Dado que estamos em 2026
-      E que tenho 42 títulos no backlog, 12 deles concluídos pela primeira vez em 2026
-      E que li 1.830 páginas e vi 64 episódios em 2026
+    Cenário: Uma visita sem amigos
       Quando abro o Início
-      Então vejo, em "Seu resumo", "42 no backlog", "12 concluídos em 2026", "1.830 páginas lidas" e "64 episódios vistos"
-      E tocar no cartão abre o Perfil
+      Então a aba "Meu início" está marcada
+      E vejo minhas obras, quests e nível sem o resumo ou convites de amizade
+      E o cartão do nível continua levando ao Perfil
 
-    Cenário: O resumo com a conta vazia
-      Dado que não tenho nenhum título no backlog
-      Quando abro o Início
-      Então o resumo mostra "0 no backlog", "0 concluídos em 2026", "0 páginas lidas" e "0 episódios vistos"
+    Cenário: Uma visita à aba social
+      Quando escolho "Amigos"
+      Então vejo a atividade dos amigos ou uma forma de procurá-los
+      E a fita do Início continua marcada
+      E "Meu início" volta à minha lista
 
-  Regra: o Início se arruma conforme o que há para mostrar
-
-    # No celular, uma coluna: "Em andamento", "Quests", "Seu nível" e "Seu resumo". No
-    # computador, a partir de 768 px, duas colunas (arranjoDoInicio, em src/lib/inicio/tela.ts).
-    Esquema do Cenário: O arranjo no computador
-      Dado que tenho <titulos> títulos em andamento e <quests> quests ou metas ativas
-      Quando abro o Início num computador
-      Então <arranjo>
-
-      Exemplos:
-        | titulos | quests | arranjo                                                                                    |
-        | 4       | 1      | o nível, as quests e o resumo ficam ao lado da lista, e o resumo termina junto dela        |
-        | 2       | 1      | os números do resumo entram no cartão do nível, com as quests embaixo, ao lado da lista    |
-        | 3       | 1      | os números do resumo entram no cartão do nível, com as quests embaixo, ao lado da lista    |
-        | 1       | 1      | as quests ficam embaixo do que está em andamento, e o resumo, embaixo do nível              |
-        | 0       | 1      | as quests ficam embaixo do convite, e o resumo, embaixo do nível                            |
-        | 4       | 0      | o "Nenhuma quest ativa" fica embaixo da lista, e o resumo, embaixo do nível                 |
 
   Regra: o Perfil mostra o meu nível e a barra até o próximo
 

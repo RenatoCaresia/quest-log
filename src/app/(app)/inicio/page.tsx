@@ -8,9 +8,8 @@ import { anosDaNovaMeta } from "@/domain/quests/metas";
 import { contarBacklog, contarConcluidos, contarQuero, listarEmAndamento } from "@/lib/backlog/servidor";
 import { pulouOPrimeiroAcesso } from "@/lib/conta/primeiro-acesso";
 import { fusoDaConta } from "@/lib/conta/servidor";
-import { questsNoInicio, resumoDoInicio } from "@/lib/inicio/quests-e-resumo";
-import { arranjoDoInicio, EM_ANDAMENTO_NO_INICIO } from "@/lib/inicio/tela";
-import { numerosDeQuemEntrou } from "@/lib/perfil/servidor";
+import { questsNoInicio } from "@/lib/inicio/quests-e-resumo";
+import { EM_ANDAMENTO_NO_INICIO } from "@/lib/inicio/tela";
 import { xpTotal } from "@/lib/progressao/servidor";
 import { questsDeQuemEntrou } from "@/lib/quests/servidor";
 import { metasDeQuemEntrou, paginasLidasNosAnos } from "@/lib/quests/servidor-das-metas";
@@ -18,10 +17,12 @@ import { questsNaTela } from "@/lib/quests/tela";
 import { metasNaTela } from "@/lib/quests/tela-das-metas";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { AvisoDaVolta } from "../backlog/AvisoDaVolta";
-import { EsqueletoDoInicio } from "../esqueletos";
+import { CabecalhoDoInicio, EsperaDoInicio } from "./CabecalhoDoInicio";
+import estilos from "./Inicio.module.css";
+import { lerPessoal } from "./amigos/acoes";
+import { Social } from "./amigos/Social";
 import { EmAndamentoNoInicio } from "./EmAndamentoNoInicio";
 import { QuestsNoInicio } from "./QuestsNoInicio";
-import { ResumoNoInicio } from "./ResumoNoInicio";
 import { SecaoQueFalhou } from "./SecaoQueFalhou";
 import { SeuNivel } from "./SeuNivel";
 
@@ -30,11 +31,11 @@ export const metadata: Metadata = { title: "Início · Quest Log" };
 export default function PaginaInicio() {
   return (
     <div className="pagina-do-inicio mx-auto flex w-full max-w-[1160px] flex-col gap-4">
-      <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-1px] md:text-titulo">Início</h1>
+      <CabecalhoDoInicio />
       {/* "Matrix foi para Concluídos", uma vez só, na volta da ficha: junto do "Nada em andamento",
           se era o último. */}
       <AvisoDaVolta />
-      <Suspense fallback={<EsqueletoDoInicio />}>
+      <Suspense fallback={<EsperaDoInicio />}>
         <InicioDeQuemEntrou />
       </Suspense>
     </div>
@@ -45,7 +46,7 @@ export default function PaginaInicio() {
  * Antes do Início, o primeiro acesso (S2-01): quem tem menos de 3 itens, nenhum concluído, e
  * não pulou vai para lá. Só este caminho desvia; o Backlog e a Busca abrem direto. Depois, o Início
  * em lista (QL-08, docs/features/ql-08-inicio-e-perfil.feature): o que está em andamento, as quests,
- * o nível e o resumo, numa coluna no celular e em duas no computador.
+ * o nível e as indicações, numa coluna no celular e em duas no computador.
  */
 async function InicioDeQuemEntrou() {
   await connection();
@@ -53,7 +54,7 @@ async function InicioDeQuemEntrou() {
   const agora = new Date();
   // getUser, e não getClaims: o "Agora não" muda os dados do usuário, e o token só traz os
   // dados novos quando é renovado. Ler do Supabase evita mandar a pessoa de volta.
-  const [{ data }, itens, concluidos, quero, emAndamento, xp, fuso] = await Promise.all([
+  const [{ data }, itens, concluidos, quero, emAndamento, xp, fuso, pessoal] = await Promise.all([
     supabase.auth.getUser(),
     contarBacklog(supabase),
     contarConcluidos(supabase),
@@ -61,32 +62,31 @@ async function InicioDeQuemEntrou() {
     listarEmAndamento(supabase, EM_ANDAMENTO_NO_INICIO),
     xpTotal(supabase),
     fusoDaConta(supabase),
+    lerPessoal(),
   ]);
   const pulou = pulouOPrimeiroAcesso(data.user?.user_metadata);
 
   // Se o banco não respondeu, o Início abre: melhor do que prender a pessoa num desvio.
   if (itens !== null && concluidos !== null && precisaDoPrimeiroAcesso({ itens, concluidos, pulou })) redirect("/primeiro-acesso");
 
-  // As quests e as metas ativas e os números do resumo, no fuso da conta.
+  // As quests e as metas ativas, no fuso da conta.
   const relogio = { agora, fuso };
-  const [quests, metas, numeros] = await Promise.all([questsDeQuemEntrou(supabase, agora), metasDeQuemEntrou(supabase, agora), numerosDeQuemEntrou(supabase, relogio)]);
+  const [quests, metas] = await Promise.all([questsDeQuemEntrou(supabase, agora), metasDeQuemEntrou(supabase, agora)]);
   const [anoDeHoje] = anosDaNovaMeta(relogio);
   let naTela = null;
   if (quests !== null && metas !== null) {
-    // As páginas lidas no ano, para a meta de livros: os números do resumo já as trazem.
-    const paginas = numeros !== null ? new Map([[numeros.ano, numeros.progresso.noAno.paginas]]) : await paginasLidasNosAnos(supabase, [anoDeHoje], fuso);
+    // Só a meta de livros usa páginas. As estatísticas completas ficam no Perfil.
+    const paginas = await paginasLidasNosAnos(supabase, [anoDeHoje], fuso);
     naTela = questsNoInicio(questsNaTela(quests, relogio).ativas, metasNaTela(metas.metas, metas.itens, paginas, relogio), anoDeHoje);
   }
-  const resumo = numeros === null ? null : resumoDoInicio(numeros);
-  const arranjo = arranjoDoInicio(emAndamento?.length ?? 0, naTela?.length ?? 0);
 
   return (
-    <div className="inicio-em-lista chegou" data-quests={arranjo.quests} data-resumo-no-nivel={(arranjo.resumoNoNivel && resumo !== null) || undefined}>
-      <div className="inicio-andamento">
+    <div className={estilos.colunas + " chegou"}>
+      <div className={estilos.andamento}>
         {emAndamento === null ? (
           <SecaoQueFalhou id="em-andamento" titulo="Em andamento" oQue="o que está em andamento" />
         ) : emAndamento.length > 0 ? (
-          <EmAndamentoNoInicio itens={emAndamento} />
+          <EmAndamentoNoInicio itens={emAndamento} companhia={pessoal?.companhia} />
         ) : itens === 0 ? (
           <Convite titulo="Sua estante está vazia" texto="Encontre seu primeiro filme, série, jogo ou livro." href="/busca" botao="Buscar meu primeiro título" />
         ) : quero === 0 ? (
@@ -99,22 +99,16 @@ async function InicioDeQuemEntrou() {
             botao="Escolher na estante"
           />
         )}
+        {pessoal && <Social indicacoes={pessoal.indicacoes} />}
       </div>
-      <div className="inicio-quests">
+      <div className={estilos.quests}>
         {naTela === null ? (
           <SecaoQueFalhou id="quests-no-inicio" titulo="Quests" oQue="as suas quests" />
         ) : (
           <QuestsNoInicio quests={naTela} />
         )}
       </div>
-      <div className="inicio-nivel">{xp !== null && <SeuNivel xp={xp} resumo={arranjo.resumoNoNivel ? resumo : null} />}</div>
-      <div className="inicio-resumo">
-        {resumo === null ? (
-          <SecaoQueFalhou id="seu-resumo" titulo="Seu resumo" oQue="o seu resumo" />
-        ) : (
-          <ResumoNoInicio numeros={resumo} />
-        )}
-      </div>
+      {xp !== null && <div className={estilos.nivel}><SeuNivel xp={xp} /></div>}
     </div>
   );
 }
