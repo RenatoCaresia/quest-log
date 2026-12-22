@@ -9,7 +9,8 @@ export function Conversa({ q, ocupado, alterar }: { q: Grupo; ocupado: boolean; 
   const [spoiler, marcar] = useState(false);
   const [visiveis, revelar] = useState<string[]>([]);
   const fim = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => { fim.current?.scrollIntoView({ block: "nearest" }); }, [q.mensagens.at(-1)?.id]);
+  const ultima = q.mensagens.at(-1)?.id;
+  useLayoutEffect(() => { fim.current?.scrollIntoView({ block: "nearest" }); }, [ultima]);
   return <div className={c.conversa}>
     <div className={c.entre}><strong>{q.nome}</strong>
       <button className={c.link} disabled={ocupado} onClick={() => alterar({ acao: "silenciar", id: q.id, valor: !q.mudo })}>

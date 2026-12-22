@@ -65,7 +65,7 @@ export function Criar({ dados, alterar, buscar, obra: inicial, ocupado }: Props)
     <section><div className={c.entre}><strong>Convidar amigos</strong><span className={c.menor}>{amigos.length} de 5</span></div>
       <div className={c.seletor}>{dados.amigos.map((p) => {
         const ativo = amigos.includes(p.chave);
-        return <button type="button" key={p.chave} className={c.pessoa} aria-pressed={ativo} disabled={!ativo && amigos.length === 5}
+        return <button type="button" key={p.chave} aria-label={"Convidar @" + p.usuario} className={c.pessoa} aria-pressed={ativo} disabled={!ativo && amigos.length === 5}
           onClick={() => convidar(ativo ? amigos.filter((k) => k !== p.chave) : [...amigos,p.chave])}>
           <Avatar pessoa={p} /><strong>{nome(p)}</strong><Icone nome={ativo ? "certo" : "mais"} tamanho={18} />
         </button>;

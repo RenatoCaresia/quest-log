@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { createContext, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Bloco, Esqueleto } from "@/components/Esqueleto";
 import { Icone } from "@/components/Icone";
@@ -29,6 +30,7 @@ export function Notificacoes({ inicial, ...props }: Props) {
 }
 
 function Sino({ inicial, comunidade, recarregar, children }: Props & { inicial: Central }) {
+  const router = useRouter();
   const [dados, atualizar] = useState(inicial);
   const [tela, navegar] = useState<Tela | null>(null);
   const [filtro, filtrar] = useState<Filtro>("Todas");
@@ -126,8 +128,8 @@ function Sino({ inicial, comunidade, recarregar, children }: Props & { inicial: 
   function abrir(aviso: Aviso) {
     if (aviso.grupo) {
       const destino = "/quests/conjunto?grupo=" + encodeURIComponent(aviso.grupo);
-      if (aviso.lida) window.location.assign(destino);
-      else void gravar({ tipo: "ler_avisos", chave: aviso.id, ate: dados.agora }).then(() => window.location.assign(destino));
+      if (aviso.lida) router.push(destino);
+      else void gravar({ tipo: "ler_avisos", chave: aviso.id, ate: dados.agora }).then(() => router.push(destino));
       return;
     }
     if (aviso.evento) return conversar(aviso.evento.id, aviso.tipo === "curtidas");
