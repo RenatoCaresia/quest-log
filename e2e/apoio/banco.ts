@@ -187,14 +187,22 @@ export function porNoBacklog(email: string, obras: ObraDeTeste[]) {
   `);
 }
 
-/** Roda uma consulta no Supabase local e devolve as linhas. A CLI escreve o resultado em JSON. */
+/**
+ * Roda uma consulta no Supabase local e devolve as linhas. Sem pedir, a CLI responde em tabela no CI e em JSON
+ * quando percebe um agente: o JSON vai pedido. Ele vem como a lista de linhas ou dentro de `rows`.
+ */
 function consultarNoBancoLocal<Linha>(sql: string): Linha[] {
   const pasta = mkdtempSync(join(tmpdir(), "quest-log-e2e-"));
   const arquivo = join(pasta, "consultar.sql");
   writeFileSync(arquivo, sql);
   try {
-    const saida = execFileSync(process.execPath, [CLI_DO_SUPABASE, "db", "query", "--file", arquivo], { stdio: "pipe" }).toString();
-    return JSON.parse(saida.slice(saida.indexOf("{"), saida.lastIndexOf("}") + 1)).rows as Linha[];
+    const argumentos = [CLI_DO_SUPABASE, "db", "query", "--output-format", "json", "--file", arquivo];
+    const saida = execFileSync(process.execPath, argumentos, { stdio: "pipe" }).toString();
+    const inicio = saida.search(/[[{]/);
+    const fimDoJson = Math.max(saida.lastIndexOf("}"), saida.lastIndexOf("]")) + 1;
+    if (inicio < 0) throw new Error(`a CLI não respondeu em JSON: ${saida.slice(0, 200)}`);
+    const resposta = JSON.parse(saida.slice(inicio, fimDoJson));
+    return (Array.isArray(resposta) ? resposta : resposta.rows) as Linha[];
   } finally {
     rmSync(pasta, { recursive: true, force: true });
   }
