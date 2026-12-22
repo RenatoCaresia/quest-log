@@ -85,6 +85,8 @@ export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, comecarPelaBio
   const [erros, setErros] = useState<ErrosDoCartao>({});
   const [erro, setErro] = useState<string | null>(null);
   const [erroDaImagem, setErroDaImagem] = useState<{ lugar: LugarDaImagem; texto: string } | null>(null);
+  // Uma foto grande leva um instante para virar a cópia menor: salvar antes disso deixaria a imagem nova de fora.
+  const [preparando, setPreparando] = useState(0);
   // Os endereços das imagens que só estão no aparelho, para soltar a memória quando a janela fecha.
   const locais = useRef<string[]>([]);
   const [salvando, iniciar] = useTransition();
@@ -120,6 +122,7 @@ export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, comecarPelaBio
   async function importar(lugar: LugarDaImagem, arquivo: File) {
     const problema = conferirArquivo({ tipo: arquivo.type, tamanho: arquivo.size });
     if (problema) return setErroDaImagem({ lugar, texto: problema === "tipo" ? IMAGEM_DE_OUTRO_TIPO : IMAGEM_GRANDE });
+    setPreparando((quantas) => quantas + 1);
     try {
       const copia = await copiar(arquivo, lugar);
       const url = URL.createObjectURL(copia);
@@ -129,6 +132,8 @@ export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, comecarPelaBio
       mudar(lugar === "avatar" ? { avatar: "imagem", imagemDoAvatar: imagem } : { fundo: "imagem", imagemDoFundo: imagem });
     } catch {
       setErroDaImagem({ lugar, texto: IMAGEM_QUE_NAO_ABRE });
+    } finally {
+      setPreparando((quantas) => quantas - 1);
     }
   }
 
@@ -165,7 +170,7 @@ export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, comecarPelaBio
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
-    if (salvando) return;
+    if (salvando || preparando) return;
     setErro(null);
     const { problemas } = cartaoParaGuardar(rascunho);
     if (problemas) return mostrarErros(errosDoCartao(problemas));
@@ -322,8 +327,8 @@ export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, comecarPelaBio
             </p>
           )}
           <div className={estilos.acoes}>
-            <Botao type="submit" disabled={salvando}>
-              {salvando ? "Salvando…" : "Salvar"}
+            <Botao type="submit" disabled={salvando || preparando > 0}>
+              {salvando ? "Salvando…" : preparando ? "Preparando a imagem…" : "Salvar"}
             </Botao>
             <Botao variante="secundario" onClick={() => janela.current?.close()}>
               Cancelar
