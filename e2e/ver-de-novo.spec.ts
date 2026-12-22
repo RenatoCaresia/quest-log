@@ -71,7 +71,7 @@ test("rever: uma sessão por dia, com Desfazer, e a descoberta no dia certo, só
 
   await test.step("e o Perfil soma 1.000 XP: 500 do filme e 500 da conquista", async () => {
     await page.goto("/perfil");
-    await expect(page.getByRole("region", { name: "Conquistas" }).getByRole("button")).toHaveAccessibleName(/^Mais recente Luz Acesa Incomum/);
+    await expect(page.getByRole("region", { name: "Conquistas" }).getByRole("list", { name: "Mais recentes" }).getByRole("button")).toHaveAccessibleName(/^Luz Acesa Incomum/);
     await expect(page.getByText("1.000 XP", { exact: true }).last()).toBeVisible();
   });
 });
