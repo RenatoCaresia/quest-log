@@ -138,8 +138,8 @@ $$;
 -- Os avisos são derivados dos vínculos e interações vigentes. Não se duplicam textos nem spoilers.
 create function social.central(eu uuid) returns jsonb language sql stable set search_path='' as $$
  with meus as materialized (
-   select e.* from social.eventos e where (e.autor=eu or exists(
-    select from social.comentarios c where c.evento=e.id and c.autor=eu))
+   select e.* from social.eventos e where (e.autor=eu or e.id in (
+    select c.evento from social.comentarios c where c.autor=eu))
     and social.pode_conversar(eu,e)
  ), falas as materialized (
    select c.*,e.autor as autor_obra from meus e cross join lateral social.respostas(eu,e) c
@@ -167,7 +167,7 @@ create function social.central(eu uuid) returns jsonb language sql stable set se
    group by p.chave,p.tipo,p.evento,p.indicacao
  ), recentes as (
    select distinct on (c.evento) c.* from falas c
-   where c.autor_obra=eu or exists(select from falas minha where minha.evento=c.evento and minha.autor=eu)
+   where c.autor_obra=eu or c.evento in (select minha.evento from falas minha where minha.autor=eu)
    order by c.evento,c.em desc,c.id desc
  )
  select jsonb_build_object(
@@ -282,3 +282,55 @@ language sql security invoker set search_path='' as $$
 $$;
 revoke all on function public.inicio_social(jsonb) from public,anon;
 grant execute on function public.inicio_social(jsonb) to authenticated;
+
+
+-- O download reaproveita a conta da migration de imagens, sem copiar o texto
+-- dos outros participantes, seus identificadores ou os títulos deles.
+create function social.minhas_notificacoes(eu uuid) returns jsonb
+language sql stable set search_path='' as $$
+  select jsonb_build_object(
+    'preferencias', p.avisos,
+    'leituras', coalesce((select jsonb_agg(jsonb_build_object('tipo',split_part(l.chave,'/',1),'ate',l.ate) order by l.ate)
+                          from social.leituras l where l.dono=eu),'[]'),
+    'silenciadas', coalesce((select jsonb_agg(jsonb_build_object('atividade_de',e.criado) order by e.criado)
+                          from social.silencios s join social.eventos e on e.id=s.evento where s.dono=eu),'[]'),
+    'curtidas', coalesce((select jsonb_agg(jsonb_build_object('em',a.em,'comentario_de',c.em) order by a.em)
+                          from social.aplausos a join social.comentarios c on c.id=a.comentario where a.dono=eu),'[]'),
+    'comentarios', coalesce((select jsonb_agg(jsonb_build_object('em',c.em,'texto',c.texto,'spoiler',c.spoiler,
+                               'resposta',c.resposta_a is not null) order by c.em)
+                          from social.comentarios c where c.autor=eu),'[]')
+  ) from social.pessoas p where p.dono=eu
+$$;
+revoke execute on function social.minhas_notificacoes(uuid) from public, anon, authenticated;
+
+create or replace function public.meus_dados() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  with eu as (select auth.uid() as id)
+  select jsonb_build_object(
+    'conta', (select jsonb_build_object('nome', conta.nome, 'avatar', conta.avatar, 'fuso', conta.fuso,
+                                                 'usuario', conta.usuario, 'biografia', conta.biografia, 'fundo', conta.fundo, 'moldura', conta.moldura,
+                                                 'notificacoes', social.minhas_notificacoes(eu.id),
+                                                 'imagem_do_avatar', conta.imagem_do_avatar, 'imagem_do_fundo', conta.imagem_do_fundo) from eu left join public.contas conta on conta.usuario_id = eu.id),
+    'titulos', (select coalesce(jsonb_agg(to_jsonb(item) - 'usuario_id' - 'id' order by item.adicionado_em, item.titulo), '[]')
+                  from public.itens_do_backlog item join eu on item.usuario_id = eu.id),
+    'sessoes', (select coalesce(jsonb_agg(to_jsonb(sessao) - 'usuario_id' - 'id' order by sessao.em, sessao.id), '[]')
+                  from public.sessoes sessao join eu on sessao.usuario_id = eu.id),
+    'temporadas_terminadas', (select coalesce(jsonb_agg(to_jsonb(vista) - 'usuario_id' order by vista.em, vista.temporada), '[]')
+                  from public.temporadas_terminadas vista join eu on vista.usuario_id = eu.id),
+    'progresso', (select coalesce(jsonb_agg(to_jsonb(evento) - 'usuario_id' - 'id' order by evento.criado_em, evento.id), '[]')
+                  from public.eventos_de_progresso evento join eu on evento.usuario_id = eu.id),
+    'xp', (select coalesce(jsonb_agg(to_jsonb(evento) - 'usuario_id' - 'id' - 'transacao' order by evento.criado_em, evento.id), '[]')
+                  from public.eventos_de_xp evento join eu on evento.usuario_id = eu.id),
+    'side_quests', (select coalesce(jsonb_agg(to_jsonb(quest) - 'usuario_id' order by quest.criada_em), '[]')
+                  from public.side_quests quest join eu on quest.usuario_id = eu.id),
+    'metas_anuais', (select coalesce(jsonb_agg(to_jsonb(meta) - 'usuario_id' order by meta.criada_em), '[]')
+                  from public.metas_anuais meta join eu on meta.usuario_id = eu.id),
+    'conquistas', (select coalesce(jsonb_agg(to_jsonb(descoberta) - 'usuario_id' - 'conquista_id' order by descoberta.descoberta_em), '[]')
+                  from public.descobertas descoberta join eu on descoberta.usuario_id = eu.id),
+    'conquistas_antigas', (select coalesce(jsonb_agg(to_jsonb(antiga) - 'usuario_id' order by antiga.desbloqueada_em), '[]')
+                  from public.conquistas antiga join eu on antiga.usuario_id = eu.id),
+    'favoritos', (select coalesce(jsonb_agg(jsonb_build_object('lugar', favorito.lugar, 'titulo', item.titulo, 'midia', item.midia, 'id_na_fonte', item.id_na_fonte) order by favorito.lugar), '[]')
+                  from public.favoritos_do_perfil favorito join eu on favorito.usuario_id = eu.id
+                  join public.itens_do_backlog item on item.id = favorito.item_id)
+  )
+$$;
