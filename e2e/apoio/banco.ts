@@ -168,8 +168,19 @@ export function encherOBacklog(email: string, quantos: number) {
   `);
 }
 
-/** Uma obra posta direto no backlog, para os testes que só precisam dela pronta. */
-export type ObraDeTeste = { titulo: string; midia: "filme" | "serie" | "jogo" | "livro"; status: string; coracao?: boolean };
+/**
+ * Uma obra posta direto no backlog, para os testes que só precisam dela pronta. O id é sorteado, a não
+ * ser que o teste precise de uma obra das fontes de mentira; o progresso só tem os números da fonte.
+ */
+export type ObraDeTeste = {
+  titulo: string;
+  midia: "filme" | "serie" | "jogo" | "livro";
+  status: string;
+  coracao?: boolean;
+  id?: string;
+  paginas?: number;
+  episodios?: number[];
+};
 
 /** Põe obras no backlog de uma conta, com o status e o coração, sem passar pela busca. A primeira é a mais recente. */
 export function porNoBacklog(email: string, obras: ObraDeTeste[]) {
@@ -177,12 +188,12 @@ export function porNoBacklog(email: string, obras: ObraDeTeste[]) {
   const idNaFonte = { filme: "tmdb-filme-", serie: "tmdb-serie-", jogo: "igdb-", livro: "ol-OL" } as const;
   const linhas = obras.map((obra, posicao) => {
     const numero = 800000000 + Math.floor(Math.random() * 99000000) + posicao;
-    const id = `${idNaFonte[obra.midia]}${numero}${obra.midia === "livro" ? "W" : ""}`;
+    const id = obra.id ?? `${idNaFonte[obra.midia]}${numero}${obra.midia === "livro" ? "W" : ""}`;
     const titulo = obra.titulo.replaceAll("'", "''");
-    return `(${conta}, '${id}', '${obra.midia}', '${titulo}', '${obra.status}', ${obra.coracao ? "true" : "false"}, now() - ${posicao} * interval '1 minute')`;
+    return `(${conta}, '${id}', '${obra.midia}', '${titulo}', '${obra.status}', ${obra.coracao ? "true" : "false"}, now() - ${posicao} * interval '1 minute', ${obra.paginas ?? "null"}, ${obra.episodios ? `array[${obra.episodios.join(", ")}]` : "null"})`;
   });
   noBancoLocal(`
-    insert into public.itens_do_backlog (usuario_id, id_na_fonte, midia, titulo, status, favorito, adicionado_em)
+    insert into public.itens_do_backlog (usuario_id, id_na_fonte, midia, titulo, status, favorito, adicionado_em, total_de_paginas, episodios_por_temporada)
     values ${linhas.join(",\n")};
   `);
 }

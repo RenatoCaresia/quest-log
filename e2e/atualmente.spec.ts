@@ -1,26 +1,26 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { contaComOsItens, esperarGravar, esperarOEfeitoDaFita, esperarOTitulo, mudarStatusPara, type ItemDaBuscaFalsa } from "./apoio/backlog";
-import { ligarConquistaDaTemporada } from "./apoio/banco";
+import { esperarGravar, esperarOEfeitoDaFita, esperarOTitulo } from "./apoio/backlog";
+import { ligarConquistaDaTemporada, porNoBacklog, type ObraDeTeste } from "./apoio/banco";
+import { criarContaConfirmada } from "./apoio/conta";
 
 // "Atualmente" no Perfil (QL-13, fatia 4): docs/features/ql-13-perfil.feature. As variações do passo e da
 // página estão nos testes de unidade; aqui, a gravação de verdade, a volta da ficha e a descoberta.
 
-const item = (extra: Pick<ItemDaBuscaFalsa, "id" | "midia" | "titulo">): ItemDaBuscaFalsa => ({ tituloOriginal: null, ano: 2001, autoria: null, capa: null, nota: null, ...extra });
-/** Um livro que, na Open Library de mentira, tem 605 páginas. */
-const DUNA = item({ id: "ol-OL893414W", midia: "livro", titulo: "Duna" });
-const HADES = item({ id: "igdb-113112", midia: "jogo", titulo: "Hades" });
-/** Uma série só desta rodada, com 3 temporadas, de 2, 2 e 1 episódios (e2e/apoio/fontes-falsas.mjs). */
-const serieDestaRodada = () => item({ id: `tmdb-serie-98${Date.now()}${test.info().parallelIndex}`, midia: "serie", titulo: "Ilha de Vidro" });
+const DUNA: ObraDeTeste = { titulo: "Duna", midia: "livro", status: "em_andamento", paginas: 605 };
+const HADES: ObraDeTeste = { titulo: "Hades", midia: "jogo", status: "em_andamento" };
+/** Uma série só desta rodada, com os episódios que a fonte de mentira também conhece (e2e/apoio/fontes-falsas.mjs). */
+const serieDestaRodada = () => ({
+  id: `tmdb-serie-99${Date.now()}${test.info().parallelIndex}`,
+  titulo: "Ilha de Vidro",
+  midia: "serie" as const,
+  status: "em_andamento",
+  episodios: [2, 2, 1],
+});
 
 const atualmente = (page: Page) => page.getByRole("region", { name: "Atualmente" });
 const obra = (page: Page, titulo: string) => atualmente(page).getByRole("article").filter({ has: page.getByRole("heading", { name: titulo }) });
 const titulos = (page: Page) => atualmente(page).getByRole("heading", { level: 3 });
-
-async function comecar(page: Page, { id }: ItemDaBuscaFalsa, status: string) {
-  await page.goto(`/backlog/${id}`);
-  await esperarGravar(page, () => mudarStatusPara(page, status));
-}
 
 async function semViolacoes(page: Page) {
   await esperarOEfeitoDaFita(page);
@@ -31,11 +31,9 @@ async function semViolacoes(page: Page) {
 
 test("atualmente: o episódio e a página se registram no Perfil, e a ordem só muda na próxima visita", { tag: "@celular" }, async ({ page }) => {
   test.slow();
-  const ilha = serieDestaRodada();
-  await contaComOsItens(page, [DUNA, ilha, HADES]);
-  await comecar(page, DUNA, "Lendo");
-  await comecar(page, ilha, "Assistindo");
-  await comecar(page, HADES, "Jogando");
+  const email = await criarContaConfirmada(page);
+  // Uma de cada vez: a ordem é a de quando cada uma começou.
+  for (const comecada of [DUNA, serieDestaRodada(), HADES]) porNoBacklog(email, [comecada]);
   await page.goto("/perfil");
 
   await test.step("as três, da que começou por último, cada uma com o seu passo", async () => {
@@ -57,7 +55,7 @@ test("atualmente: o episódio e a página se registram no Perfil, e a ordem só 
   });
 
   await test.step("salvar a página não tira o livro do lugar", async () => {
-    await obra(page, "Duna").getByRole("button", { name: "Dez páginas depois" }).click();
+    await obra(page, "Duna").getByRole("button", { name: "+10 páginas" }).click();
     await esperarGravar(page, () => obra(page, "Duna").getByRole("button", { name: "Salvar a página de Duna" }).click());
     await expect(obra(page, "Duna").getByText("Página 10 de 605")).toBeVisible();
     await expect(obra(page, "Duna").getByRole("status")).toHaveText("Salvo");
@@ -67,7 +65,8 @@ test("atualmente: o episódio e a página se registram no Perfil, e a ordem só 
 
   await test.step("a ficha mostra a mesma página, e a volta traz o livro em primeiro, sem o Desfazer", async () => {
     await atualmente(page).getByRole("link", { name: "Abrir a ficha de Duna" }).click();
-    await expect(page.getByText("Página 10 de 605")).toBeVisible();
+    // O Next guarda o Perfil escondido no documento: vale o texto que se vê.
+    await expect(page.getByText("Página 10 de 605").filter({ visible: true })).toBeVisible();
     await page.getByRole("link", { name: "Perfil", exact: true }).filter({ hasText: "←" }).click();
     await expect(titulos(page)).toHaveText(["Duna", "Ilha de Vidro", "Hades"]);
     await expect(obra(page, "Duna").getByText("Página 10 de 605")).toBeVisible();
@@ -79,8 +78,7 @@ test("atualmente: o episódio que descobre abre a cena por cima do Perfil, e o X
   test.slow();
   const ilha = serieDestaRodada();
   ligarConquistaDaTemporada(ilha.id, 1);
-  await contaComOsItens(page, [ilha]);
-  await comecar(page, ilha, "Assistindo");
+  porNoBacklog(await criarContaConfirmada(page), [ilha]);
   await page.goto("/perfil");
   await esperarGravar(page, () => obra(page, "Ilha de Vidro").getByRole("button", { name: "Marcar T1 E1 de Ilha de Vidro como visto" }).click());
   await expect(obra(page, "Ilha de Vidro").getByRole("status")).toHaveText("Salvo");

@@ -279,7 +279,7 @@ function ObraDeAgora({
           <button type="button" aria-label="Uma página depois" onClick={() => somar(1)}>
             +
           </button>
-          <button type="button" aria-label="Dez páginas depois" onClick={() => somar(10)}>
+          <button type="button" aria-label="+10 páginas" onClick={() => somar(10)}>
             +10
           </button>
         </span>

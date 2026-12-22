@@ -150,7 +150,7 @@ describe("Atualmente", () => {
     const { usuario, registrarPagina, chegar } = abrir([livro(120)]);
 
     // Act
-    await usuario.click(screen.getByRole("button", { name: "Dez páginas depois" }));
+    await usuario.click(screen.getByRole("button", { name: "+10 páginas" }));
 
     // Assert: nada gravou ainda
     expect(screen.getByRole("textbox")).toHaveValue("130");
@@ -172,7 +172,7 @@ describe("Atualmente", () => {
   it("Atualmente_DigitarEnquantoSalva_NaoPerdeOQueFoiDigitado", async () => {
     // Arrange
     const { usuario, registrarPagina, chegar } = abrir([livro(120)]);
-    await usuario.click(screen.getByRole("button", { name: "Dez páginas depois" }));
+    await usuario.click(screen.getByRole("button", { name: "+10 páginas" }));
     await usuario.click(screen.getByRole("button", { name: /^Salvar/ }));
 
     // Act
