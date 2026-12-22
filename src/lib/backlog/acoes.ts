@@ -132,7 +132,7 @@ export async function registrarPaginaDoItem(
   const supabase = await criarClienteDoServidor();
   const xp = await registrarProgresso(supabase, idNaFonte, { pagina, total_de_paginas: totalDePaginas });
   if (xp === null) return { erro: ERRO_DA_PAGINA };
-  revalidatePath("/backlog", "layout");
+  mostrarOProgressoNovo();
   return { xp };
 }
 
@@ -167,7 +167,7 @@ export async function voltarOProgressoDoItem(idNaFonte: string, antes: Progresso
   if (campos === null) return { erro: ERRO_DE_DESFAZER };
   const xp = await registrarProgresso(supabase, idNaFonte, campos);
   if (xp === null) return { erro: ERRO_DE_DESFAZER };
-  revalidatePath("/backlog", "layout");
+  mostrarOProgressoNovo();
   return { xp };
 }
 
@@ -178,8 +178,14 @@ async function gravarEpisodio(
 ): Promise<RespostaDoProgresso> {
   const xp = await registrarProgresso(supabase, idNaFonte, campos);
   if (xp === null) return { erro: ERRO_DO_EPISODIO };
-  revalidatePath("/backlog", "layout");
+  mostrarOProgressoNovo();
   return { xp };
+}
+
+/** O progresso se registra na ficha e no Perfil (QL-13): as duas telas se atualizam onde a pessoa estiver. */
+function mostrarOProgressoNovo() {
+  revalidatePath("/backlog", "layout");
+  revalidatePath("/perfil");
 }
 
 /** O item de quem entrou, ou null se não deu para ler (aí o banco recusa a gravação). */

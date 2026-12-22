@@ -1,4 +1,5 @@
 import { Bloco, Esqueleto } from "@/components/Esqueleto";
+import atualmente from "./perfil/Atualmente.module.css";
 import cartao from "./perfil/Cartao.module.css";
 import conta from "./perfil/conta/Conta.module.css";
 import favoritos from "./perfil/Favoritos.module.css";
@@ -134,6 +135,29 @@ export function EsqueletoDosFavoritos() {
             </li>
           ))}
         </ul>
+      </div>
+    </Esqueleto>
+  );
+}
+
+/** "Atualmente" no Perfil: o título e duas obras, com a capa, os textos e o botão. */
+export function EsqueletoDoAtualmente() {
+  return (
+    <Esqueleto className="flex flex-col gap-4">
+      <div className={atualmente.cabecalho}>
+        <Bloco largura={120} altura={14} />
+      </div>
+      <div className={atualmente.lista}>
+        {vezes(2).map((obra) => (
+          <div key={obra} className={atualmente.obra}>
+            <Bloco altura={0} className={`${atualmente.capa} aspect-[2/3]`} />
+            <div className="flex flex-col gap-3">
+              <Bloco largura="40%" altura={16} />
+              <Bloco largura="70%" altura={20} />
+              <Bloco largura={150} altura={44} />
+            </div>
+          </div>
+        ))}
       </div>
     </Esqueleto>
   );
