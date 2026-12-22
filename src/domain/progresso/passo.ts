@@ -1,4 +1,5 @@
 // O próximo passo de uma obra em andamento, no Perfil (QL-13, docs/features/ql-13-perfil.feature, fatia 4).
+import { paginaValida } from "./livro";
 import { chegouAoFim, type ProgressoDoItem } from "./progresso";
 import { maisUmEpisodio, type Episodio } from "./serie";
 
@@ -23,11 +24,14 @@ export function passoDaObra(progresso: ProgressoDoItem | null): PassoDaObra {
   return { tipo: "episodio", proximo };
 }
 
-/** O que a página digitada no Perfil permite. */
+/** O que a página digitada no Perfil permite: a última termina o livro, e isso fica na ficha. */
 export type EscolhaDaPagina = "igual" | "salvar" | "terminar" | "nao-existe";
 
 export function escolhaDaPagina(digitada: string, livro: { pagina: number | null; totalDePaginas: number | null }): EscolhaDaPagina {
-  void digitada;
-  void livro;
-  return "igual";
+  const { pagina, totalDePaginas } = livro;
+  if (digitada === "" && pagina === null) return "igual";
+  const nova = Number(digitada);
+  if (!paginaValida(nova, totalDePaginas)) return "nao-existe";
+  if (nova === totalDePaginas) return "terminar";
+  return nova === pagina ? "igual" : "salvar";
 }
