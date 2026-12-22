@@ -14,15 +14,16 @@ import { descobertasDeQuemEntrou } from "@/lib/conquistas/servidor";
 import { colecaoNaTela } from "@/lib/conquistas/tela";
 import { EM_ANDAMENTO_NO_INICIO } from "@/lib/inicio/tela";
 import { favoritosDeQuemEntrou } from "@/lib/perfil/favoritos";
-import { trajetoriaDeQuemEntrou } from "@/lib/perfil/servidor";
+import { metasEQuestsDeQuemEntrou, trajetoriaDeQuemEntrou } from "@/lib/perfil/servidor";
 import { xpTotal } from "@/lib/progressao/servidor";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { sair } from "../acoes";
-import { EsqueletoDaTrajetoria, EsqueletoDoAtualmente, EsqueletoDoCartao, EsqueletoDoPerfil, EsqueletoDosFavoritos } from "../esqueletos";
+import { EsqueletoDasMetasEQuests, EsqueletoDaTrajetoria, EsqueletoDoAtualmente, EsqueletoDoCartao, EsqueletoDoPerfil, EsqueletoDosFavoritos } from "../esqueletos";
 import { Atualmente } from "./Atualmente";
 import { CartaoDoPerfil } from "./CartaoDoPerfil";
 import { ConquistasNoPerfil } from "./ConquistasNoPerfil";
 import { Favoritos } from "./Favoritos";
+import { MetasEQuests } from "./MetasEQuests";
 import estilos from "./Perfil.module.css";
 import { Trajetoria } from "./Trajetoria";
 
@@ -30,7 +31,7 @@ export const metadata: Metadata = { title: "Perfil · Quest Log" };
 
 /**
  * O Perfil, de cima para baixo: o cartão de identidade, com o nível, os seis favoritos e o que está em
- * andamento, com o próximo passo ali mesmo, a trajetória (QL-13), as conquistas que a pessoa descobriu (QL-06) e
+ * andamento, com o próximo passo ali mesmo, a trajetória, as metas e quests (QL-13), as conquistas que a pessoa descobriu (QL-06) e
  * o caminho para a conta (QL-12). No celular, o Sair fica no fim. Critérios em docs/features/ql-13-perfil.feature e docs/features/ql-08-inicio-e-perfil.feature.
  */
 export default function PaginaPerfil() {
@@ -47,6 +48,9 @@ export default function PaginaPerfil() {
       </Suspense>
       <Suspense fallback={<EsqueletoDaTrajetoria />}>
         <TrajetoriaDeQuemEntrou />
+      </Suspense>
+      <Suspense fallback={<EsqueletoDasMetasEQuests />}>
+        <MetasEQuestsDeQuemEntrou />
       </Suspense>
       <Suspense fallback={<EsqueletoDoPerfil />}>
         <PerfilDeQuemEntrou />
@@ -155,6 +159,26 @@ async function TrajetoriaDeQuemEntrou() {
     );
   }
   return <Trajetoria trajetoria={trajetoria} />;
+}
+
+/** As metas e as quests, só para ver, com as datas no fuso da conta. */
+async function MetasEQuestsDeQuemEntrou() {
+  await connection();
+  const supabase = await criarClienteDoServidor();
+  const lido = await metasEQuestsDeQuemEntrou(supabase, { agora: new Date(), fuso: await fusoDaConta(supabase) });
+  if (!lido) {
+    return (
+      <section aria-labelledby="metas-e-quests" className="flex flex-col gap-4">
+        <h2 id="metas-e-quests" className="m-0 text-rotulo font-bold tracking-[3px] text-texto-2 uppercase">
+          Metas e quests
+        </h2>
+        <p role="alert" className="aviso-da-busca m-0">
+          Não deu para abrir as suas metas e quests agora. Recarregue a página.
+        </p>
+      </section>
+    );
+  }
+  return <MetasEQuests naTela={lido.naTela} />;
 }
 
 /** As conquistas e o caminho para a conta, no fuso da conta. */
