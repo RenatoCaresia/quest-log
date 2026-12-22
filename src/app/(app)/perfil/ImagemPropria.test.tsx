@@ -243,6 +243,39 @@ describe("ImagemPropria", () => {
     expect(aoTerminar).toHaveBeenCalledWith("Perfil atualizado.");
   });
 
+  it("ImagemPropria_SalvarEnquantoACopiaFica_EsperaEMandaAImagemNova", async () => {
+    // Arrange
+    let pronta: (copia: Blob) => void = () => {};
+    const copiar = vi.fn(() => new Promise<Blob>((resolver) => (pronta = resolver)));
+    const { usuario, salvar } = abrir({ copiar });
+    await usuario.click(screen.getByRole("tab", { name: "Avatar" }));
+    await usuario.upload(screen.getByLabelText("Importar imagem"), arquivo("foto.png", "image/png"));
+
+    // Act
+    await usuario.click(screen.getByRole("button", { name: /Salvar|Preparando/ }));
+    const enquantoPrepara = salvar.mock.calls.length;
+    pronta(new Blob(["copia"], { type: "image/jpeg" }));
+    await usuario.click(await screen.findByRole("button", { name: "Salvar" }));
+
+    // Assert
+    expect(enquantoPrepara).toBe(0);
+    expect(salvar).toHaveBeenCalledTimes(1);
+    expect(salvar).toHaveBeenCalledWith(expect.objectContaining({ avatar: "imagem", imagemDoAvatar: expect.objectContaining({ caminho: CAMINHO }) }));
+  });
+
+  it("ImagemPropria_EnquantoACopiaFica_OBotaoDiz", async () => {
+    // Arrange
+    const copiar = vi.fn(() => new Promise<Blob>(() => {}));
+    const { usuario } = abrir({ copiar });
+    await usuario.click(screen.getByRole("tab", { name: "Avatar" }));
+
+    // Act
+    await usuario.upload(screen.getByLabelText("Importar imagem"), arquivo("foto.png", "image/png"));
+
+    // Assert
+    expect(screen.getByRole("button", { name: "Preparando a imagem…" })).toBeDisabled();
+  });
+
   it("ImagemPropria_EnvioFalhou_AvisaNaJanelaENaoSalva", async () => {
     // Arrange
     const { usuario, salvar, janela } = abrir({ enviarCopia: vi.fn(async () => null) });
