@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { Bloco, Esqueleto } from "@/components/Esqueleto";
 import { Icone } from "@/components/Icone";
 import { Obras, Incluir, Linha, Nome, useObras } from "./Obras";
+import { Notificacoes } from "./Notificacoes";
+import type { Central } from "./central";
 import { Caixa, Candidato } from "./Caixa";
 import { Publicacao, type Enviar } from "./Publicacao";
 import { FILTROS, type Acao, type Comunidade, type Filtro, type Indicacao, type JanelaSocial, type Obra, type Pessoa } from "./tipos";
@@ -86,7 +88,7 @@ type Aviso = { texto: string; desfazer?: Acao };
 const erroGeral = "Não foi possível atualizar agora. Tente de novo.";
 
 /** A aba pessoal recebe só as indicações. Amigos e o feed completo só chegam quando solicitados. */
-export function Social({ inicial = null, indicacoes }: { inicial?: Comunidade | null; indicacoes?: Indicacao[] }) {
+export function Social({ inicial = null, indicacoes, avisos }: { avisos?: Central | null; inicial?: Comunidade | null; indicacoes?: Indicacao[] }) {
   const pessoal = indicacoes !== undefined;
   const router = useRouter();
   const [dados, atualizar] = useState(inicial);
@@ -148,6 +150,7 @@ export function Social({ inicial = null, indicacoes }: { inicial?: Comunidade | 
   const maisComentarios = () => { void carregar({ ...consulta, comentarios: consulta.comentarios + 24 }); };
   return (
     <Obras abrir={abrir} origem={pessoal ? "inicio" : "amigos"}>
+      <Notificacoes inicial={avisos} comunidade={dados} recarregar={() => carregar(consulta)}>
       {pessoal ? <Indicacoes itens={indicacoes} enviar={enviar} /> : dados ? (
         <div className={css.duas}>
           <section className={css.principal} aria-label="Atividade recente">
@@ -192,6 +195,7 @@ export function Social({ inicial = null, indicacoes }: { inicial?: Comunidade | 
           <button className={css.quadrado} aria-label="Fechar aviso" onClick={() => { avisar(null); falha(""); }}><Icone nome="fechar" tamanho={16} /></button>
         </div>
       </div>}
+      </Notificacoes>
     </Obras>
   );
 }

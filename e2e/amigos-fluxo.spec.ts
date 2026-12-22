@@ -54,23 +54,25 @@ test("amigos: aceite, atividade nova, spoiler e obra no meu backlog", { tag: "@c
     const abrir = post.getByRole("button", { name: "Comentar", exact: true });
     if (isMobile) await abrir.tap();
     else await abrir.click();
-    const campo = post.getByRole("textbox");
+    const conversa = page.getByRole("dialog", { name: "Conversa", exact: true });
+    const campo = conversa.getByRole("textbox");
     await campo.fill("A última página.");
-    await post.getByRole("checkbox").check();
+    await conversa.getByRole("checkbox").check();
     if (isMobile) {
       // O navegador que encolhe a janela ao abrir o teclado.
       await page.setViewportSize({ width: 360, height: 424 });
       await campo.focus();
     }
-    const enviar = post.getByRole("button", { name: "Comentar", exact: true }).last();
+    const enviar = conversa.getByRole("button", { name: "Enviar comentário" });
     if (isMobile) await enviar.tap();
     else await enviar.click();
-    await expect(post.getByRole("button", { name: "Mostrar spoiler" })).toBeVisible();
-    await expect(post.getByText("A última página.")).toHaveCount(0);
-    await post.getByRole("button", { name: "Mostrar spoiler" }).click();
-    await expect(post.getByText("A última página.")).toBeVisible();
-    await expect(post.getByText("Você", { exact: true })).toBeVisible();
+    await expect(conversa.getByRole("button", { name: "Mostrar spoiler" })).toBeVisible();
+    await expect(conversa.getByText("A última página.")).toHaveCount(0);
+    await conversa.getByRole("button", { name: "Mostrar spoiler" }).click();
+    await expect(conversa.getByText("A última página.")).toBeVisible();
+    await expect(conversa.getByText("Você", { exact: true })).toBeVisible();
     if (isMobile) await page.setViewportSize({ width: 360, height: 740 });
+    await conversa.getByRole("button", { name: "Fechar", exact: true }).click();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     await esperarGravar(page, () => post.getByRole("button", { name: "Adicionar", exact: true }).click());
     await page.reload();
@@ -84,6 +86,29 @@ test("amigos: aceite, atividade nova, spoiler e obra no meu backlog", { tag: "@c
     await voltar.click();
     await expect(page).toHaveURL(/\/inicio\/amigos$/);
     await expect(post.getByRole("button", { name: "1 comentário" })).toBeVisible();
+
+    // O sino da autora recebe a atividade, sem vazar o spoiler no resumo.
+    await amiga.goto("/inicio/amigos");
+    await amiga.getByRole("button", { name: /^Notificações,/ }).click();
+    const sino = amiga.getByRole("dialog", { name: "Notificações" });
+    await sino.getByRole("button", { name: "Marcar todas como lidas" }).click();
+    await expect(sino.getByRole("button", { name: "Tudo lido" })).toBeVisible();
+    await sino.getByRole("button", { name: "Conversas" }).click();
+    await sino.getByRole("button").filter({ hasText: "Comentário com spoiler" }).click();
+    const resposta = amiga.getByRole("dialog", { name: "Conversa", exact: true });
+    await resposta.getByRole("button", { name: "Responder", exact: true }).click();
+    await expect(resposta.getByRole("checkbox")).toBeChecked();
+    await resposta.getByRole("textbox").fill("Também gostei!");
+    await resposta.getByRole("button", { name: "Enviar comentário" }).click();
+    await expect(resposta.getByRole("button", { name: "Excluir", exact: true })).toBeVisible();
+    await page.reload();
+    await page.getByRole("button", { name: /^Notificações,/ }).click();
+    const central = page.getByRole("dialog", { name: "Notificações" });
+    await expect(central.getByText("Também gostei!")).toHaveCount(0);
+    await central.getByRole("button").filter({ hasText: "respondeu a você" }).click();
+    await expect(conversa.getByText("Em resposta a você")).toBeVisible();
+    await conversa.getByRole("button", { name: "Silenciar", exact: true }).click();
+    await expect(conversa.getByRole("button", { name: "Reativar avisos" })).toBeVisible();
   } finally {
     await outra.close();
   }
