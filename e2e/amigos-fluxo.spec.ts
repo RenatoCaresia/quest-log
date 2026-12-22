@@ -24,23 +24,23 @@ test("amigos: aceite, atividade nova, spoiler e obra no meu backlog", { tag: "@c
     await contaComDuna(amiga);
     await escolherUsuario(amiga);
     await amiga.goto("/inicio/amigos");
-    await amiga.getByRole("button", { name: "Pessoas", exact: true }).click();
-    const busca = amiga.getByRole("dialog", { name: "Pessoas" });
+    await amiga.getByRole("button", { name: "Adicionar amigos", exact: true }).click();
+    const busca = amiga.getByRole("dialog", { name: "Adicionar amigos" });
     await busca.getByRole("searchbox").fill("@" + meuUsuario);
-    await busca.getByRole("button", { name: "Buscar", exact: true }).click();
-    await busca.getByRole("button", { name: "Adicionar", exact: true }).click();
-    await expect(busca.getByRole("button", { name: "Cancelar pedido" })).toHaveCount(1);
-    await busca.getByRole("button", { name: "@" + meuUsuario, exact: true }).click();
-    const pendente = amiga.getByRole("dialog", { name: "Perfil", exact: true });
+    await busca.getByRole("button", { name: /^Adicionar @/ }).click();
+    await expect(busca.getByRole("button", { name: /^Cancelar pedido/ })).toHaveCount(1);
+    await busca.getByRole("button", { name: "Ver @" + meuUsuario, exact: true }).click();
+    const pendente = amiga.getByRole("dialog", { name: "Pessoa", exact: true });
     await expect(pendente.getByRole("button", { name: "Cancelar pedido" })).toBeVisible();
     await expect(pendente.getByRole("region", { name: "Prévia do cartão" })).toHaveCount(0);
 
     // Act: aceitar e só depois iniciar o livro.
     await page.goto("/inicio/amigos");
-    await page.getByRole("button", { name: /^Pessoas/ }).click();
-    const pessoas = page.getByRole("dialog", { name: "Pessoas" });
+    await page.getByRole("button", { name: /^Adicionar amigos/ }).click();
+    const pessoas = page.getByRole("dialog", { name: "Adicionar amigos" });
+    await pessoas.getByRole("button", { name: /^Pedidos/ }).click();
     await pessoas.getByRole("button", { name: /^Aceitar/ }).click();
-    await expect(pessoas.getByText("Amigos", { exact: true })).toBeVisible();
+    await expect(pessoas.getByRole("button", { name: /Amigos\s*1/ })).toBeVisible();
     await pessoas.getByRole("button", { name: "Fechar", exact: true }).click();
     await amiga.goto("/backlog/ol-OL893415W");
     await esperarGravar(amiga, () => mudarStatusPara(amiga, "Lendo"));
