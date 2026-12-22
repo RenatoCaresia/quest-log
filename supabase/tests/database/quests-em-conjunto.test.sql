@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(2);
+select plan(3);
 select ok(to_regprocedure('public.quests_em_conjunto(jsonb)') is not null,'existe uma entrada autenticada para quests em conjunto');
 
 insert into auth.users(id,email)
@@ -31,6 +31,8 @@ begin
      or public.quests_em_conjunto(nova||'{"amigos":["91aceb90-8502-410c-8536-842370723013"]}')<>'false'
      then raise exception 'limites ou desconhecido'; end if;
   insert into public.itens_do_backlog(id_na_fonte,midia,titulo) values('tmdb-filme-4120001','filme','Teste');
+  insert into public.itens_do_backlog(id_na_fonte,midia,titulo) values('tmdb-filme-4120000','filme','Antes de qualquer quest');
+  perform public.mudar_item('tmdb-filme-4120000','{"status":"concluido"}');
   r:=public.quests_em_conjunto(nova);
   chave:=r->>'id';
   q:=jsonb_build_object('id',chave);
@@ -87,6 +89,32 @@ begin
   if public.quests_em_conjunto('{}')#>>'{quests,0,publicada}' is distinct from 'true' then raise exception 'consentimento total'; end if;
   -- O novo filme também completou a cooperativa anterior, liberando as duas vagas.
   if public.quests_em_conjunto('{}')#>>'{quests,1,estado}' is distinct from 'concluida' then raise exception 'duas quests válidas'; end if;
+  perform public.quests_em_conjunto(q||'{"acao":"publicar","valor":false}');
+  if public.quests_em_conjunto('{}')#>>'{quests,0,publicada}' is distinct from 'false' then raise exception 'retirada do consentimento'; end if;
+  -- Quem sai leva as contribuições e perde o acesso à conversa.
+  r:=public.quests_em_conjunto(nova||'{"nome":"Sessão extra","dias":1}');
+  declare
+    outro jsonb:=jsonb_build_object('id',r->>'id');
+  begin
+    perform set_config('request.jwt.claims',json_build_object('sub',b,'role','authenticated')::text,true);
+    perform public.quests_em_conjunto(outro||'{"acao":"aceitar"}');
+    perform public.quests_em_conjunto(outro||'{"acao":"silenciar","valor":true}');
+    perform set_config('request.jwt.claims',json_build_object('sub',a,'role','authenticated')::text,true);
+    perform public.quests_em_conjunto(outro||'{"acao":"iniciar"}');
+    perform public.quests_em_conjunto(outro||'{"acao":"falar","texto":"Sessão de domingo"}');
+    perform set_config('request.jwt.claims',json_build_object('sub',b,'role','authenticated')::text,true);
+    if exists(select from jsonb_array_elements(public.inicio_social('{"tipo":"central"}')->'avisos') x
+      where x->>'grupo'=outro->>'id') then raise exception 'silêncio'; end if;
+    insert into public.itens_do_backlog(id_na_fonte,midia,titulo) values('tmdb-filme-4120005','filme','Domingo');
+    perform public.mudar_item('tmdb-filme-4120005','{"status":"concluido"}');
+    if public.quests_em_conjunto('{}')#>>'{quests,0,feitos}' is distinct from '1' then raise exception 'contribuição antes de sair'; end if;
+    perform public.quests_em_conjunto(outro||'{"acao":"sair"}');
+    if public.quests_em_conjunto(outro||'{"acao":"falar","texto":"depois"}') is distinct from 'false'::jsonb
+      or public.quests_em_conjunto('{}')::text like '%Sessão de domingo%' then raise exception 'conversa depois da saída'; end if;
+    perform set_config('request.jwt.claims',json_build_object('sub',a,'role','authenticated')::text,true);
+    if public.quests_em_conjunto('{}')#>>'{quests,0,feitos}' is distinct from '0'
+      or public.quests_em_conjunto('{}')#>>'{quests,0,estado}' is distinct from 'encerrada' then raise exception 'saída com só uma pessoa restante'; end if;
+  end;
   for i in 1..3 loop
     if public.quests_em_conjunto(nova)->>'id' is null then raise exception 'vaga disponível %',i; end if;
   end loop;
@@ -96,6 +124,8 @@ begin
 end;
 $t$;
 reset role;
+select ok(not exists(select from social.primeiras_publicas where obra in ('tmdb-filme-4120000','tmdb-filme-4120002')),
+  'o grupo só guarda referências a conclusões elegíveis');
 select pass('aceite, visibilidade, primeira conclusão, bônus, estorno e limite');
 select * from finish();
 rollback;
