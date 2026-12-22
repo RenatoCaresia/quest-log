@@ -19,6 +19,8 @@ test("amigos: aceite, atividade nova, spoiler e obra no meu backlog", { tag: "@c
   try {
     // Arrange: contas e vínculos reais no banco local do CI. Somente a fonte de livros é simulada.
     const amiga = await outra.newPage();
+    amiga.setDefaultTimeout(15_000);
+    page.setDefaultTimeout(15_000);
     const email = await criarContaConfirmada(page);
     const meuUsuario = await escolherUsuario(page);
     await contaComDuna(amiga);

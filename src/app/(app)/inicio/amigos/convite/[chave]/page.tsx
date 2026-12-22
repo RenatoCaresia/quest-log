@@ -5,6 +5,9 @@ import { Atividades } from "../../Atividades";
 
 export const metadata: Metadata = { title: "Convite · Quest Log", robots: { index: false } };
 
+// A barra do app precisa do endereço com a chave para acender a fita certa.
+export const instant = false;
+
 // O endereço fica sob /inicio para o login devolver a pessoa ao convite.
 // Ler um link nunca envia um pedido e nunca aceita uma amizade.
 export default function PaginaConvite({ params }: { params: Promise<{ chave: string }> }) {
