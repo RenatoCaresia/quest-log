@@ -97,10 +97,13 @@ export function passaNoFiltro({ tipo, nota }: { tipo: TipoDeMarco; nota?: number
   return TIPOS_DO_FILTRO[filtro].includes(tipo) || (filtro === "notas" && nota != null);
 }
 
-/** O título de um dia no histórico. */
+/** O título de um dia no histórico: "Hoje", "Ontem" ou a data, no fuso da conta. */
 export function nomeDoDia(dia: string, relogio: Relogio): string {
-  void relogio;
-  return dia;
+  const hoje = diaNoFuso(relogio.agora, relogio.fuso);
+  if (dia === hoje) return "Hoje";
+  const ontem = new Date(`${hoje}T12:00:00Z`);
+  ontem.setUTCDate(ontem.getUTCDate() - 1);
+  return dia === ontem.toISOString().slice(0, 10) ? "Ontem" : dataDoDia(dia, relogio);
 }
 
 /** Quantas linhas a "Atividade recente" mostra; quantas o histórico mostra de início e a cada "Ver mais antigos". */
@@ -113,7 +116,14 @@ export function recortar<D extends { linhas: readonly { tipo: TipoDeMarco; nota?
   filtro: FiltroDoHistorico,
   quantas: number,
 ): { dias: D[]; resto: number } {
-  void filtro;
-  void quantas;
-  return { dias: [...dias], resto: 0 };
+  let resto = 0;
+  let cabem = quantas;
+  const visiveis = dias.map((dia) => {
+    const doFiltro = dia.linhas.filter((linha) => passaNoFiltro(linha, filtro));
+    const linhas = doFiltro.slice(0, cabem);
+    cabem -= linhas.length;
+    resto += doFiltro.length - linhas.length;
+    return { ...dia, linhas };
+  });
+  return { dias: visiveis.filter(({ linhas }) => linhas.length > 0), resto };
 }
