@@ -4,7 +4,7 @@
 #
 # Este arquivo tem a parte 1, o cartão e os favoritos, e a parte 2, Atualmente e Minha trajetória, de
 # 22/12/2026, aprovada no mesmo dia, e a parte 3, metas e quests, conquistas e histórico, escrita em
-# 22/12/2026, que espera a aprovação. Os cenários das outras partes entram antes de cada uma. O nível, o título e o XP seguem docs/regras-do-jogo.md.
+# 22/12/2026 e aprovada no mesmo dia. Os cenários das outras partes entram antes de cada uma. O nível, o título e o XP seguem docs/regras-do-jogo.md.
 
 Funcionalidade: O perfil completo
   Como quem guarda filmes, séries, livros e jogos
