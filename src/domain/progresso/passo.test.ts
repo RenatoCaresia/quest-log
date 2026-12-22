@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { passoDaObra, type PassoDaObra } from "./passo";
+import { escolhaDaPagina, passoDaObra, type EscolhaDaPagina, type PassoDaObra } from "./passo";
 import type { ProgressoDoItem } from "./progresso";
 
 const serie = (temporada: number | null, episodio = 1, episodios: number[] = [10, 8]): ProgressoDoItem => ({
@@ -28,5 +28,27 @@ describe("passoDaObra", () => {
     const passo = passoDaObra(progresso);
     // Assert
     expect(passo).toEqual(esperado);
+  });
+});
+
+describe("escolhaDaPagina", () => {
+  it.each<[string, string, number | null, number | null, EscolhaDaPagina]>([
+    ["PaginaSalva_NaoMudaNada", "590", 590, 605, "igual"],
+    ["Zero_NaoExiste", "0", 590, 605, "nao-existe"],
+    ["Primeira_Salva", "1", 590, 605, "salvar"],
+    ["Penultima_Salva", "604", 590, 605, "salvar"],
+    ["Ultima_TerminaNaFicha", "605", 590, 605, "terminar"],
+    ["JaNaUltima_TerminaNaFicha", "605", 605, 605, "terminar"],
+    ["DepoisDaUltima_NaoExiste", "606", 590, 605, "nao-existe"],
+    ["CampoVazioComPagina_NaoExiste", "", 590, 605, "nao-existe"],
+    ["CampoVazioSemPagina_NaoMudaNada", "", null, 605, "igual"],
+    ["PrimeiroRegistro_Salva", "12", null, 605, "salvar"],
+    ["SemTotalNoLimite_Salva", "10000", 40, null, "salvar"],
+    ["SemTotalDepoisDoLimite_NaoExiste", "10001", 40, null, "nao-existe"],
+  ])("escolhaDaPagina_%s", (_nome, digitada, pagina, totalDePaginas, esperado) => {
+    // Act
+    const escolha = escolhaDaPagina(digitada, { pagina, totalDePaginas });
+    // Assert
+    expect(escolha).toBe(esperado);
   });
 });

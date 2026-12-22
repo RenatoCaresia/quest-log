@@ -22,3 +22,12 @@ export function passoDaObra(progresso: ProgressoDoItem | null): PassoDaObra {
   if (proximo === null || (!semEpisodios && chegouAoFim({ ...progresso, onde: proximo }))) return { tipo: "terminar" };
   return { tipo: "episodio", proximo };
 }
+
+/** O que a página digitada no Perfil permite. */
+export type EscolhaDaPagina = "igual" | "salvar" | "terminar" | "nao-existe";
+
+export function escolhaDaPagina(digitada: string, livro: { pagina: number | null; totalDePaginas: number | null }): EscolhaDaPagina {
+  void digitada;
+  void livro;
+  return "igual";
+}
