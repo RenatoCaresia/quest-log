@@ -642,7 +642,7 @@ Funcionalidade: O perfil completo
   Regra: o Perfil mostra as metas e as quests, só para ver
 
     Cenário: As metas do ano, as quests ativas e as que já completei
-      Dado que tenho a meta "Assistir a 24 filmes" de 2026, com 18 vistos, e a quest "Concluir 3 jogos em 30 dias" ativa
+      Dado que tenho a meta "Assistir 24 filmes" de 2026, com 18 vistos, e a quest "Concluir 3 jogos em 30 dias" ativa
       E que já completei 5 quests e metas
       Quando abro o Perfil
       Então vejo, em "Metas e quests", "Metas de 2026" com 18 / 24, a barra, 75% e a recompensa
@@ -787,7 +787,7 @@ Funcionalidade: O perfil completo
         | descubro uma conquista rara                        | Três Portas                    | Conquista Rara                   |
         | chego ao nível 12                                  | Nível 12                       | Subiu de nível · Veterano        |
         | completo uma quest                                 | Concluir 3 jogos em 30 dias    | Quest completada · +3.000 XP     |
-        | bato a meta de filmes do ano                       | Assistir a 24 filmes em 2026   | Meta alcançada · +6.000 XP       |
+        | bato a meta de filmes do ano                       | Assistir 24 filmes em 2026     | Meta alcançada · +6.000 XP       |
 
     Esquema do Cenário: O que não entra
       Quando <o que>
