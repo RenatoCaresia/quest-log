@@ -61,7 +61,7 @@ export function caminhoDaImagem(usuarioId: string, lugar: LugarDaImagem, id: str
 /** Se o caminho é de uma imagem desta conta, para este lugar. O que vem da tela não escolhe a conta. */
 export function ehCaminhoDaConta(caminho: string, usuarioId: string, lugar: LugarDaImagem): boolean {
   const [pasta, nome, ...resto] = caminho.split("/");
-  return pasta === usuarioId && resto.length === 0 && new RegExp(`^${lugar}-${UUID}\\.jpg$`).test(nome ?? "");
+  return pasta === usuarioId && resto.length === 0 && new RegExp(`^${lugar}-${UUID}\\.jpg$`).test(nome);
 }
 
 const UUID = "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}";
