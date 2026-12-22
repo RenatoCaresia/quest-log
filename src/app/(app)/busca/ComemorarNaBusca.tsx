@@ -9,12 +9,14 @@ import { textoDeConcluido } from "../backlog/[id]/Concluir";
 import { INFO_DAS_MIDIAS } from "./midias";
 
 type Props = {
-  comemoracao: ComemoracaoNaBusca;
+  comemoracao: Omit<ComemoracaoNaBusca, "resultado"> & { resultado: Pick<ComemoracaoNaBusca["resultado"], "id" | "midia" | "titulo"> };
   /** A ficha do título, para dar a nota, e o que guardar antes de ir. */
   ficha: string;
   aoAbrirFicha: (evento: MouseEvent<HTMLAnchorElement>, id: string) => void;
   aoFechar: () => void;
   voltar?: string;
+  /** O que aconteceu, quando não foi uma mudança de status: "Temporada terminada". */
+  momento?: string;
 };
 
 /**
@@ -22,11 +24,11 @@ type Props = {
  * o status deu mais que o XP do título. Ao fechar, a Busca continua no mesmo ponto, com o foco de onde
  * a pessoa saiu: o <dialog> nativo cuida disso.
  */
-export function ComemorarNaBusca({ comemoracao: { resultado, status, xp }, ficha, aoAbrirFicha, aoFechar, voltar = "Voltar à Busca" }: Props) {
+export function ComemorarNaBusca({ comemoracao: { resultado, status, xp }, ficha, aoAbrirFicha, aoFechar, voltar = "Voltar à Busca", momento }: Props) {
   const dialogo = useRef<HTMLDialogElement>(null);
   const conclusao = useMemo(() => ({ xp, nota: null }), [xp]);
   const concluiu = status === "concluido";
-  const titulo = concluiu ? textoDeConcluido(resultado.midia) : nomeDoStatus(status, resultado.midia);
+  const titulo = momento ?? (concluiu ? textoDeConcluido(resultado.midia) : nomeDoStatus(status, resultado.midia));
 
   // Abre antes de a comemoração pôr o foco no título dela. Saiu para outra tela com ela aberta: fecha,
   // porque o Next guarda a Busca escondida, e um <dialog> aberto ainda travaria a página.
