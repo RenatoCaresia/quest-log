@@ -21,6 +21,7 @@ export function DiasDoHistorico({
   /** O nível do título de cada dia: h3 no Perfil, h2 no histórico completo. */
   titulo: "h2" | "h3";
   fichaDe: (id: string) => string;
+  /** Só no histórico completo: no Perfil, que é desenhado no servidor, não há o que ouvir. */
   aoAbrirAFicha?: (evento: MouseEvent<HTMLAnchorElement>, chave: string) => void;
 }) {
   return (
@@ -32,7 +33,7 @@ export function DiasDoHistorico({
             {linhas.map((linha) => (
               <li key={linha.chave} data-linha>
                 {"obra" in linha ? (
-                  <Link href={fichaDe(linha.obra.id)} className={estilos.linha} data-card={linha.chave} onClick={(evento) => aoAbrirAFicha?.(evento, linha.chave)}>
+                  <Link href={fichaDe(linha.obra.id)} className={estilos.linha} data-card={linha.chave} onClick={aoAbrirAFicha && ((evento) => aoAbrirAFicha(evento, linha.chave))}>
                     <Conteudo linha={linha} />
                   </Link>
                 ) : (
