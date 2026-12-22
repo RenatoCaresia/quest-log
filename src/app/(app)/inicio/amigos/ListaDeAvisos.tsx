@@ -1,9 +1,11 @@
 import { type CSSProperties, type ReactNode } from "react";
+import Link from "next/link";
+import { esperarGravarAntesDeIr } from "@/lib/backlog/gravacoes";
 import { Icone } from "@/components/Icone";
 import { nomeDoStatus, statusPossiveis, type StatusDoItem } from "@/domain/backlog/status";
 import { CapaVhs } from "../../busca/CapaVhs";
 import { INFO_DAS_MIDIAS } from "../../busca/midias";
-import { Foto, Incluir, useObras, useStatus } from "./Obras";
+import { Foto, useObras, useStatus } from "./Obras";
 import { nome, type Obra, type Pessoa } from "./tipos";
 import { agrupar, categorias, tempo, type Aviso, type Categoria, type Central, type Gravar } from "./central";
 import css from "./Social.module.css";
@@ -26,7 +28,10 @@ function Status({ obra }: { obra: Obra }) {
   const { backlog } = useObras();
   const status = useStatus(obra);
   if (!status) return <button className={c.addN} onClick={() => backlog.adicionar(obra)}>+ Adicionar</button>;
-  if (status === "concluido") return <Incluir obra={obra} />;
+  if (status === "concluido") return <Link className={c.situacao} prefetch={false}
+    href={"/backlog/" + encodeURIComponent(obra.id) + "?de=amigos"} onClick={(e) => esperarGravarAntesDeIr(e)}>
+    <Icone nome="certo" tamanho={14} />Concluído
+  </Link>;
   const rotulo = (s: StatusDoItem) => s === "quero" ? "Na lista" : nomeDoStatus(s, obra.midia);
   const destinos = statusPossiveis(status);
   return <div className={c.situacao}>

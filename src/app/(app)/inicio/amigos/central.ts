@@ -40,9 +40,9 @@ export type Gravar = (pedido: Pedido) => Promise<boolean>;
 export function tempo(quando: string, agora: string) {
   const minutos = Math.floor((Date.parse(agora) - Date.parse(quando)) / 60_000);
   if (minutos < 1) return "agora";
-  if (minutos < 60) return minutos + " min";
-  if (minutos < 1440) return Math.floor(minutos / 60) + " h";
-  return Math.floor(minutos / 1440) + " d";
+  if (minutos < 60) return "há " + minutos + " min";
+  if (minutos < 1440) return "há " + Math.floor(minutos / 60) + " h";
+  return "há " + Math.floor(minutos / 1440) + " d";
 }
 
 // Usa o dia civil do perfil mesmo quando o navegador estiver em outro fuso.

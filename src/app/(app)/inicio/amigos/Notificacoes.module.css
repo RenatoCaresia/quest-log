@@ -8,7 +8,10 @@
 :global(body):has(.central[open]) { overflow: hidden; }
 .central button:disabled { opacity: .55; cursor: default; }
 .central button:not(:disabled), .sino { cursor: pointer; }
+.central .linhaPref, .central .listaLikes strong { overflow-wrap: anywhere; }
+.central :is(button, input):focus-visible, .sino:focus-visible { outline: 2px solid var(--color-jogo); outline-offset: 2px; }
 .central .erro { padding: 8px var(--pad); font-size: 14px; }
+.central .detalheN .botoesN { flex-wrap: wrap; justify-content: center; }
 .central .detalheN { flex: 0 1 auto; overflow-wrap: anywhere; width: 100%; }
 .central .obraN strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .botoesN,.entreN,.direitaN,.autorN,.caixaTexto,.linhaPref,.obraN,.situacao,.linkN,.icbtn,.rodN,.ajustesN label { display:flex; align-items:center; gap:8px }
@@ -83,7 +86,7 @@
 .linkN:hover:not(:disabled) { color:var(--tinta); text-decoration:underline }}
 @media(max-width:767px) { 
  .sino { top:-4px }
-.central { width:100%; max-width:100%; height:min(calc(var(--vh,100dvh) - 24px),90dvh); position:fixed; top:calc(var(--vy,0px) + var(--vh,100dvh)); bottom:auto; transform:translateY(-100%); margin:0; border-radius:24px 24px 0 0; --pad:16px; animation:none!important }
+.central { width:100%; max-width:100%; position:fixed; top:auto; bottom:calc(100dvh - var(--vy,0px) - var(--vh,100dvh)); transform:none; height:calc(var(--vh,100dvh)*.9); margin:0; border-radius:24px 24px 0 0; --pad:16px; animation:none!important }
  .central h2 { min-height:64px }
 .central .direitaN,.central .antes { top:10px }
  .central .linhaN { font-size:15px; gap:12px }
@@ -108,7 +111,6 @@
 .listaLikes div { display:flex; align-items:center; gap:8px; font-size:13px }
 
 @media(max-width:767px) { 
- .central { top:auto; bottom:calc(100dvh - var(--vy,0px) - var(--vh,100dvh)); transform:none; height:calc(var(--vh,100dvh)*.9) }
  .central.curtaN { height:fit-content }
  .central:has(.escrever:focus-within) { height:calc(var(--vh,100dvh) - 8px) }
 }
@@ -116,14 +118,14 @@
 @media(prefers-reduced-motion:no-preference) and (max-width:767px) { .central[open].raizN { animation:entraN .18s ease-out!important }}
 @keyframes entraN { from { opacity:.6; transform:translateY(12px) }to { opacity:1; transform:translateY(0) }}
 .rodN { padding: 12px var(--pad) max(12px, env(safe-area-inset-bottom)); }
-.rodN .marcar {
+.central .rodN .marcar {
   min-height: 44px;
   padding-inline: 18px;
   font-size: 14px;
   letter-spacing: .2px;
   text-transform: none;
 }
-.rodN .marcar:disabled {
+.central .rodN .marcar:disabled {
   transform: none;
   box-shadow: none;
   background: var(--color-superficie-2);

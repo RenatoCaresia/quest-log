@@ -15,8 +15,8 @@ describe("Notificações", () => {
   });
 
   it.each([
-    [0, "agora"], [59, "agora"], [60, "1 min"], [61, "1 min"], [3599, "59 min"],
-    [3600, "1 h"], [3601, "1 h"], [86399, "23 h"], [86400, "1 d"], [86401, "1 d"],
+    [0, "agora"], [59, "agora"], [60, "há 1 min"], [61, "há 1 min"], [3599, "há 59 min"],
+    [3600, "há 1 h"], [3601, "há 1 h"], [86399, "há 23 h"], [86400, "há 1 d"], [86401, "há 1 d"],
   ])("tempo_DepoisDe%sSegundos_%s", (segundos, rotulo) => {
     // Arrange
     const agora = "2026-12-22T03:01:00Z";

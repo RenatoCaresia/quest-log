@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Bloco, Esqueleto } from "@/components/Esqueleto";
 import { Icone } from "@/components/Icone";
 import { Janela } from "../../quests/Janela";
 import { agirNoSino, lerCentral, lerConversa } from "./acoes";
@@ -40,6 +41,8 @@ function Sino({ inicial, comunidade, recarregar, children }: Props & { inicial: 
   const janela = useRef<HTMLDialogElement>(null);
   const topo = useRef(0);
   const id = tela?.tipo === "conversa" ? tela.id : undefined;
+  const atividadeAtual = useRef(id);
+  const ultimoFeed = useRef(comunidade);
   const detalhe = tela?.tipo === "detalhe" ? dados.avisos.find((n) => n.id === tela.chave) : undefined;
   const lista = tela?.tipo === "lista";
   const pendentes = dados.avisos.filter((n) => !n.lida).length;
@@ -52,21 +55,27 @@ function Sino({ inicial, comunidade, recarregar, children }: Props & { inicial: 
   // Uma resposta lenta nunca substitui a conversa que a pessoa acabou de abrir.
   const carregar = useCallback(async () => {
     const vez = ++sequencia.current;
+    const alvo = atividadeAtual.current;
     try {
-      const [central, atividade] = await Promise.all([lerCentral(), id ? lerConversa(id) : null]);
+      const [central, atividade] = await Promise.all([lerCentral(), alvo ? lerConversa(alvo) : null]);
       if (sequencia.current !== vez) return;
       if (central) atualizar(central);
-      if (id) mostrar(atividade);
-      if (!central || (id && atividade === null)) throw new Error();
-      if (atividade && central.avisos.some((a) => !a.lida && a.evento?.id === id)) {
-        const ok = await agirNoSino({ tipo: "ler_avisos", evento: id, ate: central.agora });
+      if (alvo) mostrar(atividade);
+      if (!central || (alvo && atividade === null)) throw new Error();
+      if (atividade && central.avisos.some((a) => !a.lida && a.evento?.id === alvo)) {
+        const ok = await agirNoSino({ tipo: "ler_avisos", evento: alvo, ate: central.agora });
         if (vez !== sequencia.current) return;
         if (!ok) throw new Error();
-        atualizar({ ...central, avisos: central.avisos.map((a) => a.evento?.id === id ? { ...a, lida: true } : a) });
+        atualizar({ ...central, avisos: central.avisos.map((a) => a.evento?.id === alvo ? { ...a, lida: true } : a) });
       }
     } catch {
       if (vez === sequencia.current) falha("Não foi possível atualizar agora.");
     }
+  }, []);
+
+  useLayoutEffect(() => {
+    atividadeAtual.current = id;
+    ++sequencia.current;
   }, [id]);
 
   useEffect(() => {
@@ -74,11 +83,12 @@ function Sino({ inicial, comunidade, recarregar, children }: Props & { inicial: 
       if (!document.hidden && !gravando.current) void carregar();
     }
     const timer = setInterval(conferir, 45_000);
-    const abertura = setTimeout(conferir, 0);
+    const mudou = ultimoFeed.current !== comunidade;
+    ultimoFeed.current = comunidade;
+    const abertura = tela || mudou ? setTimeout(conferir, 0) : undefined;
     window.addEventListener("focus", conferir);
     document.addEventListener("visibilitychange", conferir);
     return () => {
-      ++sequencia.current;
       clearTimeout(abertura);
       clearInterval(timer);
       window.removeEventListener("focus", conferir);
@@ -95,8 +105,8 @@ function Sino({ inicial, comunidade, recarregar, children }: Props & { inicial: 
     try {
       if (!(await agirNoSino(pedido))) throw new Error();
       const amizade = pedido.tipo === "aceitar" || pedido.tipo === "recusar";
-      if (amizade) navegar({ tipo: "lista" });
       await carregar();
+      if (amizade) navegar((atual) => atual?.tipo === "detalhe" ? { tipo: "lista" } : atual);
       if (amizade || pedido.tipo === "responder" || pedido.tipo === "excluir") void recarregar();
       return true;
     } catch {
@@ -173,7 +183,8 @@ function Sino({ inicial, comunidade, recarregar, children }: Props & { inicial: 
           silenciada={dados.silencios.some((e) => e.id === tela.id)} ocupado={ocupado} gravar={gravar}
           rascunho={rascunhos[tela.id] ?? { texto: "", spoiler: false }}
           alterar={(r) => guardar((antes) => ({ ...antes, [tela.id]: r }))} />
-        : <p className={c.nada} role="status">{conversa === false ? "Esta conversa não está disponível." : erro ? "" : "Carregando…"}</p>)}
+        : conversa === false ? <p className={c.nada} role="status">Esta conversa não está disponível.</p>
+        : !erro && <Esqueleto className="grid gap-4 px-4"><Bloco altura={64} /><Bloco altura={44} /><Bloco largura="70%" /></Esqueleto>)}
     </Janela>}
   </AbrirConversa.Provider>;
 }
