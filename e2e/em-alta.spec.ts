@@ -156,7 +156,7 @@ test("em alta: no computador, o campo vazio da barra leva à Busca", async ({ pa
 test("em alta: o primeiro acesso começa o backlog pelo que está em alta", async ({ page }) => {
   await page.setViewportSize(CELULAR);
   await criarContaConfirmada(page, undefined, { primeiroAcesso: "ficar" });
-  const livros = page.getByRole("list", { name: "Livros em alta" });
+  const livros = page.getByRole("list", { name: "Em alta" });
 
   await esperarGravar(page, () => livros.getByRole("button", { name: "Adicionar Atomic Habits (livro) ao backlog" }).click());
 

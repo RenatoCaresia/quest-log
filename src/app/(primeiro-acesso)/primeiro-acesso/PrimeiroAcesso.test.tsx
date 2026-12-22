@@ -187,7 +187,7 @@ describe("PrimeiroAcesso", () => {
     const titulos = screen.getAllByRole("heading", { level: 1 });
 
     // Assert: sem o "Buscar" da tela de busca, e com o campo também no computador
-    expect(titulos.map((titulo) => titulo.textContent)).toEqual(["O que você quer ver, jogar ou ler?"]);
+    expect(titulos.map((titulo) => titulo.textContent)).toEqual(["O que vai na sua estante?"]);
     expect(screen.getByRole("searchbox", { name: "Filme, série, jogo ou livro" }).closest(".md\\:hidden")).toBeNull();
   });
 
@@ -195,7 +195,7 @@ describe("PrimeiroAcesso", () => {
   it("primeiroAcesso_AdicionaUmTituloEmAlta_OcupaAVagaEOContadorAvanca", async () => {
     // Arrange
     desenhar();
-    const filmes = await screen.findByRole("list", { name: "Filmes em alta" });
+    const filmes = await screen.findByRole("list", { name: "Em alta" });
 
     // Act
     await userEvent.click(within(filmes).getByRole("button", { name: "Adicionar Duna (filme) ao backlog" }));
@@ -204,4 +204,14 @@ describe("PrimeiroAcesso", () => {
     expect(await screen.findByText("1 de 3 · faltam 2")).toBeInTheDocument();
     expect(vagas()).toEqual(["DunaFilme", "2º item, livre", "3º item, livre"]);
   });
+});
+
+it("filtra as capas por mídia e conserva a seleção ao limpar a busca", async () => {
+  desenhar();
+  await adicionarODunaFilme();
+  await userEvent.click(screen.getByRole("button", { name: "Livros" }));
+  expect(screen.queryByRole("button", { name: "Mudar o status de Duna (filme)" })).not.toBeInTheDocument();
+  await userEvent.clear(screen.getByRole("searchbox"));
+  await userEvent.click(screen.getByRole("button", { name: "Tudo" }));
+  expect(await screen.findByRole("button", { name: "Mudar o status de Duna (filme)" })).toBeInTheDocument();
 });

@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { linkDoEmail } from "./apoio/mailpit";
 import { desmarcarAConclusao, esperarGravar, esperarOEfeitoDaFita, mudarStatusPara } from "./apoio/backlog";
 import { criarContaConfirmada, emailNovo, preencherEEnviar, sair } from "./apoio/conta";
 
@@ -54,7 +55,7 @@ test("primeiro acesso: adicionar 2, sair, voltar e completar os 3 até o Início
   const vagas = page.getByRole("list", { name: "Seus 3 primeiros itens" }).getByRole("listitem");
 
   await test.step("sem nenhum item, faltam 3", async () => {
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("O que você quer ver, jogar ou ler?");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("O que vai na sua estante?");
     await expect(page.getByText("0 de 3 · faltam 3")).toBeVisible();
     await expect(vagas).toHaveText([/1º item/, /2º item/, /3º item/]);
   });
@@ -64,6 +65,8 @@ test("primeiro acesso: adicionar 2, sair, voltar e completar os 3 até o Início
     await expect(page).toHaveURL(/\/backlog$/);
     await page.goto("/inicio");
     await expect(page).toHaveURL(/\/primeiro-acesso$/);
+    await page.getByRole("button", { name: "Começar", exact: true }).click();
+    await page.getByRole("button", { name: "Agora não" }).click();
   });
 
   await test.step("adicionar 2 títulos: falta 1", async () => {
@@ -185,4 +188,40 @@ test("primeiro acesso: concluir um item antes dos 3 libera o Início, e desmarca
     await expect(page).toHaveURL(/\/primeiro-acesso$/);
     await expect(page.getByText("2 de 3 · falta 1")).toBeVisible();
   });
+});
+
+test("primeira locação: convite sobrevive à confirmação em outra janela, sem pedir amizade", { tag: "@celular" }, async ({ page, browser }) => {
+  test.slow();
+  const caminho = "/inicio/amigos/convite/81a60452-e9e5-4f98-9619-81c746e025e3";
+  const email = emailNovo();
+  await page.goto(caminho);
+  await page.getByRole("link", { name: "Criar conta" }).click();
+  await expect(page.getByText(/Seu convite de amizade/)).toBeVisible();
+  await preencherEEnviar(page, email, "Criar conta");
+  await expect(page.getByRole("heading", { name: "Confirme seu e-mail" })).toBeVisible();
+  const outra = await browser.newPage({ viewport: page.viewportSize()! });
+  try {
+    await outra.goto(await linkDoEmail(email));
+    await expect(outra.getByRole("heading", { name: "Sua estante começa aqui." })).toBeVisible();
+    await outra.getByRole("button", { name: "Começar", exact: true }).click();
+    const campo = outra.getByRole("textbox", { name: "Nome de usuário" });
+    await campo.fill("@admin");
+    await outra.getByRole("button", { name: "Continuar" }).click();
+    await expect(outra.getByRole("alert")).toContainText("reservado");
+    const usuario = "teste_" + Math.random().toString(36).slice(2, 11);
+    await campo.fill("@" + usuario);
+    await outra.getByRole("button", { name: "Livro", exact: true }).click();
+    await outra.getByRole("button", { name: "Continuar" }).click();
+    await expect(outra.getByRole("searchbox")).toBeVisible();
+    await outra.reload();
+    await outra.getByRole("button", { name: "Ver convite" }).click();
+    await expect(outra).toHaveURL(caminho, { timeout: 15000 });
+    await expect(outra.getByText("Este convite não está disponível.")).toBeVisible();
+    await outra.goto("/perfil");
+    await expect(outra.getByText("@" + usuario, { exact: true }).first()).toBeVisible();
+    await outra.goto("/inicio");
+    await expect(outra).toHaveURL(/\/inicio$/);
+  } finally {
+    await outra.close();
+  }
 });

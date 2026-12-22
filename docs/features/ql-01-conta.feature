@@ -146,3 +146,18 @@ Funcionalidade: Criar conta e entrar
       Dado que adicionei 2 itens no primeiro acesso e saí do app
       Quando entro de novo
       Então vejo o primeiro acesso, faltando 1 item
+
+  Regra: A primeira locação é opcional
+
+    Cenário: Montar a estante pela primeira vez
+      Dado que confirmei minha conta sem obras
+      Quando escolho "Começar", meu avatar e um @ disponível
+      Então vejo as capas em alta e posso procurar e filtrar as quatro mídias
+      E cada escolha confirmada fica no meu backlog, mesmo se eu sair agora
+      E posso continuar com qualquer quantidade de obras
+
+    Cenário: Chegar pelo convite e confirmar o e-mail em outra janela
+      Dado que abri um convite de amizade sem uma sessão
+      Quando crio uma conta e confirmo meu e-mail
+      Então posso ver o convite ao terminar ou pular a primeira locação
+      E ver o convite não envia um pedido nem aceita uma amizade
