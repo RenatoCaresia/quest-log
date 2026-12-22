@@ -67,9 +67,12 @@ test("data do status: a pessoa diz quando terminou, e a ficha, o card e o filtro
     await expect(page.getByRole("link", { name: /^Duna, livro, Frank Herbert · 1965, Concluído · em 3 de março de 2024/ })).toBeVisible();
   });
 
-  await test.step("a conclusão conta no ano do registro, no Perfil", async () => {
+  // A trajetória segue o dia que a pessoa disse (decidido em 22/12/2026, docs/features/ql-13-perfil.feature).
+  await test.step("no Perfil, a fita fica no mês que a pessoa disse", async () => {
     await page.goto("/perfil");
-    await expect(page.getByText(new RegExp(`em ${new Date().getFullYear()}`)).first()).toBeVisible();
+    const trajetoria = page.getByRole("region", { name: "Minha trajetória" });
+    await expect(trajetoria.getByRole("button", { name: "Março de 2024: 1 livro", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect(trajetoria.getByRole("group", { name: /^Conclusões de/ })).toHaveCount(1);
   });
 
   await test.step("mudar de status começa uma data nova", async () => {
