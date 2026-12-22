@@ -1,6 +1,6 @@
 import { diaDoStatus } from "../backlog/data-do-status";
 import type { StatusDoItem } from "../backlog/status";
-import { diaNoFuso } from "../datas";
+import { dataDoDia, diaNoFuso, type Relogio } from "../datas";
 import { calcularNivel } from "../progressao/nivel";
 
 /** Uma parcela do extrato de XP: positiva ao ganhar, negativa no estorno, com o instante da ação. */
@@ -95,4 +95,25 @@ const TIPOS_DO_FILTRO: Record<Exclude<FiltroDoHistorico, "tudo">, readonly TipoD
 export function passaNoFiltro({ tipo, nota }: { tipo: TipoDeMarco; nota?: number | null }, filtro: FiltroDoHistorico): boolean {
   if (filtro === "tudo") return true;
   return TIPOS_DO_FILTRO[filtro].includes(tipo) || (filtro === "notas" && nota != null);
+}
+
+/** O título de um dia no histórico. */
+export function nomeDoDia(dia: string, relogio: Relogio): string {
+  void relogio;
+  return dia;
+}
+
+/** Quantas linhas a "Atividade recente" mostra; quantas o histórico mostra de início e a cada "Ver mais antigos". */
+export const LINHAS_NO_PERFIL = 7;
+export const LINHAS_NO_HISTORICO = 24;
+
+/** As primeiras linhas do filtro, ainda separadas por dia, e quantas ficam de fora. */
+export function recortar<D extends { linhas: readonly { tipo: TipoDeMarco; nota?: number | null }[] }>(
+  dias: readonly D[],
+  filtro: FiltroDoHistorico,
+  quantas: number,
+): { dias: D[]; resto: number } {
+  void filtro;
+  void quantas;
+  return { dias: [...dias], resto: 0 };
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { xpParaAlcancarNivel } from "../progressao/nivel";
-import { marcosDasObras, niveisAlcancados, passaNoFiltro, porDia, FILTROS_DO_HISTORICO, type ItemDoHistorico } from "./historico";
+import { marcosDasObras, niveisAlcancados, nomeDoDia, passaNoFiltro, porDia, recortar, FILTROS_DO_HISTORICO, type ItemDoHistorico } from "./historico";
 
 // docs/features/ql-13-perfil.feature, fatia 8: "O que entra", "O que o app deu fica no dia em que deu" e "Desfazer".
 const dia = (n: number) => `2026-12-${String(n).padStart(2, "0")}T15:00:00+00:00`;
@@ -105,5 +105,55 @@ describe("passaNoFiltro", () => {
 
     // Assert
     expect(filtros).toEqual(esperados);
+  });
+});
+
+describe("nomeDoDia", () => {
+  // 1h30 da manhã de 1º de março em UTC ainda é 28 de fevereiro em São Paulo.
+  const relogio = { agora: new Date("2026-03-01T01:30:00Z"), fuso: "America/Sao_Paulo" };
+
+  it.each([
+    ["2026-02-28", relogio, "Hoje"],
+    ["2026-02-27", relogio, "Ontem"],
+    ["2026-02-26", relogio, "26 de fevereiro"],
+    ["2025-02-28", relogio, "28 de fevereiro de 2025"],
+    ["2025-12-31", { ...relogio, agora: new Date("2026-01-01T15:00:00Z") }, "Ontem"],
+  ])("nomeDoDia_%s", (dia, quando, esperado) => {
+    // Act + Assert
+    expect(nomeDoDia(dia, quando)).toBe(esperado);
+  });
+});
+
+describe("recortar", () => {
+  const linha = (tipo: "obra" | "nota" | "nivel", nota: number | null = null) => ({ tipo, nota });
+  const dias = [
+    { dia: "2026-12-22", nome: "Hoje", linhas: [linha("nivel"), linha("obra", 9)] },
+    { dia: "2026-12-21", nome: "Ontem", linhas: [linha("nivel")] },
+    { dia: "2026-12-10", nome: "10 de dezembro", linhas: [linha("obra"), linha("nota", 8), linha("obra")] },
+  ];
+
+  it.each([
+    ["todas cabem, com folga", "tudo", 7, [2, 1, 3], 0],
+    ["o número exato", "tudo", 6, [2, 1, 3], 0],
+    ["uma a menos: o último dia fica pela metade", "tudo", 5, [2, 1, 2], 1],
+    ["o corte entre dois dias não deixa um dia vazio", "tudo", 3, [2, 1], 3],
+    ["com filtro, o dia sem nenhuma linha some", "obras", 7, [1, 2], 0],
+    ["o limite conta só as do filtro", "obras", 1, [1], 2],
+    ["um filtro sem nada", "conquistas", 7, [], 0],
+  ] as const)("recortar_%s", (_, filtro, quantas, porDia, resto) => {
+    // Act
+    const recorte = recortar(dias, filtro, quantas);
+
+    // Assert
+    expect(recorte.dias.map(({ linhas }) => linhas.length)).toEqual(porDia);
+    expect(recorte.resto).toBe(resto);
+  });
+
+  it("recortar_ComFiltro_GuardaONomeDoDia", () => {
+    // Act + Assert
+    expect(recortar(dias, "notas", 7).dias).toEqual([
+      { dia: "2026-12-22", nome: "Hoje", linhas: [linha("obra", 9)] },
+      { dia: "2026-12-10", nome: "10 de dezembro", linhas: [linha("nota", 8)] },
+    ]);
   });
 });
