@@ -43,3 +43,25 @@ export function resumoDasObras(obras: readonly { nota: number | null }[]): { qua
 export function progressoDoPeriodo(porAno: readonly ({ ano: number } & ProgressoLido)[], periodo: Periodo): ProgressoLido {
   return progressoDesdeSempre(porAno.filter(({ ano }) => periodo === "sempre" || ano === periodo));
 }
+
+/** Os doze meses de um ano ("2024-03"). Um mês que ainda não chegou não dá para abrir. */
+export function mesesDoAno(ano: number, hoje: string): { mes: string; chegou: boolean }[] {
+  void hoje;
+  return [{ mes: String(ano), chegou: true }];
+}
+
+/** As obras que terminaram num mês, na mesma ordem. */
+export function obrasDoMes<T extends NoDia>(obras: readonly T[], mes: string): T[] {
+  void mes;
+  return [...obras];
+}
+
+/**
+ * O mês que fica aberto na estante: o que a pessoa escolheu, enquanto o ano dele está à vista, ou o da
+ * última conclusão desses anos. As obras vêm da mais recente para a mais antiga; null sem nenhuma.
+ */
+export function mesAberto(escolhido: string | null, anos: readonly number[], obras: readonly NoDia[]): string | null {
+  void anos;
+  void obras;
+  return escolhido;
+}

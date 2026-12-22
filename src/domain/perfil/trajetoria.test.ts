@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Midia } from "@/lib/busca/resultado";
-import { anosComConclusoes, conclusoes, noRecorte, progressoDoPeriodo, resumoDasObras, type ItemDaTrajetoria } from "./trajetoria";
+import { anosComConclusoes, conclusoes, mesAberto, mesesDoAno, noRecorte, obrasDoMes, progressoDoPeriodo, resumoDasObras, type ItemDaTrajetoria } from "./trajetoria";
 
 // Critérios em docs/features/ql-13-perfil.feature, fatia 5.
 
@@ -91,11 +91,11 @@ const DO_CENARIO = [
 describe("noRecorte", () => {
   it.each([
     ["DesdeSempre", "sempre", null, 7],
-    ["Um ano", 2024, null, 4],
-    ["Uma mídia", "sempre", "filme", 3],
-    ["Uma mídia num ano", 2024, "filme", 2],
-    ["Um ano sem a mídia", 2026, "jogo", 0],
-    ["Um ano vazio", 2025, null, 0],
+    ["UmAno", 2024, null, 4],
+    ["UmaMidia", "sempre", "filme", 3],
+    ["UmaMidiaNumAno", 2024, "filme", 2],
+    ["UmAnoSemAMidia", 2026, "jogo", 0],
+    ["UmAnoVazio", 2025, null, 0],
   ] as const)("noRecorte_%s_SoAsDoRecorte", (_, periodo, midia, quantas) => {
     // Act
     const obras = noRecorte(DO_CENARIO, { periodo, midia });
@@ -152,5 +152,50 @@ describe("progressoDoPeriodo", () => {
 
     // Assert
     expect(progresso).toEqual(esperado);
+  });
+});
+
+describe("mesesDoAno", () => {
+  it.each([
+    ["UmAnoQuePassou", 2025, 12],
+    ["EmNovembroDe2026", 2026, 11],
+  ])("mesesDoAno_%s_SoOsQueChegaramAbrem", (_, ano, chegaram) => {
+    // Act
+    const meses = mesesDoAno(ano, "2026-11-01");
+
+    // Assert
+    expect(meses.map(({ mes }) => mes)).toEqual(["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"].map((mes) => `${ano}-${mes}`));
+    expect(meses.map(({ chegou }) => chegou)).toEqual(meses.map((_mes, posicao) => posicao < chegaram));
+  });
+});
+
+describe("obrasDoMes", () => {
+  it("obrasDoMes_DoPrimeiroAoUltimoDia_SemAsDosMesesVizinhosNemDeOutroAno", () => {
+    // Arrange
+    const obras = [obra("2025-03-10"), obra("2024-04-01"), obra("2024-03-31"), obra("2024-03-01"), obra("2024-02-29")];
+
+    // Act
+    const doMes = obrasDoMes(obras, "2024-03");
+
+    // Assert
+    expect(doMes.map(({ dia }) => dia)).toEqual(["2024-03-31", "2024-03-01"]);
+  });
+});
+
+describe("mesAberto", () => {
+  const obras = [obra("2026-10-20"), obra("2026-10-02"), obra("2024-05-02")];
+
+  it.each([
+    ["SemEscolha", null, [2026, 2024], "2026-10"],
+    ["SemEscolhaEmOutroAno", null, [2024], "2024-05"],
+    ["ComUmMesVazioEscolhido", "2026-05", [2026, 2024], "2026-05"],
+    ["ComUmMesDeUmAnoForaDaVista", "2026-05", [2024], "2024-05"],
+    ["SemConclusoesNosAnos", null, [2025], null],
+  ])("mesAberto_%s_%s", (_, escolhido, anos, esperado) => {
+    // Act
+    const mes = mesAberto(escolhido, anos, obras);
+
+    // Assert
+    expect(mes).toBe(esperado);
   });
 });
