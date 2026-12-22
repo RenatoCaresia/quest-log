@@ -1,0 +1,74 @@
+.lista,.janela { --fraco:var(--color-texto-2); color:var(--color-creme); min-width:0; overflow-wrap:anywhere }
+.lista button,.janela button,.painel summary { cursor:pointer }
+.lista button:disabled,.janela button:disabled { opacity:.52; cursor:default }
+.lista button:focus-visible,.janela :is(button,input,summary,a):focus-visible { outline:2px solid var(--color-jogo);outline-offset:2px }
+.linha,.entre,.objetivo,.convites,.pessoa,.opcoes,.chips,.link,.check,.fala {display:flex;align-items:center;gap:12px;min-width:0}
+.entre {justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:var(--text-item)}
+.linha {gap:10px}
+.rotulo {font-size:var(--text-micro);font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--cor-da-quest,var(--fraco))}
+.menor,.janela .menor {color:var(--fraco);font-size:var(--text-item);line-height:1.5}
+.cartao:global(.cartao-da-quest) {background:var(--color-superficie);border:1px solid var(--color-borda-forte);padding:0;overflow:hidden}
+.cartao button {display:grid;gap:22px;width:100%;text-align:left;padding:20px;min-width:0}
+.cartao button:focus-visible {outline-offset:-3px}
+.cartao:hover {border-color:var(--cor-da-quest)}
+.objetivo {gap:16px;align-items:center}
+.objetivo h3 {line-height:1.25;letter-spacing:-.35px;margin:6px 0}
+.capa,.mini,.simbolo {display:block;flex:none;--cor-da-midia:var(--cor-da-quest);width:62px}
+.mini {width:32px}
+.simbolo {display:grid;place-items:center;height:90px;color:var(--cor-da-quest);border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:8px;background:repeating-linear-gradient(0deg,transparent 0 3px,#08060d24 3px 5px),linear-gradient(155deg,color-mix(in srgb,currentColor 19%,var(--color-fundo)),var(--color-fundo))}
+.avatar {display:inline-flex;flex:none;border-radius:100%;background:var(--color-superficie);box-shadow:0 0 0 2px var(--color-superficie)}
+.pilha {display:inline-flex;padding-left:8px}
+.pilha .avatar {margin-left:-8px}
+.convites {background:var(--color-superficie);padding:14px 18px;border-radius:12px;min-height:60px;text-align:left;font-size:var(--text-item);border:1px solid var(--color-borda)}
+.convites>svg:first-child {color:var(--color-serie)}
+.convites svg {flex:none}
+.convites strong {flex:1}
+.convites span {color:var(--fraco);max-width:44%}
+.convites:hover,.pessoa:is(button):hover {background:var(--color-superficie-2)}
+.janela .rolar {padding-bottom:max(20px,env(safe-area-inset-bottom));overscroll-behavior:contain}
+.painel,.coluna,.festa,.conversa,.falas {display:flex;flex-direction:column;min-width:0;gap:18px}
+.painel>*,.festa>* {flex:none}
+.coluna {gap:12px}
+.painel label:not(.check) {display:flex;flex-direction:column;gap:8px;font-weight:700;font-size:var(--text-item)}
+.janela input:not([type=checkbox]) {min-width:0;width:100%;height:48px;color:var(--color-creme);border:1px solid var(--color-borda-forte);border-radius:10px;padding:0 14px;font-size:16px;font-weight:400;background:var(--color-fundo)}
+.janela input::placeholder {color:var(--fraco)}
+.painel summary,.check,.link {min-height:44px;font-size:var(--text-item);font-weight:700}
+.link {color:var(--color-creme);justify-content:center;gap:6px;flex:none}
+.check input {width:19px;height:19px;accent-color:var(--color-jogo);flex:none}
+.opcoes {padding:4px;background:var(--color-fundo);border-radius:14px;gap:4px}
+.opcoes button,.chips button {display:flex;align-items:center;gap:7px;justify-content:center;padding:0 12px;min-height:44px;font-weight:700;font-size:var(--text-item);border-radius:10px}
+.opcoes button {flex:1;color:var(--fraco)}
+.opcoes button[aria-pressed=true] {background:var(--color-creme);color:var(--color-fundo)}
+.chips {gap:8px;flex-wrap:wrap}
+.chips button {border:1px solid var(--color-borda-forte)}
+.chips button[aria-pressed=true] {color:var(--cor-da-quest);border-color:currentColor;background:color-mix(in srgb,currentColor 8%,transparent)}
+.pessoa {width:100%;text-align:left;min-height:64px;padding:9px 2px;border-bottom:1px solid var(--color-borda);font-size:var(--text-item)}
+.pessoa strong {flex:1;min-width:0}
+.pessoa>span:last-child {font-size:var(--text-detalhe);text-align:right}
+.pessoa[aria-pressed=true],.ok {color:var(--color-livro)}
+.seletor {max-height:208px;overflow-y:auto;padding:3px}
+.festa {align-items:center;text-align:center;padding:24px 0}
+.festa h3,.festa strong {font-size:24px}
+.conversa {height:100%;gap:8px;min-height:204px}
+.falas {overflow:auto;flex:1;padding:10px 4px}
+.fala {align-items:flex-start;line-height:1.5;font-size:var(--text-item)}
+.fala p {color:var(--color-creme);white-space:pre-wrap}
+.fala strong {font-size:var(--text-detalhe);color:var(--fraco)}
+.conversa .entre {flex-wrap:nowrap}
+.erro {margin:8px 18px 16px;font-size:var(--text-item)}
+@media(max-width:767px){
+ .cartao button {gap:16px;padding:16px}
+ .convites {padding:12px;gap:8px}
+ .convites,.cartao .menor {font-size:var(--text-detalhe)}
+ .objetivo {gap:12px}
+ .capa,.simbolo {width:52px}
+ .simbolo {height:78px}
+ .opcoes button {font-size:var(--text-detalhe);padding-inline:4px}
+ .chips button {font-size:var(--text-detalhe);padding-inline:10px}
+}
+@media(max-width:365px){.opcoes svg {display:none}.cartao .entre {gap:6px}.convites span{display:none}.pessoa {gap:8px}.cartao button {padding:12px}}
+@media(prefers-reduced-motion:no-preference){
+ .festa>svg {animation:celebrar .7s ease-out}
+ .cartao {transition:border-color .18s ease}
+}
+@keyframes celebrar {from {transform:scale(.3) rotate(-95deg);opacity:.1}65%{transform:scale(1.14) rotate(8deg)}to{transform:none;opacity:1}}

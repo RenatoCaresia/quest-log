@@ -1,3 +1,4 @@
+import { Cabecalho } from "./conjunto/Cabecalho";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -20,7 +21,7 @@ export const metadata: Metadata = { title: "Quests · Quest Log" };
 export default function PaginaQuests() {
   return (
     <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-8">
-      <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-1px] md:text-titulo">Quests e metas</h1>
+      <Cabecalho />
       <Suspense fallback={<EsqueletoDasQuests />}>
         {/* As quests e as metas chegam juntas: separadas, as metas apareciam do nada e pulavam de
             lugar quando as quests chegavam (documento de ajustes de UX, 17/12/2026). */}

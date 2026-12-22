@@ -14,7 +14,7 @@ import c from "./Notificacoes.module.css";
 const filtros = ["Todas", "Não lidas", "Conversas"] as const;
 export type Filtro = typeof filtros[number];
 const icones = {
-  comentarios: "balao", respostas: "balao", curtidas: "coracao", pedidos: "perfil", aceite: "certo", indicacoes: "envelope",
+  comentarios: "balao", respostas: "balao", curtidas: "coracao", pedidos: "perfil", aceite: "certo", indicacoes: "envelope", grupos: "quests",
 } as const;
 export const curto = (p: Pessoa) => nome(p).split(" ")[0];
 
@@ -65,7 +65,16 @@ function Rotulo({ aviso }: { aviso: Aviso }) {
     pedidos: "quer ser seu amigo",
     aceite: "aceitou seu pedido de amizade",
     indicacoes: "indicou",
+    grupos: "na quest",
   };
+  if (aviso.grupo && aviso.assunto) {
+    const frase = {
+      convite: "convidou você para", aceite: "aceitou o convite de", inicio: "iniciou",
+      conversa: "escreveu em", conclusao: "Quest concluída",
+    };
+    return <span>{aviso.assunto !== "conclusao" && <strong>{nomes} </strong>}
+      {frase[aviso.assunto]} <strong>{aviso.nome}</strong></span>;
+  }
   return <span><strong>{nomes}</strong> {texto[tipo]} <strong>{evento?.titulo ?? indicacao?.obra.titulo}</strong></span>;
 }
 
