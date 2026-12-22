@@ -16,7 +16,12 @@ export function ordemDaRetomada<T extends ItemDaRetomada>(itens: readonly T[], u
   return [...itens].sort((um, outro) => quando(outro) - quando(um) || (um.id < outro.id ? -1 : 1));
 }
 
+/**
+ * Os itens na ordem em que a tela já os mostrava (QL-13): salvar um deles o levaria para o primeiro
+ * lugar, debaixo do dedo da pessoa. Quem não estava na tela vai para o fim. null é a ordem do banco.
+ */
 export function naOrdemDeAntes<T extends { id: string }>(itens: readonly T[], antes: readonly string[] | null): T[] {
-  void antes;
-  return [...itens];
+  if (antes === null) return [...itens];
+  const lugar = ({ id }: T) => (antes.includes(id) ? antes.indexOf(id) : antes.length);
+  return [...itens].sort((um, outro) => lugar(um) - lugar(outro));
 }
