@@ -113,6 +113,8 @@ describe("ehCaminhoDaConta", () => {
     ["com outro formato", `${ANA}/avatar-${NOME}.png`, "avatar", false],
     ["com um nome qualquer", `${ANA}/avatar-gato.jpg`, "avatar", false],
     ["com algo depois do nome", `${ANA}/avatar-${NOME}.jpg?x=1`, "avatar", false],
+    ["com uma pasta depois do nome", `${ANA}/avatar-${NOME}.jpg/mais`, "avatar", false],
+    ["só a pasta da Ana", ANA, "avatar", false],
     ["vazio", "", "avatar", false],
   ] as const)("ehCaminhoDaConta_%s", (_caso, caminho, lugar, esperado) => {
     // Act
@@ -133,6 +135,8 @@ describe("imagensParaApagar", () => {
   it.each([
     ["sem imagem antes nem depois", null, null, null, null, []],
     ["a primeira imagem", null, null, AVATAR, null, []],
+    ["as duas primeiras de uma vez", null, null, AVATAR, FUNDO, []],
+    ["o primeiro fundo, trocando o avatar", AVATAR, null, OUTRO_AVATAR, FUNDO, [AVATAR.caminho]],
     ["a mesma imagem, com outro enquadramento", AVATAR, FUNDO, { ...AVATAR, zoom: 2 }, FUNDO, []],
     ["trocar o fundo", AVATAR, FUNDO, AVATAR, OUTRO_FUNDO, [FUNDO.caminho]],
     ["apagar o avatar", AVATAR, FUNDO, null, FUNDO, [AVATAR.caminho]],
