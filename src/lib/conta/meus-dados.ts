@@ -30,6 +30,8 @@ export type DadosDoBanco = {
   conquistas_antigas: Linha[];
   /** Os seis do Perfil, na ordem, com o título e a mídia (QL-13). */
   favoritos: Linha[];
+  /** As conquistas à vista no Perfil, na ordem (QL-13). */
+  conquistas_fixadas: Linha[];
 };
 
 export type Dono = { email: string; criadaEm: string };

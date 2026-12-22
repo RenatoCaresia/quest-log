@@ -60,6 +60,13 @@ export function textoDaQuantidade(quantas: number): string {
   return `${quantas.toLocaleString("pt-BR")} ${quantas === 1 ? "descoberta" : "descobertas"}`;
 }
 
+/** O complemento da quantidade no Perfil: "3 delas em 2026". null sem nenhuma neste ano, no fuso da conta. */
+export function textoDoAno(descobertas: readonly Pick<Descoberta, "em">[], relogio: Relogio): string | null {
+  void descobertas;
+  void relogio;
+  return "";
+}
+
 /** O que a coleção diz acima da lista: "4 descobertas", "2 Incomuns" ou "Nenhuma Épica descoberta até agora". */
 export function resumoDaColecao(quantas: number, raridade: Raridade | null): string {
   if (raridade === null) return textoDaQuantidade(quantas);
