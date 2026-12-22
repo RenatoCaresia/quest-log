@@ -44,7 +44,6 @@ Um item do backlog está sempre em um destes status: Quero, Em andamento, Pausad
 - As 15 transições permitidas e as 5 proibidas viram testes.
 - **Ao adicionar,** o item entra como Quero, ou já como Em andamento, Concluído ou Abandonado, se a pessoa escolher. Pausado não: ele só vem de Em andamento. Decidido em 2026-12-17.
 - **A data do status é da pessoa:** ela vem com a de hoje, e dá para trocar por uma anterior, nunca no futuro, em todos os status menos Quero. Ela vale para o que se mostra e para o filtro de ano do Backlog. O XP, as side quests, as metas, as conquistas e os números do ano contam sempre pelo dia em que a mudança foi registrada, para uma data antiga não dar nem tirar prêmio. Decidido em 2026-12-17.
-- **Na trajetória do Perfil,** cada obra concluída conta uma vez, no mês e no ano da data da pessoa. As páginas lidas e os episódios vistos continuam no ano em que foram registrados. Decidido em 2026-12-22 (QL-13).
 
 ## Progresso dentro de um item
 

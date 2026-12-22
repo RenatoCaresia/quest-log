@@ -85,7 +85,11 @@ begin
   perform set_config('request.jwt.claims',json_build_object('sub',a,'role','authenticated')::text,true);
   perform public.quests_em_conjunto(q||'{"acao":"publicar","valor":true}');
   if public.quests_em_conjunto('{}')#>>'{quests,0,publicada}' is distinct from 'true' then raise exception 'consentimento total'; end if;
-  for i in 1..2 loop perform public.quests_em_conjunto(nova); end loop;
+  -- O novo filme também completou a cooperativa anterior, liberando as duas vagas.
+  if public.quests_em_conjunto('{}')#>>'{quests,1,estado}' is distinct from 'concluida' then raise exception 'duas quests válidas'; end if;
+  for i in 1..3 loop
+    if public.quests_em_conjunto(nova)->>'id' is null then raise exception 'vaga disponível %',i; end if;
+  end loop;
   if public.quests_em_conjunto(nova)<>'false' then raise exception 'quarta vaga'; end if;
   perform public.inicio_social('{"tipo":"bloquear","alvo":"91aceb90-8502-410c-8536-842370723012"}');
   if public.quests_em_conjunto(q||'{"acao":"falar","texto":"bloqueado"}')<>'false' then raise exception 'bloqueio'; end if;
