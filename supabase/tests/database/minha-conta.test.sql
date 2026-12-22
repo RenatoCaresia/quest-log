@@ -5,7 +5,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(39);
+select plan(40);
 
 select has_function('public', 'excluir_minha_conta', array[]::text[], 'excluir a conta é uma função do banco');
 select function_privs_are('public', 'excluir_minha_conta', array[]::text[], 'authenticated', array['EXECUTE'], 'quem entrou chama');
