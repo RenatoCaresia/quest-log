@@ -42,10 +42,12 @@ export function DetalheDaConquista({ conquista, aoFechar }: { conquista: Conquis
         {NOME_DA_RARIDADE[raridade].uma} · {xp}
       </p>
       <p className="m-0 text-corpo leading-[1.6]">{frase}</p>
-      <div className="flex flex-col gap-2">
-        <h3 className="m-0 text-detalhe font-bold text-texto-2">{obras.length === 1 ? "A obra que você concluiu" : "As obras que você concluiu"}</h3>
-        <ObrasDaConquista obras={obras} />
-      </div>
+      {obras.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <h3 className="m-0 text-detalhe font-bold text-texto-2">{obras.length === 1 ? "A obra que você concluiu" : "As obras que você concluiu"}</h3>
+          <ObrasDaConquista obras={obras} />
+        </div>
+      )}
       <p className="m-0 text-detalhe text-texto-2">Descoberta em {data}</p>
       <button type="button" className="botao botao-secundario self-start" onClick={() => janela.current?.close()}>
         Fechar
