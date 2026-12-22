@@ -43,9 +43,19 @@ export type ItemDoHistorico = {
 /** Uma linha de obra: a conclusão, com a nota se foi dada no mesmo dia, ou a nota de outro dia. Sem `em`, o dia não tem hora. */
 export type MarcoDaObra = { tipo: "obra" | "nota"; id: string; dia: string; em: string | null; nota: number | null };
 
-/** As conclusões e as notas do histórico. */
+/**
+ * As conclusões e as notas. A conclusão fica no dia que a pessoa disse; com ele, a hora do registro não vale. A nota
+ * dada no dia da conclusão é a mesma linha.
+ */
 export function marcosDasObras(itens: readonly ItemDoHistorico[], fuso: string): MarcoDaObra[] {
-  void itens;
-  void fuso;
-  return [];
+  const noFuso = (instante: string) => diaNoFuso(new Date(instante), fuso);
+  return itens
+    .filter(({ status }) => status === "concluido")
+    .flatMap((item) => {
+      const { id, nota, avaliadoEm, statusDesde } = item;
+      const dia = diaDoStatus(item, fuso);
+      const diaDaNota = avaliadoEm && noFuso(avaliadoEm);
+      const conclusao: MarcoDaObra = { tipo: "obra", id, dia, em: dia === noFuso(statusDesde) ? statusDesde : null, nota: diaDaNota === dia ? nota : null };
+      return diaDaNota && diaDaNota !== dia ? [conclusao, { tipo: "nota" as const, id, dia: diaDaNota, em: avaliadoEm, nota }] : [conclusao];
+    });
 }
