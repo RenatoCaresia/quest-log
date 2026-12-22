@@ -1,5 +1,6 @@
 import type { Avatar } from "./avatar";
 import { biografiaParaGuardar } from "./biografia";
+import type { ImagemPropria } from "./imagem";
 import { nomeParaGuardar } from "./nome";
 import { usuarioParaGuardar } from "./usuario";
 import type { Fundo, Moldura } from "./vestir";
@@ -12,9 +13,13 @@ export type Cartao = {
   nome: string | null;
   usuario: string | null;
   biografia: string | null;
-  avatar: Avatar | null;
-  fundo: Fundo;
+  /** Um desenho, a imagem própria ou, sem escolha, a inicial. */
+  avatar: Avatar | "imagem" | null;
+  fundo: Fundo | "imagem";
   moldura: Moldura;
+  /** As imagens próprias guardadas, que continuam entre as opções mesmo quando o cartão usa um desenho (fatia 3). */
+  imagemDoAvatar: ImagemPropria | null;
+  imagemDoFundo: ImagemPropria | null;
 };
 
 /** O cartão enquanto a pessoa mexe nele: os textos como estão nos campos. */
