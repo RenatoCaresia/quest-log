@@ -1,6 +1,6 @@
 // O que a tela mostra das conquistas descobertas (QL-06, docs/features/ql-06-conquistas.feature,
 // regra "o Perfil guarda só o que eu descobri"). Nada aqui diz quantas faltam, nem que existem outras.
-import { dataNoFuso, type Relogio } from "@/domain/datas";
+import { dataNoFuso, diaNoFuso, type Relogio } from "@/domain/datas";
 import { daMaisRecente, RARIDADES, type Raridade } from "@/domain/conquistas/descobertas";
 import type { Descoberta, ObraDaDescoberta } from "./servidor";
 
@@ -62,9 +62,11 @@ export function textoDaQuantidade(quantas: number): string {
 
 /** O complemento da quantidade no Perfil: "3 delas em 2026". null sem nenhuma neste ano, no fuso da conta. */
 export function textoDoAno(descobertas: readonly Pick<Descoberta, "em">[], relogio: Relogio): string | null {
-  void descobertas;
-  void relogio;
-  return "";
+  const anoDe = (instante: Date) => diaNoFuso(instante, relogio.fuso).slice(0, 4);
+  const ano = anoDe(relogio.agora);
+  const quantas = descobertas.filter(({ em }) => anoDe(new Date(em)) === ano).length;
+  if (quantas === 0) return null;
+  return descobertas.length === 1 ? `em ${ano}` : `${quantas.toLocaleString("pt-BR")} delas em ${ano}`;
 }
 
 /** O que a coleção diz acima da lista: "4 descobertas", "2 Incomuns" ou "Nenhuma Épica descoberta até agora". */

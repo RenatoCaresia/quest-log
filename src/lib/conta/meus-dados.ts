@@ -70,6 +70,7 @@ export function montarMeusDados(dono: Dono, banco: DadosDoBanco, { agora }: Relo
     conquistas: banco.conquistas.map(semOId),
     conquistas_antigas: banco.conquistas_antigas,
     favoritos: banco.favoritos,
+    conquistas_fixadas: banco.conquistas_fixadas,
   };
 
   return {
