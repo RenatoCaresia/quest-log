@@ -1,4 +1,4 @@
-// A trajetória e as metas e quests do Perfil no banco (QL-13, fatias 5 e 6). Só roda no servidor, com a sessão dos cookies: o
+// A trajetória, as metas e quests e o histórico do Perfil no banco (QL-13, fatias 5, 6 e 8). Só roda no servidor, com a sessão dos cookies: o
 // banco mostra a cada pessoa só os próprios itens e o próprio progresso. As contas são as regras de
 // src/domain/perfil/.
 import { diaNoFuso, type Relogio } from "@/domain/datas";
@@ -6,8 +6,10 @@ import { anosDaConta, type ProgressoLido } from "@/domain/perfil/numeros";
 import { conclusoes, statusPorMidia, type StatusPorMidia } from "@/domain/perfil/trajetoria";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
 import { listarBacklog } from "@/lib/backlog/servidor";
+import type { Descoberta } from "@/lib/conquistas/servidor";
 import { questsDeQuemEntrou, type Cliente } from "@/lib/quests/servidor";
 import { metasDeQuemEntrou, paginasLidasNosAnos } from "@/lib/quests/servidor-das-metas";
+import { historicoNaTela, type DiaDoHistorico, type ObraDoHistorico } from "./historico";
 import { metasEQuestsNaTela, type MetasEQuestsNaTela } from "./metas-e-quests";
 
 /**
@@ -68,4 +70,67 @@ export async function trajetoriaDeQuemEntrou(supabase: Cliente, relogio: Relogio
     status: statusPorMidia(itens),
     progresso: progresso as ({ ano: number } & ProgressoLido)[],
   };
+}
+
+/** A API corta respostas grandes: cada leitura vai em páginas, até uma vir incompleta. null se o banco não respondeu. */
+async function emPaginas<L>(
+  oQue: string,
+  pagina: (de: number, ate: number) => PromiseLike<{ data: unknown; error: { code: string } | null }>,
+): Promise<L[] | null> {
+  const tamanho = 500;
+  const linhas: L[] = [];
+  for (;;) {
+    const { data, error } = await pagina(linhas.length, linhas.length + tamanho - 1);
+    if (error) {
+      console.error("[Perfil] não deu para ler o histórico", { oQue, codigo: error.code });
+      return null;
+    }
+    const lidas = (data ?? []) as L[];
+    linhas.push(...lidas);
+    if (lidas.length < tamanho) return linhas;
+  }
+}
+
+type LinhaDaObra = Pick<ObraDoHistorico, "midia" | "titulo" | "capa" | "nota" | "status"> & {
+  id_na_fonte: string;
+  status_desde: string;
+  data_do_status: string | null;
+  avaliado_em: string | null;
+};
+
+/**
+ * O histórico de quem entrou, por dia, no instante e no fuso dados. As descobertas vêm de quem chama, que já as leu
+ * para as conquistas. null se o banco não respondeu alguma parte: um histórico pela metade contaria outra história.
+ */
+export async function historicoDeQuemEntrou(supabase: Cliente, descobertas: readonly Descoberta[] | null, relogio: Relogio): Promise<DiaDoHistorico[] | null> {
+  const [obras, deNovo, xp, quests, metas, { data: usuario }] = await Promise.all([
+    emPaginas<LinhaDaObra>("obras", (de, ate) =>
+      supabase
+        .from("itens_do_backlog")
+        .select("id_na_fonte, midia, titulo, capa, nota, status, status_desde, data_do_status, avaliado_em")
+        .eq("status", "concluido")
+        .order("id_na_fonte")
+        .range(de, ate),
+    ),
+    emPaginas<{ id_na_fonte: string; dia: string; em: string }>("de novo", (de, ate) => supabase.rpc("vezes_de_novo").range(de, ate)),
+    emPaginas<{ xp: number; criado_em: string }>("xp", (de, ate) => supabase.from("eventos_de_xp").select("xp, criado_em").order("id").range(de, ate)),
+    questsDeQuemEntrou(supabase, relogio.agora),
+    metasDeQuemEntrou(supabase, relogio.agora),
+    supabase.auth.getUser(),
+  ]);
+  if (!obras || !deNovo || !xp || !descobertas || !quests || !metas || !usuario.user) return null;
+  return historicoNaTela(
+    {
+      obras: obras.map(({ id_na_fonte, status_desde, data_do_status, avaliado_em, ...obra }) => ({
+        ...obra, id: id_na_fonte, statusDesde: status_desde, dataDoStatus: data_do_status, avaliadoEm: avaliado_em,
+      })),
+      deNovo: deNovo.map(({ id_na_fonte, dia, em }) => ({ id: id_na_fonte, dia, em })),
+      xp: xp.map((parcela) => ({ xp: parcela.xp, em: parcela.criado_em })),
+      descobertas,
+      quests,
+      metas: metas.metas,
+      criadaEm: usuario.user.created_at,
+    },
+    relogio,
+  );
 }
