@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ordemDaRetomada } from "./retomada";
+import { naOrdemDeAntes, ordemDaRetomada } from "./retomada";
 
 // "O Início mostra primeiro o que foi começado, retomado ou avançado por último"
 // (docs/features/ql-08-inicio-e-perfil.feature, o Início em lista, decidido em 14/12/2026).
@@ -88,5 +88,23 @@ describe("ordemDaRetomada", () => {
 
     // Assert
     expect(ordem.map((um) => um.id)).toEqual(["duna", "hades", "ruptura"]);
+  });
+});
+
+// "A ordem não muda enquanto mexo" (docs/features/ql-13-perfil.feature, fatia 4).
+describe("naOrdemDeAntes", () => {
+  it.each([
+    ["AntesDeMexer_ADoBanco", null, ["duna", "ruptura", "hollow"]],
+    ["DepoisDeSalvarATerceira_NinguemSaiDoLugar", ["ruptura", "hollow", "duna"], ["ruptura", "hollow", "duna"]],
+    ["UmaQueSaiu_AsOutrasFicam", ["ruptura", "matrix", "hollow", "duna"], ["ruptura", "hollow", "duna"]],
+    ["UmaQueChegou_VaiParaOFim", ["ruptura", "hollow"], ["ruptura", "hollow", "duna"]],
+    ["DuasQueChegaram_NoFimNaOrdemDoBanco", ["hollow"], ["hollow", "duna", "ruptura"]],
+  ])("naOrdemDeAntes_%s", (_nome, antes, esperado) => {
+    // Arrange: a ordem que o banco manda depois de gravar
+    const itens = [{ id: "duna" }, { id: "ruptura" }, { id: "hollow" }];
+    // Act
+    const ordem = naOrdemDeAntes(itens, antes);
+    // Assert
+    expect(ordem.map((um) => um.id)).toEqual(esperado);
   });
 });

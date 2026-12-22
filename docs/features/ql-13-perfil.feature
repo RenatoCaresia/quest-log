@@ -344,12 +344,12 @@ Funcionalidade: O perfil completo
         | obra           | mídia | onde parei                                                |
         | Duna           | livro | página 120 de 605                                         |
         | Ruptura        | série | T2 E5, com 2 temporadas, de 10 e 8 episódios              |
-        | Hollow Knight  | jogo  | jogando desde 3 de dezembro de 2026                       |
+        | Hollow Knight  | jogo  | jogando desde 3 de dezembro, neste ano                    |
       Quando abro o Perfil
       Então vejo, logo abaixo dos favoritos, "Atualmente", com a capa, a mídia e o título de cada uma
       E vejo "Página 120 de 605", com a barra em 19%, e o campo da página
       E vejo "Próximo · T2 E6", com a barra em 83%, e o botão "Marcar T2 E6"
-      E vejo "Jogando desde 3 de dezembro de 2026" e "Abrir a ficha"
+      E vejo "Jogando desde 3 de dezembro" e "Abrir a ficha"
 
     Esquema do Cenário: Quantas aparecem
       Dado que tenho <quantas> obras em andamento

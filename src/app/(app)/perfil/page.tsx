@@ -4,17 +4,22 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Botao } from "@/components/Botao";
 import { Icone } from "@/components/Icone";
+import { diaDoStatus } from "@/domain/backlog/data-do-status";
 import { contarPorRaridade } from "@/domain/conquistas/descobertas";
 import { desdeQuando } from "@/domain/conta/desde";
-import { contaDeQuemEntrou } from "@/lib/conta/servidor";
+import { dataDoDia } from "@/domain/datas";
+import { listarEmAndamento } from "@/lib/backlog/servidor";
+import { contaDeQuemEntrou, fusoDaConta } from "@/lib/conta/servidor";
 import { descobertasDeQuemEntrou } from "@/lib/conquistas/servidor";
 import { colecaoNaTela } from "@/lib/conquistas/tela";
+import { EM_ANDAMENTO_NO_INICIO } from "@/lib/inicio/tela";
 import { favoritosDeQuemEntrou } from "@/lib/perfil/favoritos";
 import { numerosDeQuemEntrou } from "@/lib/perfil/servidor";
 import { xpTotal } from "@/lib/progressao/servidor";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { sair } from "../acoes";
-import { EsqueletoDoCartao, EsqueletoDoPerfil, EsqueletoDosFavoritos } from "../esqueletos";
+import { EsqueletoDoAtualmente, EsqueletoDoCartao, EsqueletoDoPerfil, EsqueletoDosFavoritos } from "../esqueletos";
+import { Atualmente } from "./Atualmente";
 import { CartaoDoPerfil } from "./CartaoDoPerfil";
 import { ConquistasNoPerfil } from "./ConquistasNoPerfil";
 import { Favoritos } from "./Favoritos";
@@ -24,8 +29,8 @@ import estilos from "./Perfil.module.css";
 export const metadata: Metadata = { title: "Perfil · Quest Log" };
 
 /**
- * O Perfil, de cima para baixo: o cartão de identidade, com o nível, e os seis favoritos (QL-13), as conquistas que a pessoa
- * descobriu (QL-06), os números de cada mídia (QL-08) e o caminho para a conta (QL-12). No celular, o Sair
+ * O Perfil, de cima para baixo: o cartão de identidade, com o nível, os seis favoritos e o que está em
+ * andamento, com o próximo passo ali mesmo (QL-13), as conquistas que a pessoa descobriu (QL-06), os números de cada mídia (QL-08) e o caminho para a conta (QL-12). No celular, o Sair
  * fica no fim. Critérios em docs/features/ql-13-perfil.feature e docs/features/ql-08-inicio-e-perfil.feature.
  */
 export default function PaginaPerfil() {
@@ -36,6 +41,9 @@ export default function PaginaPerfil() {
       </Suspense>
       <Suspense fallback={<EsqueletoDosFavoritos />}>
         <FavoritosDeQuemEntrou />
+      </Suspense>
+      <Suspense fallback={<EsqueletoDoAtualmente />}>
+        <AtualmenteDeQuemEntrou />
       </Suspense>
       <Suspense fallback={<EsqueletoDoPerfil />}>
         <PerfilDeQuemEntrou />
@@ -95,6 +103,35 @@ async function FavoritosDeQuemEntrou() {
     );
   }
   return <Favoritos key={dados.favoritos.map((obra) => obra.id).join(",")} favoritos={dados.favoritos} obras={dados.obras} />;
+}
+
+/** O que está em andamento, na mesma ordem e com o mesmo limite do Início (decidido em 22/12/2026). */
+async function AtualmenteDeQuemEntrou() {
+  await connection();
+  const supabase = await criarClienteDoServidor();
+  const [itens, fuso] = await Promise.all([listarEmAndamento(supabase, EM_ANDAMENTO_NO_INICIO), fusoDaConta(supabase)]);
+  if (itens === null) {
+    return (
+      <section aria-labelledby="atualmente" className="flex flex-col gap-4">
+        <h2 id="atualmente" className="m-0 text-rotulo font-bold tracking-[3px] text-texto-2 uppercase">
+          Atualmente
+        </h2>
+        <p role="alert" className="aviso-da-busca m-0">
+          Não deu para abrir o que está em andamento agora. Recarregue a página.
+        </p>
+      </section>
+    );
+  }
+  const relogio = { agora: new Date(), fuso };
+  const obras = itens.map((item) => ({
+    id: item.id,
+    midia: item.midia,
+    titulo: item.titulo,
+    capa: item.capa,
+    progresso: item.progresso,
+    desde: dataDoDia(diaDoStatus(item, fuso), relogio),
+  }));
+  return <Atualmente obras={obras} />;
 }
 
 /** As conquistas, os números e o caminho para a conta, no fuso da conta. */

@@ -1,0 +1,273 @@
+/* "Atualmente" no Perfil (QL-13): as obras em andamento, com o próximo passo ali mesmo. O visual é o da proposta
+   aprovada em 21/12/2026. No celular, uma coluna; a partir de 768 px, duas. */
+
+.cabecalho {
+  display: flex;
+  min-height: 44px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--espaco-4);
+}
+
+.verTudo {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--color-texto-2);
+  font-size: var(--text-detalhe);
+  font-weight: 700;
+  gap: var(--espaco-1);
+  text-decoration: none;
+}
+
+.convite {
+  display: flex;
+  max-width: 60ch;
+  flex-direction: column;
+  align-items: flex-start;
+  color: var(--color-texto-2);
+  gap: var(--espaco-4);
+  line-height: 1.6;
+}
+
+.lista {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: var(--espaco-3);
+  list-style: none;
+}
+
+.obra {
+  display: grid;
+  height: 100%;
+  box-sizing: border-box;
+  align-items: start;
+  align-content: start;
+  padding: var(--espaco-3);
+  border: 1px solid color-mix(in srgb, var(--cor-da-midia) 20%, #20182a);
+  border-radius: 16px;
+  background: linear-gradient(105deg, color-mix(in srgb, var(--cor-da-midia) 10%, #120e19), #17111f 63%);
+  gap: var(--espaco-3);
+  grid-template-columns: 84px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+}
+
+/* A capa ocupa as duas linhas, com os textos e o passo ao lado. */
+.capa {
+  display: block;
+  border-radius: 5px;
+  grid-row: 1 / 3;
+}
+
+.textos {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.topo {
+  display: flex;
+  min-height: 20px;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.midia {
+  display: flex;
+  align-items: center;
+  margin: 0 auto 0 0;
+  color: var(--cor-da-midia);
+  font-size: var(--text-rotulo);
+  font-weight: 700;
+  gap: 6px;
+}
+
+.retorno {
+  margin: 0;
+  color: var(--color-texto-2);
+  font-size: var(--text-detalhe);
+}
+
+/* O alvo tem 44 px sem empurrar a linha da mídia. */
+.desfazer {
+  min-width: 44px;
+  min-height: 44px;
+  margin-block: -12px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--color-creme);
+  font: inherit;
+  font-size: var(--text-detalhe);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.titulo {
+  margin: var(--espaco-1) 0 0;
+  font-size: var(--text-corpo);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.onde {
+  margin: var(--espaco-1) 0 0;
+  font-size: var(--text-item);
+  font-weight: 700;
+}
+
+.barra {
+  display: block;
+  overflow: hidden;
+  height: 6px;
+  margin-top: var(--espaco-2);
+  border-radius: 999px;
+  background: var(--color-borda-forte);
+}
+
+.barra > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--cor-da-midia);
+}
+
+.lugarDoPasso {
+  min-width: 0;
+}
+
+/* O campo da página, com os três botões e o Salvar, pede a largura do cartão numa tela estreita. */
+.lugarDoPasso[data-largo] {
+  grid-column: 1 / -1;
+}
+
+.obra:has(.lugarDoPasso[data-largo]) .capa {
+  grid-row: 1;
+}
+
+.passo {
+  display: inline-flex;
+  min-height: 44px;
+  box-sizing: border-box;
+  align-items: center;
+  padding: 0 var(--espaco-4);
+  border: 2px solid var(--color-borda-clara);
+  border-radius: 10px;
+  background: rgb(8 6 13 / 0.4);
+  color: var(--color-creme);
+  font: inherit;
+  font-size: var(--text-item);
+  font-weight: 700;
+  gap: var(--espaco-2);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.passo[aria-disabled] {
+  border-color: var(--color-borda-forte);
+  color: var(--color-texto-2);
+  cursor: default;
+}
+
+.pagina {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  gap: var(--espaco-2);
+}
+
+.pagina .passo {
+  padding: 0 var(--espaco-3);
+}
+
+.passador {
+  display: inline-flex;
+  box-sizing: border-box;
+  border: 2px solid var(--color-borda-clara);
+  border-radius: 10px;
+  background: rgb(8 6 13 / 0.4);
+}
+
+.passador button {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 var(--espaco-1);
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--color-creme);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.passador input {
+  width: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-creme);
+  font: inherit;
+  font-size: var(--text-corpo);
+  font-weight: 700;
+  text-align: center;
+}
+
+.erro {
+  flex-basis: 100%;
+  margin: var(--espaco-2) 0 0;
+  color: var(--color-filme);
+  font-size: var(--text-detalhe);
+}
+
+.pagina .erro {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .barra > span {
+    transition: width 0.35s ease-out;
+  }
+}
+
+@media (hover: hover) {
+  .verTudo:hover {
+    color: var(--color-creme);
+  }
+
+  .passo:hover:not([aria-disabled]) {
+    border-color: var(--color-creme);
+  }
+
+  .passador button:hover {
+    background: #ffffff14;
+  }
+}
+
+@media (width >= 48rem) {
+  .lista {
+    gap: var(--espaco-4);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 64rem) {
+  .obra {
+    padding: var(--espaco-4);
+    column-gap: var(--espaco-6);
+    grid-template-columns: 108px minmax(0, 1fr);
+  }
+
+  .lugarDoPasso[data-largo] {
+    grid-column: 2;
+  }
+
+  .obra:has(.lugarDoPasso[data-largo]) .capa {
+    grid-row: 1 / 3;
+  }
+}
