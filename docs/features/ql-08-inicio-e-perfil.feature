@@ -271,5 +271,5 @@ Funcionalidade: Início e Perfil
     Cenário: A ordem do Perfil
       Dado que já descobri uma conquista
       Quando abro o Perfil
-      Então vejo, de cima para baixo, o cartão, com o nível, os favoritos, Atualmente, Minha trajetória, Metas e quests, as conquistas e Minha conta
+      Então vejo, de cima para baixo, o cartão, com o nível, os favoritos, Atualmente, Minha trajetória, Metas e quests, as conquistas, a atividade recente e Minha conta
       E, no celular, o "Sair" fica no fim
