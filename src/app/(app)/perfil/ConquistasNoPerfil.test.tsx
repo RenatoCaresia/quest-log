@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 import type { ConquistaNaTela } from "@/lib/conquistas/tela";
 import { ConquistasNoPerfil } from "./ConquistasNoPerfil";
 
+vi.mock("./acoes", () => ({ guardarFixadas: vi.fn() }));
+
 vi.mock("next/link", () => ({
   default: ({ href, children, ...resto }: ComponentProps<"a"> & { href: string }) => (
     <a href={href} {...resto}>
@@ -27,7 +29,9 @@ const DOIS_FAROIS: ConquistaNaTela = {
   ],
 };
 
-const desenhar = () => render(<ConquistasNoPerfil quantas={1} porRaridade={{ incomum: 1, rara: 0, epica: 0, lendaria: 0 }} maisRecente={DOIS_FAROIS} />);
+const outra = (id: string, nome: string): ConquistaNaTela => ({ ...DOIS_FAROIS, id, nome });
+const desenhar = (props: Partial<ComponentProps<typeof ConquistasNoPerfil>> = {}) =>
+  render(<ConquistasNoPerfil conquistas={[DOIS_FAROIS]} porRaridade={{ incomum: 1, rara: 0, epica: 0, lendaria: 0 }} doAno={null} fixadas={[]} {...props} />);
 const abrirODetalhe = async () => {
   await userEvent.click(screen.getByRole("button", { name: /Dois Faróis/ }));
   return screen.getByRole("dialog", { name: "Dois Faróis" });
@@ -35,14 +39,25 @@ const abrirODetalhe = async () => {
 
 // O cenário "Depois da primeira descoberta" de docs/features/ql-06-conquistas.feature.
 describe("ConquistasNoPerfil", () => {
-  it("conquistasNoPerfil_UmaDescoberta_AQuantidadeEOVerTodas", () => {
+  it("conquistasNoPerfil_UmaDescoberta_AQuantidadeEASalaDeTrofeus", () => {
     // Act
     desenhar();
 
     // Assert
     const secao = screen.getByRole("region", { name: "Conquistas" });
     expect(within(secao).getByText("1 descoberta")).toBeInTheDocument();
-    expect(within(secao).getByRole("link", { name: "Ver todas as conquistas que você descobriu" })).toHaveAttribute("href", "/perfil/conquistas");
+    expect(within(secao).getByRole("link", { name: "Sala de troféus" })).toHaveAttribute("href", "/perfil/conquistas");
+  });
+
+  it.each([
+    ["com três deste ano", "3 delas em 2026", "1 descoberta, 3 delas em 2026"],
+    ["sem nenhuma deste ano", null, "1 descoberta"],
+  ])("conquistasNoPerfil_%s_OResumo", (_, doAno, esperado) => {
+    // Act
+    desenhar({ doAno });
+
+    // Assert
+    expect(screen.getByText("1 descoberta").closest("p")).toHaveTextContent(new RegExp(`^${esperado}$`));
   });
 
   it("conquistasNoPerfil_UmaIncomum_AsQuatroRaridadesNaOrdemCadaUmaComOFiltro", () => {
@@ -57,12 +72,17 @@ describe("ConquistasNoPerfil", () => {
     );
   });
 
-  it("conquistasNoPerfil_AMaisRecente_ONomeARaridadeEOXp", () => {
+  it("conquistasNoPerfil_QuatroDescobertas_AsTresMaisRecentesNaOrdem", () => {
     // Act
-    desenhar();
+    desenhar({ conquistas: [DOIS_FAROIS, outra("d-2", "Três Portas"), outra("d-3", "Luz Acesa"), outra("d-4", "Maré Cheia")] });
 
     // Assert
-    expect(screen.getByRole("button", { name: "Mais recente Dois Faróis Incomum · 3 de março +1.000 XP" })).toBeInTheDocument();
+    const recentes = within(screen.getByRole("list", { name: "Mais recentes" })).getAllByRole("button");
+    expect(recentes.map((recente) => recente.textContent)).toEqual([
+      "Dois Faróis Incomum · 3 de março +1.000 XP",
+      "Três Portas Incomum · 3 de março +1.000 XP",
+      "Luz Acesa Incomum · 3 de março +1.000 XP",
+    ]);
   });
 });
 

@@ -86,7 +86,7 @@ select lives_ok($$select public.guardar_fixadas(null)$$, 'sem lista nenhuma, tam
 reset role;
 select is((select count(*) from public.eventos_de_xp), (select eventos from xp_antes), 'fixar não dá XP');
 delete from auth.users where email = 'bruno@teste.quest';
-select is((select count(*)::int from public.conquistas_fixadas), 0, 'excluir a conta leva as fixadas junto');
+select is((select count(*)::int from public.conquistas_fixadas where usuario_id = 'b0b0b0b0-0000-4000-8000-00000000000b'), 0, 'excluir a conta leva as fixadas junto');
 
 select set_config('request.jwt.claims', '', true);
 select set_config('role', 'anon', true);
