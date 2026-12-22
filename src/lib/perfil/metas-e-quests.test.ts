@@ -77,6 +77,15 @@ describe("metasEQuestsNaTela", () => {
     expect([tela?.anos.length, tela?.ativas.length, tela?.completadas.length]).toEqual([anos, ativas, completadas]);
   });
 
+  it.each<[string, QuestDeQuemEntrou[], MetaDeQuemEntrou[]]>([
+    ["uma meta e uma ativa", [quest("q", "ativa")], [meta("m", 2026, "ativa")]],
+    ["uma meta e uma completada", [quest("q", "completada")], [meta("m", 2026, "ativa")]],
+    ["uma ativa e uma completada", [quest("q", "ativa"), quest("r", "completada")], []],
+  ])("metasEQuestsNaTela_%s_NaoVoltaAoConvite", (_, quests, metas) => {
+    // Act + Assert
+    expect(naTela(quests, metas)).not.toBeNull();
+  });
+
   it.each([
     [2, ["c2", "c1"]],
     [3, ["c3", "c2", "c1"]],

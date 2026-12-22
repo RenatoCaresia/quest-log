@@ -37,8 +37,9 @@ export function metasEQuestsNaTela(
     ...quests.map(({ id, andamento, ...quest }) => ({ id, andamento, titulo: tituloDaQuest(quest) })),
     ...metas.filter(({ ano }) => !abertos.includes(ano)).map((meta) => ({ id: meta.id, andamento: meta.andamento, titulo: `${tituloDaMeta(meta)} em ${meta.ano}` })),
   ]
-    .flatMap(({ id, titulo, andamento: { estado, completadaEm, recompensa } }) =>
-      estado === "completada" && completadaEm !== null ? [{ id, titulo, em: new Date(completadaEm), xp: `+${xp(recompensa ?? 0)}` }] : [],
+    // Só a completada tem o dia em que completou.
+    .flatMap(({ id, titulo, andamento: { completadaEm, recompensa } }) =>
+      completadaEm !== null ? [{ id, titulo, em: new Date(completadaEm), xp: `+${xp(recompensa ?? 0)}` }] : [],
     )
     .sort((a, b) => b.em.getTime() - a.em.getTime())
     .slice(0, COMPLETADAS_NO_PERFIL)
