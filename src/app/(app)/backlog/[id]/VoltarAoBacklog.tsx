@@ -16,7 +16,8 @@ export const SALVANDO_ANTES_DE_VOLTAR = "Salvando antes de voltar…";
  * os devolve, ligados como estavam (decisão de 06/12/2026), com a lista no mesmo ponto (15/12/2026).
  * Só passam os filtros que existem.
  * Quem veio do card do Início (`?de=inicio`, QL-08) volta para o Início, com o card na âncora,
- * para o foco voltar a ele (o Início em lista, 14/12/2026).
+ * para o foco voltar a ele (o Início em lista, 14/12/2026). Quem veio dos favoritos (`?de=perfil`, QL-13)
+ * volta para o Perfil.
  */
 export function VoltarAoBacklog() {
   const parametros = useSearchParams();
@@ -25,6 +26,7 @@ export function VoltarAoBacklog() {
   if (parametros.get("de") === "inicio") return <LinkDeVolta href={`/inicio#${ANCORA_DO_CARD}${encodeURIComponent(id)}`} destino="Início" />;
   // A Busca guarda o termo, o filtro, a posição e o foco (BuscaDoApp): a volta não sobe a página.
   if (parametros.get("de") === "busca") return <LinkDeVolta href="/busca" destino="Busca" scroll={false} />;
+  if (parametros.get("de") === "perfil") return <LinkDeVolta href="/perfil" destino="Perfil" />;
   return <LinkDoBacklog consulta={consultaDaSecao(filtrosDoEndereco(parametros))} />;
 }
 
