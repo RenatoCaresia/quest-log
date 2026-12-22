@@ -22,6 +22,7 @@ export const SALVANDO_ANTES_DE_VOLTAR = "Salvando antes de voltar…";
 export function VoltarAoBacklog() {
   const parametros = useSearchParams();
   const { id } = useParams<{ id: string }>();
+  if (parametros.get("de") === "amigos") return <LinkDeVolta href="/inicio/amigos" destino="Amigos" scroll={false} />;
   if (parametros.get("de") === "inicio") return <LinkDeVolta href={`/inicio#${ANCORA_DO_CARD}${encodeURIComponent(id)}`} destino="Início" />;
   // A Busca guarda o termo, o filtro, a posição e o foco (BuscaDoApp): a volta não sobe a página.
   if (parametros.get("de") === "busca") return <LinkDeVolta href="/busca" destino="Busca" scroll={false} />;

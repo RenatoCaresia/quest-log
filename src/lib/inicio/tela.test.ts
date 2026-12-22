@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { StatusDoItem } from "@/domain/backlog/status";
 import type { ProgressoDoItem } from "@/domain/progresso/progresso";
 import type { Midia } from "@/lib/busca/resultado";
-import { arranjoDoInicio, cardDoInicio, linhaQueSeOuve, linhaQueSeVe, retomadaNoCard, rotuloDoCardDoInicio, type ArranjoDoInicio, type CardDoInicio, type RetomadaNoCard } from "./tela";
+import { cardDoInicio, linhaQueSeOuve, linhaQueSeVe, retomadaNoCard, rotuloDoCardDoInicio, type CardDoInicio, type RetomadaNoCard } from "./tela";
 
 const serie = (onde: { temporada: number; episodio: number } | null, episodios = [9, 10]): ProgressoDoItem => ({ midia: "serie", onde, episodios });
 const livro = (pagina: number | null, totalDePaginas: number | null): ProgressoDoItem => ({ midia: "livro", pagina, totalDePaginas });
@@ -120,32 +120,5 @@ describe("rotuloDoCardDoInicio", () => {
 
     // Assert
     expect(rotulo).toBe("Hollow Knight, Jogo, Jogando");
-  });
-});
-
-// Onde as quests e o resumo ficam no computador (o Início em lista, decidido em 14/12/2026).
-// No celular, a ordem é sempre a mesma: em andamento, quests, nível e resumo.
-describe("arranjoDoInicio", () => {
-  it.each<[number, number, ArranjoDoInicio]>([
-    [0, 0, { quests: "principal", resumoNoNivel: false }],
-    [0, 2, { quests: "principal", resumoNoNivel: false }],
-    [1, 1, { quests: "principal", resumoNoNivel: false }],
-    [1, 3, { quests: "principal", resumoNoNivel: false }],
-    [2, 0, { quests: "principal", resumoNoNivel: false }],
-    [2, 1, { quests: "lateral", resumoNoNivel: true }],
-    [2, 2, { quests: "principal", resumoNoNivel: false }],
-    [2, 3, { quests: "lateral", resumoNoNivel: true }],
-    [3, 1, { quests: "lateral", resumoNoNivel: true }],
-    [3, 2, { quests: "lateral", resumoNoNivel: true }],
-    [4, 0, { quests: "principal", resumoNoNivel: false }],
-    [4, 1, { quests: "lateral", resumoNoNivel: false }],
-    [4, 2, { quests: "lateral", resumoNoNivel: true }],
-    [4, 3, { quests: "lateral", resumoNoNivel: false }],
-  ])("arranjoDoInicio_%iCardsE%iQuests_OArranjoDoModelo", (cards, quests, esperado) => {
-    // Act
-    const arranjo = arranjoDoInicio(cards, quests);
-
-    // Assert
-    expect(arranjo).toEqual(esperado);
   });
 });

@@ -83,18 +83,3 @@ export function linhaQueSeOuve({ rotulo, texto }: LinhaDoCard): string {
 export function rotuloDoCardDoInicio(titulo: string, nomeDaMidia: string, { destaque, abaixo }: CardDoInicio): string {
   return [titulo, nomeDaMidia, linhaQueSeOuve(destaque), ...(abaixo ? [linhaQueSeOuve(abaixo)] : [])].join(", ");
 }
-
-/**
- * Onde as quests e o resumo ficam no computador, como no modelo do Início em lista (14/12/2026).
- * Com pouco em andamento, ou sem quest, as quests descem para a coluna principal, embaixo do que
- * está em andamento, e o resumo fica na lateral, embaixo do nível. Com mais coisa, as quests vão
- * para a lateral, e o resumo entra no cartão do nível quando a lateral ficaria comprida demais.
- * No celular, a ordem é sempre a mesma: em andamento, quests, nível e resumo.
- */
-export type ArranjoDoInicio = { quests: "principal" | "lateral"; resumoNoNivel: boolean };
-
-export function arranjoDoInicio(cards: number, quests: number): ArranjoDoInicio {
-  const curto = cards < 2 || quests === 0 || (cards === 2 && quests === 2);
-  if (curto) return { quests: "principal", resumoNoNivel: false };
-  return { quests: "lateral", resumoNoNivel: cards === 2 || cards === 3 || quests === 2 };
-}

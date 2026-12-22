@@ -6,6 +6,9 @@ import { Icone } from "@/components/Icone";
 import { IconeDaMidia } from "@/components/IconeDaMidia";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
 import { ANCORA_DO_CARD, cardDoInicio, linhaQueSeVe, rotuloDoCardDoInicio } from "@/lib/inicio/tela";
+import { Foto } from "./amigos/Obras";
+import { nome, type Pessoa } from "./amigos/tipos";
+import css from "./amigos/Social.module.css";
 import { INFO_DAS_MIDIAS } from "../busca/midias";
 
 /**
@@ -14,7 +17,7 @@ import { INFO_DAS_MIDIAS } from "../busca/midias";
  * pela cor da mídia; os outros, em linhas compactas. Cada card abre a ficha, onde o progresso muda;
  * o Início não conclui. Na volta da ficha, o foco volta ao card de onde a pessoa saiu.
  */
-export function EmAndamentoNoInicio({ itens }: { itens: readonly ItemDoBacklog[] }) {
+export function EmAndamentoNoInicio({ itens, companhia = {} }: { itens: readonly ItemDoBacklog[]; companhia?: Record<string, Pessoa[]> }) {
   const lista = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
@@ -40,14 +43,18 @@ export function EmAndamentoNoInicio({ itens }: { itens: readonly ItemDoBacklog[]
       </div>
       <ul ref={lista} className="lista-do-inicio">
         {itens.map((item, posicao) => (
-          <CardDoInicio key={item.id} item={item} destaque={posicao === 0} />
+          <CardDoInicio key={item.id} item={item} amigos={companhia[item.id] ?? []} destaque={posicao === 0} />
         ))}
       </ul>
     </section>
   );
 }
 
-function CardDoInicio({ item, destaque }: { item: ItemDoBacklog; destaque: boolean }) {
+function CardDoInicio({ item, destaque, amigos }: { item: ItemDoBacklog; destaque: boolean; amigos: Pessoa[] }) {
+  const palavras = item.midia === "livro" ? ["lê", "leem"] : item.midia === "jogo" ? ["joga", "jogam"] : ["assiste", "assistem"];
+  const companhia = amigos.slice(0, 2);
+  const nomes = companhia.map((a) => nome(a).split(" ")[0]).join(" e ");
+  const legenda = nomes + " também " + palavras[companhia.length === 1 ? 0 : 1];
   const info = INFO_DAS_MIDIAS[item.midia];
   const completo = cardDoInicio(item);
   // As linhas compactas mostram só a linha em destaque e a barra, como no modelo.
@@ -57,7 +64,7 @@ function CardDoInicio({ item, destaque }: { item: ItemDoBacklog; destaque: boole
     <li className="card-do-inicio" data-destaque={destaque || undefined} data-com-barra={card.barra !== null || undefined} style={estilo}>
       {/* O desenho é só visual; o link cobre o card e tem o nome com o que se vê. */}
       <Link href={`/backlog/${item.id}?de=inicio`} className="card-do-inicio-link" data-card={item.id}>
-        <span className="sr-only">{rotuloDoCardDoInicio(item.titulo, info.nome, card)}</span>
+        <span className="sr-only">{rotuloDoCardDoInicio(item.titulo, info.nome, card)}{companhia.length > 0 && ". " + legenda}</span>
       </Link>
       <span aria-hidden="true" className="capa-do-inicio">
         {item.capa ? (
@@ -76,6 +83,12 @@ function CardDoInicio({ item, destaque }: { item: ItemDoBacklog; destaque: boole
         <span className="card-do-inicio-titulo">{item.titulo}</span>
         <span className="card-do-inicio-onde">{linhaQueSeVe(card.destaque)}</span>
         {card.abaixo && <span className="card-do-inicio-abaixo">{linhaQueSeVe(card.abaixo)}</span>}
+        {companhia.length > 0 && (
+          <span className={css.companhia}>
+            {companhia.map((pessoa) => <Foto key={pessoa.chave} pessoa={pessoa} tamanho={24} />)}
+            {legenda}
+          </span>
+        )}
         {card.barra !== null && (
           <span className="barra-do-inicio">
             <span style={{ width: `${card.barra}%` }} />
