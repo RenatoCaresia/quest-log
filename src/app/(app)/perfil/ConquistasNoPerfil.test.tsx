@@ -103,6 +103,19 @@ describe("o detalhe de uma conquista", () => {
     expect(within(detalhe).getAllByRole("listitem").map((obra) => obra.textContent)).toEqual(["Farol de Zinco Filme", "Farol de Sal Livro"]);
   });
 
+  it("detalhe_SemNenhumaObra_NaoDeixaUmTituloVazio", async () => {
+    // Arrange: uma descoberta que não veio de uma obra
+    desenhar({ conquistas: [{ ...DOIS_FAROIS, obras: [] }] });
+
+    // Act
+    const detalhe = await abrirODetalhe();
+
+    // Assert
+    expect(within(detalhe).queryByRole("heading", { name: /que você concluiu/ })).not.toBeInTheDocument();
+    expect(within(detalhe).queryByRole("list")).not.toBeInTheDocument();
+    expect(within(detalhe).getByText("Descoberta em 3 de março")).toBeInTheDocument();
+  });
+
   it("detalhe_Aberto_OFocoComecaNoNome", async () => {
     // Arrange
     desenhar();
