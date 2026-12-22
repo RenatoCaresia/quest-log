@@ -156,6 +156,7 @@
   max-height: 46svh;
   margin: 0;
   padding: var(--espaco-1);
+  gap: var(--espaco-1);
   list-style: none;
 }
 
