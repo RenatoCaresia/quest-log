@@ -14,7 +14,7 @@ async function escolherUsuario(page: Page) {
 }
 
 test("amigos: aceite, atividade nova, spoiler e obra no meu backlog", { tag: "@celular" }, async ({ page, browser, isMobile }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(180_000);
   const outra = await browser.newContext();
   try {
     // Arrange: contas e vínculos reais no banco local do CI. Somente a fonte de livros é simulada.
@@ -146,6 +146,38 @@ test("amigos: aceite, atividade nova, spoiler e obra no meu backlog", { tag: "@c
     await expect(conversa.getByText("Em resposta a você")).toBeVisible();
     await conversa.getByRole("button", { name: "Silenciar", exact: true }).click();
     await expect(conversa.getByRole("button", { name: "Reativar avisos" })).toBeVisible();
+
+    // A mesma obra, criada pela ficha. Só o grupo aceito pode conversar e contribuir.
+    await amiga.goto("/backlog/ol-OL893415W");
+    await amiga.getByRole("link", { name: "Criar quest com amigos" }).click();
+    const criar = amiga.getByRole("dialog", { name: "Nova quest" });
+    await criar.getByLabel("Nome da quest").fill("Areias de Arrakis");
+    await criar.getByRole("button", { name: "Convidar @" + meuUsuario, exact: true }).click();
+    await criar.getByRole("button", { name: "Enviar convites" }).click();
+    await expect(amiga.getByRole("button", { name: "Iniciar quest" })).toBeDisabled();
+
+    await page.goto("/inicio/amigos");
+    await page.getByRole("button", { name: /^Notificações,/ }).click();
+    await central.getByRole("button").filter({ hasText: "Areias de Arrakis" }).click();
+    await page.getByRole("button", { name: "Aceitar convite" }).click();
+    await expect(page.getByRole("button", { name: "Conversa do grupo" })).toBeVisible();
+    await amiga.goto("/quests/conjunto");
+    await amiga.getByRole("button", { name: "Abrir Areias de Arrakis" }).click();
+    await amiga.getByRole("button", { name: "Iniciar quest" }).click();
+    await expect(amiga.getByRole("button", { name: "Sair da quest" })).toBeVisible();
+    await amiga.getByRole("button", { name: "Conversa do grupo" }).click();
+    await amiga.getByRole("textbox", { name: "Mensagem", exact: true }).fill("O destino de Paul");
+    await amiga.getByLabel("Contém spoiler").check();
+    await amiga.getByRole("button", { name: "Enviar mensagem" }).click();
+    await expect(amiga.getByRole("button", { name: "Mostrar spoiler" })).toBeVisible();
+    await page.goto("/quests/conjunto");
+    const abrirQuest = page.getByRole("button", { name: "Abrir Areias de Arrakis" });
+    await abrirQuest.click();
+    await page.getByRole("button", { name: "Conversa do grupo" }).click();
+    await expect(page.getByText("O destino de Paul")).toHaveCount(0);
+    await page.getByRole("button", { name: "Mostrar spoiler" }).click();
+    await expect(page.getByText("O destino de Paul")).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   } finally {
     await outra.close();
   }

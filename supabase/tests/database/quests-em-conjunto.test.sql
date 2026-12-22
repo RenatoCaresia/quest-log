@@ -63,8 +63,32 @@ begin
   if public.quests_em_conjunto('{}')#>>'{quests,0,xp}' is distinct from '250' then raise exception 'bônus do criador'; end if;
   perform public.mudar_item('tmdb-filme-4120001','{"status":"em_andamento"}');
   if public.quests_em_conjunto('{}')#>>'{quests,0,xp}' is distinct from '0' then raise exception 'estorno'; end if;
+  -- Mesma obra: os dois precisam terminar, e o aviso não contém o texto do grupo.
+  insert into public.itens_do_backlog(id_na_fonte,midia,titulo) values ('tmdb-filme-4120004','filme','Próximo');
+  r:=public.quests_em_conjunto(nova||'{"obra":"tmdb-filme-4120004","nome":"Dupla","dias":90}');
+  q:=jsonb_build_object('id',r->>'id');
+  if r->>'id' is null then raise exception 'mesma obra'; end if;
+  perform set_config('request.jwt.claims',json_build_object('sub',b,'role','authenticated')::text,true);
+  if not exists(select from jsonb_array_elements(public.inicio_social('{"tipo":"central"}')->'avisos') x
+    where x->>'grupo'=q->>'id' and x->>'assunto'='convite') then raise exception 'convite no sino'; end if;
+  perform public.quests_em_conjunto(q||'{"acao":"aceitar"}');
+  perform set_config('request.jwt.claims',json_build_object('sub',a,'role','authenticated')::text,true);
+  perform public.quests_em_conjunto(q||'{"acao":"iniciar"}');
+  perform public.mudar_item('tmdb-filme-4120004','{"status":"concluido"}');
+  if public.quests_em_conjunto('{}')#>>'{quests,0,estado}' is distinct from 'ativa' then raise exception 'um de dois'; end if;
+  perform set_config('request.jwt.claims',json_build_object('sub',b,'role','authenticated')::text,true);
+  insert into public.itens_do_backlog(id_na_fonte,midia,titulo) values('tmdb-filme-4120004','filme','Próximo');
+  perform public.mudar_item('tmdb-filme-4120004','{"status":"concluido"}');
+  if public.quests_em_conjunto('{}')#>>'{quests,0,xp}' is distinct from '250' then raise exception 'mesma obra completa'; end if;
+  perform public.quests_em_conjunto(q||'{"acao":"publicar","valor":true}');
+  if public.quests_em_conjunto('{}')#>>'{quests,0,publicada}' is distinct from 'false' then raise exception 'consentimento parcial'; end if;
+  perform set_config('request.jwt.claims',json_build_object('sub',a,'role','authenticated')::text,true);
+  perform public.quests_em_conjunto(q||'{"acao":"publicar","valor":true}');
+  if public.quests_em_conjunto('{}')#>>'{quests,0,publicada}' is distinct from 'true' then raise exception 'consentimento total'; end if;
   for i in 1..2 loop perform public.quests_em_conjunto(nova); end loop;
   if public.quests_em_conjunto(nova)<>'false' then raise exception 'quarta vaga'; end if;
+  perform public.inicio_social('{"tipo":"bloquear","alvo":"91aceb90-8502-410c-8536-842370723012"}');
+  if public.quests_em_conjunto(q||'{"acao":"falar","texto":"bloqueado"}')<>'false' then raise exception 'bloqueio'; end if;
 end;
 $t$;
 reset role;
