@@ -9,7 +9,7 @@ import { Conjunto } from "./Conjunto";
 import { executarGrupo } from "./acoes";
 
 export const metadata: Metadata = { title: "Em conjunto · Quest Log" };
-type Props = PageProps<"/quests/conjunto">;
+type Props = Pick<PageProps<"/quests/conjunto">, "searchParams">;
 
 export default function Pagina({ searchParams }: Props) {
   return <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-8">

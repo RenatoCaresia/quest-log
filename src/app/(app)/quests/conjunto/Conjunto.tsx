@@ -178,6 +178,7 @@ export function Conjunto({ inicial, grupo, obra, executar, buscar, ensaio }: Pro
               href={q.obra ? "/busca?q=" + encodeURIComponent(q.obra.titulo) : "/backlog"}>{q.obra ? "Buscar obra" : "Ver meu backlog"}</Link>}
             <button className="botao botao-secundario" onClick={() => abrir("conversa")}><Icone nome="balao" tamanho={18} />Conversa do grupo</button>
             {q.estado === "concluida" && <>
+              <button className="botao botao-principal" onClick={() => abrir("festa")}>Comemorar</button>
               <label className={c.check}><input type="checkbox" checked={q.publicar} disabled={ocupado}
                 onChange={() => alterar({ acao: "publicar", id: q.id, valor: !q.publicar })} />Permitir comemoração no feed</label>
               <p className={c.menor}>{q.publicada ? "Publicada no feed de quem criou a quest." : "Só o título será publicado, quando todos concordarem."}</p>

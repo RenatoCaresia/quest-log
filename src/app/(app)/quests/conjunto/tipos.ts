@@ -8,7 +8,7 @@ export type Fala = { id: string; autor: string; texto: string; spoiler: boolean;
 export type Grupo = {
   id: string; nome: string; midia: Midia | "todas"; obra: Obra | null; criador: boolean; convite: boolean;
   estado: "espera" | "ativa" | "vencida" | "encerrada" | "concluida";
-  dias: number; prazo: string | null; meta: number; feitos: number; xp: number; equipe: Membro[];
+  dias: number; inicio: string | null; prazo: string | null; meta: number; feitos: number; xp: number; equipe: Membro[];
   mensagens: Fala[]; mudo: boolean; publicar: boolean; publicada: boolean;
 };
 export type Painel = {
