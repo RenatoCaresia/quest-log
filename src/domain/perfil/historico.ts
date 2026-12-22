@@ -63,8 +63,14 @@ export function marcosDasObras(itens: readonly ItemDoHistorico[], fuso: string):
 /** Quando uma linha aconteceu. Sem `em`, o dia não tem hora. */
 type NoTempo = { dia: string; em: string | null };
 
-/** As linhas separadas por dia, do mais recente ao mais antigo. */
+/**
+ * As linhas separadas por dia, do mais recente ao mais antigo. Dentro do dia, a mais recente vem primeiro e a que não
+ * tem hora fica por último; no mesmo instante, vale a ordem recebida.
+ */
 export function porDia<T extends NoTempo>(linhas: readonly T[]): { dia: string; linhas: T[] }[] {
-  void linhas;
-  return [];
+  const hora = ({ em }: T) => (em === null ? 0 : Date.parse(em));
+  const dias = Map.groupBy(linhas, ({ dia }) => dia);
+  return [...dias]
+    .sort(([um], [outro]) => outro.localeCompare(um))
+    .map(([dia, doDia]) => ({ dia, linhas: doDia.toSorted((uma, outra) => hora(outra) - hora(uma)) }));
 }
