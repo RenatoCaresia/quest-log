@@ -13,7 +13,7 @@ import { Colecao } from "./Colecao";
 // O título da aba é o do Perfil: quem ainda não descobriu nada e abre este endereço não ganha uma pista.
 export const metadata: Metadata = { title: "Perfil · Quest Log" };
 
-/** A coleção das conquistas descobertas (QL-06, docs/features/ql-06-conquistas.feature). */
+/** A "Sala de troféus": a coleção das conquistas descobertas (QL-06 e QL-13, docs/features/ql-06-conquistas.feature). */
 export default function PaginaDaColecao() {
   return (
     <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-4">
@@ -42,7 +42,7 @@ async function ColecaoDeQuemEntrou() {
   if (descobertas.length === 0) redirect("/perfil");
   return (
     <div className="chegou flex flex-col gap-4">
-      <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-1px] md:text-titulo">Conquistas</h1>
+      <h1 className="m-0 text-titulo-celular leading-[1.1] font-bold tracking-[-1px] md:text-titulo">Sala de troféus</h1>
       <Colecao conquistas={colecaoNaTela(descobertas, { agora: new Date(), fuso })} />
     </div>
   );
