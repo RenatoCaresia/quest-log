@@ -1,6 +1,6 @@
 /* As conquistas no Perfil (QL-13): a prateleira das fixadas, a janela de escolher e o resumo. O visual é o da
-   proposta aprovada em 21/12/2026. No celular, uma coluna; a partir de 1024 px, a prateleira de um lado e o
-   resumo do outro. */
+   proposta aprovada em 21/12/2026. Uma coluna só: no computador, a
+   atividade recente fica ao lado. */
 
 .cabecalho {
   display: flex;
@@ -225,12 +225,5 @@
 
   .opcoes label:hover:not(:has(:disabled)) {
     background: #ffffff0d;
-  }
-}
-
-@media (width >= 64rem) {
-  .partes {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--espaco-16);
   }
 }

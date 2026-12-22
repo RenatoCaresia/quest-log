@@ -7,6 +7,7 @@ import { consultaDaSecao, filtrosDoEndereco } from "@/lib/backlog/filtros-no-end
 import { gravacoesDoBacklog } from "@/lib/backlog/gravacoes";
 import { voltaDaFicha } from "@/lib/backlog/volta-da-ficha";
 import { ANCORA_DO_CARD } from "@/lib/inicio/tela";
+import { enderecoDoHistorico, recorteDoEndereco } from "@/lib/perfil/historico-no-endereco";
 
 /** O que o link mostra enquanto espera uma gravação da ficha voltar do servidor. */
 export const SALVANDO_ANTES_DE_VOLTAR = "Salvando antes de voltar…";
@@ -17,7 +18,7 @@ export const SALVANDO_ANTES_DE_VOLTAR = "Salvando antes de voltar…";
  * Só passam os filtros que existem.
  * Quem veio do card do Início (`?de=inicio`, QL-08) volta para o Início, com o card na âncora,
  * para o foco voltar a ele (o Início em lista, 14/12/2026). Quem veio dos favoritos (`?de=perfil`, QL-13)
- * volta para o Perfil.
+ * volta para o Perfil. Quem veio do histórico (`?de=historico`) volta ao mesmo filtro e ao mesmo ponto.
  */
 export function VoltarAoBacklog() {
   const parametros = useSearchParams();
@@ -27,6 +28,9 @@ export function VoltarAoBacklog() {
   // A Busca guarda o termo, o filtro, a posição e o foco (BuscaDoApp): a volta não sobe a página.
   if (parametros.get("de") === "busca") return <LinkDeVolta href="/busca" destino="Busca" scroll={false} />;
   if (parametros.get("de") === "perfil") return <LinkDeVolta href="/perfil" destino="Perfil" />;
+  if (parametros.get("de") === "historico") {
+    return <LinkDeVolta href={enderecoDoHistorico(recorteDoEndereco(parametros))} destino="Histórico" scroll={!voltaDaFicha.temSaida()} aoVoltar={voltaDaFicha.voltar} />;
+  }
   return <LinkDoBacklog consulta={consultaDaSecao(filtrosDoEndereco(parametros))} />;
 }
 

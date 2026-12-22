@@ -1,0 +1,12 @@
+/* O histórico completo (QL-13): uma coluna que se lê de uma vez, também no computador. */
+.historico {
+  display: flex;
+  max-width: 640px;
+  flex-direction: column;
+  gap: var(--espaco-6);
+}
+
+.vazio {
+  margin: 0;
+  color: var(--color-texto-2);
+}

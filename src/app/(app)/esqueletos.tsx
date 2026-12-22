@@ -2,8 +2,11 @@ import { Bloco, Esqueleto } from "@/components/Esqueleto";
 import atualmente from "./perfil/Atualmente.module.css";
 import cartao from "./perfil/Cartao.module.css";
 import conta from "./perfil/conta/Conta.module.css";
+import dias from "./perfil/DiasDoHistorico.module.css";
 import favoritos from "./perfil/Favoritos.module.css";
+import historico from "./perfil/historico/Historico.module.css";
 import metasEQuests from "./perfil/MetasEQuests.module.css";
+import perfil from "./perfil/Perfil.module.css";
 import trajetoria from "./perfil/Trajetoria.module.css";
 
 // A forma de cada tela enquanto ela carrega, com as mesmas classes da tela pronta: assim nada pula
@@ -208,7 +211,46 @@ export function EsqueletoDasMetasEQuests() {
   );
 }
 
-/** O resto do Perfil: o caminho para a conta. As conquistas só aparecem para quem já descobriu alguma. */
+/** Linhas do histórico: a figura e os dois textos, na mesma altura das prontas. */
+function LinhasDoHistorico({ quantas }: { quantas: number }) {
+  return vezes(quantas).map((linha) => (
+    <div key={linha} className={dias.linha}>
+      <Bloco largura={36} altura={48} />
+      <div className={dias.textos}>
+        <Bloco largura="60%" altura={16} />
+        <Bloco largura="40%" altura={12} />
+      </div>
+    </div>
+  ));
+}
+
+/** A "Atividade recente". As conquistas, ao lado, só aparecem para quem já descobriu alguma: aqui não há sinal delas. */
+export function EsqueletoDaAtividade() {
+  return (
+    <Esqueleto className="flex flex-col gap-4">
+      <div className={perfil.cabecalho}>
+        <Bloco largura={160} altura={14} />
+      </div>
+      <div>
+        <LinhasDoHistorico quantas={3} />
+      </div>
+    </Esqueleto>
+  );
+}
+
+/** O histórico completo: os filtros e as primeiras linhas. */
+export function EsqueletoDoHistorico() {
+  return (
+    <Esqueleto className={historico.historico}>
+      <Bloco largura="80%" altura={44} />
+      <div>
+        <LinhasDoHistorico quantas={8} />
+      </div>
+    </Esqueleto>
+  );
+}
+
+/** O fim do Perfil: o caminho para a conta. */
 export function EsqueletoDoPerfil() {
   return (
     <Esqueleto className="flex flex-col gap-4">

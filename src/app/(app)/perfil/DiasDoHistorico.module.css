@@ -1,0 +1,112 @@
+/* As linhas do histórico (QL-13), no Perfil e na tela própria. O visual é o da proposta aprovada em 21/12/2026. */
+
+.dias {
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+.nomeDoDia {
+  margin: 0;
+  color: var(--color-texto-2);
+  font-size: var(--text-detalhe);
+  font-weight: 700;
+}
+
+.linhas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.linha {
+  display: grid;
+  min-height: 60px;
+  align-items: center;
+  padding: var(--espaco-1) 0;
+  border-radius: 8px;
+  color: var(--color-creme);
+  gap: var(--espaco-3);
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  text-decoration: none;
+}
+
+.linhas a:focus-visible,
+.linhas li:focus-visible {
+  border-radius: 8px;
+  outline: 2px solid var(--color-jogo);
+  outline-offset: 2px;
+}
+
+.figura {
+  display: grid;
+  place-items: center;
+}
+
+.figura > span:not(.nivel, .meta) {
+  width: 36px;
+  border-radius: 3px;
+}
+
+.textos {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.textos strong {
+  font-size: var(--text-item);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.textos span {
+  color: var(--color-texto-2);
+  font-size: var(--text-detalhe);
+}
+
+.nota {
+  font-size: var(--text-detalhe);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.estrela {
+  margin-right: var(--espaco-1);
+  color: var(--color-estrela);
+}
+
+/* As três faixas de baixo são as cores das mídias, como na borda das fitas. */
+.nivel {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 6px;
+  border: 2px solid var(--color-creme);
+  border-radius: 8px;
+  background: var(--color-superficie-2);
+  box-shadow:
+    0 2px 0 var(--color-filme),
+    0 4px 0 var(--color-serie),
+    0 6px 0 var(--color-jogo);
+  font-size: var(--text-detalhe);
+  font-weight: 700;
+  place-items: center;
+}
+
+.meta {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--cor-da-midia) 18%, var(--color-superficie-2));
+  color: var(--cor-da-midia);
+  place-items: center;
+}
+
+@media (hover: hover) {
+  .linhas a:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
