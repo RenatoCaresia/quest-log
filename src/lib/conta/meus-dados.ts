@@ -49,7 +49,7 @@ export function nomeDoArquivo({ agora, fuso }: Relogio): string {
 const ID_DE_OBRA = /^(tmdb|igdb|ol|gb)-/;
 
 /** O conteúdo do arquivo. */
-export function montarMeusDados(dono: Dono, banco: DadosDoBanco, { agora }: Relogio, _imagens: ImagensEmTexto = new Map()): Linha {
+export function montarMeusDados(dono: Dono, banco: DadosDoBanco, { agora }: Relogio, imagens: ImagensEmTexto = new Map()): Linha {
   const tituloDe = new Map(banco.titulos.map((item) => [item.id_na_fonte, item.titulo]));
   /** Um evento com o nome da obra, se ela ainda está no backlog; sem obra, sem o id interno. */
   const comOTitulo = ({ id_na_fonte: id, ...evento }: Linha): Linha =>
@@ -73,7 +73,13 @@ export function montarMeusDados(dono: Dono, banco: DadosDoBanco, { agora }: Relo
   return {
     app: "Quest Log",
     gerado_em: agora.toISOString(),
-    conta: semVazios({ email: dono.email, criada_em: dono.criadaEm, ...banco.conta }),
+    conta: semVazios({
+      email: dono.email,
+      criada_em: dono.criadaEm,
+      ...banco.conta,
+      imagem_do_avatar: comAImagem(banco.conta.imagem_do_avatar, imagens),
+      imagem_do_fundo: comAImagem(banco.conta.imagem_do_fundo, imagens),
+    }),
     xp_total: xpTotal,
     nivel: calcularNivel(xpTotal),
     // Uma parte vazia sai do arquivo: quem não descobriu nenhuma conquista não fica sabendo delas por aqui.
@@ -87,4 +93,14 @@ export function montarMeusDados(dono: Dono, banco: DadosDoBanco, { agora }: Relo
 
 function semVazios(linha: Linha): Linha {
   return Object.fromEntries(Object.entries(linha).filter(([, valor]) => valor !== null && valor !== undefined));
+}
+
+/**
+ * Uma imagem própria no arquivo: o enquadramento e a própria imagem, em texto. Sem o caminho no balde, que
+ * começa pelo id interno da conta. null na imagem se ela não abriu.
+ */
+function comAImagem(imagem: DadosDoBanco["conta"]["imagem_do_avatar"], imagens: ImagensEmTexto): Linha | null {
+  if (!imagem) return null;
+  const { caminho, ...enquadramento } = imagem;
+  return { ...enquadramento, imagem: imagens.get(caminho) ?? null };
 }
