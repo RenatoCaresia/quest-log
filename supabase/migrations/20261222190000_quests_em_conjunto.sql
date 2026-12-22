@@ -141,11 +141,20 @@ declare
   primeira timestamptz;
   g social.grupos;
 begin
+  -- Sem uma quest elegível não guardamos nenhuma referência adicional à obra.
+  if not exists(select from social.equipe m join social.grupos s on s.id=m.grupo
+      where m.dono=u and m.aceito and s.inicio is not null and not s.encerrado
+        and (new.xp<0 or (s.fim is null and s.prazo>statement_timestamp()))) then return new; end if;
   if new.xp>0 then
     if not exists(select from social.pessoas p where p.dono=u and (p.preferencias->>'amigos')::boolean
       and (p.preferencias->>'obras')::boolean) then return new; end if;
     select midia into categoria from public.itens_do_backlog where usuario_id=u and id_na_fonte=item;
-    if categoria is null then return new; end if;
+    if categoria is null or not exists(
+      select from social.equipe m join social.grupos s on s.id=m.grupo
+      where m.dono=u and m.aceito and s.inicio is not null and not s.encerrado and s.fim is null
+        and s.prazo>statement_timestamp() and (s.midia='todas' or s.midia=categoria)
+        and (s.obra is null or s.obra->>'id'=item)
+    ) then return new; end if;
     if not exists(select from public.eventos_de_xp e where e.usuario_id=u and e.id_na_fonte=item
        and e.motivo='conclusao' and e.xp>0 and e.id<>new.id) then
       insert into social.primeiras_publicas values(u,item,clock_timestamp()) on conflict do nothing;
@@ -155,7 +164,7 @@ begin
   end if;
   for g in select s.* from social.grupos s join social.equipe m on m.grupo=s.id
       where m.dono=u and m.aceito and s.inicio is not null and not s.encerrado
-        and (new.xp<0 or (s.fim is null and s.inicio<=primeira and primeira<s.prazo
+        and (new.xp<0 or (s.fim is null and s.inicio<=primeira and primeira<s.prazo and statement_timestamp()<s.prazo
           and (s.midia='todas' or s.midia=categoria) and (s.obra is null or s.obra->>'id'=item)))
       order by s.id for update of s
   loop
