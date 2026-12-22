@@ -1,7 +1,7 @@
 // Minha trajetória no Perfil (QL-13, fatia 5): docs/features/ql-13-perfil.feature. Cada obra concluída
 // conta uma vez, no dia que a pessoa disse. O XP, as quests e as metas continuam no dia do registro.
 import { diaDoStatus } from "@/domain/backlog/data-do-status";
-import type { StatusDoItem } from "@/domain/backlog/status";
+import { STATUS, type StatusDoItem } from "@/domain/backlog/status";
 import type { Midia } from "@/lib/busca/resultado";
 import { mediaDasNotas, progressoDesdeSempre, type ProgressoLido } from "./numeros";
 
@@ -72,28 +72,31 @@ export const ANOS_NA_ESTANTE = 3;
 
 /** Os primeiros da lista, até o limite, e quantos ficam atrás do botão. Com `tudo`, a lista inteira. */
 export function osPrimeiros<T>(lista: readonly T[], limite: number, tudo: boolean): { visiveis: T[]; resto: number } {
-  void limite;
-  void tudo;
-  return { visiveis: [...lista], resto: 0 };
+  const visiveis = lista.slice(0, tudo ? undefined : limite);
+  return { visiveis, resto: lista.length - visiveis.length };
 }
 
 /** Quantas obras têm cada nota, de meia estrela a cinco (de 1 a 10), e quantas estão sem nota. */
 export function contarNotas(obras: readonly { nota: number | null }[]): { porNota: { nota: number; quantas: number }[]; semNota: number } {
-  void obras;
-  return { porNota: [], semNota: 0 };
+  const quantas = (nota: number | null) => obras.filter((obra) => obra.nota === nota).length;
+  const notas = Array.from({ length: 10 }, (_, posicao) => posicao + 1);
+  return { porNota: notas.map((nota) => ({ nota, quantas: quantas(nota) })), semNota: quantas(null) };
 }
 
 /** Quantos títulos de cada mídia estão em cada status, agora. */
 export type StatusPorMidia = Record<Midia, Record<StatusDoItem, number>>;
 
+const totaisPorStatus = (total: (status: StatusDoItem) => number) =>
+  Object.fromEntries(STATUS.map((status) => [status, total(status)])) as Record<StatusDoItem, number>;
+
 /** O backlog de agora, por mídia e por status, de qualquer ano. */
 export function statusPorMidia(itens: readonly { midia: Midia; status: StatusDoItem }[]): StatusPorMidia {
-  void itens;
-  const nenhum = { quero: 0, em_andamento: 0, pausado: 0, abandonado: 0, concluido: 0 };
-  return { filme: nenhum, serie: nenhum, jogo: nenhum, livro: nenhum };
+  const da = (midia: Midia) => totaisPorStatus((status) => itens.filter((item) => item.midia === midia && item.status === status).length);
+  return { filme: da("filme"), serie: da("serie"), jogo: da("jogo"), livro: da("livro") };
 }
 
 /** Os totais por status de uma mídia; sem mídia, a soma de todas. */
 export function statusDaMidia(porMidia: StatusPorMidia, midia: Midia | null): Record<StatusDoItem, number> {
-  return porMidia[midia ?? "filme"];
+  if (midia !== null) return porMidia[midia];
+  return totaisPorStatus((status) => Object.values(porMidia).reduce((soma, totais) => soma + totais[status], 0));
 }
