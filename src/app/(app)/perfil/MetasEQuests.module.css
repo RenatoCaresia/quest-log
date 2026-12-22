@@ -1,0 +1,160 @@
+/* "Metas e quests" no Perfil (QL-13), só para ver. O visual é o da proposta aprovada em 21/12/2026. No celular,
+   uma coluna; a partir de 768 px, as metas de um lado e as quests do outro. */
+
+.cabecalho {
+  display: flex;
+  min-height: 44px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--espaco-4);
+}
+
+.gerenciar {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--color-texto-2);
+  font-size: var(--text-detalhe);
+  font-weight: 700;
+  gap: var(--espaco-1);
+  text-decoration: none;
+}
+
+.convite {
+  display: flex;
+  max-width: 60ch;
+  flex-direction: column;
+  align-items: flex-start;
+  color: var(--color-texto-2);
+  gap: var(--espaco-4);
+  line-height: 1.6;
+}
+
+.partes,
+.lado {
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-8);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--text-corpo);
+  font-weight: 700;
+}
+
+.andamentos,
+.completadas {
+  display: grid;
+  margin: var(--espaco-4) 0 0;
+  padding: 0;
+  gap: var(--espaco-6);
+  list-style: none;
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  font-size: var(--text-item);
+  gap: var(--espaco-2);
+}
+
+.topo svg {
+  flex: none;
+  color: var(--cor-da-midia);
+}
+
+.topo strong {
+  min-width: 0;
+  flex: 1;
+}
+
+.placar {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.barra {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  margin: var(--espaco-2) 0;
+  border-radius: 999px;
+  background: var(--color-borda-forte);
+}
+
+.barra > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--cor-da-midia);
+}
+
+.pe {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  color: var(--color-texto-2);
+  font-size: var(--text-detalhe);
+  gap: 0 var(--espaco-3);
+}
+
+/* Numa linha só dela: no celular, ela quebrava no meio. */
+.paginas {
+  flex-basis: 100%;
+}
+
+.recompensa {
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-creme);
+  font-weight: 700;
+  gap: var(--espaco-1);
+}
+
+[data-completada] .recompensa {
+  color: var(--color-livro);
+}
+
+.completadas {
+  gap: var(--espaco-3);
+}
+
+.completadas li {
+  display: grid;
+  align-items: baseline;
+  font-size: var(--text-item);
+  gap: var(--espaco-2);
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+}
+
+.completadas svg {
+  align-self: start;
+  margin-top: 3px;
+  color: var(--color-livro);
+}
+
+.completadas small {
+  display: block;
+  color: var(--color-texto-2);
+  font-size: var(--text-detalhe);
+}
+
+.completadas strong {
+  font-size: var(--text-detalhe);
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .gerenciar:hover {
+    color: var(--color-creme);
+  }
+}
+
+@media (width >= 48rem) {
+  .partes {
+    gap: var(--espaco-8) var(--espaco-16);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

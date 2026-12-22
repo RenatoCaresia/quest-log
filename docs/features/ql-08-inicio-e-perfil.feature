@@ -261,48 +261,8 @@ Funcionalidade: Início e Perfil
       Quando abro o Perfil
       Então vejo, no cartão, o nível 12, "Veterano", "71.500 XP no total" e "Faltam 6.500 XP para o nível 13", com a barra
 
-  Regra: o Perfil mostra os números de cada mídia, desde sempre e no ano
-
-    Cenário: Os números de cada mídia
-      Dado que estamos em 2026
-      E que tenho no backlog:
-        | midia | no backlog | concluídos | concluídos em 2026 | notas que dei     |
-        | filme | 20         | 15         | 6                  | 4, 4,5 e 3        |
-        | série | 8          | 3          | 1                  | nenhuma           |
-        | jogo  | 6          | 2          | 2                  | 5                 |
-        | livro | 8          | 4          | 3                  | 3,5 e 4           |
-      Quando abro o Perfil
-      Então vejo, em cada mídia, o total no backlog, os concluídos e os concluídos em 2026
-      E vejo a média das notas de filme em "nota 3,8", de jogo em "nota 5,0" e de livro em "nota 3,8"
-      E vejo "sem nota" em série
-
-    # A média é das notas que eu dei, com uma casa, como as outras notas do app (4,5 + 4 + 3 = 11,5,
-    # e 11,5 / 3 = 3,83, que fica 3,8; 3,5 + 4 = 7,5, e 7,5 / 2 = 3,75, que sobe para 3,8). O que conta para o ano é o ano da primeira conclusão:
-    # concluir de novo em 2026 um filme concluído em 2025 não o conta em 2026.
-
-    Cenário: Os números de cada status
-      Dado que tenho 8 títulos em Quero, 7 em andamento, 1 pausado, 2 abandonados e 24 concluídos
-      Quando abro o Perfil
-      Então vejo 8 em "Quero", 7 em "Em andamento", 1 em "Pausado", 2 em "Abandonado" e 24 em "Concluído"
-
-    # Desde sempre é a soma dos anos, desde o ano em que a conta foi criada (decidido em 14/12/2026).
-    Cenário: As páginas lidas e os episódios vistos
-      Dado que estamos em 2026
-      E que li 2.400 páginas desde que comecei a usar o app, 1.830 delas em 2026
-      E que vi 120 episódios, 64 deles em 2026
-      Quando abro o Perfil
-      Então vejo "2.400 páginas lidas", com "1.830 em 2026", e "120 episódios vistos", com "64 em 2026"
-
-    Cenário: O Perfil de uma conta vazia
-      Dado que não tenho nenhum título no backlog
-      Quando abro o Perfil
-      Então vejo 0 em cada mídia e em cada status, "sem nota" em cada mídia e 0 páginas e episódios
-      E nada fala em conquistas, que só aparecem depois da primeira descoberta (ql-06-conquistas.feature)
-
-    Cenário: O leitor de tela ouve o mesmo que se vê
-      Dado que tenho 20 filmes no backlog, 15 concluídos, 6 em 2026 e a média das notas 3,8
-      Quando o leitor de tela passa pelos filmes no Perfil
-      Então ele ouve "Filmes: 20 no backlog, 15 concluídos, 6 em 2026, nota 3,8"
+  # Em 22/12/2026, "Seus números" deu lugar a "Minha trajetória", com os números de cada mídia, as notas, o
+  # backlog por status, as páginas e os episódios: docs/features/ql-13-perfil.feature, fatia 5.
 
   Regra: o Perfil mostra as conquistas descobertas e, no celular, o Sair
 
@@ -311,5 +271,5 @@ Funcionalidade: Início e Perfil
     Cenário: A ordem do Perfil
       Dado que já descobri uma conquista
       Quando abro o Perfil
-      Então vejo, de cima para baixo, o cartão, com o nível, as conquistas, os números de cada mídia, os de cada status e as páginas e os episódios
+      Então vejo, de cima para baixo, o cartão, com o nível, os favoritos, Atualmente, Minha trajetória, Metas e quests, as conquistas e Minha conta
       E, no celular, o "Sair" fica no fim

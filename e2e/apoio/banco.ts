@@ -168,22 +168,51 @@ export function encherOBacklog(email: string, quantos: number) {
   `);
 }
 
-/** Uma obra posta direto no backlog, para os testes que só precisam dela pronta. */
-export type ObraDeTeste = { titulo: string; midia: "filme" | "serie" | "jogo" | "livro"; status: string; coracao?: boolean };
+/**
+ * Uma obra posta direto no backlog, para os testes que só precisam dela pronta. O id é sorteado, a não
+ * ser que o teste precise de uma obra das fontes de mentira; o progresso só tem os números da fonte.
+ */
+export type ObraDeTeste = {
+  titulo: string;
+  midia: "filme" | "serie" | "jogo" | "livro";
+  status: string;
+  coracao?: boolean;
+  id?: string;
+  paginas?: number;
+  episodios?: number[];
+  /** De 1 a 10, só no concluído. */
+  nota?: number;
+  /** O dia que a pessoa disse em "Mudar data" ("2024-03-03"). */
+  dia?: string;
+  capa?: string;
+};
 
 /** Põe obras no backlog de uma conta, com o status e o coração, sem passar pela busca. A primeira é a mais recente. */
 export function porNoBacklog(email: string, obras: ObraDeTeste[]) {
   const conta = contaDe(email);
   const idNaFonte = { filme: "tmdb-filme-", serie: "tmdb-serie-", jogo: "igdb-", livro: "ol-OL" } as const;
+  const texto = (valor?: string) => (valor ? `'${valor.replaceAll("'", "''")}'` : "null");
   const linhas = obras.map((obra, posicao) => {
     const numero = 800000000 + Math.floor(Math.random() * 99000000) + posicao;
-    const id = `${idNaFonte[obra.midia]}${numero}${obra.midia === "livro" ? "W" : ""}`;
+    const id = obra.id ?? `${idNaFonte[obra.midia]}${numero}${obra.midia === "livro" ? "W" : ""}`;
     const titulo = obra.titulo.replaceAll("'", "''");
-    return `(${conta}, '${id}', '${obra.midia}', '${titulo}', '${obra.status}', ${obra.coracao ? "true" : "false"}, now() - ${posicao} * interval '1 minute')`;
+    return `(${conta}, '${id}', '${obra.midia}', '${titulo}', '${obra.status}', ${obra.coracao ? "true" : "false"}, now() - ${posicao} * interval '1 minute', ${obra.paginas ?? "null"}, ${obra.episodios ? `array[${obra.episodios.join(", ")}]` : "null"}, ${obra.nota ?? "null"}, ${texto(obra.dia)}, ${texto(obra.capa)})`;
   });
   noBancoLocal(`
-    insert into public.itens_do_backlog (usuario_id, id_na_fonte, midia, titulo, status, favorito, adicionado_em)
+    insert into public.itens_do_backlog (usuario_id, id_na_fonte, midia, titulo, status, favorito, adicionado_em, total_de_paginas, episodios_por_temporada, nota, data_do_status, capa)
     values ${linhas.join(",\n")};
+  `);
+}
+
+/** Uma quest de filmes criada há 5 dias, com o prazo de 7, e a meta de filmes do ano, sem passar pela tela de Quests. */
+export function criarQuestEMeta(email: string, { daQuest, daMeta }: { daQuest: number; daMeta: number }) {
+  const conta = contaDe(email);
+  noBancoLocal(`
+    insert into public.side_quests (usuario_id, midia, quantidade, dias, criada_em, termina_em)
+    values (${conta}, 'filme', ${daQuest}, 7, now() - interval '5 days', now() + interval '2 days');
+    insert into public.metas_anuais (usuario_id, midia, ano, quantidade, comeca_em, termina_em)
+    select ${conta}, 'filme', extract(year from ano), ${daMeta}, ano at time zone 'America/Sao_Paulo', (ano + interval '1 year') at time zone 'America/Sao_Paulo'
+      from (select date_trunc('year', now() at time zone 'America/Sao_Paulo') as ano) hoje;
   `);
 }
 

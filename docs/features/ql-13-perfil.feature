@@ -2,8 +2,9 @@
 # Aprovado pelo Renato em 21/12/2026. A referência do visual é a proposta navegável, aprovada no mesmo dia.
 # As decisões estão em docs/backlog/QL-13.md.
 #
-# Este arquivo tem só a parte 1, o cartão e os favoritos. Os cenários das outras partes entram antes de
-# cada uma. O nível, o título e o XP seguem docs/regras-do-jogo.md.
+# Este arquivo tem a parte 1, o cartão e os favoritos, e a parte 2, Atualmente e Minha trajetória, de
+# 22/12/2026, aprovada no mesmo dia, e a parte 3, metas e quests, conquistas e histórico, escrita em
+# 22/12/2026 e aprovada no mesmo dia. Os cenários das outras partes entram antes de cada uma. O nível, o título e o XP seguem docs/regras-do-jogo.md.
 
 Funcionalidade: O perfil completo
   Como quem guarda filmes, séries, livros e jogos
@@ -332,3 +333,604 @@ Funcionalidade: O perfil completo
       Quando baixo os meus dados
       Então as duas imagens vêm junto
       E, quando excluo a conta, elas somem com o resto
+
+  # ---------- Parte 2 · Fatia 4: Atualmente ----------
+  # Decidido pelo Renato em 22/12/2026: até quatro obras, como no Início; cada obra conta uma vez na
+  # trajetória, no dia que a pessoa disse. As regras do progresso são as de ql-10-progresso.feature.
+
+  Regra: Atualmente mostra até quatro obras em andamento, da que avançou por último
+
+    Cenário: O que está em andamento
+      Dado que tenho, em andamento:
+        | obra           | mídia | onde parei                                                |
+        | Duna           | livro | página 120 de 605                                         |
+        | Ruptura        | série | T2 E5, com 2 temporadas, de 10 e 8 episódios              |
+        | Hollow Knight  | jogo  | jogando desde 3 de dezembro, neste ano                    |
+      Quando abro o Perfil
+      Então vejo, logo abaixo dos favoritos, "Atualmente", com a capa, a mídia e o título de cada uma
+      E vejo "Página 120 de 605", com a barra em 19%, e o campo da página
+      E vejo "Próximo · T2 E6", com a barra em 83%, e o botão "Marcar T2 E6"
+      E vejo "Jogando desde 3 de dezembro" e "Abrir a ficha"
+
+    Esquema do Cenário: Quantas aparecem
+      Dado que tenho <quantas> obras em andamento
+      Quando abro o Perfil
+      Então vejo <aparecem> em "Atualmente", na mesma ordem do Início
+
+      Exemplos:
+        | quantas | aparecem |
+        | 1       | 1        |
+        | 4       | 4        |
+        | 5       | 4        |
+
+    Cenário: Ver o resto
+      Dado que tenho 5 obras em andamento
+      Quando toco em "Ver no Backlog"
+      Então abro o Backlog em "Em andamento", com as 5
+
+    Cenário: Abrir a ficha e voltar
+      Quando toco na capa de "Duna" em "Atualmente"
+      Então abro a ficha dela
+      E o "← Perfil" da ficha volta para o Perfil
+
+    Cenário: Nada em andamento
+      Dado que não tenho nenhuma obra em andamento
+      Quando abro o Perfil
+      Então vejo "Nada em andamento por enquanto. Comece uma obra, e o próximo passo dela fica aqui."
+      E o botão "Buscar uma obra" abre a Busca, e o "Ver no Backlog" não aparece
+
+  Regra: o próximo passo se registra ali mesmo
+
+    Cenário: Marcar o próximo episódio
+      Dado que parei em T2 E5 de "Ruptura", que tem 2 temporadas, de 10 e 8 episódios
+      Quando toco em "Marcar T2 E6" no Perfil
+      Então vejo na hora "Próximo · T2 E7", com a barra em 88%, e "Salvando…"
+      E, com a gravação confirmada, vejo "Salvo" e "Desfazer"
+      E a ficha, o Backlog e o Início mostram o mesmo progresso
+
+    Cenário: Salvar a página
+      Dado que parei na página 120 de 605 de "Duna"
+      Quando toco em "+10" e em "Salvar"
+      Então vejo "Página 130 de 605", com a barra em 21%, e "Salvo", com "Desfazer"
+
+    Cenário: Mexer no campo ainda não grava
+      Dado que parei na página 120 de 605 de "Duna"
+      Quando toco em "+10" e saio do Perfil sem salvar
+      Então continuo na página 120
+
+    Cenário: Um livro sem o total de páginas
+      Dado que parei na página 40 de um livro sem o total
+      Quando salvo a página 55
+      Então vejo "Página 55", sem a barra
+
+    Cenário: Uma série sem os episódios na fonte
+      Dado que parei em T1 E3 de uma série sem os episódios no TMDB
+      Quando abro o Perfil
+      Então vejo "Último visto · T1 E3" e "Abrir a ficha", porque o próximo não é conhecido
+
+    Cenário: Desfazer
+      Dado que marquei T2 E6 de "Ruptura" no Perfil
+      Quando toco em "Desfazer"
+      Então volto para "Próximo · T2 E6"
+      E os episódios vistos no ano voltam ao que eram
+
+    Cenário: A gravação falhou
+      Dado que parei em T2 E5 de "Ruptura"
+      Quando toco em "Marcar T2 E6" e o servidor não responde
+      Então a obra volta para "Próximo · T2 E6", com o aviso de que não salvou
+      E posso tentar de novo
+
+    Cenário: A ordem não muda enquanto mexo
+      Dado que "Duna" é a terceira de "Atualmente"
+      Quando salvo a página dela
+      Então ela continua no mesmo lugar
+      E, na próxima vez que abro o Perfil, ela é a primeira
+
+    Cenário: O progresso não dá XP
+      Quando marco um episódio e salvo uma página no Perfil
+      Então o XP do cartão não muda
+
+    # Como na Busca (QL-03): a descoberta abre por cima da tela em que a pessoa está.
+    Cenário: Um episódio que traz uma descoberta
+      Dado que o próximo episódio me dá uma conquista
+      Quando marco esse episódio no Perfil
+      Então a cena da conquista abre por cima do Perfil, igual à da ficha
+      E, quando ela fecha, o XP do cartão já conta o prêmio
+
+  Regra: terminar uma obra continua na ficha
+
+    Esquema do Cenário: Perto do fim
+      Dado que tenho <obra>, em andamento
+      Quando abro o Perfil
+      Então vejo <resultado>
+
+      Exemplos:
+        | obra                                                     | resultado                                  |
+        | uma série em T2 E6, com 8 episódios na última temporada  | "Marcar T2 E7"                             |
+        | uma série em T2 E7, com 8 episódios na última temporada  | "Terminar na ficha", sem marcar o T2 E8    |
+        | uma série em T2 E8, o último episódio                    | "Terminar na ficha"                        |
+        | um filme, "Assistindo"                                   | "Abrir a ficha"                            |
+
+    Esquema do Cenário: Valores-limite da página no Perfil
+      Dado que parei na página 590 de 605 de "Duna"
+      Quando informo a página <pagina>
+      Então <resultado>
+
+      Exemplos:
+        | pagina | resultado                                               |
+        | 0      | não consigo salvar                                      |
+        | 1      | posso salvar                                            |
+        | 604    | posso salvar                                            |
+        | 605    | o "Salvar" dá lugar a "Terminar na ficha"               |
+        | 606    | não consigo salvar                                      |
+
+  # ---------- Parte 2 · Fatia 5: Minha trajetória ----------
+  # Substitui "Seus números" (ql-08-inicio-e-perfil.feature). O dia é o que a ficha mostra: o que a
+  # pessoa disse em "Mudar data" ou, sem ele, o do registro. O XP, as quests e as metas continuam no
+  # dia do registro (docs/regras-do-jogo.md).
+
+  Regra: cada obra concluída aparece uma vez, no dia que eu disse
+
+    Esquema do Cenário: Em que mês a obra aparece
+      Dado que concluí um filme no app em 22 de dezembro de 2026 e, em "Mudar data", <data>
+      Quando abro "Minha trajetória"
+      Então ele aparece em <mes>
+
+      Exemplos:
+        | data                              | mes               |
+        | não mudei nada                    | dezembro de 2026  |
+        | escolhi 3 de março de 2024        | março de 2024     |
+        | escolhi 31 de dezembro de 2025    | dezembro de 2025  |
+        | escolhi 1º de janeiro de 2026     | janeiro de 2026   |
+
+    Cenário: O dia é o do meu fuso
+      Dado que estou em São Paulo e concluí um filme às 23h de 31 de dezembro de 2026
+      Quando abro "Minha trajetória"
+      Então ele aparece em dezembro de 2026
+
+    Cenário: A trajetória e a meta podem contar diferente
+      Dado que registrei hoje, em 2026, um livro que terminei em 2024
+      Quando abro o Perfil
+      Então a trajetória mostra o livro em 2024
+      E a meta de livros de 2026 conta esse livro, como hoje
+
+    Cenário: Ver de novo não cria outra fita
+      Dado que concluí um filme em 2024 e toquei em "Assisti de novo" em 2026
+      Quando abro "Minha trajetória"
+      Então ele conta uma vez, em 2024
+
+    Esquema do Cenário: O que entra
+      Dado que tenho uma obra em "<status>"
+      Quando abro "Minha trajetória"
+      Então ela <resultado>
+
+      Exemplos:
+        | status       | resultado     |
+        | Concluído    | aparece       |
+        | Quero        | não aparece   |
+        | Em andamento | não aparece   |
+        | Pausado      | não aparece   |
+        | Abandonado   | não aparece   |
+
+    Cenário: Desmarcar a conclusão
+      Dado que um filme aparece em dezembro de 2026
+      Quando desmarco a conclusão dele
+      Então ele sai da trajetória
+
+  Regra: o resumo é por mídia, desde sempre ou num ano
+
+    Cenário: Desde sempre
+      Dado que estamos em 2026 e que concluí:
+        | mídia | em 2024 | em 2026 | as notas que dei |
+        | filme | 2       | 1       | 4,5, 4 e 3       |
+        | série | 1       | 0       | nenhuma          |
+        | livro | 0       | 2       | 5 e 4            |
+        | jogo  | 1       | 0       | 3,5              |
+      E que tenho 120 episódios vistos e 2.400 páginas lidas
+      Quando abro o Perfil
+      Então vejo, em "Minha trajetória", "Desde sempre" marcado
+      E vejo 7 obras concluídas, com nota média 4,0
+      E vejo 3 filmes, com "1 em 2026" e nota média 3,8
+      E vejo 1 série, com "120 episódios" e "sem nota"
+      E vejo 2 livros, com "2.400 páginas" e nota média 4,5
+      E vejo 1 jogo, com "0 em 2026" e nota média 3,5
+
+    Cenário: Um ano
+      Dado que concluí 2 filmes e 1 série em 2024
+      Quando escolho 2024
+      Então os totais, as notas e as fitas são só das obras daquele ano
+
+    Cenário: Os anos que aparecem
+      Dado que tenho conclusões em 2026, 2024 e 1998
+      Quando abro "Minha trajetória"
+      Então posso escolher "Desde sempre", 2026, 2024 e 1998, sem os anos vazios
+
+    # As páginas e os episódios continuam no ano em que foram registrados (QL-10): o app não sabe
+    # quando foi lida cada página de um livro que já entrou terminado.
+    Cenário: Um ano sem páginas registradas
+      Dado que terminei um livro em 1998 e só o registrei agora, já concluído
+      Quando escolho 1998
+      Então vejo 1 livro, com "sem páginas registradas"
+
+    Cenário: Escolher uma mídia
+      Dado que estou em 2026
+      Quando toco em "Filmes"
+      Então as outras fitas se apagam, e o total, a nota média e o mês escolhido são só dos filmes
+      E tocar em "Filmes" de novo, ou em "Tudo", volta a mostrar todas as mídias
+
+  Regra: cada obra é uma fita no mês em que terminou
+
+    Cenário: As fitas do mês
+      Dado que concluí 2 filmes e 1 livro em março de 2024
+      Quando olho para março de 2024
+      Então vejo uma pilha com 3 fitas, nas cores das mídias, com a legenda ao lado
+      E o leitor de tela ouve "Março de 2024: 2 filmes, 1 livro"
+
+    Cenário: Abrir um mês
+      Dado que concluí 2 filmes e 1 livro em março de 2024
+      Quando toco em março de 2024
+      Então vejo as 3 capas, com o título e a nota de quem tem nota
+      E tocar numa capa abre a ficha, que volta para o Perfil
+
+    Cenário: O mês que já vem aberto
+      Dado que as minhas últimas conclusões são de outubro de 2026, e estamos em dezembro
+      Quando abro "Minha trajetória"
+      Então outubro de 2026 vem aberto
+
+    Esquema do Cenário: Os meses sem nada
+      Dado que estamos em novembro de 2026 e que não concluí nada em <mes>
+      Quando olho para <mes>
+      Então <resultado>
+
+      Exemplos:
+        | mes              | resultado                                         |
+        | maio de 2026     | posso tocar, e vejo "Nenhuma obra neste mês"      |
+        | dezembro de 2026 | não dá para tocar, porque ainda não chegou        |
+
+    Esquema do Cenário: Um mês com muitas obras
+      Dado que concluí <quantas> obras em março de 2024
+      Quando toco em março de 2024
+      Então vejo <capas> capas e <resto>
+
+      Exemplos:
+        | quantas | capas | resto                 |
+        | 12      | 12    | nenhum botão          |
+        | 13      | 12    | o botão "Ver mais 1"  |
+        | 60      | 12    | o botão "Ver mais 48" |
+
+    Esquema do Cenário: Muitos anos em "Desde sempre"
+      Dado que tenho conclusões em <anos> anos
+      Quando abro "Minha trajetória"
+      Então vejo as fitas <resultado>
+
+      Exemplos:
+        | anos | resultado                                                    |
+        | 3    | dos 3 anos                                                   |
+        | 4    | dos 3 anos mais recentes e o botão "Ver todos os anos"       |
+
+  Regra: "Ver mais números" guarda o detalhe
+
+    Cenário: As minhas notas e o backlog de agora
+      Dado que escolhi "Filmes" e 2026
+      Quando toco em "Ver mais números"
+      Então vejo quantos filmes de 2026 têm cada nota, de 0,5 a 5, e quantos estão sem nota
+      E vejo, em "Seu backlog agora", quantos filmes tenho em cada status, de qualquer ano
+      E ainda não vejo gêneros, que entram na parte 5
+
+  Regra: a trajetória começa com um convite
+
+    Cenário: Nenhuma conclusão
+      Dado que ainda não concluí nada
+      Quando abro o Perfil
+      Então vejo "Cada obra que você concluir vira uma fita nesta estante, no mês em que ela terminou."
+      E não vejo totais zerados
+
+    Cenário: O banco não respondeu
+      Quando abro o Perfil e as minhas conclusões não carregam
+      Então vejo o título "Minha trajetória" com um aviso, e o resto do Perfil continua
+
+    Cenário: A ordem do Perfil
+      Dado que já descobri uma conquista
+      Quando abro o Perfil
+      Então vejo, de cima para baixo, o cartão, os favoritos, Atualmente, Minha trajetória, as conquistas e Minha conta
+      E, no celular, o "Sair" fica no fim
+
+  # ---------- Parte 3 · Fatia 6: Metas e quests ----------
+  # A tela de Quests continua sendo o lugar de criar, editar, desistir e apagar. As regras são as de
+  # ql-07-quests-e-metas.feature e docs/regras-do-jogo.md.
+
+  Regra: o Perfil mostra as metas e as quests, só para ver
+
+    Cenário: As metas do ano, as quests ativas e as que já completei
+      Dado que tenho a meta "Assistir 24 filmes" de 2026, com 18 vistos, e a quest "Concluir 3 jogos em 30 dias" ativa
+      E que já completei 5 quests e metas
+      Quando abro o Perfil
+      Então vejo, em "Metas e quests", "Metas de 2026" com 18 / 24, a barra, 75% e a recompensa
+      E vejo, em "Side quests ativas", a quest com o placar, a barra, o prazo e a recompensa
+      E vejo, em "Já completadas", as 3 mais recentes, com o dia e o XP de cada uma
+      E "Gerenciar" abre a tela de Quests
+
+    Esquema do Cenário: Só aparecem as partes que têm alguma coisa
+      Dado que tenho <o que>
+      Quando abro o Perfil
+      Então vejo, em "Metas e quests", <resultado>
+
+      Exemplos:
+        | o que                                      | resultado                               |
+        | só uma meta deste ano                      | só "Metas de 2026"                      |
+        | só uma quest ativa                         | só "Side quests ativas"                 |
+        | só uma quest completada                    | só "Já completadas"                     |
+        | só uma meta do ano passado que não bati    | o convite                               |
+        | só uma quest que falhou ou de que desisti  | o convite                               |
+
+    Cenário: O convite
+      Dado que nunca criei uma meta nem uma quest
+      Quando abro o Perfil
+      Então vejo "Uma meta para o ano ou uma quest de poucos dias: as duas valem XP quando você completa."
+      E "Criar a primeira" abre a tela de Quests
+
+    Cenário: Uma completada que voltou a ficar ativa
+      Dado que completei uma quest e depois desmarquei uma das obras dela, com o prazo ainda aberto
+      Quando abro o Perfil
+      Então ela está em "Side quests ativas", e não em "Já completadas"
+
+    Cenário: O banco não respondeu
+      Quando abro o Perfil e as metas e quests não carregam
+      Então vejo o título "Metas e quests" com um aviso, e o resto do Perfil continua
+
+  # ---------- Parte 3 · Fatia 7: as conquistas fixadas ----------
+  # As conquistas são secretas: nada aqui diz que existem outras, nem quantas são (ql-06-conquistas.feature).
+  # Os nomes abaixo são inventados.
+
+  Regra: deixo até três conquistas à vista, das que eu descobri
+
+    Cenário: Ainda não fixei nenhuma
+      Dado que descobri 4 conquistas e não fixei nenhuma
+      Quando abro o Perfil
+      Então vejo, em "Conquistas", a prateleira com "Escolha até três para deixar à vista." e "Fixar conquistas"
+
+    Cenário: Fixar
+      Dado que descobri Dois Faróis, Três Portas, Luz Acesa e Maré Cheia
+      Quando toco em "Fixar conquistas", marco Três Portas e depois Dois Faróis e salvo
+      Então a prateleira mostra Três Portas e Dois Faróis, nessa ordem, com a estrela, o nome e a raridade
+      E o botão passa a ser "Trocar as fixadas"
+      E tocar numa delas abre o detalhe, com a frase, a data e as obras
+
+    Esquema do Cenário: O limite de três
+      Dado que marquei <marcadas> conquistas na janela
+      Quando tento marcar mais uma
+      Então <resultado>
+
+      Exemplos:
+        | marcadas | resultado                                                          |
+        | 2        | ela é marcada, e vejo "3 de 3 escolhidas"                          |
+        | 3        | ela não pode ser marcada até eu desmarcar outra                    |
+
+    Cenário: Tirar todas
+      Dado que tenho 2 conquistas fixadas
+      Quando desmarco as duas e salvo
+      Então a prateleira volta ao convite
+
+    Cenário: Cancelar não muda nada
+      Dado que tenho Três Portas fixada
+      Quando abro a janela, marco Luz Acesa e cancelo
+      Então a prateleira continua só com Três Portas
+
+    Cenário: Não deu para salvar
+      Dado que estou sem internet
+      Quando salvo as fixadas
+      Então a janela continua aberta, com o que eu marquei e um aviso
+
+    Cenário: Fixar é só arrumação
+      Quando fixo uma conquista
+      Então não ganho XP, e nenhuma quest, meta ou conquista muda
+
+  Regra: a seção resume o que descobri e leva à sala de troféus
+
+    Cenário: O resumo
+      Dado que descobri 4 conquistas, 3 delas em 2026
+      Quando abro o Perfil
+      Então vejo "4 descobertas, 3 delas em 2026"
+      E vejo as quatro raridades, com a quantidade de cada uma, que abrem a sala já filtrada
+      E vejo, em "Mais recentes", as 3 últimas, e cada uma abre o detalhe
+      E nada diz quantas faltam
+
+    Cenário: Nenhuma deste ano
+      Dado que descobri 2 conquistas, todas em 2025, e estamos em 2026
+      Quando abro o Perfil
+      Então vejo só "2 descobertas", sem falar de 2026
+
+    Cenário: A sala de troféus
+      Quando toco em "Sala de troféus"
+      Então vejo a coleção de sempre, com o filtro por raridade, agora com esse nome
+
+    Cenário: Ainda não descobri nenhuma
+      Dado que não descobri nenhuma conquista
+      Quando abro o Perfil
+      Então a seção não existe, e nada fala em conquistas, em fixar nem em sala de troféus
+
+  Regra: o banco também garante as fixadas
+
+    Cenário: Só as minhas, e no máximo três
+      Quando alguém tenta fixar, direto no banco, uma quarta conquista, a mesma duas vezes, a de outra pessoa ou uma que não descobriu
+      Então nada é gravado, e a resposta não diz se a conquista existe
+
+    Cenário: As fixadas são só minhas
+      Dado que tenho um amigo no app
+      Quando ele abre o meu cartão
+      Então ele não vê as minhas conquistas fixadas
+
+    Cenário: Meus dados
+      Dado que fixei duas conquistas
+      Quando baixo os meus dados
+      Então o arquivo traz as duas, na ordem
+      E, se eu excluir a conta, elas saem junto
+
+  # ---------- Parte 3 · Fatia 8: o histórico ----------
+  # Decidido pelo Renato em 22/12/2026: a obra fica no dia que a pessoa disse, e "Assisti de novo" entra.
+  # O histórico é calculado do que existe agora: o que foi desfeito sai dele.
+
+  Regra: o histórico conta os marcos, do mais recente ao mais antigo
+
+    Esquema do Cenário: O que entra
+      Quando <o que>
+      Então o histórico mostra "<linha>", com "<embaixo>"
+
+      Exemplos:
+        | o que                                              | linha                          | embaixo                          |
+        | concluo o filme Farol de Sal                       | Farol de Sal                   | Assistiu ao filme                |
+        | concluo a série Ilha de Vidro                      | Ilha de Vidro                  | Terminou a série                 |
+        | concluo o livro Duna                               | Duna                           | Leu o livro                      |
+        | concluo o jogo Hades                               | Hades                          | Finalizou o jogo                 |
+        | dou nota a um filme que concluí ontem              | Farol de Sal                   | Deu a nota                       |
+        | vejo o filme de novo                               | Farol de Sal                   | Assistiu de novo                 |
+        | descubro uma conquista rara                        | Três Portas                    | Conquista Rara                   |
+        | chego ao nível 12                                  | Nível 12                       | Subiu de nível · Veterano        |
+        | completo uma quest                                 | Concluir 3 jogos em 30 dias    | Quest completada · +3.000 XP     |
+        | bato a meta de filmes do ano                       | Assistir 24 filmes em 2026     | Meta alcançada · +6.000 XP       |
+
+    Esquema do Cenário: O que não entra
+      Quando <o que>
+      Então o histórico não ganha nenhuma linha
+
+      Exemplos:
+        | o que                                          |
+        | coloco uma obra na lista ou começo uma         |
+        | marco um episódio ou salvo uma página          |
+        | pauso ou abandono uma obra                     |
+        | crio, deixo falhar ou desisto de uma quest     |
+        | troco uma nota que eu já tinha dado            |
+        | arrumo o cartão, os favoritos ou as fixadas    |
+
+  Regra: cada coisa fica no dia certo
+
+    Esquema do Cenário: O dia da obra é o que eu disse
+      Dado que registrei um filme como concluído em 22 de dezembro de 2026
+      E que <a data>
+      Quando abro o histórico
+      Então o filme está em <dia>
+
+      Exemplos:
+        | a data                                   | dia                     |
+        | não mudei a data                         | 22 de dezembro de 2026  |
+        | mudei a data para 10 de março de 2019    | 10 de março de 2019     |
+
+    Cenário: O que o app deu fica no dia em que deu
+      Dado que hoje registrei um filme com a data de 10 de março de 2019, e com ele completei uma quest e subi de nível
+      Quando abro o histórico
+      Então o filme está em 10 de março de 2019, e a quest e o nível estão em "Hoje"
+
+    Esquema do Cenário: A nota e a conclusão
+      Dado que a obra está no histórico em 22 de dezembro
+      Quando dou a nota 4,5 em <dia da nota>
+      Então vejo <resultado>
+
+      Exemplos:
+        | dia da nota     | resultado                                                      |
+        | 22 de dezembro  | uma linha só, a da conclusão, com a nota                       |
+        | 23 de dezembro  | a conclusão no dia 22, sem a nota, e "Deu a nota" no dia 23    |
+
+    Cenário: Trocar a nota
+      Dado que dei a nota 4 em 23 de dezembro
+      Quando troco para 5 em 26 de dezembro
+      Então a linha continua em 23 de dezembro, agora com a nota 5
+
+    Cenário: Os dias têm nome
+      Quando abro o histórico
+      Então vejo as linhas separadas por dia, com "Hoje", "Ontem" e, antes disso, a data
+      E, no mesmo dia, o mais recente vem primeiro, e a obra com a data mudada fica por último, porque não tem hora
+
+  Regra: o que foi desfeito sai do histórico
+
+    Esquema do Cenário: Desfazer
+      Dado que <antes> está no histórico
+      Quando <desfaço>
+      Então a linha sai
+
+      Exemplos:
+        | antes                         | desfaço                                             |
+        | a conclusão de um filme       | desmarco a conclusão ou tiro o filme do backlog     |
+        | uma nota                      | tiro a nota                                         |
+        | uma quest completada          | desmarco a obra que a completou                     |
+        | o nível 12                    | desmarco uma conclusão e volto ao nível 11          |
+
+    Cenário: A conquista fica
+      Dado que uma conquista está no histórico
+      Quando desmarco uma das obras dela
+      Então ela continua lá, como na sala de troféus
+
+  Regra: no Perfil, os últimos, e o resto numa tela própria
+
+    Esquema do Cenário: A atividade recente
+      Dado que o meu histórico tem <linhas> linhas
+      Quando abro o Perfil
+      Então vejo, em "Atividade recente", <quantas>
+
+      Exemplos:
+        | linhas | quantas                                          |
+        | 6      | as 6                                             |
+        | 7      | as 7                                             |
+        | 8      | as 7 mais recentes, e "Histórico completo" abre o resto |
+
+    Esquema do Cenário: O histórico completo
+      Dado que o meu histórico tem <linhas> linhas
+      Quando abro "Histórico completo"
+      Então vejo <quantas>
+
+      Exemplos:
+        | linhas | quantas                                    |
+        | 24     | as 24, sem botão                           |
+        | 25     | 24, e "Ver mais antigos" mostra a outra    |
+
+    Esquema do Cenário: Os filtros
+      Quando escolho "<filtro>" no histórico
+      Então vejo só <o que>
+
+      Exemplos:
+        | filtro          | o que                                                              |
+        | Obras           | as conclusões e o que vi, li ou joguei de novo                     |
+        | Notas           | as notas, incluindo as que estão na linha da conclusão             |
+        | Conquistas      | as conquistas que descobri                                         |
+        | Níveis          | os níveis a que cheguei                                            |
+        | Metas e quests  | as metas alcançadas e as quests completadas                        |
+
+    Cenário: Um filtro sem nada
+      Dado que não dei nenhuma nota
+      Quando escolho "Notas"
+      Então vejo "Nada aqui ainda."
+
+    Cenário: Sem conquistas, o filtro não existe
+      Dado que não descobri nenhuma conquista
+      Quando abro o histórico
+      Então não há o filtro "Conquistas", e nada fala delas
+
+    Cenário: Ir à ficha e voltar
+      Dado que escolhi "Obras" e toquei em "Ver mais antigos"
+      Quando toco numa obra e volto da ficha
+      Então o histórico está no mesmo filtro e no mesmo ponto
+
+  Regra: o histórico começa no dia em que entrei
+
+    Cenário: Uma conta nova
+      Dado que criei a conta hoje e ainda não concluí nada
+      Quando abro o Perfil
+      Então vejo, em "Hoje", "Você entrou no Quest Log", com "Sua história começa aqui"
+
+    Cenário: Essa linha também tem o dia dela
+      Dado que criei a conta em 4 de dezembro e registrei um filme com a data de 2019
+      Quando chego ao fim do histórico, em "Tudo"
+      Então a linha de quando entrei está em 4 de dezembro, e o filme vem depois dela, em 2019
+
+    Cenário: O banco não respondeu
+      Quando abro o Perfil e a atividade não carrega
+      Então vejo o título "Atividade recente" com um aviso, e o resto do Perfil continua
+
+  Regra: o Perfil completo tem uma ordem só
+
+    Cenário: A ordem, com a parte 3
+      Dado que já descobri uma conquista
+      Quando abro o Perfil
+      Então vejo, de cima para baixo, o cartão, os favoritos, Atualmente, Minha trajetória, Metas e quests, as conquistas, a atividade recente e Minha conta
+      E, no computador, as conquistas e a atividade ficam lado a lado
+      E, sem nenhuma conquista, a atividade ocupa a largura toda, sem um vazio ao lado
+      E, no celular, o "Sair" fica no fim

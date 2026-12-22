@@ -1,7 +1,10 @@
 import { Bloco, Esqueleto } from "@/components/Esqueleto";
+import atualmente from "./perfil/Atualmente.module.css";
 import cartao from "./perfil/Cartao.module.css";
 import conta from "./perfil/conta/Conta.module.css";
 import favoritos from "./perfil/Favoritos.module.css";
+import metasEQuests from "./perfil/MetasEQuests.module.css";
+import trajetoria from "./perfil/Trajetoria.module.css";
 
 // A forma de cada tela enquanto ela carrega, com as mesmas classes da tela pronta: assim nada pula
 // de lugar quando o conteúdo chega. Uma tela nova ganha o seu esqueleto aqui.
@@ -139,22 +142,78 @@ export function EsqueletoDosFavoritos() {
   );
 }
 
-/** O resto do Perfil: os números das quatro mídias. */
+/** "Atualmente" no Perfil: o título e duas obras, com a capa, os textos e o botão. */
+export function EsqueletoDoAtualmente() {
+  return (
+    <Esqueleto className="flex flex-col gap-4">
+      <div className={atualmente.cabecalho}>
+        <Bloco largura={120} altura={14} />
+      </div>
+      <div className={atualmente.lista}>
+        {vezes(2).map((obra) => (
+          <div key={obra} className={atualmente.obra}>
+            <Bloco altura={0} className={`${atualmente.capa} aspect-[2/3]`} />
+            <div className="flex flex-col gap-3">
+              <Bloco largura="40%" altura={16} />
+              <Bloco largura="70%" altura={20} />
+              <Bloco largura={150} altura={44} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </Esqueleto>
+  );
+}
+
+/** "Minha trajetória" no Perfil: o título, os totais das mídias e um ano da estante, com o mês ao lado. */
+export function EsqueletoDaTrajetoria() {
+  return (
+    <Esqueleto className="flex flex-col gap-3">
+      <div className={trajetoria.cabecalho}>
+        <Bloco largura={160} altura={14} />
+      </div>
+      <div className={trajetoria.totais}>
+        {vezes(5).map((midia) => (
+          <div key={midia} className={trajetoria.total}>
+            <Bloco largura="70%" altura={16} />
+            <Bloco largura="50%" altura={24} />
+          </div>
+        ))}
+      </div>
+      <div className={trajetoria.estante}>
+        <Bloco altura={160} />
+        <Bloco altura={160} />
+      </div>
+    </Esqueleto>
+  );
+}
+
+/** "Metas e quests" no Perfil: o título e as duas colunas, cada uma com duas linhas de andamento. */
+export function EsqueletoDasMetasEQuests() {
+  return (
+    <Esqueleto className="flex flex-col gap-4">
+      <div className={metasEQuests.cabecalho}>
+        <Bloco largura={140} altura={14} />
+      </div>
+      <div className={metasEQuests.partes}>
+        {vezes(2).map((parte) => (
+          <div key={parte} className="flex flex-col gap-4">
+            <Bloco largura={140} altura={20} />
+            <Bloco altura={52} />
+            <Bloco altura={52} />
+          </div>
+        ))}
+      </div>
+    </Esqueleto>
+  );
+}
+
+/** O resto do Perfil: o caminho para a conta. As conquistas só aparecem para quem já descobriu alguma. */
 export function EsqueletoDoPerfil() {
   return (
-    <Esqueleto className="flex flex-col gap-10">
-      <div className="flex flex-col gap-4">
-        <Bloco largura={120} altura={12} />
-        <div className="numeros-do-perfil">
-          {vezes(4).map((midia) => (
-            <div key={midia} className="cartao-de-numero">
-              <Bloco largura={64} altura={24} />
-              <Bloco largura="60%" altura={32} />
-              <Bloco largura="80%" altura={16} />
-            </div>
-          ))}
-        </div>
-      </div>
+    <Esqueleto className="flex flex-col gap-4">
+      <Bloco largura={120} altura={12} />
+      <Bloco altura={92} />
     </Esqueleto>
   );
 }

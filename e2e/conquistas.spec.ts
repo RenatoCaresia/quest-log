@@ -38,7 +38,7 @@ test("conquistas: sem nenhuma descoberta, o Perfil não conta que elas existem, 
 
   await test.step("o Perfil não tem a seção", async () => {
     await page.goto("/perfil");
-    await expect(page.getByRole("region", { name: "Seus números" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Minha trajetória" })).toBeVisible();
     await expect(page.locator("main")).not.toContainText(/conquista|descobert/i);
   });
 
@@ -64,13 +64,13 @@ test("conquistas: o Perfil, a coleção com o filtro e o detalhe mostram só o q
   test.slow();
   darDescobertas({ email: await criarContaConfirmada(page), descobertas: [...QUATRO] });
 
-  await test.step("no Perfil, depois do cartão e dos favoritos: a quantidade, as raridades e a mais recente", async () => {
+  await test.step("no Perfil, depois do cartão, dos favoritos, de Atualmente e da trajetória: a quantidade, as raridades e a mais recente", async () => {
     await page.goto("/perfil");
     await expect(secao(page).getByText("4 descobertas")).toBeVisible();
     await expect(secao(page).getByRole("list", { name: "Por raridade" }).getByRole("link")).toHaveText(["2 Incomum", "1 Rara", "0 Épica", "1 Lendária"]);
     await expect(secao(page).getByRole("button")).toHaveAccessibleName("Mais recente O Último Farol Lendária · 2 de novembro de 2025 +5.000 XP");
     const titulos = page.getByRole("main").getByRole("heading", { level: 2 });
-    await expect(titulos).toHaveText(["Meus favoritos", "Conquistas", "Seus números", "Minha conta"]);
+    await expect(titulos).toHaveText(["Meus favoritos", "Atualmente", "Minha trajetória", "Metas e quests", "Conquistas", "Minha conta"]);
     // O nível fica só no cartão, que vem antes de tudo (docs/features/ql-13-perfil.feature).
     const [doCartao, daSecao] = await Promise.all([page.getByRole("region", { name: "Cartão de identidade" }).boundingBox(), secao(page).boundingBox()]);
     expect(doCartao!.y).toBeLessThan(daSecao!.y);

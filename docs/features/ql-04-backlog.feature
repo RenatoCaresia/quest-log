@@ -149,9 +149,10 @@ Funcionalidade: Gerenciar o backlog
         | o que                                          | qual dia                  |
         | a página do item e o card                      | 28 de dezembro de 2025    |
         | o filtro "Concluídos em"                       | 2025                      |
+        | a trajetória do Perfil                         | dezembro de 2025          |
         | o XP                                           | o do registro             |
         | as side quests                                 | o do registro             |
-        | a meta do ano e os "concluídos em 2026"        | 2026, o ano do registro   |
+        | a meta do ano                                  | 2026, o ano do registro   |
         | as conquistas                                  | o do registro             |
         | a ordem do Início                              | o do registro             |
 

@@ -2686,48 +2686,6 @@ body {
     transform: none;
   }
 
-  .cartao-da-midia[data-midia="filme"] {
-    --cor-do-lugar: var(--color-filme);
-  }
-
-  .cartao-da-midia[data-midia="serie"] {
-    --cor-do-lugar: var(--color-serie);
-  }
-
-  .cartao-da-midia[data-midia="livro"] {
-    --cor-do-lugar: var(--color-livro);
-  }
-
-  .cartao-da-midia[data-midia="jogo"] {
-    --cor-do-lugar: var(--color-jogo);
-  }
-
-  /* O total de cada cartão, no tamanho do título da tela. */
-  .numero-do-perfil {
-    font-size: var(--text-titulo);
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -1px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .nota-do-perfil {
-    font-size: var(--text-item);
-    font-weight: 700;
-    color: var(--color-creme);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .status-do-perfil {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--espaco-2) var(--espaco-6);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--text-item);
-  }
-
   .nome-do-lugar {
     display: inline-flex;
     align-self: flex-start;
