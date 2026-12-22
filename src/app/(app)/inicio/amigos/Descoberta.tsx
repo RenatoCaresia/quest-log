@@ -23,7 +23,7 @@ type Props = {
   inicial: Aba; convite?: string; dados: Comunidade; enviar: Enviar; ocupado: boolean; fechar: () => void;
 };
 
-function usarRede(dados: Comunidade, tipo: Consulta["tipo"], valor: string) {
+function useRede(dados: Comunidade, tipo: Consulta["tipo"], valor: string) {
   const [resposta, receber] = useState<{ chave: string; rede: Rede | null }>();
   const [tentativa, repetir] = useState(0);
   const chave = JSON.stringify([tipo, valor, tentativa]);
@@ -62,7 +62,7 @@ export function Descoberta({ inicial, convite, dados, enviar, ocupado, fechar }:
     : tela === "Convite" ? { tipo: "convite", valor: convite ?? "" }
     : tela === "Descobrir" && termo ? { tipo: "busca", valor: termo }
     : { tipo: "sugestoes", valor: "" };
-  const { rede, tentar } = usarRede(dados, consulta.tipo, consulta.valor);
+  const { rede, tentar } = useRede(dados, consulta.tipo, consulta.valor);
   const eAmigo = (p: Pessoa) => dados.amigos.some((a) => a.chave === p.chave);
   const titulo = pessoa ? (eAmigo(pessoa) ? "Amizade" : "Pessoa") : raiz ? "Adicionar amigos"
     : tela === "Compartilhar" ? "Convidar amigos" : "Convite";
