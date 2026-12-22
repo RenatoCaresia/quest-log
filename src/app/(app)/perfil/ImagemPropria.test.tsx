@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CartaoNaTela } from "@/lib/conta/imagens";
@@ -24,7 +24,8 @@ function arquivo(nome: string, tipo: string, tamanho = 1000) {
 function abrir({
   cartao = DA_ANA,
   copiar = vi.fn(async () => new Blob(["copia"], { type: "image/jpeg" })),
-  enviarCopia = vi.fn(async (): Promise<string | null> => CAMINHO),
+  // O envio demora um pouco, como de verdade: um teste que confere sem esperar falha sempre, e não às vezes.
+  enviarCopia = vi.fn((): Promise<string | null> => new Promise((pronto) => setTimeout(() => pronto(CAMINHO), 30))),
   resposta = { salvo: true } as RespostaDoCartao,
 } = {}) {
   // O seletor de arquivos do sistema já esconde o que não é imagem, mas dá para escolher "Todos os arquivos".
@@ -238,9 +239,9 @@ describe("ImagemPropria", () => {
     await usuario.click(screen.getByRole("button", { name: "Salvar" }));
 
     // Assert
+    await waitFor(() => expect(aoTerminar).toHaveBeenCalledWith("Perfil atualizado."));
     expect(enviarCopia).toHaveBeenCalledWith("avatar", copia);
     expect(salvar).toHaveBeenCalledWith(expect.objectContaining({ avatar: "imagem", imagemDoAvatar: { caminho: CAMINHO, x: 50, y: 50, zoom: 1 } }));
-    expect(aoTerminar).toHaveBeenCalledWith("Perfil atualizado.");
   });
 
   it("ImagemPropria_SalvarEnquantoACopiaFica_EsperaEMandaAImagemNova", async () => {
@@ -259,7 +260,7 @@ describe("ImagemPropria", () => {
 
     // Assert
     expect(enquantoPrepara).toBe(0);
-    expect(salvar).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(salvar).toHaveBeenCalledTimes(1));
     expect(salvar).toHaveBeenCalledWith(expect.objectContaining({ avatar: "imagem", imagemDoAvatar: expect.objectContaining({ caminho: CAMINHO }) }));
   });
 
@@ -286,7 +287,7 @@ describe("ImagemPropria", () => {
     await usuario.click(screen.getByRole("button", { name: "Salvar" }));
 
     // Assert
-    expect(within(janela()).getByRole("alert")).toHaveTextContent("Não deu para enviar a imagem agora. Tente de novo.");
+    expect(await within(janela()).findByRole("alert")).toHaveTextContent("Não deu para enviar a imagem agora. Tente de novo.");
     expect(salvar).not.toHaveBeenCalled();
   });
 
@@ -296,13 +297,14 @@ describe("ImagemPropria", () => {
     await usuario.click(screen.getByRole("tab", { name: "Avatar" }));
     await usuario.upload(screen.getByLabelText("Importar imagem"), arquivo("foto.png", "image/png"));
     await usuario.click(screen.getByRole("button", { name: "Salvar" }));
+    await screen.findByText("Não deu para salvar agora. Tente de novo.");
 
     // Act
-    await usuario.click(screen.getByRole("button", { name: "Salvar" }));
+    await usuario.click(await screen.findByRole("button", { name: "Salvar" }));
 
     // Assert
+    await waitFor(() => expect(salvar).toHaveBeenCalledTimes(2));
     expect(enviarCopia).toHaveBeenCalledTimes(1);
-    expect(salvar).toHaveBeenCalledTimes(2);
     expect(salvar).toHaveBeenLastCalledWith(expect.objectContaining({ imagemDoAvatar: expect.objectContaining({ caminho: CAMINHO }) }));
   });
 });
