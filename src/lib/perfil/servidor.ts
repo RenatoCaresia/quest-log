@@ -1,4 +1,4 @@
-// A trajetória do Perfil no banco (QL-13, fatia 5). Só roda no servidor, com a sessão dos cookies: o
+// A trajetória e as metas e quests do Perfil no banco (QL-13, fatias 5 e 6). Só roda no servidor, com a sessão dos cookies: o
 // banco mostra a cada pessoa só os próprios itens e o próprio progresso. As contas são as regras de
 // src/domain/perfil/.
 import { diaNoFuso, type Relogio } from "@/domain/datas";
@@ -6,7 +6,22 @@ import { anosDaConta, type ProgressoLido } from "@/domain/perfil/numeros";
 import { conclusoes, statusPorMidia, type StatusPorMidia } from "@/domain/perfil/trajetoria";
 import type { ItemDoBacklog } from "@/lib/backlog/lista";
 import { listarBacklog } from "@/lib/backlog/servidor";
-import type { Cliente } from "@/lib/quests/servidor";
+import { questsDeQuemEntrou, type Cliente } from "@/lib/quests/servidor";
+import { metasDeQuemEntrou, paginasLidasNosAnos } from "@/lib/quests/servidor-das-metas";
+import { metasEQuestsNaTela, type MetasEQuestsNaTela } from "./metas-e-quests";
+
+/**
+ * As metas e as quests de quem entrou, prontas para o Perfil, no instante e no fuso dados: naTela é null quando não
+ * há nenhuma para mostrar. null se o banco não respondeu.
+ */
+export async function metasEQuestsDeQuemEntrou(supabase: Cliente, relogio: Relogio): Promise<{ naTela: MetasEQuestsNaTela | null } | null> {
+  const [quests, lido] = await Promise.all([questsDeQuemEntrou(supabase, relogio.agora), metasDeQuemEntrou(supabase, relogio.agora)]);
+  if (quests === null || lido === null) return null;
+  // As páginas lidas só aparecem na meta de livros.
+  const anosDeLivros = lido.metas.filter((meta) => meta.midia === "livro").map((meta) => meta.ano);
+  const paginasPorAno = await paginasLidasNosAnos(supabase, anosDeLivros, relogio.fuso);
+  return { naTela: metasEQuestsNaTela({ quests, metas: lido.metas, paginasPorAno }, relogio) };
+}
 
 /** Uma obra concluída, com o dia em que terminou ("2024-03-03"). */
 export type ObraDaTrajetoria = Pick<ItemDoBacklog, "id" | "midia" | "titulo" | "capa" | "nota"> & { dia: string };

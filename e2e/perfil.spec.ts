@@ -1,10 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { concluirPelaFicha, desmarcarAConclusao, esperarGravar, esperarOEfeitoDaFita, esperarOTitulo } from "./apoio/backlog";
-import { porNoBacklog, type ObraDeTeste } from "./apoio/banco";
+import { criarQuestEMeta, porNoBacklog, type ObraDeTeste } from "./apoio/banco";
 import { criarContaConfirmada } from "./apoio/conta";
 
-// Minha trajetória no Perfil (QL-13): docs/features/ql-13-perfil.feature, fatia 5.
+// Minha trajetória e Metas e quests no Perfil (QL-13): docs/features/ql-13-perfil.feature, fatias 5 e 6.
 
 /** Um livro que, na Open Library de mentira, tem 605 páginas. */
 const DUNA: ObraDeTeste = { id: "ol-OL893414W", titulo: "Duna", midia: "livro", status: "em_andamento", paginas: 605 };
@@ -15,6 +15,7 @@ const EM_2024: ObraDeTeste[] = [
 
 const trajetoria = (page: Page) => page.getByRole("region", { name: "Minha trajetória" });
 const midia = (page: Page, nome: string) => trajetoria(page).getByRole("group", { name: "Mídia" }).getByRole("button", { name: nome });
+const metasEQuests = (page: Page) => page.getByRole("region", { name: "Metas e quests" });
 const capas = (page: Page) => trajetoria(page).getByRole("list", { name: /^Obras de/ }).getByRole("link");
 const voltarAoPerfil = (page: Page) => page.getByRole("link", { name: "Perfil", exact: true }).filter({ hasText: "←" }).click();
 
@@ -25,13 +26,14 @@ async function semViolacoes(page: Page) {
   expect(violations.map((violacao) => violacao.id)).toEqual([]);
 }
 
-test("perfil: a conta vazia mostra o nível 1 e o convite da trajetória, e nada de conquistas", async ({ page }) => {
+test("perfil: a conta vazia mostra o nível 1 e os convites da trajetória e das quests, e nada de conquistas", async ({ page }) => {
   await criarContaConfirmada(page);
   await page.goto("/perfil");
 
   await expect(page.getByRole("region", { name: "Cartão de identidade" })).toContainText("Nível 1, Aprendiz, 0 XP no total");
   await expect(trajetoria(page).getByText("Cada obra que você concluir vira uma fita nesta estante, no mês em que ela terminou.")).toBeVisible();
   await expect(trajetoria(page).getByRole("button")).toHaveCount(0);
+  await expect(metasEQuests(page).getByRole("link", { name: "Criar a primeira" })).toHaveAttribute("href", "/quests");
   // Antes da primeira descoberta, nada conta que elas existem (docs/features/ql-06-conquistas.feature).
   await expect(page.locator("main")).not.toContainText(/conquista/i);
   await semViolacoes(page);
@@ -77,5 +79,37 @@ test("perfil: a trajetória junta o que terminou em cada mês e segue o que muda
     await voltarAoPerfil(page);
     await expect(midia(page, "Tudo")).toContainText("2");
     await expect(capas(page)).toHaveText(["Ruptura", /^Órbita Zero/]);
+  });
+});
+
+test("perfil: a quest completada volta a ficar ativa quando a obra é desmarcada", { tag: "@celular" }, async ({ page }) => {
+  test.slow();
+  const email = await criarContaConfirmada(page);
+  criarQuestEMeta(email, { daQuest: 1, daMeta: 4 });
+  porNoBacklog(email, [{ id: "tmdb-filme-603", titulo: "Matrix", midia: "filme", status: "concluido" }]);
+  const partes = metasEQuests(page).getByRole("heading", { level: 3 });
+  await page.goto("/perfil");
+
+  await test.step("a meta do ano com o andamento, e a quest entre as completadas", async () => {
+    await expect(partes).toHaveText([/^Metas de \d{4}$/, "Já completadas"]);
+    await expect(metasEQuests(page).getByRole("listitem").first()).toContainText("1 / 4");
+    await expect(metasEQuests(page).getByRole("listitem").first()).toContainText("25%");
+    await expect(metasEQuests(page).getByRole("listitem").last()).toContainText(/^Concluir 1 filme em 7 dias .*\+250 XP$/);
+    await semViolacoes(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  });
+
+  await test.step("desmarcar o filme devolve a quest às ativas", async () => {
+    await capas(page).click();
+    await desmarcarAConclusao(page);
+    await voltarAoPerfil(page);
+    await expect(partes).toHaveText([/^Metas de \d{4}$/, "Side quests ativas"]);
+    await expect(metasEQuests(page).getByRole("listitem").last()).toContainText("0 / 1");
+  });
+
+  await test.step("Gerenciar abre a tela de Quests", async () => {
+    await metasEQuests(page).getByRole("link", { name: "Gerenciar as metas e as quests" }).click();
+    await expect(page).toHaveURL(/\/quests$/);
+    await expect(page.getByRole("heading", { name: "Quests e metas", level: 1 })).toBeVisible();
   });
 });

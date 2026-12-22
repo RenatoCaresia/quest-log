@@ -204,6 +204,18 @@ export function porNoBacklog(email: string, obras: ObraDeTeste[]) {
   `);
 }
 
+/** Uma quest de filmes criada há 5 dias, com o prazo de 7, e a meta de filmes do ano, sem passar pela tela de Quests. */
+export function criarQuestEMeta(email: string, { daQuest, daMeta }: { daQuest: number; daMeta: number }) {
+  const conta = contaDe(email);
+  noBancoLocal(`
+    insert into public.side_quests (usuario_id, midia, quantidade, dias, criada_em, termina_em)
+    values (${conta}, 'filme', ${daQuest}, 7, now() - interval '5 days', now() + interval '2 days');
+    insert into public.metas_anuais (usuario_id, midia, ano, quantidade, comeca_em, termina_em)
+    select ${conta}, 'filme', extract(year from ano), ${daMeta}, ano at time zone 'America/Sao_Paulo', (ano + interval '1 year') at time zone 'America/Sao_Paulo'
+      from (select date_trunc('year', now() at time zone 'America/Sao_Paulo') as ano) hoje;
+  `);
+}
+
 /**
  * Roda uma consulta no Supabase local e devolve as linhas. Sem pedir, a CLI responde em tabela no CI e em JSON
  * quando percebe um agente: o JSON vai pedido. Ele vem como a lista de linhas ou dentro de `rows`.

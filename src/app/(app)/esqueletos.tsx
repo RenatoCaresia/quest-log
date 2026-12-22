@@ -3,6 +3,7 @@ import atualmente from "./perfil/Atualmente.module.css";
 import cartao from "./perfil/Cartao.module.css";
 import conta from "./perfil/conta/Conta.module.css";
 import favoritos from "./perfil/Favoritos.module.css";
+import metasEQuests from "./perfil/MetasEQuests.module.css";
 import trajetoria from "./perfil/Trajetoria.module.css";
 
 // A forma de cada tela enquanto ela carrega, com as mesmas classes da tela pronta: assim nada pula
@@ -182,6 +183,26 @@ export function EsqueletoDaTrajetoria() {
       <div className={trajetoria.estante}>
         <Bloco altura={160} />
         <Bloco altura={160} />
+      </div>
+    </Esqueleto>
+  );
+}
+
+/** "Metas e quests" no Perfil: o título e as duas colunas, cada uma com duas linhas de andamento. */
+export function EsqueletoDasMetasEQuests() {
+  return (
+    <Esqueleto className="flex flex-col gap-4">
+      <div className={metasEQuests.cabecalho}>
+        <Bloco largura={140} altura={14} />
+      </div>
+      <div className={metasEQuests.partes}>
+        {vezes(2).map((parte) => (
+          <div key={parte} className="flex flex-col gap-4">
+            <Bloco largura={140} altura={20} />
+            <Bloco altura={52} />
+            <Bloco altura={52} />
+          </div>
+        ))}
       </div>
     </Esqueleto>
   );
