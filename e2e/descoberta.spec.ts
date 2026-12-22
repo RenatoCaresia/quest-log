@@ -78,7 +78,7 @@ test("descobrir: a segunda obra abre a telinha, com o som, a soma do XP e as dua
 
   await test.step("e ela está no Perfil", async () => {
     await page.goto("/perfil");
-    await expect(page.getByRole("region", { name: "Conquistas" }).getByRole("button")).toHaveAccessibleName(/^Mais recente Dois Faróis Incomum/);
+    await expect(page.getByRole("region", { name: "Conquistas" }).getByRole("list", { name: "Mais recentes" }).getByRole("button")).toHaveAccessibleName(/^Dois Faróis Incomum/);
   });
 });
 
