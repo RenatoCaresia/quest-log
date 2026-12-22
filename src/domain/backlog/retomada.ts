@@ -15,3 +15,8 @@ export function ordemDaRetomada<T extends ItemDaRetomada>(itens: readonly T[], u
   // Dois itens nunca têm o mesmo id no backlog de uma pessoa, e por isso não há o empate do id.
   return [...itens].sort((um, outro) => quando(outro) - quando(um) || (um.id < outro.id ? -1 : 1));
 }
+
+export function naOrdemDeAntes<T extends { id: string }>(itens: readonly T[], antes: readonly string[] | null): T[] {
+  void antes;
+  return [...itens];
+}
