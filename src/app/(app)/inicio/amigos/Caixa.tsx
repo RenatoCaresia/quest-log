@@ -144,7 +144,7 @@ function Perfil({ pessoa, dados, enviar }: Pick<Ambiente, "dados" | "enviar"> & 
     <>
       {amigo ? (
         <>
-          <Cartao cartao={{ ...p, nome: nome(p) }} inicialDoEmail={nome(p).replace(/^@/, "")} desde={null} xp={p.xp ?? null} previa />
+          <Cartao cartao={{ ...p, nome: nome(p), imagemDoAvatar: null, imagemDoFundo: null }} inicialDoEmail={nome(p).replace(/^@/, "")} desde={null} xp={p.xp ?? null} previa />
           {p.biografia && <p className="text-item md:hidden">{p.biografia}</p>}
           {!!p.favoritos?.length && <><h3 className={css.etiqueta}>Favoritos</h3><div className={css.favoritos}>
             {p.favoritos.map((o) => <LinkDaObra key={o.id} obra={o} capa />)}

@@ -22,6 +22,7 @@ export async function ChipDoPerfil() {
   const quemEntrou = (
     <Retrato
       avatar={cartao?.avatar ?? null}
+      imagem={cartao?.imagemDoAvatar}
       inicial={inicialDaConta({ nome: cartao?.nome ?? null, email: inicialDoEmail })}
       moldura={cartao?.moldura ?? "simples"}
       className="-m-1 [--retrato:48px]"

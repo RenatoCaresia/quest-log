@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import type { Cartao } from "@/domain/conta/cartao";
+import type { CartaoNaTela as Cartao } from "@/lib/conta/imagens";
 import type { RespostaDoCartao } from "./acoes";
 import { CartaoDoPerfil } from "./CartaoDoPerfil";
 
@@ -10,7 +10,7 @@ vi.mock("./acoes", () => ({ salvarCartao: vi.fn() }));
 // Critérios em docs/features/ql-13-perfil.feature: "editar mostra a prévia, e só salvar muda o cartão", "o nome de
 // usuário é opcional e só de uma pessoa", "a biografia é curta" e "por enquanto, só aparecem os itens livres".
 
-const DA_ANA: Cartao = { nome: "Ana Lima", usuario: "analima", biografia: null, avatar: null, fundo: "fita", moldura: "simples" };
+const DA_ANA: Cartao = { nome: "Ana Lima", usuario: "analima", biografia: null, avatar: null, fundo: "fita", moldura: "simples", imagemDoAvatar: null, imagemDoFundo: null };
 
 function abrir({ cartao = DA_ANA, resposta = { salvo: true } as RespostaDoCartao } = {}) {
   const usuario = userEvent.setup();
@@ -56,7 +56,7 @@ describe("CartaoDoPerfil", () => {
     await usuario.click(screen.getByRole("button", { name: "Salvar" }));
 
     // Assert
-    expect(salvar).toHaveBeenCalledWith({ nome: "Ana Lima", usuario: "analima", biografia: "", avatar: "claquete", fundo: "fita", moldura: "quatro-cores" });
+    expect(salvar).toHaveBeenCalledWith({ nome: "Ana Lima", usuario: "analima", biografia: "", avatar: "claquete", fundo: "fita", moldura: "quatro-cores", imagemDoAvatar: null, imagemDoFundo: null });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Perfil atualizado.");
   });

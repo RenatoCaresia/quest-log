@@ -346,3 +346,8 @@
     font-size: var(--text-rotulo);
   }
 }
+
+/* A imagem própria no fundo: um pouco mais escura, por baixo das mesmas linhas e da mesma sombra. */
+.cena[data-fundo="imagem"] img {
+  filter: brightness(0.78) saturate(0.9);
+}

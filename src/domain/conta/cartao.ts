@@ -1,5 +1,6 @@
 import type { Avatar } from "./avatar";
 import { biografiaParaGuardar } from "./biografia";
+import { ENQUADRAMENTO_INICIAL, moverImagem, mudarZoom, type ImagemPropria } from "./imagem";
 import { nomeParaGuardar } from "./nome";
 import { usuarioParaGuardar } from "./usuario";
 import type { Fundo, Moldura } from "./vestir";
@@ -12,9 +13,13 @@ export type Cartao = {
   nome: string | null;
   usuario: string | null;
   biografia: string | null;
-  avatar: Avatar | null;
-  fundo: Fundo;
+  /** Um desenho, a imagem própria ou, sem escolha, a inicial. */
+  avatar: Avatar | "imagem" | null;
+  fundo: Fundo | "imagem";
   moldura: Moldura;
+  /** As imagens próprias guardadas, que continuam entre as opções mesmo quando o cartão usa um desenho (fatia 3). */
+  imagemDoAvatar: ImagemPropria | null;
+  imagemDoFundo: ImagemPropria | null;
 };
 
 /** O cartão enquanto a pessoa mexe nele: os textos como estão nos campos. */
@@ -30,8 +35,13 @@ export function cartaoParaGuardar(rascunho: Rascunho): { cartao: Cartao; problem
   const biografia = biografiaParaGuardar(rascunho.biografia);
   if (typeof nome === "object" && typeof usuario === "object" && typeof biografia === "object") {
     // Campo por campo: o que chega de fora não leva outra coluna junto.
-    const { avatar, fundo, moldura } = rascunho;
-    return { cartao: { ...nome, ...usuario, ...biografia, avatar, fundo, moldura } };
+    const { moldura } = rascunho;
+    const imagemDoAvatar = imagemParaGuardar(rascunho.imagemDoAvatar);
+    const imagemDoFundo = imagemParaGuardar(rascunho.imagemDoFundo);
+    // "Imagem" sem a imagem guardada volta ao comum: a inicial no avatar, a fita virgem no fundo.
+    const avatar = rascunho.avatar === "imagem" && !imagemDoAvatar ? null : rascunho.avatar;
+    const fundo = rascunho.fundo === "imagem" && !imagemDoFundo ? "fita" : rascunho.fundo;
+    return { cartao: { ...nome, ...usuario, ...biografia, avatar, fundo, moldura, imagemDoAvatar, imagemDoFundo } };
   }
   return {
     problemas: {
@@ -40,4 +50,13 @@ export function cartaoParaGuardar(rascunho: Rascunho): { cartao: Cartao; problem
       ...(typeof biografia === "string" && { biografia }),
     },
   };
+}
+
+/** A imagem como ela fica guardada: o caminho e o enquadramento dentro dos limites. Um valor sem número volta ao inicial. */
+function imagemParaGuardar(imagem: ImagemPropria | null): ImagemPropria | null {
+  if (!imagem) return null;
+  const numero = (valor: number, inicial: number) => (Number.isFinite(valor) ? valor : inicial);
+  const { x, y, zoom } = ENQUADRAMENTO_INICIAL;
+  const enquadramento = mudarZoom(moverImagem({ x: numero(imagem.x, x), y: numero(imagem.y, y), zoom: 1 }, 0, 0), numero(imagem.zoom, zoom));
+  return { caminho: imagem.caminho, ...enquadramento };
 }

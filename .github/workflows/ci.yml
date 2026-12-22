@@ -114,9 +114,9 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
-      # Só o que os testes usam: banco, Auth, API e o Mailpit (a caixa de e-mails falsa).
+      # Só o que os testes usam: banco, Auth, API, Storage (as imagens do Perfil) e o Mailpit (a caixa de e-mails falsa).
       - name: Subir o Supabase local
-        run: npx supabase start -x studio,imgproxy,realtime,storage-api,edge-runtime,logflare,vector,supavisor,postgres-meta
+        run: npx supabase start -x studio,imgproxy,realtime,edge-runtime,logflare,vector,supavisor,postgres-meta
 
       # As chaves do Supabase local são as mesmas em qualquer computador; mesmo assim, ficam escondidas no log.
       - name: Apontar o app para o Supabase local

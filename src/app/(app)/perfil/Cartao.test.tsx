@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import type { Cartao as DadosDoCartao } from "@/domain/conta/cartao";
+import type { CartaoNaTela as DadosDoCartao } from "@/lib/conta/imagens";
 import { Cartao } from "./Cartao";
 
 // Critérios em docs/features/ql-13-perfil.feature, "o cartão é a primeira coisa do Perfil".
@@ -12,8 +12,10 @@ const DA_ANA: DadosDoCartao = {
   avatar: "estrela",
   fundo: "telhados",
   moldura: "quatro-cores",
+  imagemDoAvatar: null,
+  imagemDoFundo: null,
 };
-const DE_QUEM_CHEGOU: DadosDoCartao = { nome: null, usuario: null, biografia: null, avatar: null, fundo: "fita", moldura: "simples" };
+const DE_QUEM_CHEGOU: DadosDoCartao = { nome: null, usuario: null, biografia: null, avatar: null, fundo: "fita", moldura: "simples", imagemDoAvatar: null, imagemDoFundo: null };
 
 describe("Cartao", () => {
   it("Cartao_Preenchido_MostraQuemEAPessoaEONivel", () => {
