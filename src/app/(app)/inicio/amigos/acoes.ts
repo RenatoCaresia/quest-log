@@ -1,6 +1,7 @@
 "use server";
 
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
+import type { Central, Conversa, Pedido } from "./central";
 import { FILTROS, type Acao, type Comunidade, type Filtro, type Obra, type Pessoa, type Pessoal } from "./tipos";
 
 // A conta vem exclusivamente da sessão. O contrato de leitura pessoal não inclui o feed,
@@ -41,4 +42,17 @@ export async function buscarObras(termo: string) {
 
 export async function agir(acao: Acao) {
   return (await consultar<boolean>({ ...acao })) === true;
+}
+
+
+export async function lerCentral() {
+  return (await consultar<Central | false>({ tipo: "central" })) || null;
+}
+
+export async function lerConversa(alvo: string) {
+  return consultar<Conversa | false>({ tipo: "conversa", alvo });
+}
+
+export async function agirNoSino(pedido: Pedido) {
+  return (await consultar<boolean>({ ...pedido })) === true;
 }

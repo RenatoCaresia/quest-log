@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { EstrelaDaConquista } from "@/components/EstrelaDaConquista";
 import { Icone } from "@/components/Icone";
 import { tituloDoNivel } from "@/domain/progressao/nivel";
 import { alturaDoTeclado } from "@/lib/navegacao/teclado";
 import { Estrelas } from "../../backlog/Estrelas";
+import { AbrirConversa } from "./Notificacoes";
 import { Foto, Incluir, Linha, LinkDaObra, Nome, useObras } from "./Obras";
 import { nome, type Acao, type Atividade, type Comentario } from "./tipos";
 import css from "./Social.module.css";
@@ -120,6 +121,7 @@ function Vitoria({ post }: { post: Atividade }) {
 type Props = { post: Atividade; enviar: Enviar; mais: () => void };
 export function Publicacao({ post, enviar, mais }: Props) {
   const { abrir } = useObras();
+  const conversar = useContext(AbrirConversa);
   const [aberto, alternar] = useState(false);
   const [intencao, curtir] = useState<boolean | null>(null);
   const curti = intencao ?? post.curti;
@@ -150,7 +152,8 @@ export function Publicacao({ post, enviar, mais }: Props) {
             await enviar({ tipo: curti ? "descurtir" : "curtir", alvo: post.id });
             curtir(null);
           }}><Icone nome="coracao" tamanho={18} />{total}</button>
-        <button className={css.texto} aria-expanded={aberto} onClick={() => alternar(!aberto)}>
+        <button className={css.texto} aria-expanded={conversar ? undefined : aberto} aria-haspopup={conversar ? "dialog" : undefined}
+          onClick={() => conversar ? conversar(post.id) : alternar(!aberto)}>
           {post.total ? post.total + (post.total === 1 ? " comentário" : " comentários") : "Comentar"}
         </button>
         {obra && <button className={css.texto} onClick={() => abrir({ tipo: "indicar", obra })}><Icone nome="envelope" tamanho={16} />Indicar</button>}

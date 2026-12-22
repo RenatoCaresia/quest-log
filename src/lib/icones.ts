@@ -29,6 +29,10 @@ export const icones = {
   avancar: "M9 5l7 7-7 7",
   // O X do "Fechar a Busca" (QL-02).
   fechar: "M6 6l12 12M18 6L6 18",
+  sino: "M5 10a7 7 0 1 1 14 0v3l2 4H3l2-4zM10 20q2 2 4 0",
+  ajustes: "M3 7h4m5 0h9M3 17h10m5 0h3M7 7a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M13 17a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0",
+  balao: "M5 4h14q2 0 2 2v9q0 2-2 2h-8l-6 4v-4q-2 0-2-2V6q0-2 2-2Z",
+  enviar: "M4 12L12 4l8 8M12 4v16",
 } as const;
 
 export type NomeDoIcone = keyof typeof icones;
