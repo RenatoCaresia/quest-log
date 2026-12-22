@@ -24,6 +24,10 @@ export const ERRO_DOS_FAVORITOS = "Não deu para salvar os favoritos agora. Tent
 export const CONVITE_DOS_FAVORITOS = "Seis lugares para o que mais marcou você: filme, série, livro ou jogo.";
 export const SEM_OBRAS_PARA_FAVORITO = "Seus favoritos saem das obras que você concluiu ou marcou com o coração.";
 
+// As conquistas fixadas (QL-13, fatia 7). Só aparecem para quem já descobriu alguma.
+export const ERRO_DAS_FIXADAS = "Não deu para salvar as fixadas agora. Tente de novo.";
+export const ERRO_AO_LER_AS_FIXADAS = "Não deu para abrir as fixadas agora. Recarregue a página.";
+
 /** O progresso registrado no Perfil (QL-13, fatia 4), quando a gravação nem chega ao servidor. */
 export const ERRO_DO_PROGRESSO = "Não deu para salvar agora. Tente de novo.";
 

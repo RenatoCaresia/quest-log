@@ -6,8 +6,9 @@ import { ehCaminhoDaConta, imagensParaApagar, type LugarDaImagem } from "@/domai
 import { apagarImagens, lugarParaEnviar } from "@/lib/conta/imagens";
 import { gravarCartao, imagensGuardadas } from "@/lib/conta/servidor";
 import { gravarFavoritos } from "@/lib/perfil/favoritos";
+import { gravarFixadas } from "@/lib/perfil/fixadas";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
-import { ERRO_DO_CARTAO, ERRO_DOS_FAVORITOS, errosDoCartao, USUARIO_EM_USO, type ErrosDoCartao } from "./mensagens";
+import { ERRO_DAS_FIXADAS, ERRO_DO_CARTAO, ERRO_DOS_FAVORITOS, errosDoCartao, USUARIO_EM_USO, type ErrosDoCartao } from "./mensagens";
 
 /** O que a janela recebe: salvou, ou o que impediu, em cada campo ou no cartão inteiro. */
 export type RespostaDoCartao = { salvo: true } | { salvo?: undefined; erros?: ErrosDoCartao; erro?: string };
@@ -57,4 +58,14 @@ export async function guardarFavoritos(ids: string[]): Promise<{ salvo: true } |
   if (!Array.isArray(ids) || !ids.every((id) => typeof id === "string")) return { erro: ERRO_DOS_FAVORITOS };
   const resultado = await gravarFavoritos(await criarClienteDoServidor(), ids);
   return resultado === "salvo" ? { salvo: true } : { erro: ERRO_DOS_FAVORITOS };
+}
+
+/**
+ * Troca as conquistas fixadas no Perfil pela lista dada, na ordem (QL-13). O banco recusa uma quarta, a mesma duas
+ * vezes e uma que a pessoa não descobriu, sempre com o mesmo aviso, que não diz se ela existe.
+ */
+export async function guardarFixadas(ids: string[]): Promise<{ salvo: true } | { erro: string }> {
+  if (!Array.isArray(ids) || !ids.every((id) => typeof id === "string")) return { erro: ERRO_DAS_FIXADAS };
+  const resultado = await gravarFixadas(await criarClienteDoServidor(), ids);
+  return resultado === "salvo" ? { salvo: true } : { erro: ERRO_DAS_FIXADAS };
 }

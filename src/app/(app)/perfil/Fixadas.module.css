@@ -1,0 +1,236 @@
+/* As conquistas no Perfil (QL-13): a prateleira das fixadas, a janela de escolher e o resumo. O visual é o da
+   proposta aprovada em 21/12/2026. No celular, uma coluna; a partir de 1024 px, a prateleira de um lado e o
+   resumo do outro. */
+
+.cabecalho {
+  display: flex;
+  min-height: 44px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--espaco-4);
+}
+
+.sala,
+.trocar {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--color-texto-2);
+  font-size: var(--text-detalhe);
+  font-weight: 700;
+  gap: var(--espaco-1);
+  text-decoration: none;
+}
+
+.partes {
+  display: grid;
+  align-items: start;
+  gap: var(--espaco-8);
+}
+
+.fixadas {
+  min-width: 0;
+  padding-top: var(--espaco-4);
+}
+
+.prateleira {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+}
+
+.prateleira li {
+  --cor-da-midia: var(--cor-da-raridade);
+
+  min-width: 0;
+}
+
+.prateleira button {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--color-creme);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.prateleira button > svg {
+  margin-bottom: var(--espaco-2);
+  filter: drop-shadow(0 0 16px color-mix(in srgb, var(--cor-da-raridade) 60%, transparent));
+}
+
+.prateleira button > [aria-hidden]:not(svg) {
+  width: 100%;
+  margin-bottom: var(--espaco-3);
+}
+
+.prateleira li:first-child button > span:first-of-type {
+  border-radius: 3px 0 0 5px;
+}
+
+.prateleira li:last-child button > span:first-of-type {
+  border-radius: 0 3px 5px 0;
+}
+
+.prateleira li:only-child button > span:first-of-type {
+  border-radius: 3px 3px 5px 5px;
+}
+
+.prateleira strong {
+  max-width: 100%;
+  padding: 0 var(--espaco-1);
+  font-size: var(--text-item);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.prateleira button > span:last-child {
+  color: var(--color-texto-2);
+  font-size: var(--text-detalhe);
+}
+
+.convite {
+  margin: 0;
+  color: var(--color-texto-2);
+  font-size: var(--text-item);
+  text-align: center;
+}
+
+.trocar {
+  display: flex;
+  margin: var(--espaco-2) auto 0;
+  padding: 0 var(--espaco-3);
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.resumo {
+  display: grid;
+  min-width: 0;
+  gap: var(--espaco-3);
+}
+
+.quantidade {
+  margin: 0;
+  color: var(--color-texto-2);
+  font-size: var(--text-item);
+}
+
+.quantidade strong {
+  color: var(--color-creme);
+}
+
+.recentes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recentes li + li {
+  border-top: 1px solid var(--color-borda);
+}
+
+.recentes li > button {
+  min-height: 68px;
+  padding: var(--espaco-2) 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+}
+
+.opcoes {
+  display: grid;
+  overflow-y: auto;
+  max-height: 46svh;
+  margin: 0;
+  padding: var(--espaco-1);
+  gap: var(--espaco-1);
+  list-style: none;
+}
+
+.opcoes label {
+  position: relative;
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  padding: var(--espaco-2) var(--espaco-3);
+  border-radius: 10px;
+  gap: var(--espaco-3);
+  cursor: pointer;
+}
+
+.opcoes label:has(:checked) {
+  background: var(--color-superficie-2);
+}
+
+.opcoes label:has(:focus-visible) {
+  outline: 3px solid var(--color-jogo);
+}
+
+.opcoes label:has(:disabled) {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.opcoes label > span:not(.caixa) {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.opcoes small {
+  display: block;
+  color: var(--color-texto-2);
+  font-size: var(--text-detalhe);
+}
+
+/* A caixa mostra o que está marcado sem depender só do fundo. */
+.caixa {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: 2px solid var(--color-borda-clara);
+  border-radius: 6px;
+  place-items: center;
+}
+
+:checked ~ .caixa {
+  border-color: var(--color-creme);
+}
+
+@media (hover: hover) {
+  .sala:hover,
+  .trocar:hover {
+    color: var(--color-creme);
+  }
+
+  .prateleira button:hover strong,
+  .recentes li > button:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .opcoes label:hover:not(:has(:disabled)) {
+    background: #ffffff0d;
+  }
+}
+
+@media (width >= 64rem) {
+  .partes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espaco-16);
+  }
+}

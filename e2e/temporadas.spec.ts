@@ -83,7 +83,7 @@ test("temporada: o último episódio dela descobre, com o som, e a série contin
   await test.step("no Perfil, só o XP da conquista, e o detalhe com a temporada", async () => {
     await page.goto("/perfil");
     await expect(page.getByText("5.000 XP", { exact: true }).last()).toBeVisible();
-    await page.getByRole("region", { name: "Conquistas" }).getByRole("button").click();
+    await page.getByRole("region", { name: "Conquistas" }).getByRole("list", { name: "Mais recentes" }).getByRole("button").click();
     await expect(page.getByRole("dialog")).toContainText("Ilha de Vidro · Temporada 2");
   });
 });

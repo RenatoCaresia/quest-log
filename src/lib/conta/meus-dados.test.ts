@@ -17,6 +17,7 @@ const VAZIO: DadosDoBanco = {
   conquistas: [],
   conquistas_antigas: [],
   favoritos: [],
+  conquistas_fixadas: [],
 };
 const FAROL = {
   id_na_fonte: "tmdb-filme-990000001",
@@ -102,6 +103,20 @@ describe("montarMeusDados", () => {
 
     // Assert
     expect(dados.favoritos).toEqual(favoritos);
+  });
+
+  it("montarMeusDados_ComFixadas_VaoNaOrdem", () => {
+    // Arrange: inventadas, como tudo o que é teste das conquistas
+    const conquistas_fixadas = [
+      { lugar: 1, nome: "Três Portas" },
+      { lugar: 2, nome: "Dois Faróis" },
+    ];
+
+    // Act
+    const dados = montarMeusDados(DONO, { ...VAZIO, conquistas_fixadas }, RELOGIO);
+
+    // Assert
+    expect(dados.conquistas_fixadas).toEqual(conquistas_fixadas);
   });
 
   it("montarMeusDados_ComAsImagensProprias_LevaAImagemEOEnquadramentoSemOCaminho", () => {

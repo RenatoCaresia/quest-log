@@ -11,9 +11,10 @@ import { dataDoDia } from "@/domain/datas";
 import { listarEmAndamento } from "@/lib/backlog/servidor";
 import { contaDeQuemEntrou, fusoDaConta } from "@/lib/conta/servidor";
 import { descobertasDeQuemEntrou } from "@/lib/conquistas/servidor";
-import { colecaoNaTela } from "@/lib/conquistas/tela";
+import { colecaoNaTela, textoDoAno } from "@/lib/conquistas/tela";
 import { EM_ANDAMENTO_NO_INICIO } from "@/lib/inicio/tela";
 import { favoritosDeQuemEntrou } from "@/lib/perfil/favoritos";
+import { fixadasDeQuemEntrou } from "@/lib/perfil/fixadas";
 import { metasEQuestsDeQuemEntrou, trajetoriaDeQuemEntrou } from "@/lib/perfil/servidor";
 import { xpTotal } from "@/lib/progressao/servidor";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
@@ -187,8 +188,7 @@ async function PerfilDeQuemEntrou() {
   const supabase = await criarClienteDoServidor();
   const [{ fuso }, { data: quem }] = await Promise.all([contaDeQuemEntrou(), supabase.auth.getClaims()]);
   const relogio = { agora: new Date(), fuso };
-  const descobertas = await descobertasDeQuemEntrou(supabase);
-  const [maisRecente] = colecaoNaTela(descobertas ?? [], relogio);
+  const [descobertas, fixadas] = await Promise.all([descobertasDeQuemEntrou(supabase), fixadasDeQuemEntrou(supabase)]);
   return (
     <div className="chegou flex flex-col gap-10">
       {/* O aviso não fala em conquistas: quem não tem nenhuma não pode saber por ele que elas existem. */}
@@ -197,8 +197,13 @@ async function PerfilDeQuemEntrou() {
           Não deu para abrir o seu perfil inteiro agora. Recarregue a página.
         </p>
       )}
-      {descobertas !== null && maisRecente && (
-        <ConquistasNoPerfil quantas={descobertas.length} porRaridade={contarPorRaridade(descobertas)} maisRecente={maisRecente} />
+      {descobertas !== null && descobertas.length > 0 && (
+        <ConquistasNoPerfil
+          conquistas={colecaoNaTela(descobertas, relogio)}
+          porRaridade={contarPorRaridade(descobertas)}
+          doAno={textoDoAno(descobertas, relogio)}
+          fixadas={fixadas}
+        />
       )}
       <section aria-labelledby="minha-conta" className="flex flex-col gap-4">
         <h2 id="minha-conta" className="m-0 text-rotulo font-bold tracking-[3px] text-texto-2 uppercase">

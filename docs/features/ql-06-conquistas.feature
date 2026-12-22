@@ -401,13 +401,14 @@ Funcionalidade: Descobrir conquistas secretas
     Cenário: Depois da primeira descoberta
       Dado que descobri Dois Faróis
       Quando abro o Perfil
-      Então a seção Conquistas fica logo abaixo do nível, com a quantidade que descobri e "Ver todas"
+      # O lugar, as fixadas e o resumo mudaram em 22/12/2026 (ql-13-perfil.feature, fatia 7).
+      Então a seção Conquistas mostra a quantidade que descobri e "Sala de troféus"
       E vejo as quatro raridades, nesta ordem: 1 Incomum, 0 Rara, 0 Épica e 0 Lendária
-      E vejo a mais recente, com o nome, a raridade e o XP, que abre o detalhe
+      E vejo as mais recentes, até três, com o nome, a raridade e o XP, que abrem o detalhe
 
     Cenário: A coleção
       Dado que descobri 4 conquistas
-      Quando toco em "Ver todas"
+      Quando toco em "Sala de troféus"
       Então vejo as 4, da mais recente à mais antiga, com o nome, a data, a raridade e o XP
       E nada diz que existem outras
 

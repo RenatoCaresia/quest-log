@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Raridade } from "@/domain/conquistas/descobertas";
 import type { Descoberta } from "./servidor";
-import { colecaoNaTela, enderecoDaColecao, raridadeDoEndereco, resumoDaColecao, textoDaQuantidade, tituloDaObra } from "./tela";
+import { colecaoNaTela, enderecoDaColecao, raridadeDoEndereco, resumoDaColecao, textoDaQuantidade, textoDoAno, tituloDaObra } from "./tela";
 
 // Critérios em docs/features/ql-06-conquistas.feature, regra "o Perfil guarda só o que eu descobri".
 // As conquistas e as obras são inventadas.
@@ -120,5 +120,23 @@ describe("tituloDaObra", () => {
   ])("tituloDaObra_%s_%s", (_cenario, obra, esperado) => {
     // Act e Assert
     expect(tituloDaObra(obra)).toBe(esperado);
+  });
+});
+
+// docs/features/ql-13-perfil.feature, fatia 7: "O resumo" e "Nenhuma deste ano".
+describe("textoDoAno", () => {
+  const deste = { em: "2026-06-10T15:00:00+00:00" };
+  const doPassado = { em: "2025-06-10T15:00:00+00:00" };
+  it.each([
+    ["três de quatro", [deste, deste, deste, doPassado], "3 delas em 2026"],
+    ["uma de duas", [deste, doPassado], "1 delas em 2026"],
+    ["a única", [deste], "em 2026"],
+    ["nenhuma", [doPassado, doPassado], null],
+    // 02h de 1º de janeiro em UTC ainda é 31 de dezembro em São Paulo, e 03h já é o ano novo.
+    ["a última hora do ano passado", [{ em: "2026-01-01T02:59:59+00:00" }, doPassado], null],
+    ["a primeira hora deste ano", [{ em: "2026-01-01T03:00:00+00:00" }, doPassado], "1 delas em 2026"],
+  ])("textoDoAno_%s", (_, descobertas, esperado) => {
+    // Act + Assert
+    expect(textoDoAno(descobertas, RELOGIO)).toBe(esperado);
   });
 });

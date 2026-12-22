@@ -5,7 +5,7 @@
 -- Roda com: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(39);
+select plan(40);
 
 select has_function('public', 'excluir_minha_conta', array[]::text[], 'excluir a conta é uma função do banco');
 select function_privs_are('public', 'excluir_minha_conta', array[]::text[], 'authenticated', array['EXECUTE'], 'quem entrou chama');
@@ -65,6 +65,7 @@ insert into segredos.conquistas (codigo, ordem, lote, nome, frase, raridade, xp,
   ('teste-mare', 9002, 'inventado', 'Maré Cheia', 'A água subiu.', 'rara', 1500, 'combinacao', 1, false);
 insert into public.descobertas (usuario_id, conquista_id, nome, frase, raridade, xp, obras, descoberta_em)
   select pg_temp.ana(), id, nome, frase, raridade, xp, '[]', '2026-12-01 15:00Z' from segredos.conquistas where codigo = 'teste-luz';
+insert into public.conquistas_fixadas (usuario_id, descoberta_id, lugar) select usuario_id, id, 1 from public.descobertas where usuario_id = pg_temp.ana();
 
 -- Quantas linhas de uma pessoa há em cada tabela com usuario_id. Uma tabela nova entra aqui sozinha.
 create function pg_temp.linhas_de(dono uuid) returns table (tabela text, linhas bigint) language plpgsql as $$
@@ -93,7 +94,7 @@ do $aviso$ begin perform public.inicio_social('{"tipo":"preferencia_aviso","chav
 create temporary table copia on commit drop as select public.meus_dados() as dados;
 reset role;
 
-select is((select count(*)::int from jsonb_object_keys((select dados from copia))), 11, 'a cópia tem uma parte para cada tabela');
+select is((select count(*)::int from jsonb_object_keys((select dados from copia))), 12, 'a cópia tem uma parte para cada tabela');
 select is((select dados #>> '{conta,notificacoes,preferencias,curtidas}' from copia), 'false', 'o que escolhi receber no sino');
 select is((select dados #>> '{conta,fuso}' from copia), 'America/Recife', 'com o fuso da conta');
 select is((select jsonb_array_length(dados -> 'titulos') from copia), 2, 'os dois títulos da Ana');
@@ -112,6 +113,7 @@ select is((select jsonb_array_length(dados -> 'progresso') from copia), 1, 'o pr
 select is((select dados #>> '{conquistas_antigas,0,conquista}' from copia), 'primeiro-passo', 'as conquistas antigas');
 select is((select dados #>> '{conquistas,0,nome}' from copia), 'Luz Acesa', 'e a conquista que a Ana descobriu');
 select is((select dados #>> '{favoritos,0,titulo}' from copia), 'Farol de Ana', 'os favoritos do Perfil');
+select is((select dados #>> '{conquistas_fixadas,0,nome}' from copia), 'Luz Acesa', 'e a conquista fixada');
 
 select unalike((select dados::text from copia), '%Maré Cheia%', 'a que ela não descobriu não aparece');
 select unalike((select dados::text from copia), '%teste-%', 'nem o código do catálogo');

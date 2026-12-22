@@ -16,6 +16,7 @@ const banco = vi.hoisted(() => ({
   gravar: vi.fn(),
   apagar: vi.fn(),
   lugar: vi.fn(),
+  fixar: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -31,8 +32,9 @@ vi.mock("@/lib/conta/imagens", () => ({
   lugarParaEnviar: (...args: unknown[]) => banco.lugar(...args),
 }));
 vi.mock("@/lib/perfil/favoritos", () => ({ gravarFavoritos: vi.fn() }));
+vi.mock("@/lib/perfil/fixadas", () => ({ gravarFixadas: (...args: unknown[]) => banco.fixar(...args) }));
 
-const { prepararEnvioDaImagem, salvarCartao } = await import("./acoes");
+const { guardarFixadas, prepararEnvioDaImagem, salvarCartao } = await import("./acoes");
 
 const RASCUNHO: Rascunho = { nome: "Ana", usuario: "", biografia: "", avatar: null, fundo: "fita", moldura: "simples", imagemDoAvatar: null, imagemDoFundo: null };
 
@@ -162,5 +164,33 @@ describe("prepararEnvioDaImagem", () => {
     // Assert
     expect(resposta).toBeNull();
     expect(banco.lugar).not.toHaveBeenCalled();
+  });
+});
+
+// Fatia 7: a resposta não diz se a conquista existe.
+describe("guardarFixadas", () => {
+  beforeEach(() => banco.fixar.mockReset());
+
+  it("guardarFixadas_ListaNaOrdem_Grava", async () => {
+    // Arrange
+    banco.fixar.mockResolvedValue("salvo");
+
+    // Act + Assert
+    expect(await guardarFixadas([ID_2, ID_1])).toEqual({ salvo: true });
+    expect(banco.fixar).toHaveBeenCalledWith(expect.anything(), [ID_2, ID_1]);
+  });
+
+  it("guardarFixadas_OBancoRecusou_UmAvisoSo", async () => {
+    // Arrange
+    banco.fixar.mockResolvedValue("erro");
+
+    // Act + Assert
+    expect(await guardarFixadas([ID_1])).toEqual({ erro: "Não deu para salvar as fixadas agora. Tente de novo." });
+  });
+
+  it.each([["um texto", "a"], ["números", [1]], ["nada", null]])("guardarFixadas_%s_NemChegaAoBanco", async (_, lista) => {
+    // Act + Assert
+    expect(await guardarFixadas(lista as unknown as string[])).toHaveProperty("erro");
+    expect(banco.fixar).not.toHaveBeenCalled();
   });
 });

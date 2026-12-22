@@ -11,7 +11,7 @@ import { ObrasDaConquista } from "./ObrasDaConquista";
  * data e o XP. O cartão inteiro abre o detalhe, por cima da tela: fechar deixa a pessoa no mesmo
  * ponto da lista, com o foco no cartão.
  */
-export function CartaoDaConquista({ conquista, rotulo }: { conquista: ConquistaNaTela; /** "Mais recente", no Perfil. */ rotulo?: string }) {
+export function CartaoDaConquista({ conquista }: { conquista: ConquistaNaTela }) {
   const [aberta, setAberta] = useState(false);
   const { nome, raridade, xp, data } = conquista;
   return (
@@ -20,17 +20,12 @@ export function CartaoDaConquista({ conquista, rotulo }: { conquista: ConquistaN
         <EstrelaDaConquista raridade={raridade} tamanho={40} />
         <span className="cartao-da-conquista-textos">
           {/* Os espaços separam as partes para o leitor de tela. */}
-          {rotulo && (
-            <>
-              <span className="text-detalhe text-texto-2">{rotulo}</span>{" "}
-            </>
-          )}
-          <span className="text-corpo font-bold">{nome}</span>{" "}
+          <strong className="text-corpo font-bold">{nome}</strong>{" "}
           <span className="text-detalhe text-texto-2">
             {NOME_DA_RARIDADE[raridade].uma} · {data}
           </span>
         </span>{" "}
-        <strong className="text-item whitespace-nowrap">{xp}</strong>
+        <span className="text-item font-bold whitespace-nowrap">{xp}</span>
       </button>
       {aberta && <DetalheDaConquista conquista={conquista} aoFechar={() => setAberta(false)} />}
     </>
@@ -38,7 +33,7 @@ export function CartaoDaConquista({ conquista, rotulo }: { conquista: ConquistaN
 }
 
 /** O detalhe de uma descoberta: a frase, a data, o XP e as obras que a explicam. Sem animação e sem som. */
-function DetalheDaConquista({ conquista, aoFechar }: { conquista: ConquistaNaTela; aoFechar: () => void }) {
+export function DetalheDaConquista({ conquista, aoFechar }: { conquista: ConquistaNaTela; aoFechar: () => void }) {
   const janela = useRef<HTMLDialogElement>(null);
   const { nome, frase, raridade, xp, data, obras } = conquista;
   return (
@@ -47,10 +42,12 @@ function DetalheDaConquista({ conquista, aoFechar }: { conquista: ConquistaNaTel
         {NOME_DA_RARIDADE[raridade].uma} · {xp}
       </p>
       <p className="m-0 text-corpo leading-[1.6]">{frase}</p>
-      <div className="flex flex-col gap-2">
-        <h3 className="m-0 text-detalhe font-bold text-texto-2">{obras.length === 1 ? "A obra que você concluiu" : "As obras que você concluiu"}</h3>
-        <ObrasDaConquista obras={obras} />
-      </div>
+      {obras.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <h3 className="m-0 text-detalhe font-bold text-texto-2">{obras.length === 1 ? "A obra que você concluiu" : "As obras que você concluiu"}</h3>
+          <ObrasDaConquista obras={obras} />
+        </div>
+      )}
       <p className="m-0 text-detalhe text-texto-2">Descoberta em {data}</p>
       <button type="button" className="botao botao-secundario self-start" onClick={() => janela.current?.close()}>
         Fechar
