@@ -23,3 +23,9 @@ export function errosDoCartao({ nome, usuario, biografia }: Problemas): ErrosDoC
 export const ERRO_DOS_FAVORITOS = "Não deu para salvar os favoritos agora. Tente de novo.";
 export const CONVITE_DOS_FAVORITOS = "Seis lugares para o que mais marcou você: filme, série, livro ou jogo.";
 export const SEM_OBRAS_PARA_FAVORITO = "Seus favoritos saem das obras que você concluiu ou marcou com o coração.";
+
+/** Os avisos da imagem própria (QL-13, fatia 3). */
+export const IMAGEM_DE_OUTRO_TIPO = "Escolha uma imagem JPG, PNG ou WebP.";
+export const IMAGEM_GRANDE = "A imagem passa de 5 MB. Escolha uma menor.";
+export const IMAGEM_QUE_NAO_ABRE = "Não foi possível abrir esta imagem. Tente outra.";
+export const ERRO_AO_ENVIAR_A_IMAGEM = "Não deu para enviar a imagem agora. Tente de novo.";

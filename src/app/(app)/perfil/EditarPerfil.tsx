@@ -8,14 +8,29 @@ import { Retrato } from "@/components/Retrato";
 import { AVATARES, type Avatar } from "@/domain/conta/avatar";
 import { biografiaDigitada } from "@/domain/conta/biografia";
 import { cartaoParaGuardar, type Rascunho } from "@/domain/conta/cartao";
+import { conferirArquivo, ENQUADRAMENTO_INICIAL, type Enquadramento, type LugarDaImagem } from "@/domain/conta/imagem";
 import { inicialDaConta, TAMANHO_MAXIMO_DO_NOME } from "@/domain/conta/nome";
 import { TAMANHO_MAXIMO_DO_USUARIO } from "@/domain/conta/usuario";
 import { FUNDOS, MOLDURAS, type Fundo, type Moldura } from "@/domain/conta/vestir";
+import { copiaDaImagem } from "@/lib/conta/copia-da-imagem";
+import { estiloDaImagem } from "@/components/estiloDaImagem";
 import { Janela } from "../quests/Janela";
 import type { RespostaDoCartao, salvarCartao } from "./acoes";
 import { Cartao, type PropsDoCartao } from "./Cartao";
 import estilos from "./EditarPerfil.module.css";
-import { CARTAO_SALVO, ERRO_DO_CARTAO, errosDoCartao, FORMATO_DO_USUARIO, type ErrosDoCartao } from "./mensagens";
+import { enviarImagem } from "./enviarImagem";
+import { ImagemPropria, type ImagemDoRascunho } from "./ImagemPropria";
+import {
+  CARTAO_SALVO,
+  ERRO_AO_ENVIAR_A_IMAGEM,
+  ERRO_DO_CARTAO,
+  errosDoCartao,
+  FORMATO_DO_USUARIO,
+  IMAGEM_DE_OUTRO_TIPO,
+  IMAGEM_GRANDE,
+  IMAGEM_QUE_NAO_ABRE,
+  type ErrosDoCartao,
+} from "./mensagens";
 
 const PARTES = ["Sobre", "Avatar", "Fundo", "Moldura"] as const;
 type Parte = (typeof PARTES)[number];
@@ -31,10 +46,22 @@ const NOMES_DOS_AVATARES: Record<Avatar, string> = {
 const NOMES_DOS_FUNDOS: Record<Fundo, string> = { fita: "Fita virgem", telhados: "Telhados" };
 const NOMES_DAS_MOLDURAS: Record<Moldura, string> = { simples: "Simples", "quatro-cores": "Quatro cores" };
 
+/** O cartão enquanto a pessoa mexe nele, com as imagens como a janela mostra. */
+type RascunhoNaTela = Omit<Rascunho, "imagemDoAvatar" | "imagemDoFundo"> & {
+  imagemDoAvatar: ImagemDoRascunho | null;
+  imagemDoFundo: ImagemDoRascunho | null;
+};
+
+const CAMPO_DA_IMAGEM = { avatar: "imagemDoAvatar", fundo: "imagemDoFundo" } as const;
+
 type Props = PropsDoCartao & {
   /** Quem tocou em "Escrever uma biografia curta" já começa no campo dela. */
   comecarPelaBiografia: boolean;
   salvar: typeof salvarCartao;
+  /** Envia a cópia de uma imagem nova e devolve o caminho dela. */
+  enviarCopia?: typeof enviarImagem;
+  /** Faz a cópia menor de uma imagem do aparelho. */
+  copiar?: typeof copiaDaImagem;
   /** O aviso para mostrar fora da janela, com ela já fechada. */
   aoTerminar: (aviso: string) => void;
   aoFechar: () => void;
@@ -44,11 +71,11 @@ type Props = PropsDoCartao & {
  * A janela "Editar perfil" (QL-13): a prévia muda a cada escolha, e o cartão de verdade só muda ao salvar,
  * tudo de uma vez. Só aparecem os itens livres; os que se desbloqueiam entram na parte 4.
  */
-export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, comecarPelaBiografia, salvar, aoTerminar, aoFechar }: Props) {
+export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, comecarPelaBiografia, salvar, enviarCopia = enviarImagem, copiar = copiaDaImagem, aoTerminar, aoFechar }: Props) {
   const janela = useRef<HTMLDialogElement>(null);
   const abas = useRef<HTMLDivElement>(null);
   const campos = useRef<HTMLDivElement>(null);
-  const [rascunho, setRascunho] = useState<Rascunho>({
+  const [rascunho, setRascunho] = useState<RascunhoNaTela>({
     ...cartao,
     nome: cartao.nome ?? "",
     usuario: cartao.usuario ?? "",
@@ -57,6 +84,11 @@ export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, comecarPelaBio
   const [parte, setParte] = useState<Parte>("Sobre");
   const [erros, setErros] = useState<ErrosDoCartao>({});
   const [erro, setErro] = useState<string | null>(null);
+  const [erroDaImagem, setErroDaImagem] = useState<{ lugar: LugarDaImagem; texto: string } | null>(null);
+  // Uma foto grande leva um instante para virar a cópia menor: salvar antes disso deixaria a imagem nova de fora.
+  const [preparando, setPreparando] = useState(0);
+  // Os endereços das imagens que só estão no aparelho, para soltar a memória quando a janela fecha.
+  const locais = useRef<string[]>([]);
   const [salvando, iniciar] = useTransition();
   const id = useId();
   const inicial = inicialDaConta({ nome: rascunho.nome.trim() || null, email: inicialDoEmail });
@@ -70,7 +102,12 @@ export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, comecarPelaBio
     campos.current?.querySelector<HTMLElement>("[aria-invalid]")?.focus();
   }, [erros]);
 
-  function mudar(novo: Partial<Rascunho>) {
+  useEffect(() => {
+    const deAgora = locais.current;
+    return () => deAgora.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
+
+  function mudar(novo: Partial<RascunhoNaTela>) {
     setRascunho((deAgora) => ({ ...deAgora, ...novo }));
     setErro(null);
   }
@@ -81,6 +118,51 @@ export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, comecarPelaBio
     setErros((deAgora) => (deAgora[campo] ? { ...deAgora, [campo]: undefined } : deAgora));
   }
 
+  /** Confere o arquivo, faz a cópia menor e passa o cartão a usar a imagem nova. Um arquivo que não serve não muda nada. */
+  async function importar(lugar: LugarDaImagem, arquivo: File) {
+    const problema = conferirArquivo({ tipo: arquivo.type, tamanho: arquivo.size });
+    if (problema) return setErroDaImagem({ lugar, texto: problema === "tipo" ? IMAGEM_DE_OUTRO_TIPO : IMAGEM_GRANDE });
+    setPreparando((quantas) => quantas + 1);
+    try {
+      const copia = await copiar(arquivo, lugar);
+      const url = URL.createObjectURL(copia);
+      locais.current.push(url);
+      const imagem: ImagemDoRascunho = { caminho: "", ...ENQUADRAMENTO_INICIAL, url, arquivo: copia };
+      setErroDaImagem(null);
+      mudar(lugar === "avatar" ? { avatar: "imagem", imagemDoAvatar: imagem } : { fundo: "imagem", imagemDoFundo: imagem });
+    } catch {
+      setErroDaImagem({ lugar, texto: IMAGEM_QUE_NAO_ABRE });
+    } finally {
+      setPreparando((quantas) => quantas - 1);
+    }
+  }
+
+  function enquadrar(lugar: LugarDaImagem, enquadramento: Enquadramento) {
+    const campo = CAMPO_DA_IMAGEM[lugar];
+    setRascunho((deAgora) => (deAgora[campo] ? { ...deAgora, [campo]: { ...deAgora[campo], ...enquadramento } } : deAgora));
+  }
+
+  /** Tira a imagem das opções; se o cartão a usava, volta para a inicial ou para a fita virgem. Ela sai do app ao salvar. */
+  function apagar(lugar: LugarDaImagem) {
+    setErroDaImagem(null);
+    if (lugar === "avatar") mudar({ imagemDoAvatar: null, ...(rascunho.avatar === "imagem" && { avatar: null }) });
+    else mudar({ imagemDoFundo: null, ...(rascunho.fundo === "imagem" && { fundo: "fita" as const }) });
+  }
+
+  /** Envia as imagens que ainda estão só no aparelho e devolve o rascunho com os caminhos delas, ou null se não deu. */
+  async function comAsImagensEnviadas(deAgora: RascunhoNaTela): Promise<RascunhoNaTela | null> {
+    const pronto = { ...deAgora };
+    for (const lugar of ["avatar", "fundo"] as const) {
+      const campo = CAMPO_DA_IMAGEM[lugar];
+      const imagem = pronto[campo];
+      if (!imagem?.arquivo) continue;
+      const caminho = await enviarCopia(lugar, imagem.arquivo).catch(() => null);
+      if (!caminho) return null;
+      pronto[campo] = { ...imagem, caminho, arquivo: undefined };
+    }
+    return pronto;
+  }
+
   function mostrarErros(novos: ErrosDoCartao) {
     setParte("Sobre");
     setErros(novos);
@@ -88,12 +170,24 @@ export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, comecarPelaBio
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
-    if (salvando) return;
+    if (salvando || preparando) return;
     setErro(null);
     const { problemas } = cartaoParaGuardar(rascunho);
     if (problemas) return mostrarErros(errosDoCartao(problemas));
     iniciar(async () => {
-      const resposta: RespostaDoCartao = await salvar(rascunho).catch(() => ({ erro: ERRO_DO_CARTAO }));
+      const comImagens = await comAsImagensEnviadas(rascunho);
+      if (!comImagens) {
+        if (janela.current) setErro(ERRO_AO_ENVIAR_A_IMAGEM);
+        else aoTerminar(ERRO_AO_ENVIAR_A_IMAGEM);
+        return;
+      }
+      // Já enviadas, as imagens não vão de novo se a pessoa tentar outra vez.
+      setRascunho(comImagens);
+      const { imagemDoAvatar, imagemDoFundo, ...resto } = comImagens;
+      const semOArquivo = (imagem: ImagemDoRascunho | null) => imagem && { caminho: imagem.caminho, x: imagem.x, y: imagem.y, zoom: imagem.zoom };
+      const resposta: RespostaDoCartao = await salvar({ ...resto, imagemDoAvatar: semOArquivo(imagemDoAvatar), imagemDoFundo: semOArquivo(imagemDoFundo) }).catch(() => ({
+        erro: ERRO_DO_CARTAO,
+      }));
       if (resposta.salvo) {
         aoTerminar(CARTAO_SALVO);
         janela.current?.close();
@@ -149,7 +243,26 @@ export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, comecarPelaBio
           <div ref={campos} role="tabpanel" id={`${id}-painel`} aria-labelledby={`${id}-${parte}`} className={estilos.painel}>
             {parte === "Sobre" && <Sobre rascunho={rascunho} erros={erros} aoEscrever={escrever} />}
             {parte === "Avatar" && (
+              <ImagemPropria
+                lugar="avatar"
+                imagem={rascunho.imagemDoAvatar}
+                usando={rascunho.avatar === "imagem"}
+                erro={erroDaImagem?.lugar === "avatar" ? erroDaImagem.texto : null}
+                aoImportar={(arquivo) => void importar("avatar", arquivo)}
+                aoEnquadrar={(enquadramento) => enquadrar("avatar", enquadramento)}
+                aoApagar={() => apagar("avatar")}
+              />
+            )}
+            {parte === "Avatar" && (
               <Opcoes nome="Avatar">
+                {rascunho.imagemDoAvatar?.url && (
+                  <Opcao grupo={`${id}-avatar`} nome="Sua imagem" marcada={rascunho.avatar === "imagem"} aoEscolher={() => mudar({ avatar: "imagem" })}>
+                    <span className={estilos.redondo}>
+                      {/* eslint-disable-next-line @next/next/no-img-element -- a imagem está só no aparelho ou num endereço que expira. */}
+                      <img src={rascunho.imagemDoAvatar.url} alt="" className={estilos.miolo} style={estiloDaImagem(rascunho.imagemDoAvatar)} />
+                    </span>
+                  </Opcao>
+                )}
                 {[null, ...AVATARES].map((avatar) => (
                   <Opcao
                     key={avatar ?? "inicial"}
@@ -164,7 +277,26 @@ export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, comecarPelaBio
               </Opcoes>
             )}
             {parte === "Fundo" && (
+              <ImagemPropria
+                lugar="fundo"
+                imagem={rascunho.imagemDoFundo}
+                usando={rascunho.fundo === "imagem"}
+                erro={erroDaImagem?.lugar === "fundo" ? erroDaImagem.texto : null}
+                aoImportar={(arquivo) => void importar("fundo", arquivo)}
+                aoEnquadrar={(enquadramento) => enquadrar("fundo", enquadramento)}
+                aoApagar={() => apagar("fundo")}
+              />
+            )}
+            {parte === "Fundo" && (
               <Opcoes nome="Fundo" largas>
+                {rascunho.imagemDoFundo?.url && (
+                  <Opcao grupo={`${id}-fundo`} nome="Sua imagem" marcada={rascunho.fundo === "imagem"} aoEscolher={() => mudar({ fundo: "imagem" })}>
+                    <span className={estilos.largo}>
+                      {/* eslint-disable-next-line @next/next/no-img-element -- a imagem está só no aparelho ou num endereço que expira. */}
+                      <img src={rascunho.imagemDoFundo.url} alt="" className={estilos.miolo} style={estiloDaImagem(rascunho.imagemDoFundo)} />
+                    </span>
+                  </Opcao>
+                )}
                 {FUNDOS.map((fundo) => (
                   <Opcao key={fundo} grupo={`${id}-fundo`} nome={NOMES_DOS_FUNDOS[fundo]} marcada={rascunho.fundo === fundo} aoEscolher={() => mudar({ fundo })}>
                     {/* eslint-disable-next-line @next/next/no-img-element -- os fundos já são WebP pequenos, feitos para o cartão. */}
@@ -183,7 +315,7 @@ export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, comecarPelaBio
                     marcada={rascunho.moldura === moldura}
                     aoEscolher={() => mudar({ moldura })}
                   >
-                    <Retrato avatar={rascunho.avatar} inicial={inicial} moldura={moldura} className={estilos.retrato} />
+                    <Retrato avatar={rascunho.avatar} imagem={rascunho.imagemDoAvatar} inicial={inicial} moldura={moldura} className={estilos.retrato} />
                   </Opcao>
                 ))}
               </Opcoes>
@@ -195,8 +327,8 @@ export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, comecarPelaBio
             </p>
           )}
           <div className={estilos.acoes}>
-            <Botao type="submit" disabled={salvando}>
-              {salvando ? "Salvando…" : "Salvar"}
+            <Botao type="submit" disabled={salvando || preparando > 0}>
+              {salvando ? "Salvando…" : preparando ? "Preparando a imagem…" : "Salvar"}
             </Botao>
             <Botao variante="secundario" onClick={() => janela.current?.close()}>
               Cancelar
@@ -209,7 +341,7 @@ export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, comecarPelaBio
 }
 
 /** O nome, o nome de usuário e a biografia. Os três são opcionais. */
-function Sobre({ rascunho, erros, aoEscrever }: { rascunho: Rascunho; erros: ErrosDoCartao; aoEscrever: (campo: keyof ErrosDoCartao, texto: string) => void }) {
+function Sobre({ rascunho, erros, aoEscrever }: { rascunho: RascunhoNaTela; erros: ErrosDoCartao; aoEscrever: (campo: keyof ErrosDoCartao, texto: string) => void }) {
   const { texto, sobram } = biografiaDigitada(rascunho.biografia);
   return (
     <>

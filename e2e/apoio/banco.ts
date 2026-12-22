@@ -186,3 +186,40 @@ export function porNoBacklog(email: string, obras: ObraDeTeste[]) {
     values ${linhas.join(",\n")};
   `);
 }
+
+/**
+ * Roda uma consulta no Supabase local e devolve as linhas. Sem pedir, a CLI responde em tabela no CI e em JSON
+ * quando percebe um agente: o JSON vai pedido. Ele vem como a lista de linhas ou dentro de `rows`.
+ */
+function consultarNoBancoLocal<Linha>(sql: string): Linha[] {
+  const pasta = mkdtempSync(join(tmpdir(), "quest-log-e2e-"));
+  const arquivo = join(pasta, "consultar.sql");
+  writeFileSync(arquivo, sql);
+  try {
+    const argumentos = [CLI_DO_SUPABASE, "db", "query", "--output-format", "json", "--file", arquivo];
+    const saida = execFileSync(process.execPath, argumentos, { stdio: "pipe" }).toString();
+    const inicio = saida.search(/[[{]/);
+    const fimDoJson = Math.max(saida.lastIndexOf("}"), saida.lastIndexOf("]")) + 1;
+    if (inicio < 0) throw new Error(`a CLI não respondeu em JSON: ${saida.slice(0, 200)}`);
+    const resposta = JSON.parse(saida.slice(inicio, fimDoJson));
+    return (Array.isArray(resposta) ? resposta : resposta.rows) as Linha[];
+  } finally {
+    rmSync(pasta, { recursive: true, force: true });
+  }
+}
+
+/** O id da conta, que dá o nome da pasta dela no balde das imagens. */
+export function idDaConta(email: string): string {
+  const [linha] = consultarNoBancoLocal<{ id: string }>(`select id from auth.users where email = '${email.replace(/'/g, "")}';`);
+  if (!linha) throw new Error(`conta não encontrada: ${email}`);
+  return linha.id;
+}
+
+/** As imagens próprias numa pasta do balde (QL-13): o nome de cada arquivo, sem a pasta, e o tipo. */
+export function imagensNaPasta(id: string) {
+  if (!/^[0-9a-f-]{36}$/.test(id)) throw new Error(`id inesperado: ${id}`);
+  return consultarNoBancoLocal<{ nome: string; tipo: string }>(
+    `select split_part(name, '/', 2) as nome, metadata->>'mimetype' as tipo from storage.objects
+     where bucket_id = 'imagens-do-perfil' and split_part(name, '/', 1) = '${id}' order by name;`,
+  );
+}

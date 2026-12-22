@@ -4,7 +4,11 @@ import type { Raridade } from "@/domain/conquistas/descobertas";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
 
 export type Obra = ResultadoDaBusca & { status: StatusDoItem | null };
-export type Pessoa = Cartao & {
+/**
+ * O cartão que outra pessoa vê. A imagem própria é só de quem a enviou (QL-13): aqui o avatar e o fundo podem
+ * dizer "imagem", mas ela não vem junto, e a tela mostra a inicial e a fita virgem.
+ */
+export type Pessoa = Omit<Cartao, "imagemDoAvatar" | "imagemDoFundo"> & {
   chave: string;
   xp?: number;
   favoritos?: Obra[];

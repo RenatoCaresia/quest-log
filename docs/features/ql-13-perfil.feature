@@ -283,6 +283,7 @@ Funcionalidade: O perfil completo
       Então a prévia mostra só o pedaço que escolhi
       E, depois de salvar, o cartão e a barra do computador mostram o mesmo pedaço
       # Pelo teclado, as setas movem a imagem, e o zoom é um controle comum.
+      # Enquanto a cópia menor fica pronta, o botão diz "Preparando a imagem…" e espera.
 
     Cenário: O fundo continua legível
       Quando importo uma foto muito clara para o fundo
