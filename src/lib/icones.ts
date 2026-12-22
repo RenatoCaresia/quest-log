@@ -3,6 +3,11 @@
 // das páginas foram escolhidos pelo Renato: Início, Busca, Quests e Perfil em 04/12/2026, e o
 // Backlog em 15/12/2026.
 export const icones = {
+  qr: "M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h1v1h-1zM21 15v2M15 21h2M21 21h-.1",
+  copiar: "M9 9h11v12H9zM15 5V3H4v12h1",
+  compartilhar: "M12 3v12M7 8l5-5 5 5M4 12v9h16v-9",
+  trocar: "M20 10a8 8 0 0 0-14-3L4 9m0-5v5h5M4 14a8 8 0 0 0 14 3l2-2m0 5v-5h-5",
+  grupo: "M8 13a4 4 0 1 1 0-8 4 4 0 0 1 0 8zM2 20a6 6 0 0 1 12 0M16 5a4 4 0 0 1 0 8m1 1a6 6 0 0 1 5 6",
   // A casa com a porta em arco.
   inicio: "M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19zM10 20.5V16a2 2 0 0 1 4 0v4.5",
   // Três lombadas numa prateleira, a última inclinada.

@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
 import { Suspense } from "react";
 import { CabecalhoDoInicio, EsperaDoInicio } from "../CabecalhoDoInicio";
-import { Social } from "./Social";
-import { lerCentral, lerComunidade } from "./acoes";
+import { Atividades } from "./Atividades";
 
 export const metadata: Metadata = { title: "Amigos · Quest Log" };
 
@@ -16,13 +14,4 @@ export default function PaginaAmigos() {
       </Suspense>
     </div>
   );
-}
-
-async function Atividades() {
-  await connection();
-  const [dados, avisos] = await Promise.all([
-    lerComunidade({ filtro: "Todas", limite: 12, comentarios: 12 }),
-    lerCentral(),
-  ]);
-  return <Social inicial={dados} avisos={avisos} />;
 }

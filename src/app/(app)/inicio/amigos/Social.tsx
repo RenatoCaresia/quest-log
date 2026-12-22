@@ -7,6 +7,8 @@ import { Icone } from "@/components/Icone";
 import { Obras, Incluir, Linha, Nome, useObras } from "./Obras";
 import { Notificacoes } from "./Notificacoes";
 import type { Central } from "./central";
+import { Descoberta, type Aba } from "./Descoberta";
+import estilo from "./Descoberta.module.css";
 import { Caixa, Candidato } from "./Caixa";
 import { Publicacao, type Enviar } from "./Publicacao";
 import { FILTROS, type Acao, type Comunidade, type Filtro, type Indicacao, type JanelaSocial, type Obra, type Pessoa } from "./tipos";
@@ -57,7 +59,7 @@ function Indicacoes({ itens, enviar }: { itens: Indicacao[]; enviar: Enviar }) {
   );
 }
 
-function Lateral({ dados, enviar }: { dados: Comunidade; enviar: Enviar }) {
+function Lateral({ dados, enviar, pessoas }: { dados: Comunidade; enviar: Enviar; pessoas: (aba: Aba) => void }) {
   const { abrir } = useObras();
   if (!dados.pedidos.length && !dados.amigos.length) return null;
   return (
@@ -65,7 +67,7 @@ function Lateral({ dados, enviar }: { dados: Comunidade; enviar: Enviar }) {
       {dados.pedidos.length > 0 && <section>
         <Cabeca titulo="Pedidos de amizade" />
         <div className={css.grupo}>{dados.pedidos.slice(0, 3).map((p) => <Candidato key={p.chave} pessoa={p} dados={dados} enviar={enviar} />)}
-          {dados.pedidos.length > 3 && <button className={css.linhaLink} onClick={() => abrir({ tipo: "pessoas" })}>Ver todos os pedidos</button>}
+          {dados.pedidos.length > 3 && <button className={css.linhaLink} onClick={() => pessoas("Pedidos")}>Ver todos os pedidos</button>}
         </div>
       </section>}
       <section>
@@ -74,7 +76,7 @@ function Lateral({ dados, enviar }: { dados: Comunidade; enviar: Enviar }) {
         </Cabeca>
         <div className={css.grupo}>
           {dados.amigos.slice(0, 7).map((p) => <Nome key={p.chave} pessoa={p} sub={p.usuario ? "@" + p.usuario : undefined} />)}
-          <button className={css.linhaLink} onClick={() => abrir({ tipo: "pessoas" })}>Gerenciar amizades <Icone nome="avancar" tamanho={16} /></button>
+          <button className={css.linhaLink} onClick={() => pessoas("Amigos")}>Gerenciar amizades <Icone nome="avancar" tamanho={16} /></button>
         </div>
       </section>
       <button className={css.linhaLink} onClick={() => abrir({ tipo: "privacidade" })}><Icone nome="cadeado" tamanho={16} />Minha privacidade <Icone nome="avancar" tamanho={16} /></button>
@@ -88,9 +90,10 @@ type Aviso = { texto: string; desfazer?: Acao };
 const erroGeral = "Não foi possível atualizar agora. Tente de novo.";
 
 /** A aba pessoal recebe só as indicações. Amigos e o feed completo só chegam quando solicitados. */
-export function Social({ inicial = null, indicacoes, avisos }: { avisos?: Central | null; inicial?: Comunidade | null; indicacoes?: Indicacao[] }) {
+export function Social({ inicial = null, indicacoes, avisos, convite }: { convite?: string; avisos?: Central | null; inicial?: Comunidade | null; indicacoes?: Indicacao[] }) {
   const pessoal = indicacoes !== undefined;
   const router = useRouter();
+  const [aba, pessoas] = useState<Aba | null>(convite ? "Convite" : null);
   const [dados, atualizar] = useState(inicial);
   const [anterior, guardar] = useState(inicial);
   const [consulta, consultar] = useState(primeira);
@@ -143,6 +146,10 @@ export function Social({ inicial = null, indicacoes, avisos }: { avisos?: Centra
   async function abrir(j: JanelaSocial) {
     falha("");
     avisar(null);
+    if (j.tipo === "pessoas" && !pessoal) {
+      pessoas("Descobrir");
+      return;
+    }
     if (!dados && !(await carregar(primeira))) return;
     janelas((antes) => [...antes, j]);
   }
@@ -153,10 +160,10 @@ export function Social({ inicial = null, indicacoes, avisos }: { avisos?: Centra
       <Notificacoes inicial={avisos} comunidade={dados} recarregar={() => carregar(consulta)}>
       {pessoal ? <Indicacoes itens={indicacoes} enviar={enviar} /> : dados ? (
         <div className={css.duas}>
-          <section className={css.principal} aria-label="Atividade recente">
+          <section className={css.principal + " " + estilo.atividade} aria-label="Atividade recente">
             <Cabeca titulo="Atividade recente">
               <button className="link-do-inicio" onClick={() => abrir({ tipo: "pessoas" })}>
-                <Icone nome="perfil" tamanho={16} />Pessoas {dados.pedidos.length > 0 && <span className={css.contador}>{dados.pedidos.length}</span>}
+                <Icone nome="perfil" tamanho={16} />Adicionar amigos {dados.pedidos.length > 0 && <span className={css.contador}>{dados.pedidos.length}</span>}
               </button>
             </Cabeca>
             {!!dados.amigos.length && <div className={css.filtros} role="group" aria-label="Filtrar atividades">
@@ -165,7 +172,7 @@ export function Social({ inicial = null, indicacoes, avisos }: { avisos?: Centra
             <div className={css.fluxo} aria-busy={espera}>
               {dados.atividades.map((post) => <Publicacao key={post.id} post={post} enviar={enviar} mais={maisComentarios} />)}
               {dados.atividades.length === 0 && <div className={css.vazio}>
-                <p>{dados.amigos.length ? "Nenhuma atividade por aqui ainda." : "Encontre seus amigos pelo @usuário para acompanhar o que eles estão lendo, jogando e assistindo."}</p>
+                <p>{dados.amigos.length ? "Nenhuma atividade por aqui ainda." : "Encontre seus amigos pelo nome ou @usuário para acompanhar o que eles estão lendo, jogando e assistindo."}</p>
                 <button className="botao botao-secundario" onClick={() => abrir({ tipo: "pessoas" })}>Buscar pessoas</button>
               </div>}
               {dados.mais && <button className={css.linhaLink} onClick={() => carregar({ ...consulta, limite: consulta.limite + 12 })}>Ver mais atividades</button>}
@@ -175,20 +182,26 @@ export function Social({ inicial = null, indicacoes, avisos }: { avisos?: Centra
               </div>}
             </div>
           </section>
-          <Lateral dados={dados} enviar={enviar} />
+          <Lateral dados={dados} enviar={enviar} pessoas={pessoas} />
         </div>
       ) : <div className={css.vazio}>
         <p role="alert">Não deu para carregar as atividades dos amigos.</p>
         <button className="botao botao-secundario" onClick={() => carregar(primeira)}>Tentar de novo</button>
       </div>}
       {espera && !dados && <Esqueleto><Bloco altura={48} /></Esqueleto>}
+      {aba && dados && <Descoberta inicial={aba} convite={convite} dados={dados} enviar={enviar}
+        ocupado={espera} fechar={() => {
+          pessoas(null);
+          falha("");
+          if (convite) router.replace("/inicio/amigos", { scroll: false });
+        }} />}
       {janela && dados && (
         <Caixa key={pilha.length} janela={janela} dados={dados} enviar={enviar} erro={erro}
           procurar={async (termo): Promise<Pessoa[]> => buscarPessoas(termo)}
           catalogo={async (termo): Promise<Obra[]> => buscarObras(termo)}
-          fechar={fechar} voltar={() => { janelas((p) => p.slice(0, -1)); falha(""); }} anterior={pilha.length > 1} />
+          fechar={fechar} voltar={() => { janelas((p) => p.slice(0, -1)); falha(""); }} anterior={!!aba || pilha.length > 1} />
       )}
-      {!janela && (erro || aviso) && <div className="aviso-do-backlog-lugar">
+      {!janela && !aba && (erro || aviso) && <div className="aviso-do-backlog-lugar">
         <div className="aviso-do-backlog">
           <span role={erro ? "alert" : "status"} className="flex-1">{erro || aviso?.texto}</span>
           {!erro && aviso?.desfazer && <button className="aviso-do-backlog-botao" onClick={() => { if (aviso.desfazer) void enviar(aviso.desfazer); avisar(null); }}>Desfazer</button>}
