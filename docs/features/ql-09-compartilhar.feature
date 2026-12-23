@@ -19,6 +19,16 @@ Funcionalidade: Compartilhar uma conclusão (QL-09)
     E não há selo, nome, anotações, XP, nível, conquista ou link
     E só quem entrou e concluiu o item pode obter a imagem
 
+  # Pedido do Renato em 23/12/2026.
+  Cenário: A capa do card é a maior que a fonte tem
+    Dado que concluí uma obra, salva hoje ou há muito tempo
+    Quando a imagem é gerada
+    Então a capa do card vem na versão maior da fonte, com a mesma proporção e o mesmo enquadramento
+    E as outras telas continuam com a versão leve
+    Quando a versão maior falha ou demora
+    Então o card usa a capa salva
+    E, sem nenhuma das duas, há uma substituição
+
   Cenário: A frase é opcional e vale só para esta prévia
     Dado que a capa tem 500 px de largura e moldura clara
     Quando escrevo uma frase de até 80 caracteres
