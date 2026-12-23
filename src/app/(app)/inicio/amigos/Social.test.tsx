@@ -10,7 +10,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), replac
 vi.mock("./acoes", () => ({ agir: vi.fn(), lerComunidade: vi.fn(), buscarObras: vi.fn(), buscarPessoas: vi.fn() }));
 vi.mock("@/lib/backlog/acoes", () => ({ adicionarAoBacklog: vi.fn(), tirarDoBacklog: vi.fn(), mudarStatusPelaBusca: vi.fn() }));
 
-const amigo: Pessoa = { chave: "ana", nome: "Ana", avatar: "livro", usuario: "anaa", moldura: "simples", fundo: "fita", biografia: null };
+const amigo: Pessoa = { chave: "ana", nome: "Ana", avatar: "livro", usuario: "anaa", moldura: "simples", titulo: null, fundo: "fita", biografia: null };
 const dados: Comunidade = {
   amigos: [amigo], meuUsuario: "bia", pedidos: [], solicitados: [], enviadas: [], bloqueados: [], ocultas: 0, mais: false,
   preferencias: { amigos: true, notas: true, obras: true, conquistas: true, quests: true, favoritos: true },

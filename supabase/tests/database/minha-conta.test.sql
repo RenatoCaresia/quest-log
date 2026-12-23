@@ -51,6 +51,7 @@ begin
   insert into public.side_quests (usuario_id, midia, quantidade, dias, criada_em, termina_em) values (dono, 'filme', 3, 30, now(), now() + interval '30 days');
   insert into public.metas_anuais (usuario_id, midia, ano, quantidade, comeca_em, termina_em) values (dono, 'livro', 2027, 24, '2027-01-01 03:00Z', '2028-01-01 03:00Z');
   insert into public.temporadas_terminadas (usuario_id, id_na_fonte, temporada, em, dia, fuso) values (dono, 'tmdb-serie-990000001', 1, '2026-05-10 15:00Z', '2026-05-10', 'America/Recife');
+  insert into public.itens_ganhos (usuario_id, item, ganho_em) values (dono, 'fundo:locadora', '2026-05-10 15:00Z');
   insert into public.conquistas (usuario_id, conquista, desbloqueada_em) values (dono, 'primeiro-passo', '2026-05-10 15:00Z');
   insert into public.favoritos_do_perfil (usuario_id, item_id, lugar)
     select dono, id, 1 from public.itens_do_backlog where usuario_id = dono and midia = 'filme';
@@ -94,7 +95,7 @@ do $aviso$ begin perform public.inicio_social('{"tipo":"preferencia_aviso","chav
 create temporary table copia on commit drop as select public.meus_dados() as dados;
 reset role;
 
-select is((select count(*)::int from jsonb_object_keys((select dados from copia))), 12, 'a cópia tem uma parte para cada tabela');
+select is((select count(*)::int from jsonb_object_keys((select dados from copia))), 13, 'a cópia tem uma parte para cada tabela');
 select is((select dados #>> '{conta,notificacoes,preferencias,curtidas}' from copia), 'false', 'o que escolhi receber no sino');
 select is((select dados #>> '{conta,fuso}' from copia), 'America/Recife', 'com o fuso da conta');
 select is((select jsonb_array_length(dados -> 'titulos') from copia), 2, 'os dois títulos da Ana');

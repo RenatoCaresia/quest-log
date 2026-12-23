@@ -1,5 +1,6 @@
 .retrato { position: relative; display: block; width: var(--retrato); height: var(--retrato); flex: none; }
 .anel { position: absolute; z-index: 1; width: 100%; height: 100%; inset: 0; pointer-events: none; }
+.retrato[data-moldura="neon"] > .anel { filter: drop-shadow(0 0 5px var(--color-ametista)); }
 .dentro { position: absolute; display: grid; overflow: hidden; inset: 13.5%; border-radius: 50%; background: var(--color-superficie-2); place-items: center; }
 .dentro svg { display: block; width: calc(var(--retrato) * 0.36); height: calc(var(--retrato) * 0.36); }
 .inicial { font-size: calc(var(--retrato) * 0.34); font-weight: 700; line-height: 1; }

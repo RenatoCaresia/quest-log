@@ -5,7 +5,7 @@ import { ehAvatar } from "@/domain/conta/avatar";
 import type { Cartao } from "@/domain/conta/cartao";
 import type { ImagemPropria } from "@/domain/conta/imagem";
 import { inicialDaConta } from "@/domain/conta/nome";
-import { fundoDaConta, molduraDaConta } from "@/domain/conta/vestir";
+import { fundoDaConta, molduraDaConta, tituloDaConta } from "@/domain/conta/vestir";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { FUSO_PADRAO } from "./fuso";
 import { comOsEnderecos, imagemGuardada, type CartaoNaTela } from "./imagens";
@@ -50,7 +50,7 @@ export const contaDeQuemEntrou = cache(async (): Promise<Conta> => {
   const supabase = await criarClienteDoServidor();
   const [{ data: quem }, { data, error }] = await Promise.all([
     supabase.auth.getClaims(),
-    supabase.from("contas").select("fuso, nome, usuario, biografia, avatar, fundo, moldura, imagem_do_avatar, imagem_do_fundo").maybeSingle(),
+    supabase.from("contas").select("fuso, nome, usuario, biografia, avatar, fundo, moldura, titulo, imagem_do_avatar, imagem_do_fundo").maybeSingle(),
   ]);
   if (error) console.error("[Conta] não deu para ler o cartão", { codigo: error.code });
   const texto = (valor: unknown) => (typeof valor === "string" ? valor : null);
@@ -68,6 +68,7 @@ export const contaDeQuemEntrou = cache(async (): Promise<Conta> => {
           avatar: ehAvatar(data?.avatar) ? data.avatar : data?.avatar === "imagem" && imagens.imagemDoAvatar ? "imagem" : null,
           fundo: data?.fundo === "imagem" && imagens.imagemDoFundo ? "imagem" : fundoDaConta(data?.fundo),
           moldura: molduraDaConta(data?.moldura),
+          titulo: tituloDaConta(data?.titulo),
           ...imagens,
         },
     fuso: texto(data?.fuso) ?? FUSO_PADRAO,
