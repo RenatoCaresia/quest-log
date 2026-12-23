@@ -285,3 +285,8 @@ export function completarAMetaDeLivros(email: string, quantidade: number) {
     insert into public.eventos_de_xp (usuario_id, id_na_fonte, motivo, xp) select usuario_id, id::text, 'meta', 100 from meta;
   `);
 }
+
+/** Como quem já tinha uma foto quando os outros passaram a poder vê-la (QL-13): ainda sem escolher quem vê. */
+export function semEscolherQuemVeAsFotos(email: string) {
+  noBancoLocal(`insert into social.pessoas (dono, fotos) values (${contaDe(email)}, null) on conflict (dono) do update set fotos = null;`);
+}
