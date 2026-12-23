@@ -1,3 +1,33 @@
+/* As conquistas e a atividade recente (QL-13): lado a lado a partir de 1024 px. Sozinha, a atividade ocupa tudo. */
+.ladoALado {
+  display: grid;
+  gap: var(--espaco-10);
+}
+
+.ladoALado > * {
+  min-width: 0;
+}
+
+.cabecalho {
+  display: flex;
+  min-height: 44px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--espaco-4);
+}
+
+.caminho {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--color-texto-2);
+  font-size: var(--text-detalhe);
+  font-weight: 700;
+  gap: var(--espaco-1);
+  text-decoration: none;
+}
+
 /* O cartão do Perfil que abre a conta. */
 .conta {
   display: flex;
@@ -17,7 +47,24 @@
   outline-offset: 2px;
 }
 
+@media (width >= 64rem) {
+  .ladoALado {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: var(--espaco-16);
+  }
+
+  .ladoALado > :only-child,
+  .ladoALado > [role="alert"],
+  .ladoALado > [role="alert"] + * {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (hover: hover) {
+  .caminho:hover {
+    color: var(--color-creme);
+  }
+
   .conta:hover {
     border-color: var(--color-borda-clara);
   }

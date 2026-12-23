@@ -72,7 +72,7 @@ test("conquistas: o Perfil, a coleção com o filtro e o detalhe mostram só o q
     await expect(recentes).toHaveCount(3);
     await expect(recentes.first()).toHaveAccessibleName("O Último Farol Lendária · 2 de novembro de 2025 +5.000 XP");
     const titulos = page.getByRole("main").getByRole("heading", { level: 2 });
-    await expect(titulos).toHaveText(["Meus favoritos", "Atualmente", "Minha trajetória", "Metas e quests", "Conquistas", "Minha conta"]);
+    await expect(titulos).toHaveText(["Meus favoritos", "Atualmente", "Minha trajetória", "Metas e quests", "Conquistas", "Atividade recente", "Minha conta"]);
     // O nível fica só no cartão, que vem antes de tudo (docs/features/ql-13-perfil.feature).
     const [doCartao, daSecao] = await Promise.all([page.getByRole("region", { name: "Cartão de identidade" }).boundingBox(), secao(page).boundingBox()]);
     expect(doCartao!.y).toBeLessThan(daSecao!.y);

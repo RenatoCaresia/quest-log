@@ -15,11 +15,12 @@ import { colecaoNaTela, textoDoAno } from "@/lib/conquistas/tela";
 import { EM_ANDAMENTO_NO_INICIO } from "@/lib/inicio/tela";
 import { favoritosDeQuemEntrou } from "@/lib/perfil/favoritos";
 import { fixadasDeQuemEntrou } from "@/lib/perfil/fixadas";
-import { metasEQuestsDeQuemEntrou, trajetoriaDeQuemEntrou } from "@/lib/perfil/servidor";
+import { historicoDeQuemEntrou, metasEQuestsDeQuemEntrou, trajetoriaDeQuemEntrou } from "@/lib/perfil/servidor";
 import { xpTotal } from "@/lib/progressao/servidor";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { sair } from "../acoes";
-import { EsqueletoDasMetasEQuests, EsqueletoDaTrajetoria, EsqueletoDoAtualmente, EsqueletoDoCartao, EsqueletoDoPerfil, EsqueletoDosFavoritos } from "../esqueletos";
+import { EsqueletoDaAtividade, EsqueletoDasMetasEQuests, EsqueletoDaTrajetoria, EsqueletoDoAtualmente, EsqueletoDoCartao, EsqueletoDoPerfil, EsqueletoDosFavoritos } from "../esqueletos";
+import { AtividadeRecente } from "./AtividadeRecente";
 import { Atualmente } from "./Atualmente";
 import { CartaoDoPerfil } from "./CartaoDoPerfil";
 import { ConquistasNoPerfil } from "./ConquistasNoPerfil";
@@ -32,8 +33,8 @@ export const metadata: Metadata = { title: "Perfil · Quest Log" };
 
 /**
  * O Perfil, de cima para baixo: o cartão de identidade, com o nível, os seis favoritos e o que está em
- * andamento, com o próximo passo ali mesmo, a trajetória, as metas e quests (QL-13), as conquistas que a pessoa descobriu (QL-06) e
- * o caminho para a conta (QL-12). No celular, o Sair fica no fim. Critérios em docs/features/ql-13-perfil.feature e docs/features/ql-08-inicio-e-perfil.feature.
+ * andamento, com o próximo passo ali mesmo, a trajetória, as metas e quests, as conquistas que a pessoa descobriu (QL-06), a atividade
+ * recente (QL-13) e o caminho para a conta (QL-12). No celular, o Sair fica no fim. Critérios em docs/features/ql-13-perfil.feature e docs/features/ql-08-inicio-e-perfil.feature.
  */
 export default function PaginaPerfil() {
   return (
@@ -53,8 +54,11 @@ export default function PaginaPerfil() {
       <Suspense fallback={<EsqueletoDasMetasEQuests />}>
         <MetasEQuestsDeQuemEntrou />
       </Suspense>
+      <Suspense fallback={<EsqueletoDaAtividade />}>
+        <ConquistasEAtividade />
+      </Suspense>
       <Suspense fallback={<EsqueletoDoPerfil />}>
-        <PerfilDeQuemEntrou />
+        <ContaDeQuemEntrou />
       </Suspense>
       {/* No celular, o Sair fica aqui dentro (S2-02). No computador, ele está na barra de cima. */}
       <form action={sair} className="md:hidden">
@@ -182,15 +186,15 @@ async function MetasEQuestsDeQuemEntrou() {
   return <MetasEQuests naTela={lido.naTela} />;
 }
 
-/** As conquistas e o caminho para a conta, no fuso da conta. */
-async function PerfilDeQuemEntrou() {
+/** As conquistas e a atividade recente, lado a lado no computador. Sem nenhuma conquista, a atividade ocupa a largura toda. */
+async function ConquistasEAtividade() {
   await connection();
   const supabase = await criarClienteDoServidor();
-  const [{ fuso }, { data: quem }] = await Promise.all([contaDeQuemEntrou(), supabase.auth.getClaims()]);
+  const [descobertas, fixadas, fuso] = await Promise.all([descobertasDeQuemEntrou(supabase), fixadasDeQuemEntrou(supabase), fusoDaConta(supabase)]);
   const relogio = { agora: new Date(), fuso };
-  const [descobertas, fixadas] = await Promise.all([descobertasDeQuemEntrou(supabase), fixadasDeQuemEntrou(supabase)]);
+  const historico = await historicoDeQuemEntrou(supabase, descobertas, relogio);
   return (
-    <div className="chegou flex flex-col gap-10">
+    <div className={`chegou ${estilos.ladoALado}`}>
       {/* O aviso não fala em conquistas: quem não tem nenhuma não pode saber por ele que elas existem. */}
       {descobertas === null && (
         <p role="alert" className="aviso-da-busca m-0">
@@ -205,18 +209,28 @@ async function PerfilDeQuemEntrou() {
           fixadas={fixadas}
         />
       )}
-      <section aria-labelledby="minha-conta" className="flex flex-col gap-4">
-        <h2 id="minha-conta" className="m-0 text-rotulo font-bold tracking-[3px] text-texto-2 uppercase">
-          Minha conta
-        </h2>
-        <Link href="/perfil/conta" className={estilos.conta}>
-          <span className="flex min-w-0 flex-col gap-1">
-            <strong className="text-corpo [overflow-wrap:anywhere]">{String(quem?.claims.email ?? "E-mail e senha")}</strong>
-            <span className="text-item text-texto-2">Mudar o e-mail ou a senha, baixar os dados ou excluir a conta</span>
-          </span>
-          <Icone nome="avancar" className="shrink-0" />
-        </Link>
-      </section>
+      <AtividadeRecente historico={historico} />
     </div>
+  );
+}
+
+/** O caminho para a conta. */
+async function ContaDeQuemEntrou() {
+  await connection();
+  const supabase = await criarClienteDoServidor();
+  const { data: quem } = await supabase.auth.getClaims();
+  return (
+    <section aria-labelledby="minha-conta" className="chegou flex flex-col gap-4">
+      <h2 id="minha-conta" className="m-0 text-rotulo font-bold tracking-[3px] text-texto-2 uppercase">
+        Minha conta
+      </h2>
+      <Link href="/perfil/conta" className={estilos.conta}>
+        <span className="flex min-w-0 flex-col gap-1">
+          <strong className="text-corpo [overflow-wrap:anywhere]">{String(quem?.claims.email ?? "E-mail e senha")}</strong>
+          <span className="text-item text-texto-2">Mudar o e-mail ou a senha, baixar os dados ou excluir a conta</span>
+        </span>
+        <Icone nome="avancar" className="shrink-0" />
+      </Link>
+    </section>
   );
 }

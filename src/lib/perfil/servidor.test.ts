@@ -3,7 +3,7 @@ import type { ItemDoBacklog } from "@/lib/backlog/lista";
 import { listarBacklog } from "@/lib/backlog/servidor";
 import { questsDeQuemEntrou, type Cliente } from "@/lib/quests/servidor";
 import { metasDeQuemEntrou, paginasLidasNosAnos } from "@/lib/quests/servidor-das-metas";
-import { metasEQuestsDeQuemEntrou, trajetoriaDeQuemEntrou } from "./servidor";
+import { historicoDeQuemEntrou, metasEQuestsDeQuemEntrou, trajetoriaDeQuemEntrou } from "./servidor";
 
 vi.mock("@/lib/backlog/servidor", () => ({ listarBacklog: vi.fn() }));
 vi.mock("@/lib/quests/servidor", () => ({ questsDeQuemEntrou: vi.fn() }));
@@ -109,5 +109,71 @@ describe("metasEQuestsDeQuemEntrou", () => {
 
     // Act + Assert
     expect(await metasEQuestsDeQuemEntrou(cliente, RELOGIO)).toBeNull();
+  });
+});
+
+describe("historicoDeQuemEntrou", () => {
+  type Respostas = Partial<Record<"itens_do_backlog" | "eventos_de_xp" | "vezes_de_novo", { data?: unknown[]; error?: { code: string } }>>;
+
+  /** Um banco que devolve cada leitura em páginas, como a API. */
+  function bancoDoHistorico(respostas: Respostas) {
+    const ler = (nome: keyof Respostas) => {
+      const { data = [], error = null } = respostas[nome] ?? {};
+      const consulta = { select: () => consulta, eq: () => consulta, order: () => consulta, range: async (de: number, ate: number) => ({ data: error ? null : data.slice(de, ate + 1), error }) };
+      return consulta;
+    };
+    const getUser = async () => ({ data: { user: { created_at: "2026-12-04T15:00:00Z" } } });
+    return { from: ler, rpc: ler, auth: { getUser } } as unknown as Cliente;
+  }
+  const farol = {
+    id_na_fonte: "tmdb-1", midia: "filme", titulo: "Farol de Sal", capa: null, nota: 9, status: "concluido",
+    status_desde: "2027-01-01T01:30:00Z", data_do_status: null, avaliado_em: "2027-01-01T01:40:00Z",
+  };
+
+  beforeEach(() => {
+    vi.mocked(questsDeQuemEntrou).mockResolvedValue([]);
+    vi.mocked(metasDeQuemEntrou).mockResolvedValue({ metas: [], itens: [] });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  it("historicoDeQuemEntrou_NoFimDoAno_UsaOFusoDaConta", async () => {
+    // Arrange: 22h30 de 31 de dezembro em São Paulo, e a vez de novo no dia que o banco anotou
+    const banco = bancoDoHistorico({ itens_do_backlog: { data: [farol] }, vezes_de_novo: { data: [{ id_na_fonte: "tmdb-1", dia: "2026-12-30", em: "2026-12-31T01:00:00Z" }] } });
+
+    // Act
+    const dias = await historicoDeQuemEntrou(banco, [], RELOGIO);
+
+    // Assert
+    expect(dias?.map(({ nome, linhas }) => [nome, ...linhas.map(({ detalhe }) => detalhe)])).toEqual([
+      ["Hoje", "Assistiu ao filme"],
+      ["Ontem", "Assistiu de novo"],
+      ["4 de dezembro", "Sua história começa aqui"],
+    ]);
+    expect(dias?.[0].linhas[0]).toMatchObject({ nota: 9 });
+  });
+
+  it("historicoDeQuemEntrou_MaisDeUmaPaginaDeXp_SomaTodas", async () => {
+    // Arrange: 501 parcelas de 2 XP; só com a última a conta chega aos 1.000 do nível 2
+    const parcela = { xp: 2, criado_em: "2026-12-05T15:00:00Z" };
+    const banco = bancoDoHistorico({ eventos_de_xp: { data: [...Array.from({ length: 499 }, () => parcela), { ...parcela, xp: 1 }, { ...parcela, criado_em: "2026-12-06T15:00:00Z" }] } });
+
+    // Act
+    const dias = await historicoDeQuemEntrou(banco, [], RELOGIO);
+
+    // Assert
+    expect(dias?.map(({ nome, linhas }) => [nome, linhas[0].titulo])).toEqual([["6 de dezembro", "Nível 2"], ["4 de dezembro", "Você entrou no Quest Log"]]);
+  });
+
+  it.each(["itens_do_backlog", "eventos_de_xp", "vezes_de_novo"] as const)("historicoDeQuemEntrou_Sem_%s_NaoMostraAMetade", async (leitura) => {
+    // Act
+    const dias = await historicoDeQuemEntrou(bancoDoHistorico({ [leitura]: { error: { code: "57014" } } }), [], RELOGIO);
+
+    // Assert
+    expect(dias).toBeNull();
+  });
+
+  it("historicoDeQuemEntrou_SemAsDescobertas_NaoMostraAMetade", async () => {
+    // Act + Assert
+    expect(await historicoDeQuemEntrou(bancoDoHistorico({}), null, RELOGIO)).toBeNull();
   });
 });

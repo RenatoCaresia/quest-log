@@ -45,6 +45,17 @@ describe("VoltarAoBacklog", () => {
     expect(screen.getByRole("link", { name: "Backlog" })).toHaveAttribute("href", "/backlog?status=concluido&ano=2026");
   });
 
+  it("voltarAoBacklog_VindoDoHistorico_VoltaAoMesmoRecorte", () => {
+    // Arrange: a linha do histórico abre a ficha com o filtro e quantas linhas estavam à vista (QL-13)
+    window.history.replaceState(null, "", "/backlog/tmdb-1?ver=obras&linhas=48&de=historico");
+
+    // Act
+    render(<VoltarAoBacklog />);
+
+    // Assert
+    expect(screen.getByRole("link", { name: "Histórico" })).toHaveAttribute("href", "/perfil/historico?ver=obras&linhas=48");
+  });
+
   it("voltarAoBacklog_VindoDoInicio_VoltaAoInicioComOCardNaAncora", () => {
     // Arrange: o card do Início abre a ficha com ?de=inicio (QL-08)
     window.history.replaceState(null, "", "/backlog/tmdb-serie-1?de=inicio");
