@@ -56,7 +56,7 @@ select lives_ok($$update public.contas set usuario = null, biografia = null, fun
 -- O arquivo dos dados leva o cartão.
 update public.contas set usuario = 'analima', biografia = 'Leio antes do filme.', fundo = 'fita', moldura = 'simples';
 select is(public.meus_dados() -> 'conta',
-  '{"fuso": "America/Sao_Paulo", "nome": "Ana", "avatar": null, "usuario": "analima", "biografia": "Leio antes do filme.", "fundo": "fita", "moldura": "simples", "titulo": null, "imagem_do_avatar": null, "imagem_do_fundo": null}'::jsonb,
+  '{"fuso": "America/Sao_Paulo", "nome": "Ana", "avatar": null, "usuario": "analima", "biografia": "Leio antes do filme.", "fundo": "fita", "moldura": "simples", "titulo": null, "imagem_do_avatar": null, "imagem_do_fundo": null, "fotos": "amigos"}'::jsonb,
   'o arquivo leva o cartão');
 
 -- O nome de usuário é de uma pessoa só, mesmo sem ela ver a conta da outra.
