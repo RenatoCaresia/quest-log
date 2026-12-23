@@ -14,6 +14,14 @@ describe("cartaoParaGuardar", () => {
     expect(resultado).toEqual({ cartao: { ...rascunho, nome: "Ana Lima", usuario: "analima", biografia: "Leio antes." } });
   });
 
+  it("cartaoParaGuardar_ComUmTitulo_GuardaOTitulo", () => {
+    // Act
+    const resultado = cartaoParaGuardar({ ...rascunho, titulo: "rato-de-sebo" });
+
+    // Assert
+    expect(resultado.cartao?.titulo).toBe("rato-de-sebo");
+  });
+
   it("cartaoParaGuardar_OsTextosVazios_FicamSemNada", () => {
     // Act
     const resultado = cartaoParaGuardar({ ...rascunho, nome: " ", usuario: "", biografia: "", avatar: null });

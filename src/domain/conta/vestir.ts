@@ -17,3 +17,11 @@ export function fundoDaConta(valor: unknown): Fundo {
 export function molduraDaConta(valor: unknown): Moldura {
   return MOLDURAS.find((moldura) => moldura === valor) ?? "simples";
 }
+
+export function tituloDaConta(_valor: unknown): string | null {
+  return null;
+}
+
+export function tituloDoCartao(_titulo: string | null, _nivel: number): string {
+  return "";
+}

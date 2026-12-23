@@ -38,6 +38,10 @@ export const ITENS_A_GANHAR = [
 /** O id de um item que se ganha, de uma parte do cartão. */
 export type ItemAGanhar<P extends Parte> = Extract<(typeof ITENS_A_GANHAR)[number], { parte: P }>["id"];
 
+export function lerItem(_chave: string): { parte: Parte; nome: string } | null {
+  return null;
+}
+
 const DA_MIDIA: Record<Midia, string> = { filme: "filmes", serie: "séries", livro: "livros", jogo: "jogos" };
 
 function oQueFalta(condicao: Condicao, completadas: number): string {

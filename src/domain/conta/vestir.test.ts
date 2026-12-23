@@ -1,15 +1,16 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { fundoDaConta, FUNDOS, molduraDaConta, MOLDURAS } from "./vestir";
+import { fundoDaConta, molduraDaConta, tituloDaConta, tituloDoCartao } from "./vestir";
 
-// Regras em docs/features/ql-13-perfil.feature: o cartão de quem acabou de chegar e os itens livres.
+// Regras em docs/features/ql-13-perfil.feature: o cartão de quem acabou de chegar, os itens livres e os que se ganham.
 
 describe("fundoDaConta", () => {
   it.each([
     ["sem escolha, a fita virgem", null, "fita"],
     ["a fita virgem", "fita", "fita"],
     ["os telhados", "telhados", "telhados"],
-    ["um fundo que não existe", "locadora", "fita"],
+    ["um fundo que se ganha", "locadora", "locadora"],
+    ["um avatar não é um fundo", "foguete", "fita"],
+    ["um fundo que não existe", "castelo", "fita"],
     ["sem resposta do banco", undefined, "fita"],
   ])("fundoDaConta_%s", (_caso, valor, esperado) => {
     // Act
@@ -25,7 +26,8 @@ describe("molduraDaConta", () => {
     ["sem escolha, a simples", null, "simples"],
     ["a simples", "simples", "simples"],
     ["as quatro cores", "quatro-cores", "quatro-cores"],
-    ["uma moldura que não existe", "ouro", "simples"],
+    ["uma moldura que se ganha", "ouro", "ouro"],
+    ["uma moldura que não existe", "prata", "simples"],
     ["sem resposta do banco", undefined, "simples"],
   ])("molduraDaConta_%s", (_caso, valor, esperado) => {
     // Act
@@ -36,18 +38,31 @@ describe("molduraDaConta", () => {
   });
 });
 
-describe("os itens do cartão", () => {
+describe("tituloDaConta", () => {
   it.each([
-    ["fundo", FUNDOS],
-    ["moldura", MOLDURAS],
-  ])("%s_SaoOsMesmosQueOBancoAceita", (coluna, itens) => {
-    // Arrange
-    const migration = readFileSync("supabase/migrations/20261221230000_cartao_do_perfil.sql", "utf8");
-
+    ["sem escolha, nenhum: vale o do nível", null, null],
+    ["um título que se ganha", "rato-de-sebo", "rato-de-sebo"],
+    ["um que não existe", "Rainha", null],
+  ])("tituloDaConta_%s", (_caso, valor, esperado) => {
     // Act
-    const doBanco = new RegExp(`${coluna} in \\(([^)]*)\\)`).exec(migration)![1].split(",").map((item) => item.trim().replaceAll("'", ""));
+    const titulo = tituloDaConta(valor);
 
     // Assert
-    expect(doBanco).toEqual([...itens]);
+    expect(titulo).toBe(esperado);
+  });
+});
+
+describe("tituloDoCartao", () => {
+  it.each([
+    ["sem escolha, o do nível 16", null, 16, "Veterano"],
+    ["sem escolha, o do nível 1", null, 1, "Novato"],
+    ["com escolha, o escolhido", "rato-de-sebo", 16, "Rato de Sebo"],
+    ["e ele não muda com o nível", "rato-de-sebo", 1, "Rato de Sebo"],
+  ] as const)("tituloDoCartao_%s", (_caso, titulo, nivel, esperado) => {
+    // Act
+    const texto = tituloDoCartao(titulo, nivel);
+
+    // Assert
+    expect(texto).toBe(esperado);
   });
 });
