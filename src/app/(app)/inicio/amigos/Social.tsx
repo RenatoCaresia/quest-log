@@ -204,6 +204,7 @@ export function Social({ inicial = null, indicacoes, avisos, convite, privacidad
         <Caixa key={pilha.length} janela={janela} dados={dados} enviar={enviar} erro={erro}
           procurar={async (termo): Promise<Pessoa[]> => buscarPessoas(termo)}
           catalogo={async (termo): Promise<Obra[]> => buscarObras(termo)}
+          trocarAba={(aba) => janelas((p) => p.map((j, i) => i === p.length - 1 && j.tipo === "perfil" ? { ...j, aba } : j))}
           fechar={fechar} voltar={() => { janelas((p) => p.slice(0, -1)); falha(""); }} anterior={!!aba || pilha.length > 1} />
       )}
       {!janela && !aba && (erro || aviso) && <div className="aviso-do-backlog-lugar">

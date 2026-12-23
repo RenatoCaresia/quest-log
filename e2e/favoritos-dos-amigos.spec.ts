@@ -15,7 +15,7 @@ async function abrirOCartao(page: Page, nome: string) {
   await pessoas.getByRole("button", { name: /^Amigos/ }).click();
   await pessoas.getByRole("button", { name: "Ver " + nome }).click();
   await page.getByRole("dialog", { name: "Amizade" }).getByRole("button", { name: "Ver perfil" }).click();
-  const cartao = page.getByRole("dialog", { name: "Perfil", exact: true });
+  const cartao = page.getByRole("dialog", { name: nome, exact: true });
   await expect(cartao).toBeVisible();
   return cartao;
 }

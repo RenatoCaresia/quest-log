@@ -72,8 +72,10 @@ export async function contaComOsItens(page: Page, itens: ItemDaBuscaFalsa[]) {
  * antes. A resposta chega aos poucos (os cabeçalhos, depois a página nova), e a tela só termina
  * a ação, com o aviso de XP e os botões de volta, depois do fim dela.
  */
-export async function esperarGravar(page: Page, acao: () => Promise<void>) {
-  const resposta = page.waitForResponse((r) => r.request().method() === "POST" && "next-action" in r.request().headers());
+export async function esperarGravar(page: Page, acao: () => Promise<void>, obra = "") {
+  // Uma leitura que já estava a caminho, como a do feed ao fechar uma conversa, também é uma Server Action: numa
+  // tela assim, o id da obra diz qual das respostas é a da gravação.
+  const resposta = page.waitForResponse((r) => r.request().method() === "POST" && "next-action" in r.request().headers() && (r.request().postData() ?? "").includes(obra));
   await acao();
   await (await resposta).finished();
 }
