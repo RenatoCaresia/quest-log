@@ -111,7 +111,7 @@ test("amigos: aceite, atividade nova, spoiler e obra no meu backlog", { tag: "@c
     if (isMobile) await page.setViewportSize({ width: 360, height: 740 });
     await conversa.getByRole("button", { name: "Fechar", exact: true }).click();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-    await esperarGravar(page, () => post.getByRole("button", { name: "Adicionar", exact: true }).click());
+    await esperarGravar(page, () => post.getByRole("button", { name: "Adicionar", exact: true }).click(), "ol-OL893415W");
     await page.reload();
     await expect(post.getByRole("link", { name: "Na lista" })).toHaveAttribute("href", "/backlog/ol-OL893415W?de=amigos");
     await expect(post.getByRole("button", { name: "1 comentário" })).toBeVisible();
