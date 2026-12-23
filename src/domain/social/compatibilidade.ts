@@ -11,16 +11,44 @@ export type Resultado =
 
 export type Comparacao = { emComum: number; parecidas: number; resultado: Resultado };
 
-export const MINIMO_EM_COMUM = 0;
+/** Com menos títulos, a conta engana: 5 notas sorteadas já passam de 50% em 39% das vezes. */
+export const MINIMO_EM_COMUM = 10;
+
+/** De -20% a 0, a diferença é acaso, e aparece como 0%. */
+const OPOSTOS_ABAIXO_DE = -20;
+
+/** Meia estrela. */
+const DIFERENCA_PARECIDA = 1;
 
 export function combinar(correlacao: number): Resultado {
-  return { tipo: "combinam", porcentagem: correlacao };
+  const porcentagem = Math.round(correlacao * 100);
+  return porcentagem < OPOSTOS_ABAIXO_DE ? { tipo: "opostos" } : { tipo: "combinam", porcentagem: Math.max(0, porcentagem) };
 }
 
-export function notasParecidas(par: ParDeNotas): boolean {
-  return par.minha === par.dele;
+export function notasParecidas({ minha, dele }: ParDeNotas): boolean {
+  return Math.abs(minha - dele) <= DIFERENCA_PARECIDA;
 }
 
 export function compararNotas(pares: ParDeNotas[]): Comparacao {
-  return { emComum: pares.length, parecidas: 0, resultado: combinar(0) };
+  return { emComum: pares.length, parecidas: pares.filter(notasParecidas).length, resultado: resultadoDe(pares) };
+}
+
+function resultadoDe(pares: ParDeNotas[]): Resultado {
+  if (pares.length < MINIMO_EM_COMUM) return { tipo: "faltam", quantos: MINIMO_EM_COMUM - pares.length };
+  const correlacao = correlacaoDe(pares);
+  return correlacao === null ? { tipo: "mesma-nota" } : combinar(correlacao);
+}
+
+/**
+ * A correlação de Pearson, a mesma ideia da afinidade do MyAnimeList: 1 quando as notas sobem e descem juntas, -1
+ * quando uma sobe e a outra desce. Sem ela (null) quando um dos dois deu a mesma nota a tudo, porque a conta dividiria
+ * por zero. As somas são de inteiros, então esse zero é exato.
+ */
+function correlacaoDe(pares: ParDeNotas[]): number | null {
+  const soma = (valor: (par: ParDeNotas) => number) => pares.reduce((total, par) => total + valor(par), 0);
+  const [minhas, dele] = [soma((par) => par.minha), soma((par) => par.dele)];
+  const juntas = pares.length * soma((par) => par.minha * par.dele) - minhas * dele;
+  const daMinha = pares.length * soma((par) => par.minha ** 2) - minhas ** 2;
+  const daDele = pares.length * soma((par) => par.dele ** 2) - dele ** 2;
+  return daMinha && daDele ? juntas / Math.sqrt(daMinha * daDele) : null;
 }
