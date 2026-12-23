@@ -249,7 +249,8 @@ export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, itens, comecar
               </button>
             ))}
           </div>
-          <div ref={campos} role="tabpanel" id={`${id}-painel`} aria-labelledby={`${id}-${parte}`} className={estilos.painel}>
+          {/* A chave faz cada parte começar do alto: no computador, o painel rola por dentro. */}
+          <div key={parte} ref={campos} role="tabpanel" id={`${id}-painel`} aria-labelledby={`${id}-${parte}`} className={estilos.painel}>
             {parte === "Sobre" && <Sobre rascunho={rascunho} erros={erros} aoEscrever={escrever} />}
             {parte === "Avatar" && (
               <ImagemPropria
@@ -322,7 +323,7 @@ export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, itens, comecar
                 {aGanhar("fundo").map((item) => (
                   <Opcao key={item.id} grupo={`${id}-fundo`} {...item} marcada={rascunho.fundo === item.id} aoEscolher={() => mudar({ fundo: item.id })}>
                     {/* eslint-disable-next-line @next/next/no-img-element -- os fundos já são WebP pequenos, feitos para o cartão. */}
-                    <img src={`/cartao/${item.id}.webp`} alt="" loading="lazy" decoding="async" className={estilos.largo} />
+                    <img src={`/cartao/${item.id}.webp`} alt="" decoding="async" className={estilos.largo} />
                   </Opcao>
                 ))}
               </Opcoes>
@@ -469,6 +470,8 @@ type PropsDaOpcao = {
  * que falta, e não dá para escolher. A cor nunca vai sozinha.
  */
 function Opcao({ grupo, nome, ganho = true, legenda, marcada, aoEscolher, children }: PropsDaOpcao) {
+  // Uma frase só, para o leitor de tela dizer tudo: "Farol, trancado, Chegue ao nível 15".
+  const porExtenso = [nome, !ganho && "trancado", legenda].filter(Boolean).join(", ");
   const marca = (marcada || !ganho) && (
     <span aria-hidden="true" className={estilos.marca}>
       <Icone nome={ganho ? "certo" : "cadeado"} tamanho={14} />
@@ -476,7 +479,7 @@ function Opcao({ grupo, nome, ganho = true, legenda, marcada, aoEscolher, childr
   );
   return (
     <label className={estilos.opcao} data-trancada={!ganho || undefined}>
-      <input type="radio" name={grupo} className="sr-only" checked={marcada} disabled={!ganho} onChange={aoEscolher} />
+      <input type="radio" name={grupo} aria-label={porExtenso} className="sr-only" checked={marcada} disabled={!ganho} onChange={aoEscolher} />
       {children && (
         <span aria-hidden="true" className={estilos.desenho}>
           <span className={estilos.arte}>{children}</span>
@@ -485,9 +488,7 @@ function Opcao({ grupo, nome, ganho = true, legenda, marcada, aoEscolher, childr
       )}
       <span className={estilos.textos}>
         <strong>{nome}</strong>
-        {!ganho && <span className="sr-only">, trancado</span>}
-        {legenda && <span className="sr-only">, </span>}
-        {legenda && <span className={estilos.legenda}>{legenda}</span>}
+        {legenda && <span className={estilos.legenda}>{legenda.replace(" · ", "\u00a0· ")}</span>}
       </span>
       {!children && marca}
     </label>

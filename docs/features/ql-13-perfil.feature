@@ -141,13 +141,12 @@ Funcionalidade: O perfil completo
       Quando escrevo 76 caracteres na biografia
       Então vejo "44 letras sobrando"
 
-  Regra: por enquanto, só aparecem os itens livres
+  Regra: os itens livres são de todos, desde o começo
 
-    # Os itens que se desbloqueiam entram na parte 4: com a fatia 9, esta regra dá lugar às dela.
+    # Os que se ganham aparecem depois deles, com as regras da parte 4, fatia 9.
     Esquema do Cenário: O que dá para escolher
       Quando abro a parte "<parte>" de "Editar perfil"
       Então posso escolher entre <itens>
-      E nenhum item trancado aparece
 
       Exemplos:
         | parte   | itens                                                                        |

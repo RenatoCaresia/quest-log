@@ -161,6 +161,7 @@
   color: var(--color-texto-2);
   font-size: var(--text-rotulo);
   line-height: 1.3;
+  text-wrap: balance;
 }
 
 /* Os títulos, um por linha, com a marca no fim. */

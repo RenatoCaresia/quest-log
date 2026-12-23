@@ -193,6 +193,7 @@ Aprovados pelo Renato em 23/12/2026 (QL-13, parte 4). São 19 itens que vestem o
 | 10 | Avatar Projetor |
 
 - **O mínimo da meta** evita que uma meta de um item dê o prêmio. Os quatro valem o mesmo em obras: 6.000 XP.
+- **Conta a quest completada agora:** desfazer e completar de novo a mesma quest conta uma vez só.
 - **O item ganho fica para sempre,** mesmo que a pessoa desmarque a obra, o nível volte ou a quest volte a ficar ativa.
 - **Quem já cumpriu a condição** quando os itens chegarem ganha na hora, com um aviso só.
 - **Os trancados aparecem** com um cadeado e o que falta.
