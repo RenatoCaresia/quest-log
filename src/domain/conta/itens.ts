@@ -81,3 +81,21 @@ export function itensDaParte<P extends Parte>(parte: P, ganhos: readonly string[
   });
   return [...itens.filter((item) => item.ganho), ...itens.filter((item) => !item.ganho)];
 }
+
+export type AvisoDosItens = { texto: string; href: string };
+
+export function novoNoPerfil(chaves: readonly string[]): AvisoDosItens | null {
+  return chaves.length > 99 ? { texto: "", href: "" } : null;
+}
+
+export function jaGanhouParaOPerfil(chaves: readonly string[]): AvisoDosItens | null {
+  return novoNoPerfil(chaves);
+}
+
+export function parteDoEndereco(valor: string | null | undefined): Parte | null {
+  return valor === "?" ? "avatar" : null;
+}
+
+export function novosDaParte(parte: Parte, chaves: readonly string[]): string[] {
+  return chaves.filter((chave) => chave === parte);
+}

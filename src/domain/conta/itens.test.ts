@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { AVATARES } from "./avatar";
-import { ITENS_A_GANHAR, itensDaParte, lerItem, type Parte } from "./itens";
+import { ITENS_A_GANHAR, itensDaParte, jaGanhouParaOPerfil, lerItem, novoNoPerfil, novosDaParte, parteDoEndereco, type Parte } from "./itens";
 import { FUNDOS, MOLDURAS } from "./vestir";
 
 // Regras em docs/regras-do-jogo.md, "Itens do Perfil", e docs/features/ql-13-perfil.feature, fatia 9.
@@ -128,5 +128,53 @@ describe("lerItem", () => {
 
     // Assert
     expect(item).toEqual(esperado);
+  });
+});
+
+describe("os avisos dos itens (fatia 10)", () => {
+  it.each([
+    ["umFundo", ["fundo:locadora"], "fundo Locadora", "fundo"],
+    ["umAvatar", ["avatar:fita"], "avatar Fita", "avatar"],
+    ["umaMoldura", ["moldura:pelicula"], "moldura Película", "moldura"],
+    ["umTitulo", ["titulo:rato-de-sebo"], 'título "Rato de Sebo"', "titulo"],
+    ["dois_NaOrdemDaLista", ["titulo:primeira-fila", "fundo:sala-escura"], 'fundo Sala escura e título "Primeira Fila"', "fundo"],
+    ["tres", ["moldura:pelicula", "fundo:fora-do-ar", "avatar:foguete"], "fundo Fora do ar, avatar Foguete e moldura Película", "fundo"],
+    ["umQueNaoExisteMais_FicaDeFora", ["fundo:antigo", "avatar:fita"], "avatar Fita", "avatar"],
+  ])("novoNoPerfil_%s_DizOsNomesEAbreNaParteDoPrimeiro", (_caso, chaves, nomes, parte) => {
+    // Act
+    const aviso = novoNoPerfil(chaves);
+    // Assert
+    expect(aviso).toEqual({ texto: `Novo no seu perfil: ${nomes}`, href: `/perfil?editar=${parte}` });
+  });
+
+  it.each([["nenhum", []], ["soUmQueNaoExiste", ["fundo:antigo"]]])("novoNoPerfil_%s_SemAviso", (_caso, chaves) => {
+    // Act + Assert
+    expect(novoNoPerfil(chaves)).toBeNull();
+  });
+
+  it.each([
+    [["avatar:fita"], "Você já ganhou 1 item para o seu perfil", "avatar"],
+    [["moldura:pelicula", "fundo:locadora", "avatar:fita", "moldura:carretel"], "Você já ganhou 4 itens para o seu perfil", "avatar"],
+  ])("jaGanhouParaOPerfil_%j_DizQuantos", (chaves, texto, parte) => {
+    // Act + Assert
+    expect(jaGanhouParaOPerfil(chaves)).toEqual({ texto, href: `/perfil?editar=${parte}` });
+  });
+
+  it("jaGanhouParaOPerfil_Nenhum_SemAviso", () => {
+    // Act + Assert
+    expect(jaGanhouParaOPerfil([])).toBeNull();
+  });
+
+  it.each([
+    ["fundo", "fundo"], ["avatar", "avatar"], ["moldura", "moldura"], ["titulo", "titulo"],
+    ["", null], ["sobre", null], [null, null], [undefined, null], ["fundo:locadora", null],
+  ])("parteDoEndereco_%s_%s", (valor, parte) => {
+    // Act + Assert
+    expect(parteDoEndereco(valor)).toBe(parte);
+  });
+
+  it("novosDaParte_VariasPartes_SoOsDela", () => {
+    // Act + Assert
+    expect(novosDaParte("fundo", ["avatar:fita", "fundo:locadora", "titulo:rato-de-sebo", "fundo:farol"])).toEqual(["fundo:locadora", "fundo:farol"]);
   });
 });
