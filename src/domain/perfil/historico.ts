@@ -82,10 +82,9 @@ export type FiltroDoHistorico = (typeof FILTROS_DO_HISTORICO)[number];
 /** O que uma linha do histórico pode ser. */
 export type TipoDeMarco = "obra" | "de_novo" | "nota" | "conquista" | "nivel" | "quest" | "meta" | "entrada";
 
-/** O que cada filtro mostra. "Tudo" não está aqui: ele mostra qualquer linha. */
-const TIPOS_DO_FILTRO: Record<Exclude<FiltroDoHistorico, "tudo">, readonly TipoDeMarco[]> = {
+/** O que cada filtro mostra. "Tudo" mostra qualquer linha, e "Notas", qualquer linha com nota. */
+const TIPOS_DO_FILTRO: Record<Exclude<FiltroDoHistorico, "tudo" | "notas">, readonly TipoDeMarco[]> = {
   obras: ["obra", "de_novo"],
-  notas: ["nota"],
   conquistas: ["conquista"],
   niveis: ["nivel"],
   metas: ["quest", "meta"],
@@ -94,7 +93,8 @@ const TIPOS_DO_FILTRO: Record<Exclude<FiltroDoHistorico, "tudo">, readonly TipoD
 /** Se a linha aparece no filtro. A nota que está na linha da conclusão também é uma nota. */
 export function passaNoFiltro({ tipo, nota }: { tipo: TipoDeMarco; nota?: number | null }, filtro: FiltroDoHistorico): boolean {
   if (filtro === "tudo") return true;
-  return TIPOS_DO_FILTRO[filtro].includes(tipo) || (filtro === "notas" && nota != null);
+  if (filtro === "notas") return nota != null;
+  return TIPOS_DO_FILTRO[filtro].includes(tipo);
 }
 
 /** O título de um dia no histórico: "Hoje", "Ontem" ou a data, no fuso da conta. */
