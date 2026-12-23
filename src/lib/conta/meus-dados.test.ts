@@ -6,7 +6,7 @@ import { montarMeusDados, nomeDoArquivo, type DadosDoBanco } from "./meus-dados"
 const DONO = { email: "ana@email.com", criadaEm: "2026-12-01T12:00:00Z" };
 const RELOGIO = { agora: new Date("2026-12-17T15:00:00Z"), fuso: "America/Sao_Paulo" };
 const VAZIO: DadosDoBanco = {
-  conta: { nome: "Ana", usuario: "analima", biografia: null, avatar: "estrela", fundo: "telhados", moldura: null, fuso: "America/Recife" },
+  conta: { nome: "Ana", usuario: "analima", biografia: null, avatar: "estrela", fundo: "telhados", moldura: null, titulo: null, fuso: "America/Recife", fotos: "amigos" },
   titulos: [],
   sessoes: [],
   temporadas_terminadas: [],
@@ -18,6 +18,7 @@ const VAZIO: DadosDoBanco = {
   conquistas_antigas: [],
   favoritos: [],
   conquistas_fixadas: [],
+  itens_do_perfil: [],
 };
 const FAROL = {
   id_na_fonte: "tmdb-filme-990000001",
@@ -45,6 +46,18 @@ describe("nomeDoArquivo", () => {
 });
 
 describe("montarMeusDados", () => {
+  it.each([
+    ["todos", "Todo mundo"],
+    ["eu", "Só eu"],
+    [null, "Só eu"],
+  ] as const)("montarMeusDados_QuemVeAsFotos_%s_PorEscrito", (fotos, esperado) => {
+    // Act
+    const arquivo = montarMeusDados(DONO, { ...VAZIO, conta: { ...VAZIO.conta, fotos } }, RELOGIO);
+    // Assert
+    expect(arquivo.conta).toMatchObject({ quem_ve_as_fotos: esperado });
+    expect(arquivo.conta).not.toHaveProperty("fotos");
+  });
+
   it("montarMeusDados_ContaNova_SoTemAConta", () => {
     // Act
     const arquivo = montarMeusDados(DONO, VAZIO, RELOGIO);
@@ -53,10 +66,22 @@ describe("montarMeusDados", () => {
     expect(arquivo).toEqual({
       app: "Quest Log",
       gerado_em: "2026-12-17T15:00:00.000Z",
-      conta: { email: "ana@email.com", criada_em: "2026-12-01T12:00:00Z", nome: "Ana", usuario: "analima", avatar: "estrela", fundo: "telhados", fuso: "America/Recife" },
+      conta: { email: "ana@email.com", criada_em: "2026-12-01T12:00:00Z", nome: "Ana", usuario: "analima", avatar: "estrela", fundo: "telhados", fuso: "America/Recife", quem_ve_as_fotos: "Só amigos" },
       xp_total: 0,
       nivel: 1,
     });
+  });
+
+  it("montarMeusDados_ComItensDoPerfil_TemONomeAParteEODia", () => {
+    // Arrange
+    const banco = { ...VAZIO, conta: { ...VAZIO.conta, titulo: "rato-de-sebo" }, itens_do_perfil: [{ item: "fundo:locadora", ganho_em: "2026-12-23T15:00:00Z" }] };
+
+    // Act
+    const arquivo = montarMeusDados(DONO, banco, RELOGIO);
+
+    // Assert
+    expect(arquivo.itens_do_perfil).toEqual([{ parte: "fundo", nome: "Locadora", ganho_em: "2026-12-23T15:00:00Z" }]);
+    expect(arquivo.conta).toMatchObject({ titulo: "rato-de-sebo" });
   });
 
   // Achado em 21/12/2026: o livro que só o Google Books tem entrou no app, e o arquivo o deixava sem nome.

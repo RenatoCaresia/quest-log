@@ -4,7 +4,7 @@ import { cartaoParaGuardar, type Rascunho } from "./cartao";
 // Regras em docs/features/ql-13-perfil.feature, "editar mostra a prévia, e só salvar muda o cartão".
 
 describe("cartaoParaGuardar", () => {
-  const rascunho: Rascunho = { nome: "Ana Lima", usuario: "analima", biografia: "Leio antes.", avatar: "estrela", fundo: "telhados", moldura: "quatro-cores", imagemDoAvatar: null, imagemDoFundo: null };
+  const rascunho: Rascunho = { nome: "Ana Lima", usuario: "analima", biografia: "Leio antes.", avatar: "estrela", fundo: "telhados", moldura: "quatro-cores", titulo: null, imagemDoAvatar: null, imagemDoFundo: null };
 
   it("cartaoParaGuardar_TudoCerto_DevolveOCartaoInteiroPronto", () => {
     // Act
@@ -12,6 +12,14 @@ describe("cartaoParaGuardar", () => {
 
     // Assert
     expect(resultado).toEqual({ cartao: { ...rascunho, nome: "Ana Lima", usuario: "analima", biografia: "Leio antes." } });
+  });
+
+  it("cartaoParaGuardar_ComUmTitulo_GuardaOTitulo", () => {
+    // Act
+    const resultado = cartaoParaGuardar({ ...rascunho, titulo: "rato-de-sebo" });
+
+    // Assert
+    expect(resultado.cartao?.titulo).toBe("rato-de-sebo");
   });
 
   it("cartaoParaGuardar_OsTextosVazios_FicamSemNada", () => {

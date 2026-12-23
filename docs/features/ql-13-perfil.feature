@@ -141,13 +141,12 @@ Funcionalidade: O perfil completo
       Quando escrevo 76 caracteres na biografia
       Então vejo "44 letras sobrando"
 
-  Regra: por enquanto, só aparecem os itens livres
+  Regra: os itens livres são de todos, desde o começo
 
-    # Os itens que se desbloqueiam entram na parte 4, depois de a lista ser decidida.
+    # Os que se ganham aparecem depois deles, com as regras da parte 4, fatia 9.
     Esquema do Cenário: O que dá para escolher
       Quando abro a parte "<parte>" de "Editar perfil"
       Então posso escolher entre <itens>
-      E nenhum item trancado aparece
 
       Exemplos:
         | parte   | itens                                                                        |
@@ -324,8 +323,9 @@ Funcionalidade: O perfil completo
       Quando importo outra e salvo
       Então o fundo mostra a nova, e a antiga some do app
 
-    Cenário: Outra pessoa não abre a minha imagem
-      Quando alguém sem a minha conta tenta abrir, trocar ou apagar a minha imagem
+    # Quem mais vê a imagem está em "As fotos que os outros veem" (23/12/2026).
+    Cenário: Outra pessoa não troca nem apaga a minha imagem
+      Quando alguém sem a minha conta tenta trocar ou apagar a minha imagem, ou abrir uma que não pode ver
       Então não consegue
 
     Cenário: Os meus dados e a exclusão
@@ -1021,3 +1021,369 @@ Funcionalidade: O perfil completo
       Dado que leio o aviso em "Meus favoritos"
       Quando toco em "Privacidade"
       Então a janela "Privacidade" abre, com "Favoritos do Perfil" à vista
+
+  # ---------- As fotos que os outros veem (cenários aprovados pelo Renato em 23/12/2026) ----------
+
+  Regra: um amigo vê a minha foto e o meu fundo como eu os enquadrei
+
+    Cenário: A foto no cartão do amigo
+      Dado que Bruno é meu amigo, mostra as fotos aos amigos e usa uma foto no avatar e outra no fundo
+      Quando abro o cartão dele
+      Então vejo as duas, com o enquadramento que ele escolheu e a moldura dele
+
+    Esquema do Cenário: A foto do avatar nos outros lugares
+      Dado que Bruno é meu amigo, mostra as fotos aos amigos e usa uma foto no avatar
+      Quando vejo Bruno <lugar>
+      Então vejo a foto dele, e não a inicial
+
+      Exemplos:
+        | lugar                                  |
+        | na lista de amigos                     |
+        | numa atividade ou numa notificação     |
+        | num comentário                         |
+        | numa quest em conjunto                 |
+        | numa indicação                         |
+
+    Cenário: Só a que está em uso
+      Dado que Bruno guardou uma foto, mas o cartão dele usa o avatar Claquete
+      Quando abro o cartão dele
+      Então vejo a Claquete, e nada diz que existe uma foto
+
+    Cenário: A foto não abre
+      Dado que a foto de Bruno não carregou
+      Quando vejo Bruno em qualquer lugar
+      Então vejo a inicial no lugar da foto e a "Fita virgem" no lugar do fundo
+
+    Cenário: Ele trocou ou apagou a foto
+      Dado que Bruno trocou ou apagou a foto
+      Quando abro o cartão dele de novo
+      Então vejo o cartão como ele está agora, e a foto antiga não abre mais
+
+  Regra: eu escolho quem vê as minhas fotos
+
+    Cenário: As três opções
+      Quando abro "Privacidade"
+      Então em "Quem vê minhas fotos?" posso escolher "Todo mundo", "Só amigos" ou "Só eu"
+      E a escolha vale para a foto do avatar e para a do fundo
+      E leio que "Todo mundo" é quem tem conta no Quest Log
+
+    Esquema do Cenário: Quem vê com cada opção
+      Dado que uso uma foto no avatar e outra no fundo
+      E que escolhi "<escolha>" em "Quem vê minhas fotos?"
+      Quando <quem> me vê no app
+      Então <resultado>
+
+      Exemplos:
+        | escolha    | quem                                                   | resultado                                     |
+        | Todo mundo | um amigo                                               | ele vê as duas                                |
+        | Todo mundo | alguém na busca, nas sugestões, por convite ou pedido  | essa pessoa vê a foto do avatar               |
+        | Todo mundo | alguém da mesma quest em conjunto, que não é meu amigo | essa pessoa vê a foto do avatar               |
+        | Todo mundo | alguém que eu bloqueei ou que me bloqueou              | essa pessoa não vê nenhuma                    |
+        | Todo mundo | alguém que não entrou no app                           | essa pessoa não vê nenhuma                    |
+        | Só amigos  | um amigo                                               | ele vê as duas                                |
+        | Só amigos  | alguém na busca, nas sugestões, por convite ou pedido  | essa pessoa vê a minha inicial                |
+        | Só amigos  | alguém da mesma quest em conjunto, que não é meu amigo | essa pessoa vê a minha inicial                |
+        | Só amigos  | alguém com quem desfiz a amizade                       | essa pessoa volta a ver a minha inicial       |
+        | Só eu      | um amigo                                               | ele vê a minha inicial e a "Fita virgem"      |
+
+    Cenário: O fundo continua no cartão
+      Dado que escolhi "Todo mundo"
+      Quando alguém que não é meu amigo me encontra
+      Então vê só a foto do avatar, porque o cartão, com o fundo, continua sendo só dos amigos
+
+    Cenário: Mudar vale na hora
+      Dado que escolhi "Todo mundo"
+      Quando mudo para "Só eu"
+      Então quem abrir ou recarregar uma tela depois disso já não recebe as fotos
+
+    Cenário: Separado da atividade
+      Dado que escolhi "Só eu" em "Quem vê minha atividade?"
+      Quando olho "Quem vê minhas fotos?"
+      Então a escolha das fotos continua como estava
+
+    Cenário: Eu continuo vendo
+      Dado que escolhi "Só eu"
+      Quando abro o meu Perfil
+      Então o meu cartão continua com as fotos
+
+    Esquema do Cenário: Sem usar a tela
+      Quando <quem> tenta <tentativa> a minha foto, sem usar a tela
+      Então não consegue
+
+      Exemplos:
+        | quem                              | tentativa        |
+        | alguém que não entrou             | abrir            |
+        | alguém que não é meu amigo, com "Só amigos" | abrir  |
+        | um amigo, com "Só eu"             | abrir            |
+        | outra pessoa, com qualquer opção  | trocar ou apagar |
+        | outra pessoa, com qualquer opção  | abrir a que guardei e não uso |
+
+    Cenário: O endereço da foto não conta quem sou
+      Quando outra pessoa recebe a minha foto
+      Então o endereço dela não traz o meu e-mail nem o identificador da minha conta
+
+    Cenário: Trocar de foto não vira atividade
+      Quando importo, troco ou apago uma foto
+      Então nada aparece em Amigos, e ninguém recebe uma notificação
+
+  Regra: ninguém passa a mostrar uma foto sem saber
+
+    Esquema do Cenário: O aviso em "Editar perfil"
+      Dado que escolhi "<escolha>" e uso uma foto no avatar
+      Quando abro a parte "Avatar" de "Editar perfil"
+      Então leio "<aviso>", com o caminho para Privacidade
+
+      Exemplos:
+        | escolha    | aviso                                             |
+        | Todo mundo | Quem tem conta no Quest Log pode ver esta foto.   |
+        | Só amigos  | Seus amigos podem ver esta foto.                  |
+        | Só eu      | Só você vê esta foto.                             |
+
+    Cenário: Quem nunca tinha importado uma foto
+      Dado que eu não tinha nenhuma foto quando esta mudança chegou
+      Quando abro "Privacidade"
+      Então "Quem vê minhas fotos?" está em "Só amigos"
+
+    Cenário: Quem já tinha uma foto escolhe antes
+      Dado que eu já tinha importado uma foto quando esta mudança chegou
+      Quando abro o Perfil
+      Então leio "Quem pode ver suas fotos?", com "Todo mundo", "Só amigos" e "Só eu"
+      E, até eu escolher, só eu vejo
+      E, depois de escolher, a pergunta não volta
+
+  Regra: uma foto imprópria pode ser denunciada
+
+    Cenário: Denunciar
+      Dado que Bruno é meu amigo e mostra uma foto
+      Quando abro o cartão dele, toco em "Denunciar foto" e confirmo
+      Então as fotos dele somem para mim em todo lugar, com a inicial e a "Fita virgem"
+      E a denúncia fica registrada para análise
+      E Bruno não recebe nenhum aviso, e a amizade continua
+
+    Cenário: Denunciar quem não é meu amigo
+      Dado que encontrei Caio na busca, e ele mostra a foto para todo mundo
+      Quando abro Caio e toco em "Denunciar foto"
+      Então acontece o mesmo
+
+    Cenário: Sem foto, sem denúncia
+      Dado que o cartão de Bruno usa um desenho e um fundo do app
+      Quando abro o cartão dele
+      Então "Denunciar foto" não aparece
+
+    Cenário: Uma foto nova
+      Dado que denunciei a foto de Bruno
+      Quando ele troca por outra
+      Então vejo a nova
+
+  Regra: os meus dados e a exclusão levam a escolha
+
+    Cenário: Baixar e excluir
+      Quando baixo os meus dados
+      Então eles dizem quem pode ver as minhas fotos
+      E, quando excluo a conta, as fotos deixam de abrir para todos, e as denúncias que fiz saem com ela
+
+  # ---------- Parte 4: os itens que se desbloqueiam ----------
+  # A lista foi aprovada pelo Renato em 23/12/2026 e está em docs/regras-do-jogo.md, "Itens do Perfil".
+  # Cenários aprovados no mesmo dia.
+
+  # ---------- Parte 4 · Fatia 9: os itens ----------
+
+  Regra: cada item tem uma condição, e cumpri-la dá o item na hora
+
+    Esquema do Cenário: Os itens de nível
+      Dado que nunca passei do nível <antes>
+      Quando chego ao nível <nivel>
+      Então ganho <itens>
+
+      Exemplos:
+        | antes | nivel | itens                               |
+        | 2     | 3     | o avatar Fita                       |
+        | 4     | 5     | a moldura Carretel                  |
+        | 7     | 8     | o fundo Locadora                    |
+        | 9     | 10    | a moldura Neon                      |
+        | 11    | 12    | o avatar Fantasma                   |
+        | 14    | 15    | o fundo Farol                       |
+        | 19    | 20    | o fundo Fora do ar e o avatar Foguete |
+        | 29    | 30    | a moldura Ouro                      |
+
+    Esquema do Cenário: O limite de um nível
+      Dado que ainda não tenho o fundo Locadora, do nível 8
+      Quando o meu XP chega a <xp>
+      Então <resultado>
+
+      Exemplos:
+        | xp     | resultado             |
+        | 27.999 | ele continua trancado |
+        | 28.000 | ele é meu             |
+        | 28.001 | ele é meu             |
+
+    Cenário: Uma ação que passa de mais de um nível
+      Dado que estou no nível 2
+      Quando uma ação me leva direto ao nível 5
+      Então ganho o avatar Fita e a moldura Carretel
+
+    Esquema do Cenário: Os itens de meta anual
+      Quando completo uma meta anual de <quantidade> <midia>
+      Então <resultado>
+
+      Exemplos:
+        | quantidade | midia  | resultado                                               |
+        | 11         | filmes | nada se destranca                                       |
+        | 12         | filmes | ganho o fundo Sala escura e o título "Primeira Fila"     |
+        | 13         | filmes | ganho o fundo Sala escura e o título "Primeira Fila"     |
+        | 3          | séries | nada se destranca                                       |
+        | 4          | séries | ganho o fundo Barras de cor e o título "Só Mais Um Episódio" |
+        | 5          | séries | ganho o fundo Barras de cor e o título "Só Mais Um Episódio" |
+        | 3          | livros | nada se destranca                                       |
+        | 4          | livros | ganho o fundo Luz de leitura e o título "Rato de Sebo"   |
+        | 5          | livros | ganho o fundo Luz de leitura e o título "Rato de Sebo"   |
+        | 2          | jogos  | nada se destranca                                       |
+        | 3          | jogos  | ganho o fundo Fliperama e o título "Última Ficha"        |
+        | 4          | jogos  | ganho o fundo Fliperama e o título "Última Ficha"        |
+
+    Cenário: Passar do mínimo numa meta menor não basta
+      Dado que a minha meta de filmes do ano pede 6
+      Quando concluo o 12º filme do ano
+      Então nada se destranca, porque vale quanto a meta pede
+
+    Esquema do Cenário: Os itens de quests
+      Dado que tenho <antes> quests completadas
+      Quando completo mais uma, <tipo>
+      Então <resultado>
+
+      Exemplos:
+        | antes | tipo          | resultado                  |
+        | 0     | individual    | ganho a moldura Película   |
+        | 0     | em conjunto   | ganho a moldura Película   |
+        | 8     | individual    | nada se destranca          |
+        | 9     | individual    | ganho o avatar Projetor    |
+        | 9     | em conjunto   | ganho o avatar Projetor    |
+
+    Cenário: A mesma quest não conta duas vezes
+      Dado que tenho 9 quests completadas
+      Quando desmarco uma obra de uma delas e a concluo de novo
+      Então continuo com 9 quests completadas, e o avatar Projetor continua trancado
+
+    Cenário: Um item não dá XP
+      Quando ganho um item
+      Então o meu XP é só o da ação que o destrancou
+
+  Regra: o que ganhei é meu para sempre
+
+    Esquema do Cenário: Desfazer não tira
+      Dado que ganhei <item>
+      Quando <desfeito>
+      Então <item> continua meu, com o dia em que ganhei
+      E, se eu cumprir a condição de novo, nada se repete
+
+      Exemplos:
+        | item                 | desfeito                                                    |
+        | o fundo Locadora     | desmarco obras e volto ao nível 7                           |
+        | o fundo Sala escura  | desmarco um filme, e a meta volta a ficar ativa             |
+        | a moldura Película   | tiro uma obra do backlog, e a quest volta a ficar ativa     |
+
+    Cenário: Um item em uso continua em uso
+      Dado que o meu cartão usa o fundo Locadora
+      Quando volto ao nível 7
+      Então o cartão continua com ele
+
+    Cenário: Quem já tinha direito
+      Dado que já estou no nível 9 e completei uma quest antes de os itens existirem
+      Quando os itens chegam
+      Então o avatar Fita, a moldura Carretel, o fundo Locadora e a moldura Película já são meus
+
+  Regra: "Editar perfil" mostra o que é meu e o que falta
+
+    Esquema do Cenário: Um item trancado
+      Dado que ainda não ganhei <item>
+      Quando abro a parte dele em "Editar perfil"
+      Então vejo o desenho apagado, um cadeado e "<falta>"
+      E não consigo escolher o item
+      E o leitor de tela diz o nome, que ele está trancado e o que falta
+
+      Exemplos:
+        | item                    | falta                                    |
+        | o fundo Locadora        | Chegue ao nível 8                        |
+        | o fundo Sala escura     | Complete uma meta de 12 filmes ou mais   |
+        | o fundo Fliperama       | Complete uma meta de 3 jogos ou mais     |
+        | a moldura Película      | Complete uma quest                       |
+        | o avatar Projetor       | Complete 10 quests · 4 de 10             |
+
+    Cenário: A ordem
+      Quando abro uma parte de "Editar perfil"
+      Então vejo primeiro os itens livres, depois os que ganhei e, por último, os trancados
+
+    Cenário: Usar um item que ganhei
+      Dado que ganhei o fundo Locadora
+      Quando o escolho e salvo
+      Então o meu cartão mostra o fundo, e os amigos também o veem no cartão deles
+
+    Cenário: Nenhuma conquista na lista
+      Quando abro "Editar perfil"
+      Então nenhum item fala em conquistas
+
+  Regra: o título é uma escolha
+
+    Cenário: Sem escolha, o do nível
+      Dado que estou no nível 16 e nunca escolhi um título
+      Quando abro o meu cartão
+      Então leio "Veterano", e ele muda sozinho quando o do nível mudar
+
+    Cenário: Escolher um título
+      Dado que ganhei "Rato de Sebo"
+      Quando abro a parte "Título" de "Editar perfil", escolho "Rato de Sebo" e salvo
+      Então o meu cartão mostra o nível 16 e "Rato de Sebo", e os amigos veem o mesmo
+
+    Cenário: Voltar ao do nível
+      Dado que uso o título "Rato de Sebo"
+      Quando escolho "O do meu nível" e salvo
+      Então o cartão volta a mostrar "Veterano"
+
+    Cenário: O nível continua com o nome dele
+      Dado que uso o título "Rato de Sebo"
+      Quando subo de nível
+      Então a comemoração, o "Seu nível" do Início e a atividade continuam com o título do nível
+
+  Regra: o banco também garante os itens
+
+    Esquema do Cenário: Sem usar a tela
+      Quando tento, sem usar a tela, <tentativa>
+      Então nada muda
+
+      Exemplos:
+        | tentativa                                       |
+        | vestir um fundo, um avatar, uma moldura ou um título que não ganhei |
+        | me dar um item                                  |
+        | apagar ou mudar o dia de um item que ganhei     |
+        | ler os itens de outra pessoa                    |
+
+    Cenário: Os meus dados levam os itens
+      Quando baixo os meus dados
+      Então eles trazem os itens que ganhei, com o dia de cada um, e o título que uso
+
+  # ---------- Parte 4 · Fatia 10: os avisos ----------
+
+  Regra: ganhar um item aparece na hora
+
+    Cenário: Junto da comemoração
+      Quando concluo uma obra, chego ao nível 8 e ganho o fundo Locadora
+      Então a comemoração do nível também diz "Novo no seu perfil: fundo Locadora", com o caminho para "Editar perfil"
+
+    Cenário: Mais de um item na mesma ação
+      Quando uma ação me dá o fundo Sala escura e o título "Primeira Fila"
+      Então vejo uma linha só, com os dois
+
+    Cenário: Um item que veio de um amigo
+      Dado que falta a conclusão de um amigo para completarmos uma quest em conjunto
+      Quando ele conclui, e eu ganho a moldura Película
+      Então, na minha próxima visita ao Início, vejo "Novo no seu perfil: moldura Película", uma vez só
+
+    Cenário: Quem já tinha direito
+      Dado que ganhei 4 itens quando eles chegaram ao app
+      Quando abro o Início pela primeira vez depois disso
+      Então vejo "Você já ganhou 4 itens para o seu perfil", com o caminho para "Editar perfil"
+      E, na visita seguinte, o aviso não aparece mais
+
+    Cenário: Do aviso até os itens
+      Quando sigo o caminho de um aviso
+      Então "Editar perfil" abre na parte do item, com os novos marcados como "Novo"

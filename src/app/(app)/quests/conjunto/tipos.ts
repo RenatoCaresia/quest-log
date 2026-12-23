@@ -1,7 +1,8 @@
 import type { Avatar } from "@/domain/conta/avatar";
 import type { Midia } from "@/lib/busca/resultado";
+import type { FotoDeOutro } from "@/lib/conta/foto-de-outro";
 
-export type Pessoa = { chave: string; nome: string | null; usuario: string; avatar: Avatar | null };
+export type Pessoa = { chave: string; nome: string | null; usuario: string; avatar: Avatar | "imagem" | null; imagemDoAvatar?: FotoDeOutro | null };
 export type Membro = Pessoa & { criador: boolean; aceito: boolean; feitos: number; andamento: boolean };
 export type Obra = { id: string; titulo: string; capa: string | null; midia: Midia };
 export type Fala = { id: string; autor: string; texto: string; spoiler: boolean; em: string };

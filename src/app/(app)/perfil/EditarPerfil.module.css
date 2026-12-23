@@ -125,8 +125,14 @@
   cursor: pointer;
 }
 
-.opcao:hover {
-  background: #ffffff0d;
+@media (hover: hover) {
+  .opcao:not([data-trancada]):hover {
+    background: #ffffff0d;
+  }
+}
+
+.opcao[data-trancada] {
+  cursor: default;
 }
 
 .opcao:has(:checked) {
@@ -144,10 +150,68 @@
   line-height: 1.25;
 }
 
+.textos {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.legenda {
+  color: var(--color-texto-2);
+  font-size: var(--text-rotulo);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+/* Os títulos, um por linha, com a marca no fim. */
+.opcoes[data-em-lista] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.opcoes[data-em-lista] .opcao {
+  min-height: 56px;
+  flex-direction: row;
+  gap: var(--espaco-3);
+  padding-inline: var(--espaco-3);
+  text-align: start;
+}
+
+.opcoes[data-em-lista] .textos {
+  flex: 1;
+}
+
+.opcoes[data-em-lista] strong {
+  font-size: var(--text-item);
+}
+
+.opcoes[data-em-lista] .opcao[data-trancada] strong {
+  color: var(--color-texto-2);
+}
+
+.opcoes[data-em-lista] .legenda {
+  font-size: var(--text-detalhe);
+}
+
+.opcoes[data-em-lista] .marca {
+  position: static;
+  flex: none;
+}
+
 .desenho {
   position: relative;
   display: block;
   margin-bottom: var(--espaco-1);
+}
+
+.arte {
+  display: block;
+}
+
+.opcao[data-trancada] .arte {
+  filter: grayscale(0.7);
+  opacity: 0.38;
 }
 
 .opcoes[data-largas] .desenho {
@@ -165,6 +229,12 @@
   background: var(--color-creme);
   color: var(--color-fundo);
   place-items: center;
+}
+
+.opcao[data-trancada] .marca {
+  border: 1px solid var(--color-borda-clara);
+  background: var(--color-fundo);
+  color: var(--color-creme);
 }
 
 .redondo {
@@ -349,4 +419,24 @@
   min-width: 0;
   flex: 1;
   accent-color: var(--color-creme);
+}
+
+/* Quem vê a foto em uso, com o caminho para mudar. */
+.quemVe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  color: var(--color-texto-2);
+  font-size: var(--text-detalhe);
+  gap: 0 var(--espaco-2);
+}
+
+.quemVe a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--color-creme);
+  font-weight: 700;
+  text-underline-offset: 4px;
 }

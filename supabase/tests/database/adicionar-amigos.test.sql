@@ -43,7 +43,7 @@ begin
   alvo := rede #>> '{pessoas,0,chave}';
   if alvo is null or autor is null or jsonb_array_length(rede->'pessoas') <> 1
     or rede #>> '{pessoas,0,nome}' is distinct from 'Cícero'
-    or rede::text ~ '840b7650|example.invalid|favoritos|conquistas|imagem|biografia|diario|xp|preferencias'
+    or rede::text ~ '840b7650|example.invalid|favoritos|conquistas|"imagem"|caminho|biografia|diario|xp|preferencias'
     then raise exception 'busca sem acentos e campos mínimos'; end if;
   if public.descobrir_amigos('{"tipo":"busca","valor":"@CICO_QL"}') #>> '{pessoas,0,chave}' is distinct from alvo
     or public.descobrir_amigos('{"tipo":"busca","valor":"alice_ql_38271"}')->'pessoas' is distinct from '[]'::jsonb

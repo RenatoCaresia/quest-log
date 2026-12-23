@@ -8,6 +8,9 @@ export const USUARIO_EM_USO = "Este nome de usuário já tem dono.";
 export const CARTAO_SALVO = "Perfil atualizado.";
 export const ERRO_DO_CARTAO = "Não deu para salvar agora. Tente de novo.";
 
+/** No lugar dos itens que se ganham, se o servidor não respondeu (fatia 9). */
+export const ERRO_AO_LER_OS_ITENS = "Não deu para abrir os itens que se ganham agora. Recarregue a página.";
+
 export type ErrosDoCartao = { [campo in keyof Problemas]?: string };
 
 /** Os problemas de cada campo, por escrito. Um nome do app também "já tem dono". */
@@ -30,6 +33,10 @@ export const ERRO_AO_LER_AS_FIXADAS = "Não deu para abrir as fixadas agora. Rec
 
 /** O progresso registrado no Perfil (QL-13, fatia 4), quando a gravação nem chega ao servidor. */
 export const ERRO_DO_PROGRESSO = "Não deu para salvar agora. Tente de novo.";
+
+/** Quem vê as fotos (QL-13, 23/12/2026). */
+export const FOTOS_SALVAS = "Escolha salva.";
+export const ERRO_DE_QUEM_VE = "Não deu para salvar a escolha agora. Tente de novo.";
 
 /** Os avisos da imagem própria (QL-13, fatia 3). */
 export const IMAGEM_DE_OUTRO_TIPO = "Escolha uma imagem JPG, PNG ou WebP.";

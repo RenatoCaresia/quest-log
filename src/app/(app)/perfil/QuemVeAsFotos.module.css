@@ -1,0 +1,23 @@
+/* A pergunta de quem vê as fotos, embaixo do cartão. No celular, os três botões ficam embaixo do texto. */
+.pergunta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--espaco-4);
+  border: 1px solid var(--color-borda);
+  border-radius: 12px;
+  margin-top: var(--espaco-6);
+  background: var(--color-superficie);
+  gap: var(--espaco-4);
+}
+
+.pergunta > div:first-child { flex: 1 1 320px; }
+.pergunta h2 { margin: 0; font-size: var(--text-corpo); font-weight: 700; }
+.pergunta p { margin: var(--espaco-1) 0 0; color: var(--color-texto-2); font-size: var(--text-item); }
+.opcoes { display: flex; flex-wrap: wrap; gap: var(--espaco-2); }
+
+@media (max-width: 767px) {
+  .opcoes { width: 100%; }
+  .opcoes > button { flex: 1 1 auto; }
+}

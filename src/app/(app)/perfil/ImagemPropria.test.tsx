@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CartaoNaTela } from "@/lib/conta/imagens";
+import type { EscolhaDasFotos } from "@/lib/perfil/fotos";
 import type { RespostaDoCartao } from "./acoes";
 import { Cartao } from "./Cartao";
 import { EditarPerfil } from "./EditarPerfil";
@@ -12,7 +13,7 @@ vi.mock("./acoes", () => ({ salvarCartao: vi.fn(), prepararEnvioDaImagem: vi.fn(
 
 const CINCO_MB = 5 * 1024 * 1024;
 const CAMINHO = "0b6a1f0e-1c2d-4e5f-8a9b-0c1d2e3f4a5b/avatar-3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f.jpg";
-const DA_ANA: CartaoNaTela = { nome: "Ana Lima", usuario: null, biografia: null, avatar: null, fundo: "fita", moldura: "simples", imagemDoAvatar: null, imagemDoFundo: null };
+const DA_ANA: CartaoNaTela = { nome: "Ana Lima", usuario: null, biografia: null, avatar: null, fundo: "fita", moldura: "simples", titulo: null, imagemDoAvatar: null, imagemDoFundo: null };
 
 /** Um arquivo do tamanho dito, sem ocupar a memória de verdade. */
 function arquivo(nome: string, tipo: string, tamanho = 1000) {
@@ -27,6 +28,7 @@ function abrir({
   // O envio demora um pouco, como de verdade: um teste que confere sem esperar falha sempre, e não às vezes.
   enviarCopia = vi.fn((): Promise<string | null> => new Promise((pronto) => setTimeout(() => pronto(CAMINHO), 30))),
   resposta = { salvo: true } as RespostaDoCartao,
+  fotos = { quem: "amigos" } as EscolhaDasFotos | null,
 } = {}) {
   // O seletor de arquivos do sistema já esconde o que não é imagem, mas dá para escolher "Todos os arquivos".
   const usuario = userEvent.setup({ applyAccept: false });
@@ -38,6 +40,8 @@ function abrir({
       inicialDoEmail="A"
       desde="hoje"
       xp={0}
+      itens={{ ganhos: [], quests: 0 }}
+      fotos={fotos}
       comecarPelaBiografia={false}
       salvar={salvar}
       enviarCopia={enviarCopia}
@@ -60,6 +64,28 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe("ImagemPropria", () => {
+  // docs/features/ql-13-perfil.feature, "ninguém passa a mostrar uma foto sem saber" (23/12/2026).
+  it.each<[string, EscolhaDasFotos | null, string | null]>([
+    ["todo mundo", { quem: "todos" }, "Quem tem conta no Quest Log pode ver esta foto."],
+    ["só amigos", { quem: "amigos" }, "Seus amigos podem ver esta foto."],
+    ["só eu", { quem: "eu" }, "Só você vê esta foto."],
+    ["sem escolha", { quem: null }, "Só você vê esta foto."],
+    ["sem resposta do servidor", null, null],
+  ])("ImagemPropria_FotoEmUso_%s_DizQuemVeComOCaminho", async (_caso, fotos, aviso) => {
+    // Arrange
+    const imagem = { caminho: CAMINHO, x: 50, y: 50, zoom: 1, url: "https://exemplo/eu.jpg" };
+    const { usuario, janela } = abrir({ cartao: { ...DA_ANA, avatar: "imagem", imagemDoAvatar: imagem }, fotos });
+    // Act
+    await usuario.click(screen.getByRole("tab", { name: "Avatar" }));
+    // Assert
+    const caminho = within(janela()).queryByRole("link", { name: /^Privacidade ?\(abre em outra aba\)$/ });
+    expect(caminho?.getAttribute("href") ?? null).toBe(aviso && "/inicio/amigos?janela=privacidade");
+    if (aviso) expect(within(janela()).getByText(aviso)).toBeVisible();
+    // Com um desenho escolhido, não há foto à vista de ninguém.
+    await usuario.click(screen.getByRole("radio", { name: "Claquete" }));
+    expect(within(janela()).queryByRole("link", { name: /Privacidade/ })).not.toBeInTheDocument();
+  });
+
   it("ImagemPropria_ImportarNoAvatar_ACopiaViraAEscolhidaNaPrevia", async () => {
     // Arrange
     const { usuario, copiar, previa } = abrir();

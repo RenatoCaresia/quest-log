@@ -11,11 +11,11 @@ const DA_ANA: DadosDoCartao = {
   biografia: "Leio o livro antes do filme.",
   avatar: "estrela",
   fundo: "telhados",
-  moldura: "quatro-cores",
+  moldura: "quatro-cores", titulo: null,
   imagemDoAvatar: null,
   imagemDoFundo: null,
 };
-const DE_QUEM_CHEGOU: DadosDoCartao = { nome: null, usuario: null, biografia: null, avatar: null, fundo: "fita", moldura: "simples", imagemDoAvatar: null, imagemDoFundo: null };
+const DE_QUEM_CHEGOU: DadosDoCartao = { nome: null, usuario: null, biografia: null, avatar: null, fundo: "fita", moldura: "simples", titulo: null, imagemDoAvatar: null, imagemDoFundo: null };
 
 describe("Cartao", () => {
   it("Cartao_Preenchido_MostraQuemEAPessoaEONivel", () => {
@@ -33,6 +33,15 @@ describe("Cartao", () => {
     expect(container.querySelector("[data-avatar]")).toHaveAttribute("data-avatar", "estrela");
     expect(container.querySelector("[data-moldura]")).toHaveAttribute("data-moldura", "quatro-cores");
     expect(container.querySelector("[data-fundo] img")).toHaveAttribute("src", "/cartao/telhados.webp");
+  });
+
+  it("Cartao_ComUmTituloEscolhido_ONivelFicaEOTituloDeleNao", () => {
+    // Act
+    render(<Cartao cartao={{ ...DA_ANA, titulo: "rato-de-sebo" }} inicialDoEmail="A" desde="hoje" xp={126_600} />);
+
+    // Assert
+    expect(screen.getByText("Rato de Sebo").closest("p")).toHaveTextContent("Nível 16, Rato de Sebo, 126.600 XP no total");
+    expect(screen.queryByText("Veterano")).not.toBeInTheDocument();
   });
 
   it("Cartao_DeQuemAcabouDeChegar_SeuPerfilAInicialDoEmailEAFitaVirgem", () => {

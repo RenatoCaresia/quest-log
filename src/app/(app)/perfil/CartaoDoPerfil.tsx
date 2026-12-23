@@ -3,17 +3,44 @@
 import { useEffect, useRef, useState } from "react";
 import { Botao } from "@/components/Botao";
 import { Icone } from "@/components/Icone";
-import { salvarCartao } from "./acoes";
+import { precisaEscolher, type QuemVe } from "@/domain/conta/fotos";
+import type { EscolhaDasFotos } from "@/lib/perfil/fotos";
+import type { ItensDoPerfil } from "@/lib/perfil/itens";
+import { escolherQuemVeAsFotos, salvarCartao } from "./acoes";
 import { Cartao, type PropsDoCartao } from "./Cartao";
 import estilos from "./Cartao.module.css";
 import { EditarPerfil } from "./EditarPerfil";
-import { CARTAO_SALVO } from "./mensagens";
+import { CARTAO_SALVO, ERRO_DE_QUEM_VE, FOTOS_SALVAS } from "./mensagens";
+import { QuemVeAsFotos } from "./QuemVeAsFotos";
 
-/** O cartão no Perfil, com a janela "Editar perfil" e o aviso depois de salvar, que fica 5 s. */
-export function CartaoDoPerfil({ salvar = salvarCartao, ...dados }: PropsDoCartao & { salvar?: typeof salvarCartao }) {
+type Props = PropsDoCartao & {
+  /** Os itens que a pessoa ganhou. null se o servidor não respondeu. */
+  itens: ItensDoPerfil | null;
+  /** Quem vê as fotos do cartão. null se o servidor não respondeu. */
+  fotos: EscolhaDasFotos | null;
+  salvar?: typeof salvarCartao;
+  escolher?: typeof escolherQuemVeAsFotos;
+};
+
+/** O cartão no Perfil, com a janela "Editar perfil", a pergunta de quem vê as fotos e o aviso depois de salvar, que fica 5 s. */
+export function CartaoDoPerfil({ salvar = salvarCartao, escolher = escolherQuemVeAsFotos, itens, fotos, ...dados }: Props) {
   const [editando, editar] = useState<"cartao" | "biografia" | null>(null);
   const [aviso, setAviso] = useState<{ texto: string } | null>(null);
   const botao = useRef<HTMLButtonElement>(null);
+  // A resposta vale na hora; quando o servidor manda a escolha de verdade, é ela que vale.
+  const [resposta, responder] = useState<{ antes: EscolhaDasFotos; quem: QuemVe } | null>(null);
+  const escolha = fotos && resposta?.antes === fotos ? { quem: resposta.quem } : fotos;
+  const temFoto = !!(dados.cartao.imagemDoAvatar || dados.cartao.imagemDoFundo);
+
+  async function escolherQuemVe(quem: QuemVe) {
+    if (!fotos) return;
+    responder({ antes: fotos, quem });
+    // A pergunta some: o foco vai para o botão que fica.
+    botao.current?.focus();
+    const gravou = await escolher(quem).catch(() => false);
+    if (!gravou) responder(null);
+    setAviso({ texto: gravou ? FOTOS_SALVAS : ERRO_DE_QUEM_VE });
+  }
 
   useEffect(() => {
     if (!aviso) return;
@@ -41,10 +68,13 @@ export function CartaoDoPerfil({ salvar = salvarCartao, ...dados }: PropsDoCarta
             </button>
           }
         />
+        {escolha && precisaEscolher(escolha.quem, temFoto) && <QuemVeAsFotos aoEscolher={(quem) => void escolherQuemVe(quem)} />}
       </div>
       {editando && (
         <EditarPerfil
           {...dados}
+          itens={itens}
+          fotos={escolha}
           comecarPelaBiografia={editando === "biografia"}
           salvar={salvar}
           aoTerminar={(texto) => setAviso({ texto })}
@@ -57,8 +87,8 @@ export function CartaoDoPerfil({ salvar = salvarCartao, ...dados }: PropsDoCarta
       )}
       <div role="status" className="aviso-do-backlog-lugar">
         {aviso && (
-          <div className="aviso-do-backlog" data-tipo={aviso.texto === CARTAO_SALVO ? "mudou" : undefined}>
-            <Icone nome={aviso.texto === CARTAO_SALVO ? "certo" : "alerta"} tamanho={18} className="shrink-0" />
+          <div className="aviso-do-backlog" data-tipo={deuCerto(aviso.texto) ? "mudou" : undefined}>
+            <Icone nome={deuCerto(aviso.texto) ? "certo" : "alerta"} tamanho={18} className="shrink-0" />
             <span className={estilos.aviso}>{aviso.texto}</span>
           </div>
         )}
@@ -66,3 +96,5 @@ export function CartaoDoPerfil({ salvar = salvarCartao, ...dados }: PropsDoCarta
     </>
   );
 }
+
+const deuCerto = (texto: string) => texto === CARTAO_SALVO || texto === FOTOS_SALVAS;

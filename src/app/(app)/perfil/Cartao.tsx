@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import { estiloDaImagem } from "@/components/estiloDaImagem";
 import { Retrato } from "@/components/Retrato";
+import { useImagemQueAbre } from "@/components/useImagemQueAbre";
 import { inicialDaConta } from "@/domain/conta/nome";
-import type { Fundo } from "@/domain/conta/vestir";
+import { tituloDoCartao, type Fundo, type Titulo } from "@/domain/conta/vestir";
 import type { CartaoNaTela, ImagemNaTela } from "@/lib/conta/imagens";
-import { progressoNoNivel, tituloDoNivel } from "@/domain/progressao/nivel";
+import { progressoNoNivel } from "@/domain/progressao/nivel";
 import estilos from "./Cartao.module.css";
 
 export type PropsDoCartao = {
@@ -60,7 +61,7 @@ export function Cartao({
             Não deu para abrir o seu nível agora. Recarregue a página.
           </p>
         ) : (
-          <Nivel xp={xp} />
+          <Nivel xp={xp} escolhido={cartao.titulo} />
         )}
       </div>
     </section>
@@ -72,14 +73,15 @@ export function Cartao({
  * mesmas linhas e a mesma sombra, e fica um pouco mais escura: assim, até uma foto clara deixa o nome legível.
  */
 function Cena({ fundo, imagem }: { fundo: Fundo | "imagem"; imagem: ImagemNaTela | null }) {
-  const propria = fundo === "imagem" && imagem?.url ? imagem : null;
+  const { abre, ref, onError } = useImagemQueAbre(imagem?.url);
+  const propria = fundo === "imagem" && abre && imagem ? imagem : null;
   const comum = fundo === "imagem" ? "fita" : fundo;
   return (
     <span aria-hidden="true" className={estilos.cena} data-fundo={propria ? "imagem" : comum}>
       {propria ? (
-        // A imagem vem do Storage, com um endereço que expira: o otimizador do Next não serve aqui.
+        // A imagem é privada, com um endereço que expira ou que confere quem pede: o otimizador do Next não serve aqui.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={propria.url} alt="" decoding="async" draggable={false} style={estiloDaImagem(propria)} />
+        <img ref={ref} onError={onError} src={propria.url} alt="" decoding="async" draggable={false} style={estiloDaImagem(propria)} />
       ) : (
         // eslint-disable-next-line @next/next/no-img-element -- os fundos já são WebP pequenos, feitos para o cartão.
         <img src={`/cartao/${comum}.webp`} alt="" decoding="async" />
@@ -88,8 +90,8 @@ function Cena({ fundo, imagem }: { fundo: Fundo | "imagem"; imagem: ImagemNaTela
   );
 }
 
-/** O nível, o título e o XP, com a barra até o próximo. */
-function Nivel({ xp }: { xp: number }) {
+/** O nível, o título escolhido ou o do nível, e o XP, com a barra até o próximo. */
+function Nivel({ xp, escolhido }: { xp: number; escolhido: Titulo | null }) {
   const { nivel, xpNoNivel, xpDoNivel } = progressoNoNivel(xp);
   const falta = numero(xpDoNivel - xpNoNivel);
   return (
@@ -100,7 +102,7 @@ function Nivel({ xp }: { xp: number }) {
         </span>
         <p className={estilos.titulo}>
           <span className="sr-only">Nível {nivel}, </span>
-          <strong>{tituloDoNivel(nivel)}</strong>
+          <strong>{tituloDoCartao(escolhido, nivel)}</strong>
           <span className="sr-only">, </span>
           <span>{numero(xp)} XP no total</span>
         </p>

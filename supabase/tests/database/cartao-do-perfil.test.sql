@@ -50,13 +50,13 @@ select throws_ok(format($$update public.contas set biografia = %L$$, biografia),
 
 -- Só os itens que existem.
 select throws_ok($$update public.contas set fundo = 'https://site.com/foto.png'$$, '23514', null, 'um fundo que não existe não entra');
-select throws_ok($$update public.contas set moldura = 'ouro'$$, '23514', null, 'nem uma moldura');
+select throws_ok($$update public.contas set moldura = 'prata'$$, '23514', null, 'nem uma moldura');
 select lives_ok($$update public.contas set usuario = null, biografia = null, fundo = null, moldura = null$$, 'dá para voltar ao cartão do começo');
 
 -- O arquivo dos dados leva o cartão.
 update public.contas set usuario = 'analima', biografia = 'Leio antes do filme.', fundo = 'fita', moldura = 'simples';
 select is(public.meus_dados() -> 'conta',
-  '{"fuso": "America/Sao_Paulo", "nome": "Ana", "avatar": null, "usuario": "analima", "biografia": "Leio antes do filme.", "fundo": "fita", "moldura": "simples", "imagem_do_avatar": null, "imagem_do_fundo": null}'::jsonb,
+  '{"fuso": "America/Sao_Paulo", "nome": "Ana", "avatar": null, "usuario": "analima", "biografia": "Leio antes do filme.", "fundo": "fita", "moldura": "simples", "titulo": null, "imagem_do_avatar": null, "imagem_do_fundo": null, "fotos": "amigos"}'::jsonb,
   'o arquivo leva o cartão');
 
 -- O nome de usuário é de uma pessoa só, mesmo sem ela ver a conta da outra.
@@ -67,11 +67,11 @@ select throws_ok($$update public.contas set usuario = 'analima'$$, '23505', null
 select is_empty($$select usuario from public.contas where nome = 'Ana'$$, 'nem vê o cartão dela');
 update public.contas set biografia = 'Invadida';
 reset role;
-select is((select biografia from public.contas where nome = 'Ana'), 'Leio antes do filme.', 'nem muda');
+select is((select biografia from public.contas where usuario_id = (select id from auth.users where email = 'ana@teste.quest')), 'Leio antes do filme.', 'nem muda');
 
 -- Quando a Ana troca, o antigo fica livre na hora.
-update public.contas set usuario = 'ana_filmes' where nome = 'Ana';
-select lives_ok($$update public.contas set usuario = 'analima' where nome = 'Bruno'$$, 'o nome que a Ana deixou fica livre');
+update public.contas set usuario = 'ana_filmes' where usuario_id = (select id from auth.users where email = 'ana@teste.quest');
+select lives_ok($$update public.contas set usuario = 'analima' where usuario_id = (select id from auth.users where email = 'bruno@teste.quest')$$, 'o nome que a Ana deixou fica livre');
 
 select * from finish();
 rollback;

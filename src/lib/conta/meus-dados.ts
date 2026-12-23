@@ -1,6 +1,8 @@
 // O arquivo com tudo o que o app guarda de uma pessoa (QL-12). As linhas vêm da função meus_dados, no
 // banco; aqui elas viram um arquivo que se lê sem conhecer as tabelas: a nota em estrelas, o título ao
 // lado do id, e sem as partes vazias.
+import { NOMES_DE_QUEM_VE, type QuemVe } from "@/domain/conta/fotos";
+import { lerItem } from "@/domain/conta/itens";
 import { calcularNivel } from "@/domain/progressao/nivel";
 
 type Linha = Record<string, unknown>;
@@ -14,10 +16,14 @@ export type DadosDoBanco = {
     avatar: string | null;
     fundo: string | null;
     moldura: string | null;
+    /** O título escolhido no lugar do título do nível (QL-13). */
+    titulo: string | null;
     fuso: string | null;
     /** As imagens próprias do cartão: o caminho no balde e o enquadramento (QL-13). */
     imagem_do_avatar?: { caminho: string; x: number; y: number; zoom: number } | null;
     imagem_do_fundo?: { caminho: string; x: number; y: number; zoom: number } | null;
+    /** Quem vê as fotos. null para quem já tinha uma e ainda não escolheu: só a pessoa vê. */
+    fotos: QuemVe | null;
   };
   titulos: Linha[];
   sessoes: Linha[];
@@ -32,6 +38,8 @@ export type DadosDoBanco = {
   favoritos: Linha[];
   /** As conquistas à vista no Perfil, na ordem (QL-13). */
   conquistas_fixadas: Linha[];
+  /** Os itens que a pessoa ganhou para o Perfil, com o dia (QL-13). */
+  itens_do_perfil: Linha[];
 };
 
 export type Dono = { email: string; criadaEm: string };
@@ -71,6 +79,7 @@ export function montarMeusDados(dono: Dono, banco: DadosDoBanco, { agora }: Relo
     conquistas_antigas: banco.conquistas_antigas,
     favoritos: banco.favoritos,
     conquistas_fixadas: banco.conquistas_fixadas,
+    itens_do_perfil: banco.itens_do_perfil.map(({ item, ...ganho }) => ({ ...lerItem(String(item)), ...ganho })),
   };
 
   return {
@@ -82,6 +91,8 @@ export function montarMeusDados(dono: Dono, banco: DadosDoBanco, { agora }: Relo
       ...banco.conta,
       imagem_do_avatar: comAImagem(banco.conta.imagem_do_avatar, imagens),
       imagem_do_fundo: comAImagem(banco.conta.imagem_do_fundo, imagens),
+      fotos: undefined,
+      quem_ve_as_fotos: NOMES_DE_QUEM_VE[banco.conta.fotos ?? "eu"],
     }),
     xp_total: xpTotal,
     nivel: calcularNivel(xpTotal),
