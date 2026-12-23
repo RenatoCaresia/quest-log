@@ -1,5 +1,5 @@
 # language: pt
-# Pedido do Renato em 23/12/2026, a partir da issue #65. Cenários para aprovar.
+# Pedido do Renato em 23/12/2026, a partir da issue #65. Cenários aprovados no mesmo dia.
 # As decisões estão em docs/backlog/QL-14.md.
 
 Funcionalidade: Compatibilidade com um amigo
