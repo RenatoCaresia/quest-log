@@ -58,6 +58,17 @@
   outline-offset: 2px;
 }
 
+/* Um item novo espera nesta parte. */
+.temNovo {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-start: var(--espaco-1);
+  border-radius: 50%;
+  background: var(--color-livro);
+  vertical-align: middle;
+}
+
 .painel {
   display: flex;
   flex-direction: column;
@@ -155,6 +166,16 @@
   min-width: 0;
   flex-direction: column;
   gap: 2px;
+}
+
+.novo {
+  align-self: center;
+  padding: 1px var(--espaco-2);
+  border-radius: 999px;
+  background: var(--color-livro);
+  color: var(--color-fundo);
+  font-size: var(--text-micro);
+  font-weight: 700;
 }
 
 .legenda {

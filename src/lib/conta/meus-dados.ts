@@ -79,7 +79,7 @@ export function montarMeusDados(dono: Dono, banco: DadosDoBanco, { agora }: Relo
     conquistas_antigas: banco.conquistas_antigas,
     favoritos: banco.favoritos,
     conquistas_fixadas: banco.conquistas_fixadas,
-    itens_do_perfil: banco.itens_do_perfil.map(({ item, ...ganho }) => ({ ...lerItem(String(item)), ...ganho })),
+    itens_do_perfil: banco.itens_do_perfil.map(({ item, ganho_em }) => ({ ...lerItem(String(item)), ganho_em })),
   };
 
   return {

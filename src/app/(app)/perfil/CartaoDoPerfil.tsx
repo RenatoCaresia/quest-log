@@ -1,11 +1,14 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Botao } from "@/components/Botao";
 import { Icone } from "@/components/Icone";
 import { precisaEscolher, type QuemVe } from "@/domain/conta/fotos";
+import { parteDoEndereco } from "@/domain/conta/itens";
 import type { EscolhaDasFotos } from "@/lib/perfil/fotos";
 import type { ItensDoPerfil } from "@/lib/perfil/itens";
+import { marcarItens } from "@/lib/perfil/marcar-itens";
 import { escolherQuemVeAsFotos, salvarCartao } from "./acoes";
 import { Cartao, type PropsDoCartao } from "./Cartao";
 import estilos from "./Cartao.module.css";
@@ -20,11 +23,17 @@ type Props = PropsDoCartao & {
   fotos: EscolhaDasFotos | null;
   salvar?: typeof salvarCartao;
   escolher?: typeof escolherQuemVeAsFotos;
+  marcar?: typeof marcarItens;
 };
 
 /** O cartão no Perfil, com a janela "Editar perfil", a pergunta de quem vê as fotos e o aviso depois de salvar, que fica 5 s. */
-export function CartaoDoPerfil({ salvar = salvarCartao, escolher = escolherQuemVeAsFotos, itens, fotos, ...dados }: Props) {
-  const [editando, editar] = useState<"cartao" | "biografia" | null>(null);
+export function CartaoDoPerfil({ salvar = salvarCartao, escolher = escolherQuemVeAsFotos, marcar = marcarItens, itens, fotos, ...dados }: Props) {
+  const [aberta, editar] = useState<"cartao" | "biografia" | null>(null);
+  // O aviso de um item leva a "/perfil?editar=fundo": a janela abre naquela parte, até a pessoa fechar.
+  const pedida = parteDoEndereco(useSearchParams()?.get("editar"));
+  const editando = aberta ?? pedida;
+  // Os novos que ela já viu nesta visita: ao abrir a janela de novo, eles não são mais novos.
+  const [vistos, setVistos] = useState<readonly string[]>([]);
   const [aviso, setAviso] = useState<{ texto: string } | null>(null);
   const botao = useRef<HTMLButtonElement>(null);
   // A resposta vale na hora; quando o servidor manda a escolha de verdade, é ela que vale.
@@ -40,6 +49,11 @@ export function CartaoDoPerfil({ salvar = salvarCartao, escolher = escolherQuemV
     const gravou = await escolher(quem).catch(() => false);
     if (!gravou) responder(null);
     setAviso({ texto: gravou ? FOTOS_SALVAS : ERRO_DE_QUEM_VE });
+  }
+
+  function verItens(novos: string[]) {
+    setVistos((deAgora) => [...deAgora, ...novos]);
+    void marcar(novos, true).catch(() => {});
   }
 
   useEffect(() => {
@@ -72,14 +86,18 @@ export function CartaoDoPerfil({ salvar = salvarCartao, escolher = escolherQuemV
       </div>
       {editando && (
         <EditarPerfil
+          // O endereço muda um instante depois de fechar: quem reabre antes disso recebe uma janela nova, e não a fechada.
+          key={editando}
           {...dados}
-          itens={itens}
+          itens={itens && { ...itens, novos: itens.novos.filter((item) => !vistos.includes(item)) }}
           fotos={escolha}
-          comecarPelaBiografia={editando === "biografia"}
+          comecarPor={editando}
+          aoVerItens={verItens}
           salvar={salvar}
           aoTerminar={(texto) => setAviso({ texto })}
           aoFechar={() => {
             editar(null);
+            if (pedida) window.history.replaceState(null, "", window.location.pathname);
             // O convite da biografia some depois de escrita: o foco vai sempre para o botão, que fica.
             botao.current?.focus();
           }}

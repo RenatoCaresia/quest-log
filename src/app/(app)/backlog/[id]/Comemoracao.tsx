@@ -15,6 +15,7 @@ import { ondeVerOQueCompletou } from "@/lib/quests/tela";
 import { som } from "@/lib/som/som";
 import { vibrar } from "@/lib/vibrar";
 import { INFO_DAS_MIDIAS } from "../../busca/midias";
+import { NovoNoPerfil } from "../../perfil/NovoNoPerfil";
 import type { ConclusaoDeAgora } from "./AvisoDeXp";
 import { BotaoDoSom } from "./BotaoDoSom";
 import { CORES_DO_ECO, ecoDoNumero } from "./eco-do-numero";
@@ -98,6 +99,7 @@ export function Comemoracao({ midia, titulo, conclusao, daNota = false, comBotao
 
   const aviso = conclusao.xp && avisoDaMudanca(conclusao.xp);
   const comTelinhas = plano !== null && temTelinhas(plano);
+  const itens = [...(conclusao.xp?.itens ?? []), ...(conclusao.nota?.itens ?? [])];
   const xpNoFim = nota?.depois ?? plano?.depois ?? 0;
   return (
     <section ref={caixa} className="comemoracao" data-animando={animando || undefined}>
@@ -131,6 +133,8 @@ export function Comemoracao({ midia, titulo, conclusao, daNota = false, comBotao
         </>
       )}
       {premios.length > 0 && <Premios premios={premios} chegaram={cena.premios} />}
+      {/* Só depois de o nível subir na tela: antes, ele contaria o que vem. */}
+      {itens.length > 0 && <NovoNoPerfil itens={itens} esperando={animando && !nota} />}
       {comTelinhas && <TelinhasDaAcao ref={telinhasDaConclusao} plano={plano} xp={conclusao.xp!} deQue={daNota ? "nota" : midia} jaChegaram={0} cena={cena} pronta={pronta} />}
       {plano && nota && temTelinhas(nota) && <TelinhasDaAcao ref={telinhasDaNota} plano={nota} xp={conclusao.nota!} deQue="nota" jaChegaram={plano.premios.length} cena={cena} pronta={pronta} />}
       {subida && <SubidaDeNivel key={subida.nivel} {...subida} cor={INFO_DAS_MIDIAS[midia].cor} />}
@@ -138,7 +142,7 @@ export function Comemoracao({ midia, titulo, conclusao, daNota = false, comBotao
   );
 }
 
-const avisoDaMudanca = ({ antes, depois, quests, metas, descobertas }: MudancaDeXp) => avisoDeXp(antes, depois, quests, metas, descobertas);
+const avisoDaMudanca = ({ antes, depois, quests, metas, descobertas, itens }: MudancaDeXp) => avisoDeXp(antes, depois, quests, metas, descobertas, itens);
 
 type PropsDasTelinhas = {
   ref: Ref<Telinhas>;
