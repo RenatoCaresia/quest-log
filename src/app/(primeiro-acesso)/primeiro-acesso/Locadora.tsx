@@ -98,7 +98,16 @@ export function Locadora({ oferecerBalconista, iniciais, temUsuario, avatar, com
       {etapa === "estante" && <PrimeiroAcesso
         oferecerBalconista={oferecerBalconista}
         itensIniciais={guardados} alta={alta} convite={verConvite}
-        pular={(_, completo) => terminarPrimeiroAcesso(!completo, verConvite)}
+        pular={async (_, completo) => {
+          // Ao retomar o cadastro, /inicio pode ter um desvio antigo para /primeiro-acesso
+          // no cache do roteador. Como no link da estante, carregar o Início do servidor.
+          // O Balconista já confirmou a estante. Só um convite ainda precisa ser resolvido.
+          if (completo && !comConvite) {
+            window.location.replace("/inicio");
+            return {};
+          }
+          return terminarPrimeiroAcesso(!completo, verConvite);
+        }}
         voltar={!usuario && avatar !== "imagem" ? itens => { guardar(itens); voltarPara("estante"); abrir("cartao"); } : undefined}
         faltaUsuario={comConvite && !usuario}
       />}
