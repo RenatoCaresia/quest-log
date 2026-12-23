@@ -1021,6 +1021,136 @@ Funcionalidade: O perfil completo
       Quando toco em "Privacidade"
       Então a janela "Privacidade" abre, com "Favoritos do Perfil" à vista
 
+  # ---------- As fotos que os amigos veem (pedido pelo Renato em 23/12/2026, cenários para aprovar) ----------
+  # Muda "Outra pessoa não abre a minha imagem", da fatia 3: com esta fatia, um amigo abre.
+
+  Regra: um amigo vê a minha foto e o meu fundo como eu os enquadrei
+
+    Cenário: A foto no cartão do amigo
+      Dado que Bruno é meu amigo, mostra as fotos dele e usa uma foto no avatar e outra no fundo
+      Quando abro o cartão dele
+      Então vejo as duas, com o enquadramento que ele escolheu e a moldura dele
+
+    Esquema do Cenário: A foto do avatar nos outros lugares
+      Dado que Bruno é meu amigo, mostra as fotos dele e usa uma foto no avatar
+      Quando vejo Bruno <lugar>
+      Então vejo a foto dele, e não a inicial
+
+      Exemplos:
+        | lugar                                  |
+        | na lista de amigos                     |
+        | numa atividade ou numa notificação     |
+        | num comentário                         |
+        | numa quest em conjunto                 |
+        | numa indicação                         |
+
+    Cenário: Só a que está em uso
+      Dado que Bruno guardou uma foto, mas o cartão dele usa o avatar Claquete
+      Quando abro o cartão dele
+      Então vejo a Claquete, e nada diz que existe uma foto
+
+    Cenário: A foto não abre
+      Dado que a foto de Bruno não carregou
+      Quando vejo Bruno em qualquer lugar
+      Então vejo a inicial no lugar da foto e a "Fita virgem" no lugar do fundo
+
+    Cenário: Ele trocou ou apagou a foto
+      Dado que Bruno trocou ou apagou a foto
+      Quando abro o cartão dele de novo
+      Então vejo o cartão como ele está agora, e a foto antiga não abre mais
+
+  Regra: só um amigo vê, e só enquanto eu quiser
+
+    Esquema do Cenário: Quem vê as minhas fotos
+      Dado que uso uma foto no avatar e outra no fundo, e mostro as minhas fotos
+      Quando <situacao>
+      Então <resultado>
+
+      Exemplos:
+        | situacao                                                  | resultado                                               |
+        | um amigo abre o meu cartão                                | ele vê as duas                                          |
+        | alguém me acha na busca, nas sugestões ou por convite     | essa pessoa vê a minha inicial                          |
+        | um pedido de amizade ainda espera o aceite                | nenhum dos dois vê a foto do outro                      |
+        | estou numa quest em conjunto com quem não é meu amigo     | essa pessoa vê a minha inicial                          |
+        | desfazemos a amizade ou um bloqueia o outro               | a pessoa volta a ver a minha inicial                    |
+        | desmarco "Minhas fotos" em Privacidade                    | nenhum amigo vê, e o resto do meu cartão continua       |
+        | escolho "Só eu" em Privacidade                            | nenhum amigo vê                                         |
+
+    Cenário: Eu continuo vendo
+      Dado que desmarquei "Minhas fotos"
+      Quando abro o meu Perfil
+      Então o meu cartão continua com as fotos
+
+    Esquema do Cenário: Sem usar a tela
+      Quando <quem> tenta <tentativa> a minha foto, sem usar a tela
+      Então não consegue
+
+      Exemplos:
+        | quem                              | tentativa        |
+        | alguém que não entrou             | abrir            |
+        | alguém que não é meu amigo        | abrir            |
+        | um amigo de quem escondi as fotos | abrir            |
+        | um amigo                          | trocar ou apagar |
+        | um amigo                          | abrir a que guardei e não uso |
+
+    Cenário: O endereço da foto não conta quem sou
+      Quando um amigo recebe a minha foto
+      Então o endereço dela não traz o meu e-mail nem o identificador da minha conta
+
+    Cenário: Trocar de foto não vira atividade
+      Quando importo, troco ou apago uma foto
+      Então nada aparece em Amigos, e ninguém recebe uma notificação
+
+  Regra: ninguém passa a mostrar uma foto sem saber
+
+    Cenário: Ao importar
+      Dado que mostro as minhas fotos
+      Quando abro a parte "Avatar" ou "Fundo" de "Editar perfil"
+      Então leio "Seus amigos veem esta foto.", com o caminho para Privacidade, quando a foto está em uso
+
+    Cenário: Com as fotos escondidas
+      Dado que desmarquei "Minhas fotos"
+      Quando abro a parte "Avatar" de "Editar perfil", com a foto em uso
+      Então leio "Só você vê esta foto.", com o caminho para Privacidade
+
+    Cenário: Quem nunca tinha importado uma foto
+      Dado que eu não tinha nenhuma foto quando esta mudança chegou
+      Quando abro "Privacidade"
+      Então "Minhas fotos" está marcado, como os outros grupos
+
+    Cenário: Quem já tinha uma foto escolhe antes
+      Dado que eu já tinha importado uma foto quando esta mudança chegou
+      Quando abro o Perfil
+      Então leio "Agora seus amigos podem ver suas fotos.", com "Mostrar aos amigos" e "Manter só para mim"
+      E, até eu escolher, nenhum amigo vê
+      E, depois de escolher, o aviso não volta
+
+  Regra: uma foto imprópria pode ser denunciada
+
+    Cenário: Denunciar
+      Dado que Bruno é meu amigo e mostra uma foto
+      Quando abro o cartão dele, toco em "Denunciar foto" e confirmo
+      Então as fotos dele somem para mim em todo lugar, com a inicial e a "Fita virgem"
+      E a denúncia fica registrada para análise
+      E Bruno não recebe nenhum aviso, e a amizade continua
+
+    Cenário: Sem foto, sem denúncia
+      Dado que o cartão de Bruno usa um desenho e um fundo do app
+      Quando abro o cartão dele
+      Então "Denunciar foto" não aparece
+
+    Cenário: Uma foto nova
+      Dado que denunciei a foto de Bruno
+      Quando ele troca por outra
+      Então vejo a nova
+
+  Regra: os meus dados e a exclusão levam a escolha
+
+    Cenário: Baixar e excluir
+      Quando baixo os meus dados
+      Então eles dizem se mostro as minhas fotos aos amigos
+      E, quando excluo a conta, as fotos deixam de abrir para todos, e as denúncias que fiz saem com ela
+
   # ---------- Parte 4: os itens que se desbloqueiam ----------
   # A lista foi aprovada pelo Renato em 23/12/2026 e está em docs/regras-do-jogo.md, "Itens do Perfil".
   # Cenários aprovados no mesmo dia.
