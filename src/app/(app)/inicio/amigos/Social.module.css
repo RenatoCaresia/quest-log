@@ -57,8 +57,12 @@
 .caixa > div { position:relative; text-align:left; }
 .caixa h2 { padding-right:44px; }
 .fechar { position:absolute; top:var(--espaco-3); right:var(--espaco-3); }
-.favoritos { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--espaco-4); }
-.favoritos .capa { width:100%; max-width:125px; }
+.favoritos { display:grid; margin:0; padding:0; list-style:none; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--espaco-4); }
+.favoritos li { min-width:0; max-width:125px; }
+.favoritos .capa { width:100%; }
+.nomeDoFavorito { display:flex; gap:var(--espaco-1); margin-top:var(--espaco-2); font-size:var(--text-detalhe); line-height:1.35; }
+.nomeDoFavorito svg { flex:none; color:var(--cor-da-midia); }
+.nomeDoFavorito > span { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
 :is(.duas,.indicacao,.caixa) :is(button,a,input,textarea,select):focus-visible, .quadrado:focus-visible { outline:2px solid var(--color-jogo); outline-offset:3px; }
 :is(.duas,.indicacao,.caixa) button, .quadrado { cursor:pointer; }
 :is(.duas,.indicacao,.caixa) button:disabled { opacity:.65; cursor:default; }

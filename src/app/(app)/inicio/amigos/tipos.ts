@@ -11,7 +11,8 @@ export type Obra = ResultadoDaBusca & { status: StatusDoItem | null };
 export type Pessoa = Omit<Cartao, "imagemDoAvatar" | "imagemDoFundo"> & {
   chave: string;
   xp?: number;
-  favoritos?: Obra[];
+  /** Os seis do Perfil, na ordem da pessoa. Só vêm no cartão de um amigo que os mostra. */
+  favoritos?: Obra[] | null;
 };
 export type Comentario = { id: string; autor: Pessoa; texto: string; spoiler: boolean; meu: boolean };
 export const FILTROS = ["Todas", "Obras", "Conquistas", "Quests"] as const;
@@ -35,7 +36,7 @@ export type Atividade = {
 };
 export type Indicacao = { id: string; pessoa: Pessoa; obra: Obra; texto: string };
 export type Pessoal = { companhia: Record<string, Pessoa[]>; indicacoes: Indicacao[] };
-export type Preferencias = { amigos: boolean; obras: boolean; notas: boolean; conquistas: boolean; quests: boolean };
+export type Preferencias = { amigos: boolean; obras: boolean; notas: boolean; conquistas: boolean; quests: boolean; favoritos: boolean };
 export type Comunidade = {
   amigos: Pessoa[];
   pedidos: Pessoa[];

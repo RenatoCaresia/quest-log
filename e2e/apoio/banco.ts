@@ -204,6 +204,28 @@ export function porNoBacklog(email: string, obras: ObraDeTeste[]) {
   `);
 }
 
+/** Escolhe os favoritos do Perfil (QL-13) entre as obras do backlog da conta, na ordem dada. */
+export function escolherFavoritos(email: string, titulos: string[]) {
+  const conta = contaDe(email);
+  const lugares = titulos.map((titulo, posicao) => `('${titulo.replaceAll("'", "''")}', ${posicao + 1})`).join(", ");
+  noBancoLocal(`
+    insert into public.favoritos_do_perfil (usuario_id, item_id, lugar)
+    select ${conta}, item.id, lugares.lugar from (values ${lugares}) lugares(titulo, lugar)
+      join public.itens_do_backlog item on item.titulo = lugares.titulo and item.usuario_id = ${conta};
+  `);
+}
+
+/** Dá um nome e um @ a cada conta e deixa as duas amigas, com o aceite já feito. */
+export function fazerAmizade(uma: { email: string; nome: string }, outra: { email: string; nome: string }) {
+  const contas = [uma, outra].map(({ email, nome }) => `(${contaDe(email)}, '${nome.replaceAll("'", "''")}', 'ql_${Math.random().toString(36).slice(2, 13)}')`).join(", ");
+  noBancoLocal(`
+    insert into public.contas (usuario_id, nome, usuario) values ${contas}
+      on conflict (usuario_id) do update set nome = excluded.nome, usuario = excluded.usuario;
+    insert into social.pessoas (dono) values (${contaDe(uma.email)}), (${contaDe(outra.email)}) on conflict do nothing;
+    insert into social.lacos (de, para, aceite) values (${contaDe(uma.email)}, ${contaDe(outra.email)}, now());
+  `);
+}
+
 /** Uma quest de filmes criada há 5 dias, com o prazo de 7, e a meta de filmes do ano, sem passar pela tela de Quests. */
 export function criarQuestEMeta(email: string, { daQuest, daMeta }: { daQuest: number; daMeta: number }) {
   const conta = contaDe(email);

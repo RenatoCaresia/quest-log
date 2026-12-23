@@ -51,6 +51,13 @@ export async function favoritosDeQuemEntrou(supabase: Cliente): Promise<Favorito
   return { favoritos: ids.flatMap((id) => porId.get(id) ?? []), obras };
 }
 
+/** Se algum amigo vê os favoritos de quem entrou (23/12/2026). Sem resposta, não: o Perfil só deixa de avisar. */
+export async function amigosVeemOsFavoritos(supabase: Cliente): Promise<boolean> {
+  const { data, error } = await supabase.rpc("inicio_social", { pedido: { tipo: "vitrine" } });
+  if (error) console.error("[Perfil] não deu para saber se os amigos veem os favoritos", { codigo: error.code });
+  return !error && data === true;
+}
+
 /** Troca os favoritos de quem entrou pela lista dada, na ordem. */
 export async function gravarFavoritos(supabase: Cliente, ids: string[]): Promise<"salvo" | "erro"> {
   const { error } = await supabase.rpc("guardar_favoritos", { obras: ids });

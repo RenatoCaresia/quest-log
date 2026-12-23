@@ -27,10 +27,10 @@ const OBRAS = [DUNA, MATRIX, RUPTURA, ORBITA];
 
 type Resposta = { salvo: true } | { erro: string };
 
-function abrir({ favoritos = [] as ObraDoPerfil[], obras = OBRAS, resposta = { salvo: true } as Resposta } = {}) {
+function abrir({ favoritos = [] as ObraDoPerfil[], obras = OBRAS, resposta = { salvo: true } as Resposta, amigosVeem = false } = {}) {
   const usuario = userEvent.setup();
   const guardar = vi.fn<(ids: string[]) => Promise<Resposta>>(async () => resposta);
-  render(<Favoritos favoritos={favoritos} obras={obras} guardar={guardar} />);
+  render(<Favoritos favoritos={favoritos} obras={obras} amigosVeem={amigosVeem} guardar={guardar} />);
   const prateleira = () => screen.getByRole("region", { name: "Meus favoritos" });
   const naPrateleira = () => within(prateleira()).queryAllByRole("link").map((link) => link.textContent);
   return { usuario, guardar, prateleira, naPrateleira };
@@ -194,5 +194,20 @@ describe("Favoritos", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Não deu para salvar os favoritos agora. Tente de novo.");
     await usuario.click(screen.getByRole("button", { name: "Pronto" }));
     expect(naPrateleira()).toEqual(["Matrix, Filme", "Duna, Livro"]);
+  });
+
+  // "o Perfil conta que os amigos veem" (23/12/2026).
+  it.each([
+    ["um amigo vê e há um favorito", true, [MATRIX], true],
+    ["um amigo vê, mas não há nenhum favorito", true, [], false],
+    ["ninguém vê", false, [MATRIX], false],
+  ])("Favoritos_Aviso_%s", (_, amigosVeem, favoritos, esperado) => {
+    // Act
+    abrir({ favoritos, amigosVeem });
+
+    // Assert
+    expect(Boolean(screen.queryByText(/Seus amigos veem esta prateleira\./))).toBe(esperado);
+    const caminho = screen.queryByRole("link", { name: "Privacidade" });
+    expect(caminho?.getAttribute("href") ?? null).toBe(esperado ? "/inicio/amigos?janela=privacidade" : null);
   });
 });

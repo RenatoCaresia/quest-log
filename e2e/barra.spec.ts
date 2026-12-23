@@ -215,6 +215,22 @@ test("barra: em 1280 px, o chip com um XP de cinco e de seis algarismos cabe na 
   }
 });
 
+// O tremor empurra o conteúdo 2 px para a direita. No celular, isso alargava a página por um instante, o navegador
+// encolhia tudo para caber, e quem voltava da ficha parava 2 px fora do ponto (achado no CI em 23/12/2026).
+test("barra: o tremor da troca de tela não alarga a página", { tag: "@celular" }, async ({ page }) => {
+  // Arrange: cada animação do efeito para no ponto mais à direita, aos 35%.
+  await criarContaConfirmada(page);
+  await page.goto("/inicio");
+  await page.addStyleTag({ content: ".sintonia-a { animation-play-state: paused !important; animation-delay: -0.14s !important; animation-timing-function: linear !important; }" });
+  // Act
+  await page.getByRole("link", { name: "Quests", exact: true }).click();
+  await expect(page).toHaveURL(/\/quests$/);
+  // Assert
+  const conteudo = page.locator(".sintonia-a");
+  await expect.poll(() => conteudo.evaluate((elemento) => new DOMMatrix(getComputedStyle(elemento).transform).e)).toBeCloseTo(2, 1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+});
+
 test("barra: quem pede menos movimento troca de tela sem o efeito", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize(CELULAR);
