@@ -54,11 +54,16 @@ function correlacaoDe(pares: ParDeNotas[]): number | null {
   return daMinha && daDele ? juntas / Math.sqrt(daMinha * daDele) : null;
 }
 
+/** A geral junta todas as notas numa conta só: não é a média das quatro mídias. */
 export function compararPorMidia(titulos: (ParDeNotas & { midia: Midia })[]): { geral: Comparacao; porMidia: Record<Midia, Comparacao> } {
-  const geral = compararNotas(titulos.slice(0, 0));
-  return { geral, porMidia: { livro: geral, filme: geral, serie: geral, jogo: geral } };
+  const so = (midia: Midia) => compararNotas(titulos.filter((titulo) => titulo.midia === midia));
+  return { geral: compararNotas(titulos), porMidia: { filme: so("filme"), serie: so("serie"), jogo: so("jogo"), livro: so("livro") } };
 }
 
+/** Primeiro, o que os dois mais gostaram. Na mesma soma, as notas mais próximas; depois, a ordem alfabética. */
 export function naOrdemDoGosto<Titulo extends ParDeNotas & { titulo: string }>(titulos: Titulo[]): Titulo[] {
-  return titulos;
+  const diferenca = ({ minha, dele }: ParDeNotas) => Math.abs(minha - dele);
+  return [...titulos].sort(
+    (a, b) => b.minha + b.dele - (a.minha + a.dele) || diferenca(a) - diferenca(b) || a.titulo.localeCompare(b.titulo, "pt-BR"),
+  );
 }
