@@ -8,6 +8,8 @@ export type Detalhes = {
   resumo?: string;
   generos?: string;
   complemento?: string;
+  /** Duração do filme ou de um episódio, quando informada pelo catálogo. */
+  minutos?: number;
   trailer?: string;
   creditos: [string, string][];
 };
@@ -61,6 +63,7 @@ export function dadosDaTela(d: Tela, serie: boolean): Detalhes {
     generos: nomes(d.genres, 3, " · "),
     resumo: d.overview?.trim(),
     complemento: serie ? formato : duracao,
+    minutos: serie ? d.episode_run_time?.[0] : minutos,
     trailer: youtube((trailers?.find((v) => v.official) ?? trailers?.[0])?.key),
     creditos: creditos(
       ["Título original", d.original_title ?? d.original_name],
