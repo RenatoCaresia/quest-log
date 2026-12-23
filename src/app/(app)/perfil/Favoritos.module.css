@@ -231,6 +231,25 @@ li[data-levando] .capaDeArrumar .capa {
   text-wrap: balance;
 }
 
+.quemVe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  color: var(--color-texto-2);
+  font-size: var(--text-detalhe);
+  gap: 0 var(--espaco-2);
+}
+
+.quemVe a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--color-creme);
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .capaDaVitrine .capa {
     transition:

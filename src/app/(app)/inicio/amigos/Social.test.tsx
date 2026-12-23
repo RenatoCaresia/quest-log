@@ -1,18 +1,19 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import type { Comunidade, Pessoa } from "./tipos";
+import type { Comunidade, Obra, Pessoa } from "./tipos";
 import { Social } from "./Social";
 import { agir, lerComunidade } from "./acoes";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+const { trocar } = vi.hoisted(() => ({ trocar: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), replace: trocar }) }));
 vi.mock("./acoes", () => ({ agir: vi.fn(), lerComunidade: vi.fn(), buscarObras: vi.fn(), buscarPessoas: vi.fn() }));
 vi.mock("@/lib/backlog/acoes", () => ({ adicionarAoBacklog: vi.fn(), tirarDoBacklog: vi.fn(), mudarStatusPelaBusca: vi.fn() }));
 
 const amigo: Pessoa = { chave: "ana", nome: "Ana", avatar: "livro", usuario: "anaa", moldura: "simples", fundo: "fita", biografia: null };
 const dados: Comunidade = {
   amigos: [amigo], meuUsuario: "bia", pedidos: [], solicitados: [], enviadas: [], bloqueados: [], ocultas: 0, mais: false,
-  preferencias: { amigos: true, notas: true, obras: true, conquistas: true, quests: true },
+  preferencias: { amigos: true, notas: true, obras: true, conquistas: true, quests: true, favoritos: true },
   atividades: [{
     id: "1", acao: "terminou um livro", autor: amigo, quando: "há 1 h", nota: 9, curti: false, curtidas: 0,
     obra: { id: "ol-OL1W", titulo: "O livro", midia: "livro", autoria: null, tituloOriginal: null, capa: null, ano: null, status: null, nota: null },
@@ -55,6 +56,54 @@ describe("Início e Amigos", () => {
     expect(cartao.querySelector("[data-avatar]")).toHaveAttribute("data-avatar", "inicial");
     expect(cartao.querySelector("[data-avatar]")).toHaveTextContent("A");
     expect(cartao.querySelector("[data-fundo] img")).toHaveAttribute("src", "/cartao/fita.webp");
+  });
+
+  // docs/features/ql-13-perfil.feature, "o amigo vê os seis que eu escolhi, na minha ordem" (23/12/2026).
+  const favorito = (id: string, titulo: string, status: Obra["status"] = null): Obra =>
+    ({ id, titulo, midia: "filme", autoria: null, tituloOriginal: null, capa: null, ano: null, status, nota: null });
+  async function abrirOCartao(favoritos: Obra[] | null) {
+    const usuario = userEvent.setup();
+    render(<Social inicial={{ ...dados, amigos: [{ ...amigo, favoritos }] }} />);
+    await usuario.click(screen.getAllByRole("button", { name: /Ana/ })[0]);
+    return { usuario, cartao: within(screen.getByRole("dialog")) };
+  }
+
+  it("perfil_AmigoComFavoritos_MostraNaOrdemComAMidiaEOQueEuTambemTenho", async () => {
+    // Act
+    const { cartao } = await abrirOCartao([favorito("tmdb-filme-1", "Matrix"), favorito("tmdb-filme-2", "Duna", "quero")]);
+    // Assert
+    const lista = within(cartao.getByRole("list", { name: "Favoritos" }));
+    expect(lista.getAllByRole("listitem").map((item) => item.textContent)).toEqual(["Filme: Matrix", "Filme: Duna"]);
+    expect(lista.getByRole("button", { name: "Abrir Matrix" })).toBeVisible();
+    expect(lista.getByRole("link", { name: "Abrir Duna" })).toHaveAttribute("href", "/backlog/tmdb-filme-2?de=amigos");
+    expect(cartao.getByText("No seu backlog também · Duna")).toBeVisible();
+  });
+
+  it.each([["nenhum escolhido", []], ["a pessoa escondeu", null]])("perfil_%s_NaoTemASecaoFavoritos", async (_, favoritos) => {
+    // Act
+    const { cartao } = await abrirOCartao(favoritos);
+    // Assert
+    expect(cartao.queryByText("Favoritos")).not.toBeInTheDocument();
+    expect(cartao.queryByText(/No seu backlog também/)).not.toBeInTheDocument();
+  });
+
+  it("privacidade_VindoDoPerfil_AbreAJanelaEDesmarcaOsFavoritos", async () => {
+    // Arrange
+    const usuario = userEvent.setup();
+    vi.mocked(agir).mockResolvedValueOnce(true);
+    vi.mocked(lerComunidade).mockResolvedValueOnce({ ...dados, preferencias: { ...dados.preferencias, favoritos: false } });
+    render(<Social inicial={dados} privacidade />);
+    const janela = within(screen.getByRole("dialog", { name: "Privacidade" }));
+    const opcao = janela.getByRole("checkbox", { name: "Favoritos do Perfil" });
+    expect(opcao).toBeChecked();
+    // Act
+    await usuario.click(opcao);
+    // Assert
+    expect(agir).toHaveBeenLastCalledWith({ tipo: "privacidade", preferencias: { ...dados.preferencias, favoritos: false } });
+    await vi.waitFor(() => expect(opcao).not.toBeChecked());
+    await usuario.click(janela.getByRole("button", { name: "Fechar" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(trocar).toHaveBeenCalledWith("/inicio/amigos", { scroll: false });
   });
 
   it("feed_FalhaAoCurtir_DesfazACurtida", async () => {

@@ -13,7 +13,7 @@ import { contaDeQuemEntrou, fusoDaConta } from "@/lib/conta/servidor";
 import { descobertasDeQuemEntrou } from "@/lib/conquistas/servidor";
 import { colecaoNaTela, textoDoAno } from "@/lib/conquistas/tela";
 import { EM_ANDAMENTO_NO_INICIO } from "@/lib/inicio/tela";
-import { favoritosDeQuemEntrou } from "@/lib/perfil/favoritos";
+import { amigosVeemOsFavoritos, favoritosDeQuemEntrou } from "@/lib/perfil/favoritos";
 import { fixadasDeQuemEntrou } from "@/lib/perfil/fixadas";
 import { historicoDeQuemEntrou, metasEQuestsDeQuemEntrou, trajetoriaDeQuemEntrou } from "@/lib/perfil/servidor";
 import { xpTotal } from "@/lib/progressao/servidor";
@@ -101,7 +101,8 @@ async function CartaoDeQuemEntrou() {
  */
 async function FavoritosDeQuemEntrou() {
   await connection();
-  const dados = await favoritosDeQuemEntrou(await criarClienteDoServidor());
+  const supabase = await criarClienteDoServidor();
+  const [dados, amigosVeem] = await Promise.all([favoritosDeQuemEntrou(supabase), amigosVeemOsFavoritos(supabase)]);
   if (!dados) {
     return (
       <section aria-labelledby="meus-favoritos" className="flex flex-col gap-4">
@@ -114,7 +115,7 @@ async function FavoritosDeQuemEntrou() {
       </section>
     );
   }
-  return <Favoritos key={dados.favoritos.map((obra) => obra.id).join(",")} favoritos={dados.favoritos} obras={dados.obras} />;
+  return <Favoritos key={dados.favoritos.map((obra) => obra.id).join(",")} favoritos={dados.favoritos} obras={dados.obras} amigosVeem={amigosVeem} />;
 }
 
 /** O que está em andamento, na mesma ordem e com o mesmo limite do Início (decidido em 22/12/2026). */

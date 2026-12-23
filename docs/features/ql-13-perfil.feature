@@ -934,3 +934,90 @@ Funcionalidade: O perfil completo
       E, no computador, as conquistas e a atividade ficam lado a lado
       E, sem nenhuma conquista, a atividade ocupa a largura toda, sem um vazio ao lado
       E, no celular, o "Sair" fica no fim
+
+  # ---------- Os seis favoritos no cartão que os amigos veem (decidido em 23/12/2026) ----------
+
+  Regra: o amigo vê os seis que eu escolhi, na minha ordem
+
+    Cenário: A prateleira no cartão do amigo
+      Dado que Bruno é meu amigo e escolheu Matrix, Duna e Ruptura como favoritos, nesta ordem
+      E que ele concluiu Matrix antes da nossa amizade
+      Quando abro o cartão de Bruno em Amigos
+      Então vejo as três capas em "Favoritos", na ordem dele, cada uma com a mídia e o título
+
+    Cenário: O coração não escolhe por ele
+      Dado que Bruno marcou o coração em O Hobbit, que não está entre os seis
+      Quando abro o cartão dele
+      Então não vejo O Hobbit
+
+    Cenário: Só o que ele escolheu mostrar
+      Dado que Bruno deu nota 5 a Matrix e está na metade de Ruptura
+      Quando abro o cartão dele
+      Então não vejo a nota, o status, o progresso nem as datas das obras
+
+    Cenário: As obras que eu também tenho
+      Dado que Duna está no meu backlog e Matrix não está
+      Quando abro o cartão de Bruno
+      Então leio "No seu backlog também · Duna"
+      E tocar em Duna abre a minha ficha
+      E tocar em Matrix me deixa adicionar ao meu backlog
+
+    Cenário: Ele não escolheu nenhum
+      Dado que Bruno não tem nenhum favorito
+      Quando abro o cartão dele
+      Então a seção "Favoritos" não aparece
+
+    Cenário: Ele mudou a prateleira
+      Dado que Bruno trocou a ordem ou tirou uma obra dos seis
+      Quando abro o cartão dele de novo
+      Então vejo a prateleira como ela está agora
+
+  Regra: só um amigo vê, e só enquanto eu quiser
+
+    Esquema do Cenário: Quem vê os meus favoritos
+      Dado que escolhi seis favoritos
+      Quando <situacao>
+      Então <resultado>
+
+      Exemplos:
+        | situacao                                              | resultado                                                  |
+        | um amigo abre o meu cartão                            | ele vê os seis                                             |
+        | alguém me acha na busca, nas sugestões ou por convite | essa pessoa não vê nenhum, nem fica sabendo que existem    |
+        | um pedido de amizade ainda espera o aceite            | nenhum dos dois vê os favoritos do outro                   |
+        | desfazemos a amizade ou um bloqueia o outro           | a pessoa deixa de ver                                      |
+        | desmarco "Favoritos do Perfil" em Privacidade         | nenhum amigo vê, e o resto do meu cartão continua          |
+        | escolho "Só eu" em Privacidade                        | nenhum amigo vê                                            |
+        | desmarco só "Obras iniciadas e concluídas"            | os amigos continuam vendo os seis                          |
+
+    Cenário: A opção já vem marcada
+      Dado que nunca mexi na Privacidade
+      Quando abro "Privacidade"
+      Então "Favoritos do Perfil" está marcado, como os outros grupos
+
+    Cenário: Quem já escondia tudo continua escondido
+      Dado que eu já tinha escolhido "Só eu"
+      Quando esta mudança chega
+      Então os meus amigos continuam sem ver os meus favoritos
+
+    Cenário: Mudar os favoritos não vira atividade
+      Quando escolho, tiro ou mudo a ordem dos favoritos
+      Então nada aparece em Amigos, e ninguém recebe uma notificação
+
+  Regra: o Perfil conta que os amigos veem
+
+    Esquema do Cenário: O aviso em "Meus favoritos"
+      Dado que <situacao>
+      Quando abro o Perfil
+      Então <aviso>
+
+      Exemplos:
+        | situacao                                                       | aviso                                                                    |
+        | tenho um amigo, algum favorito e a opção marcada               | leio "Seus amigos veem esta prateleira.", com o caminho para Privacidade |
+        | tenho um amigo e a opção marcada, mas nenhum favorito          | não há aviso                                                             |
+        | não tenho nenhum amigo                                         | não há aviso                                                             |
+        | desmarquei a opção ou escolhi "Só eu"                          | não há aviso                                                             |
+
+    Cenário: Do aviso até a opção
+      Dado que leio o aviso em "Meus favoritos"
+      Quando toco em "Privacidade"
+      Então a janela "Privacidade" abre, com "Favoritos do Perfil" à vista
