@@ -24,9 +24,11 @@
 .titulos li { display:flex; align-items:center; gap:var(--espaco-4); padding:var(--espaco-3) 0; }
 .titulos li + li { border-top:1px solid var(--color-borda); }
 .titulos li > a { width:56px; }
-.notas { display:grid; margin:0; gap:var(--espaco-1); font-size:var(--text-detalhe); }
-/* As duas notas na mesma coluna, com qualquer nome. */
-.notas > div { display:grid; grid-template-columns:minmax(0,6rem) auto; align-items:center; gap:var(--espaco-2); }
+/* Com o título em várias linhas, ele não encosta na mídia nem nas notas. */
+.titulos li > div > a { margin-block:0; }
+/* As duas notas começam na mesma coluna, e um nome comprido termina em "…". */
+.notas { display:grid; grid-template-columns:fit-content(7rem) auto; align-items:center; gap:var(--espaco-1) var(--espaco-3); margin:0; font-size:var(--text-detalhe); }
+.notas > div { display:contents; }
 .notas dt { overflow:hidden; color:var(--color-texto-2); text-overflow:ellipsis; white-space:nowrap; }
 .notas dd { display:flex; align-items:center; gap:var(--espaco-2); margin:0; font-weight:700; }
 
