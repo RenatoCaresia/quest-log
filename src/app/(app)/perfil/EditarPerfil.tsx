@@ -16,6 +16,7 @@ import { FUNDOS, MOLDURAS } from "@/domain/conta/vestir";
 import { calcularNivel, tituloDoNivel } from "@/domain/progressao/nivel";
 import { copiaDaImagem } from "@/lib/conta/copia-da-imagem";
 import { estiloDaImagem } from "@/components/estiloDaImagem";
+import type { EscolhaDasFotos } from "@/lib/perfil/fotos";
 import type { ItensDoPerfil } from "@/lib/perfil/itens";
 import { Janela } from "../quests/Janela";
 import type { RespostaDoCartao, salvarCartao } from "./acoes";
@@ -61,6 +62,8 @@ const CAMPO_DA_IMAGEM = { avatar: "imagemDoAvatar", fundo: "imagemDoFundo" } as 
 type Props = PropsDoCartao & {
   /** O que a pessoa já ganhou. null se o servidor não respondeu. */
   itens: ItensDoPerfil | null;
+  /** Quem vê as fotos do cartão. null se o servidor não respondeu: aí a janela não diz. */
+  fotos: EscolhaDasFotos | null;
   /** Quem tocou em "Escrever uma biografia curta" já começa no campo dela. */
   comecarPelaBiografia: boolean;
   salvar: typeof salvarCartao;
@@ -78,7 +81,7 @@ type Props = PropsDoCartao & {
  * tudo de uma vez. Em cada parte vêm primeiro os itens livres, depois os que a pessoa ganhou e, por fim, os
  * trancados, com o que falta para cada um.
  */
-export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, itens, comecarPelaBiografia, salvar, enviarCopia = enviarImagem, copiar = copiaDaImagem, aoTerminar, aoFechar }: Props) {
+export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, itens, fotos, comecarPelaBiografia, salvar, enviarCopia = enviarImagem, copiar = copiaDaImagem, aoTerminar, aoFechar }: Props) {
   const janela = useRef<HTMLDialogElement>(null);
   const abas = useRef<HTMLDivElement>(null);
   const campos = useRef<HTMLDivElement>(null);
@@ -257,6 +260,7 @@ export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, itens, comecar
                 lugar="avatar"
                 imagem={rascunho.imagemDoAvatar}
                 usando={rascunho.avatar === "imagem"}
+                fotos={fotos}
                 erro={erroDaImagem?.lugar === "avatar" ? erroDaImagem.texto : null}
                 aoImportar={(arquivo) => void importar("avatar", arquivo)}
                 aoEnquadrar={(enquadramento) => enquadrar("avatar", enquadramento)}
@@ -298,6 +302,7 @@ export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, itens, comecar
                 lugar="fundo"
                 imagem={rascunho.imagemDoFundo}
                 usando={rascunho.fundo === "imagem"}
+                fotos={fotos}
                 erro={erroDaImagem?.lugar === "fundo" ? erroDaImagem.texto : null}
                 aoImportar={(arquivo) => void importar("fundo", arquivo)}
                 aoEnquadrar={(enquadramento) => enquadrar("fundo", enquadramento)}
@@ -388,7 +393,7 @@ function Sobre({ rascunho, erros, aoEscrever }: { rascunho: RascunhoNaTela; erro
   const { texto, sobram } = biografiaDigitada(rascunho.biografia);
   return (
     <>
-      <Linha rotulo="Nome" dica="Opcional. Só você vê." erro={erros.nome}>
+      <Linha rotulo="Nome" dica="Opcional. Aparece para quem encontra você em Amigos." erro={erros.nome}>
         {(ligar) => (
           <input
             {...ligar}

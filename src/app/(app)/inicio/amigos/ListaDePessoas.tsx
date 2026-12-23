@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { Icone } from "@/components/Icone";
 import { Foto, useObras } from "./Obras";
-import { nome, type Acao, type Comunidade, type Pessoa } from "./tipos";
+import { mostraFoto, nome, type Acao, type Comunidade, type Pessoa } from "./tipos";
 import c from "./Descoberta.module.css";
 import n from "./Notificacoes.module.css";
 import css from "./Social.module.css";
@@ -120,6 +120,7 @@ export function Detalhe({ pessoa, comuns, relacoes, voltar }: {
     </section>}
     <div className={n.entreN + " " + c.gerencia}>
       {amigo && <button className={css.texto} onClick={() => { voltar(); abrir({ tipo: "remover", pessoa: amigo }); }}>Desfazer amizade</button>}
+      {mostraFoto(atual) && <button className={css.texto} onClick={() => { voltar(); abrir({ tipo: "denunciar-foto", pessoa: atual }); }}>Denunciar foto</button>}
       <button className={css.texto} onClick={() => { voltar(); abrir({ tipo: "bloquear", pessoa: atual }); }}>Bloquear</button>
     </div>
   </div>;
