@@ -28,6 +28,7 @@ describe("lerResultado", () => {
         { motivo: "descoberta", xp: 1000, origem: "5f1c" },
       ],
       descobertas: [FAROIS],
+      itens: ["moldura:pelicula"],
     };
 
     // Act
@@ -40,6 +41,7 @@ describe("lerResultado", () => {
       quests: new Map([["quest-1", 250]]),
       metas: new Map([["meta-1", 500]]),
       descobertas: [{ ...FAROIS, obras: [{ midia: "filme", titulo: "Farol de Zinco" }, { midia: "filme", titulo: "Farol de Sal" }] }],
+      itens: ["moldura:pelicula"],
     });
   });
 

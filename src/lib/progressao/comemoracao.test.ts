@@ -122,14 +122,14 @@ describe("juntarAsMudancas", () => {
 
   it("juntarAsMudancas_OEpisodioDescobreEASerieConclui_UmaCenaSo", () => {
     // Arrange: 1.500 da conquista e, depois, 1.500 da série e 500 de uma quest
-    const doEpisodio: MudancaDeXp = { antes: 800, depois: 2300, quests: [], metas: [], descobertas: [conquista("Três Portas", 1500)] };
-    const daSerie: MudancaDeXp = { antes: 2300, depois: 4300, quests: [premioDeTeste({ titulo: "Concluir 1 série", xp: 500 })], metas: [], descobertas: [] };
+    const doEpisodio: MudancaDeXp = { antes: 800, depois: 2300, quests: [], metas: [], descobertas: [conquista("Três Portas", 1500)], itens: ["avatar:fita"] };
+    const daSerie: MudancaDeXp = { antes: 2300, depois: 4300, quests: [premioDeTeste({ titulo: "Concluir 1 série", xp: 500 })], metas: [], descobertas: [], itens: ["moldura:pelicula"] };
 
     // Act
     const juntas = juntarAsMudancas(doEpisodio, daSerie);
 
     // Assert
-    expect(juntas).toEqual({ antes: 800, depois: 4300, quests: daSerie.quests, metas: [], descobertas: doEpisodio.descobertas });
+    expect(juntas).toEqual({ antes: 800, depois: 4300, quests: daSerie.quests, metas: [], descobertas: doEpisodio.descobertas, itens: ["avatar:fita", "moldura:pelicula"] });
     expect(planoDaComemoracao(juntas!)?.acao).toBe(1500);
   });
 
@@ -189,6 +189,8 @@ describe("deuMaisQueOXpDoTitulo", () => {
     ["ChegaBemNoNivel", { antes: 1000, depois: 3000 }, true],
     ["ComQuest", { antes: 1000, depois: 1750, quests: [quest] }, true],
     ["ComMeta", { antes: 1000, depois: 1750, metas: [meta] }, true],
+    ["ComItemDoPerfil", { antes: 1000, depois: 1500, itens: ["moldura:pelicula"] }, true],
+    ["SemItemDoPerfil", { antes: 1000, depois: 1500, itens: [] }, false],
     ["ComConquista", { antes: 1000, depois: 2500, descobertas: [conquista] }, true],
   ])("deuMaisQueOXpDoTitulo_%s", (_cenario, mudanca, esperado) => {
     // Act

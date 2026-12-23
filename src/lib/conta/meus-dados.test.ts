@@ -74,7 +74,7 @@ describe("montarMeusDados", () => {
 
   it("montarMeusDados_ComItensDoPerfil_TemONomeAParteEODia", () => {
     // Arrange
-    const banco = { ...VAZIO, conta: { ...VAZIO.conta, titulo: "rato-de-sebo" }, itens_do_perfil: [{ item: "fundo:locadora", ganho_em: "2026-12-23T15:00:00Z" }] };
+    const banco = { ...VAZIO, conta: { ...VAZIO.conta, titulo: "rato-de-sebo" }, itens_do_perfil: [{ item: "fundo:locadora", ganho_em: "2026-12-23T15:00:00Z", pelo_evento: 7, avisado_em: null, visto_em: null }] };
 
     // Act
     const arquivo = montarMeusDados(DONO, banco, RELOGIO);

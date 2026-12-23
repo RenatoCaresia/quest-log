@@ -40,9 +40,10 @@ function abrir({
       inicialDoEmail="A"
       desde="hoje"
       xp={0}
-      itens={{ ganhos: [], quests: 0 }}
+      itens={{ ganhos: [], quests: 0, novos: [] }}
       fotos={fotos}
-      comecarPelaBiografia={false}
+      comecarPor="cartao"
+      aoVerItens={vi.fn()}
       salvar={salvar}
       enviarCopia={enviarCopia}
       copiar={copiar}

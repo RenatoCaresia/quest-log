@@ -2,11 +2,14 @@ import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Activity } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { marcarItens } from "@/lib/perfil/marcar-itens";
 import type { MudancaDeXp } from "@/lib/progressao/servidor";
 import { premioDeTeste } from "@/lib/quests/premio-de-teste";
 import { esquecerEscolha } from "@/lib/som/preferencia";
 import { som } from "@/lib/som/som";
 import { Comemoracao } from "./Comemoracao";
+
+vi.mock("@/lib/perfil/marcar-itens", () => ({ marcarItens: vi.fn(async () => {}) }));
 
 const caixa = () => screen.getByRole("heading", { name: "Filme concluído" }).closest("section")!;
 const barra = (parte: "agora" | "tinha") => caixa().querySelector<HTMLElement>(`.comemoracao-barra-${parte}`)!.style.transform;
@@ -83,6 +86,26 @@ describe("Comemoracao, com a tela parada", () => {
     expect(premios.map((premio) => premio.textContent)).toEqual(["Quest completadaConcluir 1 filme em 7 dias+500 XP", "Meta completadaAssistir 2 filmes+500 XP"]);
     expect(premios.filter((premio) => premio.hasAttribute("data-por-vir"))).toEqual([]);
     expect(caixa().querySelector(".comemoracao-falta")).toHaveTextContent("Faltam 550 XP para o nível 4");
+  });
+
+  // docs/features/ql-13-perfil.feature, fatia 10.
+  it("comemoracao_DeuUmItemDoPerfil_ALinhaComOCaminhoEParaOLeitorDeTela", () => {
+    // Act: de 27.500 para 28.000, onde começa o nível 8
+    desenhar({ antes: 27_500, depois: 28_000, itens: ["fundo:locadora"] });
+
+    // Assert
+    expect(within(caixa()).getByText("Novo no seu perfil: fundo Locadora")).toBeVisible();
+    expect(within(caixa()).getByRole("link", { name: "Editar perfil" })).toHaveAttribute("href", "/perfil?editar=fundo");
+    expect(screen.getByRole("heading", { name: "Filme concluído" })).toHaveAccessibleDescription("+500 XP, Você chegou ao nível 8, Novo no seu perfil: fundo Locadora");
+  });
+
+  it("comemoracao_ANotaDaOutroItem_ALinhaTemOsDois", () => {
+    // Arrange
+    const { chegaANota } = desenhar({ antes: 2500, depois: 3000, itens: ["avatar:fita"] });
+    // Act
+    chegaANota({ antes: 3000, depois: 3200, itens: ["moldura:pelicula"] });
+    // Assert
+    expect(within(caixa()).getByText("Novo no seu perfil: avatar Fita e moldura Película")).toBeVisible();
   });
 
   it("comemoracao_FaltaUmXp_NoSingular", () => {
@@ -163,6 +186,21 @@ describe("Comemoracao, com movimento", () => {
     expect(caixa().querySelector(".comemoracao-nivel")).toHaveTextContent("5Você chegou ao nível 5AventureiroFaltam 4.300 XP para o nível 6");
     expect(caixa().querySelector(".comemoracao-premio")).not.toHaveAttribute("data-por-vir");
     expect(caixa()).not.toHaveAttribute("data-animando");
+  });
+
+  it("comemoracao_DeuUmItemDoPerfil_SoApareceEContaComoAvisadoNoFim", async () => {
+    // Arrange
+    vi.mocked(marcarItens).mockClear();
+    const linha = () => screen.getByText("Novo no seu perfil: fundo Locadora").closest("p");
+    // Act
+    desenhar({ antes: 27_000, depois: 28_000, quests: [premioDeTeste({ titulo: "Concluir 1 filme em 7 dias", xp: 500 })], itens: ["fundo:locadora"] });
+    // Assert: antes de o nível subir na tela, a linha só guarda o lugar
+    await passar(500);
+    expect(linha()).toHaveAttribute("data-esperando");
+    expect(marcarItens).not.toHaveBeenCalled();
+    await passar(6000);
+    expect(linha()).not.toHaveAttribute("data-esperando");
+    expect(marcarItens).toHaveBeenCalledExactlyOnceWith(["fundo:locadora"], false);
   });
 
   it("comemoracao_NotaNoMeio_EsperaAVezESomaNoFim", async () => {

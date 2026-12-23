@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CartaoNaTela as Cartao } from "@/lib/conta/imagens";
 import type { EscolhaDasFotos } from "@/lib/perfil/fotos";
 import type { ItensDoPerfil } from "@/lib/perfil/itens";
@@ -8,13 +8,19 @@ import type { RespostaDoCartao } from "./acoes";
 import { CartaoDoPerfil } from "./CartaoDoPerfil";
 
 vi.mock("./acoes", () => ({ salvarCartao: vi.fn(), escolherQuemVeAsFotos: vi.fn() }));
+vi.mock("@/lib/perfil/marcar-itens", () => ({ marcarItens: vi.fn() }));
+const endereco = vi.hoisted(() => ({ busca: "" }));
+vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(endereco.busca) }));
+beforeEach(() => {
+  endereco.busca = "";
+});
 
 // Critérios em docs/features/ql-13-perfil.feature: "editar mostra a prévia, e só salvar muda o cartão", "o nome de
 // usuário é opcional e só de uma pessoa", "a biografia é curta" e, na parte 4, os itens e o título.
 
 const DA_ANA: Cartao = { nome: "Ana Lima", usuario: "analima", biografia: null, avatar: null, fundo: "fita", moldura: "simples", titulo: null, imagemDoAvatar: null, imagemDoFundo: null };
 
-function abrir({ cartao = DA_ANA, resposta = { salvo: true } as RespostaDoCartao, itens = { ganhos: [], quests: 0 } as ItensDoPerfil | null } = {}) {
+function abrir({ cartao = DA_ANA, resposta = { salvo: true } as RespostaDoCartao, itens = { ganhos: [], quests: 0, novos: [] } as ItensDoPerfil | null } = {}) {
   const usuario = userEvent.setup();
   const salvar = vi.fn(async () => resposta);
   render(<CartaoDoPerfil cartao={cartao} inicialDoEmail="A" desde="hoje" xp={0} itens={itens} fotos={{ quem: "amigos" }} salvar={salvar} />);
@@ -28,7 +34,7 @@ describe("CartaoDoPerfil", () => {
   const FOTO = { caminho: "c", x: 50, y: 50, zoom: 1, url: "https://exemplo/eu.jpg" };
   function comFoto(fotos: EscolhaDasFotos | null, cartao: Cartao = { ...DA_ANA, imagemDoAvatar: FOTO }, escolher = vi.fn(async () => true)) {
     const elemento = (escolha: EscolhaDasFotos | null) => (
-      <CartaoDoPerfil cartao={cartao} inicialDoEmail="A" desde="hoje" xp={0} itens={{ ganhos: [], quests: 0 }} fotos={escolha} escolher={escolher} />
+      <CartaoDoPerfil cartao={cartao} inicialDoEmail="A" desde="hoje" xp={0} itens={{ ganhos: [], quests: 0, novos: [] }} fotos={escolha} escolher={escolher} />
     );
     const { rerender } = render(elemento(fotos));
     const pergunta = () => screen.queryByRole("region", { name: "Quem pode ver suas fotos?" });
@@ -143,7 +149,7 @@ describe("CartaoDoPerfil", () => {
       if (resposta === "sem rede") throw new Error("Failed to fetch");
       return resposta;
     });
-    render(<CartaoDoPerfil cartao={DA_ANA} inicialDoEmail="A" desde="hoje" xp={0} itens={{ ganhos: [], quests: 0 }} fotos={{ quem: "amigos" }} salvar={salvar} />);
+    render(<CartaoDoPerfil cartao={DA_ANA} inicialDoEmail="A" desde="hoje" xp={0} itens={{ ganhos: [], quests: 0, novos: [] }} fotos={{ quem: "amigos" }} salvar={salvar} />);
     await usuario.click(screen.getByRole("button", { name: "Editar perfil" }));
     await usuario.type(screen.getByLabelText("Biografia"), "Leio antes.");
 
@@ -267,7 +273,7 @@ describe("CartaoDoPerfil", () => {
     ["Título", ["Rato de Sebo, Meta de livros"], ["Primeira Fila, trancado, Complete uma meta de 12 filmes ou mais", "Só Mais Um Episódio, trancado, Complete uma meta de 4 séries ou mais", "Última Ficha, trancado, Complete uma meta de 3 jogos ou mais"]],
   ])("CartaoDoPerfil_AParte%s_OsLivresOsGanhosEPorFimOsTrancados", async (parte, ganhos, trancados) => {
     // Arrange
-    const { usuario } = abrir({ itens: { ganhos: ["avatar:projetor", "fundo:locadora", "moldura:pelicula", "titulo:rato-de-sebo"], quests: 10 } });
+    const { usuario } = abrir({ itens: { ganhos: ["avatar:projetor", "fundo:locadora", "moldura:pelicula", "titulo:rato-de-sebo"], quests: 10, novos: [] } });
     await usuario.click(screen.getByRole("button", { name: "Editar perfil" }));
 
     // Act
@@ -284,7 +290,7 @@ describe("CartaoDoPerfil", () => {
 
   it("CartaoDoPerfil_TocarNumTrancado_NadaMuda", async () => {
     // Arrange
-    const { usuario, janela } = abrir({ itens: { ganhos: [], quests: 4 } });
+    const { usuario, janela } = abrir({ itens: { ganhos: [], quests: 4, novos: [] } });
     await usuario.click(screen.getByRole("button", { name: "Editar perfil" }));
     await usuario.click(screen.getByRole("tab", { name: "Avatar" }));
 
@@ -298,7 +304,7 @@ describe("CartaoDoPerfil", () => {
 
   it("CartaoDoPerfil_EscolherOQueGanhei_APreviaMostraEVaiParaOBanco", async () => {
     // Arrange
-    const { usuario, janela, salvar } = abrir({ itens: { ganhos: ["fundo:locadora", "titulo:rato-de-sebo"], quests: 0 } });
+    const { usuario, janela, salvar } = abrir({ itens: { ganhos: ["fundo:locadora", "titulo:rato-de-sebo"], quests: 0, novos: [] } });
     await usuario.click(screen.getByRole("button", { name: "Editar perfil" }));
 
     // Act
@@ -317,7 +323,7 @@ describe("CartaoDoPerfil", () => {
 
   it("CartaoDoPerfil_VoltarAoTituloDoNivel_FicaSemEscolha", async () => {
     // Arrange
-    const { usuario, salvar } = abrir({ cartao: { ...DA_ANA, titulo: "rato-de-sebo" }, itens: { ganhos: ["titulo:rato-de-sebo"], quests: 0 } });
+    const { usuario, salvar } = abrir({ cartao: { ...DA_ANA, titulo: "rato-de-sebo" }, itens: { ganhos: ["titulo:rato-de-sebo"], quests: 0, novos: [] } });
     await usuario.click(screen.getByRole("button", { name: "Editar perfil" }));
     await usuario.click(screen.getByRole("tab", { name: "Título" }));
 
@@ -357,5 +363,83 @@ describe("CartaoDoPerfil", () => {
     expect(depoisDaDireita).toBe(screen.getByRole("tab", { name: "Avatar" }));
     expect(screen.getByRole("tab", { name: "Título" })).toHaveFocus();
     expect(screen.getByRole("tab", { name: "Título" })).toHaveAttribute("aria-selected", "true");
+  });
+});
+
+// "Do aviso até os itens" (fatia 10).
+describe("CartaoDoPerfil, com itens novos", () => {
+  const GANHOS = ["avatar:fita", "fundo:locadora", "fundo:sala-escura", "titulo:primeira-fila"];
+  function abrirComNovos({ busca = "", novos = ["fundo:sala-escura", "titulo:primeira-fila"], marcar = vi.fn(async () => {}) } = {}) {
+    endereco.busca = busca;
+    render(<CartaoDoPerfil cartao={DA_ANA} inicialDoEmail="A" desde="hoje" xp={0} itens={{ ganhos: GANHOS, quests: 0, novos }} fotos={null} salvar={vi.fn()} marcar={marcar} />);
+    return { usuario: userEvent.setup(), marcar };
+  }
+
+  it.each([
+    ["avatar", "Avatar"],
+    ["fundo", "Fundo, com item novo"],
+    ["moldura", "Moldura"],
+    ["titulo", "Título, com item novo"],
+  ])("CartaoDoPerfil_OEnderecoPede_%s_AJanelaAbreNaquelaParte", (parte, nome) => {
+    // Act
+    abrirComNovos({ busca: `editar=${parte}` });
+    // Assert: a parte aberta já não avisa na aba
+    expect(screen.getByRole("tab", { selected: true })).toHaveAccessibleName(nome.replace(", com item novo", ""));
+  });
+
+  it.each(["", "editar=", "editar=outra", "outra=fundo"])("CartaoDoPerfil_OEndereco_'%s'_NaoAbreNada", (busca) => {
+    // Act
+    abrirComNovos({ busca });
+    // Assert
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("CartaoDoPerfil_AParteComUmNovo_MarcaSoEleEContaComoVistoSemTocar", () => {
+    // Act
+    const { marcar } = abrirComNovos({ busca: "editar=fundo" });
+    // Assert
+    expect(screen.getByRole("radio", { name: "Sala escura, novo, Meta de filmes" })).toBeEnabled();
+    expect(screen.getByRole("radio", { name: "Locadora, Nível 8" })).toBeEnabled();
+    expect(screen.getAllByText("Novo")).toHaveLength(1);
+    expect(marcar.mock.calls).toEqual([[["fundo:sala-escura"], true]]);
+  });
+
+  it("CartaoDoPerfil_OutraParteComUmNovo_AAbaAvisaAteAPessoaAbrir", async () => {
+    // Arrange
+    const { usuario, marcar } = abrirComNovos({ busca: "editar=fundo" });
+    // Act
+    await usuario.click(screen.getByRole("tab", { name: "Título, com item novo" }));
+    // Assert
+    expect(screen.getByRole("tab", { name: "Título" })).toHaveAttribute("aria-selected", "true");
+    expect(marcar).toHaveBeenLastCalledWith(["titulo:primeira-fila"], true);
+    // O "Novo" continua enquanto a janela está aberta.
+    await usuario.click(screen.getByRole("tab", { name: "Fundo" }));
+    expect(screen.getByRole("radio", { name: "Sala escura, novo, Meta de filmes" })).toBeInTheDocument();
+  });
+
+  it("CartaoDoPerfil_UmaParteSemNovos_NaoMarcaNada", async () => {
+    // Arrange
+    const { usuario, marcar } = abrirComNovos();
+    // Act
+    await usuario.click(screen.getByRole("button", { name: "Editar perfil" }));
+    await usuario.click(screen.getByRole("tab", { name: "Avatar" }));
+    // Assert
+    expect(marcar).not.toHaveBeenCalled();
+  });
+
+  it("CartaoDoPerfil_FecharEAbrirDeNovo_OQueViNaoEMaisNovoEOEnderecoVoltaAoNormal", async () => {
+    // Arrange
+    window.history.replaceState(null, "", "/perfil?editar=fundo");
+    const { usuario } = abrirComNovos({ busca: "editar=fundo" });
+    // Act: fechar limpa o endereço, e o Next o lê de novo
+    endereco.busca = "";
+    await usuario.click(screen.getByRole("button", { name: "Cancelar" }));
+    // Assert
+    expect(window.location.pathname + window.location.search).toBe("/perfil");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await usuario.click(screen.getByRole("button", { name: "Editar perfil" }));
+    await usuario.click(screen.getByRole("tab", { name: "Fundo" }));
+    expect(screen.queryByText("Novo")).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Título, com item novo" })).toBeInTheDocument();
   });
 });

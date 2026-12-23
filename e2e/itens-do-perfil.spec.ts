@@ -36,7 +36,7 @@ test("itens do perfil: completar uma quest destranca a moldura, e o que visto ap
       await page.goto("/perfil");
       await cartao(page).getByRole("button", { name: "Editar perfil" }).click();
       await aba(page, "Moldura").click();
-      await expect(opcao(page, "Carretel, Nível 5")).toBeEnabled();
+      await expect(opcao(page, "Carretel, novo, Nível 5")).toBeEnabled();
       await expect(opcao(page, "Película, trancado, Complete uma quest")).toBeDisabled();
       await semViolacoes(page);
       await page.keyboard.press("Escape");
@@ -49,7 +49,7 @@ test("itens do perfil: completar uma quest destranca a moldura, e o que visto ap
       await cartao(page).getByRole("button", { name: "Editar perfil" }).click();
       await aba(page, "Moldura").click();
       await janela(page).getByText("Película", { exact: true }).click();
-      await expect(opcao(page, "Película, Primeira quest")).toBeChecked();
+      await expect(opcao(page, "Película, novo, Primeira quest")).toBeChecked();
     });
 
     await test.step("o fundo e o título que ganhei, com a prévia, e salvar", async () => {
