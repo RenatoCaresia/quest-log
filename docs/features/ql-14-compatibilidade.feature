@@ -187,6 +187,11 @@ Funcionalidade: Compatibilidade com um amigo
       Quando abro a Compatibilidade com ele
       Então leio "Não dá para comparar com Bruno agora", sem o motivo
 
+    Cenário: As notas dadas em "Só eu"
+      Dado que Bruno deu notas enquanto estava em "Só eu"
+      Quando ele volta a mostrar as obras e as notas aos amigos
+      Então essas notas também entram na nossa comparação
+
     Cenário: Privacidade explica o que "Notas" mostra
       Quando abro "Privacidade"
       Então leio, junto de "Notas", que elas também entram na Compatibilidade
