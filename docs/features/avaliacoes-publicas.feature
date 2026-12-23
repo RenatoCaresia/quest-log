@@ -1,0 +1,26 @@
+# language: pt
+Funcionalidade: Avaliações públicas nas fichas das quatro mídias
+  Cenário: Ler antes de adicionar
+    Dado um filme, uma série, um jogo ou um livro
+    Quando abro o endereço público sem sessão
+    Então vejo a ficha, as avaliações, as respostas e as notas da comunidade
+    Mas preciso entrar para publicar, curtir ou denunciar
+    E não vejo o diário, a nota pessoal, o status nem o progresso de ninguém
+
+  Cenário: Publicar e corrigir
+    Quando publico uma opinião, uma nota de meia a cinco estrelas ou ambas
+    Então minha avaliação aparece na obra e no meu cartão público com um link próprio
+    E posso editar ou excluir minha publicação sem mexer no diário
+    E nada do que já estava salvo vira uma publicação
+
+  Cenário: Descobrir avaliações
+    Quando vejo todas, encontro primeiro minha avaliação e as dos amigos aceitos
+    Então também posso filtrar por amigos, populares ou recentes
+    E a distribuição pública é separada da nota da fonte externa
+
+  Cenário: Conversar
+    Quando abro uma avaliação posso curtir, comentar e responder
+    Então posso revisar e excluir apenas o que escrevi
+    E preciso tocar para revelar um spoiler, inclusive nas respostas
+    E a denúncia oculta a mensagem para mim e fica registrada para moderação
+    E o bloqueio impede a interação entre as contas autenticadas

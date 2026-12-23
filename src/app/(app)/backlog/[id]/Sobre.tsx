@@ -22,7 +22,7 @@ async function catalogo(id: string, midia: Midia): Promise<{ dados: Detalhes; no
   }
 }
 
-export async function CabecalhoDaObra({ item }: { item: ItemDoBacklog }) {
+export async function CabecalhoDaObra({ item }: { item: Pick<ItemDoBacklog, "id" | "midia" | "tituloOriginal" | "ano" | "autoria"> & Partial<Pick<ItemDoBacklog, "progresso">> }) {
   const { id, midia, progresso } = item;
   const { dados, nota } = await catalogo(id, midia);
   const autoria = [item.autoria || dados.autoria, item.ano].filter(Boolean).join(" · ");

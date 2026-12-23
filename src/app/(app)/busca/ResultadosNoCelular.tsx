@@ -110,10 +110,11 @@ function Linha({ resultado, status, aoAdicionar, aoEscolherStatus, aoAbrir }: Pr
         </Link>
       ) : (
         <>
-          <div className="resultado-da-busca-escolher resultado-da-busca-parado">
+          <Link href={`/obra/${resultado.id}`} prefetch={false} className="resultado-da-busca-escolher" onClick={(e) => aoAbrir(e, resultado.id)}>
             <CapaPequena resultado={resultado} />
             <TextoDoResultado resultado={resultado} status={null} />
-          </div>
+            <span className="sr-only">Ver ficha e avaliações</span>
+          </Link>
           <button
             type="button"
             className="resultado-da-busca-adicionar"
