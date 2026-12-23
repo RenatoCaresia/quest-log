@@ -88,6 +88,8 @@ test("histórico: do Perfil ao histórico completo, com os filtros e a volta da 
     await filtro(page, "Obras").click();
     await page.getByRole("button", { name: "Ver mais antigos" }).click();
     await expect(linhas(page)).toHaveCount(31);
+    // O foco vai para a primeira linha nova e pode rolar a tela: só depois dele a posição fica parada.
+    await expect(page.getByRole("link", { name: /^Filme 24 / })).toBeFocused();
     const obra = page.getByRole("link", { name: /^Filme 28 / });
     await obra.scrollIntoViewIfNeeded();
     const antes = await obra.evaluate((elemento) => elemento.getBoundingClientRect().top);
