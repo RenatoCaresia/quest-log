@@ -274,3 +274,14 @@ export function imagensNaPasta(id: string) {
      where bucket_id = 'imagens-do-perfil' and split_part(name, '/', 1) = '${id}' order by name;`,
   );
 }
+
+/** A meta de livros de um ano passado, já completada: a recompensa no extrato é o que diz que ela foi. */
+export function completarAMetaDeLivros(email: string, quantidade: number) {
+  noBancoLocal(`
+    with meta as (
+      insert into public.metas_anuais (usuario_id, midia, ano, quantidade, comeca_em, termina_em)
+      values (${contaDe(email)}, 'livro', 2025, ${Math.trunc(quantidade)}, '2025-01-01 03:00Z', '2026-01-01 03:00Z') returning id, usuario_id
+    )
+    insert into public.eventos_de_xp (usuario_id, id_na_fonte, motivo, xp) select usuario_id, id::text, 'meta', 100 from meta;
+  `);
+}
