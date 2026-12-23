@@ -125,6 +125,15 @@ select is(pg_temp.comparar('a1', 'b2'), '{"situacao":"amigo"}', 'e a resposta de
 select pg_temp.mostrar('b2', '{}');
 select is(pg_temp.notas('a1', 'b2'), 'Matrix 8-10', 'mostrar de novo traz a comparação de volta');
 
+-- A comparação olha a privacidade de agora, e não a do dia da nota.
+select pg_temp.mostrar('b2', '{"amigos":false}');
+update public.itens_do_backlog set nota = 3 where id_na_fonte = 'tmdb-filme-990603';
+select is(pg_temp.notas('a1', 'b2'), 'amigo', 'a nota dada em "Só eu" fica escondida enquanto Bruno não mostra');
+select pg_temp.mostrar('b2', '{}');
+select is(pg_temp.notas('a1', 'b2'), 'Matrix 8-3', 'e conta quando ele volta a mostrar');
+select pg_temp.ser('b2');
+update public.itens_do_backlog set nota = 10 where id_na_fonte = 'tmdb-filme-990603';
+
 -- ---------- Só amigos ----------
 
 select is(pg_temp.notas('c3', 'b2'), 'recusado', 'quem mandou um pedido ainda não compara');
