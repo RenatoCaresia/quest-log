@@ -36,7 +36,19 @@ function ano(data?: string) {
 // Consulta só a fonte da obra. A existência de um item no backlog de terceiros é privada.
 export async function doCatalogo(id: string): Promise<ResultadoDaBusca | null> {
   "use cache";
-  cacheLife("hours");
+  try {
+    const resultado = await consultar(id);
+    if (resultado) cacheLife("hours");
+    else cacheLife("seconds");
+    return resultado;
+  } catch {
+    // Se a fonte cair, a ficha pode usar a avaliação já publicada e tentar a fonte de novo em seguida.
+    cacheLife("seconds");
+    return null;
+  }
+}
+
+async function consultar(id: string): Promise<ResultadoDaBusca | null> {
   const midia = midiaDe(id),
     ambiente = ambienteDaNota();
   if (!midia) return null;
@@ -63,18 +75,26 @@ export async function doCatalogo(id: string): Promise<ResultadoDaBusca | null> {
   }
   if (id.startsWith("ol-") && ambiente.OPEN_LIBRARY_CONTACT_EMAIL) {
     const key = "/works/" + id.slice(3);
-    const params = new URLSearchParams({
-      q: "key:" + key,
-      fields: "key,title,author_name,first_publish_year,cover_i",
-      limit: "1",
-    });
-    const r = await pedirJson<{ docs: LivroDaOpenLibrary[] }>(
-      (ambiente.OPEN_LIBRARY_URL ?? "https://openlibrary.org") + "/search.json?" + params,
-      { headers: { "User-Agent": "QuestLog/0.1 (" + ambiente.OPEN_LIBRARY_CONTACT_EMAIL + ")" } },
-      TEMPO_LIMITE,
-    );
-    const livro = r.docs?.find((d) => d.key === key && d.title);
-    return livro ? paraResultado(livro) : null;
+    const base = ambiente.OPEN_LIBRARY_URL ?? "https://openlibrary.org";
+    const headers = { "User-Agent": "QuestLog/0.1 (" + ambiente.OPEN_LIBRARY_CONTACT_EMAIL + ")" };
+    const porChave = async (chave: string) => {
+      const params = new URLSearchParams({
+        q: "key:" + chave,
+        fields: "key,title,author_name,first_publish_year,cover_i,editions,editions.title,editions.language",
+        lang: "pt",
+        limit: "1",
+      });
+      const r = await pedirJson<{ docs: LivroDaOpenLibrary[] }>(base + "/search.json?" + params, { headers });
+      return r.docs?.find((d) => d.key === chave && d.title);
+    };
+    let livro = await porChave(key);
+    if (!livro) {
+      // A Open Library unifica obras repetidas. Só os metadados vêm da obra atual.
+      // O link, o backlog e a conversa continuam com o identificador original.
+      const { location } = await pedirJson<{ location?: string }>(base + key + ".json", { headers });
+      if (location && /^\/works\/OL\d+W$/.test(location) && location !== key) livro = await porChave(location);
+    }
+    return livro ? { ...paraResultado(livro), id } : null;
   }
   if (id.startsWith("gb-") && process.env.GOOGLE_BOOKS_API_KEY) {
     const v = id.slice(3);
