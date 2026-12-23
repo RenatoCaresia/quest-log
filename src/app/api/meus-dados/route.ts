@@ -28,7 +28,10 @@ export async function GET() {
     if (emTexto) imagens.set(caminho, emTexto);
   }
   const arquivo = montarMeusDados({ email: quem.user.email, criadaEm: quem.user.created_at }, banco, relogio, imagens);
-  return new NextResponse(JSON.stringify(arquivo, null, 2), {
+  const { data: publicacoes, error: erroPublicacoes } = await supabase.rpc("avaliacoes_ler", { pedido: { exportar: true } });
+  if (erroPublicacoes) return NextResponse.json({ erro: "Não deu para baixar agora." }, { status: 500 });
+  const completo = publicacoes && Object.values(publicacoes).some(Boolean) ? { ...arquivo, avaliacoesPublicas: publicacoes } : arquivo;
+  return new NextResponse(JSON.stringify(completo, null, 2), {
     headers: {
       "content-type": "application/json; charset=utf-8",
       "content-disposition": `attachment; filename="${nomeDoArquivo(relogio)}"`,

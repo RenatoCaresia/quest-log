@@ -118,7 +118,7 @@ export async function noIgdb<T extends NotaDoIgdb = NotaDoIgdb>(id: string, ambi
   const { token } = twitch;
   try {
     const campos = detalhes
-      ? "total_rating,total_rating_count,summary,genres.name,game_modes.name,platforms.name,videos.name,videos.video_id,involved_companies.company.name,involved_companies.publisher,involved_companies.developer"
+      ? "total_rating,total_rating_count,name,cover.image_id,first_release_date,summary,genres.name,game_modes.name,platforms.name,videos.name,videos.video_id,involved_companies.company.name,involved_companies.publisher,involved_companies.developer"
       : "total_rating,total_rating_count";
     return await pedirJson<T>(
       ambiente.IGDB_API_URL ?? IGDB,

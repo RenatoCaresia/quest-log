@@ -310,6 +310,9 @@ function Previa({ resultado, status, progresso, aoAdicionar, aoEscolherStatus, a
         <h2 id="titulo-da-previa" className="previa-da-busca-titulo">
           {resultado.titulo}
         </h2>
+        {!status && <Link className="link-do-inicio" prefetch={false} href={`/obra/${resultado.id}`} onClick={(e) => aoAbrir(e, resultado.id)}>
+          Ver ficha e avaliações <Icone nome="avancar" tamanho={15} />
+        </Link>}
         <p className="m-0 text-item text-texto-2">{[detalhe, notaDoPublico(resultado.nota)].filter(Boolean).join(" · ")}</p>
         {original && <p className="m-0 text-detalhe [overflow-wrap:anywhere] text-texto-2">{original}</p>}
         {status && (

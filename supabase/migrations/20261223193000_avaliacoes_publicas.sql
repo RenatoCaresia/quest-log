@@ -100,7 +100,7 @@ begin
      'denúncias',(select jsonb_agg(to_jsonb(d)-'dono') from resenhas.denuncias d where dono=eu));
  end if;
  if pedido ? 'perfil' then
-   select dono into conta from resenhas.autores where chave=(pedido->>'perfil')::uuid;
+   select dono into conta from resenhas.autores a where a.chave=(pedido->>'perfil')::uuid;
    if conta is null or not exists(select from resenhas.textos t
        where t.autor=conta and resenhas.visivel(eu,t) and (t.raiz is null or exists(
          select from resenhas.textos pai where pai.id=t.raiz and resenhas.visivel(eu,pai)))) then return null; end if;
