@@ -20,10 +20,10 @@ const nomes: Record<Avatar, string> = {
   claquete: "Claquete", televisao: "Televisão", controle: "Controle", livro: "Livro", coracao: "Coração", estrela: "Estrela",
 };
 
-type Props = { iniciais: ItemDaVaga[]; temUsuario: boolean; avatar: string | null; comConvite: boolean };
+type Props = { oferecerBalconista: boolean; iniciais: ItemDaVaga[]; temUsuario: boolean; avatar: string | null; comConvite: boolean };
 type Etapa = "entrada" | "cartao" | "estante";
 
-export function Locadora({ iniciais, temUsuario, avatar, comConvite }: Props) {
+export function Locadora({ oferecerBalconista, iniciais, temUsuario, avatar, comConvite }: Props) {
   const [guardados, guardar] = useState(iniciais);
   const [usuario, definir] = useState(temUsuario);
   const [etapa, mudar] = useState<Etapa>(iniciais.length || usuario ? "estante" : "entrada");
@@ -96,8 +96,18 @@ export function Locadora({ iniciais, temUsuario, avatar, comConvite }: Props) {
       </form>}
 
       {etapa === "estante" && <PrimeiroAcesso
+        oferecerBalconista={oferecerBalconista}
         itensIniciais={guardados} alta={alta} convite={verConvite}
-        pular={(_, completo) => terminarPrimeiroAcesso(!completo, verConvite)}
+        pular={async (_, completo) => {
+          // Ao retomar o cadastro, /inicio pode ter um desvio antigo para /primeiro-acesso
+          // no cache do roteador. Como no link da estante, carregar o Início do servidor.
+          // O Balconista já confirmou a estante. Só um convite ainda precisa ser resolvido.
+          if (completo && !comConvite) {
+            window.location.replace("/inicio");
+            return {};
+          }
+          return terminarPrimeiroAcesso(!completo, verConvite);
+        }}
         voltar={!usuario && avatar !== "imagem" ? itens => { guardar(itens); voltarPara("estante"); abrir("cartao"); } : undefined}
         faltaUsuario={comConvite && !usuario}
       />}

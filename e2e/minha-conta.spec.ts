@@ -108,6 +108,8 @@ test("minha conta: baixar os dados e excluir tudo", async ({ page, browser }) =>
   const email = await contaComOsItens(page, [DUNA]);
   await page.goto("/primeiro-acesso");
   await page.getByRole("button", { name: /Agora não|Continuar|Ir para o Início/ }).or(page.getByRole("link", { name: "Ir para o Início" })).first().click();
+  await page.getByRole("button", { name: "Pular", exact: true }).click();
+  await expect(page).toHaveURL(/\/inicio$/);
   const celular = await outroAparelho(browser, email);
   await abrirAConta(page);
 

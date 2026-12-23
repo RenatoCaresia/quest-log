@@ -73,7 +73,8 @@ test("início: mostra primeiro o que avançou por último, e o Ver backlog mostr
   // A conta ganha 5 títulos e começa cada um, esperando o servidor: slow dá 90 s.
   test.slow();
   await contaComOsItens(page, [PROFECIA, DUNA, HADES]);
-  await page.getByRole("link", { name: "Ir para o Início" }).click();
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.getByRole("button", { name: "Pular", exact: true }).click();
 
   await test.step("sem nada em andamento, o Início convida a escolher na estante", async () => {
     await expect(page.getByRole("heading", { name: "Nada em andamento" })).toBeVisible();

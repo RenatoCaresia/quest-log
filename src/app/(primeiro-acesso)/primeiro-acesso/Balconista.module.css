@@ -1,0 +1,102 @@
+.consulta, .resultado {
+  width: 100%;
+  margin-inline: auto;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0,1fr) minmax(0,1.24fr);
+  gap: 48px;
+}
+.mostruario { display: flex; align-items: center; flex-direction: column; text-align: center; }
+.mostruario > div { width: min(92%, 360px); margin-bottom: 24px; }
+.mostruario p, .nota, .resposta p, .sinopse, .detalhes, .motivo { color: var(--color-texto-2); }
+.consulta h1, .resultado h1 {
+  margin-top: 12px;
+  font-size: var(--text-titulo);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -1px;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+.perguntas fieldset { min-width: 0; }
+.perguntas fieldset + fieldset { margin-top: 28px; }
+.perguntas legend { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.perguntas fieldset div { display: flex; flex-wrap: wrap; gap: 4px; }
+.perguntas fieldset button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 10px;
+  font-size: 15px;
+  font-weight: bold;
+  border-radius: 10px;
+  color: var(--color-texto-2);
+}
+.perguntas fieldset button:disabled { cursor: default; }
+.midias svg { color: var(--tom); }
+.perguntas button[aria-pressed="true"] { color: var(--tom,var(--color-creme)); background: var(--color-superficie-2); }
+.nota { margin-top: 8px; font-size: 13px; line-height: 1.5; }
+.resposta { margin-top: 32px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; flex-direction: row-reverse; justify-content: flex-end; }
+.resposta p { font-size: 13px; }
+.resposta :global(.botao), .pular { width: min(100%,256px); }
+.pular { margin-top: 8px; text-align: center; }
+.resultado { max-width: 900px; grid-template-columns: minmax(0,.76fr) minmax(0,1.2fr); gap: 64px; }
+.destaque { width: min(100%,310px); margin: auto; position: relative; isolation: isolate; }
+.destaque::before { content: ""; position: absolute; inset: 4%; z-index: -1; background: var(--cor-da-midia); opacity: .24; filter: blur(48px); }
+.ficha > p:first-child, .detalhes span:first-child { color: var(--cor-da-midia); }
+.detalhes, .detalhes span:first-child, .motivo, .acoes, .links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 16px;
+  font-size: 15px;
+}
+.detalhes span:first-child, .motivo { gap: 6px; font-weight: 700; font-size: 13px; }
+.detalhes span:first-child { margin-top: 0; }
+.motivo svg { color: var(--color-livro); }
+.sinopse { margin-top: 20px; line-height: 1.6; max-width: 440px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.acoes { margin-top: 24px; gap: 12px; }
+.links svg { transform: rotate(180deg); }
+.erro { color: var(--color-filme); margin-top: 12px; font-size: 15px; }
+@media (hover:hover) {
+  .perguntas fieldset button:not(:disabled):hover { color: var(--color-creme); background: var(--color-superficie-2); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .destaque { animation: revelar .42s cubic-bezier(.2,.85,.24,1) both; }
+  @keyframes revelar { from { opacity: 0; transform: translateY(12px) scale(.94) rotate(-3deg); } }
+}
+@media (max-width: 1040px) {
+  .consulta, .resultado { gap: 32px; }
+  .midias button span { display: none; }
+}
+@media (max-width: 790px) {
+  .consulta, .resultado { display: flex; flex-direction: column; gap: 24px; max-width: 500px; }
+  .consulta h1, .resultado h1 { font-size: var(--text-titulo-celular); }
+  .mostruario br { display: none; }
+  .mostruario > div { width: min(64vw, 270px); margin-bottom: 16px; }
+  .perguntas, .ficha { width: 100%; }
+  .perguntas fieldset + fieldset { margin-top: 20px; }
+  .perguntas fieldset button { font-size: 13px; }
+  .perguntas .midias, .perguntas .tempos { justify-content: space-between; gap: 0; }
+  .perguntas .tempos button { padding-inline: 6px; }
+  .nota { font-size: 12px; margin-top: 4px; }
+  .resposta { margin-top: 16px; flex-direction: column; }
+  .resposta :global(.botao), .pular { width: min(100%,360px); margin-inline: auto; }
+  .destaque { width: min(40vw,180px,23svh); }
+  .ficha { text-align: center; }
+  .detalhes, .acoes, .motivo, .links { justify-content: center; }
+  .sinopse { font-size: 15px; margin: 16px auto 0; }
+  .detalhes { gap: 6px 12px; font-size: 13px; margin-top: 12px; }
+}
+@media (max-width: 390px) {
+  .perguntas .tempos button { font-size: 12px; padding-inline: 4px; }
+  .acoes :global(.botao) { padding-inline: 14px; font-size: 12px; }
+}
+@media (max-height: 770px) and (max-width: 790px) {
+  .mostruario > div { display: none; }
+}

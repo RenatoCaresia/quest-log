@@ -25,7 +25,9 @@ import { EscolherStatus } from "../../(app)/busca/EscolherStatus";
 import { AvisoDoBacklog } from "../../(app)/busca/AvisoDoBacklog";
 import { ComemorarNaBusca } from "../../(app)/busca/ComemorarNaBusca";
 import c from "./Locadora.module.css";
-import type { EstadoDoPular } from "./acoes";
+import { prepararBalconista, type EstadoDoPular } from "./acoes";
+import { Balconista } from "./Balconista";
+import type { Obra } from "./indicacoes";
 
 /** O que uma vaga mostra de cada item. */
 export type ItemDaVaga = Pick<ResultadoDaBusca, "id" | "titulo" | "midia"> & {
@@ -39,6 +41,7 @@ type Props = {
   /** Na Locadora, a abertura já carregou o Em alta. */
   alta?: RespostaDoEmAlta | null;
   convite?: boolean;
+  oferecerBalconista?: boolean;
   faltaUsuario?: boolean;
   voltar?: (itens: ItemDaVaga[]) => void;
   pular: (anterior: EstadoDoPular, completo: boolean) => Promise<EstadoDoPular>;
@@ -53,7 +56,7 @@ type Props = {
 const plurais = { filme: "Filmes", serie: "Séries", jogo: "Jogos", livro: "Livros" };
 const fichaDe = (id: string) => "/backlog/" + encodeURIComponent(id);
 
-export function PrimeiroAcesso({ itensIniciais, pular, pedir, pedirEmAlta, alta, convite, voltar, faltaUsuario, acoes = ACOES_DO_SERVIDOR }: Props) {
+export function PrimeiroAcesso({ oferecerBalconista = true, itensIniciais, pular, pedir, pedirEmAlta, alta, convite, voltar, faltaUsuario, acoes = ACOES_DO_SERVIDOR }: Props) {
   const [itens, setItens] = useState(itensIniciais);
   // Criadas uma vez: a busca guarda as ações que recebe ao abrir (useBacklogDaBusca).
   const [acoesQueContam] = useState(() =>
@@ -77,14 +80,24 @@ export function PrimeiroAcesso({ itensIniciais, pular, pedir, pedirEmAlta, alta,
   const comemoracao = backlog.estado.comemoracoes[0];
   const concluidos = itens.filter(item => item.status === "concluido").length;
   const completo = !precisaDoPrimeiroAcesso({ itens: itens.length, concluidos, pulou: false });
-  const [estado, acaoDePular, pulando] = useActionState(async (anterior: EstadoDoPular) => {
+  const indicar = oferecerBalconista && itens.some(item => item.status === "quero");
+  const [estado, acaoDePular, pulando] = useActionState(async (anterior: EstadoDoPular): Promise<EstadoDoPular & { obras?: Obra[] }> => {
+    const gravacaoPendente = gravacoesDoBacklog.pendente();
     if (!await gravacoesDoBacklog.esperar()) return { erro: "Uma obra não foi salva. Confira sua seleção." };
+    if (oferecerBalconista && (indicar || gravacaoPendente)) {
+      const resposta = await prepararBalconista();
+      if (resposta.erro || resposta.obras?.length) return resposta;
+    }
     return pular(anterior, completo);
   }, {});
   const abrirFicha = (evento: React.MouseEvent<HTMLAnchorElement>) => esperarGravarAntesDeIr(evento);
 
+  if (estado.obras?.length) {
+    return <Balconista obras={estado.obras} convite={convite} sair={() => pular({}, true)} />;
+  }
+
   return (
-    <div className={c.estante}>
+    <div className={c.estante} inert={pulando} aria-busy={pulando}>
       {voltar && <button className={c.voltar} disabled={pulando} onClick={evento => {
         const botao = evento.currentTarget;
         if (!gravacoesDoBacklog.pendente()) return voltar(itens);
@@ -157,11 +170,11 @@ export function PrimeiroAcesso({ itensIniciais, pular, pedir, pedirEmAlta, alta,
             aoTentarDeNovo={backlog.adicionar} fichaDe={fichaDe} aoAbrirFicha={abrirFicha}
             aoFechar={backlog.fecharAviso} aoSegurar={backlog.segurarAviso} aoSoltar={backlog.soltarAviso} naBarra />
         </div>
-        {completo && !convite && !faltaUsuario ? (
+        {completo && !indicar && !convite && !faltaUsuario ? (
           <a href="/inicio" className="botao botao-principal no-underline" onClick={abrirFicha}>Ir para o Início</a>
         ) : (
           <form action={acaoDePular}>
-            <Botao type="submit" disabled={pulando}>{convite ? "Ver convite" : faltaUsuario ? "Seguir sem convite" : itens.length ? "Continuar" : "Agora não"}</Botao>
+            <Botao type="submit" disabled={pulando}>{pulando ? "Preparando…" : indicar ? "Continuar" : convite ? "Ver convite" : faltaUsuario ? "Seguir sem convite" : itens.length ? "Continuar" : "Agora não"}</Botao>
           </form>
         )}
         {estado.erro && <p role="alert" className="w-full text-detalhe text-filme">{estado.erro}</p>}
