@@ -44,7 +44,7 @@ const CORES_DA_FITA = ["filme", "serie", "jogo", "livro"];
 function Anel({ moldura }: { moldura: Moldura }) {
   const circulo = { cx: 100, cy: 100, fill: "none" };
   return (
-    <svg viewBox="0 0 200 200" className={estilos.anel} data-moldura={moldura}>
+    <svg viewBox="0 0 200 200" className={estilos.anel}>
       {moldura === "simples" && <circle {...circulo} r="74" stroke="var(--color-creme)" strokeWidth="4" />}
       {moldura === "quatro-cores" &&
         CORES_DA_FITA.map((cor, i) => <circle key={cor} {...circulo} r={76 + i * 5} stroke={`var(--color-${cor})`} strokeWidth="5" />)}

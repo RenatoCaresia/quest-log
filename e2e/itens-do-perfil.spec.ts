@@ -65,7 +65,7 @@ test("itens do perfil: completar uma quest destranca a moldura, e o que visto ap
       await page.reload();
       await expect(cartao(page)).toContainText("Nível 8, Rato de Sebo");
       await expect(cartao(page).locator("[data-fundo]")).toHaveAttribute("data-fundo", "locadora");
-      await expect(cartao(page).locator("[data-moldura]").first()).toHaveAttribute("data-moldura", "pelicula");
+      await expect(cartao(page).locator("[data-moldura]")).toHaveAttribute("data-moldura", "pelicula");
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     });
 
