@@ -5,15 +5,18 @@ import { Botao } from "@/components/Botao";
 import { DesenhoDoAvatar } from "@/components/DesenhoDoAvatar";
 import { Icone } from "@/components/Icone";
 import { Retrato } from "@/components/Retrato";
-import { AVATARES, type Avatar } from "@/domain/conta/avatar";
+import { AVATARES, type AvatarLivre } from "@/domain/conta/avatar";
 import { biografiaDigitada } from "@/domain/conta/biografia";
 import { cartaoParaGuardar, type Rascunho } from "@/domain/conta/cartao";
 import { conferirArquivo, ENQUADRAMENTO_INICIAL, type Enquadramento, type LugarDaImagem } from "@/domain/conta/imagem";
+import { itensDaParte, type Parte as ParteComItens } from "@/domain/conta/itens";
 import { inicialDaConta, TAMANHO_MAXIMO_DO_NOME } from "@/domain/conta/nome";
 import { TAMANHO_MAXIMO_DO_USUARIO } from "@/domain/conta/usuario";
-import { FUNDOS, MOLDURAS, type Fundo, type Moldura } from "@/domain/conta/vestir";
+import { FUNDOS, MOLDURAS } from "@/domain/conta/vestir";
+import { calcularNivel, tituloDoNivel } from "@/domain/progressao/nivel";
 import { copiaDaImagem } from "@/lib/conta/copia-da-imagem";
 import { estiloDaImagem } from "@/components/estiloDaImagem";
+import type { ItensDoPerfil } from "@/lib/perfil/itens";
 import { Janela } from "../quests/Janela";
 import type { RespostaDoCartao, salvarCartao } from "./acoes";
 import { Cartao, type PropsDoCartao } from "./Cartao";
@@ -23,6 +26,7 @@ import { ImagemPropria, type ImagemDoRascunho } from "./ImagemPropria";
 import {
   CARTAO_SALVO,
   ERRO_AO_ENVIAR_A_IMAGEM,
+  ERRO_AO_LER_OS_ITENS,
   ERRO_DO_CARTAO,
   errosDoCartao,
   FORMATO_DO_USUARIO,
@@ -32,10 +36,10 @@ import {
   type ErrosDoCartao,
 } from "./mensagens";
 
-const PARTES = ["Sobre", "Avatar", "Fundo", "Moldura"] as const;
+const PARTES = ["Sobre", "Avatar", "Fundo", "Moldura", "Título"] as const;
 type Parte = (typeof PARTES)[number];
 
-const NOMES_DOS_AVATARES: Record<Avatar, string> = {
+const NOMES_DOS_AVATARES: Record<AvatarLivre, string> = {
   claquete: "Claquete",
   televisao: "Televisão",
   controle: "Controle",
@@ -43,8 +47,8 @@ const NOMES_DOS_AVATARES: Record<Avatar, string> = {
   coracao: "Coração",
   estrela: "Estrela",
 };
-const NOMES_DOS_FUNDOS: Record<Fundo, string> = { fita: "Fita virgem", telhados: "Telhados" };
-const NOMES_DAS_MOLDURAS: Record<Moldura, string> = { simples: "Simples", "quatro-cores": "Quatro cores" };
+const NOMES_DOS_FUNDOS: Record<(typeof FUNDOS)[number], string> = { fita: "Fita virgem", telhados: "Telhados" };
+const NOMES_DAS_MOLDURAS: Record<(typeof MOLDURAS)[number], string> = { simples: "Simples", "quatro-cores": "Quatro cores" };
 
 /** O cartão enquanto a pessoa mexe nele, com as imagens como a janela mostra. */
 type RascunhoNaTela = Omit<Rascunho, "imagemDoAvatar" | "imagemDoFundo"> & {
@@ -55,6 +59,8 @@ type RascunhoNaTela = Omit<Rascunho, "imagemDoAvatar" | "imagemDoFundo"> & {
 const CAMPO_DA_IMAGEM = { avatar: "imagemDoAvatar", fundo: "imagemDoFundo" } as const;
 
 type Props = PropsDoCartao & {
+  /** O que a pessoa já ganhou. null se o servidor não respondeu. */
+  itens: ItensDoPerfil | null;
   /** Quem tocou em "Escrever uma biografia curta" já começa no campo dela. */
   comecarPelaBiografia: boolean;
   salvar: typeof salvarCartao;
@@ -69,9 +75,10 @@ type Props = PropsDoCartao & {
 
 /**
  * A janela "Editar perfil" (QL-13): a prévia muda a cada escolha, e o cartão de verdade só muda ao salvar,
- * tudo de uma vez. Só aparecem os itens livres; os que se desbloqueiam entram na parte 4.
+ * tudo de uma vez. Em cada parte vêm primeiro os itens livres, depois os que a pessoa ganhou e, por fim, os
+ * trancados, com o que falta para cada um.
  */
-export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, comecarPelaBiografia, salvar, enviarCopia = enviarImagem, copiar = copiaDaImagem, aoTerminar, aoFechar }: Props) {
+export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, itens, comecarPelaBiografia, salvar, enviarCopia = enviarImagem, copiar = copiaDaImagem, aoTerminar, aoFechar }: Props) {
   const janela = useRef<HTMLDialogElement>(null);
   const abas = useRef<HTMLDivElement>(null);
   const campos = useRef<HTMLDivElement>(null);
@@ -92,6 +99,8 @@ export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, comecarPelaBio
   const [salvando, iniciar] = useTransition();
   const id = useId();
   const inicial = inicialDaConta({ nome: rascunho.nome.trim() || null, email: inicialDoEmail });
+
+  const aGanhar = <P extends ParteComItens>(qual: P) => (itens ? itensDaParte(qual, itens.ganhos, itens.quests) : []);
 
   // Depois de a janela abrir: ela põe o foco no título.
   useEffect(() => {
@@ -274,6 +283,13 @@ export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, comecarPelaBio
                     <span className={estilos.redondo}>{avatar ? <DesenhoDoAvatar avatar={avatar} tamanho={28} /> : inicial}</span>
                   </Opcao>
                 ))}
+                {aGanhar("avatar").map((item) => (
+                  <Opcao key={item.id} grupo={`${id}-avatar`} {...item} marcada={rascunho.avatar === item.id} aoEscolher={() => mudar({ avatar: item.id })}>
+                    <span className={estilos.redondo}>
+                      <DesenhoDoAvatar avatar={item.id} tamanho={28} />
+                    </span>
+                  </Opcao>
+                ))}
               </Opcoes>
             )}
             {parte === "Fundo" && (
@@ -303,6 +319,12 @@ export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, comecarPelaBio
                     <img src={`/cartao/${fundo}.webp`} alt="" decoding="async" className={estilos.largo} />
                   </Opcao>
                 ))}
+                {aGanhar("fundo").map((item) => (
+                  <Opcao key={item.id} grupo={`${id}-fundo`} {...item} marcada={rascunho.fundo === item.id} aoEscolher={() => mudar({ fundo: item.id })}>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- os fundos já são WebP pequenos, feitos para o cartão. */}
+                    <img src={`/cartao/${item.id}.webp`} alt="" loading="lazy" decoding="async" className={estilos.largo} />
+                  </Opcao>
+                ))}
               </Opcoes>
             )}
             {parte === "Moldura" && (
@@ -318,8 +340,28 @@ export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, comecarPelaBio
                     <Retrato avatar={rascunho.avatar} imagem={rascunho.imagemDoAvatar} inicial={inicial} moldura={moldura} className={estilos.retrato} />
                   </Opcao>
                 ))}
+                {aGanhar("moldura").map((item) => (
+                  <Opcao key={item.id} grupo={`${id}-moldura`} {...item} marcada={rascunho.moldura === item.id} aoEscolher={() => mudar({ moldura: item.id })}>
+                    <Retrato avatar={rascunho.avatar} imagem={rascunho.imagemDoAvatar} inicial={inicial} moldura={item.id} className={estilos.retrato} />
+                  </Opcao>
+                ))}
               </Opcoes>
             )}
+            {parte === "Título" && (
+              <Opcoes nome="Título" emLista>
+                <Opcao
+                  grupo={`${id}-titulo`}
+                  nome="O do meu nível"
+                  legenda={xp === null ? "Muda quando você sobe de nível" : `${tituloDoNivel(calcularNivel(xp))}, e muda quando você sobe`}
+                  marcada={rascunho.titulo === null}
+                  aoEscolher={() => mudar({ titulo: null })}
+                />
+                {aGanhar("titulo").map((item) => (
+                  <Opcao key={item.id} grupo={`${id}-titulo`} {...item} marcada={rascunho.titulo === item.id} aoEscolher={() => mudar({ titulo: item.id })} />
+                ))}
+              </Opcoes>
+            )}
+            {parte !== "Sobre" && !itens && <p className="campo-dica">{ERRO_AO_LER_OS_ITENS}</p>}
           </div>
           {erro && (
             <p role="alert" className="campo-erro m-0">
@@ -401,29 +443,53 @@ function Linha({ rotulo, dica, erro, children }: { rotulo: string; dica: string;
   );
 }
 
-function Opcoes({ nome, largas = false, children }: { nome: string; largas?: boolean; children: ReactNode }) {
+function Opcoes({ nome, largas = false, emLista = false, children }: { nome: string; largas?: boolean; emLista?: boolean; children: ReactNode }) {
   return (
-    <fieldset className={estilos.opcoes} data-largas={largas || undefined}>
+    <fieldset className={estilos.opcoes} data-largas={largas || undefined} data-em-lista={emLista || undefined}>
       <legend className="sr-only">{nome}</legend>
       {children}
     </fieldset>
   );
 }
 
-/** Um item para escolher: o desenho, o nome e a marca de escolhido. A cor nunca vai sozinha. */
-function Opcao({ grupo, nome, marcada, aoEscolher, children }: { grupo: string; nome: string; marcada: boolean; aoEscolher: () => void; children: ReactNode }) {
+type PropsDaOpcao = {
+  grupo: string;
+  nome: string;
+  /** Os livres são de todos: não têm legenda e já são da pessoa. */
+  ganho?: boolean;
+  legenda?: string;
+  marcada: boolean;
+  aoEscolher: () => void;
+  /** Um título não tem desenho. */
+  children?: ReactNode;
+};
+
+/**
+ * Um item para escolher: o desenho, o nome e a marca de escolhido. Um trancado aparece apagado, com o cadeado e o
+ * que falta, e não dá para escolher. A cor nunca vai sozinha.
+ */
+function Opcao({ grupo, nome, ganho = true, legenda, marcada, aoEscolher, children }: PropsDaOpcao) {
+  const marca = (marcada || !ganho) && (
+    <span aria-hidden="true" className={estilos.marca}>
+      <Icone nome={ganho ? "certo" : "cadeado"} tamanho={14} />
+    </span>
+  );
   return (
-    <label className={estilos.opcao}>
-      <input type="radio" name={grupo} className="sr-only" checked={marcada} onChange={aoEscolher} />
-      <span aria-hidden="true" className={estilos.desenho}>
-        {children}
-        {marcada && (
-          <span className={estilos.marca}>
-            <Icone nome="certo" tamanho={14} />
-          </span>
-        )}
+    <label className={estilos.opcao} data-trancada={!ganho || undefined}>
+      <input type="radio" name={grupo} className="sr-only" checked={marcada} disabled={!ganho} onChange={aoEscolher} />
+      {children && (
+        <span aria-hidden="true" className={estilos.desenho}>
+          <span className={estilos.arte}>{children}</span>
+          {marca}
+        </span>
+      )}
+      <span className={estilos.textos}>
+        <strong>{nome}</strong>
+        {!ganho && <span className="sr-only">, trancado</span>}
+        {legenda && <span className="sr-only">, </span>}
+        {legenda && <span className={estilos.legenda}>{legenda}</span>}
       </span>
-      <strong>{nome}</strong>
+      {!children && marca}
     </label>
   );
 }
