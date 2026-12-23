@@ -156,7 +156,7 @@ select is(has_function_privilege('anon', 'public.comparar_notas(uuid)', 'execute
 select is(has_function_privilege('authenticated', 'public.comparar_notas(uuid)', 'execute'), true, 'quem entrou chama');
 select is(has_function_privilege('authenticated', 'social.mostra_as_notas(uuid)', 'execute'), false, 'mas não pergunta à parte o que alguém esconde');
 select is(has_function_privilege('anon', 'social.comparar(uuid)', 'execute'), false, 'nem há outra entrada para quem não entrou');
-select is((select string_agg(proname || ' ' || provolatile::text, ', ' order by proname) from pg_proc where proname in ('comparar', 'comparar_notas')), 'comparar s, comparar_notas s', 'comparar só lê: não dá XP nem vira atividade');
+select is((select string_agg(proname || ' ' || provolatile::text, ', ' order by proname) from pg_proc where proname in ('comparar', 'comparar_notas') and pronamespace in ('social'::regnamespace, 'public'::regnamespace)), 'comparar s, comparar_notas s', 'comparar só lê: não dá XP nem vira atividade');
 set local role authenticated;
 select pg_temp.ser(null);
 select is(public.comparar_notas('f1f1f1f1-0000-4000-9000-0000000000b2'), null, 'uma sessão sem conta não recebe nada');
