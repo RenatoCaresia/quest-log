@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avisoDaFoto, ehQuemVe, precisaEscolher, QUEM_VE } from "./fotos";
+import { avisoDaFoto, ehQuemVe, NOMES_DE_QUEM_VE, precisaEscolher, QUEM_VE } from "./fotos";
 
 // docs/features/ql-13-perfil.feature, "As fotos que os outros veem" (23/12/2026).
 
@@ -7,6 +7,7 @@ describe("fotos", () => {
   it("QUEM_VE_AsOpcoes_DeMaisAbertaParaMaisFechada", () => {
     // Assert
     expect(QUEM_VE).toEqual(["todos", "amigos", "eu"]);
+    expect(QUEM_VE.map((quem) => NOMES_DE_QUEM_VE[quem])).toEqual(["Todo mundo", "Só amigos", "Só eu"]);
   });
 
   it.each([
