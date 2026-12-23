@@ -1024,7 +1024,7 @@ Funcionalidade: O perfil completo
 
   # ---------- Parte 4: os itens que se desbloqueiam ----------
   # A lista foi aprovada pelo Renato em 23/12/2026 e está em docs/regras-do-jogo.md, "Itens do Perfil".
-  # Estes cenários esperam a aprovação dele.
+  # Cenários aprovados no mesmo dia.
 
   # ---------- Parte 4 · Fatia 9: os itens ----------
 
