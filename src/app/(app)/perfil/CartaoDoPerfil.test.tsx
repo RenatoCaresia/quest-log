@@ -205,10 +205,6 @@ describe("CartaoDoPerfil", () => {
     Moldura: ["Simples", "Quatro cores"],
     Título: ["O do meu nível, Aprendiz, e muda quando você sobe"],
   };
-  // O que o leitor de tela ouve: sem o desenho, que é decorativo.
-  const nomesDosRadios = () =>
-    screen.getAllByRole("radio").map((opcao) => [...opcao.closest("label")!.querySelectorAll(":scope > :not([aria-hidden])")].map((parte) => parte.textContent).join(""));
-
   it.each([
     ["Avatar", ["Projetor, 10 quests"], ["Fita, trancado, Chegue ao nível 3", "Fantasma, trancado, Chegue ao nível 12", "Foguete, trancado, Chegue ao nível 20"]],
     ["Fundo", ["Locadora, Nível 8"], ["Farol, trancado, Chegue ao nível 15", "Fora do ar, trancado, Chegue ao nível 20", "Sala escura, trancado, Complete uma meta de 12 filmes ou mais", "Barras de cor, trancado, Complete uma meta de 4 séries ou mais", "Luz de leitura, trancado, Complete uma meta de 4 livros ou mais", "Fliperama, trancado, Complete uma meta de 3 jogos ou mais"]],
@@ -223,8 +219,11 @@ describe("CartaoDoPerfil", () => {
     await usuario.click(screen.getByRole("tab", { name: parte }));
 
     // Assert
-    expect(nomesDosRadios()).toEqual([...LIVRES[parte], ...ganhos, ...trancados]);
-    expect(screen.getAllByRole("radio").filter((opcao) => (opcao as HTMLInputElement).disabled)).toHaveLength(trancados.length);
+    const opcoes = screen.getAllByRole("radio");
+    const nomes = [...LIVRES[parte], ...ganhos, ...trancados];
+    expect(opcoes).toHaveLength(nomes.length);
+    nomes.forEach((nome, lugar) => expect(opcoes[lugar]).toHaveAccessibleName(nome));
+    expect(opcoes.filter((opcao) => (opcao as HTMLInputElement).disabled)).toHaveLength(trancados.length);
     expect(screen.getByRole("dialog")).not.toHaveTextContent(/conquista/i);
   });
 
@@ -235,7 +234,7 @@ describe("CartaoDoPerfil", () => {
     await usuario.click(screen.getByRole("tab", { name: "Avatar" }));
 
     // Act
-    await usuario.click(screen.getByText("Complete 10 quests · 4 de 10"));
+    await usuario.click(screen.getByText(/^Complete 10 quests/));
 
     // Assert
     expect(screen.getByRole("radio", { name: "Inicial" })).toBeChecked();
