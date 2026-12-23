@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fundoDaConta, molduraDaConta, tituloDaConta, tituloDoCartao } from "./vestir";
+import { fundoDaConta, molduraDaConta, tituloDaConta, tituloDoCartao, type Titulo } from "./vestir";
 
 // Regras em docs/features/ql-13-perfil.feature: o cartão de quem acabou de chegar, os itens livres e os que se ganham.
 
@@ -58,6 +58,7 @@ describe("tituloDoCartao", () => {
     ["sem escolha, o do nível 1", null, 1, "Aprendiz"],
     ["com escolha, o escolhido", "rato-de-sebo", 16, "Rato de Sebo"],
     ["e ele não muda com o nível", "rato-de-sebo", 1, "Rato de Sebo"],
+    ["um item de outra parte não é título, vale o do nível", "foguete" as Titulo, 16, "Veterano"],
   ] as const)("tituloDoCartao_%s", (_caso, titulo, nivel, esperado) => {
     // Act
     const texto = tituloDoCartao(titulo, nivel);
