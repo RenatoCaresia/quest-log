@@ -1,4 +1,5 @@
 // Quanto o meu gosto combina com o de um amigo (QL-14, docs/features/ql-14-compatibilidade.feature).
+import type { Midia } from "@/lib/busca/resultado";
 
 /** As notas dos dois para a mesma obra, de 1 a 10, em meias estrelas. */
 export type ParDeNotas = { minha: number; dele: number };
@@ -51,4 +52,13 @@ function correlacaoDe(pares: ParDeNotas[]): number | null {
   const daMinha = pares.length * soma((par) => par.minha ** 2) - minhas ** 2;
   const daDele = pares.length * soma((par) => par.dele ** 2) - dele ** 2;
   return daMinha && daDele ? juntas / Math.sqrt(daMinha * daDele) : null;
+}
+
+export function compararPorMidia(titulos: (ParDeNotas & { midia: Midia })[]): { geral: Comparacao; porMidia: Record<Midia, Comparacao> } {
+  const geral = compararNotas(titulos.slice(0, 0));
+  return { geral, porMidia: { livro: geral, filme: geral, serie: geral, jogo: geral } };
+}
+
+export function naOrdemDoGosto<Titulo extends ParDeNotas & { titulo: string }>(titulos: Titulo[]): Titulo[] {
+  return titulos;
 }

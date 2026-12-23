@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { combinar, compararNotas, MINIMO_EM_COMUM, notasParecidas, type ParDeNotas } from "./compatibilidade";
+import type { Midia } from "@/lib/busca/resultado";
+import { combinar, compararNotas, compararPorMidia, MINIMO_EM_COMUM, naOrdemDoGosto, notasParecidas, type ParDeNotas } from "./compatibilidade";
 
 // docs/features/ql-14-compatibilidade.feature. As notas vão de 1 a 10, em meias estrelas, como no banco.
 const pares = (minhas: number[], dele: number[]): ParDeNotas[] => minhas.map((minha, i) => ({ minha, dele: dele[i] }));
@@ -120,5 +121,60 @@ describe("compararNotas", () => {
     // Assert
     expect(MINIMO_EM_COMUM).toBe(10);
     expect(comparacao).toEqual({ emComum: quantos, parecidas: quantos, resultado: { tipo: "combinam", porcentagem: 100 } });
+  });
+});
+
+describe("compararPorMidia", () => {
+  const titulo = (midia: Midia, nome: string, minha: number, dele: number) => ({ midia, titulo: nome, minha, dele });
+  const seis = [10, 9, 8, 7, 6, 5].map((nota) => titulo("filme", "Filme " + nota, nota, nota));
+  const quatro = [4, 3, 2, 1].map((nota) => titulo("jogo", "Jogo " + nota, nota, nota));
+
+  it("compararPorMidia_SeisFilmesEQuatroJogos_AGeralJuntaAsDezNotas", () => {
+    // Act
+    const { geral, porMidia } = compararPorMidia([...seis, ...quatro]);
+    // Assert
+    expect(geral).toEqual({ emComum: 10, parecidas: 10, resultado: { tipo: "combinam", porcentagem: 100 } });
+    expect(porMidia.filme).toEqual({ emComum: 6, parecidas: 6, resultado: { tipo: "faltam", quantos: 4 } });
+    expect(porMidia.jogo).toEqual({ emComum: 4, parecidas: 4, resultado: { tipo: "faltam", quantos: 6 } });
+  });
+
+  it("compararPorMidia_AsQuatroMidias_NaOrdemDaTelaMesmoSemNada", () => {
+    // Act
+    const { geral, porMidia } = compararPorMidia([]);
+    // Assert
+    const nada = { emComum: 0, parecidas: 0, resultado: { tipo: "faltam", quantos: 10 } };
+    expect(Object.keys(porMidia)).toEqual(["filme", "serie", "jogo", "livro"]);
+    expect([geral, ...Object.values(porMidia)]).toEqual([nada, nada, nada, nada, nada]);
+  });
+
+  it("compararPorMidia_CombinamEmFilmesENaoEmJogos_CadaMidiaTemASua", () => {
+    // Arrange
+    const notas = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
+    const filmes = notas.map((nota) => titulo("filme", "Filme " + nota, nota, nota));
+    const jogos = notas.map((nota) => titulo("jogo", "Jogo " + nota, nota, 11 - nota));
+    // Act
+    const { geral, porMidia } = compararPorMidia([...filmes, ...jogos]);
+    // Assert
+    expect(porMidia.filme.resultado).toEqual({ tipo: "combinam", porcentagem: 100 });
+    expect(porMidia.jogo.resultado).toEqual({ tipo: "opostos" });
+    expect(geral.resultado).toEqual({ tipo: "combinam", porcentagem: 0 });
+  });
+});
+
+describe("naOrdemDoGosto", () => {
+  const par = (titulo: string, minha: number, dele: number) => ({ titulo, minha, dele });
+
+  it.each([
+    ["a maior soma primeiro", [par("Duna", 6, 6), par("Matrix", 10, 9)], ["Matrix", "Duna"]],
+    ["na mesma soma, a menor diferença", [par("Duna", 10, 6), par("Matrix", 8, 8), par("Ran", 7, 9)], ["Matrix", "Ran", "Duna"]],
+    ["nas mesmas notas, a ordem alfabética", [par("Zelda", 8, 8), par("Ágata", 8, 8), par("Bacurau", 8, 8)], ["Ágata", "Bacurau", "Zelda"]],
+  ])("naOrdemDoGosto_%s", (_caso, titulos, esperado) => {
+    // Arrange
+    const antes = [...titulos];
+    // Act
+    const ordem = naOrdemDoGosto(titulos);
+    // Assert
+    expect(ordem.map(({ titulo }) => titulo)).toEqual(esperado);
+    expect(titulos).toEqual(antes);
   });
 });
