@@ -1021,18 +1021,18 @@ Funcionalidade: O perfil completo
       Quando toco em "Privacidade"
       Então a janela "Privacidade" abre, com "Favoritos do Perfil" à vista
 
-  # ---------- As fotos que os amigos veem (pedido pelo Renato em 23/12/2026, cenários para aprovar) ----------
-  # Muda "Outra pessoa não abre a minha imagem", da fatia 3: com esta fatia, um amigo abre.
+  # ---------- As fotos que os outros veem (pedido pelo Renato em 23/12/2026, cenários para aprovar) ----------
+  # Muda "Outra pessoa não abre a minha imagem", da fatia 3: com esta fatia, abre quem a pessoa escolher.
 
   Regra: um amigo vê a minha foto e o meu fundo como eu os enquadrei
 
     Cenário: A foto no cartão do amigo
-      Dado que Bruno é meu amigo, mostra as fotos dele e usa uma foto no avatar e outra no fundo
+      Dado que Bruno é meu amigo, mostra as fotos aos amigos e usa uma foto no avatar e outra no fundo
       Quando abro o cartão dele
       Então vejo as duas, com o enquadramento que ele escolheu e a moldura dele
 
     Esquema do Cenário: A foto do avatar nos outros lugares
-      Dado que Bruno é meu amigo, mostra as fotos dele e usa uma foto no avatar
+      Dado que Bruno é meu amigo, mostra as fotos aos amigos e usa uma foto no avatar
       Quando vejo Bruno <lugar>
       Então vejo a foto dele, e não a inicial
 
@@ -1059,25 +1059,50 @@ Funcionalidade: O perfil completo
       Quando abro o cartão dele de novo
       Então vejo o cartão como ele está agora, e a foto antiga não abre mais
 
-  Regra: só um amigo vê, e só enquanto eu quiser
+  Regra: eu escolho quem vê as minhas fotos
 
-    Esquema do Cenário: Quem vê as minhas fotos
-      Dado que uso uma foto no avatar e outra no fundo, e mostro as minhas fotos
-      Quando <situacao>
+    Cenário: As três opções
+      Quando abro "Privacidade"
+      Então em "Quem vê minhas fotos?" posso escolher "Todo mundo", "Só amigos" ou "Só eu"
+      E a escolha vale para a foto do avatar e para a do fundo
+      E leio que "Todo mundo" é quem tem conta no Quest Log
+
+    Esquema do Cenário: Quem vê com cada opção
+      Dado que uso uma foto no avatar e outra no fundo
+      E que escolhi "<escolha>" em "Quem vê minhas fotos?"
+      Quando <quem> me vê no app
       Então <resultado>
 
       Exemplos:
-        | situacao                                                  | resultado                                               |
-        | um amigo abre o meu cartão                                | ele vê as duas                                          |
-        | alguém me acha na busca, nas sugestões ou por convite     | essa pessoa vê a minha inicial                          |
-        | um pedido de amizade ainda espera o aceite                | nenhum dos dois vê a foto do outro                      |
-        | estou numa quest em conjunto com quem não é meu amigo     | essa pessoa vê a minha inicial                          |
-        | desfazemos a amizade ou um bloqueia o outro               | a pessoa volta a ver a minha inicial                    |
-        | desmarco "Minhas fotos" em Privacidade                    | nenhum amigo vê, e o resto do meu cartão continua       |
-        | escolho "Só eu" em Privacidade                            | nenhum amigo vê                                         |
+        | escolha    | quem                                                   | resultado                                     |
+        | Todo mundo | um amigo                                               | ele vê as duas                                |
+        | Todo mundo | alguém na busca, nas sugestões, por convite ou pedido  | essa pessoa vê a foto do avatar               |
+        | Todo mundo | alguém da mesma quest em conjunto, que não é meu amigo | essa pessoa vê a foto do avatar               |
+        | Todo mundo | alguém que eu bloqueei ou que me bloqueou              | essa pessoa não vê nenhuma                    |
+        | Todo mundo | alguém que não entrou no app                           | essa pessoa não vê nenhuma                    |
+        | Só amigos  | um amigo                                               | ele vê as duas                                |
+        | Só amigos  | alguém na busca, nas sugestões, por convite ou pedido  | essa pessoa vê a minha inicial                |
+        | Só amigos  | alguém da mesma quest em conjunto, que não é meu amigo | essa pessoa vê a minha inicial                |
+        | Só amigos  | alguém com quem desfiz a amizade                       | essa pessoa volta a ver a minha inicial       |
+        | Só eu      | um amigo                                               | ele vê a minha inicial e a "Fita virgem"      |
+
+    Cenário: O fundo continua no cartão
+      Dado que escolhi "Todo mundo"
+      Quando alguém que não é meu amigo me encontra
+      Então vê só a foto do avatar, porque o cartão, com o fundo, continua sendo só dos amigos
+
+    Cenário: Mudar vale na hora
+      Dado que escolhi "Todo mundo"
+      Quando mudo para "Só eu"
+      Então quem abrir ou recarregar uma tela depois disso já não recebe as fotos
+
+    Cenário: Separado da atividade
+      Dado que escolhi "Só eu" em "Quem vê minha atividade?"
+      Quando olho "Quem vê minhas fotos?"
+      Então a escolha das fotos continua como estava
 
     Cenário: Eu continuo vendo
-      Dado que desmarquei "Minhas fotos"
+      Dado que escolhi "Só eu"
       Quando abro o meu Perfil
       Então o meu cartão continua com as fotos
 
@@ -1088,13 +1113,13 @@ Funcionalidade: O perfil completo
       Exemplos:
         | quem                              | tentativa        |
         | alguém que não entrou             | abrir            |
-        | alguém que não é meu amigo        | abrir            |
-        | um amigo de quem escondi as fotos | abrir            |
-        | um amigo                          | trocar ou apagar |
-        | um amigo                          | abrir a que guardei e não uso |
+        | alguém que não é meu amigo, com "Só amigos" | abrir  |
+        | um amigo, com "Só eu"             | abrir            |
+        | outra pessoa, com qualquer opção  | trocar ou apagar |
+        | outra pessoa, com qualquer opção  | abrir a que guardei e não uso |
 
     Cenário: O endereço da foto não conta quem sou
-      Quando um amigo recebe a minha foto
+      Quando outra pessoa recebe a minha foto
       Então o endereço dela não traz o meu e-mail nem o identificador da minha conta
 
     Cenário: Trocar de foto não vira atividade
@@ -1103,27 +1128,28 @@ Funcionalidade: O perfil completo
 
   Regra: ninguém passa a mostrar uma foto sem saber
 
-    Cenário: Ao importar
-      Dado que mostro as minhas fotos
-      Quando abro a parte "Avatar" ou "Fundo" de "Editar perfil"
-      Então leio "Seus amigos veem esta foto.", com o caminho para Privacidade, quando a foto está em uso
+    Esquema do Cenário: O aviso em "Editar perfil"
+      Dado que escolhi "<escolha>" e uso uma foto no avatar
+      Quando abro a parte "Avatar" de "Editar perfil"
+      Então leio "<aviso>", com o caminho para Privacidade
 
-    Cenário: Com as fotos escondidas
-      Dado que desmarquei "Minhas fotos"
-      Quando abro a parte "Avatar" de "Editar perfil", com a foto em uso
-      Então leio "Só você vê esta foto.", com o caminho para Privacidade
+      Exemplos:
+        | escolha    | aviso                                             |
+        | Todo mundo | Quem tem conta no Quest Log pode ver esta foto.   |
+        | Só amigos  | Seus amigos podem ver esta foto.                  |
+        | Só eu      | Só você vê esta foto.                             |
 
     Cenário: Quem nunca tinha importado uma foto
       Dado que eu não tinha nenhuma foto quando esta mudança chegou
       Quando abro "Privacidade"
-      Então "Minhas fotos" está marcado, como os outros grupos
+      Então "Quem vê minhas fotos?" está em "Só amigos"
 
     Cenário: Quem já tinha uma foto escolhe antes
       Dado que eu já tinha importado uma foto quando esta mudança chegou
       Quando abro o Perfil
-      Então leio "Agora seus amigos podem ver suas fotos.", com "Mostrar aos amigos" e "Manter só para mim"
-      E, até eu escolher, nenhum amigo vê
-      E, depois de escolher, o aviso não volta
+      Então leio "Quem pode ver suas fotos?", com "Todo mundo", "Só amigos" e "Só eu"
+      E, até eu escolher, só eu vejo
+      E, depois de escolher, a pergunta não volta
 
   Regra: uma foto imprópria pode ser denunciada
 
@@ -1133,6 +1159,11 @@ Funcionalidade: O perfil completo
       Então as fotos dele somem para mim em todo lugar, com a inicial e a "Fita virgem"
       E a denúncia fica registrada para análise
       E Bruno não recebe nenhum aviso, e a amizade continua
+
+    Cenário: Denunciar quem não é meu amigo
+      Dado que encontrei Caio na busca, e ele mostra a foto para todo mundo
+      Quando abro Caio e toco em "Denunciar foto"
+      Então acontece o mesmo
 
     Cenário: Sem foto, sem denúncia
       Dado que o cartão de Bruno usa um desenho e um fundo do app
@@ -1148,7 +1179,7 @@ Funcionalidade: O perfil completo
 
     Cenário: Baixar e excluir
       Quando baixo os meus dados
-      Então eles dizem se mostro as minhas fotos aos amigos
+      Então eles dizem quem pode ver as minhas fotos
       E, quando excluo a conta, as fotos deixam de abrir para todos, e as denúncias que fiz saem com ela
 
   # ---------- Parte 4: os itens que se desbloqueiam ----------
