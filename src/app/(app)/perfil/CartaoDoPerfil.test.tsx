@@ -2,20 +2,21 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { CartaoNaTela as Cartao } from "@/lib/conta/imagens";
+import type { ItensDoPerfil } from "@/lib/perfil/itens";
 import type { RespostaDoCartao } from "./acoes";
 import { CartaoDoPerfil } from "./CartaoDoPerfil";
 
 vi.mock("./acoes", () => ({ salvarCartao: vi.fn() }));
 
 // Critérios em docs/features/ql-13-perfil.feature: "editar mostra a prévia, e só salvar muda o cartão", "o nome de
-// usuário é opcional e só de uma pessoa", "a biografia é curta" e "por enquanto, só aparecem os itens livres".
+// usuário é opcional e só de uma pessoa", "a biografia é curta" e, na parte 4, os itens e o título.
 
-const DA_ANA: Cartao = { nome: "Ana Lima", usuario: "analima", biografia: null, avatar: null, fundo: "fita", moldura: "simples", imagemDoAvatar: null, imagemDoFundo: null };
+const DA_ANA: Cartao = { nome: "Ana Lima", usuario: "analima", biografia: null, avatar: null, fundo: "fita", moldura: "simples", titulo: null, imagemDoAvatar: null, imagemDoFundo: null };
 
-function abrir({ cartao = DA_ANA, resposta = { salvo: true } as RespostaDoCartao } = {}) {
+function abrir({ cartao = DA_ANA, resposta = { salvo: true } as RespostaDoCartao, itens = { ganhos: [], quests: 0 } as ItensDoPerfil | null } = {}) {
   const usuario = userEvent.setup();
   const salvar = vi.fn(async () => resposta);
-  render(<CartaoDoPerfil cartao={cartao} inicialDoEmail="A" desde="hoje" xp={0} salvar={salvar} />);
+  render(<CartaoDoPerfil cartao={cartao} inicialDoEmail="A" desde="hoje" xp={0} itens={itens} salvar={salvar} />);
   const janela = () => screen.getByRole("dialog", { name: "Editar perfil" });
   const cartaoDoPerfil = () => screen.getByRole("region", { name: "Cartão de identidade" });
   return { usuario, salvar, janela, cartaoDoPerfil };
@@ -56,7 +57,7 @@ describe("CartaoDoPerfil", () => {
     await usuario.click(screen.getByRole("button", { name: "Salvar" }));
 
     // Assert
-    expect(salvar).toHaveBeenCalledWith({ nome: "Ana Lima", usuario: "analima", biografia: "", avatar: "claquete", fundo: "fita", moldura: "quatro-cores", imagemDoAvatar: null, imagemDoFundo: null });
+    expect(salvar).toHaveBeenCalledWith({ nome: "Ana Lima", usuario: "analima", biografia: "", avatar: "claquete", fundo: "fita", moldura: "quatro-cores", titulo: null, imagemDoAvatar: null, imagemDoFundo: null });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Perfil atualizado.");
   });
@@ -87,7 +88,7 @@ describe("CartaoDoPerfil", () => {
       if (resposta === "sem rede") throw new Error("Failed to fetch");
       return resposta;
     });
-    render(<CartaoDoPerfil cartao={DA_ANA} inicialDoEmail="A" desde="hoje" xp={0} salvar={salvar} />);
+    render(<CartaoDoPerfil cartao={DA_ANA} inicialDoEmail="A" desde="hoje" xp={0} itens={{ ganhos: [], quests: 0 }} salvar={salvar} />);
     await usuario.click(screen.getByRole("button", { name: "Editar perfil" }));
     await usuario.type(screen.getByLabelText("Biografia"), "Leio antes.");
 
@@ -198,22 +199,93 @@ describe("CartaoDoPerfil", () => {
     expect(screen.getByLabelText("Biografia")).toHaveFocus();
   });
 
+  const LIVRES: Record<string, string[]> = {
+    Avatar: ["Inicial", "Claquete", "Televisão", "Controle", "Livro", "Coração", "Estrela"],
+    Fundo: ["Fita virgem", "Telhados"],
+    Moldura: ["Simples", "Quatro cores"],
+    Título: ["O do meu nível, Aprendiz, e muda quando você sobe"],
+  };
+  // O que o leitor de tela ouve: sem o desenho, que é decorativo.
+  const nomesDosRadios = () =>
+    screen.getAllByRole("radio").map((opcao) => [...opcao.closest("label")!.querySelectorAll(":scope > :not([aria-hidden])")].map((parte) => parte.textContent).join(""));
+
   it.each([
-    ["Avatar", ["Inicial", "Claquete", "Televisão", "Controle", "Livro", "Coração", "Estrela"]],
-    ["Fundo", ["Fita virgem", "Telhados"]],
-    ["Moldura", ["Simples", "Quatro cores"]],
-  ])("CartaoDoPerfil_AParte%s_SoOsItensLivres", async (parte, itens) => {
+    ["Avatar", ["Projetor, 10 quests"], ["Fita, trancado, Chegue ao nível 3", "Fantasma, trancado, Chegue ao nível 12", "Foguete, trancado, Chegue ao nível 20"]],
+    ["Fundo", ["Locadora, Nível 8"], ["Farol, trancado, Chegue ao nível 15", "Fora do ar, trancado, Chegue ao nível 20", "Sala escura, trancado, Complete uma meta de 12 filmes ou mais", "Barras de cor, trancado, Complete uma meta de 4 séries ou mais", "Luz de leitura, trancado, Complete uma meta de 4 livros ou mais", "Fliperama, trancado, Complete uma meta de 3 jogos ou mais"]],
+    ["Moldura", ["Película, Primeira quest"], ["Carretel, trancado, Chegue ao nível 5", "Neon, trancado, Chegue ao nível 10", "Ouro, trancado, Chegue ao nível 30"]],
+    ["Título", ["Rato de Sebo, Meta de livros"], ["Primeira Fila, trancado, Complete uma meta de 12 filmes ou mais", "Só Mais Um Episódio, trancado, Complete uma meta de 4 séries ou mais", "Última Ficha, trancado, Complete uma meta de 3 jogos ou mais"]],
+  ])("CartaoDoPerfil_AParte%s_OsLivresOsGanhosEPorFimOsTrancados", async (parte, ganhos, trancados) => {
     // Arrange
-    const { usuario } = abrir();
+    const { usuario } = abrir({ itens: { ganhos: ["avatar:projetor", "fundo:locadora", "moldura:pelicula", "titulo:rato-de-sebo"], quests: 10 } });
     await usuario.click(screen.getByRole("button", { name: "Editar perfil" }));
 
     // Act
     await usuario.click(screen.getByRole("tab", { name: parte }));
 
     // Assert
-    expect(screen.getAllByRole("radio")).toHaveLength(itens.length);
-    for (const item of itens) expect(screen.getByRole("radio", { name: item })).toBeEnabled();
-    expect(screen.getAllByRole("tab").map((aba) => aba.textContent)).toEqual(["Sobre", "Avatar", "Fundo", "Moldura"]);
+    expect(nomesDosRadios()).toEqual([...LIVRES[parte], ...ganhos, ...trancados]);
+    expect(screen.getAllByRole("radio").filter((opcao) => (opcao as HTMLInputElement).disabled)).toHaveLength(trancados.length);
+    expect(screen.getByRole("dialog")).not.toHaveTextContent(/conquista/i);
+  });
+
+  it("CartaoDoPerfil_TocarNumTrancado_NadaMuda", async () => {
+    // Arrange
+    const { usuario, janela } = abrir({ itens: { ganhos: [], quests: 4 } });
+    await usuario.click(screen.getByRole("button", { name: "Editar perfil" }));
+    await usuario.click(screen.getByRole("tab", { name: "Avatar" }));
+
+    // Act
+    await usuario.click(screen.getByText("Complete 10 quests · 4 de 10"));
+
+    // Assert
+    expect(screen.getByRole("radio", { name: "Inicial" })).toBeChecked();
+    expect(within(janela()).getByRole("region", { name: "Prévia do cartão" }).querySelector("[data-avatar]")).toHaveAttribute("data-avatar", "inicial");
+  });
+
+  it("CartaoDoPerfil_EscolherOQueGanhei_APreviaMostraEVaiParaOBanco", async () => {
+    // Arrange
+    const { usuario, janela, salvar } = abrir({ itens: { ganhos: ["fundo:locadora", "titulo:rato-de-sebo"], quests: 0 } });
+    await usuario.click(screen.getByRole("button", { name: "Editar perfil" }));
+
+    // Act
+    await usuario.click(screen.getByRole("tab", { name: "Fundo" }));
+    await usuario.click(screen.getByRole("radio", { name: /^Locadora/ }));
+    await usuario.click(screen.getByRole("tab", { name: "Título" }));
+    await usuario.click(screen.getByRole("radio", { name: /^Rato de Sebo/ }));
+
+    // Assert
+    const previa = within(janela()).getByRole("region", { name: "Prévia do cartão" });
+    expect(previa.querySelector("[data-fundo] img")).toHaveAttribute("src", "/cartao/locadora.webp");
+    expect(previa).toHaveTextContent("Nível 1, Rato de Sebo");
+    await usuario.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(salvar).toHaveBeenCalledWith(expect.objectContaining({ fundo: "locadora", titulo: "rato-de-sebo" }));
+  });
+
+  it("CartaoDoPerfil_VoltarAoTituloDoNivel_FicaSemEscolha", async () => {
+    // Arrange
+    const { usuario, salvar } = abrir({ cartao: { ...DA_ANA, titulo: "rato-de-sebo" }, itens: { ganhos: ["titulo:rato-de-sebo"], quests: 0 } });
+    await usuario.click(screen.getByRole("button", { name: "Editar perfil" }));
+    await usuario.click(screen.getByRole("tab", { name: "Título" }));
+
+    // Act
+    await usuario.click(screen.getByRole("radio", { name: /^O do meu nível/ }));
+    await usuario.click(screen.getByRole("button", { name: "Salvar" }));
+
+    // Assert
+    expect(salvar).toHaveBeenCalledWith(expect.objectContaining({ titulo: null }));
+  });
+
+  it("CartaoDoPerfil_SemRespostaDosItens_OsLivresContinuamEAPessoaFicaSabendo", async () => {
+    // Arrange
+    const { usuario } = abrir({ itens: null });
+    await usuario.click(screen.getByRole("button", { name: "Editar perfil" }));
+
+    // Act
+    await usuario.click(screen.getByRole("tab", { name: "Fundo" }));
+
+    // Assert
+    expect(screen.getAllByRole("radio")).toHaveLength(2);
+    expect(screen.getByText("Não deu para abrir os itens que se ganham agora. Recarregue a página.")).toBeInTheDocument();
   });
 
   it("CartaoDoPerfil_AsSetas_PassamDeUmaParteParaOutra", async () => {
@@ -229,7 +301,7 @@ describe("CartaoDoPerfil", () => {
 
     // Assert
     expect(depoisDaDireita).toBe(screen.getByRole("tab", { name: "Avatar" }));
-    expect(screen.getByRole("tab", { name: "Moldura" })).toHaveFocus();
-    expect(screen.getByRole("tab", { name: "Moldura" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "Título" })).toHaveFocus();
+    expect(screen.getByRole("tab", { name: "Título" })).toHaveAttribute("aria-selected", "true");
   });
 });

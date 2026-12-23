@@ -12,7 +12,7 @@ vi.mock("./acoes", () => ({ salvarCartao: vi.fn(), prepararEnvioDaImagem: vi.fn(
 
 const CINCO_MB = 5 * 1024 * 1024;
 const CAMINHO = "0b6a1f0e-1c2d-4e5f-8a9b-0c1d2e3f4a5b/avatar-3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f.jpg";
-const DA_ANA: CartaoNaTela = { nome: "Ana Lima", usuario: null, biografia: null, avatar: null, fundo: "fita", moldura: "simples", imagemDoAvatar: null, imagemDoFundo: null };
+const DA_ANA: CartaoNaTela = { nome: "Ana Lima", usuario: null, biografia: null, avatar: null, fundo: "fita", moldura: "simples", titulo: null, imagemDoAvatar: null, imagemDoFundo: null };
 
 /** Um arquivo do tamanho dito, sem ocupar a memória de verdade. */
 function arquivo(nome: string, tipo: string, tamanho = 1000) {
@@ -38,6 +38,7 @@ function abrir({
       inicialDoEmail="A"
       desde="hoje"
       xp={0}
+      itens={{ ganhos: [], quests: 0 }}
       comecarPelaBiografia={false}
       salvar={salvar}
       enviarCopia={enviarCopia}

@@ -4,7 +4,7 @@ import type { Pessoa } from "./tipos";
 
 vi.mock("./acoes", () => ({ buscarPessoas: vi.fn() }));
 
-const pessoa: Pessoa = { nome: "João Martins", usuario: "joaom", avatar: "livro", biografia: null, chave: "abc", fundo: "fita", moldura: "simples" };
+const pessoa: Pessoa = { nome: "João Martins", usuario: "joaom", avatar: "livro", biografia: null, chave: "abc", fundo: "fita", moldura: "simples", titulo: null };
 
 describe("Busca de amigos", () => {
   it.each([
