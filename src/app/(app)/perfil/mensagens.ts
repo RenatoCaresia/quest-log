@@ -34,6 +34,10 @@ export const ERRO_AO_LER_AS_FIXADAS = "Não deu para abrir as fixadas agora. Rec
 /** O progresso registrado no Perfil (QL-13, fatia 4), quando a gravação nem chega ao servidor. */
 export const ERRO_DO_PROGRESSO = "Não deu para salvar agora. Tente de novo.";
 
+/** Quem vê as fotos (QL-13, 23/12/2026). */
+export const FOTOS_SALVAS = "Escolha salva.";
+export const ERRO_DE_QUEM_VE = "Não deu para salvar a escolha agora. Tente de novo.";
+
 /** Os avisos da imagem própria (QL-13, fatia 3). */
 export const IMAGEM_DE_OUTRO_TIPO = "Escolha uma imagem JPG, PNG ou WebP.";
 export const IMAGEM_GRANDE = "A imagem passa de 5 MB. Escolha uma menor.";

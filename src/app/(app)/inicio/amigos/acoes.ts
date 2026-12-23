@@ -44,8 +44,8 @@ export async function buscarObras(termo: string) {
 
 export async function agir(acao: Acao) {
   const deuCerto = (await consultar<boolean>({ ...acao })) === true;
-  // O Perfil diz se os amigos veem os favoritos: muda com a privacidade, a primeira amizade e a última.
-  if (deuCerto && ["privacidade", "aceitar", "remover", "bloquear"].includes(acao.tipo)) revalidatePath("/perfil");
+  // O Perfil diz quem vê os favoritos e as fotos: muda com a privacidade, a primeira amizade e a última.
+  if (deuCerto && ["privacidade", "quem_ve_fotos", "aceitar", "remover", "bloquear"].includes(acao.tipo)) revalidatePath("/perfil");
   return deuCerto;
 }
 

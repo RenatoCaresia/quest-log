@@ -420,3 +420,23 @@
   flex: 1;
   accent-color: var(--color-creme);
 }
+
+/* Quem vê a foto em uso, com o caminho para mudar. */
+.quemVe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  color: var(--color-texto-2);
+  font-size: var(--text-detalhe);
+  gap: 0 var(--espaco-2);
+}
+
+.quemVe a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--color-creme);
+  font-weight: 700;
+  text-underline-offset: 4px;
+}

@@ -1,15 +1,20 @@
 import type { Cartao } from "@/domain/conta/cartao";
 import type { StatusDoItem } from "@/domain/backlog/status";
 import type { Raridade } from "@/domain/conquistas/descobertas";
+import type { QuemVe } from "@/domain/conta/fotos";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
+import type { FotoDeOutro } from "@/lib/conta/foto-de-outro";
 
 export type Obra = ResultadoDaBusca & { status: StatusDoItem | null };
 /**
- * O cartão que outra pessoa vê. A imagem própria é só de quem a enviou (QL-13): aqui o avatar e o fundo podem
- * dizer "imagem", mas ela não vem junto, e a tela mostra a inicial e a fita virgem.
+ * O cartão que outra pessoa vê. As fotos só vêm para quem pode vê-las (QL-13); para os outros, o banco manda o
+ * cartão com a inicial e a fita virgem.
  */
 export type Pessoa = Omit<Cartao, "imagemDoAvatar" | "imagemDoFundo"> & {
   chave: string;
+  imagemDoAvatar?: FotoDeOutro | null;
+  /** Só vem no cartão de um amigo. */
+  imagemDoFundo?: FotoDeOutro | null;
   xp?: number;
   /** Os seis do Perfil, na ordem da pessoa. Só vêm no cartão de um amigo que os mostra. */
   favoritos?: Obra[] | null;
@@ -44,6 +49,8 @@ export type Comunidade = {
   bloqueados: Pessoa[];
   enviadas: Indicacao[];
   preferencias: Preferencias;
+  /** Quem vê as minhas fotos. null para quem já tinha uma foto e ainda não escolheu. */
+  fotos: QuemVe | null;
   meuUsuario: string | null;
   atividades: Atividade[];
   ocultas: number;
@@ -52,20 +59,26 @@ export type Comunidade = {
 export type Acao = {
   tipo: "pedir" | "aceitar" | "recusar" | "cancelar" | "bloquear" | "desbloquear" | "remover"
     | "curtir" | "descurtir" | "comentar" | "excluir" | "ocultar" | "mostrar" | "denunciar"
-    | "dispensar" | "restaurar" | "indicar" | "privacidade" | "reexibir";
+    | "dispensar" | "restaurar" | "indicar" | "privacidade" | "reexibir" | "quem_ve_fotos" | "denunciar_foto";
   alvo?: string;
   texto?: string;
   spoiler?: boolean;
   obra?: string;
   preferencias?: Preferencias;
+  quem?: QuemVe;
 };
 export type JanelaSocial =
   | { tipo: "pessoas" | "privacidade" | "enviadas" }
-  | { tipo: "perfil" | "bloquear" | "remover" | "escolher"; pessoa: Pessoa }
+  | { tipo: "perfil" | "bloquear" | "remover" | "escolher" | "denunciar-foto"; pessoa: Pessoa }
   | { tipo: "opcoes" | "denunciar"; post: Atividade }
   | { tipo: "obra"; obra: Obra }
   | { tipo: "indicar"; obra: Obra; pessoa?: Pessoa };
 
 export function nome(p: Pessoa) {
   return p.nome || (p.usuario ? "@" + p.usuario : "Pessoa do Quest Log");
+}
+
+/** Se quem está vendo recebeu alguma foto da pessoa: só aí há o que denunciar. */
+export function mostraFoto(p: Pessoa) {
+  return !!(p.imagemDoAvatar || p.imagemDoFundo);
 }

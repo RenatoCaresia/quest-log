@@ -2,13 +2,14 @@ import type { CSSProperties } from "react";
 import { Icone } from "@/components/Icone";
 import { IconeDaMidia } from "@/components/IconeDaMidia";
 import { Retrato } from "@/components/Retrato";
+import { fotoNaTela } from "@/lib/conta/foto-de-outro";
 import { CapaVhs } from "../../busca/CapaVhs";
 import { midias, nome, type Grupo, type Pessoa } from "./tipos";
 import c from "./Conjunto.module.css";
 
 export function Avatar({ pessoa, lado = 40 }: { pessoa: Pessoa; lado?: number }) {
   return <span className={c.avatar} style={{ "--retrato": lado + "px" } as CSSProperties}>
-    <Retrato avatar={pessoa.avatar} inicial={nome(pessoa).replace(/^@/, "").slice(0, 1).toUpperCase()} moldura="simples" />
+    <Retrato avatar={pessoa.avatar} imagem={fotoNaTela(pessoa.chave, "avatar", pessoa.imagemDoAvatar)} inicial={nome(pessoa).replace(/^@/, "").slice(0, 1).toUpperCase()} moldura="simples" />
   </span>;
 }
 
