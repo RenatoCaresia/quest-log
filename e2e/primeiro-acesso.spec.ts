@@ -88,7 +88,7 @@ test("primeiro acesso: adicionar 2, sair, voltar e completar os 3 até o Início
     await expect(vagas).toHaveText([/Duna.*Filme/, /Duna: A Profecia.*Série/]);
   });
 
-  await test.step("o terceiro libera o link Ir para o Início", async () => {
+  await test.step("o terceiro mantém a escolha de continuar", async () => {
     await adicionar(page, "Duna (livro)");
     await expect(page.getByText("3 na estante")).toBeVisible();
     await expect(page.getByRole("button", { name: "Agora não" })).toHaveCount(0);
@@ -96,10 +96,21 @@ test("primeiro acesso: adicionar 2, sair, voltar e completar os 3 até o Início
     await expect(page).toHaveURL(/\/primeiro-acesso$/);
   });
 
-  await test.step("Ir para o Início abre o Início, que não desvia mais", async () => {
-    await page.getByRole("link", { name: "Ir para o Início" }).click();
+  await test.step("o Balconista indica só o livro e Começar o leva para o Início", async () => {
+    await page.getByRole("button", { name: "Continuar" }).click();
+    await expect(page.getByRole("heading", { name: "O que combina com hoje?" })).toBeVisible();
+    await page.getByRole("button", { name: "Livros" }).click();
+    await page.getByRole("button", { name: "Até 30 min" }).click();
+    await expect(page.getByRole("status")).toContainText("1 obra combina");
+    expect(await violacoes(page)).toEqual([]);
+    await page.getByRole("button", { name: "Escolher pra mim" }).click();
+    await expect(page.getByRole("heading", { name: "Duna", exact: true })).toBeVisible();
+    await expect(page.getByText("Ler até 30 min")).toBeVisible();
+    expect(await violacoes(page)).toEqual([]);
+    await page.getByRole("button", { name: "Começar", exact: true }).click();
     await expect(page).toHaveURL(/\/inicio$/);
     await expect(page.getByRole("heading", { name: "Início", level: 1 })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Em andamento" })).toContainText("Duna");
     // As duas barras (a estante e a de fitas) estão na página, e o CSS esconde a da outra tela.
     // toHaveCount espera o CSS chegar: antes dele, as duas aparecem.
     await expect(page.getByRole("navigation", { name: "Principal" })).toHaveCount(1);

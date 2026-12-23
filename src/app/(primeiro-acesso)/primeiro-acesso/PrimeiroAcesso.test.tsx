@@ -6,18 +6,17 @@ import type { AcoesDoBacklog } from "@/lib/backlog/na-busca";
 import type { PedirBusca } from "@/lib/busca/espera";
 import type { PedirEmAlta } from "@/lib/busca/useEmAlta";
 import { BUSCA_DUNA } from "../../(app)/busca/resultados-de-teste";
-import type { EstadoDoPular } from "./acoes";
+import { prepararBalconista, comecarIndicacao, type EstadoDoPular } from "./acoes";
 import { PrimeiroAcesso, type ItemDaVaga } from "./PrimeiroAcesso";
 
 // As Server Actions de verdade não rodam aqui: cada teste passa um backlog de mentira.
 vi.mock("@/lib/backlog/acoes", () => ({ adicionarAoBacklog: vi.fn(), mudarStatusPelaBusca: vi.fn(), tirarDoBacklog: vi.fn() }));
-vi.mock("./acoes", () => ({ pularPrimeiroAcesso: vi.fn() }));
+vi.mock("./acoes", () => ({ prepararBalconista: vi.fn(), comecarIndicacao: vi.fn() }));
 vi.mock("next/link", () => ({
-  default: ({ href, children, ...resto }: ComponentProps<"a"> & { href: string }) => (
-    <a href={href} {...resto}>
-      {children}
-    </a>
-  ),
+  default: ({ children, ...props }: ComponentProps<"a"> & { prefetch?: boolean }) => {
+    delete props.prefetch;
+    return <a {...props}>{children}</a>;
+  },
 }));
 
 const INTERESTELAR: ItemDaVaga = { id: "tmdb-filme-157336", titulo: "Interestelar", midia: "filme" };
@@ -85,7 +84,7 @@ describe("PrimeiroAcesso", () => {
     expect(screen.getByText("2 na estante")).toBeInTheDocument();
   });
 
-  it("primeiroAcesso_AdicionaOTerceiro_ApareceIrParaOInicio", async () => {
+  it("primeiroAcesso_AdicionaOTerceiro_PodeContinuarAteOBalconista", async () => {
     // Arrange
     desenhar({ itens: [INTERESTELAR, HOLLOW_KNIGHT] });
 
@@ -95,8 +94,52 @@ describe("PrimeiroAcesso", () => {
     // Assert: a pessoa não é levada sozinha; o botão aparece no lugar do "Agora não"
     expect(await screen.findByText("3 na estante")).toBeInTheDocument();
     expect(vagas()).toEqual(["InterestelarFilme", "Hollow KnightJogo", "DunaFilme"]);
-    expect(screen.getByRole("link", { name: "Ir para o Início" })).toHaveAttribute("href", "/inicio");
+    expect(screen.getByRole("button", { name: "Continuar" })).toBeEnabled();
     expect(screen.queryByRole("button", { name: "Agora não" })).not.toBeInTheDocument();
+  });
+
+  it("primeiroAcesso_FiltraEscolheETentaNovamente_SoSaiDepoisDeGravar", async () => {
+    // Arrange
+    const filme = { ...INTERESTELAR, ano: 2014, capa: null, autoria: null, minutos: 169, generos: "Ficção científica" };
+    vi.mocked(prepararBalconista).mockResolvedValueOnce({ obras: [filme] });
+    vi.mocked(comecarIndicacao).mockResolvedValueOnce({ erro: "Tente de novo." }).mockResolvedValueOnce({});
+    const { pular } = desenhar({ itens: [{ ...INTERESTELAR, status: "quero" }] });
+    const clicar = async (name: string) => userEvent.click(await screen.findByRole("button", { name }));
+    // Act
+    await clicar("Continuar");
+    await clicar("Até 1 h");
+    expect(screen.getByRole("status")).toHaveTextContent("Nenhuma obra");
+    await clicar("Limpar filtros");
+    await clicar("Reflexão");
+    await clicar("Escolher pra mim");
+    expect(screen.queryByRole("button", { name: "Outra fita" })).not.toBeInTheDocument();
+    await clicar("Começar");
+    // Assert
+    expect(await screen.findByRole("alert")).toHaveTextContent("Tente de novo.");
+    expect(pular).not.toHaveBeenCalled();
+    await clicar("Começar");
+    expect(comecarIndicacao).toHaveBeenCalledWith(filme.id);
+    expect(pular).toHaveBeenCalledTimes(1);
+  });
+
+  it("primeiroAcesso_OutraFitaEPular_NaoIniciaNenhumaObra", async () => {
+    // Arrange
+    const obras = [INTERESTELAR, HOLLOW_KNIGHT].map(item => ({ ...item, capa: null, autoria: null, ano: null }));
+    vi.mocked(prepararBalconista).mockResolvedValueOnce({ obras });
+    vi.mocked(comecarIndicacao).mockClear();
+    const { pular } = desenhar({ itens: obras.map(o => ({ ...o, status: "quero" })) });
+    const clicar = async (name: string) => userEvent.click(await screen.findByRole("button", { name }));
+    // Act
+    await clicar("Continuar");
+    await clicar("Escolher pra mim");
+    const primeira = screen.getByRole("heading").textContent;
+    await clicar("Outra fita");
+    expect(screen.getByRole("heading").textContent).not.toBe(primeira);
+    await clicar("Ajustar preferências");
+    await clicar("Pular");
+    // Assert
+    expect(comecarIndicacao).not.toHaveBeenCalled();
+    expect(pular).toHaveBeenCalledTimes(1);
   });
 
   // docs/features/ql-03-adicionar.feature, "No primeiro acesso, um concluído libera o Início".
