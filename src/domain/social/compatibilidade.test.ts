@@ -147,6 +147,14 @@ describe("compararPorMidia", () => {
     expect([geral, ...Object.values(porMidia)]).toEqual([nada, nada, nada, nada, nada]);
   });
 
+  it.each(["filme", "serie", "jogo", "livro"] as const)("compararPorMidia_UmTituloSoDe_%s_ContaNaMidiaDele", (midia) => {
+    // Act
+    const { porMidia } = compararPorMidia([titulo(midia, "Duna", 8, 8)]);
+    // Assert
+    const comTitulo = Object.entries(porMidia).filter(([, comparacao]) => comparacao.emComum === 1);
+    expect(comTitulo.map(([nome]) => nome)).toEqual([midia]);
+  });
+
   it("compararPorMidia_CombinamEmFilmesENaoEmJogos_CadaMidiaTemASua", () => {
     // Arrange
     const notas = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
