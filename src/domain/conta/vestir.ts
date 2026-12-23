@@ -1,27 +1,31 @@
-// O que veste o cartão de identidade (QL-13). Só os itens livres: os que se desbloqueiam entram depois de a
-// lista ser decidida (docs/regras-do-jogo.md, "Decisões pendentes"). Um item novo entra aqui e no banco, em
-// contas_fundo_existe ou contas_moldura_existe.
+// O que veste o cartão de identidade (QL-13): os itens livres, que são de todos, e os que se ganham, em itens.ts. O
+// banco só deixa usar um que a pessoa ganhou. Um item novo entra também na regra da coluna, em public.contas.
+import { tituloDoNivel } from "../progressao/nivel";
+import { ehItemAGanhar, ITENS_A_GANHAR, type ItemAGanhar } from "./itens";
 
 export const FUNDOS = ["fita", "telhados"] as const;
 export const MOLDURAS = ["simples", "quatro-cores"] as const;
 
-export type Fundo = (typeof FUNDOS)[number];
-export type Moldura = (typeof MOLDURAS)[number];
+export type Fundo = (typeof FUNDOS)[number] | ItemAGanhar<"fundo">;
+export type Moldura = (typeof MOLDURAS)[number] | ItemAGanhar<"moldura">;
+export type Titulo = ItemAGanhar<"titulo">;
 
 /** O fundo do cartão: o que a pessoa escolheu ou, sem escolha, a fita virgem. */
 export function fundoDaConta(valor: unknown): Fundo {
-  return FUNDOS.find((fundo) => fundo === valor) ?? "fita";
+  return ehItemAGanhar("fundo", valor) ? valor : (FUNDOS.find((fundo) => fundo === valor) ?? "fita");
 }
 
 /** A moldura do avatar: a que a pessoa escolheu ou, sem escolha, a simples. */
 export function molduraDaConta(valor: unknown): Moldura {
-  return MOLDURAS.find((moldura) => moldura === valor) ?? "simples";
+  return ehItemAGanhar("moldura", valor) ? valor : (MOLDURAS.find((moldura) => moldura === valor) ?? "simples");
 }
 
-export function tituloDaConta(_valor: unknown): string | null {
-  return null;
+/** O título que a pessoa escolheu, ou null para o do nível. */
+export function tituloDaConta(valor: unknown): Titulo | null {
+  return ehItemAGanhar("titulo", valor) ? valor : null;
 }
 
-export function tituloDoCartao(_titulo: string | null, _nivel: number): string {
-  return "";
+/** O que o cartão diz ao lado do nível. O nível em si não muda com o título. */
+export function tituloDoCartao(titulo: Titulo | null, nivel: number): string {
+  return ITENS_A_GANHAR.find((item) => item.parte === "titulo" && item.id === titulo)?.nome ?? tituloDoNivel(nivel);
 }

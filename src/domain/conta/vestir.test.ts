@@ -55,7 +55,7 @@ describe("tituloDaConta", () => {
 describe("tituloDoCartao", () => {
   it.each([
     ["sem escolha, o do nível 16", null, 16, "Veterano"],
-    ["sem escolha, o do nível 1", null, 1, "Novato"],
+    ["sem escolha, o do nível 1", null, 1, "Aprendiz"],
     ["com escolha, o escolhido", "rato-de-sebo", 16, "Rato de Sebo"],
     ["e ele não muda com o nível", "rato-de-sebo", 1, "Rato de Sebo"],
   ] as const)("tituloDoCartao_%s", (_caso, titulo, nivel, esperado) => {

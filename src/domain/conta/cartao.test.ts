@@ -4,7 +4,7 @@ import { cartaoParaGuardar, type Rascunho } from "./cartao";
 // Regras em docs/features/ql-13-perfil.feature, "editar mostra a prévia, e só salvar muda o cartão".
 
 describe("cartaoParaGuardar", () => {
-  const rascunho: Rascunho = { nome: "Ana Lima", usuario: "analima", biografia: "Leio antes.", avatar: "estrela", fundo: "telhados", moldura: "quatro-cores", imagemDoAvatar: null, imagemDoFundo: null };
+  const rascunho: Rascunho = { nome: "Ana Lima", usuario: "analima", biografia: "Leio antes.", avatar: "estrela", fundo: "telhados", moldura: "quatro-cores", titulo: null, imagemDoAvatar: null, imagemDoFundo: null };
 
   it("cartaoParaGuardar_TudoCerto_DevolveOCartaoInteiroPronto", () => {
     // Act

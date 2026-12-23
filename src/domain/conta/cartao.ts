@@ -3,7 +3,7 @@ import { biografiaParaGuardar } from "./biografia";
 import { ENQUADRAMENTO_INICIAL, moverImagem, mudarZoom, type ImagemPropria } from "./imagem";
 import { nomeParaGuardar } from "./nome";
 import { usuarioParaGuardar } from "./usuario";
-import type { Fundo, Moldura } from "./vestir";
+import type { Fundo, Moldura, Titulo } from "./vestir";
 
 /**
  * O cartão de identidade como ele fica guardado (QL-13). Sem o e-mail nem o id da conta: um dia, outra
@@ -17,6 +17,8 @@ export type Cartao = {
   avatar: Avatar | "imagem" | null;
   fundo: Fundo | "imagem";
   moldura: Moldura;
+  /** O título escolhido, no lugar do título do nível (fatia 9). */
+  titulo: Titulo | null;
   /** As imagens próprias guardadas, que continuam entre as opções mesmo quando o cartão usa um desenho (fatia 3). */
   imagemDoAvatar: ImagemPropria | null;
   imagemDoFundo: ImagemPropria | null;
@@ -35,13 +37,13 @@ export function cartaoParaGuardar(rascunho: Rascunho): { cartao: Cartao; problem
   const biografia = biografiaParaGuardar(rascunho.biografia);
   if (typeof nome === "object" && typeof usuario === "object" && typeof biografia === "object") {
     // Campo por campo: o que chega de fora não leva outra coluna junto.
-    const { moldura } = rascunho;
+    const { moldura, titulo } = rascunho;
     const imagemDoAvatar = imagemParaGuardar(rascunho.imagemDoAvatar);
     const imagemDoFundo = imagemParaGuardar(rascunho.imagemDoFundo);
     // "Imagem" sem a imagem guardada volta ao comum: a inicial no avatar, a fita virgem no fundo.
     const avatar = rascunho.avatar === "imagem" && !imagemDoAvatar ? null : rascunho.avatar;
     const fundo = rascunho.fundo === "imagem" && !imagemDoFundo ? "fita" : rascunho.fundo;
-    return { cartao: { ...nome, ...usuario, ...biografia, avatar, fundo, moldura, imagemDoAvatar, imagemDoFundo } };
+    return { cartao: { ...nome, ...usuario, ...biografia, avatar, fundo, moldura, titulo, imagemDoAvatar, imagemDoFundo } };
   }
   return {
     problemas: {

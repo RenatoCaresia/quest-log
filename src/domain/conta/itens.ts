@@ -7,7 +7,7 @@ import type { Midia } from "@/lib/busca/resultado";
  */
 export type Condicao = { como: "nivel"; nivel: number } | { como: "meta"; midia: Midia; minimo: number } | { como: "quests"; quantas: number };
 export type Parte = "avatar" | "fundo" | "moldura" | "titulo";
-export type ItemNaTela = { id: string; nome: string; ganho: boolean; /** De onde veio ou, trancado, o que falta. */ legenda: string };
+export type ItemNaTela<P extends Parte = Parte> = { id: ItemAGanhar<P>; nome: string; ganho: boolean; /** De onde veio ou, trancado, o que falta. */ legenda: string };
 
 const nivel = (n: number): Condicao => ({ como: "nivel", nivel: n });
 const meta = (midia: Midia, minimo: number): Condicao => ({ como: "meta", midia, minimo });
@@ -38,8 +38,15 @@ export const ITENS_A_GANHAR = [
 /** O id de um item que se ganha, de uma parte do cartão. */
 export type ItemAGanhar<P extends Parte> = Extract<(typeof ITENS_A_GANHAR)[number], { parte: P }>["id"];
 
-export function lerItem(_chave: string): { parte: Parte; nome: string } | null {
-  return null;
+/** Se o que veio de fora é um item que se ganha, daquela parte do cartão. */
+export function ehItemAGanhar<P extends Parte>(parte: P, valor: unknown): valor is ItemAGanhar<P> {
+  return ITENS_A_GANHAR.some((item) => item.parte === parte && item.id === valor);
+}
+
+/** Um item como o banco guarda, "fundo:locadora", com o nome dele. null se ele não existe. */
+export function lerItem(chave: string): { parte: Parte; nome: string } | null {
+  const item = ITENS_A_GANHAR.find(({ parte, id }) => `${parte}:${id}` === chave);
+  return item ? { parte: item.parte, nome: item.nome } : null;
 }
 
 const DA_MIDIA: Record<Midia, string> = { filme: "filmes", serie: "séries", livro: "livros", jogo: "jogos" };
@@ -67,10 +74,10 @@ function deOndeVeio(condicao: Condicao): string {
 }
 
 /** Os itens de uma parte do cartão, primeiro os ganhos ("fundo:farol") e depois os trancados. */
-export function itensDaParte(parte: Parte, ganhos: readonly string[], completadas: number): ItemNaTela[] {
+export function itensDaParte<P extends Parte>(parte: P, ganhos: readonly string[], completadas: number): ItemNaTela<P>[] {
   const itens = ITENS_A_GANHAR.filter((item) => item.parte === parte).map(({ id, nome, condicao }) => {
     const ganho = ganhos.includes(`${parte}:${id}`);
-    return { id, nome, ganho, legenda: ganho ? deOndeVeio(condicao) : oQueFalta(condicao, completadas) };
+    return { id: id as ItemAGanhar<P>, nome, ganho, legenda: ganho ? deOndeVeio(condicao) : oQueFalta(condicao, completadas) };
   });
   return [...itens.filter((item) => item.ganho), ...itens.filter((item) => !item.ganho)];
 }
