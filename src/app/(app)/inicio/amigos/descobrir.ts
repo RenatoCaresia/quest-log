@@ -6,7 +6,7 @@ type Resumo = Pick<Sugestao, "chave" | "nome" | "usuario" | "avatar" | "emComum"
 export type RespostaPublica = { eu: Resumo; pessoas: Resumo[]; comuns: Resumo[] };
 
 function pessoa(resumo: Resumo): Sugestao {
-  return { ...resumo, fundo: "fita", moldura: "simples", biografia: null };
+  return { ...resumo, fundo: "fita", moldura: "simples", titulo: null, biografia: null };
 }
 
 export type Rede = { eu: Pessoa; pessoas: Sugestao[]; comuns: Pessoa[]; buscaExata?: boolean };
@@ -31,7 +31,7 @@ export async function consultarRede(dados: Comunidade, consulta: Consulta): Prom
   }
   // A prévia pode usar o banco compartilhado ainda sem a migration.
   const usuario = dados.meuUsuario;
-  const eu: Pessoa = { usuario, chave: usuario ?? "", avatar: null, nome: null, fundo: "fita", moldura: "simples", biografia: null };
+  const eu: Pessoa = { usuario, chave: usuario ?? "", avatar: null, nome: null, fundo: "fita", moldura: "simples", titulo: null, biografia: null };
   const rede: Rede = { eu, pessoas: [], comuns: [], buscaExata: true };
   const { valor, tipo } = consulta;
   const conhecidos = [...dados.amigos, ...dados.solicitados, ...dados.pedidos];

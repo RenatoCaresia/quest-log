@@ -159,11 +159,53 @@ Na cooperativa vale a soma das primeiras conclusões elegíveis até atingir a m
 - **A meta completada segue contando** ("31 / 30", com a barra cheia), sem dar XP de novo.
 - **Ano encerrado sem completar:** a meta vira "falhou", sem perder XP, como a side quest.
 
+## Itens do Perfil
+
+Aprovados pelo Renato em 23/12/2026 (QL-13, parte 4). São 19 itens que vestem o cartão. Os livres continuam livres: os seis avatares, "Fita virgem", "Telhados", "Simples" e "Quatro cores".
+
+**Por nível:**
+
+| Nível | Item |
+| --- | --- |
+| 3 | Avatar Fita |
+| 5 | Moldura Carretel |
+| 8 | Fundo Locadora |
+| 10 | Moldura Neon |
+| 12 | Avatar Fantasma |
+| 15 | Fundo Farol |
+| 20 | Fundo Fora do ar e avatar Foguete |
+| 30 | Moldura Ouro |
+
+**Por completar uma meta anual,** de qualquer ano, que peça pelo menos:
+
+| Meta | Mínimo | Fundo | Título |
+| --- | --- | --- | --- |
+| Filmes | 12 | Sala escura | Primeira Fila |
+| Séries | 4 | Barras de cor | Só Mais Um Episódio |
+| Livros | 4 | Luz de leitura | Rato de Sebo |
+| Jogos | 3 | Fliperama | Última Ficha |
+
+**Por completar quests,** individuais ou em conjunto:
+
+| Quests | Item |
+| --- | --- |
+| 1 | Moldura Película |
+| 10 | Avatar Projetor |
+
+- **O mínimo da meta** evita que uma meta de um item dê o prêmio. Os quatro valem o mesmo em obras: 6.000 XP.
+- **Conta a quest completada agora:** desfazer e completar de novo a mesma quest conta uma vez só.
+- **O item ganho fica para sempre,** mesmo que a pessoa desmarque a obra, o nível volte ou a quest volte a ficar ativa.
+- **Quem já cumpriu a condição** quando os itens chegarem ganha na hora, com um aviso só.
+- **Os trancados aparecem** com um cadeado e o que falta.
+- **O título escolhido** fica no lugar do título do nível no cartão, e os amigos também o veem. Sem escolha, vale o do nível.
+- **Nenhum item dá XP.**
+- **Nenhum item vem de uma conquista, por enquanto:** este repositório é público, e o nome ou o desenho contaria o segredo.
+
 ## Decisões pendentes
 
 Toda regra nova que aparecer sem valor definido entra aqui e é decidida antes do TDD da funcionalidade.
 
-- **Os itens que se desbloqueiam no Perfil** ([QL-13](backlog/QL-13.md)): quais avatares, fundos, molduras e títulos existem, e o que cada um pede (um nível, uma meta ou uma conquista). Os da proposta visual de 2026-12-21 são só exemplos. Um item que vem de uma conquista secreta não pode aparecer antes da descoberta.
+Nenhuma no momento.
 
 Histórico: as decisões de 2026-11-27 (nível máximo e XP negativo) e de 2026-12-01 (transições de status, Maratonista, fuso dos prazos, estorno de quest, troca de nota, concluir de novo, metas no meio do ano, quests de qualquer mídia) e de 2026-12-07 (XP retroativo e tirar do backlog) estão registradas nas seções acima.
 

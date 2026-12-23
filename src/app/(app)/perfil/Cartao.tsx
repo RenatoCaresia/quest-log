@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 import { estiloDaImagem } from "@/components/estiloDaImagem";
 import { Retrato } from "@/components/Retrato";
 import { inicialDaConta } from "@/domain/conta/nome";
-import type { Fundo } from "@/domain/conta/vestir";
+import { tituloDoCartao, type Fundo, type Titulo } from "@/domain/conta/vestir";
 import type { CartaoNaTela, ImagemNaTela } from "@/lib/conta/imagens";
-import { progressoNoNivel, tituloDoNivel } from "@/domain/progressao/nivel";
+import { progressoNoNivel } from "@/domain/progressao/nivel";
 import estilos from "./Cartao.module.css";
 
 export type PropsDoCartao = {
@@ -60,7 +60,7 @@ export function Cartao({
             Não deu para abrir o seu nível agora. Recarregue a página.
           </p>
         ) : (
-          <Nivel xp={xp} />
+          <Nivel xp={xp} escolhido={cartao.titulo} />
         )}
       </div>
     </section>
@@ -88,8 +88,8 @@ function Cena({ fundo, imagem }: { fundo: Fundo | "imagem"; imagem: ImagemNaTela
   );
 }
 
-/** O nível, o título e o XP, com a barra até o próximo. */
-function Nivel({ xp }: { xp: number }) {
+/** O nível, o título escolhido ou o do nível, e o XP, com a barra até o próximo. */
+function Nivel({ xp, escolhido }: { xp: number; escolhido: Titulo | null }) {
   const { nivel, xpNoNivel, xpDoNivel } = progressoNoNivel(xp);
   const falta = numero(xpDoNivel - xpNoNivel);
   return (
@@ -100,7 +100,7 @@ function Nivel({ xp }: { xp: number }) {
         </span>
         <p className={estilos.titulo}>
           <span className="sr-only">Nível {nivel}, </span>
-          <strong>{tituloDoNivel(nivel)}</strong>
+          <strong>{tituloDoCartao(escolhido, nivel)}</strong>
           <span className="sr-only">, </span>
           <span>{numero(xp)} XP no total</span>
         </p>

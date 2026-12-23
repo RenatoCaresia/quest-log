@@ -2675,6 +2675,10 @@ body {
   .desenho-livro { color: var(--color-livro); }
   .desenho-coracao { color: var(--color-ametista); }
   .desenho-estrela { color: var(--color-estrela); }
+  .desenho-fita { color: var(--color-serie); }
+  .desenho-projetor { color: var(--color-estrela); }
+  .desenho-fantasma { color: var(--color-creme); }
+  .desenho-foguete { color: var(--color-jogo); }
 
   /* O botão que ainda não pode ser tocado, porque falta a palavra de confirmar: apagado e sem o eco. */
   .botao-principal[data-desligado] {

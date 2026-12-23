@@ -8,6 +8,9 @@ export const USUARIO_EM_USO = "Este nome de usuário já tem dono.";
 export const CARTAO_SALVO = "Perfil atualizado.";
 export const ERRO_DO_CARTAO = "Não deu para salvar agora. Tente de novo.";
 
+/** No lugar dos itens que se ganham, se o servidor não respondeu (fatia 9). */
+export const ERRO_AO_LER_OS_ITENS = "Não deu para abrir os itens que se ganham agora. Recarregue a página.";
+
 export type ErrosDoCartao = { [campo in keyof Problemas]?: string };
 
 /** Os problemas de cada campo, por escrito. Um nome do app também "já tem dono". */

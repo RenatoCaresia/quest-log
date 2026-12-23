@@ -6,7 +6,7 @@ import { Campo } from "@/components/Campo";
 import { DesenhoDoAvatar } from "@/components/DesenhoDoAvatar";
 import { Icone } from "@/components/Icone";
 import { Retrato } from "@/components/Retrato";
-import { AVATARES, ehAvatar, type Avatar } from "@/domain/conta/avatar";
+import { AVATARES, ehAvatar, type Avatar, type AvatarLivre } from "@/domain/conta/avatar";
 import { TAMANHO_MAXIMO_DO_USUARIO } from "@/domain/conta/usuario";
 import { intercalar } from "@/lib/busca/intercalar";
 import { useEmAlta } from "@/lib/busca/useEmAlta";
@@ -16,7 +16,7 @@ import { guardarIdentidade, terminarPrimeiroAcesso, type EstadoDoPular } from ".
 import { PrimeiroAcesso, type ItemDaVaga } from "./PrimeiroAcesso";
 import c from "./Locadora.module.css";
 
-const nomes: Record<Avatar, string> = {
+const nomes: Record<AvatarLivre, string> = {
   claquete: "Claquete", televisao: "Televisão", controle: "Controle", livro: "Livro", coracao: "Coração", estrela: "Estrela",
 };
 

@@ -36,7 +36,7 @@ vi.mock("@/lib/perfil/fixadas", () => ({ gravarFixadas: (...args: unknown[]) => 
 
 const { guardarFixadas, prepararEnvioDaImagem, salvarCartao } = await import("./acoes");
 
-const RASCUNHO: Rascunho = { nome: "Ana", usuario: "", biografia: "", avatar: null, fundo: "fita", moldura: "simples", imagemDoAvatar: null, imagemDoFundo: null };
+const RASCUNHO: Rascunho = { nome: "Ana", usuario: "", biografia: "", avatar: null, fundo: "fita", moldura: "simples", titulo: null, imagemDoAvatar: null, imagemDoFundo: null };
 
 beforeEach(() => {
   banco.conta = ANA;
