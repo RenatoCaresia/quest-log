@@ -45,6 +45,7 @@
   font-weight: bold;
 }
 .voltar { position: absolute; top: 12px; left: 18px; }
+.estante .voltar { position: static; align-self: flex-start; }
 .voltar svg { transform: rotate(180deg); }
 .palco button { cursor: pointer; }
 .palco button:disabled { opacity: .55; cursor: wait; }

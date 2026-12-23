@@ -65,14 +65,14 @@ export function Locadora({ iniciais, temUsuario, avatar, comConvite }: Props) {
         <div className={c.titulo}>
           <p className={c.rotulo}>Primeira locação</p>
           <h1>Sua estante começa aqui.</h1>
-          <p>Filmes, séries, jogos e livros. Guarde o que você quer conhecer e retome de onde parou.</p>
+          <p>{comConvite ? "Você recebeu um convite de amizade. Escolha um nome de usuário para ver quem te convidou." : "Filmes, séries, jogos e livros. Guarde o que você quer conhecer e retome de onde parou."}</p>
         </div>
         <form className={c.acoes} action={pular}>
           <Botao disabled={pulando} onClick={() => {
             voltarPara("entrada");
             abrir(avatar === "imagem" ? "estante" : "cartao");
           }}>Começar</Botao>
-          <button className={c.texto} type="submit" disabled={pulando}>Agora não</button>
+          <button className={c.texto} type="submit" disabled={pulando}>{comConvite ? "Seguir sem convite" : "Agora não"}</button>
           {saida.erro && <p role="alert">{saida.erro}</p>}
         </form>
       </div>}

@@ -13,7 +13,7 @@ export async function contaComDuna(page: Page) {
   await page.route("**/api/busca?**", (rota) => rota.fulfill({ json: { resultados: [DUNA], foraDoAr: [] } }));
   await page.getByRole("searchbox", { name: "Filme, série, jogo ou livro" }).fill("duna");
   await esperarGravar(page, () => page.getByRole("list", { name: "Fitas encontradas" }).getByRole("button", { name: "Adicionar Duna (livro) ao backlog" }).click());
-  await expect(page.getByText("1 de 3 · faltam 2")).toBeVisible();
+  await expect(page.getByText("1 na estante")).toBeVisible();
 }
 
 const HADES = { id: "igdb-113112", midia: "jogo", titulo: "Hades", tituloOriginal: null, ano: 2020, autoria: "Supergiant Games", capa: null, nota: null };
@@ -29,9 +29,9 @@ export async function contaComDunaEHades(page: Page) {
   await page.getByRole("searchbox", { name: "Filme, série, jogo ou livro" }).fill("duna");
   const fitas = page.getByRole("list", { name: "Fitas encontradas" });
   await esperarGravar(page, () => fitas.getByRole("button", { name: "Adicionar Duna (livro) ao backlog" }).click());
-  await expect(page.getByText("1 de 3 · faltam 2")).toBeVisible();
+  await expect(page.getByText("1 na estante")).toBeVisible();
   await esperarGravar(page, () => fitas.getByRole("button", { name: "Adicionar Hades (jogo) ao backlog" }).click());
-  await expect(page.getByText("2 de 3 · falta 1")).toBeVisible();
+  await expect(page.getByText("2 na estante")).toBeVisible();
 }
 
 /** Um resultado da busca simulada. */
@@ -46,7 +46,7 @@ export type ItemDaBuscaFalsa = {
   nota: null;
 };
 
-const CONTADOR = ["1 de 3 · faltam 2", "2 de 3 · falta 1", "Pronto! Não falta nenhum item."];
+const CONTADOR = ["1 na estante", "2 na estante", "3 na estante"];
 
 /**
  * Uma conta nova com de um a três itens no backlog, adicionados pelo primeiro acesso, como em

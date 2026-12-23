@@ -2,10 +2,10 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { linkDoEmail } from "./apoio/mailpit";
 import { desmarcarAConclusao, esperarGravar, esperarOEfeitoDaFita, mudarStatusPara } from "./apoio/backlog";
-import { criarContaConfirmada, emailNovo, preencherEEnviar, sair } from "./apoio/conta";
+import { criarContaConfirmada, emailNovo, esperarResponder, preencherEEnviar, sair } from "./apoio/conta";
 
 // O primeiro acesso (S2-01): docs/features/ql-01-conta.feature, regra "o primeiro acesso
-// pede 3 itens antes do Início, e dá para pular". A busca é simulada, como em busca.spec.ts;
+// pode ser pulado e deixa de aparecer ao registrar 3 obras ou uma conclusão". A busca é simulada, como em busca.spec.ts;
 // o adicionar grava de verdade no Supabase local.
 
 function resultado(id: string, midia: string, titulo: string, ano: number) {
@@ -52,12 +52,12 @@ test("primeiro acesso: adicionar 2, sair, voltar e completar os 3 até o Início
   test.slow();
   const email = await criarContaConfirmada(page, emailNovo(), { primeiroAcesso: "ficar" });
   await simularABusca(page);
-  const vagas = page.getByRole("list", { name: "Seus 3 primeiros itens" }).getByRole("listitem");
+  const vagas = page.getByRole("list", { name: "Obras na estante" }).getByRole("listitem");
 
-  await test.step("sem nenhum item, faltam 3", async () => {
+  await test.step("sem nenhum item, a estante começa vazia", async () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("O que vai na sua estante?");
-    await expect(page.getByText("0 de 3 · faltam 3")).toBeVisible();
-    await expect(vagas).toHaveText([/1º item/, /2º item/, /3º item/]);
+    await expect(page.getByText("0 na estante")).toBeVisible();
+    await expect(vagas).toHaveCount(0);
   });
 
   await test.step("só o caminho para o Início desvia: o Backlog abre direto", async () => {
@@ -65,31 +65,32 @@ test("primeiro acesso: adicionar 2, sair, voltar e completar os 3 até o Início
     await expect(page).toHaveURL(/\/backlog$/);
     await page.goto("/inicio");
     await expect(page).toHaveURL(/\/primeiro-acesso$/);
+    await esperarResponder(page, ".primeira-locacao");
     await page.getByRole("button", { name: "Começar", exact: true }).click();
     await page.getByRole("button", { name: "Agora não" }).click();
   });
 
-  await test.step("adicionar 2 títulos: falta 1", async () => {
+  await test.step("adicionar 2 títulos e poder continuar", async () => {
     await adicionar(page, "Duna (filme)");
-    await expect(page.getByText("1 de 3 · faltam 2")).toBeVisible();
+    await expect(page.getByText("1 na estante")).toBeVisible();
     await adicionar(page, "Duna: A Profecia (série)");
-    await expect(page.getByText("2 de 3 · falta 1")).toBeVisible();
+    await expect(page.getByText("2 na estante")).toBeVisible();
     await expect(page.getByRole("button", { name: "Continuar" })).toBeVisible();
     expect(await violacoes(page)).toEqual([]);
   });
 
-  await test.step("sair no meio e entrar de novo: volta ao primeiro acesso, faltando 1", async () => {
+  await test.step("sair no meio e entrar de novo: volta com os dois títulos guardados", async () => {
     await sair(page);
     await expect(page).toHaveURL(/\/entrar$/);
     await preencherEEnviar(page, email, "Entrar");
     await expect(page).toHaveURL(/\/primeiro-acesso$/);
-    await expect(page.getByText("2 de 3 · falta 1")).toBeVisible();
-    await expect(vagas).toHaveText([/Duna.*Filme/, /Duna: A Profecia.*Série/, /3º item/]);
+    await expect(page.getByText("2 na estante")).toBeVisible();
+    await expect(vagas).toHaveText([/Duna.*Filme/, /Duna: A Profecia.*Série/]);
   });
 
-  await test.step("o terceiro: não falta nenhum e aparece o Ir para o Início", async () => {
+  await test.step("o terceiro libera o link Ir para o Início", async () => {
     await adicionar(page, "Duna (livro)");
-    await expect(page.getByText("Pronto! Não falta nenhum item.")).toBeVisible();
+    await expect(page.getByText("3 na estante")).toBeVisible();
     await expect(page.getByRole("button", { name: "Agora não" })).toHaveCount(0);
     // A pessoa não é levada sozinha: continua aqui até escolher.
     await expect(page).toHaveURL(/\/primeiro-acesso$/);
@@ -166,7 +167,7 @@ test("primeiro acesso: concluir um item antes dos 3 libera o Início, e desmarca
   await simularABusca(page);
   await esperarGravar(page, () => adicionar(page, "Duna (filme)"));
   await esperarGravar(page, () => adicionar(page, "Duna (livro)"));
-  await expect(page.getByText("2 de 3 · falta 1")).toBeVisible();
+  await expect(page.getByText("2 na estante")).toBeVisible();
 
   await test.step("com 2 itens e nenhum concluído, o Início ainda desvia", async () => {
     await page.goto("/inicio");
@@ -181,18 +182,38 @@ test("primeiro acesso: concluir um item antes dos 3 libera o Início, e desmarca
     await expect(page.getByRole("heading", { level: 1 })).not.toHaveText("O que você quer ver, jogar ou ler?");
   });
 
-  await test.step("desmarcar a única conclusão traz o pedido de volta, faltando 1 item", async () => {
+  await test.step("desmarcar a única conclusão traz a estante de volta com dois itens", async () => {
     await page.goto("/backlog/ol-OL893415W");
     await desmarcarAConclusao(page);
     await page.goto("/inicio");
     await expect(page).toHaveURL(/\/primeiro-acesso$/);
-    await expect(page.getByText("2 de 3 · falta 1")).toBeVisible();
+    await expect(page.getByText("2 na estante")).toBeVisible();
   });
 });
 
 test("primeira locação: convite sobrevive à confirmação em outra janela, sem pedir amizade", { tag: "@celular" }, async ({ page, browser }) => {
   test.slow();
-  const caminho = "/inicio/amigos/convite/81a60452-e9e5-4f98-9619-81c746e025e3";
+  // O link e os dois cadastros são do Supabase local do teste.
+  const autor = "autor_" + Math.random().toString(36).slice(2, 11);
+  await criarContaConfirmada(page);
+  await page.goto("/perfil");
+  await page.getByRole("region", { name: "Cartão de identidade" }).getByRole("button", { name: "Editar perfil" }).click();
+  const editar = page.getByRole("dialog", { name: "Editar perfil" });
+  await editar.getByLabel("Nome de usuário").fill(autor);
+  await editar.getByRole("button", { name: "Salvar" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Perfil atualizado." })).toBeVisible();
+  await page.goto("/inicio/amigos");
+  await page.getByRole("button", { name: /^Adicionar amigos/ }).click();
+  await page.getByRole("dialog", { name: "Adicionar amigos" }).getByRole("button", { name: /Convidar amigos/ }).click();
+  const convite = page.getByRole("dialog", { name: "Convidar amigos" });
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(page.url()).origin });
+  await convite.getByRole("button", { name: "Copiar link" }).click();
+  await expect(convite.getByText("Link copiado")).toBeVisible();
+  const caminho = await page.evaluate(() => navigator.clipboard.readText());
+  expect(caminho.startsWith(new URL("/inicio/amigos/convite/", page.url()).href)).toBe(true);
+  await page.goto("/perfil");
+  await sair(page);
+  await expect(page).toHaveURL(/\/entrar$/);
   const email = emailNovo();
   await page.goto(caminho);
   await page.getByRole("link", { name: "Criar conta" }).click();
@@ -203,20 +224,28 @@ test("primeira locação: convite sobrevive à confirmação em outra janela, se
   try {
     await outra.goto(await linkDoEmail(email));
     await expect(outra.getByRole("heading", { name: "Sua estante começa aqui." })).toBeVisible();
+    await esperarResponder(outra, ".primeira-locacao");
+    await expect(outra.getByRole("button", { name: "Seguir sem convite" })).toBeVisible();
     await outra.getByRole("button", { name: "Começar", exact: true }).click();
+    await outra.getByRole("button", { name: "Agora não" }).click();
+    await expect(outra.getByRole("button", { name: "Seguir sem convite" })).toBeVisible();
+    await outra.getByRole("button", { name: "Escolher nome para ver o convite" }).click();
     const campo = outra.getByRole("textbox", { name: "Nome de usuário" });
     await campo.fill("@admin");
     await outra.getByRole("button", { name: "Continuar" }).click();
-    await expect(outra.getByRole("alert")).toContainText("reservado");
+    await expect(outra.getByRole("main").getByRole("alert")).toContainText("reservado");
     const usuario = "teste_" + Math.random().toString(36).slice(2, 11);
     await campo.fill("@" + usuario);
     await outra.getByRole("button", { name: "Livro", exact: true }).click();
     await outra.getByRole("button", { name: "Continuar" }).click();
     await expect(outra.getByRole("searchbox")).toBeVisible();
     await outra.reload();
+    await esperarResponder(outra, ".primeira-locacao");
     await outra.getByRole("button", { name: "Ver convite" }).click();
     await expect(outra).toHaveURL(caminho, { timeout: 15000 });
-    await expect(outra.getByText("Este convite não está disponível.")).toBeVisible();
+    const receber = outra.getByRole("dialog", { name: "Convite", exact: true });
+    await expect(receber.getByText("@" + autor, { exact: true })).toBeVisible();
+    await expect(receber.getByRole("button", { name: "Enviar pedido" })).toBeVisible();
     await outra.goto("/perfil");
     await expect(outra.getByText("@" + usuario, { exact: true }).first()).toBeVisible();
     await outra.goto("/inicio");

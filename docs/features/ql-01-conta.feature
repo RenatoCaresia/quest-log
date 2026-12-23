@@ -98,7 +98,7 @@ Funcionalidade: Criar conta e entrar
 
   # S2-01, decidido com o Renato em 05/12/2026. Quem já concluiu um item também não vê
   # o pedido (decidido em 09/12/2026, depois da revisão integrada).
-  Regra: o primeiro acesso pede 3 itens antes do Início, e dá para pular
+  Regra: o primeiro acesso pode ser pulado e deixa de aparecer ao registrar 3 obras ou uma conclusão
 
     Esquema do Cenário: Quando o primeiro acesso aparece
       Dado que entrei na minha conta
@@ -109,8 +109,8 @@ Funcionalidade: Criar conta e entrar
 
       Exemplos:
         | itens | concluidos | pulei     | resultado                                 |
-        | 0     | 0          | não pulei | vejo o primeiro acesso, faltando 3 itens  |
-        | 2     | 0          | não pulei | vejo o primeiro acesso, faltando 1 item   |
+        | 0     | 0          | não pulei | vejo a primeira locação com estante vazia |
+        | 2     | 0          | não pulei | vejo a primeira locação com 2 na estante   |
         | 3     | 0          | não pulei | vejo o Início                             |
         | 4     | 0          | não pulei | vejo o Início                             |
         | 0     | 0          | pulei     | vejo o Início, com um convite para buscar |
@@ -128,12 +128,12 @@ Funcionalidade: Criar conta e entrar
       Dado que tenho 2 itens no backlog, 1 deles concluído, e não pulei o primeiro acesso
       Quando desmarco a conclusão
       E vou para o Início
-      Então vejo o primeiro acesso, faltando 1 item
+      Então vejo a primeira locação com 2 na estante
 
     Cenário: Adicionar os 3 itens
       Dado que estou no primeiro acesso, sem nenhum item
       Quando busco e adiciono 3 títulos
-      Então o contador mostra que não falta nenhum
+      Então o contador mostra "3 na estante"
       E aparece o botão "Ir para o Início"
 
     Cenário: Pular o primeiro acesso
@@ -145,7 +145,7 @@ Funcionalidade: Criar conta e entrar
     Cenário: Sair no meio e voltar depois
       Dado que adicionei 2 itens no primeiro acesso e saí do app
       Quando entro de novo
-      Então vejo o primeiro acesso, faltando 1 item
+      Então vejo a primeira locação com 2 na estante
 
   Regra: A primeira locação é opcional
 
@@ -159,5 +159,6 @@ Funcionalidade: Criar conta e entrar
     Cenário: Chegar pelo convite e confirmar o e-mail em outra janela
       Dado que abri um convite de amizade sem uma sessão
       Quando crio uma conta e confirmo meu e-mail
-      Então posso ver o convite ao terminar ou pular a primeira locação
+      Então posso ver o convite depois de escolher um nome de usuário, mesmo sem adicionar obras
+      E posso escolher "Seguir sem convite" para ir direto ao Início
       E ver o convite não envia um pedido nem aceita uma amizade

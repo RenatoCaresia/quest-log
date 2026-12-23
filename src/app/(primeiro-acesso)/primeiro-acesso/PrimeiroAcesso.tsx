@@ -3,24 +3,20 @@
 import { useActionState, useState, type CSSProperties } from "react";
 import { IconeDaMidia } from "@/components/IconeDaMidia";
 import type { StatusDoItem } from "@/domain/backlog/status";
-import { ITENS_DO_PRIMEIRO_ACESSO, precisaDoPrimeiroAcesso } from "@/domain/conta/primeiro-acesso";
+import { precisaDoPrimeiroAcesso } from "@/domain/conta/primeiro-acesso";
 import { acoesQueAnotam } from "@/lib/backlog/anotar";
-import type { AcoesDoBacklog } from "@/lib/backlog/na-busca";
-import { ACOES_DO_SERVIDOR } from "@/lib/backlog/useBacklogDaBusca";
+import { statusNaTela, type AcoesDoBacklog } from "@/lib/backlog/na-busca";
+import { ACOES_DO_SERVIDOR, useBacklogDaBusca } from "@/lib/backlog/useBacklogDaBusca";
 import type { PedirBusca } from "@/lib/busca/espera";
-import type { PedirEmAlta } from "@/lib/busca/useEmAlta";
-import type { ResultadoDaBusca } from "@/lib/busca/resultado";
+import { useEmAlta, type PedirEmAlta } from "@/lib/busca/useEmAlta";
+import type { Midia, ResultadoDaBusca } from "@/lib/busca/resultado";
 import { textoDoContador } from "@/lib/conta/primeiro-acesso";
-import { INFO_DAS_MIDIAS } from "../../(app)/busca/midias";
+import { INFO_DAS_MIDIAS, MIDIAS } from "../../(app)/busca/midias";
 import { Botao } from "@/components/Botao";
 import { Icone } from "@/components/Icone";
 import { esperarGravarAntesDeIr, gravacoesDoBacklog } from "@/lib/backlog/gravacoes";
-import { statusNaTela } from "@/lib/backlog/na-busca";
-import { useBacklogDaBusca } from "@/lib/backlog/useBacklogDaBusca";
 import { useBusca } from "@/lib/busca/useBusca";
-import { useEmAlta } from "@/lib/busca/useEmAlta";
 import type { RespostaDoEmAlta } from "@/lib/busca/emAlta";
-import type { Midia } from "@/lib/busca/resultado";
 import { intercalar } from "@/lib/busca/intercalar";
 import { avisoForaDoAr, rotuloDoAdicionar, rotuloDoSelo } from "@/lib/busca/tela";
 import { CapaVhs } from "../../(app)/busca/CapaVhs";
@@ -28,7 +24,6 @@ import { CreditoDoLivro } from "../../(app)/busca/CreditoDoLivro";
 import { EscolherStatus } from "../../(app)/busca/EscolherStatus";
 import { AvisoDoBacklog } from "../../(app)/busca/AvisoDoBacklog";
 import { ComemorarNaBusca } from "../../(app)/busca/ComemorarNaBusca";
-import { MIDIAS } from "../../(app)/busca/midias";
 import c from "./Locadora.module.css";
 import type { EstadoDoPular } from "./acoes";
 
@@ -41,7 +36,7 @@ export type ItemDaVaga = Pick<ResultadoDaBusca, "id" | "titulo" | "midia"> & {
 type Props = {
   /** O que já estava no backlog ao abrir, do mais antigo para o mais novo. */
   itensIniciais: ItemDaVaga[];
-  /** O "Agora não": no app, a Server Action; nos testes, de mentira. */
+  /** Na Locadora, a abertura já carregou o Em alta. */
   alta?: RespostaDoEmAlta | null;
   convite?: boolean;
   faltaUsuario?: boolean;
@@ -90,7 +85,13 @@ export function PrimeiroAcesso({ itensIniciais, pular, pedir, pedirEmAlta, alta,
 
   return (
     <div className={c.estante}>
-      {voltar && <button className={c.voltar} onClick={() => voltar(itens)}><Icone nome="avancar" tamanho={16} />
+      {voltar && <button className={c.voltar} disabled={pulando} onClick={evento => {
+        const botao = evento.currentTarget;
+        if (!gravacoesDoBacklog.pendente()) return voltar(itens);
+        void gravacoesDoBacklog.esperar().then(ok => {
+          if (ok) requestAnimationFrame(() => botao.click());
+        });
+      }}><Icone nome="avancar" tamanho={16} />
         {faltaUsuario ? "Escolher nome para ver o convite" : "Voltar"}</button>}
       <div className={c.titulo}>
         <p className={c.rotulo}>Minha estante</p>
@@ -146,24 +147,21 @@ export function PrimeiroAcesso({ itensIniciais, pular, pedir, pedirEmAlta, alta,
         </ul>
       )}
 
-      <ol aria-label="Seus 3 primeiros itens" className="sr-only">
-        {Array.from({ length: ITENS_DO_PRIMEIRO_ACESSO }, (_, i) => {
-          const item = itens[i];
-          return <li key={i}>{item ? <>{item.titulo}<span>{INFO_DAS_MIDIAS[item.midia].nome}</span></> : (i + 1) + "º item, livre"}</li>;
-        })}
+      <ol aria-label="Obras na estante" className="sr-only">
+        {itens.map(item => <li key={item.id}>{item.titulo}<span>{INFO_DAS_MIDIAS[item.midia].nome}</span></li>)}
       </ol>
       <div className={c.rodape}>
         <div className={c.contagem}>
-          <p role="status" className="contador-do-primeiro-acesso">{textoDoContador(itens.length, concluidos)}</p>
+          <p role="status" className="contador-do-primeiro-acesso">{textoDoContador(itens.length)}</p>
           <AvisoDoBacklog aviso={backlog.estado.aviso} aoDesfazer={backlog.desfazer}
             aoTentarDeNovo={backlog.adicionar} fichaDe={fichaDe} aoAbrirFicha={abrirFicha}
             aoFechar={backlog.fecharAviso} aoSegurar={backlog.segurarAviso} aoSoltar={backlog.soltarAviso} naBarra />
         </div>
-        {completo && !convite ? (
+        {completo && !convite && !faltaUsuario ? (
           <a href="/inicio" className="botao botao-principal no-underline" onClick={abrirFicha}>Ir para o Início</a>
         ) : (
           <form action={acaoDePular}>
-            <Botao type="submit" disabled={pulando}>{convite ? "Ver convite" : itens.length ? "Continuar" : "Agora não"}</Botao>
+            <Botao type="submit" disabled={pulando}>{convite ? "Ver convite" : faltaUsuario ? "Seguir sem convite" : itens.length ? "Continuar" : "Agora não"}</Botao>
           </form>
         )}
         {estado.erro && <p role="alert" className="w-full text-detalhe text-filme">{estado.erro}</p>}
