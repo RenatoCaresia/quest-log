@@ -124,9 +124,10 @@ end;
 $$;
 create trigger outra_aba after update on public.itens_do_backlog for each row execute function pg_temp.outra_aba();
 select pg_temp.entrar_como('ana@teste.quest');
+-- De 2.950 para 3.450 só com os 500 desta ação: o avatar do nível 3 é dela, e não da outra aba.
 select is(
   public.mudar_item('tmdb-filme-990000008', '{"status": "concluido"}'),
-  '{"antes": 4950, "depois": 5450, "eventos": [{"motivo": "conclusao", "xp": 500, "origem": "tmdb-filme-990000008"}], "descobertas": [], "itens": []}',
+  '{"antes": 4950, "depois": 5450, "eventos": [{"motivo": "conclusao", "xp": 500, "origem": "tmdb-filme-990000008"}], "descobertas": [], "itens": ["avatar:fita"]}',
   'os 2.000 XP da outra aba ficam no XP de antes, e não no desta ação');
 reset role;
 drop trigger outra_aba on public.itens_do_backlog;
