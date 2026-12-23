@@ -28,7 +28,8 @@ export function EfeitoDeTroca({ children }: { children: ReactNode }) {
   const sintonia = vez === 0 ? "" : vez % 2 === 1 ? "sintonia-a" : "sintonia-b";
 
   return (
-    <div style={estilo} className="flex flex-1 flex-col">
+    // O tremor passa 2 px da lateral: sem o corte, a página alarga e o celular encolhe tudo por um instante.
+    <div style={estilo} className="flex flex-1 flex-col overflow-x-clip">
       {vez > 0 && (
         <>
           <span key={`faixa-${vez}`} aria-hidden="true" className="faixa-de-tracking" />
