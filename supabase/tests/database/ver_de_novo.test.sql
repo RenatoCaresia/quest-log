@@ -150,11 +150,11 @@ select function_privs_are('public', 'desfazer_ver_de_novo', array['text', 'date'
 select pg_temp.entrar_como('ana@teste.quest');
 select is(
   public.ver_de_novo('tmdb-filme-990000003'),
-  jsonb_build_object('nova', true, 'dia', pg_temp.hoje(), 'antes', 1000, 'depois', 1000, 'eventos', '[]'::jsonb, 'descobertas', '[]'::jsonb),
+  jsonb_build_object('nova', true, 'dia', pg_temp.hoje(), 'antes', 1000, 'depois', 1000, 'eventos', '[]'::jsonb, 'descobertas', '[]'::jsonb, 'itens', '[]'::jsonb),
   'num dia comum, a sessão entra sem XP');
 select is(
   public.ver_de_novo('tmdb-filme-990000003'),
-  jsonb_build_object('nova', false, 'dia', pg_temp.hoje(), 'antes', 1000, 'depois', 1000, 'eventos', '[]'::jsonb, 'descobertas', '[]'::jsonb),
+  jsonb_build_object('nova', false, 'dia', pg_temp.hoje(), 'antes', 1000, 'depois', 1000, 'eventos', '[]'::jsonb, 'descobertas', '[]'::jsonb, 'itens', '[]'::jsonb),
   'o segundo toque diz que a de hoje já estava lá');
 reset role;
 
@@ -191,7 +191,7 @@ create temporary table resultado (valor jsonb);
 grant all on resultado to authenticated;
 select pg_temp.entrar_como('ana@teste.quest');
 insert into resultado select public.ver_de_novo('tmdb-filme-990000003');
-select is((select valor - 'eventos' - 'descobertas' from resultado),
+select is((select valor - 'eventos' - 'descobertas' - 'itens' from resultado),
   jsonb_build_object('nova', true, 'dia', pg_temp.hoje(), 'antes', 1000, 'depois', 1500), 'no dia certo, o XP sobe só o da conquista');
 select is((select jsonb_path_query_array(valor, '$.eventos[*].motivo') from resultado), '["descoberta"]', 'sem a parcela do filme');
 select is((select valor #>> '{descobertas,0,nome}' from resultado), 'Luz Acesa', 'e a conquista vem com o que a telinha mostra');

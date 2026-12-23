@@ -46,24 +46,24 @@ insert into public.itens_do_backlog (id_na_fonte, midia, titulo) values
 
 select is(
   public.mudar_item('tmdb-filme-990000001', '{"status": "concluido"}'),
-  '{"antes": 0, "depois": 500, "eventos": [{"motivo": "conclusao", "xp": 500, "origem": "tmdb-filme-990000001"}], "descobertas": []}',
+  '{"antes": 0, "depois": 500, "eventos": [{"motivo": "conclusao", "xp": 500, "origem": "tmdb-filme-990000001"}], "descobertas": [], "itens": []}',
   'concluir um filme devolve os 500 XP dele');
 select is(
   public.mudar_item('tmdb-filme-990000001', '{"nota": 9}'),
-  '{"antes": 500, "depois": 700, "eventos": [{"motivo": "nota", "xp": 200, "origem": "tmdb-filme-990000001"}], "descobertas": []}',
+  '{"antes": 500, "depois": 700, "eventos": [{"motivo": "nota", "xp": 200, "origem": "tmdb-filme-990000001"}], "descobertas": [], "itens": []}',
   'a primeira nota devolve só os 200 XP dela');
 select is(
   public.mudar_item('tmdb-filme-990000001', '{"nota": 7}'),
-  '{"antes": 700, "depois": 700, "eventos": [], "descobertas": []}', 'trocar a nota não dá nada');
+  '{"antes": 700, "depois": 700, "eventos": [], "descobertas": [], "itens": []}', 'trocar a nota não dá nada');
 select is(
   public.mudar_item('tmdb-filme-990000001', '{"favorito": true}'),
-  '{"antes": 700, "depois": 700, "eventos": [], "descobertas": []}', 'nem marcar como favorito');
+  '{"antes": 700, "depois": 700, "eventos": [], "descobertas": [], "itens": []}', 'nem marcar como favorito');
 select results_eq(
   $$ select status, nota, favorito from public.itens_do_backlog where id_na_fonte = 'tmdb-filme-990000001' $$,
   $$ values ('concluido', 7::smallint, true) $$, 'cada mudança grava só o que veio nela');
 
 select is(
-  public.mudar_item('tmdb-filme-990000001', '{"status": "em_andamento"}') - 'descobertas',
+  public.mudar_item('tmdb-filme-990000001', '{"status": "em_andamento"}') - 'descobertas' - 'itens',
   '{"antes": 700, "depois": 0, "eventos": [{"motivo": "conclusao", "xp": -500, "origem": "tmdb-filme-990000001"},
                                            {"motivo": "nota", "xp": -200, "origem": "tmdb-filme-990000001"}]}',
   'desmarcar devolve o que saiu');
@@ -126,7 +126,7 @@ create trigger outra_aba after update on public.itens_do_backlog for each row ex
 select pg_temp.entrar_como('ana@teste.quest');
 select is(
   public.mudar_item('tmdb-filme-990000008', '{"status": "concluido"}'),
-  '{"antes": 4950, "depois": 5450, "eventos": [{"motivo": "conclusao", "xp": 500, "origem": "tmdb-filme-990000008"}], "descobertas": []}',
+  '{"antes": 4950, "depois": 5450, "eventos": [{"motivo": "conclusao", "xp": 500, "origem": "tmdb-filme-990000008"}], "descobertas": [], "itens": []}',
   'os 2.000 XP da outra aba ficam no XP de antes, e não no desta ação');
 reset role;
 drop trigger outra_aba on public.itens_do_backlog;
