@@ -5,12 +5,14 @@ import { useRef, useState, type CSSProperties } from "react";
 import { Icone } from "@/components/Icone";
 import { IconeDaMidia } from "@/components/IconeDaMidia";
 import { nomeDoStatus, statusPossiveis } from "@/domain/backlog/status";
+import { ehQuemVe, NOMES_DE_QUEM_VE, QUEM_VE } from "@/domain/conta/fotos";
+import { fotoNaTela } from "@/lib/conta/foto-de-outro";
 import { INFO_DAS_MIDIAS } from "../../busca/midias";
 import { Cartao } from "../../perfil/Cartao";
 import { Janela } from "../../quests/Janela";
 import { Linha, LinkDaObra, Nome, useObras } from "./Obras";
 import type { Enviar } from "./Publicacao";
-import { nome, type Acao, type Comunidade, type JanelaSocial, type Obra, type Pessoa, type Preferencias } from "./tipos";
+import { mostraFoto, nome, type Acao, type Comunidade, type JanelaSocial, type Obra, type Pessoa, type Preferencias } from "./tipos";
 import css from "./Social.module.css";
 
 type Ambiente = {
@@ -112,14 +114,15 @@ function Privacidade({ dados, enviar }: Ambiente) {
   const pref = dados.preferencias;
   const [salvando, salvarEmCurso] = useState(false);
   const grupos = { obras: "Obras iniciadas e concluídas", notas: "Notas", quests: "Quests", conquistas: "Conquistas e níveis", favoritos: "Favoritos do Perfil" };
-  async function salvar(mudanca: Partial<Preferencias>) {
+  async function gravar(acao: Acao) {
     salvarEmCurso(true);
     try {
-      await enviar({ tipo: "privacidade", preferencias: { ...pref, ...mudanca } });
+      await enviar(acao);
     } finally {
       salvarEmCurso(false);
     }
   }
+  const salvar = (mudanca: Partial<Preferencias>) => gravar({ tipo: "privacidade", preferencias: { ...pref, ...mudanca } });
   return (
     <>
       <label>Quem vê minha atividade?
@@ -129,6 +132,14 @@ function Privacidade({ dados, enviar }: Ambiente) {
       </label>
       {pref.amigos && <div>{(Object.keys(grupos) as (keyof typeof grupos)[]).map((k) =>
         <label className={css.check} key={k}><input type="checkbox" disabled={salvando} checked={pref[k]} onChange={(e) => salvar({ [k]: e.target.checked })} />{grupos[k]}</label>)}</div>}
+      <label>Quem vê minhas fotos?
+        <select className={css.campo} disabled={salvando} value={dados.fotos ?? ""} aria-describedby="quem-ve-fotos"
+          onChange={(e) => { if (ehQuemVe(e.target.value)) void gravar({ tipo: "quem_ve_fotos", quem: e.target.value }); }}>
+          {!dados.fotos && <option value="" disabled>Só eu, até você escolher</option>}
+          {QUEM_VE.map((quem) => <option key={quem} value={quem}>{NOMES_DE_QUEM_VE[quem]}</option>)}
+        </select>
+      </label>
+      <p className={css.detalhe} id="quem-ve-fotos">Todo mundo é quem tem conta no Quest Log. A foto do fundo aparece só no cartão, para os amigos.</p>
       <p className={css.detalhe}>Seu diário, a página atual e o último episódio visto continuam privados.</p>
       {!!dados.bloqueados.length && <section><h3 className={css.etiqueta}>Bloqueados</h3>
         {dados.bloqueados.map((p) => <Candidato key={p.chave} pessoa={p} dados={dados} enviar={enviar} />)}</section>}
@@ -147,7 +158,7 @@ function Perfil({ pessoa, dados, enviar }: Pick<Ambiente, "dados" | "enviar"> & 
     <>
       {amigo ? (
         <>
-          <Cartao cartao={{ ...p, nome: nome(p), imagemDoAvatar: null, imagemDoFundo: null }} inicialDoEmail={nome(p).replace(/^@/, "")} desde={null} xp={p.xp ?? null} previa />
+          <Cartao cartao={{ ...p, nome: nome(p), imagemDoAvatar: fotoNaTela(p.chave, "avatar", p.imagemDoAvatar), imagemDoFundo: fotoNaTela(p.chave, "fundo", p.imagemDoFundo) }} inicialDoEmail={nome(p).replace(/^@/, "")} desde={null} xp={p.xp ?? null} previa />
           {p.biografia && <p className="text-item md:hidden">{p.biografia}</p>}
           {!!p.favoritos?.length && <><h3 className={css.etiqueta} id="favoritos-do-amigo">Favoritos</h3>
             <ul className={css.favoritos} aria-labelledby="favoritos-do-amigo">
@@ -163,6 +174,7 @@ function Perfil({ pessoa, dados, enviar }: Pick<Ambiente, "dados" | "enviar"> & 
       ) : <Candidato pessoa={p} dados={dados} enviar={enviar} noPerfil />}
       {!tem(dados.bloqueados, p) && <div className={css.entre}>
         {amigo && <button className={css.texto} onClick={() => abrir({ tipo: "remover", pessoa })}>Desfazer amizade</button>}
+        {mostraFoto(p) && <button className={css.texto} onClick={() => abrir({ tipo: "denunciar-foto", pessoa: p })}>Denunciar foto</button>}
         <button className={css.texto} onClick={() => abrir({ tipo: "bloquear", pessoa })}>Bloquear</button>
       </div>}
     </>
@@ -201,7 +213,7 @@ export function Caixa({ janela: j, fechar, voltar, anterior, erro, ...ambiente }
   const titulos = {
     pessoas: "Pessoas", perfil: "Perfil", bloquear: "Bloquear " + pessoa + "?", remover: "Desfazer amizade?",
     escolher: "Indicar para " + pessoa, privacidade: "Privacidade", enviadas: "Indicações enviadas",
-    opcoes: "Opções da atividade", denunciar: "Denunciar atividade?", indicar: "Indicar a um amigo", obra: "Obra",
+    opcoes: "Opções da atividade", denunciar: "Denunciar atividade?", "denunciar-foto": "Denunciar foto?", indicar: "Indicar a um amigo", obra: "Obra",
   };
   async function concluir(acao: Acao, mensagem?: string, desfazer?: Acao) {
     const ok = await enviar(acao, mensagem, desfazer);
@@ -239,6 +251,8 @@ export function Caixa({ janela: j, fechar, voltar, anterior, erro, ...ambiente }
         </>}
         {j.tipo === "denunciar" && <><p>A atividade será ocultada e a denúncia ficará registrada para análise.</p>
           <button className="botao botao-secundario" onClick={() => concluir({ tipo: "denunciar", alvo: j.post.id }, "Denúncia registrada")}>Denunciar e ocultar</button></>}
+        {j.tipo === "denunciar-foto" && <><p>As fotos de {pessoa} deixam de aparecer para você, e a denúncia ficará registrada para análise. {pessoa} não recebe nenhum aviso.</p>
+          <button className="botao botao-secundario" onClick={() => concluir({ tipo: "denunciar_foto", alvo: j.pessoa.chave }, "Denúncia registrada")}>Denunciar e esconder</button></>}
         {(j.tipo === "remover" || j.tipo === "bloquear") && <><p>{pessoa} deixará de aparecer nas suas amizades e atividades.</p>
           <button className="botao botao-secundario" onClick={() => concluir({ tipo: j.tipo === "bloquear" ? "bloquear" : "remover", alvo: j.pessoa.chave }, j.tipo === "bloquear" ? "Pessoa bloqueada" : "Amizade desfeita")}>{j.tipo === "bloquear" ? "Bloquear" : "Desfazer amizade"}</button></>}
         {erro && <p role="alert">{erro}</p>}

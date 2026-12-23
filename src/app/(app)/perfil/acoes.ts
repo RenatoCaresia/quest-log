@@ -2,10 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { cartaoParaGuardar, type Rascunho } from "@/domain/conta/cartao";
+import { ehQuemVe, type QuemVe } from "@/domain/conta/fotos";
 import { ehCaminhoDaConta, imagensParaApagar, type LugarDaImagem } from "@/domain/conta/imagem";
 import { apagarImagens, lugarParaEnviar } from "@/lib/conta/imagens";
 import { gravarCartao, imagensGuardadas } from "@/lib/conta/servidor";
 import { gravarFavoritos } from "@/lib/perfil/favoritos";
+import { gravarQuemVeAsFotos } from "@/lib/perfil/fotos";
 import { gravarFixadas } from "@/lib/perfil/fixadas";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { ERRO_DAS_FIXADAS, ERRO_DO_CARTAO, ERRO_DOS_FAVORITOS, errosDoCartao, USUARIO_EM_USO, type ErrosDoCartao } from "./mensagens";
@@ -68,4 +70,12 @@ export async function guardarFixadas(ids: string[]): Promise<{ salvo: true } | {
   if (!Array.isArray(ids) || !ids.every((id) => typeof id === "string")) return { erro: ERRO_DAS_FIXADAS };
   const resultado = await gravarFixadas(await criarClienteDoServidor(), ids);
   return resultado === "salvo" ? { salvo: true } : { erro: ERRO_DAS_FIXADAS };
+}
+
+/** Quem vê as fotos do cartão (QL-13): a resposta à pergunta do Perfil. A Privacidade, em Amigos, grava o mesmo. */
+export async function escolherQuemVeAsFotos(quem: QuemVe): Promise<boolean> {
+  if (!ehQuemVe(quem)) return false;
+  const gravou = await gravarQuemVeAsFotos(await criarClienteDoServidor(), quem);
+  if (gravou) revalidatePath("/perfil");
+  return gravou;
 }

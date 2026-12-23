@@ -1,13 +1,16 @@
+"use client";
+
 import type { Avatar } from "@/domain/conta/avatar";
 import type { Enquadramento } from "@/domain/conta/imagem";
 import type { Moldura } from "@/domain/conta/vestir";
 import { DesenhoDoAvatar } from "./DesenhoDoAvatar";
 import { estiloDaImagem } from "./estiloDaImagem";
 import estilos from "./Retrato.module.css";
+import { useImagemQueAbre } from "./useImagemQueAbre";
 
 type Props = {
   avatar: Avatar | "imagem" | null;
-  /** A imagem própria, com o endereço dela. Sem endereço, aparece a inicial. */
+  /** A imagem própria, com o endereço dela. Sem endereço, ou se ela não abrir, aparece a inicial. */
   imagem?: (Enquadramento & { url: string }) | null;
   inicial: string;
   moldura: Moldura;
@@ -19,16 +22,17 @@ type Props = {
  * Quem usa dá o tamanho, em --retrato.
  */
 export function Retrato({ avatar, imagem, inicial, moldura, className = "" }: Props) {
-  const daPessoa = avatar === "imagem" && imagem?.url ? imagem : null;
+  const { abre, ref, onError } = useImagemQueAbre(imagem?.url);
+  const daPessoa = avatar === "imagem" && abre && imagem ? imagem : null;
   const desenho = avatar === "imagem" ? null : avatar;
   return (
     <span aria-hidden="true" className={`${estilos.retrato} ${className}`} data-avatar={daPessoa ? "imagem" : (desenho ?? "inicial")} data-moldura={moldura}>
       <Anel moldura={moldura} />
       <span className={estilos.dentro}>
         {daPessoa ? (
-          // A imagem vem do Storage, com um endereço que expira: o otimizador do Next não serve aqui.
+          // A imagem é privada, com um endereço que expira ou que confere quem pede: o otimizador do Next não serve aqui.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={daPessoa.url} alt="" decoding="async" draggable={false} className={estilos.imagem} style={estiloDaImagem(daPessoa)} />
+          <img ref={ref} onError={onError} src={daPessoa.url} alt="" decoding="async" draggable={false} className={estilos.imagem} style={estiloDaImagem(daPessoa)} />
         ) : desenho ? (
           <DesenhoDoAvatar avatar={desenho} tamanho={24} />
         ) : (

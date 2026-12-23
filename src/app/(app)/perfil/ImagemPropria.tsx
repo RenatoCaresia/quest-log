@@ -3,7 +3,9 @@
 import { useId, useRef, type ChangeEvent, type KeyboardEvent, type PointerEvent } from "react";
 import { estiloDaImagem } from "@/components/estiloDaImagem";
 import { mudarZoom, moverImagem, ZOOM_MAXIMO, ZOOM_MINIMO, type Enquadramento, type LugarDaImagem } from "@/domain/conta/imagem";
+import { avisoDaFoto } from "@/domain/conta/fotos";
 import type { ImagemNaTela } from "@/lib/conta/imagens";
+import type { EscolhaDasFotos } from "@/lib/perfil/fotos";
 import estilos from "./EditarPerfil.module.css";
 
 /** Uma imagem na janela: a guardada, ou a nova, ainda só no aparelho, com o caminho vazio até ser enviada. */
@@ -25,6 +27,7 @@ export function ImagemPropria({
   lugar,
   imagem,
   usando,
+  fotos,
   erro,
   aoImportar,
   aoEnquadrar,
@@ -34,6 +37,8 @@ export function ImagemPropria({
   imagem: ImagemDoRascunho | null;
   /** Se o cartão usa a imagem agora: só aí aparece o quadro de enquadrar. */
   usando: boolean;
+  /** Quem vê as fotos do cartão. null se o servidor não respondeu. */
+  fotos: EscolhaDasFotos | null;
   erro: string | null;
   aoImportar: (arquivo: File) => void;
   aoEnquadrar: (enquadramento: Enquadramento) => void;
@@ -69,6 +74,15 @@ export function ImagemPropria({
         </p>
       </div>
       {usando && imagem?.url && <Ajuste imagem={imagem} forma={lugar === "avatar" ? "redonda" : "larga"} aoMudar={aoEnquadrar} />}
+      {usando && imagem?.url && fotos && (
+        <p className={estilos.quemVe}>
+          {avisoDaFoto(fotos.quem, lugar)}{" "}
+          {/* Em outra aba: o que a pessoa ainda não salvou no cartão continua aqui. */}
+          <a href="/inicio/amigos?janela=privacidade" target="_blank" rel="noreferrer">
+            Privacidade<span className="sr-only"> (abre em outra aba)</span>
+          </a>
+        </p>
+      )}
     </div>
   );
 }

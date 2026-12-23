@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { estiloDaImagem } from "@/components/estiloDaImagem";
 import { Retrato } from "@/components/Retrato";
+import { useImagemQueAbre } from "@/components/useImagemQueAbre";
 import { inicialDaConta } from "@/domain/conta/nome";
 import { tituloDoCartao, type Fundo, type Titulo } from "@/domain/conta/vestir";
 import type { CartaoNaTela, ImagemNaTela } from "@/lib/conta/imagens";
@@ -72,14 +73,15 @@ export function Cartao({
  * mesmas linhas e a mesma sombra, e fica um pouco mais escura: assim, até uma foto clara deixa o nome legível.
  */
 function Cena({ fundo, imagem }: { fundo: Fundo | "imagem"; imagem: ImagemNaTela | null }) {
-  const propria = fundo === "imagem" && imagem?.url ? imagem : null;
+  const { abre, ref, onError } = useImagemQueAbre(imagem?.url);
+  const propria = fundo === "imagem" && abre && imagem ? imagem : null;
   const comum = fundo === "imagem" ? "fita" : fundo;
   return (
     <span aria-hidden="true" className={estilos.cena} data-fundo={propria ? "imagem" : comum}>
       {propria ? (
-        // A imagem vem do Storage, com um endereço que expira: o otimizador do Next não serve aqui.
+        // A imagem é privada, com um endereço que expira ou que confere quem pede: o otimizador do Next não serve aqui.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={propria.url} alt="" decoding="async" draggable={false} style={estiloDaImagem(propria)} />
+        <img ref={ref} onError={onError} src={propria.url} alt="" decoding="async" draggable={false} style={estiloDaImagem(propria)} />
       ) : (
         // eslint-disable-next-line @next/next/no-img-element -- os fundos já são WebP pequenos, feitos para o cartão.
         <img src={`/cartao/${comum}.webp`} alt="" decoding="async" />

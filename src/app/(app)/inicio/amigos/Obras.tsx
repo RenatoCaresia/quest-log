@@ -7,6 +7,7 @@ import { Icone } from "@/components/Icone";
 import { IconeDaMidia } from "@/components/IconeDaMidia";
 import { Retrato } from "@/components/Retrato";
 import { nomeDoStatus } from "@/domain/backlog/status";
+import { fotoNaTela } from "@/lib/conta/foto-de-outro";
 import { esperarGravarAntesDeIr } from "@/lib/backlog/gravacoes";
 import { ACOES_DO_SERVIDOR, useBacklogDaBusca } from "@/lib/backlog/useBacklogDaBusca";
 import { CapaVhs } from "../../busca/CapaVhs";
@@ -68,7 +69,7 @@ export function Obras({ children, abrir, origem }: Pick<Contexto, "abrir" | "ori
 export function Foto({ pessoa, tamanho = 44 }: { pessoa: Pessoa; tamanho?: number }) {
   return (
     <span className={css.foto} style={{ "--retrato": tamanho + "px" } as CSSProperties}>
-      <Retrato avatar={pessoa.avatar} moldura={pessoa.moldura} inicial={nome(pessoa).replace(/^@/, "").charAt(0).toUpperCase()} />
+      <Retrato avatar={pessoa.avatar} imagem={fotoNaTela(pessoa.chave, "avatar", pessoa.imagemDoAvatar)} moldura={pessoa.moldura} inicial={nome(pessoa).replace(/^@/, "").charAt(0).toUpperCase()} />
     </span>
   );
 }

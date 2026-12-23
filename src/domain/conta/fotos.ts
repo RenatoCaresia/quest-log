@@ -5,6 +5,7 @@ import type { LugarDaImagem } from "./imagem";
 
 export const QUEM_VE = ["todos", "amigos", "eu"] as const;
 export type QuemVe = (typeof QUEM_VE)[number];
+export const NOMES_DE_QUEM_VE: Record<QuemVe, string> = { todos: "Todo mundo", amigos: "Só amigos", eu: "Só eu" };
 
 export function ehQuemVe(valor: unknown): valor is QuemVe {
   return QUEM_VE.some((opcao) => opcao === valor);

@@ -15,6 +15,7 @@ import { colecaoNaTela, textoDoAno } from "@/lib/conquistas/tela";
 import { EM_ANDAMENTO_NO_INICIO } from "@/lib/inicio/tela";
 import { amigosVeemOsFavoritos, favoritosDeQuemEntrou } from "@/lib/perfil/favoritos";
 import { fixadasDeQuemEntrou } from "@/lib/perfil/fixadas";
+import { escolhaDasFotos } from "@/lib/perfil/fotos";
 import { itensDeQuemEntrou } from "@/lib/perfil/itens";
 import { historicoDeQuemEntrou, metasEQuestsDeQuemEntrou, trajetoriaDeQuemEntrou } from "@/lib/perfil/servidor";
 import { xpTotal } from "@/lib/progressao/servidor";
@@ -76,10 +77,11 @@ export default function PaginaPerfil() {
 async function CartaoDeQuemEntrou() {
   await connection();
   const supabase = await criarClienteDoServidor();
-  const [{ cartao, fuso, inicialDoEmail }, xp, itens, { data: quem }] = await Promise.all([
+  const [{ cartao, fuso, inicialDoEmail }, xp, itens, fotos, { data: quem }] = await Promise.all([
     contaDeQuemEntrou(),
     xpTotal(supabase),
     itensDeQuemEntrou(supabase),
+    escolhaDasFotos(supabase),
     supabase.auth.getUser(),
   ]);
   if (!cartao) {
@@ -94,7 +96,7 @@ async function CartaoDeQuemEntrou() {
   }
   const criadaEm = quem.user?.created_at;
   const desde = criadaEm ? desdeQuando(new Date(criadaEm), { agora: new Date(), fuso }) : null;
-  return <CartaoDoPerfil cartao={cartao} inicialDoEmail={inicialDoEmail} desde={desde} xp={xp} itens={itens} />;
+  return <CartaoDoPerfil cartao={cartao} inicialDoEmail={inicialDoEmail} desde={desde} xp={xp} itens={itens} fotos={fotos} />;
 }
 
 /**

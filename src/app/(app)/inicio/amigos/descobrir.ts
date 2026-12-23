@@ -2,7 +2,7 @@ import { buscarPessoas, descobrirAmigos } from "./acoes";
 import type { Sugestao } from "./ListaDePessoas";
 import { nome, type Comunidade, type Pessoa } from "./tipos";
 
-type Resumo = Pick<Sugestao, "chave" | "nome" | "usuario" | "avatar" | "emComum">;
+type Resumo = Pick<Sugestao, "chave" | "nome" | "usuario" | "avatar" | "imagemDoAvatar" | "emComum">;
 export type RespostaPublica = { eu: Resumo; pessoas: Resumo[]; comuns: Resumo[] };
 
 function pessoa(resumo: Resumo): Sugestao {
