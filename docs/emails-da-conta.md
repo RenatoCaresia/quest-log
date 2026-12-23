@@ -65,6 +65,10 @@ Referências de [verificação](https://resend.com/docs/add-a-domain), [conflito
 
 O app monta o endereço de retorno com a origem do pedido e o caminho completo. Mantenha `{{ .RedirectTo }}` no início do link, sem repetir o caminho, e `{{ .TokenHash }}` no parâmetro `token_hash`. Cada modelo já inclui o tipo certo. A troca mostra o novo endereço com `{{ .NewEmail }}`. Os dois destinatários precisam usar os respectivos links. O [Supabase usa a Site URL como alternativa](https://supabase.com/docs/guides/auth/redirect-urls) se o endereço não for permitido. Confira a origem e o caminho reais na mensagem.
 
+Os cabeçalhos, ícones e fontes ficam em `public/emails/`. Os modelos usam `{{ .SiteURL }}/emails/` para esses arquivos. Antes de ativá-los, confira se a **Site URL** aponta para a raiz do app e abra `/emails/cadastro.png` sem sessão. Se o staging exigir login, mantenha a proteção e use uma origem pública estável só para os arquivos da cópia de teste, quando estiverem publicados. Preserve os links de autenticação de cada ambiente.
+
+Confira os três e-mails no computador e no celular, inclusive com imagens bloqueadas. Títulos, instruções, avisos e botões devem continuar legíveis. Leitores sem suporte à fonte do app usam uma fonte do sistema.
+
 ## 3. Roteiro de teste no staging
 
 Use duas caixas de teste suas, A e B, fora da equipe do Supabase, sem conta nesse ambiente. Tenha acesso às duas e reserve um terceiro endereço para o reenvio. Não use contas de usuários do app.
