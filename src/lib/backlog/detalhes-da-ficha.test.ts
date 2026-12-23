@@ -29,6 +29,15 @@ describe("detalhes públicos da ficha", () => {
     expect(resposta).toMatchObject({ nota: 4, dados: { autoria: "Direção", complemento: "2h05min", generos: "Drama", trailer: "https://www.youtube.com/watch?v=0123456789A" } });
   });
 
+  it("dadosDaTela_ParaOBalconista_DistingueFilmeDeEpisodio", () => {
+    // Arrange
+    const dados = { runtime: 130, episode_run_time: [42] };
+    // Act / Assert
+    expect(dadosDaTela(dados, false)).toHaveProperty("minutos", 130);
+    expect(dadosDaTela(dados, true)).toHaveProperty("minutos", 42);
+    expect(dadosDaTela({}, true).minutos).toBeUndefined();
+  });
+
   it("dadosDaTela_SerieSemTrailerValido_ExibeTemporadasSemLink", () => {
     // Arrange / Act
     const serie = dadosDaTela({ number_of_seasons: 2, status: "Ended", videos: { results: [{ site: "YouTube", type: "Trailer", key: "../" }] } }, true);

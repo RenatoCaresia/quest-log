@@ -134,7 +134,7 @@ Funcionalidade: Criar conta e entrar
       Dado que estou no primeiro acesso, sem nenhum item
       Quando busco e adiciono 3 títulos
       Então o contador mostra "3 na estante"
-      E aparece o botão "Ir para o Início"
+      E posso continuar até o Balconista
 
     Cenário: Pular o primeiro acesso
       Dado que estou no primeiro acesso
@@ -162,3 +162,27 @@ Funcionalidade: Criar conta e entrar
       Então posso ver o convite depois de escolher um nome de usuário, mesmo sem adicionar obras
       E posso escolher "Seguir sem convite" para ir direto ao Início
       E ver o convite não envia um pedido nem aceita uma amizade
+
+  Regra: O Balconista encerra a primeira locação uma única vez
+
+    Cenário: Pedir uma indicação da minha lista
+      Dado que guardei obras na primeira locação
+      Quando continuo com pelo menos uma obra em "Na lista"
+      Então vejo "O que combina com hoje?" com mídia, tempo e clima opcionais
+      E sem filtros qualquer obra em "Na lista" pode sair
+      E posso pedir outra sem repetir até esgotar a seleção ou ajustar os filtros
+      E sem combinações posso limpar os filtros
+
+    Cenário: Começar uma indicação
+      Quando escolho "Começar" na indicação
+      Então só aquela obra passa para "Em andamento" antes de ir ao Início
+      E nas próximas entradas o Balconista não volta
+
+    Cenário: Pular a indicação
+      Quando pulo nas perguntas ou no resultado
+      Então nenhuma obra muda e o Balconista não volta
+      E se escolhi ver um convite ainda posso revisá-lo
+
+    Cenário: Sem obras para indicar
+      Quando sigo com a estante vazia ou sem obras em "Na lista"
+      Então prossigo sem passar pelo Balconista
