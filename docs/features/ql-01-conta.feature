@@ -25,6 +25,7 @@ Funcionalidade: Criar conta e entrar
       Dado que ainda não tenho conta
       Quando me cadastro com um e-mail e uma senha válidos
       Então recebo um e-mail de confirmação
+      E mesmo sem imagens leio "Sua estante começa aqui." e posso escolher "Confirmar e entrar"
       E vejo um aviso para abrir o link que enviamos
 
     Cenário: Abrir o link de confirmação já entra no app
@@ -89,6 +90,7 @@ Funcionalidade: Criar conta e entrar
       Dado que tenho uma conta confirmada
       Quando peço para recuperar a senha
       Então recebo um e-mail com um link para criar uma senha nova
+      E mesmo sem imagens leio o mínimo de 8 caracteres e posso escolher "Criar nova senha"
 
     Cenário: Criar uma senha nova pelo link
       Dado que recebi o e-mail de recuperação

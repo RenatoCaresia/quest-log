@@ -33,6 +33,7 @@ Funcionalidade: Minha conta
     Cenário: Pedir a troca
       Quando informo "ana.nova@email.com" e a minha senha de agora
       Então vejo que um link foi enviado para "ana.nova@email.com" e outro para "ana@email.com"
+      E cada mensagem mostra "ana.nova@email.com" e a opção "Confirmar neste endereço" mesmo sem imagens
       E continuo entrando com "ana@email.com" até abrir os dois
 
     Cenário: Abrir só um dos links
