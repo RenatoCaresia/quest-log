@@ -323,8 +323,9 @@ Funcionalidade: O perfil completo
       Quando importo outra e salvo
       Então o fundo mostra a nova, e a antiga some do app
 
-    Cenário: Outra pessoa não abre a minha imagem
-      Quando alguém sem a minha conta tenta abrir, trocar ou apagar a minha imagem
+    # Quem mais vê a imagem está em "As fotos que os outros veem" (23/12/2026).
+    Cenário: Outra pessoa não troca nem apaga a minha imagem
+      Quando alguém sem a minha conta tenta trocar ou apagar a minha imagem, ou abrir uma que não pode ver
       Então não consegue
 
     Cenário: Os meus dados e a exclusão
@@ -1021,8 +1022,7 @@ Funcionalidade: O perfil completo
       Quando toco em "Privacidade"
       Então a janela "Privacidade" abre, com "Favoritos do Perfil" à vista
 
-  # ---------- As fotos que os outros veem (pedido pelo Renato em 23/12/2026, cenários para aprovar) ----------
-  # Muda "Outra pessoa não abre a minha imagem", da fatia 3: com esta fatia, abre quem a pessoa escolher.
+  # ---------- As fotos que os outros veem (cenários aprovados pelo Renato em 23/12/2026) ----------
 
   Regra: um amigo vê a minha foto e o meu fundo como eu os enquadrei
 
