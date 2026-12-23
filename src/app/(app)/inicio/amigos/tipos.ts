@@ -67,9 +67,13 @@ export type Acao = {
   preferencias?: Preferencias;
   quem?: QuemVe;
 };
+/** As abas do cartão de um amigo (QL-14). */
+export const ABAS_DO_AMIGO = ["Perfil", "Compatibilidade"] as const;
+export type AbaDoAmigo = typeof ABAS_DO_AMIGO[number];
 export type JanelaSocial =
   | { tipo: "pessoas" | "privacidade" | "enviadas" }
-  | { tipo: "perfil" | "bloquear" | "remover" | "escolher" | "denunciar-foto"; pessoa: Pessoa }
+  | { tipo: "perfil"; pessoa: Pessoa; aba?: AbaDoAmigo }
+  | { tipo: "bloquear" | "remover" | "escolher" | "denunciar-foto"; pessoa: Pessoa }
   | { tipo: "opcoes" | "denunciar"; post: Atividade }
   | { tipo: "obra"; obra: Obra }
   | { tipo: "indicar"; obra: Obra; pessoa?: Pessoa };

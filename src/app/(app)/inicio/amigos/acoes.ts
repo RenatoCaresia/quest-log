@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { lerCompatibilidade, type Compatibilidade } from "@/lib/social/compatibilidade";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import type { Central, Conversa, Pedido } from "./central";
 import type { Consulta, RespostaPublica } from "./descobrir";
@@ -40,6 +41,16 @@ export async function buscarObras(termo: string) {
   const obras = await consultar<Obra[]>({ tipo: "catalogo", texto: termo.trim().slice(0, 100) });
   if (!obras) throw new Error("Não foi possível buscar.");
   return obras;
+}
+
+/** null se não deu para ler ou se a pessoa não é minha amiga (QL-14). */
+export async function compararCom(alvo: string): Promise<Compatibilidade | null> {
+  if (typeof alvo !== "string") return null;
+  try {
+    return await lerCompatibilidade(await criarClienteDoServidor(), alvo);
+  } catch {
+    return null;
+  }
 }
 
 export async function agir(acao: Acao) {
