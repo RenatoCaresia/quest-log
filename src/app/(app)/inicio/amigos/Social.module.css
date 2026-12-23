@@ -54,6 +54,10 @@
 .blocos label .campo { display:block; margin-top:var(--espaco-2); }
 .candidato { min-height:60px; }
 .candidato .enviar { padding-inline:var(--espaco-3); }
+.dicaDoCheck { margin:-8px 0 var(--espaco-2) 28px; }
+/* A mesma altura nas duas abas do cartão de um amigo: trocar de uma para a outra não move a janela. */
+.comAbas { height:min(46rem,88dvh); }
+.comAbas .filtros { justify-content:flex-start; gap:var(--espaco-2); }
 .caixa > div { position:relative; text-align:left; }
 .caixa h2 { padding-right:44px; }
 .fechar { position:absolute; top:var(--espaco-3); right:var(--espaco-3); }

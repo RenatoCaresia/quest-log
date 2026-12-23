@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type CSSProperties } from "react";
+import { Fragment, useRef, useState, type CSSProperties } from "react";
 import { Icone } from "@/components/Icone";
 import { IconeDaMidia } from "@/components/IconeDaMidia";
 import { nomeDoStatus, statusPossiveis } from "@/domain/backlog/status";
@@ -10,9 +10,10 @@ import { fotoNaTela } from "@/lib/conta/foto-de-outro";
 import { INFO_DAS_MIDIAS } from "../../busca/midias";
 import { Cartao } from "../../perfil/Cartao";
 import { Janela } from "../../quests/Janela";
+import { Compatibilidade } from "./Compatibilidade";
 import { Linha, LinkDaObra, Nome, useObras } from "./Obras";
 import type { Enviar } from "./Publicacao";
-import { mostraFoto, nome, type Acao, type Comunidade, type JanelaSocial, type Obra, type Pessoa, type Preferencias } from "./tipos";
+import { ABAS_DO_AMIGO, mostraFoto, nome, type AbaDoAmigo, type Acao, type Comunidade, type JanelaSocial, type Obra, type Pessoa, type Preferencias } from "./tipos";
 import css from "./Social.module.css";
 
 type Ambiente = {
@@ -25,6 +26,8 @@ type Props = Ambiente & {
   janela: JanelaSocial;
   fechar: () => void;
   voltar: () => void;
+  /** A aba fica na janela, para a volta da Privacidade cair na mesma. */
+  trocarAba: (aba: AbaDoAmigo) => void;
   anterior: boolean;
   erro: string;
 };
@@ -130,8 +133,11 @@ function Privacidade({ dados, enviar }: Ambiente) {
           <option value="amigos">Só amigos</option><option value="eu">Só eu</option>
         </select>
       </label>
-      {pref.amigos && <div>{(Object.keys(grupos) as (keyof typeof grupos)[]).map((k) =>
-        <label className={css.check} key={k}><input type="checkbox" disabled={salvando} checked={pref[k]} onChange={(e) => salvar({ [k]: e.target.checked })} />{grupos[k]}</label>)}</div>}
+      {pref.amigos && <div>{(Object.keys(grupos) as (keyof typeof grupos)[]).map((k) => <Fragment key={k}>
+        <label className={css.check}><input type="checkbox" disabled={salvando} checked={pref[k]} aria-describedby={k === "notas" ? "notas-na-compatibilidade" : undefined}
+          onChange={(e) => salvar({ [k]: e.target.checked })} />{grupos[k]}</label>
+        {k === "notas" && <p className={css.detalhe + " " + css.dicaDoCheck} id="notas-na-compatibilidade">Também entram na Compatibilidade.</p>}
+      </Fragment>)}</div>}
       <label>Quem vê minhas fotos?
         <select className={css.campo} disabled={salvando} value={dados.fotos ?? ""} aria-describedby="quem-ve-fotos"
           onChange={(e) => { if (ehQuemVe(e.target.value)) void gravar({ tipo: "quem_ve_fotos", quem: e.target.value }); }}>
@@ -144,6 +150,18 @@ function Privacidade({ dados, enviar }: Ambiente) {
       {!!dados.bloqueados.length && <section><h3 className={css.etiqueta}>Bloqueados</h3>
         {dados.bloqueados.map((p) => <Candidato key={p.chave} pessoa={p} dados={dados} enviar={enviar} />)}</section>}
       {dados.ocultas > 0 && <button className={css.linhaLink} onClick={() => enviar({ tipo: "reexibir" })}>Mostrar atividades ocultas ({dados.ocultas})</button>}
+    </>
+  );
+}
+
+function CartaoDaPessoa({ aba = "Perfil", trocarAba, ...props }: Pick<Ambiente, "dados" | "enviar"> & { pessoa: Pessoa; aba?: AbaDoAmigo; trocarAba: Props["trocarAba"] }) {
+  if (!tem(props.dados.amigos, props.pessoa)) return <Perfil {...props} />;
+  return (
+    <>
+      <div className={css.filtros} role="group" aria-label="Partes do cartão">
+        {ABAS_DO_AMIGO.map((nomeDaAba) => <button type="button" key={nomeDaAba} aria-pressed={nomeDaAba === aba} onClick={() => trocarAba(nomeDaAba)}>{nomeDaAba}</button>)}
+      </div>
+      {aba === "Perfil" ? <Perfil {...props} /> : <Compatibilidade pessoa={props.pessoa} />}
     </>
   );
 }
@@ -205,13 +223,14 @@ function Indicar({ obra, pessoa, dados, enviar }: Pick<Ambiente, "dados" | "envi
   );
 }
 
-export function Caixa({ janela: j, fechar, voltar, anterior, erro, ...ambiente }: Props) {
+export function Caixa({ janela: j, fechar, voltar, trocarAba, anterior, erro, ...ambiente }: Props) {
   const { abrir, backlog } = useObras();
   const ref = useRef<HTMLDialogElement>(null);
   const { dados, enviar, catalogo } = ambiente;
   const pessoa = "pessoa" in j && j.pessoa ? nome(j.pessoa) : "";
+  const comAbas = j.tipo === "perfil" && tem(dados.amigos, j.pessoa);
   const titulos = {
-    pessoas: "Pessoas", perfil: "Perfil", bloquear: "Bloquear " + pessoa + "?", remover: "Desfazer amizade?",
+    pessoas: "Pessoas", perfil: comAbas ? pessoa : "Perfil", bloquear: "Bloquear " + pessoa + "?", remover: "Desfazer amizade?",
     escolher: "Indicar para " + pessoa, privacidade: "Privacidade", enviadas: "Indicações enviadas",
     opcoes: "Opções da atividade", denunciar: "Denunciar atividade?", "denunciar-foto": "Denunciar foto?", indicar: "Indicar a um amigo", obra: "Obra",
   };
@@ -221,12 +240,12 @@ export function Caixa({ janela: j, fechar, voltar, anterior, erro, ...ambiente }
     return ok;
   }
   return (
-    <Janela className={css.caixa} ref={ref} titulo={titulos[j.tipo]} aoFechar={fechar} comecarPeloTitulo>
+    <Janela className={css.caixa + (comAbas ? " " + css.comAbas : "")} ref={ref} titulo={titulos[j.tipo]} aoFechar={fechar} comecarPeloTitulo>
       <div className={css.blocos}>
         <button className={css.fechar} aria-label="Fechar" onClick={fechar}><Icone nome="fechar" tamanho={18} /></button>
         {j.tipo === "pessoas" && <Pessoas {...ambiente} />}
         {j.tipo === "privacidade" && <Privacidade {...ambiente} />}
-        {j.tipo === "perfil" && <Perfil pessoa={j.pessoa} dados={dados} enviar={enviar} />}
+        {j.tipo === "perfil" && <CartaoDaPessoa pessoa={j.pessoa} aba={j.aba} trocarAba={trocarAba} dados={dados} enviar={enviar} />}
         {j.tipo === "escolher" && <Pesquisa buscar={catalogo} rotulo="Título no seu backlog" mostrar={(lista) => lista.map((o) =>
           <button className={css.linhaLink} key={o.id} onClick={() => abrir({ tipo: "indicar", pessoa: j.pessoa, obra: o })}>{o.titulo}<Icone nome="avancar" tamanho={16} /></button>)} />}
         {j.tipo === "enviadas" && dados.enviadas.map((r) => <div key={r.id}><Linha obra={r.obra}><span>Para {nome(r.pessoa)}</span>
