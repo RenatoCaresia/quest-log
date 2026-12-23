@@ -24,10 +24,13 @@ type Gesto = { id: string; dx: number; dy: number; centros: { x: number; y: numb
 export function Favoritos({
   favoritos,
   obras,
+  amigosVeem = false,
   guardar = guardarFavoritos,
 }: {
   favoritos: ObraDoPerfil[];
   obras: ObraDoPerfil[];
+  /** A pessoa tem algum amigo e mostra os favoritos a ele (23/12/2026). */
+  amigosVeem?: boolean;
   guardar?: typeof guardarFavoritos;
 }) {
   const [ids, setIds] = useState(() => favoritos.map((obra) => obra.id));
@@ -255,6 +258,11 @@ export function Favoritos({
         {ids.length === 0 && <p className={estilos.legenda}>{CONVITE_DOS_FAVORITOS}</p>}
         {emArrumo && ids.length > 1 && <p className={estilos.legenda}>Arraste as capas ou use as setas para mudar a ordem.</p>}
       </div>
+      {amigosVeem && ids.length > 0 && (
+        <p className={estilos.quemVe}>
+          Seus amigos veem esta prateleira. <Link href="/inicio/amigos?janela=privacidade">Privacidade</Link>
+        </p>
+      )}
       <p role="status" className="sr-only">
         {dito}
       </p>

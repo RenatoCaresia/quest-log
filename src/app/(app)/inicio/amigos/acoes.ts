@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import type { Central, Conversa, Pedido } from "./central";
 import type { Consulta, RespostaPublica } from "./descobrir";
@@ -42,7 +43,10 @@ export async function buscarObras(termo: string) {
 }
 
 export async function agir(acao: Acao) {
-  return (await consultar<boolean>({ ...acao })) === true;
+  const deuCerto = (await consultar<boolean>({ ...acao })) === true;
+  // O Perfil diz se os amigos veem os favoritos: muda com a privacidade, a primeira amizade e a última.
+  if (deuCerto && ["privacidade", "aceitar", "remover", "bloquear"].includes(acao.tipo)) revalidatePath("/perfil");
+  return deuCerto;
 }
 
 

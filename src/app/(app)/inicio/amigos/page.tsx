@@ -5,12 +5,12 @@ import { Atividades } from "./Atividades";
 
 export const metadata: Metadata = { title: "Amigos · Quest Log" };
 
-export default function PaginaAmigos() {
+export default function PaginaAmigos({ searchParams }: PageProps<"/inicio/amigos">) {
   return (
     <div className="pagina-do-inicio relative mx-auto flex w-full max-w-[1160px] flex-col gap-4">
       <CabecalhoDoInicio amigos />
       <Suspense fallback={<EsperaDoInicio amigos />}>
-        <Atividades />
+        <Atividades endereco={searchParams} />
       </Suspense>
     </div>
   );

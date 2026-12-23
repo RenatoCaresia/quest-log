@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { Icone } from "@/components/Icone";
+import { IconeDaMidia } from "@/components/IconeDaMidia";
 import { nomeDoStatus, statusPossiveis } from "@/domain/backlog/status";
+import { INFO_DAS_MIDIAS } from "../../busca/midias";
 import { Cartao } from "../../perfil/Cartao";
 import { Janela } from "../../quests/Janela";
 import { Linha, LinkDaObra, Nome, useObras } from "./Obras";
@@ -109,7 +111,7 @@ function Pessoas({ dados, enviar, procurar }: Ambiente) {
 function Privacidade({ dados, enviar }: Ambiente) {
   const pref = dados.preferencias;
   const [salvando, salvarEmCurso] = useState(false);
-  const grupos = { obras: "Obras iniciadas e concluídas", notas: "Notas", quests: "Quests", conquistas: "Conquistas e níveis" };
+  const grupos = { obras: "Obras iniciadas e concluídas", notas: "Notas", quests: "Quests", conquistas: "Conquistas e níveis", favoritos: "Favoritos do Perfil" };
   async function salvar(mudanca: Partial<Preferencias>) {
     salvarEmCurso(true);
     try {
@@ -136,19 +138,25 @@ function Privacidade({ dados, enviar }: Ambiente) {
 }
 
 function Perfil({ pessoa, dados, enviar }: Pick<Ambiente, "dados" | "enviar"> & { pessoa: Pessoa }) {
-  const { abrir } = useObras();
+  const { abrir, backlog: { estado: { marcas } } } = useObras();
   const amigo = dados.amigos.find((p) => p.chave === pessoa.chave);
   const p = amigo ?? pessoa;
-  const comuns = p.favoritos?.filter((o) => o.status).map((o) => o.titulo);
+  // O que a pessoa acabou de adicionar ou tirar já conta aqui, antes de o servidor responder.
+  const comuns = p.favoritos?.filter((o) => Object.hasOwn(marcas, o.id) ? marcas[o.id] : o.status).map((o) => o.titulo);
   return (
     <>
       {amigo ? (
         <>
           <Cartao cartao={{ ...p, nome: nome(p), imagemDoAvatar: null, imagemDoFundo: null }} inicialDoEmail={nome(p).replace(/^@/, "")} desde={null} xp={p.xp ?? null} previa />
           {p.biografia && <p className="text-item md:hidden">{p.biografia}</p>}
-          {!!p.favoritos?.length && <><h3 className={css.etiqueta}>Favoritos</h3><div className={css.favoritos}>
-            {p.favoritos.map((o) => <LinkDaObra key={o.id} obra={o} capa />)}
-          </div></>}
+          {!!p.favoritos?.length && <><h3 className={css.etiqueta} id="favoritos-do-amigo">Favoritos</h3>
+            <ul className={css.favoritos} aria-labelledby="favoritos-do-amigo">
+              {p.favoritos.map((o) => <li key={o.id} style={{ "--cor-da-midia": INFO_DAS_MIDIAS[o.midia].cor } as CSSProperties}>
+                <LinkDaObra obra={o} capa />
+                <span className={css.nomeDoFavorito}><IconeDaMidia midia={o.midia} tamanho={16} />
+                  <span><span className="sr-only">{INFO_DAS_MIDIAS[o.midia].nome}: </span>{o.titulo}</span></span>
+              </li>)}
+            </ul></>}
           {!!comuns?.length && <p className={css.detalhe}>No seu backlog também · {comuns.join(", ")}</p>}
           <button className="botao botao-secundario" onClick={() => abrir({ tipo: "escolher", pessoa })}>Indicar uma obra</button>
         </>

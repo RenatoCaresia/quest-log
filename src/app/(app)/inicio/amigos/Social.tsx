@@ -90,14 +90,14 @@ type Aviso = { texto: string; desfazer?: Acao };
 const erroGeral = "Não foi possível atualizar agora. Tente de novo.";
 
 /** A aba pessoal recebe só as indicações. Amigos e o feed completo só chegam quando solicitados. */
-export function Social({ inicial = null, indicacoes, avisos, convite }: { convite?: string; avisos?: Central | null; inicial?: Comunidade | null; indicacoes?: Indicacao[] }) {
+export function Social({ inicial = null, indicacoes, avisos, convite, privacidade = false }: { convite?: string; /** Quem vem do aviso do Perfil já encontra a Privacidade aberta. */ privacidade?: boolean; avisos?: Central | null; inicial?: Comunidade | null; indicacoes?: Indicacao[] }) {
   const pessoal = indicacoes !== undefined;
   const router = useRouter();
   const [aba, pessoas] = useState<Aba | null>(convite ? "Convite" : null);
   const [dados, atualizar] = useState(inicial);
   const [anterior, guardar] = useState(inicial);
   const [consulta, consultar] = useState(primeira);
-  const [pilha, janelas] = useState<JanelaSocial[]>([]);
+  const [pilha, janelas] = useState<JanelaSocial[]>(privacidade ? [{ tipo: "privacidade" }] : []);
   const [erro, falha] = useState("");
   const [aviso, avisar] = useState<Aviso | null>(null);
   const [espera, esperar] = useState(false);
@@ -153,7 +153,12 @@ export function Social({ inicial = null, indicacoes, avisos, convite }: { convit
     if (!dados && !(await carregar(primeira))) return;
     janelas((antes) => [...antes, j]);
   }
-  function fechar() { janelas([]); falha(""); }
+  function fechar() {
+    janelas([]);
+    falha("");
+    // Sem isto, recarregar a página abriria a janela de novo.
+    if (privacidade) router.replace("/inicio/amigos", { scroll: false });
+  }
   const maisComentarios = () => { void carregar({ ...consulta, comentarios: consulta.comentarios + 24 }); };
   return (
     <Obras abrir={abrir} origem={pessoal ? "inicio" : "amigos"}>
