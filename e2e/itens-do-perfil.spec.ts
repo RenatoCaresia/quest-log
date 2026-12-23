@@ -76,7 +76,7 @@ test("itens do perfil: completar uma quest destranca a moldura, e o que visto ap
       await pessoas.getByRole("button", { name: /^Amigos/ }).click();
       await pessoas.getByRole("button", { name: "Ver Ana" }).click();
       await doBruno.getByRole("dialog", { name: "Amizade" }).getByRole("button", { name: "Ver perfil" }).click();
-      const daAna = doBruno.getByRole("dialog", { name: "Perfil", exact: true }).getByRole("region", { name: "Prévia do cartão" });
+      const daAna = doBruno.getByRole("dialog", { name: "Ana", exact: true }).getByRole("region", { name: "Prévia do cartão" });
       await expect(daAna).toContainText("Nível 8, Rato de Sebo");
       await expect(daAna.locator("[data-fundo]")).toHaveAttribute("data-fundo", "locadora");
       await semViolacoes(doBruno);

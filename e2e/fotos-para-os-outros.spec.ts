@@ -33,7 +33,7 @@ async function abrirOCartao(page: Page, nome: string) {
   await pessoas.getByRole("button", { name: /^Amigos/ }).click();
   await pessoas.getByRole("button", { name: "Ver " + nome }).click();
   await page.getByRole("dialog", { name: "Amizade" }).getByRole("button", { name: "Ver perfil" }).click();
-  return page.getByRole("dialog", { name: "Perfil", exact: true });
+  return page.getByRole("dialog", { name: nome, exact: true });
 }
 
 async function escolherNaPrivacidade(page: Page, opcao: string) {
