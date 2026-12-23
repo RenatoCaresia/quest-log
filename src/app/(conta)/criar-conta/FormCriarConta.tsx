@@ -1,5 +1,7 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
+import { sufixoDoConvite } from "@/lib/conta/convite-inicial";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Botao } from "@/components/Botao";
@@ -20,6 +22,8 @@ export function FormCriarConta() {
 }
 
 function Cadastro({ aoUsarOutroEmail }: { aoUsarOutroEmail: () => void }) {
+  const proximo = useSearchParams().get("proximo");
+  const sufixo = sufixoDoConvite(proximo);
   const [estado, enviar, enviando] = useActionState(criarConta, estadoInicial);
 
   if (estado.etapa === "confirme-o-email") {
@@ -32,11 +36,15 @@ function Cadastro({ aoUsarOutroEmail }: { aoUsarOutroEmail: () => void }) {
       {/* noValidate: as mensagens de erro são as nossas, ligadas ao campo, e não as do navegador. */}
       <form action={enviar} noValidate className="flex flex-col gap-6">
         <h1 className="titulo-da-conta">Crie sua conta</h1>
+        {sufixo && <>
+          <input type="hidden" name="proximo" value={proximo ?? ""} />
+          <p className="text-item text-texto-2">Seu convite de amizade fica guardado até você terminar o primeiro acesso.</p>
+        </>}
 
         {estado.jaTemConta && (
           <AvisoNeutro icone="info">
             <span>Esse e-mail já tem uma conta no Quest Log.</span>
-            <Link href="/entrar" className="py-2 font-bold text-creme underline underline-offset-4">
+            <Link href={"/entrar" + sufixo} className="py-2 font-bold text-creme underline underline-offset-4">
               Entrar com esse e-mail
             </Link>
           </AvisoNeutro>

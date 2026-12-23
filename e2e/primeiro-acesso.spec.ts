@@ -74,7 +74,7 @@ test("primeiro acesso: adicionar 2, sair, voltar e completar os 3 até o Início
     await expect(page.getByText("1 de 3 · faltam 2")).toBeVisible();
     await adicionar(page, "Duna: A Profecia (série)");
     await expect(page.getByText("2 de 3 · falta 1")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Agora não" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Continuar" })).toBeVisible();
     expect(await violacoes(page)).toEqual([]);
   });
 
