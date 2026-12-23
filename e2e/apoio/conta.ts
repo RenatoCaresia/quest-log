@@ -72,10 +72,15 @@ export async function criarContaConfirmada(
 
   await page.goto(await linkDoEmail(email));
   await expect(page).toHaveURL(/\/primeiro-acesso$/);
-  if (primeiroAcesso === "pular") {
+  await esperarResponder(page, ".primeira-locacao");
+  if (primeiroAcesso === "ficar") {
+    await page.getByRole("button", { name: "Começar", exact: true }).click();
+    await page.getByRole("heading", { name: "Como podemos te chamar?" }).waitFor();
+    await page.getByRole("button", { name: "Agora não" }).click();
+    await expect(page.getByRole("searchbox")).toBeVisible();
+  } else {
     // Com o servidor recém-ligado, a página leva segundos para responder, e um clique antes disso só chega
     // depois: o teste desistia esperando o Início.
-    await esperarResponder(page, ".contador-do-primeiro-acesso");
     await page.getByRole("button", { name: "Agora não" }).click();
     // O "Agora não" grava no Supabase Auth antes de desviar: com o servidor recém-ligado, só essa resposta
     // levou 4,7 s, e o desvio passava dos 5 s de espera do expect.

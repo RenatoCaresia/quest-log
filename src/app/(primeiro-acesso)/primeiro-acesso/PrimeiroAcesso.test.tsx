@@ -46,9 +46,9 @@ function desenhar({ itens = [], acoes = backlogDeMentira(), pular = vi.fn().mock
 
 /** O que cada vaga mostra, na ordem, como o leitor de tela lê. */
 function vagas() {
-  const lista = screen.getByRole("list", { name: "Seus 3 primeiros itens" });
+  const lista = screen.getByRole("list", { name: "Obras na estante" });
   return within(lista)
-    .getAllByRole("listitem")
+    .queryAllByRole("listitem")
     .map((vaga) => vaga.textContent);
 }
 
@@ -59,21 +59,21 @@ async function adicionarODunaFilme() {
 
 // Critérios em docs/features/ql-01-conta.feature, regra do primeiro acesso (S2-01).
 describe("PrimeiroAcesso", () => {
-  it("primeiroAcesso_SemItens_TresVagasLivresFaltam3EAgoraNao", () => {
+  it("primeiroAcesso_SemItens_ContagemZeradaEAgoraNao", () => {
     // Arrange
     desenhar();
 
     // Act
-    const contador = screen.getByText("0 de 3 · faltam 3");
+    const contador = screen.getByText("0 na estante");
 
     // Assert: o contador é anunciado a cada mudança
-    expect(vagas()).toEqual(["1º item, livre", "2º item, livre", "3º item, livre"]);
+    expect(vagas()).toEqual([]);
     expect(contador).toHaveAttribute("role", "status");
     expect(screen.getByRole("button", { name: "Agora não" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Ir para o Início" })).not.toBeInTheDocument();
   });
 
-  it("primeiroAcesso_VoltouCom2Itens_AsVagasOcupadasEFalta1", () => {
+  it("primeiroAcesso_VoltouCom2Itens_MostraAsDuasObras", () => {
     // Arrange: saiu no meio e voltou depois (cenário "Sair no meio e voltar depois")
     desenhar({ itens: [INTERESTELAR, HOLLOW_KNIGHT] });
 
@@ -81,11 +81,11 @@ describe("PrimeiroAcesso", () => {
     const ocupadas = vagas();
 
     // Assert
-    expect(ocupadas).toEqual(["InterestelarFilme", "Hollow KnightJogo", "3º item, livre"]);
-    expect(screen.getByText("2 de 3 · falta 1")).toBeInTheDocument();
+    expect(ocupadas).toEqual(["InterestelarFilme", "Hollow KnightJogo"]);
+    expect(screen.getByText("2 na estante")).toBeInTheDocument();
   });
 
-  it("primeiroAcesso_AdicionaOTerceiro_NaoFaltaNenhumEApareceIrParaOInicio", async () => {
+  it("primeiroAcesso_AdicionaOTerceiro_ApareceIrParaOInicio", async () => {
     // Arrange
     desenhar({ itens: [INTERESTELAR, HOLLOW_KNIGHT] });
 
@@ -93,7 +93,7 @@ describe("PrimeiroAcesso", () => {
     await adicionarODunaFilme();
 
     // Assert: a pessoa não é levada sozinha; o botão aparece no lugar do "Agora não"
-    expect(await screen.findByText("Pronto! Não falta nenhum item.")).toBeInTheDocument();
+    expect(await screen.findByText("3 na estante")).toBeInTheDocument();
     expect(vagas()).toEqual(["InterestelarFilme", "Hollow KnightJogo", "DunaFilme"]);
     expect(screen.getByRole("link", { name: "Ir para o Início" })).toHaveAttribute("href", "/inicio");
     expect(screen.queryByRole("button", { name: "Agora não" })).not.toBeInTheDocument();
@@ -111,7 +111,7 @@ describe("PrimeiroAcesso", () => {
 
     // Assert
     expect(await screen.findByRole("link", { name: "Ir para o Início" })).toBeInTheDocument();
-    expect(screen.getByText("Pronto! Com um concluído, o Início já está liberado.")).toBeInTheDocument();
+    expect(screen.getByText("1 na estante")).toBeInTheDocument();
   });
 
   it("primeiroAcesso_MudaOAdicionadoParaConcluido_ApareceIrParaOInicio", async () => {
@@ -132,14 +132,14 @@ describe("PrimeiroAcesso", () => {
     const acoes = backlogDeMentira();
     desenhar({ acoes });
     await adicionarODunaFilme();
-    await screen.findByText("1 de 3 · faltam 2");
+    await screen.findByText("1 na estante");
 
     // Act
     await userEvent.click(screen.getByRole("button", { name: "Desfazer" }));
 
     // Assert
-    expect(await screen.findByText("0 de 3 · faltam 3")).toBeInTheDocument();
-    expect(vagas()[0]).toBe("1º item, livre");
+    expect(await screen.findByText("0 na estante")).toBeInTheDocument();
+    expect(vagas()).toEqual([]);
     expect(acoes.tirar).toHaveBeenCalledWith("tmdb-filme-438631");
   });
 
@@ -153,7 +153,7 @@ describe("PrimeiroAcesso", () => {
     await adicionarODunaFilme();
 
     // Assert
-    expect(screen.getByText("0 de 3 · faltam 3")).toBeInTheDocument();
+    expect(screen.getByText("0 na estante")).toBeInTheDocument();
   });
 
   it("primeiroAcesso_AgoraNao_PulaOPrimeiroAcesso", async () => {
@@ -187,7 +187,7 @@ describe("PrimeiroAcesso", () => {
     const titulos = screen.getAllByRole("heading", { level: 1 });
 
     // Assert: sem o "Buscar" da tela de busca, e com o campo também no computador
-    expect(titulos.map((titulo) => titulo.textContent)).toEqual(["O que você quer ver, jogar ou ler?"]);
+    expect(titulos.map((titulo) => titulo.textContent)).toEqual(["O que vai na sua estante?"]);
     expect(screen.getByRole("searchbox", { name: "Filme, série, jogo ou livro" }).closest(".md\\:hidden")).toBeNull();
   });
 
@@ -195,13 +195,23 @@ describe("PrimeiroAcesso", () => {
   it("primeiroAcesso_AdicionaUmTituloEmAlta_OcupaAVagaEOContadorAvanca", async () => {
     // Arrange
     desenhar();
-    const filmes = await screen.findByRole("list", { name: "Filmes em alta" });
+    const filmes = await screen.findByRole("list", { name: "Em alta" });
 
     // Act
     await userEvent.click(within(filmes).getByRole("button", { name: "Adicionar Duna (filme) ao backlog" }));
 
     // Assert
-    expect(await screen.findByText("1 de 3 · faltam 2")).toBeInTheDocument();
-    expect(vagas()).toEqual(["DunaFilme", "2º item, livre", "3º item, livre"]);
+    expect(await screen.findByText("1 na estante")).toBeInTheDocument();
+    expect(vagas()).toEqual(["DunaFilme"]);
   });
+});
+
+it("filtra as capas por mídia e conserva a seleção ao limpar a busca", async () => {
+  desenhar();
+  await adicionarODunaFilme();
+  await userEvent.click(screen.getByRole("button", { name: "Livros" }));
+  expect(screen.queryByRole("button", { name: "Mudar o status de Duna (filme)" })).not.toBeInTheDocument();
+  await userEvent.clear(screen.getByRole("searchbox"));
+  await userEvent.click(screen.getByRole("button", { name: "Tudo" }));
+  expect(await screen.findByRole("button", { name: "Mudar o status de Duna (filme)" })).toBeInTheDocument();
 });

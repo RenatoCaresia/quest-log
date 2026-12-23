@@ -3237,42 +3237,6 @@ body {
     box-shadow: none;
   }
 
-  /* O contador e o lugar do aviso, na barra do primeiro acesso. Sem as classes do Tailwind:
-     elas ficam numa camada acima desta, e a regra do celular, logo abaixo, não as venceria. */
-  .lugar-do-contador {
-    display: flex;
-    min-width: 0;
-    flex: 1 1 0%;
-    align-items: center;
-  }
-
-  .lugar-do-contador > div {
-    min-width: 0;
-    flex: 1 1 0%;
-  }
-
-  /* No celular, ao lado do "Agora não", o aviso ficava espremido em cinco linhas: enquanto
-     ele aparece, ocupa a linha toda, e o "Agora não" desce para a de baixo. */
-  @media (width < 48rem) {
-    .barra-do-primeiro-acesso:has(.aviso-do-backlog) .lugar-do-contador {
-      flex-basis: 100%;
-    }
-
-    .aviso-do-backlog-na-barra .aviso-do-backlog {
-      max-width: none;
-    }
-  }
-
-  /* Enquanto o aviso aparece, o contador sai da tela, mas o leitor de tela ainda o tem. */
-  .barra-do-primeiro-acesso:has(.aviso-do-backlog) .contador-do-primeiro-acesso {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   .aviso-do-backlog {
     display: flex;
     width: 100%;

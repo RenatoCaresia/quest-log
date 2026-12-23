@@ -1,6 +1,7 @@
 "use server";
 
 import { senhaValida, TAMANHO_MINIMO_DA_SENHA } from "@/domain/conta/senha";
+import { chaveDoConvite } from "@/lib/conta/convite-inicial";
 import { resultadoDoCadastro } from "@/lib/conta/cadastro";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { registrarErroDoSupabase } from "@/lib/supabase/registrar-erro";
@@ -32,10 +33,16 @@ export async function criarConta(
   if (erroDoEmail || erroDaSenha) return { etapa: "formulario", email, erroDoEmail, erroDaSenha };
 
   const supabase = await criarClienteDoServidor();
+  // O retorno do e-mail é fixo. O convite deve acompanhar só a conta que está
+  // sendo criada, mesmo na confirmação em outro dispositivo.
+  const convite = chaveDoConvite(formulario.get("proximo"));
   const resposta = await supabase.auth.signUp({
     email,
     password: senha,
-    options: { emailRedirectTo: await enderecoDeVolta("/auth/confirmar") },
+    options: {
+      emailRedirectTo: await enderecoDeVolta("/auth/confirmar"),
+      ...(convite ? { data: { convite_inicial: convite } } : {}),
+    },
   });
 
   switch (resultadoDoCadastro(resposta)) {

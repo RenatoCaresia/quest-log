@@ -156,12 +156,12 @@ test("em alta: no computador, o campo vazio da barra leva à Busca", async ({ pa
 test("em alta: o primeiro acesso começa o backlog pelo que está em alta", async ({ page }) => {
   await page.setViewportSize(CELULAR);
   await criarContaConfirmada(page, undefined, { primeiroAcesso: "ficar" });
-  const livros = page.getByRole("list", { name: "Livros em alta" });
+  const livros = page.getByRole("list", { name: "Em alta" });
 
   await esperarGravar(page, () => livros.getByRole("button", { name: "Adicionar Atomic Habits (livro) ao backlog" }).click());
 
-  await expect(page.getByText("1 de 3 · faltam 2")).toBeAttached();
-  await expect(page.getByRole("list", { name: "Seus 3 primeiros itens" }).getByRole("listitem").first()).toContainText(
+  await expect(page.getByText("1 na estante")).toBeAttached();
+  await expect(page.getByRole("list", { name: "Obras na estante" }).getByRole("listitem").first()).toContainText(
     "Atomic Habits",
   );
 });

@@ -1,3 +1,8 @@
+"use client";
+
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import { sufixoDoConvite } from "@/lib/conta/convite-inicial";
 import Link from "next/link";
 
 type AbasProps = { atual: "criar-conta" | "entrar" };
@@ -11,7 +16,16 @@ const abas = [
  * Troca entre criar conta e entrar. São links de verdade: cada aba tem o seu endereço. A página não
  * volta para o topo, porque as duas ficam no mesmo lugar.
  */
-export function Abas({ atual }: AbasProps) {
+export function Abas(props: AbasProps) {
+  return <Suspense fallback={<Links {...props} sufixo="" />}><AbasComConvite {...props} /></Suspense>;
+}
+
+function AbasComConvite(props: AbasProps) {
+  const sufixo = sufixoDoConvite(useSearchParams().get("proximo"));
+  return <Links {...props} sufixo={sufixo} />;
+}
+
+function Links({ atual, sufixo }: AbasProps & { sufixo: string }) {
   return (
     <nav aria-label="Conta" className="grid grid-cols-2 gap-1 rounded-xl bg-fundo p-1">
       {abas.map((aba) => {
@@ -19,7 +33,7 @@ export function Abas({ atual }: AbasProps) {
         return (
           <Link
             key={aba.id}
-            href={aba.href}
+            href={aba.href + sufixo}
             scroll={false}
             aria-current={ativa ? "page" : undefined}
             className={`flex h-11 items-center justify-center rounded-lg text-item font-bold no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jogo ${

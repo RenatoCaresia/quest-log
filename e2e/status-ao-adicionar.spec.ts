@@ -131,7 +131,7 @@ test("status ao adicionar: no primeiro acesso, um concluído comemora e libera o
     await escolher(page, 0, "Concluído");
     await page.getByRole("dialog", { name: "Hades: Jogo concluído" }).getByRole("button", { name: "Voltar à Busca" }).click();
     await expect(page).toHaveURL(/\/primeiro-acesso/);
-    await expect(page.getByText("Pronto! Com um concluído, o Início já está liberado.").first()).toBeVisible();
+    await expect(page.getByText("1 na estante").first()).toBeVisible();
   });
 
   await test.step("e o Início abre, sem voltar ao primeiro acesso", async () => {
