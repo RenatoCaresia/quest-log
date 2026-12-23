@@ -347,6 +347,9 @@ function Previa({ resultado, status, progresso, aoAdicionar, aoEscolherStatus, a
           )}
           <EscolherStatus resultado={resultado} status={status} aoEscolher={aoEscolherStatus} className="previa-da-busca-seta-do-status" />
         </div>
+        {!status && <Link className="link-do-inicio" prefetch={false} href={`/obra/${resultado.id}`} onClick={(e) => aoAbrir(e, resultado.id)}>
+          Ver ficha e avaliações <Icone nome="avancar" tamanho={15} />
+        </Link>}
       </div>
     </section>
   );

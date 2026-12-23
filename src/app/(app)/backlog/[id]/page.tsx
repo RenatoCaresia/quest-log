@@ -1,3 +1,4 @@
+import { Painel } from "@/app/obra/avaliacoes/Painel";
 import { Icone } from "@/components/Icone";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -130,6 +131,7 @@ async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "pa
             <MudarStatus item={item} questsDesfeitas={questsDesfeitas} metaDesfeita={metaDesfeita} />
           </AvisoDeXpDaPagina>
         </div>
+        <Painel obra={item} entrou favorito={item.favorito} />
         <Diario item={item} />
       </CadernoDaObra>
     </article>

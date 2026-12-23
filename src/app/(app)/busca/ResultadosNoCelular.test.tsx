@@ -86,14 +86,14 @@ describe("ResultadosNoCelular", () => {
     expect(linha.getByRole("link", { name: LIVRO })).toHaveAttribute("href", "/backlog/ol-OL893415W?de=busca");
   });
 
-  it("linhas_OSalvoAbreAFichaEONaoSalvoSoAdiciona", async () => {
+  it("linhas_SalvoAbreOBacklogEForaDaEstanteAbreAvaliacoesOuAdiciona", async () => {
     // Arrange e Act
     await buscar();
     const [filme, , livro] = linhas();
 
     // Assert
     expect(within(livro).getByRole("link", { name: LIVRO })).toHaveAttribute("href", "/backlog/ol-OL893415W?de=busca");
-    expect(within(filme).queryByRole("link")).toBeNull();
+    expect(within(filme).getByRole("link", { name: /Duna.*Ver ficha e avaliações/ })).toHaveAttribute("href", "/obra/tmdb-filme-438631");
     expect(within(filme).getAllByRole("button").map((botao) => botao.getAttribute("aria-label"))).toEqual([
       ADICIONAR_O_FILME,
       "Adicionar Duna (filme) com outro status",
