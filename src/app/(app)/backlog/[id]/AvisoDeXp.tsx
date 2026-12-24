@@ -34,11 +34,19 @@ const NADA: XpNaFicha = { conclusao: null, daNota: null, deNovo: null, daTempora
 
 const deuXp = (xp: MudancaDeXp | null) => xp !== null && xp.depois > xp.antes;
 
+/** A pergunta de concluir que está aberta: a do botão "Marcar como …" ou a do fim do progresso. */
+type PerguntaAberta = "concluir" | "fim" | null;
+
 type ValorDoXp = Pick<XpNaFicha, "conclusao" | "daNota" | "deNovo" | "daTemporada"> & {
   /** O status que a pessoa acabou de escolher, enquanto o servidor grava; senão, null. */
   destino: StatusDoItem | null;
   /** Só dentro da transição que grava: quando ela termina, o destino some sozinho. */
   anunciarDestino: (para: StatusDoItem) => void;
+  /** Uma por vez: abrir uma fecha a outra, porque as duas concluem o mesmo item. */
+  pergunta: PerguntaAberta;
+  perguntar: (qual: Exclude<PerguntaAberta, null>) => void;
+  /** Só fecha a que está aberta: quem fecha a sua não mexe na outra. */
+  fecharPergunta: (qual: Exclude<PerguntaAberta, null>) => void;
   mostrarConclusao: (xp?: MudancaDeXp) => void;
   mostrarNota: (xp: MudancaDeXp) => void;
   mostrarDeNovo: (xp: MudancaDeXp) => void;
@@ -53,6 +61,9 @@ const XpDaFicha = createContext<ValorDoXp>({
   daTemporada: null,
   destino: null,
   anunciarDestino: () => {},
+  pergunta: null,
+  perguntar: () => {},
+  fecharPergunta: () => {},
   mostrarConclusao: () => {},
   mostrarNota: () => {},
   mostrarDeNovo: () => {},
@@ -82,6 +93,8 @@ export function AvisoDeXpDaPagina({ children }: { children: ReactNode }) {
   const [{ conclusao, daNota, deNovo, daTemporada, daLista, perda }, setXp] = useState(NADA);
   // A fileira de status e a linha do status mudam juntas, na hora do toque (17/12/2026).
   const [destino, anunciarDestino] = useOptimistic<StatusDoItem | null>(null);
+  const [pergunta, perguntar] = useState<PerguntaAberta>(null);
+  const fecharPergunta = useCallback((qual: PerguntaAberta) => perguntar((atual) => (atual === qual ? null : atual)), []);
   const mostrarConclusao = useCallback((xp?: MudancaDeXp) => setXp({ ...NADA, conclusao: { xp: xp ?? null, nota: null } }), []);
   const mostrarMudanca = useCallback((xp: MudancaDeXp, mudanca: MudancaDaLista) => {
     setXp(deuXp(xp) ? { ...NADA, daLista: { ...mudanca, xp } } : { ...NADA, perda: avisoDeXp(xp.antes, xp.depois) });
@@ -102,8 +115,8 @@ export function AvisoDeXpDaPagina({ children }: { children: ReactNode }) {
     );
   }, []);
   const valor = useMemo(
-    () => ({ conclusao, daNota, deNovo, daTemporada, destino, anunciarDestino, mostrarConclusao, mostrarNota, mostrarDeNovo, mostrarTemporada, mostrarMudanca }),
-    [conclusao, daNota, deNovo, daTemporada, destino, anunciarDestino, mostrarConclusao, mostrarNota, mostrarDeNovo, mostrarTemporada, mostrarMudanca],
+    () => ({ conclusao, daNota, deNovo, daTemporada, destino, anunciarDestino, pergunta, perguntar, fecharPergunta, mostrarConclusao, mostrarNota, mostrarDeNovo, mostrarTemporada, mostrarMudanca }),
+    [conclusao, daNota, deNovo, daTemporada, destino, anunciarDestino, pergunta, fecharPergunta, mostrarConclusao, mostrarNota, mostrarDeNovo, mostrarTemporada, mostrarMudanca],
   );
 
   return (

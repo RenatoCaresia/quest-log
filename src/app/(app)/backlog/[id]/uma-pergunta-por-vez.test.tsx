@@ -65,6 +65,19 @@ describe("a ficha pergunta uma coisa de cada vez", () => {
     expect(screen.queryByRole("button", { name: "Marcar como lido" })).not.toBeInTheDocument();
   });
 
+  it("concluir_PerguntaAbertaEUmEpisodioComum_APerguntaContinua", async () => {
+    // Arrange
+    desenharAFicha({ ...RUPTURA, onde: { temporada: 2, episodio: 3 } });
+    await tocar("Marcar como assistida");
+
+    // Act
+    await tocar("Marcar T2 E4 como visto");
+
+    // Assert
+    expect(await screen.findByText("T2 E4 marcado como visto.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Marcar Ruptura como assistida?" })).toBeInTheDocument();
+  });
+
   it("concluir_SoMarcarOEpisodio_OBotaoVoltaFechado", async () => {
     // Arrange
     desenharAFicha(RUPTURA);

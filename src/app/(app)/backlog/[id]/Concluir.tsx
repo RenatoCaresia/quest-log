@@ -81,11 +81,13 @@ export function ConcluirEAvaliar({ item, concluir, dar, rever }: Acoes & { item:
 
 /** O botão "Marcar como …" e a pergunta antes, com o XP que o item vale. */
 export function Concluir({ item, concluir = mudarStatusDoItem }: { item: Pick<ItemDoBacklog, "id" | "midia" | "titulo">; concluir?: typeof mudarStatusDoItem }) {
-  const [perguntando, setPerguntando] = useState(false);
   const [erro, setErro] = useState("");
   const [concluindo, iniciar] = useTransition();
-  const { anunciarDestino, mostrarConclusao } = useXpDaFicha();
+  const { anunciarDestino, mostrarConclusao, pergunta, perguntar, fecharPergunta } = useXpDaFicha();
+  const perguntando = pergunta === "concluir";
   const botao = useRef<HTMLButtonElement>(null);
+  // Sair de "em andamento" com a pergunta aberta: ela não reaparece sozinha na volta.
+  useEffect(() => () => fecharPergunta("concluir"), [fecharPergunta]);
 
   function confirmar() {
     setErro("");
@@ -98,7 +100,7 @@ export function Concluir({ item, concluir = mudarStatusDoItem }: { item: Pick<It
           setErro(ERRO_DE_CONCLUIR);
           return false;
         }
-        setPerguntando(false);
+        fecharPergunta("concluir");
         mostrarConclusao(resposta.xp);
         return true;
       });
@@ -106,16 +108,19 @@ export function Concluir({ item, concluir = mudarStatusDoItem }: { item: Pick<It
   }
 
   function cancelar() {
-    setPerguntando(false);
+    fecharPergunta("concluir");
     // A pergunta sai da tela: o foco volta ao botão que a abriu, quando ele volta.
     requestAnimationFrame(() => botao.current?.focus());
   }
+
+  // A pergunta do fim do progresso já conclui: o botão espera por ela (24/12/2026).
+  if (pergunta === "fim") return null;
 
   const classe = concluirEhOPrincipal(item.midia) ? "botao botao-principal" : "botao botao-secundario";
   return (
     <div className="flex flex-col items-start gap-3">
       {!perguntando && (
-        <button ref={botao} type="button" className={classe} onClick={() => setPerguntando(true)}>
+        <button ref={botao} type="button" className={classe} onClick={() => perguntar("concluir")}>
           {rotuloDeConcluir(item.midia)}
         </button>
       )}

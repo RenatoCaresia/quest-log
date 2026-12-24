@@ -43,6 +43,13 @@ Funcionalidade: Concluir e avaliar pela ficha
       Quando marco o último episódio como visto
       Então a pergunta do fim oferece "Confirmar +1.500 XP" e "Só marcar o episódio"
 
+    # Bug achado pelo Renato no iPhone em 24/12/2026: apareciam dois "Confirmar +1.500 XP".
+    Cenário: Uma pergunta de cada vez
+      Dado a pergunta "Marcar Ruptura como assistida?" aberta
+      Quando marco o último episódio como visto
+      Então vejo só a pergunta "T2 E10 é o último episódio. Terminou?"
+      E "Marcar como assistida" só volta quando respondo a ela
+
   Regra: depois de confirmar, o resultado aparece onde estava a ação
 
     Esquema do Cenário: O que a ficha mostra ao concluir
