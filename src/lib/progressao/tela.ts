@@ -1,5 +1,6 @@
 // O que a tela escreve sobre o XP (QL-05, docs/features/ql-05-xp-e-niveis.feature).
 import { NOME_DA_RARIDADE, type ConquistaDeAgora } from "@/lib/conquistas/tela";
+import { novoNoPerfil } from "@/domain/conta/itens";
 import { mudancaDeNivel } from "@/domain/progressao/nivel";
 import { xpDoItem, type EstadoDoItem } from "@/domain/progressao/xp";
 import { textoDaQuestCompletada, type QuestCompletada } from "@/lib/quests/tela";
@@ -15,6 +16,8 @@ export type AvisoDeXp = {
   xp: string | null;
   nivel: string | null;
   recompensas: { texto: string; xp: string }[];
+  /** "Novo no seu perfil: fundo Locadora", se a ação deu um item (QL-13). */
+  novo?: string;
 };
 
 /**
@@ -27,6 +30,7 @@ export function avisoDeXp(
   quests: readonly QuestCompletada[] = [],
   metas: readonly MetaCompletada[] = [],
   descobertas: readonly Pick<ConquistaDeAgora, "nome" | "raridade" | "xp">[] = [],
+  itens: readonly string[] = [],
 ): AvisoDeXp | null {
   const diferenca = depois - antes;
   if (diferenca === 0) return null;
@@ -46,6 +50,7 @@ export function avisoDeXp(
         xp: `+${xp.toLocaleString("pt-BR")} XP`,
       })),
     ],
+    novo: novoNoPerfil(itens)?.texto,
   };
 }
 
@@ -55,7 +60,7 @@ export function avisoDeXp(
  */
 export function frasesDoAviso(aviso: AvisoDeXp): string {
   const recompensas = aviso.recompensas.map(({ texto, xp }) => `${texto}, ${xp}`);
-  return [aviso.xp, aviso.nivel, ...recompensas].filter(Boolean).join(", ");
+  return [aviso.xp, aviso.nivel, ...recompensas, aviso.novo].filter(Boolean).join(", ");
 }
 
 /** De quanto a quanto o XP foi, e o de cada recompensa: tudo o que a soma precisa saber. */

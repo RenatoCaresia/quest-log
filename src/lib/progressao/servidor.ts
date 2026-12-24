@@ -20,6 +20,8 @@ export type MudancaDeXp = {
   quests?: PremioCompletado[];
   metas?: PremioCompletado[];
   descobertas?: ConquistaDeAgora[];
+  /** Os itens do Perfil que ela deu: "fundo:locadora" (QL-13). */
+  itens?: string[];
 };
 
 /** O XP total de quem entrou: a soma dos eventos de XP. null se o banco não respondeu. */

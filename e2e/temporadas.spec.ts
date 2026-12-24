@@ -52,7 +52,7 @@ test("temporada: o último episódio dela descobre, com o som, e a série contin
   await test.step("o último episódio da temporada 2 abre a telinha, com o som", async () => {
     await som.zerar();
     await esperarGravar(page, () => marcar(page, "T2 E2").click());
-    await expect(telinha(page)).toHaveAccessibleDescription("Você chegou ao nível 3, Conquista desbloqueada: O Último Farol, Lendária, +5.000 XP");
+    await expect(telinha(page)).toHaveAccessibleDescription("Você chegou ao nível 3, Conquista desbloqueada: O Último Farol, Lendária, +5.000 XP, Novo no seu perfil: avatar Fita");
     await esperarOEfeitoDaFita(page);
     expect((await som.ouvido()).pico).toBeGreaterThan(0.01);
     await semViolacoes(page);
@@ -103,7 +103,7 @@ test("temporada: o último episódio da série conclui e descobre numa cena só"
   await marcar(page, "T3 E1").click();
   await page.getByRole("region", { name: "T3 E1 é o último episódio. Terminou?" }).getByRole("button", { name: "Confirmar +1.500 XP" }).click();
 
-  await expect(telinha(page)).toHaveAccessibleDescription("+1.500 XP, Você chegou ao nível 4, Conquista desbloqueada: O Último Farol, Lendária, +5.000 XP");
+  await expect(telinha(page)).toHaveAccessibleDescription("+1.500 XP, Você chegou ao nível 4, Conquista desbloqueada: O Último Farol, Lendária, +5.000 XP, Novo no seu perfil: avatar Fita");
   await esperarOEfeitoDaFita(page);
   await expect(telinha(page)).toContainText("1.500 da série e 5.000 da conquista. +6.500 XP no total");
   await semViolacoes(page);

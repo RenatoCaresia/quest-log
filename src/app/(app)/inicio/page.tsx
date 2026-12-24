@@ -10,6 +10,7 @@ import { pulouOPrimeiroAcesso } from "@/lib/conta/primeiro-acesso";
 import { fusoDaConta } from "@/lib/conta/servidor";
 import { questsNoInicio } from "@/lib/inicio/quests-e-resumo";
 import { EM_ANDAMENTO_NO_INICIO } from "@/lib/inicio/tela";
+import { itensSemAviso } from "@/lib/perfil/itens";
 import { xpTotal } from "@/lib/progressao/servidor";
 import { questsDeQuemEntrou } from "@/lib/quests/servidor";
 import { metasDeQuemEntrou, paginasLidasNosAnos } from "@/lib/quests/servidor-das-metas";
@@ -17,6 +18,7 @@ import { questsNaTela } from "@/lib/quests/tela";
 import { metasNaTela } from "@/lib/quests/tela-das-metas";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { AvisoDaVolta } from "../backlog/AvisoDaVolta";
+import { AvisosDosItens } from "../perfil/NovoNoPerfil";
 import { CabecalhoDoInicio, EsperaDoInicio } from "./CabecalhoDoInicio";
 import estilos from "./Inicio.module.css";
 import { lerPessoal } from "./amigos/acoes";
@@ -54,7 +56,7 @@ async function InicioDeQuemEntrou() {
   const agora = new Date();
   // getUser, e não getClaims: o "Agora não" muda os dados do usuário, e o token só traz os
   // dados novos quando é renovado. Ler do Supabase evita mandar a pessoa de volta.
-  const [{ data }, itens, concluidos, quero, emAndamento, xp, fuso, pessoal] = await Promise.all([
+  const [{ data }, itens, concluidos, quero, emAndamento, xp, fuso, pessoal, semAviso] = await Promise.all([
     supabase.auth.getUser(),
     contarBacklog(supabase),
     contarConcluidos(supabase),
@@ -63,6 +65,7 @@ async function InicioDeQuemEntrou() {
     xpTotal(supabase),
     fusoDaConta(supabase),
     lerPessoal(),
+    itensSemAviso(supabase),
   ]);
   const pulou = pulouOPrimeiroAcesso(data.user?.user_metadata);
 
@@ -81,35 +84,38 @@ async function InicioDeQuemEntrou() {
   }
 
   return (
-    <div className={estilos.colunas + " chegou"}>
-      <div className={estilos.andamento}>
-        {emAndamento === null ? (
-          <SecaoQueFalhou id="em-andamento" titulo="Em andamento" oQue="o que está em andamento" />
-        ) : emAndamento.length > 0 ? (
-          <EmAndamentoNoInicio itens={emAndamento} companhia={pessoal?.companhia} />
-        ) : itens === 0 ? (
-          <Convite titulo="Sua estante está vazia" texto="Encontre seu primeiro filme, série, jogo ou livro." href="/busca" botao="Buscar meu primeiro título" />
-        ) : quero === 0 ? (
-          <Convite titulo="Nada em andamento" texto="Tudo em dia! Escolha outro título para começar." href="/busca" botao="Buscar outro título" />
-        ) : (
-          <Convite
-            titulo="Nada em andamento"
-            texto="Você já tem títulos salvos em Quero. Escolha um para começar."
-            href="/backlog?status=quero"
-            botao="Escolher na estante"
-          />
-        )}
-        {pessoal && <Social indicacoes={pessoal.indicacoes} />}
+    <>
+      <AvisosDosItens {...semAviso} />
+      <div className={estilos.colunas + " chegou"}>
+        <div className={estilos.andamento}>
+          {emAndamento === null ? (
+            <SecaoQueFalhou id="em-andamento" titulo="Em andamento" oQue="o que está em andamento" />
+          ) : emAndamento.length > 0 ? (
+            <EmAndamentoNoInicio itens={emAndamento} companhia={pessoal?.companhia} />
+          ) : itens === 0 ? (
+            <Convite titulo="Sua estante está vazia" texto="Encontre seu primeiro filme, série, jogo ou livro." href="/busca" botao="Buscar meu primeiro título" />
+          ) : quero === 0 ? (
+            <Convite titulo="Nada em andamento" texto="Tudo em dia! Escolha outro título para começar." href="/busca" botao="Buscar outro título" />
+          ) : (
+            <Convite
+              titulo="Nada em andamento"
+              texto="Você já tem títulos salvos em Quero. Escolha um para começar."
+              href="/backlog?status=quero"
+              botao="Escolher na estante"
+            />
+          )}
+          {pessoal && <Social indicacoes={pessoal.indicacoes} />}
+        </div>
+        <div className={estilos.quests}>
+          {naTela === null ? (
+            <SecaoQueFalhou id="quests-no-inicio" titulo="Quests" oQue="as suas quests" />
+          ) : (
+            <QuestsNoInicio quests={naTela} />
+          )}
+        </div>
+        {xp !== null && <div className={estilos.nivel}><SeuNivel xp={xp} /></div>}
       </div>
-      <div className={estilos.quests}>
-        {naTela === null ? (
-          <SecaoQueFalhou id="quests-no-inicio" titulo="Quests" oQue="as suas quests" />
-        ) : (
-          <QuestsNoInicio quests={naTela} />
-        )}
-      </div>
-      {xp !== null && <div className={estilos.nivel}><SeuNivel xp={xp} /></div>}
-    </div>
+    </>
   );
 }
 

@@ -290,3 +290,8 @@ export function completarAMetaDeLivros(email: string, quantidade: number) {
 export function semEscolherQuemVeAsFotos(email: string) {
   noBancoLocal(`insert into social.pessoas (dono, fotos) values (${contaDe(email)}, null) on conflict (dono) do update set fotos = null;`);
 }
+
+/** Deixa os itens do Perfil de uma conta como os de antes de os avisos existirem: ganhos sem uma ação (QL-13, fatia 10). */
+export function comoAntesDosAvisos(email: string) {
+  noBancoLocal(`update public.itens_ganhos set pelo_evento = null where usuario_id = ${contaDe(email)};`);
+}

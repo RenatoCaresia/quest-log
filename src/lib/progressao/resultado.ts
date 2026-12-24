@@ -11,6 +11,8 @@ export type ResultadoDaAcao = {
   eventos: { motivo: string; xp: number; origem: string }[];
   /** As conquistas, na ordem em que entraram: a que vale mais vem primeiro. */
   descobertas: { id: string; nome: string; frase: string; raridade: Raridade; xp: number; obras: (ObraDaDescoberta & { id: string })[] }[];
+  /** Os itens do Perfil que a ação deu: "fundo:locadora" (QL-13). */
+  itens?: string[];
 };
 
 export type ResultadoLido = {
@@ -20,16 +22,18 @@ export type ResultadoLido = {
   quests: Map<string, number>;
   metas: Map<string, number>;
   descobertas: ConquistaDeAgora[];
+  itens: string[];
 };
 
 /** Separa o resultado por recompensa. */
-export function lerResultado({ antes, depois, eventos, descobertas }: ResultadoDaAcao): ResultadoLido {
+export function lerResultado({ antes, depois, eventos, descobertas, itens = [] }: ResultadoDaAcao): ResultadoLido {
   return {
     antes,
     depois,
     quests: completadas(eventos, "quest"),
     metas: completadas(eventos, "meta"),
     descobertas: descobertas.map(({ obras, ...descoberta }) => ({ ...descoberta, obras: obrasNaTela(obras) })),
+    itens,
   };
 }
 

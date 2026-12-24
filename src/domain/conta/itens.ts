@@ -81,3 +81,37 @@ export function itensDaParte<P extends Parte>(parte: P, ganhos: readonly string[
   });
   return [...itens.filter((item) => item.ganho), ...itens.filter((item) => !item.ganho)];
 }
+
+/** Um aviso dos itens (fatia 10): o que dizer e o caminho até "Editar perfil", na parte do primeiro deles. */
+export type AvisoDosItens = { texto: string; href: string };
+
+const NOME_DA_PARTE: Record<Parte, string> = { avatar: "avatar", fundo: "fundo", moldura: "moldura", titulo: "título" };
+
+const conhecidos = (chaves: readonly string[]) => ITENS_A_GANHAR.filter(({ parte, id }) => chaves.includes(`${parte}:${id}`));
+const editarNaParte = (parte: Parte) => `/perfil?editar=${parte}`;
+
+/** "Novo no seu perfil: fundo Sala escura e título "Primeira Fila"". null se não há o que dizer. */
+export function novoNoPerfil(chaves: readonly string[]): AvisoDosItens | null {
+  const itens = conhecidos(chaves);
+  if (itens.length === 0) return null;
+  const nomes = itens.map(({ parte, nome }) => `${NOME_DA_PARTE[parte]} ${parte === "titulo" ? `"${nome}"` : nome}`);
+  const ultimo = nomes.pop();
+  return { texto: `Novo no seu perfil: ${nomes.length > 0 ? `${nomes.join(", ")} e ${ultimo}` : ultimo}`, href: editarNaParte(itens[0].parte) };
+}
+
+/** Para os itens de antes dos avisos: só quantos são. null se não há nenhum. */
+export function jaGanhouParaOPerfil(chaves: readonly string[]): AvisoDosItens | null {
+  const itens = conhecidos(chaves);
+  if (itens.length === 0) return null;
+  return { texto: `Você já ganhou ${itens.length} ${itens.length === 1 ? "item" : "itens"} para o seu perfil`, href: editarNaParte(itens[0].parte) };
+}
+
+/** A parte pedida em "/perfil?editar=fundo". null se o endereço não pede nenhuma. */
+export function parteDoEndereco(valor: string | null | undefined): Parte | null {
+  return ITENS_A_GANHAR.find(({ parte }) => parte === valor)?.parte ?? null;
+}
+
+/** Os novos de uma parte do cartão. */
+export function novosDaParte(parte: Parte, chaves: readonly string[]): string[] {
+  return chaves.filter((chave) => chave.startsWith(`${parte}:`));
+}

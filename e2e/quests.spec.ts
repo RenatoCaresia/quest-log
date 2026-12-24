@@ -126,7 +126,7 @@ test("completar a primeira quest dá a recompensa, na telinha e na tela de Quest
     await som.zerar();
     await esperarGravar(page, () => concluirPelaFicha(page, "Marcar como assistido"));
     await expect(telinha(page)).toHaveAccessibleName("Quest completada Concluir 1 filme em 7 dias");
-    await expect(telinha(page)).toHaveAccessibleDescription("+500 XP, Quest completada: Concluir 1 filme em 7 dias, +250 XP");
+    await expect(telinha(page)).toHaveAccessibleDescription("+500 XP, Quest completada: Concluir 1 filme em 7 dias, +250 XP, Novo no seu perfil: moldura Película");
     await esperarOEfeitoDaFita(page);
     await expect(telinha(page)).toContainText("6 dias antes do prazo");
     await expect(telinha(page)).toContainText("500 do filme e 250 da quest. +750 XP no total");

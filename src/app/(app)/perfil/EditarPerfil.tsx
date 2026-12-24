@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useTransition, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState, useTransition, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { Botao } from "@/components/Botao";
 import { DesenhoDoAvatar } from "@/components/DesenhoDoAvatar";
 import { Icone } from "@/components/Icone";
@@ -9,7 +9,7 @@ import { AVATARES, type AvatarLivre } from "@/domain/conta/avatar";
 import { biografiaDigitada } from "@/domain/conta/biografia";
 import { cartaoParaGuardar, type Rascunho } from "@/domain/conta/cartao";
 import { conferirArquivo, ENQUADRAMENTO_INICIAL, type Enquadramento, type LugarDaImagem } from "@/domain/conta/imagem";
-import { itensDaParte, type Parte as ParteComItens } from "@/domain/conta/itens";
+import { itensDaParte, novosDaParte, type Parte as ParteComItens } from "@/domain/conta/itens";
 import { inicialDaConta, TAMANHO_MAXIMO_DO_NOME } from "@/domain/conta/nome";
 import { TAMANHO_MAXIMO_DO_USUARIO } from "@/domain/conta/usuario";
 import { FUNDOS, MOLDURAS } from "@/domain/conta/vestir";
@@ -39,6 +39,8 @@ import {
 
 const PARTES = ["Sobre", "Avatar", "Fundo", "Moldura", "Título"] as const;
 type Parte = (typeof PARTES)[number];
+const ABA_DA_PARTE: Record<ParteComItens, Parte> = { avatar: "Avatar", fundo: "Fundo", moldura: "Moldura", titulo: "Título" };
+const PARTE_DA_ABA: Record<Parte, ParteComItens | null> = { Sobre: null, Avatar: "avatar", Fundo: "fundo", Moldura: "moldura", Título: "titulo" };
 
 const NOMES_DOS_AVATARES: Record<AvatarLivre, string> = {
   claquete: "Claquete",
@@ -64,8 +66,10 @@ type Props = PropsDoCartao & {
   itens: ItensDoPerfil | null;
   /** Quem vê as fotos do cartão. null se o servidor não respondeu: aí a janela não diz. */
   fotos: EscolhaDasFotos | null;
-  /** Quem tocou em "Escrever uma biografia curta" já começa no campo dela. */
-  comecarPelaBiografia: boolean;
+  /** Quem tocou em "Escrever uma biografia curta" já começa no campo dela, e quem veio do aviso de um item, na parte dele. */
+  comecarPor: "cartao" | "biografia" | ParteComItens;
+  /** Os itens novos que acabaram de aparecer na janela. */
+  aoVerItens: (novos: string[]) => void;
   salvar: typeof salvarCartao;
   /** Envia a cópia de uma imagem nova e devolve o caminho dela. */
   enviarCopia?: typeof enviarImagem;
@@ -81,7 +85,7 @@ type Props = PropsDoCartao & {
  * tudo de uma vez. Em cada parte vêm primeiro os itens livres, depois os que a pessoa ganhou e, por fim, os
  * trancados, com o que falta para cada um.
  */
-export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, itens, fotos, comecarPelaBiografia, salvar, enviarCopia = enviarImagem, copiar = copiaDaImagem, aoTerminar, aoFechar }: Props) {
+export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, itens, fotos, comecarPor, aoVerItens, salvar, enviarCopia = enviarImagem, copiar = copiaDaImagem, aoTerminar, aoFechar }: Props) {
   const janela = useRef<HTMLDialogElement>(null);
   const abas = useRef<HTMLDivElement>(null);
   const campos = useRef<HTMLDivElement>(null);
@@ -91,7 +95,10 @@ export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, itens, fotos, 
     usuario: cartao.usuario ?? "",
     biografia: cartao.biografia ?? "",
   });
-  const [parte, setParte] = useState<Parte>("Sobre");
+  const [parte, setParte] = useState<Parte>(comecarPor === "cartao" || comecarPor === "biografia" ? "Sobre" : ABA_DA_PARTE[comecarPor]);
+  // O "Novo" fica até a janela fechar, mesmo depois de visto.
+  const [novos] = useState(() => itens?.novos ?? []);
+  const [abertas, setAbertas] = useState<readonly Parte[]>([parte]);
   const [erros, setErros] = useState<ErrosDoCartao>({});
   const [erro, setErro] = useState<string | null>(null);
   const [erroDaImagem, setErroDaImagem] = useState<{ lugar: LugarDaImagem; texto: string } | null>(null);
@@ -103,12 +110,29 @@ export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, itens, fotos, 
   const id = useId();
   const inicial = inicialDaConta({ nome: rascunho.nome.trim() || null, email: inicialDoEmail });
 
-  const aGanhar = <P extends ParteComItens>(qual: P) => (itens ? itensDaParte(qual, itens.ganhos, itens.quests) : []);
+  const aGanhar = <P extends ParteComItens>(qual: P) => 
+    (itens ? itensDaParte(qual, itens.ganhos, itens.quests) : []).map((item) => ({ ...item, novo: novos.includes(`${qual}:${item.id}`) }));
+  const novosDaAba = (aba: Parte) => {
+    const qual = PARTE_DA_ABA[aba];
+    return qual ? novosDaParte(qual, novos) : [];
+  };
+
+  function irPara(nova: Parte) {
+    setParte(nova);
+    if (!abertas.includes(nova)) setAbertas([...abertas, nova]);
+  }
+
+  // Ver a parte já conta como visto: não há o que tocar em cada item.
+  const ver = useEffectEvent(() => {
+    const daParte = novosDaAba(parte);
+    if (daParte.length > 0) aoVerItens(daParte);
+  });
+  useEffect(() => ver(), [parte]);
 
   // Depois de a janela abrir: ela põe o foco no título.
   useEffect(() => {
-    if (comecarPelaBiografia) campos.current?.querySelector("textarea")?.focus();
-  }, [comecarPelaBiografia]);
+    if (comecarPor === "biografia") campos.current?.querySelector("textarea")?.focus();
+  }, [comecarPor]);
   // Com um erro, a pessoa vai direto para o primeiro campo dele, mesmo que esteja em outra parte.
   useEffect(() => {
     campos.current?.querySelector<HTMLElement>("[aria-invalid]")?.focus();
@@ -175,9 +199,9 @@ export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, itens, fotos, 
     return pronto;
   }
 
-  function mostrarErros(novos: ErrosDoCartao) {
+  function mostrarErros(problemas: ErrosDoCartao) {
     setParte("Sobre");
-    setErros(novos);
+    setErros(problemas);
   }
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
@@ -219,7 +243,7 @@ export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, itens, fotos, 
     if (!passo) return;
     evento.preventDefault();
     const nova = (PARTES.indexOf(parte) + passo + PARTES.length) % PARTES.length;
-    setParte(PARTES[nova]);
+    irPara(PARTES[nova]);
     abas.current?.querySelectorAll("button")[nova].focus();
   }
 
@@ -237,20 +261,25 @@ export function EditarPerfil({ cartao, inicialDoEmail, desde, xp, itens, fotos, 
         </div>
         <div className={estilos.partes}>
           <div ref={abas} role="tablist" aria-label="O que editar" className={estilos.abas} onKeyDown={mudarPeloTeclado}>
-            {PARTES.map((opcao) => (
-              <button
-                key={opcao}
-                type="button"
-                role="tab"
-                id={`${id}-${opcao}`}
-                aria-selected={opcao === parte}
-                aria-controls={`${id}-painel`}
-                tabIndex={opcao === parte ? 0 : -1}
-                onClick={() => setParte(opcao)}
-              >
-                {opcao}
-              </button>
-            ))}
+            {PARTES.map((opcao) => {
+              const temNovo = !abertas.includes(opcao) && novosDaAba(opcao).length > 0;
+              return (
+                <button
+                  key={opcao}
+                  type="button"
+                  role="tab"
+                  id={`${id}-${opcao}`}
+                  aria-label={temNovo ? `${opcao}, com item novo` : undefined}
+                  aria-selected={opcao === parte}
+                  aria-controls={`${id}-painel`}
+                  tabIndex={opcao === parte ? 0 : -1}
+                  onClick={() => irPara(opcao)}
+                >
+                  {opcao}
+                  {temNovo && <span className={estilos.temNovo} />}
+                </button>
+              );
+            })}
           </div>
           {/* A chave faz cada parte começar do alto: no computador, o painel rola por dentro. */}
           <div key={parte} ref={campos} role="tabpanel" id={`${id}-painel`} aria-labelledby={`${id}-${parte}`} className={estilos.painel}>
@@ -464,6 +493,8 @@ type PropsDaOpcao = {
   /** Os livres são de todos: não têm legenda e já são da pessoa. */
   ganho?: boolean;
   legenda?: string;
+  /** Ganho e ainda não visto aqui. */
+  novo?: boolean;
   marcada: boolean;
   aoEscolher: () => void;
   /** Um título não tem desenho. */
@@ -474,9 +505,9 @@ type PropsDaOpcao = {
  * Um item para escolher: o desenho, o nome e a marca de escolhido. Um trancado aparece apagado, com o cadeado e o
  * que falta, e não dá para escolher. A cor nunca vai sozinha.
  */
-function Opcao({ grupo, nome, ganho = true, legenda, marcada, aoEscolher, children }: PropsDaOpcao) {
+function Opcao({ grupo, nome, ganho = true, legenda, novo = false, marcada, aoEscolher, children }: PropsDaOpcao) {
   // Uma frase só, para o leitor de tela dizer tudo: "Farol, trancado, Chegue ao nível 15".
-  const porExtenso = [nome, !ganho && "trancado", legenda].filter(Boolean).join(", ");
+  const porExtenso = [nome, novo && "novo", !ganho && "trancado", legenda].filter(Boolean).join(", ");
   const marca = (marcada || !ganho) && (
     <span aria-hidden="true" className={estilos.marca}>
       <Icone nome={ganho ? "certo" : "cadeado"} tamanho={14} />
@@ -493,6 +524,7 @@ function Opcao({ grupo, nome, ganho = true, legenda, marcada, aoEscolher, childr
       )}
       <span className={estilos.textos}>
         <strong>{nome}</strong>
+        {novo && <span className={estilos.novo}>Novo</span>}
         {legenda && <span className={estilos.legenda}>{legenda.replace(" · ", "\u00a0· ")}</span>}
       </span>
       {!children && marca}

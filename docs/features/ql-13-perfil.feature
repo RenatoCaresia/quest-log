@@ -1387,3 +1387,5 @@ Funcionalidade: O perfil completo
     Cenário: Do aviso até os itens
       Quando sigo o caminho de um aviso
       Então "Editar perfil" abre na parte do item, com os novos marcados como "Novo"
+      E as outras partes com um item novo têm uma marca na aba
+      E, quando abro a janela de novo, os que já vi não são mais novos

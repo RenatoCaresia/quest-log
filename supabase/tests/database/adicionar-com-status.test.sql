@@ -31,10 +31,10 @@ select pg_temp.entrar_como('ana@teste.quest');
 
 select is(
   public.adicionar_item(pg_temp.capa('igdb-990000001', 'jogo'), '{"status": "em_andamento"}'),
-  '{"antes": 0, "depois": 0, "eventos": [], "descobertas": []}', 'jogando não dá XP');
+  '{"antes": 0, "depois": 0, "eventos": [], "descobertas": [], "itens": []}', 'jogando não dá XP');
 select is(
   public.adicionar_item(pg_temp.capa('igdb-990000002', 'jogo'), '{"status": "concluido"}'),
-  '{"antes": 0, "depois": 2000, "eventos": [{"motivo": "conclusao", "xp": 2000, "origem": "igdb-990000002"}], "descobertas": []}',
+  '{"antes": 0, "depois": 2000, "eventos": [{"motivo": "conclusao", "xp": 2000, "origem": "igdb-990000002"}], "descobertas": [], "itens": []}',
   'concluído dá os 2.000 XP do jogo');
 select is(
   public.adicionar_item(pg_temp.capa('igdb-990000003', 'jogo'), '{"status": "abandonado"}') -> 'depois', '2000', 'abandonado não dá XP');

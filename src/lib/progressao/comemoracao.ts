@@ -33,13 +33,13 @@ export function planoDaComemoracao({ antes, depois, quests = [], metas = [], des
 }
 
 /**
- * Se a mudança deu mais do que o XP do próprio título: um nível, uma quest, uma meta ou uma conquista.
+ * Se a mudança deu mais do que o XP do próprio título: um nível, uma quest, uma meta, uma conquista ou um item do Perfil.
  * Na Busca, só aí a comemoração inteira aparece, para não parar quem adiciona vários (QL-03).
  */
 export function deuMaisQueOXpDoTitulo(mudanca: MudancaDeXp): boolean {
   const plano = planoDaComemoracao(mudanca);
   if (plano === null) return false;
-  return plano.premios.length > 0 || plano.descobertas.length > 0 || calcularNivel(plano.depois) > calcularNivel(plano.antes);
+  return !!mudanca.itens?.length || plano.premios.length > 0 || plano.descobertas.length > 0 || calcularNivel(plano.depois) > calcularNivel(plano.antes);
 }
 
 /** Um pedaço do caminho da barra, dentro de um nível; `sobe` quando ele termina no nível seguinte. */
@@ -85,5 +85,6 @@ export function juntarAsMudancas(primeira: MudancaDeXp | undefined, segunda: Mud
     quests: [...(primeira.quests ?? []), ...(segunda.quests ?? [])],
     metas: [...(primeira.metas ?? []), ...(segunda.metas ?? [])],
     descobertas: [...(primeira.descobertas ?? []), ...(segunda.descobertas ?? [])].sort((a, b) => b.xp - a.xp),
+    itens: [...(primeira.itens ?? []), ...(segunda.itens ?? [])],
   };
 }

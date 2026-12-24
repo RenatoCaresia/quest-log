@@ -203,8 +203,8 @@ export function DarNota({ idNaFonte, nota, dar = darNotaAoItem }: Props) {
 }
 
 /** O aviso da nota. Quando ela descobre uma conquista, a telinha diz o resto, e aqui fica só o XP da nota. */
-function avisoDaNota({ antes, depois, quests, metas, descobertas }: MudancaDeXp): AvisoDeXp | null {
-  const aviso = avisoDeXp(antes, depois, quests, metas, descobertas);
+function avisoDaNota({ antes, depois, quests, metas, descobertas, itens }: MudancaDeXp): AvisoDeXp | null {
+  const aviso = avisoDeXp(antes, depois, quests, metas, descobertas, itens);
   return aviso && descobertas?.length ? { ...aviso, nivel: null, recompensas: [] } : aviso;
 }
 
