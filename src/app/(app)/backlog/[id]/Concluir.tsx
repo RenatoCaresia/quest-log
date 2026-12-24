@@ -8,7 +8,6 @@ import type { ItemDoBacklog } from "@/lib/backlog/lista";
 import type { Midia } from "@/lib/busca/resultado";
 import { calcularAsNotas, liberarOSom } from "@/lib/som/som";
 import { useXpDaFicha } from "./AvisoDeXp";
-import { BotaoDoSom } from "./BotaoDoSom";
 import { Comemoracao } from "./Comemoracao";
 import { CompartilharNosStories } from "./CompartilharNosStories";
 import { DarNota } from "./DarNota";
@@ -62,17 +61,14 @@ type Acoes = {
  * dois status, para a conclusão de agora continuar na tela quando o item vira concluído.
  */
 export function ConcluirEAvaliar({ item, concluir, dar, rever }: Acoes & { item: Pick<ItemDoBacklog, "id" | "midia" | "titulo" | "status" | "nota"> }) {
-  const { conclusao, daNota, deNovo } = useXpDaFicha();
+  const { conclusao, daNota } = useXpDaFicha();
   if (item.status === "em_andamento") return <Concluir item={item} concluir={concluir} />;
   if (item.status !== "concluido") return null;
   return (
     <div className="concluir-e-avaliar">
       {conclusao && <Comemoracao midia={item.midia} titulo={textoDeConcluido(item.midia)} conclusao={conclusao} />}
-      <div className="relative">
-        <DarNota idNaFonte={item.id} nota={item.nota} dar={dar} />
-        {!conclusao && !daNota && !deNovo && <BotaoDoSom />}
-      </div>
-      {daNota && <Comemoracao midia={item.midia} titulo="Primeira nota" conclusao={{ xp: daNota, nota: null }} daNota comBotaoDoSom={!conclusao} />}
+      <DarNota idNaFonte={item.id} nota={item.nota} dar={dar} />
+      {daNota && <Comemoracao midia={item.midia} titulo="Primeira nota" conclusao={{ xp: daNota, nota: null }} daNota />}
       <VerDeNovo item={item} rever={rever} />
       <CompartilharNosStories key={item.id} idNaFonte={item.id} titulo={item.titulo} nota={item.nota} />
     </div>

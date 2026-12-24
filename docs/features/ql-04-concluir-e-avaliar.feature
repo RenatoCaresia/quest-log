@@ -127,11 +127,12 @@ Funcionalidade: Concluir e avaliar pela ficha
       Quando desmarco a conclusão de Matrix
       Então vejo "−500 XP" num aviso parado, sem som
 
-    Cenário: O som vem ligado e se desliga ali mesmo
+    # Pedido do Renato em 24/12/2026. Até aqui, um botão desligava o som neste aparelho.
+    Cenário: Quem cala o som é o aparelho
       Dado um filme concluído
-      Quando toco no botão "Som", junto das estrelas ou no canto da comemoração
-      Então o som para, e este aparelho lembra da escolha nas próximas vezes
-      E as estrelas e a barra continuam a se mexer
+      Então não há botão de som na ficha nem na comemoração
+      E o volume e o modo silencioso do aparelho decidem se ele se ouve
+      E quem tinha desligado o som no botão antigo volta a ouvir
 
     Cenário: Com o movimento reduzido
       Dado que o meu aparelho pede menos movimento

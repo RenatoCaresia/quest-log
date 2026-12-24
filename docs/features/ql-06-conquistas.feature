@@ -380,16 +380,11 @@ Funcionalidade: Descobrir conquistas secretas
         | saio da ficha                         |
         | troco de aplicativo                   |
 
-    Cenário: Com o som desligado
-      Dado que desliguei o som neste aparelho
-      Quando descubro uma conquista
-      Então vejo a mesma revelação, em silêncio
-
     Cenário: Com o movimento reduzido
       Dado que o meu aparelho pede menos movimento
       Quando concluo, subo de nível e descubro O Último Farol
       Então a barra, o nível e a telinha já aparecem prontos, sem partículas, anel nem luz
-      E o som toca, como eu escolhi neste aparelho
+      E o som toca
 
     Cenário: O leitor de tela
       Quando descubro uma conquista

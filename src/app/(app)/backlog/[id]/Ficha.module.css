@@ -109,7 +109,7 @@
     flex-flow: row wrap;
     gap: var(--espaco-3);
   }
-  .ficha :global(.concluir-e-avaliar) > :global(.relative) { flex-basis: 100%; }
+  .ficha :global(.concluir-e-avaliar) > :global(.dar-nota) { flex-basis: 100%; }
 }
 @media (width < 48rem) {
   .ficha { margin-inline: -4px; }

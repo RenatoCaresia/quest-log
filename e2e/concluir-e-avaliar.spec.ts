@@ -155,19 +155,12 @@ test("comemoração: o nível novo passa pela tela, a nota soma na mesma barra, 
     expect(erros.filter((erro) => erro.includes("[Som]") || erro.includes("[Comemoração]"))).toEqual([]);
   });
 
-  await test.step("sem som, a primeira nota soma 200 XP na mesma barra, em silêncio", async () => {
-    const som = comemoracao.getByRole("button", { name: "Som", exact: true });
-    await expect(som).toHaveAttribute("aria-pressed", "true");
-    const lado = await medir(som);
-    expect([lado.width, lado.height]).toEqual([44, 44]);
-    await som.click();
-    await expect(som).toHaveAttribute("aria-pressed", "false");
+  await test.step("a primeira nota soma 200 XP na mesma barra, e toca", async () => {
     const antes = await notasTocadas();
     // A barra só soma os 200 XP quando o servidor responde.
     await esperarGravar(page, () => nota(page).getByRole("radio", { name: "4 estrelas e meia" }).check());
     await expect(comemoracao.locator(".comemoracao-falta")).toHaveText("Faltam 1.300 XP para o nível 3");
-    expect(await notasTocadas()).toBe(antes);
-    expect(await page.evaluate(() => localStorage.getItem("quest-log:som"))).toBe("desligado");
+    expect(await notasTocadas()).toBeGreaterThan(antes);
   });
 });
 

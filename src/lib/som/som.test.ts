@@ -119,20 +119,18 @@ describe("o som", () => {
     expect(WorkerDeMentira.criados).toHaveLength(1);
   });
 
-  it("som_Desligado_NaoCriaNemTocaNada", async () => {
+  // Até 24/12/2026 havia um botão para desligar, e a escolha ficava no aparelho. Sem o botão, quem tinha
+  // desligado não teria como voltar atrás.
+  it("liberarOSom_QuemTinhaDesligadoNoBotaoAntigo_VoltaAOuvir", () => {
     // Arrange
-    const { escolherSom } = await import("./preferencia");
-    escolherSom(false);
+    vi.stubGlobal("localStorage", { getItem: () => "desligado", setItem: () => {} });
 
     // Act
-    modulo.calcularAsNotas();
-    modulo.liberarOSom();
     modulo.som.estrelas(5);
 
     // Assert
-    expect(AudioDeMentira.criados).toHaveLength(0);
-    expect(WorkerDeMentira.criados).toHaveLength(0);
-    expect(tocadas).toEqual([]);
+    expect(AudioDeMentira.criados).toHaveLength(1);
+    expect(tocadas).toEqual(["5 estrelas"]);
   });
 
   // A cena da descoberta (QL-06): tudo é marcado de uma vez, e a imagem segue o que se ouve.
@@ -189,10 +187,9 @@ describe("o som", () => {
     expect(relogio()).toBeCloseTo(1);
   });
 
-  it("musica_Desligado_SoORelogio", async () => {
+  it("musica_SemWebAudio_SoORelogio", async () => {
     // Arrange
-    const { escolherSom } = await import("./preferencia");
-    escolherSom(false);
+    vi.stubGlobal("AudioContext", undefined);
 
     // Act
     const relogio = await modulo.som.musica(MUSICA);
