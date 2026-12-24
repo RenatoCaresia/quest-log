@@ -23,6 +23,96 @@ vi.mock("next/link", () => ({
 const fileira = (container: HTMLElement) => container.querySelector<HTMLElement>(".fileira-de-fitas")!;
 
 // Critérios em docs/features/s2-02-barra-do-app.feature.
+describe("BarraDeFitas ao rolar", () => {
+  beforeEach(() => {
+    navegacao.caminho = "/inicio";
+    vi.useFakeTimers();
+    vi.spyOn(document.documentElement, "scrollHeight", "get").mockReturnValue(1650);
+    vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(650);
+    vi.stubGlobal("scrollY", 0);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  function rolar(y: number) {
+    vi.stubGlobal("scrollY", y);
+    fireEvent.scroll(window);
+    act(() => vi.advanceTimersToNextFrame());
+  }
+
+  it("barraDeFitas_DescidaEVolta_IgnoraTremoresEAcumulaPassosCurtos", () => {
+    // Arrange
+    render(<BarraDeFitas />);
+    const barra = screen.getByRole("navigation");
+
+    // Act / Assert
+    rolar(47);
+    expect(barra).not.toHaveAttribute("data-menor");
+    rolar(48);
+    expect(barra).toHaveAttribute("data-menor");
+    rolar(104);
+    rolar(100);
+    expect(barra).toHaveAttribute("data-menor");
+    rolar(99);
+    expect(barra).not.toHaveAttribute("data-menor");
+    rolar(120);
+    rolar(128);
+    expect(barra).not.toHaveAttribute("data-menor");
+    rolar(129);
+    expect(barra).toHaveAttribute("data-menor");
+  });
+
+  it("barraDeFitas_ElasticoNoFimDaPagina_NaoConfundeComSubida", () => {
+    // Arrange
+    render(<BarraDeFitas />);
+
+    // Act
+    rolar(980);
+    rolar(1020);
+    rolar(1000);
+
+    // Assert
+    expect(screen.getByRole("navigation")).toHaveAttribute("data-menor");
+  });
+
+  it("barraDeFitas_ToqueNaBusca_ExpandeNoPrimeiroToqueEFicaInteira", () => {
+    // Arrange
+    render(<BarraDeFitas />);
+    const barra = screen.getByRole("navigation");
+    rolar(90);
+    expect(barra).toHaveAttribute("data-menor");
+
+    // Act
+    const linha = screen.getByRole("button", { name: "Mostrar a busca" });
+    fireEvent.pointerDown(linha);
+    expect(barra).not.toHaveAttribute("data-menor");
+    fireEvent.pointerUp(linha);
+    fireEvent.click(linha);
+    act(() => vi.advanceTimersByTime(500));
+    rolar(200);
+
+    // Assert
+    expect(linha).toHaveAttribute("aria-expanded", "true");
+    expect(barra).not.toHaveAttribute("data-menor");
+  });
+
+  it("barraDeFitas_NoComputador_NaoRecolheAoRolar", () => {
+    // Arrange
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    render(<BarraDeFitas />);
+
+    // Act
+    rolar(120);
+
+    // Assert
+    expect(screen.getByRole("navigation")).not.toHaveAttribute("data-menor");
+  });
+});
+
 describe("BarraDeFitas", () => {
   beforeEach(() => {
     navegacao.caminho = "/inicio";

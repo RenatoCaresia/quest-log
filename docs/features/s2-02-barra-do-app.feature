@@ -27,6 +27,21 @@ Funcionalidade: Barra do app no celular e no computador
       Quando abro cada página do app
       Então nada rola para o lado
 
+  Regra: no celular, a barra se recolhe suavemente ao descer a página
+
+    Cenário: Ler com mais espaço e voltar a navegar
+      Quando desço a página com a busca fechada
+      Então a moldura encolhe 4% na largura e 6% na altura em 300 ms
+      E os nomes, a lupa e as áreas de toque mantêm o tamanho
+      Quando subo um pouco ou toco na barra
+      Então a barra volta ao tamanho original e o primeiro toque já funciona
+      E a barra fica inteira com a busca aberta
+
+    Cenário: Menos movimento
+      Dado que pedi para reduzir o movimento
+      Quando desço ou subo a página
+      Então a barra muda de tamanho sem animação
+
   Regra: no celular, a fita da tela atual fica inserida no aparelho
 
     # Desde 14/12/2026, são quatro fitas: a Busca saiu da fileira e virou a linha em cima dela.
