@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { Icone } from "@/components/Icone";
 import { sair } from "./acoes";
+import { AtivarToque } from "./AtivarToque";
 import { BarraDeFitas } from "./BarraDeFitas";
 import { BuscaDoApp } from "./BuscaDoApp";
 import { ChipDoPerfil, ChipDoPerfilCarregando } from "./ChipDoPerfil";
@@ -51,6 +52,7 @@ export default function LayoutDoApp({ children }: Readonly<{ children: ReactNode
       </EfeitoDeTroca>
       <BarraDeFitas />
       <GuardarOFuso />
+      <AtivarToque />
     </BuscaDoApp>
   );
 }

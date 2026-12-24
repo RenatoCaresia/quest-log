@@ -402,6 +402,19 @@ describe("BarraDeFitas, a linha da busca", () => {
     expect(aVista(container)).toBe("0px");
   });
 
+  it("barraDeFitas_NaPaginaDeUmTituloDaBusca_ComoNaFicha_SemOCampoNoTopo", () => {
+    // Arrange
+    navegacao.caminho = "/busca/tmdb-filme-438631";
+
+    // Act
+    const { container } = render(barraComABusca());
+
+    // Assert: o "Fechar a Busca" do topo sairia da Busca, e a página já tem o "← Busca"
+    expect(aVista(container)).toBe("0px");
+    expect(screen.queryByRole("button", { name: "Fechar a Busca" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Mostrar a busca" })).toBeInTheDocument();
+  });
+
   it("barraDeFitas_SairDaBusca_LimpaOCampo", () => {
     // Arrange
     navegacao.caminho = "/busca";

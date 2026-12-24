@@ -12,11 +12,6 @@ import { INFO_DAS_MIDIAS } from "./midias";
 
 export const idDaLinha = (id: string) => `fita-${id}`;
 
-/** A ficha sabe que a pessoa veio da Busca, e volta para ela. */
-export function enderecoDaFicha(id: string): string {
-  return `/backlog/${id}?de=busca`;
-}
-
 /**
  * A ida para a ficha e a volta: a lista na mesma posição, com o foco de onde a pessoa saiu. Devolve
  * o que o link da ficha faz no clique.
@@ -28,7 +23,10 @@ export function useFichaDaBusca(filtro: Midia | null) {
   useEffect(() => {
     const saida = busca?.voltarALista();
     if (!saida) return;
-    document.getElementById(idDaLinha(saida.id))?.focus({ preventScroll: true });
+    const linha = document.getElementById(idDaLinha(saida.id));
+    linha?.focus({ preventScroll: true });
+    // Numa fileira do "Em alta", o card também volta ao lugar; a altura da página é a linha de baixo.
+    linha?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
     window.scrollTo(0, saida.rolagem);
     // Só quando a lista aparece.
     // eslint-disable-next-line react-hooks/exhaustive-deps

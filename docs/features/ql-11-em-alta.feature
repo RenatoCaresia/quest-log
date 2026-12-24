@@ -17,6 +17,8 @@ Funcionalidade: Ver o que está em alta quando abro a busca
       Então vejo "Em alta" e uma fileira para cada mídia, nesta ordem: Filmes, Séries, Jogos e Livros
       E cada fileira tem os 5 títulos mais populares da semana daquela mídia
       E cada título mostra a capa, o título, a autoria e o ano, e o botão de adicionar
+      # 24/12/2026. No primeiro acesso, só o botão responde, para a pessoa não sair do passo a passo.
+      E tocar na capa ou no título abre a página dele
 
     Cenário: A fileira rola para o lado
       Dado que estou no celular, com o "Em alta" na tela

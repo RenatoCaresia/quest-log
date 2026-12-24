@@ -26,7 +26,8 @@ import type { AoEscolherStatus } from "./EscolherStatus";
 import { ListaDeFitas } from "./ListaDeFitas";
 import { MIDIAS } from "./midias";
 import { AvisoDaBusca, DicaDosLivros, FiltrosDeMidia, LupaComEco, PrateleiraVazia, ResultadosCarregando, TEXTOS_DA_BUSCA } from "./PecasDaBusca";
-import { enderecoDaFicha, useSairParaAFicha } from "./PecasDoResultado";
+import { enderecoDaFicha } from "./enderecos";
+import { useSairParaAFicha } from "./PecasDoResultado";
 import { ResultadosNoCelular } from "./ResultadosNoCelular";
 import { ResultadosNoComputador } from "./ResultadosNoComputador";
 
@@ -266,6 +267,8 @@ export function TelaDeBusca({
           statusDe={(id) => statusNaTela(id, emAlta?.noBacklog, backlog.estado.marcas)}
           aoAdicionar={aoAdicionar}
           aoEscolherStatus={escolherStatus}
+          // No primeiro acesso, abrir uma ficha tiraria a pessoa do passo a passo.
+          abreAPagina={buscaDoApp !== null}
         />
       )}
 

@@ -52,6 +52,56 @@
     cursor: default;
   }
 
+  /* No celular, o toque vale no cartão inteiro (24/12/2026): o link se estica por baixo dos atalhos,
+     que ficam por cima dele. */
+  .busca-no-celular .resultado-da-busca,
+  .card-em-alta {
+    position: relative;
+  }
+
+  .busca-no-celular .resultado-da-busca-escolher::after,
+  .card-em-alta-link::after {
+    position: absolute;
+    inset: 0;
+    border-radius: 13px;
+    content: "";
+  }
+
+  .busca-no-celular .resultado-da-busca-adicionar,
+  .busca-no-celular .seta-do-status,
+  .busca-no-celular .credito-do-livro a,
+  .card-em-alta .acao-com-seta {
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-em-alta-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .card-em-alta-link:focus-visible {
+    outline: none;
+  }
+
+  .card-em-alta-link:focus-visible::after {
+    outline: 2px solid var(--color-jogo);
+    outline-offset: 2px;
+  }
+
+  /* A resposta ao dedo: o cartão acende no toque e continua aceso até a página dele chegar. */
+  .busca-no-celular .resultado-da-busca:has(> .resultado-da-busca-escolher:active),
+  .busca-no-celular .resultado-da-busca:has([data-abrindo]) {
+    border-color: var(--cor-da-midia);
+    background: var(--color-superficie-2);
+  }
+
+  .card-em-alta:has(> .card-em-alta-link:active) .capa-vhs,
+  .card-em-alta:has([data-abrindo]) .capa-vhs {
+    outline: 2px solid var(--cor-da-midia);
+    outline-offset: 2px;
+  }
+
   /* No celular, uma linha mais baixa: cabem pelo menos 6 acima da barra num de 390 × 844. */
   @media (width < 48rem) {
     .resultado-da-busca-escolher {

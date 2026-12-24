@@ -30,6 +30,11 @@ type Busca = {
   atualizarONivel: () => void;
 };
 
+/** Se o endereço é o da página que a Busca abriu: a ficha do backlog ou a da mídia. */
+function ehAPagina(caminho: string, id: string | null): boolean {
+  return id !== null && (caminho === `/backlog/${id}` || caminho === `${BUSCA}/${id}`);
+}
+
 const ContextoDaBusca = createContext<Busca | null>(null);
 
 /**
@@ -48,23 +53,25 @@ export function BuscaDoApp({ children }: { children: ReactNode }) {
   const marcada = useRef<string | null>(null);
   const origem = useRef<string | null>(null);
   const saida = useRef<SaidaDaLista | null>(null);
-  const ficha = useRef<string | null>(null);
+  // O id do título que a Busca abriu: a página dele é a ficha do backlog ou, se ele não está lá, a da
+  // mídia, que leva à ficha quando a pessoa adiciona.
+  const aberto = useRef<string | null>(null);
 
   useEffect(() => {
     const de = anterior.current;
     if (de === caminho) return;
     anterior.current = caminho;
-    const daFicha = ficha.current !== null && de === ficha.current;
+    const daFicha = ehAPagina(de, aberto.current);
     if (caminho === BUSCA) {
       if (!daFicha) origem.current = marcada.current ?? de;
       marcada.current = null;
-      ficha.current = null;
+      aberto.current = null;
       return;
     }
-    if (de === BUSCA && caminho === ficha.current) return;
+    if ((de === BUSCA || daFicha) && ehAPagina(caminho, aberto.current)) return;
     // Sair da Busca, ou da ficha que ela abriu, limpa o campo: a próxima começa com o "Em alta".
     saida.current = null;
-    ficha.current = null;
+    aberto.current = null;
     if (de === BUSCA || daFicha) setTermo("");
   }, [caminho]);
 
@@ -82,7 +89,7 @@ export function BuscaDoApp({ children }: { children: ReactNode }) {
       confirmar: () => setConfirmacoes((vez) => vez + 1),
       abrir() {
         saida.current = null;
-        if (window.location.pathname !== ficha.current) marcada.current = window.location.pathname + window.location.search;
+        if (!ehAPagina(window.location.pathname, aberto.current)) marcada.current = window.location.pathname + window.location.search;
         router.push(BUSCA);
       },
       fechar() {
@@ -92,7 +99,7 @@ export function BuscaDoApp({ children }: { children: ReactNode }) {
       },
       sairParaAFicha(nova) {
         saida.current = nova;
-        ficha.current = `/backlog/${nova.id}`;
+        aberto.current = nova.id;
       },
       verASaida,
       voltarALista() {
