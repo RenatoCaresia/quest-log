@@ -132,7 +132,7 @@ async function contarAsNotasDoPiano(page: Page) {
 }
 
 // A comemoração de concluir (QL-05), na regra "concluir comemora" do mesmo arquivo.
-test("comemoração: o nível novo passa pela tela, a nota soma na mesma barra, e o botão cala o som", async ({ page }) => {
+test("comemoração: o nível novo passa pela tela, e a nota soma na mesma barra", async ({ page }) => {
   test.slow();
   const erros: string[] = [];
   page.on("console", (mensagem) => mensagem.type() === "error" && erros.push(mensagem.text()));

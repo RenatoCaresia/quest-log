@@ -86,6 +86,15 @@ test("em alta: no celular, as fileiras na busca vazia, adicionar e buscar no lug
     await expect(jogos.getByRole("link", { name: "Grand Theft Auto VI (jogo), no backlog · Quero: ver o backlog" })).toBeVisible();
   });
 
+  await test.step("tocar na capa abre a página do título, e a volta devolve o card", async () => {
+    const card = page.getByRole("list", { name: "Filmes em alta" }).getByRole("listitem").filter({ hasText: "Cara-de-Barro" });
+    await card.click({ position: { x: 60, y: 80 } });
+    await expect(page).toHaveURL(/\/busca\/tmdb-filme-1400940$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Cara-de-Barro" })).toBeVisible();
+    await page.getByRole("link", { name: "Busca", exact: true }).filter({ visible: true }).click();
+    await expect(card.getByRole("link", { name: "Cara-de-Barro" })).toBeFocused();
+  });
+
   await test.step("com 1 letra, a dica e o Em alta; com 2, os resultados no lugar", async () => {
     await campo.fill("d");
     await expect(page.getByRole("main").getByText("A busca começa a partir de 2 letras.").filter({ visible: true })).toBeVisible();
@@ -147,6 +156,9 @@ test("em alta: no computador, o campo vazio da barra leva à Busca", async ({ pa
     await botoes.nth(3).focus();
     // O primeiro Tab vai para a seta de escolher o status, no mesmo card.
     await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    // O segundo, para o título do próximo card, que abre a página dele (24/12/2026).
+    await expect(filmes.getByRole("listitem").nth(4).locator(".card-em-alta-link")).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(botoes.nth(4)).toBeFocused();
     await expect.poll(() => filmes.evaluate((lista) => lista.scrollLeft)).toBeGreaterThan(0);

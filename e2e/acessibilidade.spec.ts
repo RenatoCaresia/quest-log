@@ -19,7 +19,7 @@ async function violacoes(page: Page) {
   }));
 }
 
-for (const caminho of ["/", "/entrar", "/criar-conta", "/esqueci-a-senha"]) {
+for (const caminho of ["/", "/entrar", "/criar-conta", "/esqueci-a-senha", "/endereco-que-nao-existe"]) {
   test(`acessibilidade: ${caminho} sem violações`, { tag: "@celular" }, async ({ page }) => {
     await page.goto(caminho);
     // "Um projeto Astralyze" só na página de entrar (05/12/2026).
