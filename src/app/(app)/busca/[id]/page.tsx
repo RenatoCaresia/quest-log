@@ -5,6 +5,8 @@ import { Suspense } from "react";
 import { Adicionar } from "@/app/obra/[id]/Adicionar";
 import { doCatalogo, midiaDe } from "@/app/obra/[id]/catalogo";
 import { FichaDaObra } from "@/app/obra/[id]/FichaDaObra";
+import { TelaDeErro } from "@/components/TelaDeErro";
+import { TentarDeNovo } from "@/components/TentarDeNovo";
 import { buscarItem } from "@/lib/backlog/servidor";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { VoltarABusca } from "../../backlog/[id]/VoltarAoBacklog";
@@ -40,9 +42,9 @@ async function ForaDoBacklog({ params }: Pick<PageProps<"/busca/[id]">, "params"
   if (item && item !== "falhou") redirect(enderecoDaFicha(id));
   if (!obra) {
     return (
-      <p role="alert" className="aviso-da-busca m-0">
-        Não deu para abrir este título agora. Volte para a Busca e tente de novo.
-      </p>
+      <TelaDeErro titulo="Não deu para abrir este título" texto="A fonte dele não respondeu agora. Tente de novo daqui a pouco.">
+        <TentarDeNovo />
+      </TelaDeErro>
     );
   }
   return (
