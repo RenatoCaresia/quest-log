@@ -628,10 +628,10 @@ export function Avaliacoes(props: Props) {
               <button className="average" onClick={() => abrir({ tipo: "notas" })}>
                 <span className="gold">
                   <Star n={2} size={17} />
-                  {mural.media === null ? "—" : dec(mural.media)}
+                  {mural.media !== null && dec(mural.media)}
                 </span>
                 <span>
-                  {num(mural.notas)} {mural.notas === 1 ? "nota" : "notas"}
+                  {mural.notas === 0 ? "Sem" : num(mural.notas)} {mural.notas === 1 ? "nota" : "notas"}
                   <span className="source-long"> no Quest Log</span>
                 </span>
                 <I nome="avancar" tamanho={12} />

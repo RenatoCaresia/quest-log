@@ -198,9 +198,8 @@ html:has(.ql-avaliacoes dialog[open]) {
   border-top: 1px solid var(--edge);
 }
 .ql-avaliacoes .average {
-  margin-top: 3px;
   font-size: 13px;
-  min-height: 34px;
+  min-height: 44px;
   color: var(--muted);
 }
 .ql-avaliacoes .gold {

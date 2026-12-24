@@ -7,6 +7,7 @@ import estilos from "@/app/(app)/backlog/[id]/Ficha.module.css";
 import { IconeDaMidia } from "@/components/IconeDaMidia";
 import type { ResultadoDaBusca } from "@/lib/busca/resultado";
 import { Painel } from "../avaliacoes/Painel";
+import daObra from "./FichaDaObra.module.css";
 
 type Props = {
   obra: ResultadoDaBusca;
@@ -23,7 +24,7 @@ export function FichaDaObra({ obra, entrou, inicial, favorito, children }: Props
   const info = INFO_DAS_MIDIAS[midia];
   return (
     <article className={`pagina-do-item chegou ${estilos.ficha}`} style={{ "--cor-da-midia": info.cor, "--luz": info.cor } as CSSProperties}>
-      <div className={`pagina-do-item-capa ${estilos.capa}`}>
+      <div className={`pagina-do-item-capa ${estilos.capa} ${daObra.capa}`}>
         <CapaVhs resultado={obra} naHora />
       </div>
       <div className="pagina-do-item-topo">

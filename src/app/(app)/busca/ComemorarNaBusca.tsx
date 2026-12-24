@@ -10,9 +10,9 @@ import { INFO_DAS_MIDIAS } from "./midias";
 
 type Props = {
   comemoracao: Omit<ComemoracaoNaBusca, "resultado"> & { resultado: Pick<ComemoracaoNaBusca["resultado"], "id" | "midia" | "titulo"> };
-  /** A ficha do título, para dar a nota, e o que guardar antes de ir. */
-  ficha: string;
-  aoAbrirFicha: (evento: MouseEvent<HTMLAnchorElement>, id: string) => void;
+  /** A ficha do título, para dar a nota, e o que guardar antes de ir. Sem ela, fechar já leva à ficha. */
+  ficha?: string;
+  aoAbrirFicha?: (evento: MouseEvent<HTMLAnchorElement>, id: string) => void;
   aoFechar: () => void;
   voltar?: string;
   /** O que aconteceu, quando não foi uma mudança de status: "Temporada terminada". */
@@ -59,8 +59,8 @@ export function ComemorarNaBusca({ comemoracao: { resultado, status, xp }, ficha
           <button type="button" className="botao botao-principal" onClick={() => dialogo.current?.close()}>
             {voltar}
           </button>
-          {concluiu && (
-            <Link href={ficha} prefetch={false} className="botao botao-secundario" onClick={(evento) => aoAbrirFicha(evento, resultado.id)}>
+          {concluiu && ficha && (
+            <Link href={ficha} prefetch={false} className="botao botao-secundario" onClick={(evento) => aoAbrirFicha?.(evento, resultado.id)}>
               Dar nota
             </Link>
           )}

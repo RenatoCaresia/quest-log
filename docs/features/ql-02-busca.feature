@@ -392,6 +392,18 @@ Funcionalidade: Buscar filmes, séries, jogos e livros num campo só
       Quando toco em "Adicionar ao backlog"
       Então a ficha dele abre no lugar dela
       E o "← Busca" ainda devolve a lista como estava
+      E a seta ao lado do botão adiciona já com outro status, como na lista (QL-03)
+      E o que der XP comemora antes de a ficha abrir
+
+    Cenário: A página da mídia não abre
+      Dado que a fonte do título não responde
+      Quando toco no resultado
+      Então vejo que não deu para abrir, com "Tentar de novo" e o "← Busca"
+
+    # Achado na revisão de 24/12/2026: o Next mostrava a tela dele, branca e em inglês.
+    Cenário: Um endereço errado ou uma página que quebra
+      Quando abro um endereço que não existe, ou uma tela quebra
+      Então vejo o que houve em português, com a cara do app e uma saída
 
     Cenário: Filtrar, buscar na hora e fechar no celular
       Dado que estou no celular e busquei "duna"
