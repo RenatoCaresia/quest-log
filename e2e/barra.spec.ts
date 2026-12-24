@@ -60,6 +60,36 @@ test("barra: a posição muda em 768 px", async ({ page }) => {
   }
 });
 
+test("barra: no celular, só o desenho encolhe e o primeiro toque já navega", { tag: "@celular" }, async ({ page }) => {
+  await page.setViewportSize(CELULAR);
+  await criarContaConfirmada(page);
+  // A conta nova pode ter pouco conteúdo. Reserve espaço para a rolagem sem depender do catálogo.
+  await page.addStyleTag({ content: "body { min-height: 200vh !important; }" });
+  const barra = page.getByRole("navigation", { name: "Principal" });
+  const backlog = barra.getByRole("link", { name: "Backlog" });
+  const fita = backlog.locator(".fita");
+  const alvo = await backlog.boundingBox();
+  const medir = () => fita.evaluate((el) => el.getBoundingClientRect().width);
+  const largura = await medir();
+
+  await page.evaluate(() => window.scrollTo(0, 200));
+  await expect.poll(medir).toBeCloseTo(largura * 0.96, 1);
+  expect(await backlog.boundingBox()).toEqual(alvo);
+  await expect(backlog.locator(".fita-tecla")).toHaveCSS("font-size", "12px");
+  await expect(barra.getByRole("button", { name: "Mostrar a busca" })).toHaveCSS("height", "44px");
+
+  await page.evaluate(() => window.scrollBy(0, -5));
+  await expect.poll(medir).toBeCloseTo(largura, 1);
+
+  await page.evaluate(() => window.scrollBy(0, 100));
+  await expect.poll(medir).toBeCloseTo(largura * 0.96, 1);
+  if (test.info().project.use.hasTouch) await backlog.tap();
+  else await backlog.click();
+  await expect(page).toHaveURL(/\/backlog$/);
+  await expect(backlog).toHaveAttribute("aria-current", "page");
+  await expect.poll(medir).toBeCloseTo(largura, 1);
+});
+
 test("barra: no celular, tocar e arrastar trocam de tela", { tag: "@celular" }, async ({ page }) => {
   await page.setViewportSize(CELULAR);
   await criarContaConfirmada(page);

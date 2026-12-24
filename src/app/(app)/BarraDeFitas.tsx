@@ -26,6 +26,7 @@ import {
   type Tela,
 } from "@/lib/navegacao/barra";
 import { alturaDoTeclado } from "@/lib/navegacao/teclado";
+import { useBarraSuave } from "@/lib/navegacao/useBarraSuave";
 import { useNoComputador } from "@/lib/navegacao/useNoComputador";
 import { vibrar } from "@/lib/vibrar";
 import { NOME_DO_CAMPO } from "./busca/PecasDaBusca";
@@ -110,6 +111,7 @@ export function BarraDeFitas() {
   const gaveta = useRef<HTMLDivElement>(null);
   const [campoFocado, setCampoFocado] = useState(false);
   const noComputador = useNoComputador();
+  const barra = useBarraSuave(caminho, !noComputador && !campoAberto && puxado === null && erguida === null);
   const noTopo = !noComputador && (naBusca || (campoAberto && campoFocado));
   const topo = useSyncExternalStore(observarAreaVisivel, lerTopo, () => 0);
   const teclado = useSyncExternalStore(observarAreaVisivel, lerTeclado, () => 0);
@@ -259,6 +261,7 @@ export function BarraDeFitas() {
 
   return (
     <nav
+      ref={barra}
       aria-label="Principal"
       className="fixed inset-x-0 bottom-0 z-40 bg-[linear-gradient(180deg,transparent_0%,var(--color-fundo)_30%)] px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] md:hidden"
     >
