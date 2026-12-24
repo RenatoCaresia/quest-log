@@ -31,6 +31,7 @@
 }
 
 .abas button {
+  min-width: 44px;
   min-height: 44px;
   padding: 3px 2px 0;
   border: 0;

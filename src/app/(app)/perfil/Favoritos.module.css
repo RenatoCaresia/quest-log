@@ -13,8 +13,10 @@
 
 .arrumarOuPronto {
   display: inline-flex;
+  min-width: 44px;
   min-height: 44px;
   align-items: center;
+  justify-content: flex-end;
   padding: 0;
   border: 0;
   background: none;
