@@ -6,14 +6,17 @@ import type { AcoesDoBacklog } from "@/lib/backlog/na-busca";
 import type { RespostaDoEmAlta } from "@/lib/busca/emAlta";
 import type { PedirBusca } from "@/lib/busca/espera";
 import type { PedirEmAlta } from "@/lib/busca/useEmAlta";
+import { BuscaDoApp } from "../BuscaDoApp";
 import { BUSCA_DUNA, resultado } from "./resultados-de-teste";
 import { TelaDeBusca } from "./TelaDeBusca";
 
 // As Server Actions de verdade não rodam aqui: cada teste passa um backlog de mentira.
 vi.mock("@/lib/backlog/acoes", () => ({ adicionarAoBacklog: vi.fn(), mudarStatusPelaBusca: vi.fn(), tirarDoBacklog: vi.fn() }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/busca", useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("next/link", () => ({
-  default: ({ href, children, ...resto }: ComponentProps<"a"> & { href: string }) => (
-    <a href={href} {...resto}>
+  useLinkStatus: () => ({ pending: false }),
+  default: ({ href, children, prefetch, ...resto }: ComponentProps<"a"> & { href: string; prefetch?: boolean }) => (
+    <a href={href} data-prefetch={prefetch} {...resto}>
       {children}
     </a>
   ),
@@ -204,5 +207,32 @@ describe("EmAlta", () => {
     expect(rolar).not.toHaveBeenCalled();
     rolar.mockRestore();
     rolar.mockRestore();
+  });
+});
+
+// Pedido do Renato em 24/12/2026: tocar num título leva à página dele, e não só o botão responde.
+describe("EmAlta, o card inteiro abre a página do título", () => {
+  const DO_BACKLOG: RespostaDoEmAlta = { ...EM_ALTA, noBacklog: { "igdb-52189": "concluido" } };
+
+  it("emAlta_NoApp_LevaAPaginaDaMidiaOuAFicha", async () => {
+    // Act
+    render(
+      <BuscaDoApp>
+        <TelaDeBusca pedirEmAlta={async () => DO_BACKLOG} acoes={backlogDeMentira()} />
+      </BuscaDoApp>,
+    );
+
+    // Assert
+    expect(await screen.findByRole("link", { name: "Cara-de-Barro" })).toHaveAttribute("href", "/busca/tmdb-filme-1400940");
+    expect(screen.getByRole("link", { name: "Grand Theft Auto VI" })).toHaveAttribute("href", "/backlog/igdb-52189?de=busca");
+  });
+
+  it("emAlta_NoPrimeiroAcesso_SoOBotaoResponde", async () => {
+    // Act
+    desenhar({ pedirEmAlta: async () => DO_BACKLOG });
+
+    // Assert: uma ficha tiraria a pessoa do passo a passo
+    expect(await screen.findByText("Cara-de-Barro")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Cara-de-Barro" })).not.toBeInTheDocument();
   });
 });

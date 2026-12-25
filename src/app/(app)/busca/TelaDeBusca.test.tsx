@@ -22,6 +22,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: navegacao.push }),
 }));
 vi.mock("next/link", () => ({
+  useLinkStatus: () => ({ pending: false }),
   default: ({ href, children, prefetch, ...resto }: ComponentProps<"a"> & { href: string; prefetch?: boolean }) => (
     <a href={href} data-prefetch={prefetch} {...resto}>
       {children}

@@ -8,7 +8,6 @@ import type { ItemDoBacklog } from "@/lib/backlog/lista";
 import type { Midia } from "@/lib/busca/resultado";
 import { calcularAsNotas, liberarOSom } from "@/lib/som/som";
 import { useXpDaFicha } from "./AvisoDeXp";
-import { BotaoDoSom } from "./BotaoDoSom";
 import { Comemoracao } from "./Comemoracao";
 import { CompartilharNosStories } from "./CompartilharNosStories";
 import { DarNota } from "./DarNota";
@@ -62,17 +61,14 @@ type Acoes = {
  * dois status, para a conclusão de agora continuar na tela quando o item vira concluído.
  */
 export function ConcluirEAvaliar({ item, concluir, dar, rever }: Acoes & { item: Pick<ItemDoBacklog, "id" | "midia" | "titulo" | "status" | "nota"> }) {
-  const { conclusao, daNota, deNovo } = useXpDaFicha();
+  const { conclusao, daNota } = useXpDaFicha();
   if (item.status === "em_andamento") return <Concluir item={item} concluir={concluir} />;
   if (item.status !== "concluido") return null;
   return (
     <div className="concluir-e-avaliar">
       {conclusao && <Comemoracao midia={item.midia} titulo={textoDeConcluido(item.midia)} conclusao={conclusao} />}
-      <div className="relative">
-        <DarNota idNaFonte={item.id} nota={item.nota} dar={dar} />
-        {!conclusao && !daNota && !deNovo && <BotaoDoSom />}
-      </div>
-      {daNota && <Comemoracao midia={item.midia} titulo="Primeira nota" conclusao={{ xp: daNota, nota: null }} daNota comBotaoDoSom={!conclusao} />}
+      <DarNota idNaFonte={item.id} nota={item.nota} dar={dar} />
+      {daNota && <Comemoracao midia={item.midia} titulo="Primeira nota" conclusao={{ xp: daNota, nota: null }} daNota />}
       <VerDeNovo item={item} rever={rever} />
       <CompartilharNosStories key={item.id} idNaFonte={item.id} titulo={item.titulo} nota={item.nota} />
     </div>
@@ -81,11 +77,13 @@ export function ConcluirEAvaliar({ item, concluir, dar, rever }: Acoes & { item:
 
 /** O botão "Marcar como …" e a pergunta antes, com o XP que o item vale. */
 export function Concluir({ item, concluir = mudarStatusDoItem }: { item: Pick<ItemDoBacklog, "id" | "midia" | "titulo">; concluir?: typeof mudarStatusDoItem }) {
-  const [perguntando, setPerguntando] = useState(false);
   const [erro, setErro] = useState("");
   const [concluindo, iniciar] = useTransition();
-  const { anunciarDestino, mostrarConclusao } = useXpDaFicha();
+  const { anunciarDestino, mostrarConclusao, pergunta, perguntar, fecharPergunta } = useXpDaFicha();
+  const perguntando = pergunta === "concluir";
   const botao = useRef<HTMLButtonElement>(null);
+  // Sair de "em andamento" com a pergunta aberta: ela não reaparece sozinha na volta.
+  useEffect(() => () => fecharPergunta("concluir"), [fecharPergunta]);
 
   function confirmar() {
     setErro("");
@@ -98,7 +96,7 @@ export function Concluir({ item, concluir = mudarStatusDoItem }: { item: Pick<It
           setErro(ERRO_DE_CONCLUIR);
           return false;
         }
-        setPerguntando(false);
+        fecharPergunta("concluir");
         mostrarConclusao(resposta.xp);
         return true;
       });
@@ -106,16 +104,19 @@ export function Concluir({ item, concluir = mudarStatusDoItem }: { item: Pick<It
   }
 
   function cancelar() {
-    setPerguntando(false);
+    fecharPergunta("concluir");
     // A pergunta sai da tela: o foco volta ao botão que a abriu, quando ele volta.
     requestAnimationFrame(() => botao.current?.focus());
   }
+
+  // A pergunta do fim do progresso já conclui: o botão espera por ela (24/12/2026).
+  if (pergunta === "fim") return null;
 
   const classe = concluirEhOPrincipal(item.midia) ? "botao botao-principal" : "botao botao-secundario";
   return (
     <div className="flex flex-col items-start gap-3">
       {!perguntando && (
-        <button ref={botao} type="button" className={classe} onClick={() => setPerguntando(true)}>
+        <button ref={botao} type="button" className={classe} onClick={() => perguntar("concluir")}>
           {rotuloDeConcluir(item.midia)}
         </button>
       )}

@@ -67,9 +67,9 @@ describe("Estante", () => {
     expect(inicio).toHaveAttribute("data-travada", "true");
   });
 
-  it("estante_NaBusca_NenhumaTeclaTravadaEOCampoDestacado", () => {
+  it.each(["/busca", "/busca/tmdb-filme-438631"])("estante_Em%s_NenhumaTeclaTravadaEOCampoDestacado", (caminho) => {
     // Arrange
-    navegacao.caminho = "/busca";
+    navegacao.caminho = caminho;
     desenharEstante();
 
     // Act

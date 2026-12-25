@@ -43,6 +43,13 @@ Funcionalidade: Concluir e avaliar pela ficha
       Quando marco o último episódio como visto
       Então a pergunta do fim oferece "Confirmar +1.500 XP" e "Só marcar o episódio"
 
+    # Bug achado pelo Renato no iPhone em 24/12/2026: apareciam dois "Confirmar +1.500 XP".
+    Cenário: Uma pergunta de cada vez
+      Dado a pergunta "Marcar Ruptura como assistida?" aberta
+      Quando marco o último episódio como visto
+      Então vejo só a pergunta "T2 E10 é o último episódio. Terminou?"
+      E "Marcar como assistida" só volta quando respondo a ela
+
   Regra: depois de confirmar, o resultado aparece onde estava a ação
 
     Esquema do Cenário: O que a ficha mostra ao concluir
@@ -120,11 +127,12 @@ Funcionalidade: Concluir e avaliar pela ficha
       Quando desmarco a conclusão de Matrix
       Então vejo "−500 XP" num aviso parado, sem som
 
-    Cenário: O som vem ligado e se desliga ali mesmo
+    # Pedido do Renato em 24/12/2026. Até aqui, um botão desligava o som neste aparelho.
+    Cenário: Quem cala o som é o aparelho
       Dado um filme concluído
-      Quando toco no botão "Som", junto das estrelas ou no canto da comemoração
-      Então o som para, e este aparelho lembra da escolha nas próximas vezes
-      E as estrelas e a barra continuam a se mexer
+      Então não há botão de som na ficha nem na comemoração
+      E o volume e o modo silencioso do aparelho decidem se ele se ouve
+      E quem tinha desligado o som no botão antigo volta a ouvir
 
     Cenário: Com o movimento reduzido
       Dado que o meu aparelho pede menos movimento

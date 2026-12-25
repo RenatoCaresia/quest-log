@@ -1,11 +1,9 @@
 import { act, render, screen, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { Activity } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { marcarItens } from "@/lib/perfil/marcar-itens";
 import type { MudancaDeXp } from "@/lib/progressao/servidor";
 import { premioDeTeste } from "@/lib/quests/premio-de-teste";
-import { esquecerEscolha } from "@/lib/som/preferencia";
 import { som } from "@/lib/som/som";
 import { Comemoracao } from "./Comemoracao";
 
@@ -126,27 +124,6 @@ describe("Comemoracao, com a tela parada", () => {
     // Assert
     expect(screen.getByRole("heading", { name: "Filme concluído" })).not.toHaveAccessibleDescription();
     expect(caixa()).toHaveTextContent(/^Filme concluído$/);
-  });
-});
-
-describe("Comemoracao, o botão do som", () => {
-  beforeEach(() => {
-    window.localStorage.clear();
-    esquecerEscolha();
-  });
-
-  it("comemoracao_DesligaOSom_OAparelhoLembra", async () => {
-    // Arrange: o som vem ligado
-    desenhar({ antes: 0, depois: 500 });
-    const botao = screen.getByRole("button", { name: "Som" });
-    expect(botao).toHaveAttribute("aria-pressed", "true");
-
-    // Act
-    await userEvent.click(botao);
-
-    // Assert
-    expect(botao).toHaveAttribute("aria-pressed", "false");
-    expect(window.localStorage.getItem("quest-log:som")).toBe("desligado");
   });
 });
 

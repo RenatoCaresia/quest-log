@@ -5,7 +5,7 @@ import { PrateleiraVazia } from "../../busca/PecasDaBusca";
 export default function ItemNaoEncontrado() {
   return (
     <div className="flex flex-col items-center gap-2">
-      <PrateleiraVazia titulo="Item não encontrado" texto="Esse item não está no seu backlog." />
+      <PrateleiraVazia titulo="Item não encontrado" texto="Esse item não está no seu backlog." ehATela />
       <Link href="/backlog" className="aviso-da-busca-botao">
         Ir para o Backlog
       </Link>

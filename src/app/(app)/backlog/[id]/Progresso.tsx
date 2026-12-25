@@ -90,7 +90,7 @@ function ProgressoQueAparece({
   const [mostrado, mostrar] = useOptimistic(progresso);
   const [erro, setErro] = useState("");
   const [registro, setRegistro] = useState<Registro | null>(null);
-  const [pergunta, setPergunta] = useState<Pergunta | null>(null);
+  const [doFim, setDoFim] = useState<Pergunta | null>(null);
   const [corrigindo, setCorrigindo] = useState(false);
   const [gravando, iniciar] = useTransition();
   const corrigir = useRef<HTMLButtonElement>(null);
@@ -99,7 +99,15 @@ function ProgressoQueAparece({
     if (!corrigindo && estavaCorrigindo.current) corrigir.current?.focus();
     estavaCorrigindo.current = corrigindo;
   }, [corrigindo]);
-  const { anunciarDestino, daTemporada, mostrarConclusao, mostrarTemporada } = useXpDaFicha();
+  const { anunciarDestino, daTemporada, mostrarConclusao, mostrarTemporada, pergunta: aberta, perguntar, fecharPergunta } = useXpDaFicha();
+  // O botão "Marcar como …" também pergunta, e só uma das duas fica aberta.
+  const pergunta = aberta === "fim" ? doFim : null;
+  const setPergunta = (nova: Pergunta | null) => {
+    setDoFim(nova);
+    if (nova) perguntar("fim");
+    else fecharPergunta("fim");
+  };
+  useEffect(() => () => fecharPergunta("fim"), [fecharPergunta]);
   const idDoTitulo = useId();
 
   // Os campos do livro guardam o que a pessoa digitou. Eles não voltam ao progresso do banco

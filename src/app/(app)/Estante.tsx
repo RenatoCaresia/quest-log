@@ -67,7 +67,7 @@ export function Estante({ perfil, sair }: { perfil: ReactNode; sair: ReactNode }
           })}
         </div>
       </nav>
-      <CampoDaEstante atual={atual === "busca"} />
+      <CampoDaEstante atual={caminho === INFO_DAS_TELAS.busca.href} marcado={atual === "busca"} />
       <div className="ml-auto flex items-center gap-3">
         <div className="destaque-do-perfil" data-atual={atual === "perfil"}>
           {perfil}

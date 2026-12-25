@@ -26,12 +26,17 @@ export function VoltarAoBacklog() {
   if (parametros.get("de") === "amigos") return <LinkDeVolta href="/inicio/amigos" destino="Amigos" scroll={false} />;
   if (parametros.get("de") === "inicio") return <LinkDeVolta href={`/inicio#${ANCORA_DO_CARD}${encodeURIComponent(id)}`} destino="Início" />;
   // A Busca guarda o termo, o filtro, a posição e o foco (BuscaDoApp): a volta não sobe a página.
-  if (parametros.get("de") === "busca") return <LinkDeVolta href="/busca" destino="Busca" scroll={false} />;
+  if (parametros.get("de") === "busca") return <VoltarABusca />;
   if (parametros.get("de") === "perfil") return <LinkDeVolta href="/perfil" destino="Perfil" />;
   if (parametros.get("de") === "historico") {
     return <LinkDeVolta href={enderecoDoHistorico(recorteDoEndereco(parametros))} destino="Histórico" scroll={!voltaDaFicha.temSaida()} aoVoltar={voltaDaFicha.voltar} />;
   }
   return <LinkDoBacklog consulta={consultaDaSecao(filtrosDoEndereco(parametros))} />;
+}
+
+/** O "← Busca" da ficha e da página de um título que não está no backlog. */
+export function VoltarABusca() {
+  return <LinkDeVolta href="/busca" destino="Busca" scroll={false} />;
 }
 
 export function LinkDoBacklog({ consulta = "" }: { consulta?: string }) {

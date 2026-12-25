@@ -28,6 +28,8 @@ const RESPOSTAS = {
   "POST /igdb/games where id = 113112;": () => fixture("igdb/nota-hades.json"),
   // O "Em alta" (QL-11): as tendências da semana gravadas em 09/12/2026.
   "GET /tmdb/trending/movie/week": () => fixture("tmdb/em-alta-filmes.json"),
+  // A página de um título em alta, aberta pela capa dele (24/12/2026).
+  "GET /tmdb/movie/1400940": () => JSON.stringify(JSON.parse(fixture("tmdb/em-alta-filmes.json")).results.find(({ id }) => id === 1400940)),
   "GET /tmdb/trending/tv/week": () => fixture("tmdb/em-alta-series.json"),
   "POST /igdb/popularity_primitives": () => fixture("igdb/em-alta-quer-jogar-popularidade.json"),
   "POST /igdb/games em alta": () => fixture("igdb/em-alta-quer-jogar-jogos.json"),

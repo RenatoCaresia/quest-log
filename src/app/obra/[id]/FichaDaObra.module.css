@@ -1,0 +1,5 @@
+/* Sem o progresso nem a nota, a coluna do texto é mais baixa que a capa: ela ocupa também a linha das
+   avaliações, para não abrir um vão entre o título e o botão. */
+@media (width >= 48rem) {
+  .capa { grid-row: 1 / span 3; }
+}

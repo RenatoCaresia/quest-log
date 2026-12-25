@@ -30,8 +30,6 @@
     align-items: center;
     gap: var(--espaco-3);
     min-height: 32px;
-    /* O lugar do botão do som, no canto. */
-    padding-right: 44px;
   }
 
   .comemoracao-topo h2 {
@@ -51,38 +49,6 @@
     display: block;
     flex: none;
     color: var(--cor-da-midia);
-  }
-
-  .botao-do-som {
-    position: absolute;
-    top: var(--espaco-2);
-    right: var(--espaco-2);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 0;
-    border-radius: 10px;
-    background: none;
-    color: var(--color-texto-2);
-    cursor: pointer;
-  }
-
-  /* Junto das estrelas, na linha de "Sua nota": sobe um pouco, para não encostar na faixa delas. */
-  .dar-nota + .botao-do-som {
-    top: calc(-1 * var(--espaco-4));
-    right: 0;
-  }
-
-  .botao-do-som:hover {
-    color: var(--color-creme);
-  }
-
-  .botao-do-som:focus-visible {
-    outline: 3px solid var(--color-creme);
-    outline-offset: -3px;
   }
 
   /* O XP de concluir, grande, com o eco das quatro mídias (o número e o eco em Comemoracao.tsx). */

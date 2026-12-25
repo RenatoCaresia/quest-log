@@ -42,6 +42,17 @@ type Jogo = NotaDoIgdb[number] & {
 const nomes = (lista?: Nome[], maximo = 4, entre = ", ") =>
   lista?.map((p) => p.name?.trim()).filter(Boolean).slice(0, maximo).join(entre) || undefined;
 
+/** Os gêneros que o TMDB deixa em inglês, mesmo com language=pt-BR. */
+const GENEROS_SEM_TRADUCAO = new Map([
+  ["Action & Adventure", "Ação e aventura"],
+  ["Sci-Fi & Fantasy", "Ficção científica e fantasia"],
+  ["War & Politics", "Guerra e política"],
+  ["Kids", "Infantil"],
+  ["News", "Notícias"],
+  ["Soap", "Novela"],
+]);
+const emPortugues = (generos?: Nome[]) => generos?.map(({ name }) => ({ name: GENEROS_SEM_TRADUCAO.get(name ?? "") ?? name }));
+
 function youtube(chave?: string) {
   return chave && /^[A-Za-z0-9_-]{11}$/.test(chave) ? "https://www.youtube.com/watch?v=" + chave : undefined;
 }
@@ -60,7 +71,7 @@ export function dadosDaTela(d: Tela, serie: boolean): Detalhes {
   const formato = [temporadas ? temporadas + (temporadas === 1 ? " temporada" : " temporadas") : null, situacao].filter(Boolean).join(" · ");
   return {
     autoria: serie ? nomes(d.created_by) : equipe("Director"),
-    generos: nomes(d.genres, 3, " · "),
+    generos: nomes(emPortugues(d.genres), 3, " · "),
     resumo: d.overview?.trim(),
     complemento: serie ? formato : duracao,
     minutos: serie ? d.episode_run_time?.[0] : minutos,

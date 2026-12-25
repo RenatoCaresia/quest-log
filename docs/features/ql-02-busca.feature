@@ -378,7 +378,32 @@ Funcionalidade: Buscar filmes, séries, jogos e livros num campo só
       Exemplos:
         | título         | situação                | o que acontece                                 |
         | o livro "Duna" | está no meu backlog     | a ficha dele abre, e o "← Busca" devolve a lista como estava |
-        | o filme "Duna" | não está no meu backlog | nada: só o "+" adiciona                        |
+        | o filme "Duna" | não está no meu backlog | a página da mídia abre, com "Adicionar ao backlog", e o "← Busca" devolve a lista como estava |
+
+    # Pedido do Renato em 24/12/2026. Até o dia 23, só o "+" respondia num título fora do backlog.
+    Cenário: O cartão inteiro é o botão
+      Dado que estou no celular e busquei "duna"
+      Quando toco em qualquer ponto de um resultado, na capa, no texto ou na faixa do Google Books
+      Então o cartão acende na hora, e a página do título abre
+      E o "+", a seta do status e o link do Google Books continuam a fazer só o que é deles
+
+    Cenário: Adicionar pela página da mídia
+      Dado que abri a página de um título que não está no meu backlog
+      Quando toco em "Adicionar ao backlog"
+      Então a ficha dele abre no lugar dela
+      E o "← Busca" ainda devolve a lista como estava
+      E a seta ao lado do botão adiciona já com outro status, como na lista (QL-03)
+      E o que der XP comemora antes de a ficha abrir
+
+    Cenário: A página da mídia não abre
+      Dado que a fonte do título não responde
+      Quando toco no resultado
+      Então vejo que não deu para abrir, com "Tentar de novo" e o "← Busca"
+
+    # Achado na revisão de 24/12/2026: o Next mostrava a tela dele, branca e em inglês.
+    Cenário: Um endereço errado ou uma página que quebra
+      Quando abro um endereço que não existe, ou uma tela quebra
+      Então vejo o que houve em português, com a cara do app e uma saída
 
     Cenário: Filtrar, buscar na hora e fechar no celular
       Dado que estou no celular e busquei "duna"

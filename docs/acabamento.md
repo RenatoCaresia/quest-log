@@ -92,3 +92,29 @@ A tarefa: "Onde você iria para ver os livros que já guardou?". Avaliar o conju
 - No computador: estando no Início, ir com o Tab até o Backlog, e ver qual tela está aberta e qual controle recebe o próximo Enter. O foco das teclas e das fitas já aparece; falta ver se ele não se confunde com a tecla ativa.
 - No celular: a fita tocada, o nome embaixo dela e a tela aberta correspondem.
 - **O Renato escolhe antes de trocar qualquer símbolo.**
+
+## Revisão total do app (pedida pelo Renato em 24/12/2026)
+
+As 32 telas e as 26 janelas, menus e partes que abrem, no celular e no computador, conferidos contra as dez [regras de UX](principios-de-design.md#regras-de-ux), com o axe, a largura da página, os alvos de toque e os erros do navegador. Nada rola para o lado, nenhuma imagem quebra e a navegação marca um lugar só.
+
+**O que estava quebrado, corrigido no mesmo PR:** a confirmação em dobro ao concluir; o endereço errado e a página que quebra, que mostravam a tela do Next, branca e em inglês; a página da mídia sem a seta do status, sem "Tentar de novo" e com um vão no computador; os gêneros das séries em inglês; o convite da quest em conjunto, que não dizia o nome à mostra; e três alvos com menos de 44 px.
+
+**Para o Renato escolher.** Nada daqui muda sem a escolha dele.
+
+Ajustes visuais:
+
+1. **Um botão principal só na ficha.** "Escrever avaliação" é creme como "Marcar como visto", "Adicionar" ou "Salvar página", e os dois disputam o olhar. Passaria a secundário.
+2. **A Minha estante com poucos itens.** No celular, as lombadas têm uns 10 px e não dá para ler. Com poucos títulos, ela começaria maior.
+3. **O que sobra sozinho na segunda linha, no celular:** "Abandonado" nas opções de status, "Livro" na abertura das telas da conta, "Metas e quests" no Histórico e "Qualquer uma" na nova quest.
+4. **As duas abas de Quests falando igual.** "SIDE QUESTS · 0 DE 3 ATIVAS" e "EM ANDAMENTO · 0/3"; os chips com ícone numa janela e sem ícone na outra; o botão de fechar só numa delas.
+5. **A barra do nível com as mesmas cores.** Creme no Início e na comemoração, e as quatro cores no Perfil.
+6. **"NA LISTA" repetido em todo card** da aba "Na lista", que já diz isso.
+7. **O livro e a série na mesma ordem.** A página do livro fica fora da caixa do progresso, e o episódio, dentro.
+8. **Detalhes do computador:** "Minha privacidade" no centro e "Gerenciar amizades" à esquerda, e as abas com recuos diferentes entre as telas.
+
+Textos:
+
+9. **"Em construção."** ainda aparece na página de abertura.
+10. **Dois "Compartilhar" na mesma ficha:** um faz o card de story, e o outro copia o link. Seriam "Card para o story" e "Copiar link".
+11. **"Onde assisti"** no passado, com a série ainda em andamento.
+12. **"Buscar pessoas" e "Adicionar amigos"** abrem a mesma janela, em Amigos.

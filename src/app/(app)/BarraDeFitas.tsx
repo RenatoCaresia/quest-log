@@ -81,7 +81,8 @@ export function BarraDeFitas() {
   const caminho = usePathname() ?? "";
   const router = useRouter();
   const atual = telaDaRota(caminho);
-  const naBusca = atual === "busca";
+  // A página de um título aberto pela Busca (/busca/…) é como uma ficha: sem o campo no topo.
+  const naBusca = caminho === INFO_DAS_TELAS.busca.href;
   const busca = useBuscaDoApp();
 
   const [erguida, setErguida] = useState<Tela | null>(null);

@@ -145,6 +145,66 @@ test("busca: no celular, a lista compacta, os filtros e o aviso", { tag: "@celul
   });
 });
 
+// Pedido do Renato em 24/12/2026: até aqui, só o "+" e a seta respondiam bem ao dedo.
+test("busca: no celular, o cartão inteiro abre a página da mídia, e a volta devolve a lista", { tag: "@celular" }, async ({ page }) => {
+  test.slow();
+  await page.setViewportSize(CELULAR);
+  await criarContaConfirmada(page);
+  const noBacklog: Record<string, string> = {};
+  await simularABusca(page, noBacklog);
+  await page.goto("/busca");
+  await page.getByRole("searchbox", { name: "Filme, série, jogo ou livro" }).fill("duna");
+  const lista = page.getByRole("list", { name: "Fitas encontradas" });
+  const series = page.getByRole("button", { name: "Séries: 1 resultado" });
+  const cartao = lista.getByRole("listitem");
+  const voltar = page.getByRole("link", { name: "Busca", exact: true }).filter({ visible: true });
+  /** Toca no cartão a poucos pixels da borda, longe da capa, do texto e dos botões. */
+  const tocarNaBorda = async () => {
+    const { height } = await medir(cartao);
+    await cartao.click({ position: { x: 120, y: height - 5 } });
+  };
+
+  await test.step("tocar na borda do cartão abre a página, com a barra e a volta", async () => {
+    await series.click();
+    await expect(cartao).toHaveCount(1);
+    await tocarNaBorda();
+    await expect(page).toHaveURL(/\/busca\/tmdb-serie-90228$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Duna: A Profecia" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Principal" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Fechar a Busca" })).toHaveCount(0);
+  });
+
+  await test.step("a página cabe na tela e não tem problemas de acessibilidade", async () => {
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    await esperarAsCapasEntrarem(page);
+    const analise = await new AxeBuilder({ page }).analyze();
+    expect(analise.violations).toEqual([]);
+  });
+
+  await test.step("a volta devolve o termo, o filtro e o foco", async () => {
+    await voltar.click();
+    await expect(page).toHaveURL(/\/busca$/);
+    await expect(series).toHaveAttribute("aria-pressed", "true");
+    await expect(cartao.getByRole("link", { name: /^Duna: A Profecia/ })).toBeFocused();
+  });
+
+  await test.step("adicionar por ela leva à ficha, e a volta ainda é a mesma busca, com o selo", async () => {
+    await tocarNaBorda();
+    noBacklog["tmdb-serie-90228"] = "quero";
+    await page.getByRole("button", { name: "Adicionar ao backlog" }).click();
+    await expect(page).toHaveURL(/\/backlog\/tmdb-serie-90228\?de=busca$/);
+    await voltar.click();
+    await expect(series).toHaveAttribute("aria-pressed", "true");
+    await expect(cartao.getByRole("link", { name: /^Duna: A Profecia/ })).toHaveAttribute("href", "/backlog/tmdb-serie-90228?de=busca");
+  });
+
+  await test.step("o + continua a só adicionar", async () => {
+    await page.getByRole("button", { name: "Filmes: 1 resultado" }).click();
+    await esperarGravar(page, () => cartao.getByRole("button", { name: "Adicionar Duna (filme) ao backlog" }).click());
+    await expect(page).toHaveURL(/\/busca$/);
+  });
+});
+
 test("busca: no computador, a página com a prévia, do campo à ficha e de volta", async ({ page }) => {
   await page.setViewportSize(COMPUTADOR);
   await criarContaConfirmada(page);

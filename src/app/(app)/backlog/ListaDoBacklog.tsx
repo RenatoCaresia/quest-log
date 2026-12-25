@@ -10,7 +10,6 @@ import { progressoDoCard } from "@/lib/progresso/tela";
 import { CapaVhs } from "../busca/CapaVhs";
 import { INFO_DAS_MIDIAS } from "../busca/midias";
 import { PrateleiraVazia } from "../busca/PecasDaBusca";
-import { AtivarToque } from "./AtivarToque";
 import { Coracao } from "./Coracao";
 import { Estrelas } from "./Estrelas";
 import { DataDoStatus, RotuloComData } from "./StatusComData";
@@ -47,8 +46,6 @@ export function ListaDoBacklog({ itens, consulta = "", aoAbrirAFicha }: Props) {
 
   return (
     <>
-      {/* Para a capa responder ao dedo também no iPhone. */}
-      <AtivarToque />
       <ul aria-label="Seu backlog" className="lista-do-backlog">
         {itens.map((item, posicao) => {
           const { nome: midia, cor } = INFO_DAS_MIDIAS[item.midia];

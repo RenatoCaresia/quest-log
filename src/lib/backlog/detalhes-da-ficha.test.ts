@@ -38,6 +38,22 @@ describe("detalhes públicos da ficha", () => {
     expect(dadosDaTela({}, true).minutos).toBeUndefined();
   });
 
+  // O TMDB não traduz estes gêneros nem com language=pt-BR (visto na revisão de 24/12/2026).
+  it.each([
+    ["Action & Adventure", "Ação e aventura"],
+    ["Sci-Fi & Fantasy", "Ficção científica e fantasia"],
+    ["War & Politics", "Guerra e política"],
+    ["Kids", "Infantil"],
+    ["News", "Notícias"],
+    ["Soap", "Novela"],
+    ["Drama", "Drama"],
+  ])("dadosDaTela_Genero%s_EmPortugues", (name, esperado) => {
+    // Act
+    const { generos } = dadosDaTela({ genres: [{ name }] }, true);
+    // Assert
+    expect(generos).toBe(esperado);
+  });
+
   it("dadosDaTela_SerieSemTrailerValido_ExibeTemporadasSemLink", () => {
     // Arrange / Act
     const serie = dadosDaTela({ number_of_seasons: 2, status: "Ended", videos: { results: [{ site: "YouTube", type: "Trailer", key: "../" }] } }, true);

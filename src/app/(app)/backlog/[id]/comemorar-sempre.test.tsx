@@ -126,7 +126,6 @@ describe("ganhar XP na ficha comemora sempre", () => {
     const telinha = await screen.findByRole("dialog", { name: "Conquista desbloqueada Dois Faróis" });
     expect(telinha).toHaveTextContent(conta);
     expect(document.querySelectorAll(".comemoracao")).toHaveLength(1);
-    expect(screen.getAllByRole("button", { name: "Som", hidden: true })).toHaveLength(1);
     expect(screen.getByRole("heading", { name: titulo })).toBeInTheDocument();
     await waitFor(() => expect(musica).toHaveBeenCalledTimes(1));
     expect(sons.carimbo).not.toHaveBeenCalled();
@@ -201,25 +200,15 @@ describe("ganhar XP na ficha comemora sempre", () => {
   });
 });
 
-// O botão de desligar fica sempre à vista onde algo toca, e nunca em dobro.
-describe("o botão do som na ficha", () => {
-  it("ficha_AbertaJaConcluida_OBotaoDoSomJuntoDasEstrelas", () => {
-    // Act
-    render(<Ficha comeca="concluido" nota={9} xp={{ antes: 0, depois: 0 }} />);
+// Pedido do Renato em 24/12/2026: quem cala o som é o aparelho.
+it("ficha_ConcluidaOuComemorando_SemBotaoDeSom", async () => {
+  // Arrange
+  render(<Ficha comeca="quero" nota={null} xp={{ antes: 800, depois: 1300 }} />);
 
-    // Assert
-    expect(screen.getByRole("button", { name: "Som" })).toHaveAttribute("aria-pressed", "true");
-  });
+  // Act
+  await pelaLista("Concluído");
 
-  it("ficha_Comemorando_UmBotaoSoNaCaixa", async () => {
-    // Arrange
-    render(<Ficha comeca="quero" nota={null} xp={{ antes: 800, depois: 1300 }} />);
-
-    // Act
-    await pelaLista("Concluído");
-
-    // Assert
-    const caixa = (await screen.findByRole("heading", { name: "Filme concluído" })).closest<HTMLElement>(".comemoracao")!;
-    expect(screen.getAllByRole("button", { name: "Som" })).toEqual([within(caixa).getByRole("button", { name: "Som" })]);
-  });
+  // Assert
+  expect(await screen.findByRole("heading", { name: "Filme concluído" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Som", hidden: true })).not.toBeInTheDocument();
 });

@@ -33,8 +33,8 @@ import { EscolherStatus, type AoEscolherStatus } from "./EscolherStatus";
 import { CapaPequena } from "./LinhaDaFita";
 import { INFO_DAS_MIDIAS } from "./midias";
 import { CLASSE_DA_LINHA, FiltrosDaBusca, focarNoCampoDoComputador } from "./PecasDaBusca";
+import { enderecoDaFicha, enderecoDaMidia } from "./enderecos";
 import {
-  enderecoDaFicha,
   idDaLinha,
   MidiaComIcone,
   notaDoPublico,
@@ -347,7 +347,7 @@ function Previa({ resultado, status, progresso, aoAdicionar, aoEscolherStatus, a
           )}
           <EscolherStatus resultado={resultado} status={status} aoEscolher={aoEscolherStatus} className="previa-da-busca-seta-do-status" />
         </div>
-        {!status && <Link className="link-do-inicio" prefetch={false} href={`/obra/${resultado.id}`} onClick={(e) => aoAbrir(e, resultado.id)}>
+        {!status && <Link className="link-do-inicio" prefetch={false} href={enderecoDaMidia(resultado.id)} onClick={(e) => aoAbrir(e, resultado.id)}>
           Ver ficha e avaliações <Icone nome="avancar" tamanho={15} />
         </Link>}
       </div>

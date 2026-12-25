@@ -155,7 +155,8 @@ export function DicaDosLivros({ texto }: { texto: string }) {
 }
 
 /** A prateleira sem fitas: antes de digitar, ou quando a busca não acha nada. */
-export function PrateleiraVazia({ titulo, texto }: { titulo: string; texto: string }) {
+export function PrateleiraVazia({ titulo, texto, ehATela = false }: { titulo: string; texto: string; /** Sem mais nada na tela, o título dela é este. */ ehATela?: boolean }) {
+  const Titulo = ehATela ? "h1" : "span";
   return (
     <div className="prateleira-vazia">
       <span aria-hidden="true" className="flex gap-3">
@@ -169,7 +170,7 @@ export function PrateleiraVazia({ titulo, texto }: { titulo: string; texto: stri
           </span>
         ))}
       </span>
-      <span className="text-subtitulo font-bold">{titulo}</span>
+      <Titulo className="m-0 text-subtitulo font-bold">{titulo}</Titulo>
       <p className="m-0 max-w-[300px] text-base leading-[1.5] text-texto-2">{texto}</p>
     </div>
   );

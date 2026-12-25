@@ -1,10 +1,10 @@
-// O som da ficha (QL-05): as estrelas da nota e a comemoração de cada ganho de XP. Ele é um enfeite:
-// sem Web Audio, com o som desligado ou se algo falhar, a tela segue igual, em silêncio.
+// O som da ficha (QL-05): as estrelas da nota e a comemoração de cada ganho de XP. Quem o cala é o
+// aparelho, no silencioso ou no volume (24/12/2026). Ele é um enfeite: sem Web Audio ou se algo falhar,
+// a tela segue igual, em silêncio.
 import { NOTAS_DAS_DESCOBERTAS, type Musica } from "@/lib/conquistas/partitura";
 import { NOTAS_DAS_RECOMPENSAS } from "@/lib/quests/partitura";
 import { FRASES, NOTAS_DAS_FRASES } from "./frases";
 import { Motor } from "./motor";
-import { somLigado } from "./preferencia";
 
 /** Depois deste tempo sem tocar, o áudio do aparelho descansa. */
 const DESCANSO_MS = 10_000;
@@ -27,7 +27,7 @@ function falhou(erro: unknown): void {
  * navegador só libera num toque.
  */
 export function calcularAsNotas(): void {
-  if (calculando || !somLigado() || typeof Worker === "undefined") return;
+  if (calculando || typeof Worker === "undefined") return;
   calculando = true;
   try {
     const worker = new Worker(new URL("./piano.worker.ts", import.meta.url), { type: "module" });
@@ -63,7 +63,6 @@ function montarOAudio(): void {
  * `dura` é quanto vai tocar, em segundos: o descanso conta a partir do fim.
  */
 export function liberarOSom(dura = 0): void {
-  if (!somLigado()) return;
   calcularAsNotas();
   montarOAudio();
   if (!aparelho) return;
@@ -74,7 +73,6 @@ export function liberarOSom(dura = 0): void {
 }
 
 function tocar(acao: (motor: Motor) => void): void {
-  if (!somLigado()) return;
   try {
     liberarOSom();
     if (aparelho) acao(aparelho.motor);
@@ -98,8 +96,8 @@ const segundosDaTela = () => performance.now() / 1000;
  */
 async function tocarMusica({ notas, encaixes, puxadas, fim }: Musica & { fim: number }): Promise<Relogio> {
   try {
-    if (somLigado()) liberarOSom(fim);
-    if (somLigado() && aparelho) {
+    liberarOSom(fim);
+    if (aparelho) {
       const { audio, motor } = aparelho;
       // O navegador pode segurar o áudio, e a cena não espera por ele.
       if (audio.state !== "running") await Promise.race([audio.resume().catch(() => {}), new Promise((seguir) => setTimeout(seguir, 400))]);
@@ -133,7 +131,7 @@ function relogioDoAudio(audio: AudioContext, comeca: number): Relogio {
 
 /** Os momentos da comemoração e as estrelas. `em` é daqui a quantos segundos. */
 export const som = {
-  /** Cala o que ainda toca, mesmo com o som acabando de ser desligado. */
+  /** Cala o que ainda toca, para a próxima cena começar limpa. */
   calar: () => aparelho?.motor.nova(),
   carimbo: (em = 0) =>
     tocar((motor) => {
@@ -142,8 +140,6 @@ export const som = {
     }),
   /** As quatro notas do eco do XP, uma por cor. */
   eco: (em = 0) => tocar((motor) => FRASES.eco.forEach((nota, i) => motor.frase([nota], em + i * 0.075))),
-  /** Uma nota só, para mostrar que o som voltou. */
-  aviso: () => tocar((motor) => motor.frase([FRASES.eco[2]])),
   nivel: (em = 0) => tocar((motor) => motor.frase(FRASES.nivel, em)),
   pouso: (em = 0) =>
     tocar((motor) => {

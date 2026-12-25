@@ -17,6 +17,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/lib/backlog/acoes", () => ({ adicionarAoBacklog: vi.fn(), mudarStatusPelaBusca: vi.fn(), tirarDoBacklog: vi.fn() }));
 vi.mock("next/link", () => ({
+  useLinkStatus: () => ({ pending: false }),
   // O jsdom não troca de página: o clique chega ao onClick do Link, e a navegação para aí.
   default: ({ href, children, onClick, prefetch, ...resto }: ComponentProps<"a"> & { href: string; prefetch?: boolean }) => (
     <a
@@ -86,14 +87,14 @@ describe("ResultadosNoCelular", () => {
     expect(linha.getByRole("link", { name: LIVRO })).toHaveAttribute("href", "/backlog/ol-OL893415W?de=busca");
   });
 
-  it("linhas_SalvoAbreOBacklogEForaDaEstanteAbreAvaliacoesOuAdiciona", async () => {
+  it("linhas_SalvoAbreAFichaEForaDoBacklogAbreAPaginaDaMidiaOuAdiciona", async () => {
     // Arrange e Act
     await buscar();
     const [filme, , livro] = linhas();
 
     // Assert
     expect(within(livro).getByRole("link", { name: LIVRO })).toHaveAttribute("href", "/backlog/ol-OL893415W?de=busca");
-    expect(within(filme).getByRole("link", { name: /Duna.*Ver ficha e avaliações/ })).toHaveAttribute("href", "/obra/tmdb-filme-438631");
+    expect(within(filme).getByRole("link", { name: /Duna.*Ver ficha e avaliações/ })).toHaveAttribute("href", "/busca/tmdb-filme-438631");
     expect(within(filme).getAllByRole("button").map((botao) => botao.getAttribute("aria-label"))).toEqual([
       ADICIONAR_O_FILME,
       "Adicionar Duna (filme) com outro status",
@@ -147,6 +148,41 @@ describe("ResultadosNoCelular", () => {
     await vi.waitFor(() => expect(link).toHaveFocus());
     expect(window.scrollTo).toHaveBeenLastCalledWith(0, 240);
     expect(screen.getByRole("button", { name: "Livros: 2 resultados" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  // O título que não está no backlog abre a página da mídia, que pode levar à ficha (24/12/2026).
+  it.each<[string, string[]]>([
+    ["SoOlhou", ["/busca/tmdb-filme-438631"]],
+    ["Adicionou", ["/busca/tmdb-filme-438631", "/backlog/tmdb-filme-438631"]],
+  ])("voltarDaPaginaDaMidia_%s_MesmaBuscaEMesmoFoco", async (_, passos) => {
+    // Arrange
+    const { navegar } = await buscar();
+    await userEvent.click(screen.getByRole("button", { name: "Filmes: 1 resultado" }));
+    await userEvent.click(screen.getByRole("link", { name: /Duna.*Ver ficha e avaliações/ }));
+
+    // Act
+    passos.forEach(navegar);
+    act(() => (document.activeElement as HTMLElement).blur());
+    navegar("/busca");
+
+    // Assert
+    const link = await screen.findByRole("link", { name: /Duna.*Ver ficha e avaliações/ });
+    await vi.waitFor(() => expect(link).toHaveFocus());
+    expect(screen.getByRole("button", { name: "Filmes: 1 resultado" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("sairDaPaginaDaMidia_ParaOutraTela_ABuscaRecomeca", async () => {
+    // Arrange
+    const { navegar } = await buscar();
+    await userEvent.click(within(linhas()[0]).getByRole("link", { name: /Ver ficha e avaliações/ }));
+    navegar("/busca/tmdb-filme-438631");
+
+    // Act
+    navegar("/quests");
+    navegar("/busca");
+
+    // Assert
+    expect(screen.getByRole("searchbox", { name: "Buscar filme, série, jogo ou livro" })).toHaveValue("");
   });
 
   it("fechar_AbertaPeloEndereco_VaiParaOInicio", async () => {

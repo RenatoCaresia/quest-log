@@ -17,7 +17,6 @@ import { vibrar } from "@/lib/vibrar";
 import { INFO_DAS_MIDIAS } from "../../busca/midias";
 import { NovoNoPerfil } from "../../perfil/NovoNoPerfil";
 import type { ConclusaoDeAgora } from "./AvisoDeXp";
-import { BotaoDoSom } from "./BotaoDoSom";
 import { CORES_DO_ECO, ecoDoNumero } from "./eco-do-numero";
 import { SubidaDeNivel } from "./SubidaDeNivel";
 import { TelinhaDaConquista, type Telinha, type TelinhaDaEstrela } from "./TelinhaDaConquista";
@@ -57,8 +56,6 @@ type Props = {
   conclusao: ConclusaoDeAgora;
   /** Veio das estrelas: o foco continua nelas, e a última nota delas termina de soar. */
   daNota?: boolean;
-  /** Um botão de som só na tela: a caixa da nota não o repete quando outra já o tem. */
-  comBotaoDoSom?: boolean;
 };
 
 const ANTES = (plano: PlanoDaComemoracao): Cena => ({ acao: 0, cores: 0, xp: plano.antes, nivel: calcularNivel(plano.antes), premios: 0, palco: -1, titulos: 0, xpDoPremio: 0 });
@@ -81,7 +78,7 @@ const DESCE_ANTES = 0.25;
  * conquista (QL-06, decidido em 16/12/2026), a cena continua nas telinhas, uma depois da outra, com
  * uma música só, e são elas que dizem tudo ao leitor de tela.
  */
-export function Comemoracao({ midia, titulo, conclusao, daNota = false, comBotaoDoSom = true }: Props) {
+export function Comemoracao({ midia, titulo, conclusao, daNota = false }: Props) {
   const caixa = useRef<HTMLElement>(null);
   const cabecalho = useRef<HTMLHeadingElement>(null);
   const quadroDoNivel = useRef<HTMLSpanElement>(null);
@@ -111,7 +108,6 @@ export function Comemoracao({ midia, titulo, conclusao, daNota = false, comBotao
           {titulo}
         </h2>
       </div>
-      {comBotaoDoSom && <BotaoDoSom />}
       {aviso && (
         <p id={idDasFrases} className="sr-only">
           {frasesDoAviso(aviso)}

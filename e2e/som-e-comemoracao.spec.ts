@@ -85,7 +85,6 @@ test("ganhar XP sempre enche a barra e toca, e mexer nas estrelas sempre toca", 
 
   await test.step("a primeira nota, dada outro dia: a barra enche, e toca", async () => {
     await recarregar(page);
-    await expect(page.getByRole("button", { name: "Som", exact: true })).toBeVisible();
     await zerar();
     await esperarGravar(page, () => tocarNasEstrelas(page, 0.7));
     await esperarAComemoracao("Primeira nota");
@@ -123,14 +122,13 @@ test("ganhar XP sempre enche a barra e toca, e mexer nas estrelas sempre toca", 
     await esperarAComemoracao("Filme concluído");
   });
 
-  await test.step("com o som desligado, as estrelas acendem em silêncio", async () => {
+  await test.step("quem tinha desligado no botão antigo volta a ouvir, e não há mais botão", async () => {
+    await page.evaluate(() => localStorage.setItem("quest-log:som", "desligado"));
     await recarregar(page);
-    await page.getByRole("button", { name: "Som", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Som", exact: true })).toHaveCount(0);
     await zerar();
     await esperarGravar(page, () => tocarNasEstrelas(page, 0.9));
-    await expect(caixa(page).getByRole("heading", { name: "Primeira nota" })).toBeVisible();
-    await expect(caixa(page)).not.toHaveAttribute("data-animando", "true");
-    expect((await som.ouvido()).notas).toBe(0);
+    await esperarAComemoracao("Primeira nota");
   });
 });
 
