@@ -5,7 +5,7 @@ import { Esqueleto } from "@/components/Esqueleto";
 import { precisaDoPrimeiroAcesso } from "@/domain/conta/primeiro-acesso";
 import { pulouOPrimeiroAcesso } from "@/lib/conta/primeiro-acesso";
 import { listarBacklog } from "@/lib/backlog/servidor";
-import { conviteDaConta } from "@/lib/conta/convite-inicial";
+import { conviteDaConta, obraDaConta } from "@/lib/conta/convite-inicial";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { Locadora } from "./Locadora";
 
@@ -39,6 +39,7 @@ async function PrimeiroAcessoDeQuemEntrou() {
         concluidos: itens.filter(i => i.status === "concluido").length,
         pulou: pulouOPrimeiroAcesso(sessao.data.user.user_metadata),
       })}
+      voltarAObra={!!obraDaConta(sessao.data.user.user_metadata.obra_inicial)}
       comConvite={!!conviteDaConta(sessao.data.user.user_metadata.convite_inicial)}
       temUsuario={!!conta.data?.usuario}
       avatar={conta.data?.avatar ?? null}

@@ -7,18 +7,21 @@ import { marcarFavoritoDoItem } from "@/lib/backlog/acoes";
 import { agir, ler } from "./acoes";
 import { Compartilhar, Heart, Icon, Janela, Mensagem, Pen, Pessoa, Selector, Star, dec, num } from "./Pecas";
 import type { Acao, Consulta, Conversa, Filtro, Linha, Mural, Visita, Pagina } from "./tipos";
+import { chaveDoRascunho, guardar, recuperar, type Rascunho } from "./rascunho";
 import "./avaliacoes.css";
 
 type Obra = { id: string; titulo: string; capa: string | null };
-type Destino = { perfil?: string; conversa?: string };
+type Destino = { perfil?: string; conversa?: string; escrever?: boolean };
 type Tela =
   | { tipo: "perfil"; id: string }
   | { tipo: "conversa"; id: string }
-  | { tipo: "escrever" | "notas" | "entrar" }
+  | { tipo: "escrever" | "notas" }
+  | { tipo: "entrar"; escrever?: boolean }
   | { tipo: "opcoes" | "excluir" | "denunciar"; linha: Linha }
   | { tipo: "compartilhar"; caminho: string; titulo: string };
-type Props = { obra: Obra; entrou: boolean; favorito?: boolean; inicial?: Destino; mural: Mural | null };
+type Props = { obra: Obra; conta?: string; favorito?: boolean; inicial?: Destino; mural: Mural | null };
 type Controles = Props & {
+  entrou: boolean;
   abrir: (t: Tela) => void;
   fechar: () => void;
   salvar: (acao: Acao, mensagem: string, apos?: () => void) => Promise<boolean>;
@@ -100,83 +103,138 @@ function usePaginas<T extends Pagina>(pedido: Consulta, inicio: T | null, versao
       ) : null,
   };
 }
-function Editor() {
+function Editor({ titulo, sair, voltar, aviso, conta }: {
+  conta: string; titulo: string; sair: () => void; voltar?: () => void; aviso: string;
+}) {
   const { mural, obra, favorito, salvar, ocupado, avisar } = usePainel();
   const minha = mural?.minha;
-  const [texto, editar] = useState(minha?.texto ?? ""),
-    [nota, avaliar] = useState(minha?.nota || 0),
-    [spoiler, marcar] = useState(!!minha?.spoiler);
-  const [gostei, coracao] = useState(!!favorito);
+  const chave = chaveDoRascunho(conta, obra.id, minha?.id);
+  const original = { texto: minha?.texto ?? "", nota: minha?.nota ?? 0, spoiler: !!minha?.spoiler };
+  const [recuperado] = useState(() => recuperar(chave));
+  const [dados, atualizar] = useState<Rascunho>(recuperado ?? original);
+  const [guardado, gravado] = useState(!!recuperado);
+  const [saida, confirmar] = useState<"voltar" | "sair" | null>(null);
+  const { texto, nota, spoiler } = dados;
+  const gostei = dados.gostei ?? !!favorito;
+
+  function mudou(r: Rascunho) {
+    return r.texto !== original.texto || r.nota !== original.nota || r.spoiler !== original.spoiler ||
+      (favorito !== undefined && r.gostei !== undefined && r.gostei !== favorito);
+  }
+  const alterado = mudou(dados);
+
+  function mudar(parte: Partial<Rascunho>) {
+    const novo = { ...dados, ...parte };
+    atualizar(novo);
+    gravado(guardar(chave, mudou(novo) ? novo : null));
+  }
+
+  function fechar() {
+    if (saida === "voltar" && voltar) voltar();
+    else sair();
+  }
+
+  function pedirSaida(destino: "sair" | "voltar") {
+    if (ocupado) return;
+    if (alterado) confirmar(destino);
+    else if (destino === "voltar" && voltar) voltar();
+    else sair();
+  }
+
   return (
-    <form
-      className="stack"
-      onSubmit={async (e) => {
-        e.preventDefault();
-        if (!texto.trim() && !nota) return;
-        const ok = await salvar(
-          {
-            tipo: "publicar",
-            alvo: minha?.id,
-            obra: obra.id,
-            titulo: obra.titulo,
-            capa: obra.capa,
-            nota: nota || null,
-            texto: texto.trim(),
-            spoiler,
-          },
-          minha ? "Avaliação atualizada" : "Avaliação publicada",
-        );
-        if (ok && favorito !== undefined && favorito !== gostei) {
-          const resultado = await marcarFavoritoDoItem(obra.id, gostei).catch(() => ({ erro: true }));
-          if (resultado.erro) avisar("Avaliação salva. Não foi possível atualizar o favorito.");
-        }
-      }}
-    >
-      <div className="titleRow">
-        {obra.capa && <Image unoptimized width={42} height={63} src={obra.capa} alt="" />}
-        <div>
-          <strong>{obra.titulo}</strong>
-          <div className="hint">Avaliação pública</div>
-        </div>
-        {favorito !== undefined && (
-          <div className="push">
-            <Icon
-              label={gostei ? "Remover dos favoritos" : "Adicionar aos favoritos"}
-              aria-pressed={gostei}
-              onClick={() => coracao(!gostei)}
-            >
-              <Heart on={gostei} />
-            </Icon>
+    <>
+      <Janela title={titulo} toast={aviso}
+        exit={() => pedirSaida("sair")}
+        back={voltar && (() => pedirSaida("voltar"))}>
+        <form
+          className="stack"
+          inert={ocupado}
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!texto.trim() && !nota) return;
+            const ok = await salvar(
+              {
+                tipo: "publicar",
+                alvo: minha?.id,
+                obra: obra.id,
+                titulo: obra.titulo,
+                capa: obra.capa,
+                nota: nota || null,
+                texto: texto.trim(),
+                spoiler,
+              },
+              minha ? "Avaliação atualizada" : "Avaliação publicada",
+              () => guardar(chave, null),
+            );
+            if (ok && favorito !== undefined && favorito !== gostei) {
+              const resultado = await marcarFavoritoDoItem(obra.id, gostei).catch(() => ({ erro: true }));
+              if (resultado.erro) avisar("Avaliação salva. Não foi possível atualizar o favorito.");
+            }
+          }}
+        >
+          {alterado && <p className="hint" role="status">
+            {!guardado ? "Não foi possível guardar nesta aba. Mantenha o editor aberto." :
+              recuperado ? "Rascunho recuperado nesta aba." : "Rascunho salvo nesta aba."}
+          </p>}
+          <div className="titleRow">
+            {obra.capa && <Image unoptimized width={42} height={63} src={obra.capa} alt="" />}
+            <div>
+              <strong>{obra.titulo}</strong>
+              <div className="hint">Avaliação pública</div>
+            </div>
+            {favorito !== undefined && (
+              <div className="push">
+                <Icon
+                  label={gostei ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+                  aria-pressed={gostei}
+                  onClick={() => mudar({ gostei: !gostei })}
+                >
+                  <Heart on={gostei} />
+                </Icon>
+              </div>
+            )}
           </div>
-        )}
-      </div>
-      <div>
-        <strong>Sua nota pública</strong>
-        <Selector rating={nota} rate={avaliar} />
-      </div>
-      <label>
-        Sua opinião
-        <textarea
-          value={texto}
-          maxLength={2500}
-          rows={4}
-          placeholder="O que ficou com você?"
-          onChange={(e) => editar(e.target.value)}
-        />
-        <small className="count">{texto.length} / 2.500</small>
-      </label>
-      <label className="check">
-        <input type="checkbox" checked={spoiler} onChange={(e) => marcar(e.target.checked)} />
-        Contém spoiler
-      </label>
-      <p className="hint">
-        Qualquer pessoa poderá ver sua avaliação e seu cartão com nome, @, biografia e nível. Seu diário e sua nota
-        pessoal continuam separados.
-      </p>
-      <button className="botao botao-principal" disabled={ocupado || (!nota && !texto.trim())}>
-        {minha ? "Salvar alterações" : "Publicar avaliação"}
-      </button>
-    </form>
+          <div>
+            <strong>Sua nota pública</strong>
+            <Selector rating={nota} rate={(nota) => mudar({ nota })} />
+          </div>
+          <label>
+            Sua opinião
+            <textarea
+              value={texto}
+              maxLength={2500}
+              rows={4}
+              placeholder="O que ficou com você?"
+              onChange={(e) => mudar({ texto: e.target.value })}
+            />
+            <small className="count">{texto.length} / 2.500</small>
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={spoiler} onChange={(e) => mudar({ spoiler: e.target.checked })} />
+            Contém spoiler
+          </label>
+          <p className="hint">
+            Qualquer pessoa poderá ver sua avaliação e seu cartão com nome, @, biografia e nível. Seu diário e sua nota
+            pessoal continuam separados.
+          </p>
+          <button className="botao botao-principal" disabled={ocupado || (!nota && !texto.trim())}>
+            {minha ? "Salvar alterações" : "Publicar avaliação"}
+          </button>
+        </form>
+      </Janela>
+      {saida && (
+        <Janela title={guardado ? "Guardar rascunho?" : "Descartar alterações?"} toast="" exit={() => confirmar(null)}>
+          <div className="stack">
+            <p className="hint">{guardado
+              ? "Você pode retomar a avaliação nesta aba. Fechar a aba apaga o rascunho."
+              : "Não foi possível guardar o rascunho nesta aba. Se sair, você perde as alterações."}</p>
+            <button className="botao botao-principal" onClick={() => confirmar(null)}>Continuar escrevendo</button>
+            {guardado && <button className="botao botao-secundario" onClick={fechar}>Guardar nesta aba</button>}
+            <button className="minor" onClick={() => { guardar(chave, null); fechar(); }}>Descartar rascunho</button>
+          </div>
+        </Janela>
+      )}
+    </>
   );
 }
 function Curtir({ p }: { p: Linha }) {
@@ -426,8 +484,6 @@ function Folha({ tela, conversa }: { tela: Tela; conversa?: string }) {
       return <Perfil id={tela.id} />;
     case "conversa":
       return <ConversaAberta id={tela.id} />;
-    case "escrever":
-      return <Editor />;
     case "compartilhar":
       return <Compartilhar {...tela} />;
     case "entrar":
@@ -436,7 +492,9 @@ function Folha({ tela, conversa }: { tela: Tela; conversa?: string }) {
           <p>Entre na sua conta para publicar e interagir com a comunidade.</p>
           <a
             className="botao botao-principal"
-            href={"/entrar?proximo=" + encodeURIComponent(link(obra.id, conversa ? "avaliacao" : undefined, conversa))}
+            href={"/entrar?proximo=" + encodeURIComponent(tela.escrever
+              ? link(obra.id) + "?escrever=1"
+              : link(obra.id, conversa ? "avaliacao" : undefined, conversa))}
           >
             Entrar no Quest Log
           </a>
@@ -544,7 +602,8 @@ function Folha({ tela, conversa }: { tela: Tela; conversa?: string }) {
   }
 }
 export function Avaliacoes(props: Props) {
-  const { obra, entrou, inicial } = props;
+  const { obra, conta, inicial } = props;
+  const entrou = !!conta;
   const [mural, atualizar] = useState(props.mural),
     [filtro, filtrar] = useState<Filtro>("Todas");
   const [pilha, telas] = useState<Tela[]>(() =>
@@ -559,6 +618,18 @@ export function Avaliacoes(props: Props) {
     [aviso, mensagem] = useState("");
   const trava = useRef(false);
   const secao = useRef<HTMLElement>(null);
+  // Só abrir depois da hidratação, com a nota anterior já disponível. O atalho é de uso único.
+  useEffect(() => {
+    if (!entrou || !inicial?.escrever || inicial.conversa || inicial.perfil || !mural) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("escrever") !== "1") return;
+    const quadro = requestAnimationFrame(() => {
+      url.searchParams.delete("escrever");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+      telas([{ tipo: "escrever" }]);
+    });
+    return () => cancelAnimationFrame(quadro);
+  }, [entrou, inicial, mural]);
   useEffect(() => {
     if (!aviso) return;
     const timer = setTimeout(() => mensagem(""), 4200);
@@ -571,7 +642,9 @@ export function Avaliacoes(props: Props) {
   function abrir(t: Tela) {
     if (trava.current) return;
     mensagem("");
-    if (!entrou && (t.tipo === "escrever" || t.tipo === "denunciar")) t = { tipo: "entrar" };
+    if (!entrou && (t.tipo === "escrever" || t.tipo === "denunciar")) {
+      t = { tipo: "entrar", escrever: t.tipo === "escrever" };
+    }
     telas((atual) => [...atual.filter((p) => p.tipo !== "opcoes"), t]);
   }
   async function salvar(acao: Acao, texto: string, apos?: () => void) {
@@ -592,6 +665,9 @@ export function Avaliacoes(props: Props) {
         telas([]);
         filtrar("Todas");
         requestAnimationFrame(() => secao.current?.scrollIntoView({ block: "start" }));
+      }
+      if (acao.tipo === "excluir" && conta && acao.alvo === mural?.minha?.id) {
+        guardar(chaveDoRascunho(conta, obra.id, acao.alvo), null);
       }
       if (acao.tipo === "excluir" || acao.tipo === "denunciar")
         telas(conversa && acao.alvo !== conversa.id ? [conversa] : []);
@@ -619,7 +695,7 @@ export function Avaliacoes(props: Props) {
   };
   const filtros: Filtro[] = entrou ? ["Todas", "Amigos", "Populares", "Recentes"] : ["Todas", "Populares", "Recentes"];
   return (
-    <Contexto.Provider value={{ ...props, mural, abrir, fechar, salvar, ocupado, versao, avisar: mensagem }}>
+    <Contexto.Provider value={{ ...props, entrou, mural, abrir, fechar, salvar, ocupado, versao, avisar: mensagem }}>
       <section ref={secao} className="ql-avaliacoes reviews" aria-label="Avaliações" aria-busy={ocupado}>
         <div className="line revtop">
           <div>
@@ -678,7 +754,10 @@ export function Avaliacoes(props: Props) {
           <I nome="compartilhar" tamanho={16} />
           Compartilhar ficha
         </button>
-        {pilha.map((t, i) => (
+        {pilha.map((t, i) => t.tipo === "escrever" && conta ? (
+          <Editor conta={conta} key={t.tipo + i} titulo={titulos.escrever} sair={() => { if (!trava.current) telas([]); }}
+            voltar={i ? fechar : undefined} aviso={aviso} />
+        ) : (
           <Janela
             key={t.tipo + i}
             title={titulos[t.tipo]}

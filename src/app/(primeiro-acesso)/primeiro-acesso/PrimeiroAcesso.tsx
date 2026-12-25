@@ -41,6 +41,7 @@ type Props = {
   /** Na Locadora, a abertura já carregou o Em alta. */
   alta?: RespostaDoEmAlta | null;
   convite?: boolean;
+  voltarAObra?: boolean;
   oferecerBalconista?: boolean;
   faltaUsuario?: boolean;
   voltar?: (itens: ItemDaVaga[]) => void;
@@ -56,7 +57,7 @@ type Props = {
 const plurais = { filme: "Filmes", serie: "Séries", jogo: "Jogos", livro: "Livros" };
 const fichaDe = (id: string) => "/backlog/" + encodeURIComponent(id);
 
-export function PrimeiroAcesso({ oferecerBalconista = true, itensIniciais, pular, pedir, pedirEmAlta, alta, convite, voltar, faltaUsuario, acoes = ACOES_DO_SERVIDOR }: Props) {
+export function PrimeiroAcesso({ oferecerBalconista = true, itensIniciais, pular, pedir, pedirEmAlta, alta, convite, voltarAObra, voltar, faltaUsuario, acoes = ACOES_DO_SERVIDOR }: Props) {
   const [itens, setItens] = useState(itensIniciais);
   // Criadas uma vez: a busca guarda as ações que recebe ao abrir (useBacklogDaBusca).
   const [acoesQueContam] = useState(() =>
@@ -170,11 +171,11 @@ export function PrimeiroAcesso({ oferecerBalconista = true, itensIniciais, pular
             aoTentarDeNovo={backlog.adicionar} fichaDe={fichaDe} aoAbrirFicha={abrirFicha}
             aoFechar={backlog.fecharAviso} aoSegurar={backlog.segurarAviso} aoSoltar={backlog.soltarAviso} naBarra />
         </div>
-        {completo && !indicar && !convite && !faltaUsuario ? (
+        {completo && !indicar && !convite && !faltaUsuario && !voltarAObra ? (
           <a href="/inicio" className="botao botao-principal no-underline" onClick={abrirFicha}>Ir para o Início</a>
         ) : (
           <form action={acaoDePular}>
-            <Botao type="submit" disabled={pulando}>{pulando ? "Preparando…" : indicar ? "Continuar" : convite ? "Ver convite" : faltaUsuario ? "Seguir sem convite" : itens.length ? "Continuar" : "Agora não"}</Botao>
+            <Botao type="submit" disabled={pulando}>{pulando ? "Preparando…" : indicar ? "Continuar" : convite ? "Ver convite" : faltaUsuario ? "Seguir sem convite" : voltarAObra ? "Voltar à obra" : itens.length ? "Continuar" : "Agora não"}</Botao>
           </form>
         )}
         {estado.erro && <p role="alert" className="w-full text-detalhe text-filme">{estado.erro}</p>}

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { esperarResponder } from "./apoio/conta";
 import { contaComDuna, esperarGravar } from "./apoio/backlog";
 
 test("avaliação pública: só o que publiquei vai para o link, com o spoiler oculto @celular", async ({ page, browser }) => {
@@ -11,6 +12,14 @@ test("avaliação pública: só o que publiquei vai para o link, com o spoiler o
   const texto = "O deserto muda completamente depois dessa revelação.";
   await editor.getByRole("textbox").fill(texto);
   await editor.getByRole("checkbox", { name: "Contém spoiler" }).check();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Continuar escrevendo" }).click();
+  await expect(editor.getByRole("textbox")).toHaveValue(texto);
+  await page.reload();
+  await esperarResponder(page, ".ql-avaliacoes .create");
+  await mural.getByRole("button", { name: "Escrever avaliação" }).click();
+  await expect(editor.getByRole("textbox")).toHaveValue(texto);
+  await expect(editor.getByRole("checkbox", { name: "Contém spoiler" })).toBeChecked();
   await esperarGravar(page, () => editor.getByRole("button", { name: "Publicar avaliação" }).click());
   await expect(editor).not.toBeVisible();
   // Outra conta pode ter publicado nesta mesma obra. A própria avaliação vem primeiro.

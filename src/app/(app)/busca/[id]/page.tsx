@@ -37,7 +37,8 @@ async function ForaDoBacklog({ params }: Pick<PageProps<"/busca/[id]">, "params"
   await connection();
   const { id } = await params;
   if (!midiaDe(id)) notFound();
-  const [obra, item] = await Promise.all([doCatalogo(id), buscarItem(await criarClienteDoServidor(), id)]);
+  const supabase = await criarClienteDoServidor();
+  const [obra, item, sessao] = await Promise.all([doCatalogo(id), buscarItem(supabase, id), supabase.auth.getClaims()]);
   // Já está no backlog: a ficha dela tem o status, a nota e o progresso.
   if (item && item !== "falhou") redirect(enderecoDaFicha(id));
   if (!obra) {
@@ -48,7 +49,7 @@ async function ForaDoBacklog({ params }: Pick<PageProps<"/busca/[id]">, "params"
     );
   }
   return (
-    <FichaDaObra obra={obra} entrou>
+    <FichaDaObra obra={obra} conta={sessao.data?.claims.sub}>
       <Adicionar obra={obra} destino={enderecoDaFicha(id)} />
     </FichaDaObra>
   );
