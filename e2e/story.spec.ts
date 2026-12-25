@@ -158,6 +158,7 @@ test("story: prévia do concluído sem nota, envio só por escolha e download ex
   await expect(abrir).toBeVisible();
   // Um "Compartilhar" só: o link da ficha está na mesma janela.
   await expect(daFicha).toHaveCount(0);
+  expect(await abrir.evaluate((e) => e.scrollWidth <= e.clientWidth && e.clientHeight < 50), "o nome numa linha só").toBe(true);
   await expect(painel).toHaveCount(0);
   await semViolacoes(page);
   await abrir.click();
