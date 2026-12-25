@@ -514,7 +514,7 @@ test("concluir: no celular, logo depois de concluir, o resultado, a nota, o card
     const partes = {
       resultado: page.locator(".comemoracao"),
       nota: nota(page),
-      card: page.getByRole("button", { name: "Card para o story", exact: true }),
+      card: page.getByRole("button", { name: "Compartilhar", exact: true }),
       status: page.getByRole("list", { name: "Status" }),
     };
     for (const [nome, parte] of Object.entries(partes)) {

@@ -9,6 +9,7 @@ import { liberarOSom } from "@/lib/som/som";
 import { useXpDaFicha } from "./AvisoDeXp";
 import { useRegistrarSessao } from "./CadernoDaObra";
 import { Comemoracao } from "./Comemoracao";
+import estilos from "./Ficha.module.css";
 
 const DE_NOVO: Record<Midia, { botao: string; titulo: string }> = {
   filme: { botao: "Assisti de novo", titulo: "Filme assistido de novo" },
@@ -91,7 +92,7 @@ export function VerDeNovo({ item, rever = verDeNovoOItem, desfazer = desfazerVer
 
   const { botao: rotulo, titulo } = DE_NOVO[item.midia];
   return (
-    <div className="flex flex-col items-stretch">
+    <div className={`flex flex-col items-stretch ${estilos.verDeNovo}`}>
       <button ref={botao} type="button" className="botao botao-secundario self-start" aria-disabled={gravando || undefined} onClick={registrar}>
         {rotulo}
       </button>

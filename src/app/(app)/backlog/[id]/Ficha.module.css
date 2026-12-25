@@ -116,6 +116,20 @@
   .ficha h1 { font-size: clamp(22px, 6.6vw, 30px); line-height: 1.12; }
   .ficha :global(.pagina-do-item-topo), .ficha :global(.nota-do-publico), .dados > p { font-size: var(--text-item); }
   .ficha :global(.coracao-da-ficha) { flex: none; margin-right: -8px; }
+  /* Os botões vão de ponta a ponta, na mesma margem dos status: "Assisti de novo" e "Compartilhar" lado
+     a lado, e os avisos da sessão embaixo dos dois, sem tirar nenhum do lugar. */
+  .ficha :global(.concluir-e-avaliar) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-flow: row dense;
+    column-gap: var(--espaco-2);
+  }
+  .ficha :global(.concluir-e-avaliar) > *, .verDeNovo > :not(button) { grid-column: 1 / -1; min-width: 0; }
+  .ficha .verDeNovo { display: contents; }
+  .verDeNovo > :not(button) { margin-top: calc(var(--espaco-4) * -1); }
+  .ficha .verDeNovo > button { grid-column: 1; width: 100%; }
+  .ficha :global(.concluir-e-avaliar) > .compartilhar { grid-column: 2; }
+  .compartilhar > button { width: 100%; }
   .menu > div { gap: var(--espaco-3); }
   .menu > div button { font-size: var(--text-corpo); }
   .menu > .link { font-size: var(--text-detalhe); }

@@ -108,7 +108,7 @@ test("story: sem entrar, não há card", async ({ request }) => {
   expect((await request.post(`/api/story/${MATRIX.id}`, { data: { frase: "Teste" } })).status()).toBe(401);
 });
 
-const botaoDoCard = (page: Page) => page.getByRole("button", { name: "Card para o story", exact: true });
+const botaoDoCard = (page: Page) => page.getByRole("button", { name: "Compartilhar", exact: true });
 
 async function semViolacoes(page: Page) {
   await esperarOEfeitoDaFita(page);
@@ -145,21 +145,26 @@ test("story: prévia do concluído sem nota, envio só por escolha e download ex
   await page.goto(`/backlog/${MATRIX.id}`);
   await esperarGravar(page, () => mudarStatusPara(page, "Assistindo"));
   const abrir = botaoDoCard(page);
-  const painel = page.getByRole("dialog", { name: "Card para o story" });
+  const painel = page.getByRole("dialog", { name: "Compartilhar" });
   const salvar = painel.getByRole("link", { name: "Salvar imagem" });
   const enviar = painel.getByRole("button", { name: "Compartilhar com…" });
   const imagem = painel.getByRole("img", { name: "Prévia de Matrix" });
 
   await expect(abrir).toHaveCount(0);
+  const daFicha = page.getByRole("button", { name: "Compartilhar ficha" });
+  await expect(daFicha).toBeVisible();
   await esperarGravar(page, () => concluirPelaFicha(page, "Marcar como assistido"));
   await expect(page.getByRole("heading", { name: "Filme concluído" })).toBeVisible();
   await expect(abrir).toBeVisible();
+  // Um "Compartilhar" só: o link da ficha está na mesma janela.
+  await expect(daFicha).toHaveCount(0);
   await expect(painel).toHaveCount(0);
   await semViolacoes(page);
   await abrir.click();
   await expect(imagem).toBeVisible({ timeout: 30000 });
   await expect(salvar).toHaveAttribute("href", (await imagem.getAttribute("src"))!);
   await expect(painel.getByRole("button", { name: "Fechar" })).toBeFocused();
+  await expect(painel.getByRole("button", { name: celular ? "Enviar link" : "Copiar link" })).toBeVisible();
   await semViolacoes(page);
   await testInfo.attach("prévia", { body: await page.screenshot(), contentType: "image/png" });
   if (celular) {

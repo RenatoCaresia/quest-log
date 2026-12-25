@@ -1679,7 +1679,7 @@ body {
   /* No celular, as opções não cabem numa linha, e nenhuma sobra sozinha na de baixo: as quatro ficam
      duas a duas, e as cinco de um pausado, três e duas. */
   @media (width < 48rem) {
-    .opcoes-de-status:has(> :nth-child(4)) {
+    .opcoes-de-status {
       width: 100%;
     }
 
@@ -1688,11 +1688,11 @@ body {
       grid-template-columns: 1fr 1fr;
     }
 
-    .opcoes-de-status:has(> :nth-child(5)) > li {
+    .opcoes-de-status > li {
       flex: 1 1 auto;
     }
 
-    .opcoes-de-status:has(> :nth-child(4)) .opcao-de-status {
+    .opcoes-de-status .opcao-de-status {
       width: 100%;
       justify-content: center;
     }

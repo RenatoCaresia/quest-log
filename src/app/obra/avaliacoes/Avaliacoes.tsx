@@ -17,7 +17,15 @@ type Tela =
   | { tipo: "escrever" | "notas" | "entrar" }
   | { tipo: "opcoes" | "excluir" | "denunciar"; linha: Linha }
   | { tipo: "compartilhar"; caminho: string; titulo: string };
-type Props = { obra: Obra; entrou: boolean; favorito?: boolean; inicial?: Destino; mural: Mural | null };
+type Props = {
+  obra: Obra;
+  entrou: boolean;
+  favorito?: boolean;
+  inicial?: Destino;
+  mural: Mural | null;
+  /** A ficha concluída já tem o "Compartilhar" dela, com a imagem e o link. */
+  semCompartilhar?: boolean;
+};
 type Controles = Props & {
   abrir: (t: Tela) => void;
   fechar: () => void;
@@ -544,7 +552,7 @@ function Folha({ tela, conversa }: { tela: Tela; conversa?: string }) {
   }
 }
 export function Avaliacoes(props: Props) {
-  const { obra, entrou, inicial } = props;
+  const { obra, entrou, inicial, semCompartilhar } = props;
   const [mural, atualizar] = useState(props.mural),
     [filtro, filtrar] = useState<Filtro>("Todas");
   const [pilha, telas] = useState<Tela[]>(() =>
@@ -671,22 +679,15 @@ export function Avaliacoes(props: Props) {
             </button>
           </p>
         )}
-        <button
-          className="minor"
-          onClick={async () => {
-            const caminho = link(obra.id);
-            try {
-              await navigator.clipboard.writeText(new URL(caminho, window.location.origin).toString());
-              mensagem("Link copiado.");
-            } catch {
-              // Sem acesso à área de transferência, a janela mostra o link para copiar à mão.
-              abrir({ tipo: "compartilhar", titulo: obra.titulo, caminho });
-            }
-          }}
-        >
-          <I nome="copiar" tamanho={16} />
-          Copiar link
-        </button>
+        {!semCompartilhar && (
+          <button
+            className="minor"
+            onClick={() => abrir({ tipo: "compartilhar", titulo: obra.titulo, caminho: link(obra.id) })}
+          >
+            <I nome="compartilhar" tamanho={16} />
+            Compartilhar ficha
+          </button>
+        )}
         {pilha.map((t, i) => (
           <Janela
             key={t.tipo + i}

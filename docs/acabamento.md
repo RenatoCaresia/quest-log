@@ -99,7 +99,7 @@ As 32 telas e as 26 janelas, menus e partes que abrem, no celular e no computado
 
 **O que estava quebrado, corrigido no mesmo PR:** a confirmação em dobro ao concluir; o endereço errado e a página que quebra, que mostravam a tela do Next, branca e em inglês; a página da mídia sem a seta do status, sem "Tentar de novo" e com um vão no computador; os gêneros das séries em inglês; o convite da quest em conjunto, que não dizia o nome à mostra; e três alvos com menos de 44 px.
 
-**Escolhidos pelo Renato e feitos em 25/12/2026:** os itens 1, 2, 3, 9, 10 e 11. No item 2, a estante do computador ficou como estava, porque já se lê. No 10, "Copiar link" copia na hora, sem a janela.
+**Escolhidos pelo Renato e feitos em 25/12/2026:** os itens 1, 2, 3, 9, 10 e 11. No item 2, a estante do computador ficou como estava, porque já se lê. No 10, o Renato viu os nomes novos e preferiu o "Compartilhar" de antes: a ficha concluída tem um só, e a janela dele traz a imagem e o link. Nas outras, o "Compartilhar ficha" continua.
 
 **Ainda para o Renato escolher:** os itens 4 a 8 e o 12. Nada deles muda sem a escolha dele.
 
@@ -117,6 +117,6 @@ Ajustes visuais:
 Textos:
 
 9. **"Em construção."** ainda aparece na página de abertura.
-10. **Dois "Compartilhar" na mesma ficha:** um faz o card de story, e o outro copia o link. Seriam "Card para o story" e "Copiar link".
+10. **Dois "Compartilhar" na mesma ficha:** um faz o card de story, e o outro copia o link. ~~Seriam "Card para o story" e "Copiar link".~~ Virou um botão só na ficha concluída.
 11. **"Onde assisti"** no passado, com o filme ainda em andamento ou pausado. Passaria a "Onde assisto".
 12. **"Buscar pessoas" e "Adicionar amigos"** abrem a mesma janela, em Amigos.
