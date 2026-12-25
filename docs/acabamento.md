@@ -99,13 +99,15 @@ As 32 telas e as 26 janelas, menus e partes que abrem, no celular e no computado
 
 **O que estava quebrado, corrigido no mesmo PR:** a confirmação em dobro ao concluir; o endereço errado e a página que quebra, que mostravam a tela do Next, branca e em inglês; a página da mídia sem a seta do status, sem "Tentar de novo" e com um vão no computador; os gêneros das séries em inglês; o convite da quest em conjunto, que não dizia o nome à mostra; e três alvos com menos de 44 px.
 
-**Para o Renato escolher.** Nada daqui muda sem a escolha dele.
+**Escolhidos pelo Renato e feitos em 25/12/2026:** os itens 1, 2, 3, 9, 10 e 11. No item 2, a estante do computador ficou como estava, porque já se lê. No 10, "Copiar link" copia na hora, sem a janela.
+
+**Ainda para o Renato escolher:** os itens 4 a 8 e o 12. Nada deles muda sem a escolha dele.
 
 Ajustes visuais:
 
 1. **Um botão principal só na ficha.** "Escrever avaliação" é creme como "Marcar como visto", "Adicionar" ou "Salvar página", e os dois disputam o olhar. Passaria a secundário.
 2. **A Minha estante com poucos itens.** No celular, as lombadas têm uns 10 px e não dá para ler. Com poucos títulos, ela começaria maior.
-3. **O que sobra sozinho na segunda linha, no celular:** "Abandonado" nas opções de status, "Livro" na abertura das telas da conta, "Metas e quests" no Histórico e "Qualquer uma" na nova quest.
+3. **O que sobra sozinho na segunda linha, no celular:** "Abandonado" nas opções de status, "Livro" na abertura das telas da conta, "Metas e quests" no Histórico e "Qualquer uma" na nova quest. As quatro opções ficam duas a duas, e "Qualquer uma" ocupa a linha inteira.
 4. **As duas abas de Quests falando igual.** "SIDE QUESTS · 0 DE 3 ATIVAS" e "EM ANDAMENTO · 0/3"; os chips com ícone numa janela e sem ícone na outra; o botão de fechar só numa delas.
 5. **A barra do nível com as mesmas cores.** Creme no Início e na comemoração, e as quatro cores no Perfil.
 6. **"NA LISTA" repetido em todo card** da aba "Na lista", que já diz isso.
@@ -116,5 +118,5 @@ Textos:
 
 9. **"Em construção."** ainda aparece na página de abertura.
 10. **Dois "Compartilhar" na mesma ficha:** um faz o card de story, e o outro copia o link. Seriam "Card para o story" e "Copiar link".
-11. **"Onde assisti"** no passado, com a série ainda em andamento.
+11. **"Onde assisti"** no passado, com o filme ainda em andamento ou pausado. Passaria a "Onde assisto".
 12. **"Buscar pessoas" e "Adicionar amigos"** abrem a mesma janela, em Amigos.

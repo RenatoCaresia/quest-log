@@ -5,13 +5,19 @@ Funcionalidade: Compartilhar uma conclusão (QL-09)
 
   Cenário: A ação acompanha a conclusão
     Dado que concluí um filme, série, jogo ou livro agora ou em outro dia
-    Então vejo "Compartilhar" junto à nota, depois da comemoração quando houver
+    Então vejo "Card para o story" junto à nota, depois da comemoração quando houver
     E nenhum menu abre sozinho
     Quando desmarco a conclusão
     Então a ação desaparece
 
+  # Escolhido pelo Renato na revisão total, em 25/12/2026: antes, dois "Compartilhar" na mesma ficha.
+  Cenário: O link da ficha é outra ação
+    Quando toco em "Copiar link", nas avaliações
+    Então o link público da obra é copiado na hora, com o aviso "Link copiado."
+    E se o navegador não deixar copiar, a janela mostra o link
+
   Cenário: A imagem é privada e reflete a última nota gravada
-    Quando toco em "Compartilhar" enquanto a nota está sendo gravada
+    Quando toco em "Card para o story" enquanto a nota está sendo gravada
     Então vejo "Preparando imagem…" até a gravação e a geração terminarem
     E a prévia mostra o PNG inteiro de 1080 × 1920 com logo, capa, título e nota em estrelas
     E a meia estrela acende apenas pela metade
