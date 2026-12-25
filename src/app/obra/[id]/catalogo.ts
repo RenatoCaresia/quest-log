@@ -3,17 +3,11 @@ import { noTmdb, noIgdb } from "@/lib/backlog/nota-do-publico";
 import { converterJogosDoIgdb, type JogoDoIgdb } from "@/lib/busca/fontes/igdb";
 import { paraResultado, type LivroDaOpenLibrary } from "@/lib/busca/fontes/openlibrary";
 import { pedirJson, TEMPO_LIMITE } from "@/lib/busca/fontes/pedir";
-import type { ResultadoDaBusca, Midia } from "@/lib/busca/resultado";
+import type { ResultadoDaBusca } from "@/lib/busca/resultado";
 import { ambienteDaNota } from "@/app/(app)/backlog/[id]/NotaDoPublico";
+import { midiaDe } from "@/lib/busca/midia-do-id";
 
-export function midiaDe(id: string): Midia | null {
-  if (id.length > 160) return null;
-  if (/^tmdb-filme-\d+$/.test(id)) return "filme";
-  if (/^tmdb-serie-\d+$/.test(id)) return "serie";
-  if (/^igdb-\d+$/.test(id)) return "jogo";
-  if (/^(ol-OL\d+W|gb-[\w-]+)$/.test(id)) return "livro";
-  return null;
-}
+export { midiaDe };
 
 type Tela = {
   vote_count?: number;

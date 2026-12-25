@@ -2,7 +2,7 @@
 
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { sufixoDoConvite } from "@/lib/conta/convite-inicial";
+import { sufixoDoCadastro } from "@/lib/conta/convite-inicial";
 import Link from "next/link";
 
 type AbasProps = { atual: "criar-conta" | "entrar" };
@@ -17,11 +17,11 @@ const abas = [
  * volta para o topo, porque as duas ficam no mesmo lugar.
  */
 export function Abas(props: AbasProps) {
-  return <Suspense fallback={<Links {...props} sufixo="" />}><AbasComConvite {...props} /></Suspense>;
+  return <Suspense fallback={<Links {...props} sufixo="" />}><AbasComDestino {...props} /></Suspense>;
 }
 
-function AbasComConvite(props: AbasProps) {
-  const sufixo = sufixoDoConvite(useSearchParams().get("proximo"));
+function AbasComDestino(props: AbasProps) {
+  const sufixo = sufixoDoCadastro(useSearchParams().get("proximo"));
   return <Links {...props} sufixo={sufixo} />;
 }
 

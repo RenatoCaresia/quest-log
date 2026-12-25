@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { sufixoDoConvite } from "@/lib/conta/convite-inicial";
+import { obraDaConta, sufixoDoCadastro } from "@/lib/conta/convite-inicial";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Botao } from "@/components/Botao";
@@ -23,7 +23,7 @@ export function FormCriarConta() {
 
 function Cadastro({ aoUsarOutroEmail }: { aoUsarOutroEmail: () => void }) {
   const proximo = useSearchParams().get("proximo");
-  const sufixo = sufixoDoConvite(proximo);
+  const sufixo = sufixoDoCadastro(proximo);
   const [estado, enviar, enviando] = useActionState(criarConta, estadoInicial);
 
   if (estado.etapa === "confirme-o-email") {
@@ -38,7 +38,11 @@ function Cadastro({ aoUsarOutroEmail }: { aoUsarOutroEmail: () => void }) {
         <h1 className="titulo-da-conta">Crie sua conta</h1>
         {sufixo && <>
           <input type="hidden" name="proximo" value={proximo ?? ""} />
-          <p className="text-item text-texto-2">Seu convite de amizade fica guardado até você terminar o primeiro acesso.</p>
+          <p className="text-item text-texto-2">
+            {obraDaConta(proximo)
+              ? "Depois do primeiro acesso, você volta à ficha da obra."
+              : "Seu convite de amizade fica guardado até você terminar o primeiro acesso."}
+          </p>
         </>}
 
         {estado.jaTemConta && (

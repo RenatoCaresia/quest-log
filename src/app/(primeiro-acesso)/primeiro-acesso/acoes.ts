@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { ehAvatar } from "@/domain/conta/avatar";
 import { usuarioParaGuardar } from "@/domain/conta/usuario";
-import { conviteDaConta } from "@/lib/conta/convite-inicial";
+import { conviteDaConta, obraDaConta } from "@/lib/conta/convite-inicial";
 import { mudarStatusPelaBusca } from "@/lib/backlog/acoes";
 import { buscarItem, listarBacklog } from "@/lib/backlog/servidor";
 import { consultarDetalhes } from "@/lib/backlog/detalhes-da-ficha";
@@ -86,20 +86,22 @@ export async function comecarIndicacao(id: string): Promise<EstadoDoPular> {
   return { erro };
 }
 
-// A revisão do convite é a única saída além do Início. Nunca usamos uma URL vinda do navegador.
+// Consome o destino só quando a gravação dá certo, inclusive ao pular o primeiro acesso.
 export async function terminarPrimeiroAcesso(pular: boolean, verConvite: boolean): Promise<EstadoDoPular> {
   const supabase = await criarClienteDoServidor();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { erro: "Entre de novo para continuar." };
   const convite = conviteDaConta(user.user_metadata.convite_inicial);
-  if (!convite && pulouOPrimeiroAcesso(user.user_metadata)) redirect("/inicio");
+  const obra = obraDaConta(user.user_metadata.obra_inicial);
+  if (!convite && !obra && pulouOPrimeiroAcesso(user.user_metadata)) redirect("/inicio");
   const { error } = await supabase.auth.updateUser({ data: {
     ...(pular ? { [CHAVE_DE_QUEM_PULOU]: true } : {}),
     ...(convite ? { convite_inicial: null } : {}),
+    ...(obra ? { obra_inicial: null } : {}),
   } });
   if (error) {
     registrarErroDoSupabase("ao terminar o primeiro acesso", error);
     return { erro: "Não deu para continuar agora. Tente de novo em alguns minutos." };
   }
-  redirect(verConvite && convite ? convite : "/inicio");
+  redirect(verConvite && convite ? convite : obra ?? "/inicio");
 }

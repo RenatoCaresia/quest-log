@@ -24,3 +24,18 @@ Funcionalidade: Avaliações públicas nas fichas das quatro mídias
     E preciso tocar para revelar um spoiler, inclusive nas respostas
     E a denúncia oculta a mensagem para mim e fica registrada para moderação
     E o bloqueio impede a interação entre as contas autenticadas
+
+  Cenário: Voltar do cadastro para a obra
+    Dado que pedi para escrever uma avaliação antes de entrar
+    Quando crio uma conta e confirmo o e-mail até em outro aparelho
+    Então terminar ou pular o primeiro acesso me devolve à obra com o editor aberto
+    E nada é publicado sem a minha confirmação
+    E se vim de uma conversa ou de um perfil público volto ao mesmo lugar
+
+  Cenário: Fechar o editor sem perder a avaliação
+    Quando tento fechar com alterações pelo botão, pela área externa ou por Escape
+    Então posso continuar escrevendo, guardar nesta aba ou descartar
+    E ao reabrir na mesma aba e conta recupero texto, nota e spoiler desta obra
+    E uma falha ao publicar mantém o rascunho
+    Mas publicar com sucesso ou descartar limpa o rascunho
+    E sair sem alterações não pede confirmação
