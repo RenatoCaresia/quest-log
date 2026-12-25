@@ -1676,14 +1676,14 @@ body {
     list-style: none;
   }
 
-  /* No celular, as opções não cabem numa linha, e nenhuma sobra sozinha na de baixo: as quatro ficam
-     duas a duas, e as cinco de um pausado, três e duas. */
+  /* No celular, as opções não cabem numa linha, e nenhuma sobra sozinha na de baixo: as duas do
+     concluído e as quatro ficam duas a duas, e as cinco de um pausado, três e duas. */
   @media (width < 48rem) {
     .opcoes-de-status {
       width: 100%;
     }
 
-    .opcoes-de-status:has(> :nth-child(4):last-child) {
+    .opcoes-de-status:has(> :is(:nth-child(2), :nth-child(4)):last-child) {
       display: grid;
       grid-template-columns: 1fr 1fr;
     }
@@ -1695,6 +1695,7 @@ body {
     .opcoes-de-status .opcao-de-status {
       width: 100%;
       justify-content: center;
+      padding-inline: var(--espaco-2);
     }
   }
 
