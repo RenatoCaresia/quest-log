@@ -19,3 +19,15 @@ describe("convite no cadastro", () => {
     },
   );
 });
+
+describe("retorno após criar conta", () => {
+  it.each([
+    "/obra/tmdb-filme-157336",
+    "/obra/tmdb-serie-1396?escrever=1",
+    "/obra/igdb-1942?avaliacao=" + chave,
+    "/obra/ol-OL262758W?perfil=" + chave,
+    "/obra/gb-abc_42-X",
+  ])("cadastro_FichaPublica_ConservaDestino %s", (caminho) => {
+    expect(sufixoDoConvite(caminho)).toBe("?proximo=" + encodeURIComponent(caminho));
+  });
+});
