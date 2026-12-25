@@ -265,3 +265,58 @@ test("primeira locação: convite sobrevive à confirmação em outra janela, se
     await outra.close();
   }
 });
+
+test("primeiro acesso: voltar à avaliação depois de confirmar em outro aparelho @celular", async ({ page, browser }) => {
+  test.slow();
+  const email = emailNovo();
+  const caminho = "/obra/tmdb-filme-603";
+  await page.goto(caminho);
+  await esperarResponder(page, ".ql-avaliacoes .create");
+  await page.getByRole("button", { name: "Escrever avaliação" }).click();
+  await page.getByRole("link", { name: "Entrar no Quest Log" }).click();
+  const cadastro = page.getByRole("link", { name: "Criar conta" });
+  await expect(cadastro).toHaveAttribute("href", "/criar-conta?proximo=" + encodeURIComponent(caminho + "?escrever=1"));
+  await cadastro.click();
+  await expect(page.getByText(/Depois do primeiro acesso/)).toBeVisible();
+  await preencherEEnviar(page, email, "Criar conta");
+  await expect(page.getByRole("heading", { name: "Confirme seu e-mail" })).toBeVisible();
+  const outra = await browser.newPage({ viewport: page.viewportSize()! });
+  try {
+    await outra.goto(await linkDoEmail(email));
+    await outra.waitForURL(/\/primeiro-acesso$/);
+    await esperarResponder(outra, ".primeira-locacao");
+    await outra.getByRole("button", { name: "Começar", exact: true }).click();
+    await outra.getByRole("button", { name: "Agora não" }).click();
+    await simularABusca(outra);
+    await adicionar(outra, "Duna (livro)");
+    await expect(outra.getByText("1 na estante")).toBeVisible();
+    await outra.getByRole("button", { name: "Continuar", exact: true }).click();
+    await outra.getByRole("button", { name: "Pular", exact: true }).click();
+    await expect(outra.getByRole("dialog", { name: "Escrever avaliação" })).toBeVisible({ timeout: 15000 });
+    await expect(outra).toHaveURL(caminho);
+    await outra.keyboard.press("Escape");
+    await outra.goto("/inicio");
+    await expect(outra.getByRole("heading", { name: "Início", exact: true })).toBeVisible();
+  } finally {
+    await outra.close();
+  }
+});
+
+test("primeiro acesso: Agora não também retorna à obra, sem criar uma avaliação", async ({ page }) => {
+  const email = emailNovo();
+  const caminho = "/obra/tmdb-filme-603";
+  await page.goto(caminho);
+  await page.getByRole("link", { name: "Entrar para adicionar ao backlog" }).click();
+  const cadastro = page.getByRole("link", { name: "Criar conta" });
+  await expect(cadastro).toHaveAttribute("href", "/criar-conta?proximo=" + encodeURIComponent(caminho));
+  await cadastro.click();
+  await expect(page.getByText(/Depois do primeiro acesso/)).toBeVisible();
+  await preencherEEnviar(page, email, "Criar conta");
+  await expect(page.getByRole("heading", { name: "Confirme seu e-mail" })).toBeVisible();
+  await page.goto(await linkDoEmail(email));
+  await esperarResponder(page, ".primeira-locacao");
+  await page.getByRole("button", { name: "Agora não" }).click();
+  await expect(page).toHaveURL(caminho, { timeout: 15000 });
+  await expect(page.getByRole("button", { name: "Escrever avaliação" })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});

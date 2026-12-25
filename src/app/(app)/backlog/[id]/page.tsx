@@ -131,7 +131,7 @@ async function ItemDeQuemEntrou({ params }: Pick<PageProps<"/backlog/[id]">, "pa
             <MudarStatus item={item} questsDesfeitas={questsDesfeitas} metaDesfeita={metaDesfeita} />
           </AvisoDeXpDaPagina>
         </div>
-        <Painel obra={item} entrou favorito={item.favorito} semCompartilhar={item.status === "concluido"} />
+        <Painel obra={item} conta={conta} favorito={item.favorito} semCompartilhar={item.status === "concluido"} />
         <Diario item={item} />
       </CadernoDaObra>
     </article>

@@ -11,15 +11,15 @@ import daObra from "./FichaDaObra.module.css";
 
 type Props = {
   obra: ResultadoDaBusca;
-  entrou: boolean;
-  inicial?: { perfil?: string; conversa?: string };
+  conta?: string;
+  inicial?: { perfil?: string; conversa?: string; escrever?: boolean };
   favorito?: boolean;
   /** O que dá para fazer com a obra: adicionar, abrir a do backlog ou entrar. */
   children: ReactNode;
 };
 
 /** A ficha de uma obra sem nada do backlog de ninguém: no link público e na Busca de quem entrou. */
-export function FichaDaObra({ obra, entrou, inicial, favorito, children }: Props) {
+export function FichaDaObra({ obra, conta, inicial, favorito, children }: Props) {
   const { id, midia, titulo } = obra;
   const info = INFO_DAS_MIDIAS[midia];
   return (
@@ -45,7 +45,7 @@ export function FichaDaObra({ obra, entrou, inicial, favorito, children }: Props
         </Suspense>
         {children}
       </div>
-      <Painel obra={obra} entrou={entrou} inicial={inicial} favorito={favorito} />
+      <Painel obra={obra} conta={conta} inicial={inicial} favorito={favorito} />
     </article>
   );
 }

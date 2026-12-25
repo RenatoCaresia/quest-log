@@ -27,7 +27,8 @@ async function Publica({ params, searchParams }: Props) {
   if (!midia) notFound();
   const supabase = await criarClienteDoServidor();
   const [sessao, catalogo] = await Promise.all([supabase.auth.getClaims(), doCatalogo(id).catch(() => null)]);
-  const entrou = !!sessao.data?.claims.sub;
+  const conta = sessao.data?.claims.sub;
+  const entrou = !!conta;
   const salvo = entrou ? await buscarItem(supabase, id) : null;
   const meu = salvo && salvo !== "falhou" ? salvo : null;
   const obter = async () => {
@@ -41,7 +42,7 @@ async function Publica({ params, searchParams }: Props) {
   if (!obra) notFound();
   const limpar = (p: string | string[] | undefined) =>
     typeof p === "string" && /^[a-f0-9-]{36}$/i.test(p) ? p : undefined;
-  const inicial = { conversa: limpar(busca.avaliacao), perfil: limpar(busca.perfil) };
+  const inicial = { conversa: limpar(busca.avaliacao), perfil: limpar(busca.perfil), escrever: entrou && busca.escrever === "1" };
   const caminho =
     "/obra/" +
     id +
@@ -58,7 +59,7 @@ async function Publica({ params, searchParams }: Props) {
         </Link>
       </header>
       <main className="mx-auto w-full max-w-[1008px] px-6 pt-6 pb-16 md:px-10 md:pt-12">
-        <FichaDaObra obra={obra} entrou={entrou} inicial={inicial} favorito={meu?.favorito}>
+        <FichaDaObra obra={obra} conta={conta} inicial={inicial} favorito={meu?.favorito}>
           {meu ? (
             <Link href={"/backlog/" + id} className="link-do-inicio">
               Abrir no meu backlog
