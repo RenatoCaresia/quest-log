@@ -514,7 +514,7 @@ test("concluir: no celular, logo depois de concluir, o resultado, a nota, o card
     const partes = {
       resultado: page.locator(".comemoracao"),
       nota: nota(page),
-      card: page.getByRole("button", { name: "Compartilhar", exact: true }),
+      rever: page.getByRole("button", { name: "Assisti de novo" }),
       status: page.getByRole("list", { name: "Status" }),
     };
     for (const [nome, parte] of Object.entries(partes)) {
@@ -523,6 +523,11 @@ test("concluir: no celular, logo depois de concluir, o resultado, a nota, o card
       expect(medida.x, nome).toBeCloseTo(fichaInteira.x, 0);
     }
     expect((await medir(partes.resultado)).width).toBeCloseTo(fichaInteira.width, 0);
+    // O "Compartilhar" ao lado do "Assisti de novo", e os dois juntos com a largura toda (25/12/2026).
+    const [rever, card] = [await medir(partes.rever), await medir(page.getByRole("button", { name: "Compartilhar", exact: true }))];
+    expect(card.y).toBeCloseTo(rever.y, 0);
+    expect(card.x).toBeGreaterThanOrEqual(rever.x + rever.width);
+    expect(card.x + card.width).toBeCloseTo(fichaInteira.x + fichaInteira.width, 0);
   });
 
   await test.step("no computador, o resultado continua na coluna ao lado da capa", async () => {
