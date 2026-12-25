@@ -21,7 +21,7 @@ function montar(opcoes: Partial<Ambiente> = {}) {
   const usuario = userEvent.setup();
   const props = { ...item, ambiente: () => ambiente };
   const tela = render(<CompartilharNosStories {...props} />);
-  const abrir = () => usuario.click(botao("Compartilhar"));
+  const abrir = () => usuario.click(botao("Card para o story"));
   return { usuario, abrir, ambiente, mudarNota: () => tela.rerender(<CompartilharNosStories {...props} nota={7} />) };
 }
 

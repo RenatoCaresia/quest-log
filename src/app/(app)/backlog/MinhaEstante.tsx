@@ -7,6 +7,7 @@ import type { ItemDoBacklog } from "@/lib/backlog/lista";
 import { numeroDaNota } from "@/lib/backlog/nota-na-tela";
 import { voltaDaFicha } from "@/lib/backlog/volta-da-ficha";
 import type { Midia } from "@/lib/busca/resultado";
+import { medirALombada } from "@/lib/quests/estante-do-ano";
 import { CapaVhs } from "../busca/CapaVhs";
 import { INFO_DAS_MIDIAS } from "../busca/midias";
 import { Coracao } from "./Coracao";
@@ -22,10 +23,13 @@ type Props = {
 };
 
 const ORDEM: readonly Midia[] = ["filme", "jogo", "livro", "serie"];
+/** Com esta altura, o título na lombada já se lê. O computador a tem em 1×. */
+const ALTURA_QUE_SE_LE = 220;
 
 /** Só recebe as conclusões que passaram pelos filtros. Cada fileira guarda a sua posição. */
 export function MinhaEstante({ itens, consulta, aoAbrirAFicha }: Props) {
-  const [mapa, mudarMapa] = useState(false);
+  /** O zoom de quem ainda não abriu uma obra. Sem escolha, a estante decide pelo que cabe. */
+  const [descanso, descansar] = useState<0 | 1 | 2 | null>(null);
   const [largura, ajustar] = useState(360);
   const painel = useRef<HTMLDivElement>(null);
   const fileiras = ORDEM.map((midia) => ({
@@ -48,10 +52,15 @@ export function MinhaEstante({ itens, consulta, aoAbrirAFicha }: Props) {
     return () => observador.disconnect();
   }, []);
 
-  const base = Math.min(220, Math.max(54, (largura - 16) / 3.88));
+  const espaco = largura - 16;
+  const base = Math.min(ALTURA_QUE_SE_LE, Math.max(54, espaco / 3.88));
+  // Com poucos títulos, no celular, a estante abre no dobro: tudo continua à vista e dá para ler.
+  const maisCheia = Math.max(0, ...fileiras.map(({ midia, obras }) => obras.reduce((soma, _, i) => soma + medirALombada(midia, i).largura, 0)));
+  const cabeNoDobro = base * 2 <= ALTURA_QUE_SE_LE && maisCheia * base * 2 <= espaco;
+  const parada = descanso === 2 && !cabeNoDobro ? 1 : descanso ?? (cabeNoDobro ? 2 : 1);
   const maximo = Math.max(2, Math.ceil(428 / base));
   const atual = fileiras.find((fileira) => fileira.midia === detalhe?.midia);
-  const zoom = atual && detalhe ? Math.min(detalhe.zoom, maximo) : mapa ? 0 : 1;
+  const zoom = atual && detalhe ? Math.min(detalhe.zoom, maximo) : parada;
   const indice = atual && detalhe ? Math.min(detalhe.indice, atual.obras.length - 1) : 0;
   const obra = atual?.obras[indice];
 
@@ -59,8 +68,8 @@ export function MinhaEstante({ itens, consulta, aoAbrirAFicha }: Props) {
     requestAnimationFrame(() => painel.current?.querySelector<HTMLElement>('[data-fileira="' + midia + '"]')?.focus());
   }
 
-  function ampliar(midia: Midia, posicao: number) {
-    mostrar({ midia, indice: posicao, zoom: Math.max(2, zoom) });
+  function ampliar(midia: Midia, posicao: number, ate = Math.max(2, zoom)) {
+    mostrar({ midia, indice: posicao, zoom: ate });
     if (!atual) focar(midia);
   }
 
@@ -70,15 +79,16 @@ export function MinhaEstante({ itens, consulta, aoAbrirAFicha }: Props) {
   }
 
   function mudarZoom(delta: number) {
-    if (zoom === 2 && delta < 0) {
-      voltar();
-      mudarMapa(false);
+    const novo = zoom + delta;
+    if (novo <= 1) {
+      if (atual) voltar();
+      descansar(novo === 0 ? 0 : 1);
     } else if (atual && detalhe) {
-      mostrar({ ...detalhe, zoom: zoom + delta });
-    } else if (zoom === 1 && delta > 0) {
-      ampliar(fileiras[0].midia, 0);
+      mostrar({ ...detalhe, zoom: novo });
+    } else if (novo === 2 && cabeNoDobro) {
+      descansar(2);
     } else {
-      mudarMapa(delta < 0);
+      ampliar(fileiras[0].midia, 0, novo);
     }
   }
 
@@ -115,7 +125,7 @@ export function MinhaEstante({ itens, consulta, aoAbrirAFicha }: Props) {
       {fileiras.map(({ midia, nome, obras }) => (
         <Prateleira key={midia} largura={largura} base={base} midia={midia} nome={nome} obras={obras}
           oculta={!!atual && atual.midia !== midia}
-          zoom={atual && atual.midia !== midia ? 1 : zoom}
+          zoom={atual && atual.midia !== midia ? 1 : zoom} perto={!!atual}
           selecionada={indice} aoEscolher={(posicao) => ampliar(midia, posicao)} />
       ))}
       {obra && atual && (

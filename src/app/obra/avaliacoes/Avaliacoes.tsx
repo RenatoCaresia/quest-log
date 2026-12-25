@@ -639,7 +639,7 @@ export function Avaliacoes(props: Props) {
             )}
           </div>
           {mural && (
-            <button className="botao botao-principal create push" onClick={() => abrir({ tipo: "escrever" })}>
+            <button className="botao botao-secundario create push" onClick={() => abrir({ tipo: "escrever" })}>
               <Pen />
               {mural.minha ? "Editar avaliação" : "Escrever avaliação"}
             </button>
@@ -673,10 +673,19 @@ export function Avaliacoes(props: Props) {
         )}
         <button
           className="minor"
-          onClick={() => abrir({ tipo: "compartilhar", titulo: obra.titulo, caminho: link(obra.id) })}
+          onClick={async () => {
+            const caminho = link(obra.id);
+            try {
+              await navigator.clipboard.writeText(new URL(caminho, window.location.origin).toString());
+              mensagem("Link copiado.");
+            } catch {
+              // Sem acesso à área de transferência, a janela mostra o link para copiar à mão.
+              abrir({ tipo: "compartilhar", titulo: obra.titulo, caminho });
+            }
+          }}
         >
-          <I nome="compartilhar" tamanho={16} />
-          Compartilhar ficha
+          <I nome="copiar" tamanho={16} />
+          Copiar link
         </button>
         {pilha.map((t, i) => (
           <Janela

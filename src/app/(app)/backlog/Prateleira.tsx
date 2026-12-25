@@ -15,6 +15,8 @@ type Props = {
   obras: ItemDoBacklog[];
   oculta: boolean;
   zoom: number;
+  /** Uma obra está aberta: a fileira segue a escolhida, em vez de rolar. */
+  perto: boolean;
   selecionada: number;
   aoEscolher: (indice: number) => void;
 };
@@ -23,12 +25,11 @@ function limitar(n: number, maximo: number) {
   return Math.max(0, Math.min(n, maximo));
 }
 
-export function Prateleira({ largura, base, midia, nome, obras, oculta, zoom, selecionada, aoEscolher }: Props) {
+export function Prateleira({ largura, base, midia, nome, obras, oculta, zoom, perto, selecionada, aoEscolher }: Props) {
   const faixa = useRef<HTMLButtonElement>(null);
   const [sobre, apontar] = useState<number | null>(null);
   const [inicio, deslocar] = useState(0);
   const arrasto = useRef<{ x: number; base: number; moveu: boolean; id: number } | null>(null);
-  const perto = zoom > 1;
   const mapa = zoom === 0;
   const ultimo = obras.length - 1;
 

@@ -16,7 +16,7 @@ export default function Apresentacao() {
         />
       </h1>
       <p className="max-w-md text-base leading-[1.6] text-texto-2">
-        Filmes, séries, jogos e livros num lugar só, com XP, níveis e conquistas. Em construção.
+        Filmes, séries, jogos e livros num lugar só, com XP, níveis e conquistas.
       </p>
       <div className="flex flex-wrap justify-center gap-4">
         <Link href="/criar-conta" className="botao botao-principal no-underline">

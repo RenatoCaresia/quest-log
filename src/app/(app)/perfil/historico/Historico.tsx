@@ -49,7 +49,7 @@ export function Historico({ dias }: { dias: readonly DiaDoHistorico[] }) {
 
   return (
     <div className={estilos.historico}>
-      <div role="group" aria-label="Mostrar" className={trajetoria.periodos}>
+      <div role="group" aria-label="Mostrar" className={`${trajetoria.periodos} ${estilos.filtros}`}>
         {filtros.map((filtro) => (
           <button key={filtro} type="button" aria-pressed={filtro === recorte.filtro} onClick={() => ir({ filtro, quantas: LINHAS_NO_HISTORICO })}>
             {NOME_DO_FILTRO[filtro]}

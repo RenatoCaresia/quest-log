@@ -108,7 +108,7 @@ test("story: sem entrar, não há card", async ({ request }) => {
   expect((await request.post(`/api/story/${MATRIX.id}`, { data: { frase: "Teste" } })).status()).toBe(401);
 });
 
-const botaoDoCard = (page: Page) => page.getByRole("button", { name: "Compartilhar", exact: true });
+const botaoDoCard = (page: Page) => page.getByRole("button", { name: "Card para o story", exact: true });
 
 async function semViolacoes(page: Page) {
   await esperarOEfeitoDaFita(page);
@@ -145,7 +145,7 @@ test("story: prévia do concluído sem nota, envio só por escolha e download ex
   await page.goto(`/backlog/${MATRIX.id}`);
   await esperarGravar(page, () => mudarStatusPara(page, "Assistindo"));
   const abrir = botaoDoCard(page);
-  const painel = page.getByRole("dialog", { name: "Compartilhar" });
+  const painel = page.getByRole("dialog", { name: "Card para o story" });
   const salvar = painel.getByRole("link", { name: "Salvar imagem" });
   const enviar = painel.getByRole("button", { name: "Compartilhar com…" });
   const imagem = painel.getByRole("img", { name: "Prévia de Matrix" });

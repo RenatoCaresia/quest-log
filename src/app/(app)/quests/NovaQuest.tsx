@@ -122,7 +122,7 @@ function Formulario({ ativas, fuso, agora, criar, aoCriar, aoCancelar }: Require
     <form noValidate onSubmit={enviar} className="flex flex-col gap-4 md:gap-6">
       <fieldset className="m-0 flex flex-col gap-3 border-0 p-0">
         <legend className="mb-3 p-0 text-rotulo font-bold tracking-[3px] text-texto-2 uppercase">Mídia</legend>
-        <div className="flex flex-wrap gap-2">
+        <div className="opcoes-de-midia">
           {OPCOES.map((opcao) => (
             <label key={opcao.rotulo} className="opcao-de-midia">
               <input

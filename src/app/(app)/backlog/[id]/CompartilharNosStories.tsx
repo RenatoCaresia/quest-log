@@ -21,7 +21,7 @@ export function CompartilharNosStories({ ambiente = ambienteDoNavegador, ...item
     <div className="flex flex-col items-start">
       <button type="button" className="botao botao-secundario" aria-haspopup="dialog" onClick={() => setAberto(ambiente())}>
         <IconeCompartilhar />
-        Compartilhar
+        Card para o story
       </button>
       {aberto && <Painel {...item} ambiente={aberto} aoFechar={() => setAberto(null)} />}
     </div>
@@ -52,7 +52,7 @@ function Painel({ idNaFonte, titulo, nota, ambiente, aoFechar }: Item & { ambien
     >
       <div className={estilos.painel}>
         <header className={estilos.topo}>
-          <h2 id={cabecalho} className="m-0 text-subtitulo font-bold">Compartilhar</h2>
+          <h2 id={cabecalho} className="m-0 text-subtitulo font-bold">Card para o story</h2>
           <button type="button" onClick={() => janela.current?.close()} aria-label="Fechar">
             <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
               <path d="m4 4 12 12M16 4 4 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
