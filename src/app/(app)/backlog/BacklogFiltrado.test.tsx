@@ -429,6 +429,44 @@ describe("BacklogFiltrado", () => {
     expect(screen.getByRole("button", { name: "Ampliar Livros" })).toBeVisible();
   });
 
+  // Sem medida, a tela tem 360 px, como um celular: no dobro, cabem 24 filmes à vista (25/12/2026).
+  it.each([
+    [1, "2×"],
+    [24, "2×"],
+    [25, "1×"],
+  ])("backlogFiltrado_EstanteCom%iFilmes_AbreEm%s", (quantos, tamanho) => {
+    // Act
+    abrirEm("/backlog?status=concluido", Array.from({ length: quantos }, (_, i) => item("f-" + i, "Filme " + i, { midia: "filme", status: "concluido" })));
+
+    // Assert
+    expect(within(screen.getByRole("group", { name: "Zoom da estante" })).getByText(tamanho)).toBeVisible();
+    expect(screen.queryByRole("link", { name: /Abrir ficha/ })).not.toBeInTheDocument();
+  });
+
+  it("backlogFiltrado_EstanteComPoucosTitulos_OsBotoesDoZoomPassamPorTodosOsTamanhos", () => {
+    // Arrange
+    abrirEm("/backlog?status=concluido");
+    const zoom = within(screen.getByRole("group", { name: "Zoom da estante" }));
+    const tamanho = () => zoom.getByText(/×|Mapa/).textContent;
+    const menos = () => fireEvent.click(zoom.getByRole("button", { name: "Diminuir zoom" }));
+    const mais = () => fireEvent.click(zoom.getByRole("button", { name: "Aumentar zoom" }));
+
+    // Act / Assert
+    menos();
+    expect(tamanho()).toBe("1×");
+    menos();
+    expect(tamanho()).toBe("Mapa");
+    mais();
+    mais();
+    expect(tamanho()).toBe("2×");
+    expect(screen.queryByRole("link", { name: /Abrir ficha/ })).not.toBeInTheDocument();
+    mais();
+    expect(tamanho()).toBe("3×");
+    expect(screen.getByRole("link", { name: /Abrir ficha/ })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "← Voltar" }));
+    expect(tamanho()).toBe("2×");
+  });
+
   it("backlogFiltrado_VoltaDaEstante_RestauraODestaqueComAFichaFocada", () => {
     // Arrange
     window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;

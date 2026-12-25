@@ -1,6 +1,16 @@
 import { expect, test } from "@playwright/test";
 import { contaComDuna, esperarGravar } from "./apoio/backlog";
 
+test("ficha: copiar o link é um toque só, com o aviso @celular", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await contaComDuna(page);
+  await page.goto("/backlog/ol-OL893415W");
+  await page.getByRole("button", { name: "Copiar link", exact: true }).click();
+  await expect(page.getByText("Link copiado.")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(new URL(await page.evaluate(() => navigator.clipboard.readText())).pathname).toBe("/obra/ol-OL893415W");
+});
+
 test("avaliação pública: só o que publiquei vai para o link, com o spoiler oculto @celular", async ({ page, browser }) => {
   await contaComDuna(page);
   await page.goto("/backlog/ol-OL893415W");
