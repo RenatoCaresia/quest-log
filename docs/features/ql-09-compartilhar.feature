@@ -66,3 +66,19 @@ Funcionalidade: Compartilhar uma conclusão (QL-09)
     Então vejo "Não foi possível preparar a imagem." e "Tentar novamente"
     E uma resposta atrasada não substitui a prévia atual nem reabre o diálogo
     E posso fechar com Escape e voltar ao botão de origem
+
+  # Pedido do Renato em 26/12/2026: todo link de obra chegava como "Avaliações · Quest Log", sem imagem.
+  Regra: o link diz qual é a obra
+    Cenário: Mandar o link de uma obra
+      Quando mando o link de "Interestelar" numa conversa
+      Então a prévia mostra "Interestelar (2014)", que é um filme, e a imagem com a capa
+
+    Cenário: Mandar o link de uma avaliação
+      Então a prévia é a mesma da obra, sem o texto, a nota nem o nome de quem escreveu
+      E uma avaliação com spoiler ou apagada não aparece nela
+
+    Cenário: Obra sem capa
+      Então a imagem mostra a letra da obra no lugar da capa
+
+    Cenário: A fonte não responde
+      Então a prévia mostra só o Quest Log, e a imagem é refeita logo depois

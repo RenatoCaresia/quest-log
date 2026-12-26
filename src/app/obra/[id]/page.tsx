@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -9,10 +10,24 @@ import { ler } from "../avaliacoes/acoes";
 import { midiaDe, doCatalogo } from "./catalogo";
 import { Adicionar } from "./Adicionar";
 import { FichaDaObra } from "./FichaDaObra";
+import { textoDoLink } from "./link";
 
 export const instant = false;
-export const metadata = { title: "Avaliações · Quest Log" };
 type Props = PageProps<"/obra/[id]">;
+
+/** O título da aba e o que o link mostra quando alguém o recebe. A imagem é a de opengraph-image.tsx. */
+export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
+  const { id } = await params;
+  const obra = midiaDe(id) && (await doCatalogo(id));
+  const { titulo, descricao } = textoDoLink(obra);
+  return {
+    title: obra ? `${titulo} · Quest Log` : "Avaliações · Quest Log",
+    description: descricao,
+    openGraph: { title: titulo, description: descricao, siteName: "Quest Log", locale: "pt_BR", type: "website" },
+    twitter: { card: "summary_large_image" },
+  };
+}
+
 export default function Obra(props: Props) {
   return (
     <Suspense fallback={<p className="m-8 text-texto-2">Abrindo a ficha…</p>}>

@@ -1,8 +1,7 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { CardDeStory, nomeDoArquivo, TAMANHO_DO_CARD } from "@/lib/story/card";
 import { LIMITE_DA_FRASE, normalizarFrase } from "@/lib/story/frase";
+import { pecasDaImagem } from "@/lib/story/pecas";
 import { dadosDoCard } from "@/lib/story/servidor";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 
@@ -40,17 +39,10 @@ async function gerar({ params }: Contexto, request?: Request) {
   if (dados === "falhou") return new Response("Não deu para gerar o card agora.", { status: 500, headers: PRIVADO });
 
   try {
-    const [regular, negrito, logo] = await Promise.all([
-      readFile(join(process.cwd(), "src/app/fonts/texgyreadventor-regular.woff")),
-      readFile(join(process.cwd(), "src/app/fonts/texgyreadventor-bold.woff")),
-      readFile(join(process.cwd(), "public/logo.svg"), "base64"),
-    ]);
-    return new ImageResponse(<CardDeStory {...dados} frase={frase} logo={`data:image/svg+xml;base64,${logo}`} />, {
+    const { logo, fonts } = await pecasDaImagem();
+    return new ImageResponse(<CardDeStory {...dados} frase={frase} logo={logo} />, {
       ...TAMANHO_DO_CARD,
-      fonts: [
-        { name: "Adventor", data: regular, weight: 400, style: "normal" },
-        { name: "Adventor", data: negrito, weight: 700, style: "normal" },
-      ],
+      fonts,
       headers: {
         "Content-Disposition": `inline; filename="${nomeDoArquivo(dados.titulo)}"`,
         ...PRIVADO,
