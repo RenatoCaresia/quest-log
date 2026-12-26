@@ -93,7 +93,7 @@ test("cartão: de quem acabou de chegar, editado com a prévia, salvo de uma vez
   await test.step("Minha conta não tem mais o nome nem o avatar", async () => {
     await page.getByRole("link", { name: /Mudar o e-mail ou a senha/ }).click();
     await expect(page).toHaveURL(/\/perfil\/conta$/);
-    await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveText(["E-mail", "Senha", "Meus dados", "Excluir a conta"]);
+    await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveText(["E-mail", "Senha", "Quem vê o quê", "Meus dados", "Excluir a conta"]);
   });
 });
 
