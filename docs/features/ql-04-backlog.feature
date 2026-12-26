@@ -250,6 +250,14 @@ Funcionalidade: Gerenciar o backlog
       E posso arrastar os filmes até o último sem mover os jogos
       E posso afastar para ver a coleção inteira ou ampliar uma lombada e abrir a ficha
 
+    # Escolhido pelo Renato na revisão total, em 25/12/2026.
+    Cenário: Poucos títulos, no celular
+      Dado que todas as prateleiras cabem na tela com o dobro do tamanho
+      Quando abro "Minha estante" no celular
+      Então ela já abre em 2×, com os títulos das lombadas legíveis e nenhuma obra aberta
+      E com mais títulos do que cabem, ela abre em 1×
+      E o "−" e o "+" passam por Mapa, 1× e 2×
+
     Cenário: O ano fica na estante
       Dado que filtrei "Minha estante" por ano
       Quando volto a "Na lista"

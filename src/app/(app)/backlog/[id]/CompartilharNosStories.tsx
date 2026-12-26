@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ambienteDoNavegador, ERRO_DO_CARD, podeCompartilhar, prepararCard, type Ambiente } from "@/lib/story/compartilhar";
 import { LIMITE_DA_FRASE, normalizarFrase } from "@/lib/story/frase";
 import estilos from "./CompartilharNosStories.module.css";
+import daFicha from "./Ficha.module.css";
 
 type Item = { idNaFonte: string; titulo: string; nota: number | null };
 
@@ -18,7 +19,7 @@ function IconeCompartilhar() {
 export function CompartilharNosStories({ ambiente = ambienteDoNavegador, ...item }: Item & { ambiente?: () => Ambiente }) {
   const [aberto, setAberto] = useState<Ambiente | null>(null);
   return (
-    <div className="flex flex-col items-start">
+    <div className={`flex flex-col items-start ${daFicha.compartilhar}`}>
       <button type="button" className="botao botao-secundario" aria-haspopup="dialog" onClick={() => setAberto(ambiente())}>
         <IconeCompartilhar />
         Compartilhar
@@ -135,12 +136,51 @@ function Previa({ idNaFonte, titulo, ambiente, frase }: Pedido) {
         {falha ? (
           <button type="button" className="botao botao-secundario" onClick={repetir}>Tentar novamente</button>
         ) : imagem && <Acoes imagem={imagem} ambiente={ambiente} />}
+        <div className={estilos.segundas}>
+          {imagem && !falha && <a href={imagem.url} download={imagem.arquivo.name}>Salvar imagem</a>}
+          <LinkDaFicha idNaFonte={idNaFonte} titulo={titulo} ambiente={ambiente} />
+        </div>
       </div>
     </>
   );
 }
 
-function Acoes({ imagem: { arquivo, url }, ambiente }: { imagem: Imagem; ambiente: Ambiente }) {
+/** Quem fecha o menu do aparelho não errou. Alguns navegadores entregam a DOMException de outro contexto, sem herdar de Error. */
+function cancelou(causa: unknown) {
+  return !!causa && typeof causa === "object" && "name" in causa && causa.name === "AbortError";
+}
+
+/** O link público da obra, na mesma janela da imagem: a ficha concluída tem um "Compartilhar" só. */
+function LinkDaFicha({ idNaFonte, titulo, ambiente }: Omit<Pedido, "frase">) {
+  const envia = ambiente.noToque === true && typeof ambiente.navegador.share === "function";
+  const [copiado, setCopiado] = useState(false);
+  const [erro, setErro] = useState("");
+
+  async function entregar() {
+    const url = new URL("/obra/" + encodeURIComponent(idNaFonte), window.location.origin).toString();
+    setErro("");
+    setCopiado(false);
+    try {
+      if (envia) await ambiente.navegador.share!({ title: titulo, url });
+      else {
+        await ambiente.copiarTexto!(url);
+        setCopiado(true);
+      }
+    } catch (causa) {
+      if (!cancelou(causa)) setErro(`Copie o link daqui: ${url}`);
+    }
+  }
+
+  return (
+    <>
+      <button type="button" className={estilos.link} onClick={entregar}>{envia ? "Enviar link" : copiado ? "Link copiado" : "Copiar link"}</button>
+      {copiado && <span role="status" className="sr-only">Link copiado.</span>}
+      {erro && <p role="alert">{erro}</p>}
+    </>
+  );
+}
+
+function Acoes({ imagem: { arquivo }, ambiente }: { imagem: Imagem; ambiente: Ambiente }) {
   const enviar = podeCompartilhar(arquivo, ambiente);
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState("");
@@ -159,8 +199,7 @@ function Acoes({ imagem: { arquivo, url }, ambiente }: { imagem: Imagem; ambient
         setCopiado(true);
       }
     } catch (causa) {
-      // Alguns navegadores entregam DOMException de outro contexto, sem herdar de Error.
-      if (causa && typeof causa === "object" && "name" in causa && causa.name === "AbortError") return;
+      if (cancelou(causa)) return;
       setErro(enviar ? "Não foi possível abrir o menu. Tente novamente." : "Não foi possível copiar a imagem.");
     } finally {
       setOcupado(false);
@@ -175,7 +214,6 @@ function Acoes({ imagem: { arquivo, url }, ambiente }: { imagem: Imagem; ambient
           {enviar ? <><IconeCompartilhar />Compartilhar com…</> : "Copiar imagem"}
         </button>
       )}
-      <a href={url} download={arquivo.name}>Salvar imagem</a>
       {copiado && <span role="status" className="sr-only">Imagem copiada.</span>}
     </>
   );

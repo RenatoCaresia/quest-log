@@ -9,6 +9,9 @@ export type Ambiente = {
   buscar: typeof fetch;
   esperarGravacoes: () => Promise<boolean>;
   copiar?: (arquivo: File) => Promise<void>;
+  copiarTexto?: (texto: string) => Promise<void>;
+  /** Com o dedo, o link vai pelo menu do aparelho; com o mouse, é copiado. */
+  noToque?: boolean;
 };
 
 /** A nota vem do banco. A frase nunca vai na URL nem nas anotações do item. */
@@ -43,6 +46,8 @@ export function ambienteDoNavegador(): Ambiente {
     navegador: navigator,
     buscar: (...args) => fetch(...args),
     esperarGravacoes: () => gravacoesDoBacklog.esperar(),
+    copiarTexto: (texto) => navigator.clipboard.writeText(texto),
+    noToque: window.matchMedia("(pointer: coarse)").matches,
   };
   if (navigator.clipboard?.write && typeof ClipboardItem !== "undefined" && ClipboardItem.supports?.("image/png")) {
     ambiente.copiar = (arquivo) => navigator.clipboard.write([new ClipboardItem({ "image/png": arquivo })]);

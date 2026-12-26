@@ -30,7 +30,7 @@ export default function LayoutDaConta({ children }: Readonly<{ children: ReactNo
           Filmes, séries, jogos e livros num lugar só. Cada título que você termina vale XP, você
           sobe de nível e desbloqueia conquistas.
         </p>
-        <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+        <ul className="m-0 flex list-none flex-wrap gap-2 p-0 max-[479px]:grid max-[479px]:grid-cols-2">
           {midias.map(({ nome, midia, fundo }) => (
             <li
               key={midia}

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { linkDoEmail } from "./apoio/mailpit";
-import { desmarcarAConclusao, esperarGravar, esperarOEfeitoDaFita, mudarStatusPara } from "./apoio/backlog";
+import { desmarcarAConclusao, esperarGravar, esperarOEfeitoDaFita, mudarStatusPara, esperarOTitulo } from "./apoio/backlog";
 import { criarContaConfirmada, emailNovo, esperarResponder, preencherEEnviar, sair } from "./apoio/conta";
 
 // O primeiro acesso (S2-01): docs/features/ql-01-conta.feature, regra "o primeiro acesso
@@ -42,6 +42,8 @@ async function violacoes(page: Page) {
     ),
   );
   await esperarOEfeitoDaFita(page);
+  // Depois de uma gravação, o Next tira e põe o título: num computador lento, o axe cairia no meio.
+  await esperarOTitulo(page);
   const resultado = await new AxeBuilder({ page }).withTags(REGRAS).analyze();
   return resultado.violations.map((violacao) => ({ regra: violacao.id, onde: violacao.nodes.map((no) => no.target.join(" ")) }));
 }

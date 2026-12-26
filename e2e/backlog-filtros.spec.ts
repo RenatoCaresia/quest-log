@@ -60,6 +60,12 @@ test("backlog: os filtros de mídia, status, favoritos e ano se combinam e volta
     await page.getByRole("button", { name: "Livros: 1 item" }).click();
     await expect(page).toHaveURL(/\/backlog\?midia=livro&status=concluido$/);
     await expect(page.getByRole("button", { name: "Ampliar Jogos" })).toHaveCount(0);
+    // Com poucos títulos, no celular, ela abre no dobro (25/12/2026).
+    if (noCelular()) {
+      await expect(page.getByText("2×", { exact: true })).toBeVisible();
+      await page.getByRole("button", { name: "Diminuir zoom" }).click();
+    }
+    await expect(page.getByText("1×", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Diminuir zoom" }).click();
     await expect(page.getByText("Mapa", { exact: true })).toBeVisible();
     const livros = page.getByRole("button", { name: "Ampliar Livros" });

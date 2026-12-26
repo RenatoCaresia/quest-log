@@ -100,22 +100,35 @@
   background: var(--cor-da-midia);
   box-shadow: 0 0 10px var(--cor-da-midia);
 }
+/* "Assisti de novo" e "Compartilhar" lado a lado, e os avisos da sessão embaixo dos dois: nada que
+   aparece depois de um toque tira um botão do lugar. */
+.ficha :global(.concluir-e-avaliar) {
+  --vao: var(--espaco-3);
+  display: grid;
+  grid-template-columns: max-content max-content minmax(0, 1fr);
+  grid-auto-flow: row dense;
+  gap: var(--vao) var(--espaco-3);
+}
+.ficha :global(.concluir-e-avaliar) > *, .verDeNovo > :not(button) { grid-column: 1 / -1; min-width: 0; }
+.ficha .verDeNovo { display: contents; }
+/* O aviso vazio não abre espaço: a margem dele desconta o vão da grade. */
+.verDeNovo > :not(button) { margin-top: calc(var(--vao) * -1); }
+.ficha .verDeNovo > button { grid-column: 1; }
+.ficha :global(.concluir-e-avaliar) > .compartilhar { grid-column: 2; }
 @media (width >= 48rem) {
   .ficha { grid-template-columns: minmax(200px, 30%) minmax(0, 1fr); }
   .capa { position: sticky; top: var(--espaco-8); }
   .capa::before { inset: -21%; }
   .ficha :global(.pagina-do-item-corpo) :global(.botao) { letter-spacing: 1.5px; padding-inline: var(--espaco-4); }
-  .ficha :global(.concluir-e-avaliar):not(:has(:global(.comemoracao))) {
-    flex-flow: row wrap;
-    gap: var(--espaco-3);
-  }
-  .ficha :global(.concluir-e-avaliar) > :global(.dar-nota) { flex-basis: 100%; }
 }
 @media (width < 48rem) {
   .ficha { margin-inline: -4px; }
   .ficha h1 { font-size: clamp(22px, 6.6vw, 30px); line-height: 1.12; }
   .ficha :global(.pagina-do-item-topo), .ficha :global(.nota-do-publico), .dados > p { font-size: var(--text-item); }
   .ficha :global(.coracao-da-ficha) { flex: none; margin-right: -8px; }
+  /* No celular, os dois vão de ponta a ponta, na mesma margem dos status, e o nome cabe numa linha. */
+  .ficha :global(.concluir-e-avaliar) { --vao: var(--espaco-4); grid-template-columns: 1fr 1fr; column-gap: var(--espaco-2); }
+  .ficha .verDeNovo > button, .ficha .compartilhar > button { width: 100%; padding-inline: var(--espaco-2); letter-spacing: .6px; white-space: nowrap; }
   .menu > div { gap: var(--espaco-3); }
   .menu > div button { font-size: var(--text-corpo); }
   .menu > .link { font-size: var(--text-detalhe); }

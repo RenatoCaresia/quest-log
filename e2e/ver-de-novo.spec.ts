@@ -46,8 +46,20 @@ test("rever: uma sessão por dia, com Desfazer, e a descoberta no dia certo, só
   await test.step("no dia seguinte, ela entra, sem XP, e dá para desfazer", async () => {
     concluiuOntem(email);
     await page.reload();
+    // O aviso aparece embaixo dos dois botões, sem tirar o "Compartilhar" do lado.
+    const distancia = async () => {
+      const [rever, compartilhar] = [(await botao(page).boundingBox())!, (await page.getByRole("button", { name: "Compartilhar", exact: true }).boundingBox())!];
+      return { x: Math.round(compartilhar.x - rever.x), y: Math.round(compartilhar.y - rever.y) };
+    };
+    // Com o mouse em cima, um botão sobe 3 px: ele sai antes de cada medida, e a chegada da ficha termina.
+    await page.mouse.move(0, 0);
+    await esperarOEfeitoDaFita(page);
+    await expect.poll(async () => (await distancia()).y).toBe(0);
+    const antes = await distancia();
     await esperarGravar(page, () => botao(page).click());
     await expect(page.getByText("A sessão de hoje foi registrada.")).toBeVisible();
+    await page.mouse.move(0, 0);
+    await expect.poll(distancia).toEqual(antes);
     await expect(page.locator(".comemoracao")).toHaveCount(0);
     expect(await page.content()).not.toMatch(/conquista/i);
     await semViolacoes(page);

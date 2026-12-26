@@ -10,6 +10,17 @@ Funcionalidade: Compartilhar uma conclusão (QL-09)
     Quando desmarco a conclusão
     Então a ação desaparece
 
+  # Pedido do Renato em 25/12/2026: compartilhar continua como estava, sem dois botões na mesma ficha.
+  Cenário: Um "Compartilhar" só na ficha concluída
+    Quando abro "Compartilhar"
+    Então vejo a imagem com as ações dela e, ao lado de "Salvar imagem", o link da ficha
+    E com o dedo, "Enviar link" abre o menu do aparelho, e com o mouse, "Copiar link" copia na hora
+    E se o navegador não deixar copiar, a janela mostra o endereço
+    E as avaliações não repetem o "Compartilhar ficha"
+
+  Cenário: A obra que ainda não concluí
+    Então o "Compartilhar ficha" continua embaixo das avaliações, com o link público
+
   Cenário: A imagem é privada e reflete a última nota gravada
     Quando toco em "Compartilhar" enquanto a nota está sendo gravada
     Então vejo "Preparando imagem…" até a gravação e a geração terminarem

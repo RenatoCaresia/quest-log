@@ -51,13 +51,18 @@ function Leitura({ item }: { item: ItemDoBacklog }) {
   );
 }
 
+/** O filme que a pessoa ainda está vendo, ou pausou, não fica no passado. */
+function ondeViu({ status }: ItemDoBacklog) {
+  return status === "em_andamento" || status === "pausado" ? "Onde assisto" : "Onde assisti";
+}
+
 function Sessoes({ item }: { item: ItemDoBacklog }) {
   const { caderno, fuso } = useCaderno();
   const dias = item.status === "concluido" ? [diaDoStatus(item, fuso), ...caderno.repeticoes].sort() : [];
   const ultima = dias.at(-1);
   return (
     <div>
-      <strong>{dias.length > 0 && (dias.length === 1 ? "1 sessão" : dias.length + " sessões") + " · "}{caderno.escolha || "Onde assisti"}</strong>
+      <strong>{dias.length > 0 && (dias.length === 1 ? "1 sessão" : dias.length + " sessões") + " · "}{caderno.escolha || ondeViu(item)}</strong>
       {ultima && dias.length > 1 && <small>Última sessão em {dataDoDia(ultima, { agora: new Date(), fuso })}</small>}
     </div>
   );
@@ -83,7 +88,7 @@ export function ResumoDaObra({ item }: { item: ItemDoBacklog }) {
             if (await atualizar({ acao: "escolher", escolha }, origem)) janela.current?.close();
           }}>
             <label className="campo">
-              <span className="campo-rotulo">{livro ? "Formato" : "Onde assisti"}</span>
+              <span className="campo-rotulo">{livro ? "Formato" : ondeViu(item)}</span>
               <select className="campo-input" name="escolha" disabled={gravando} defaultValue={caderno.escolha}>
                 <option value="">Não informado</option>
                 {opcoes.map((opcao) => <option key={opcao}>{opcao}</option>)}

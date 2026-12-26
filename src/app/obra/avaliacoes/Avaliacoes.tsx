@@ -19,7 +19,15 @@ type Tela =
   | { tipo: "entrar"; escrever?: boolean }
   | { tipo: "opcoes" | "excluir" | "denunciar"; linha: Linha }
   | { tipo: "compartilhar"; caminho: string; titulo: string };
-type Props = { obra: Obra; conta?: string; favorito?: boolean; inicial?: Destino; mural: Mural | null };
+type Props = {
+  obra: Obra;
+  conta?: string;
+  favorito?: boolean;
+  inicial?: Destino;
+  mural: Mural | null;
+  /** A ficha concluída já tem o "Compartilhar" dela, com a imagem e o link. */
+  semCompartilhar?: boolean;
+};
 type Controles = Props & {
   entrou: boolean;
   abrir: (t: Tela) => void;
@@ -602,7 +610,7 @@ function Folha({ tela, conversa }: { tela: Tela; conversa?: string }) {
   }
 }
 export function Avaliacoes(props: Props) {
-  const { obra, conta, inicial } = props;
+  const { obra, conta, inicial, semCompartilhar } = props;
   const entrou = !!conta;
   const [mural, atualizar] = useState(props.mural),
     [filtro, filtrar] = useState<Filtro>("Todas");
@@ -715,7 +723,7 @@ export function Avaliacoes(props: Props) {
             )}
           </div>
           {mural && (
-            <button className="botao botao-principal create push" onClick={() => abrir({ tipo: "escrever" })}>
+            <button className="botao botao-secundario create push" onClick={() => abrir({ tipo: "escrever" })}>
               <Pen />
               {mural.minha ? "Editar avaliação" : "Escrever avaliação"}
             </button>
@@ -747,13 +755,15 @@ export function Avaliacoes(props: Props) {
             </button>
           </p>
         )}
-        <button
-          className="minor"
-          onClick={() => abrir({ tipo: "compartilhar", titulo: obra.titulo, caminho: link(obra.id) })}
-        >
-          <I nome="compartilhar" tamanho={16} />
-          Compartilhar ficha
-        </button>
+        {!semCompartilhar && (
+          <button
+            className="minor"
+            onClick={() => abrir({ tipo: "compartilhar", titulo: obra.titulo, caminho: link(obra.id) })}
+          >
+            <I nome="compartilhar" tamanho={16} />
+            Compartilhar ficha
+          </button>
+        )}
         {pilha.map((t, i) => t.tipo === "escrever" && conta ? (
           <Editor conta={conta} key={t.tipo + i} titulo={titulos.escrever} sair={() => { if (!trava.current) telas([]); }}
             voltar={i ? fechar : undefined} aviso={aviso} />

@@ -6,6 +6,20 @@
   gap: var(--espaco-6);
 }
 
+/* No celular, os cinco filtros cabem numa linha só. */
+@media (width < 48rem) {
+  .historico .filtros {
+    justify-content: space-between;
+    column-gap: var(--espaco-1);
+  }
+}
+
+@media (width < 24rem) {
+  .historico .filtros button {
+    font-size: var(--text-detalhe);
+  }
+}
+
 .vazio {
   margin: 0;
   color: var(--color-texto-2);

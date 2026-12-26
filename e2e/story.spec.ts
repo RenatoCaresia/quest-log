@@ -151,15 +151,21 @@ test("story: prévia do concluído sem nota, envio só por escolha e download ex
   const imagem = painel.getByRole("img", { name: "Prévia de Matrix" });
 
   await expect(abrir).toHaveCount(0);
+  const daFicha = page.getByRole("button", { name: "Compartilhar ficha" });
+  await expect(daFicha).toBeVisible();
   await esperarGravar(page, () => concluirPelaFicha(page, "Marcar como assistido"));
   await expect(page.getByRole("heading", { name: "Filme concluído" })).toBeVisible();
   await expect(abrir).toBeVisible();
+  // Um "Compartilhar" só: o link da ficha está na mesma janela.
+  await expect(daFicha).toHaveCount(0);
+  expect(await abrir.evaluate((e) => e.scrollWidth <= e.clientWidth && e.clientHeight < 50), "o nome numa linha só").toBe(true);
   await expect(painel).toHaveCount(0);
   await semViolacoes(page);
   await abrir.click();
   await expect(imagem).toBeVisible({ timeout: 30000 });
   await expect(salvar).toHaveAttribute("href", (await imagem.getAttribute("src"))!);
   await expect(painel.getByRole("button", { name: "Fechar" })).toBeFocused();
+  await expect(painel.getByRole("button", { name: celular ? "Enviar link" : "Copiar link" })).toBeVisible();
   await semViolacoes(page);
   await testInfo.attach("prévia", { body: await page.screenshot(), contentType: "image/png" });
   if (celular) {

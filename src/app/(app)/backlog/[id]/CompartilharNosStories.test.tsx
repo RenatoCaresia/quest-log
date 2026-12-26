@@ -92,6 +92,32 @@ describe("CompartilharNosStories", () => {
     expect(copiar).toHaveBeenCalledWith(vi.mocked(URL.createObjectURL).mock.calls[0][0]);
   });
 
+  it("compartilharNosStories_LinkComOMouse_CopiaOEnderecoPublico", async () => {
+    const copiarTexto = vi.fn(async () => {});
+    const { abrir, usuario } = montar({ copiarTexto });
+    await abrir();
+    await usuario.click(botao("Copiar link"));
+    expect(copiarTexto).toHaveBeenCalledWith("http://localhost:3000/obra/tmdb-filme-603");
+    expect(botao("Link copiado")).toBeVisible();
+  });
+
+  it("compartilharNosStories_LinkComODedo_AbreOMenuDoAparelhoSemAImagem", async () => {
+    const share = vi.fn(async () => {}).mockRejectedValueOnce(new DOMException("cancelou", "AbortError"));
+    const { abrir, usuario } = montar({ navegador: { canShare: () => true, share }, noToque: true });
+    await abrir();
+    await usuario.click(botao("Enviar link"));
+    expect(screen.queryByRole("alert")).toBeNull();
+    await usuario.click(botao("Enviar link"));
+    expect(share).toHaveBeenLastCalledWith({ title: "Matrix", url: "http://localhost:3000/obra/tmdb-filme-603" });
+  });
+
+  it("compartilharNosStories_LinkNaoCopiou_MostraOEnderecoParaCopiarAMao", async () => {
+    const { abrir, usuario } = montar({ copiarTexto: async () => { throw new Error(); } });
+    await abrir();
+    await usuario.click(botao("Copiar link"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("http://localhost:3000/obra/tmdb-filme-603");
+  });
+
   it("compartilharNosStories_FalhaAoGerar_TentaDeNovoESoOfereceSalvarQuandoNecessario", async () => {
     const buscar = vi.fn(async () => png()).mockResolvedValueOnce(new Response(null, { status: 500 }));
     const { abrir, usuario } = montar({ buscar, navegador: {} });

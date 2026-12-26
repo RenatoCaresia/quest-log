@@ -112,7 +112,7 @@ export function Concluir({ item, concluir = mudarStatusDoItem }: { item: Pick<It
   // A pergunta do fim do progresso já conclui: o botão espera por ela (24/12/2026).
   if (pergunta === "fim") return null;
 
-  const classe = concluirEhOPrincipal(item.midia) ? "botao botao-principal" : "botao botao-secundario";
+  const classe = concluirEhOPrincipal(item.midia) ? "botao botao-principal" : "botao botao-secundario max-md:w-full";
   return (
     <div className="flex flex-col items-start gap-3">
       {!perguntando && (

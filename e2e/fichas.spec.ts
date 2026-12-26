@@ -25,7 +25,7 @@ test("fichas: diário na conta, histórico, edição e exclusão sem campanha no
   const botao = (name: string) => page.getByRole("button", { name, exact: true });
   await abrir(page, filme, "Assistindo");
   await botao("Editar").click();
-  await page.getByLabel("Onde assisti").selectOption({ label: "Cinema" });
+  await page.getByLabel("Onde assisto").selectOption({ label: "Cinema" });
   // A opção do select também contém "Cinema" até o evento close desmontar a janela.
   const fechar = async (nome: string) => {
     if (nome === "Cancelar") await botao(nome).click();

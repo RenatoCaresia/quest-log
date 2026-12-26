@@ -1676,6 +1676,29 @@ body {
     list-style: none;
   }
 
+  /* No celular, as opções não cabem numa linha, e nenhuma sobra sozinha na de baixo: as duas do
+     concluído e as quatro ficam duas a duas, e as cinco de um pausado, três e duas. */
+  @media (width < 48rem) {
+    .opcoes-de-status {
+      width: 100%;
+    }
+
+    .opcoes-de-status:has(> :is(:nth-child(2), :nth-child(4)):last-child) {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .opcoes-de-status > li {
+      flex: 1 1 auto;
+    }
+
+    .opcoes-de-status .opcao-de-status {
+      width: 100%;
+      justify-content: center;
+      padding-inline: var(--espaco-2);
+    }
+  }
+
   .opcao-de-status {
     display: inline-flex;
     min-height: 44px;
@@ -2037,9 +2060,28 @@ body {
   }
 
   /* A mídia da nova quest: um rádio de verdade, com cara de pílula. */
+  .opcoes-de-midia {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-2);
+  }
+
+  /* No celular, as quatro mídias numa linha e "Qualquer uma" na de baixo, inteira. */
+  @media (width < 48rem) {
+    .opcoes-de-midia {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(max-content, 1fr));
+    }
+
+    .opcoes-de-midia > :last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
   .opcao-de-midia {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     min-height: 44px;
     padding: 0 14px;
     border: 2px solid var(--color-borda-forte);
