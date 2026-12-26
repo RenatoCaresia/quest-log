@@ -17,7 +17,18 @@ const abas = [
  * volta para o topo, porque as duas ficam no mesmo lugar.
  */
 export function Abas(props: AbasProps) {
-  return <Suspense fallback={<Links {...props} sufixo="" />}><AbasComDestino {...props} /></Suspense>;
+  // Reserve a altura das abas. Um link provisório sem o destino perde a obra
+  // ou o convite se a pessoa tocar antes de o navegador ler o endereço.
+  const espacoDasAbas = (
+    <div aria-hidden="true" className="rounded-xl bg-fundo p-1">
+      <div className="h-11" />
+    </div>
+  );
+  return (
+    <Suspense fallback={espacoDasAbas}>
+      <AbasComDestino {...props} />
+    </Suspense>
+  );
 }
 
 function AbasComDestino(props: AbasProps) {
