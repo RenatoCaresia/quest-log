@@ -17,7 +17,7 @@ export type DadosDoCard = {
 };
 
 /* eslint-disable @next/next/no-img-element -- o ImageResponse do Next desenha elementos img com dados locais. */
-function Capa({ capa, largura, altura, titulo }: { capa: string | null; largura: number; altura: number; titulo: string }) {
+export function Capa({ capa, largura, altura, titulo }: { capa: string | null; largura: number; altura: number; titulo: string }) {
   return (
     <div style={{ display: "flex", width: largura, height: altura, position: "relative" }}>
       <img src={faixasNeon(largura)} width={largura + 180} height={260} alt="" style={{ position: "absolute", left: -90, top: altura - 90 }} />
