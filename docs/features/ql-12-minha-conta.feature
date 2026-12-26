@@ -180,6 +180,7 @@ Funcionalidade: Minha conta
       Quando toco em "O que publiquei"
       Então vejo cada um com a obra, o tipo e o dia, do mais novo para o mais antigo
       E, ao tocar, abro a conversa na obra, onde edito ou excluo
+      E, se eu excluir e voltar, a lista já está sem ela, com a janela fechada
 
   # ---------- Segunda fatia: nome e avatar (no cartão do Perfil desde 21/12/2026) ----------
 

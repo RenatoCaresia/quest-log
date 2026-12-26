@@ -57,6 +57,8 @@ export async function agir(acao: Acao) {
   const deuCerto = (await consultar<boolean>({ ...acao })) === true;
   // O Perfil diz quem vê os favoritos e as fotos: muda com a privacidade, a primeira amizade e a última.
   if (deuCerto && ["privacidade", "quem_ve_fotos", "aceitar", "remover", "bloquear"].includes(acao.tipo)) revalidatePath("/perfil");
+  // E Minha conta, no "Quem vê o quê".
+  if (deuCerto && ["privacidade", "quem_ve_fotos"].includes(acao.tipo)) revalidatePath("/perfil/conta");
   return deuCerto;
 }
 

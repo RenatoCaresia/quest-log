@@ -87,4 +87,28 @@ test("quem vê o quê: antes de publicar, em Minha conta e igual ao que o visita
       await visitante.close();
     }
   });
+
+  await test.step("apagar e voltar: Minha conta já está em dia", async () => {
+    const conversa = page.getByRole("dialog");
+    await conversa.getByRole("button", { name: "Opções da avaliação" }).click();
+    await page.getByRole("button", { name: "Excluir avaliação" }).click();
+    await esperarGravar(page, () => page.getByRole("button", { name: "Confirmar exclusão" }).click());
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/perfil\/conta$/);
+    await expect(quem).toContainText("Nada ainda.");
+    await expect(page.getByRole("button", { name: /O que publiquei/ })).toHaveCount(0);
+  });
+
+  await test.step("mudar a Privacidade e voltar: a parte dos amigos acompanha", async () => {
+    await quem.getByRole("link", { name: "Mudar o que os amigos veem" }).click();
+    const notas = page.getByRole("checkbox", { name: "Notas", exact: true });
+    // A caixa só muda depois de o servidor confirmar.
+    await esperarGravar(page, () => notas.click());
+    await expect(notas).not.toBeChecked();
+    await expect(notas).toBeEnabled();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/perfil\/conta$/);
+    await expect(quem).toContainText("O seu cartão e a sua atividade: obras iniciadas e concluídas, quests, níveis e favoritos.");
+  });
 });

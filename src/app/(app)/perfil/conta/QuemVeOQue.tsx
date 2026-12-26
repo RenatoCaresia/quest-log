@@ -47,7 +47,8 @@ export function QuemVeOQue({ ve, cartao, publicacoes }: Props) {
               <ul className={estilos.publicacoes}>
                 {publicacoes?.map(({ id, titulo, tipo, texto, dia, endereco }) => (
                   <li key={id}>
-                    <Link href={endereco}>
+                    {/* O Next guarda esta tela como ela estava: sem fechar, a janela continuaria aberta na volta. */}
+                    <Link href={endereco} onClick={() => janela.current?.close()}>
                       <span>
                         <strong>{titulo}</strong>
                         <small>{tipo} · {dia}</small>
