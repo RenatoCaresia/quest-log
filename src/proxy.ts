@@ -12,6 +12,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Não roda para arquivos estáticos: código do Next, otimização de imagens e imagens.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  // Não roda para arquivos estáticos: código do Next, otimização de imagens e imagens. Nem para a imagem
+  // do link de uma obra, que é pública e fica em cache: ela não pode levar o cookie de ninguém.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*/opengraph-image$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
 };
