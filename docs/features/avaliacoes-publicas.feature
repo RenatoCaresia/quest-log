@@ -13,6 +13,7 @@ Funcionalidade: Avaliações públicas nas fichas das quatro mídias
     E posso editar ou excluir minha publicação sem mexer no diário
     E nada do que já estava salvo vira uma publicação
 
+  # Quem lê o quê, no editor e em Minha conta: docs/features/ql-12-minha-conta.feature (26/12/2026).
   Cenário: Descobrir avaliações
     Quando vejo todas, encontro primeiro minha avaliação e as dos amigos aceitos
     Então também posso filtrar por amigos, populares ou recentes

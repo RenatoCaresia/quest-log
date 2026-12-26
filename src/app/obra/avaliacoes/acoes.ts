@@ -1,4 +1,7 @@
 "use server";
+import { contaDeQuemEntrou } from "@/lib/conta/servidor";
+import { cartaoPublico } from "@/lib/conta/visibilidade";
+import { xpTotal } from "@/lib/progressao/servidor";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import type { Acao, Consulta, Conversa, Mural, Visita } from "./tipos";
 
@@ -16,6 +19,13 @@ export async function ler({
   const supabase = await criarClienteDoServidor();
   const { data, error } = await supabase.rpc("avaliacoes_ler", { pedido: { obra, pagina, filtro, perfil, conversa } });
   return error ? null : data;
+}
+
+/** O cartão de quem entrou como um visitante o vê, para a prévia antes de publicar. */
+export async function meuCartaoPublico() {
+  const supabase = await criarClienteDoServidor();
+  const [{ cartao }, xp] = await Promise.all([contaDeQuemEntrou(), xpTotal(supabase)]);
+  return cartao && xp !== null ? { cartao: cartaoPublico(cartao), xp } : null;
 }
 
 export async function agir(pedido: Acao): Promise<boolean> {

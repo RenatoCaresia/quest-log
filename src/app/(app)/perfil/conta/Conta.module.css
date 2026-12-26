@@ -25,6 +25,10 @@
   .partes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .parte[data-inteira] {
+    grid-column: 1 / -1;
+  }
 }
 
 /* O que se perde ao excluir a conta. */

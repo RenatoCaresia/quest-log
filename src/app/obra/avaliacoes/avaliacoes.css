@@ -819,3 +819,9 @@ html:has(.ql-avaliacoes dialog[open]) {
 .ql-avaliacoes .popup .respond textarea {
   scroll-margin-top: 100px;
 }
+.ql-avaliacoes .quem {
+  display: grid;
+  gap: 4px;
+  border-top: 1px solid var(--edge);
+  padding-top: 8px;
+}
