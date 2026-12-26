@@ -1,0 +1,14 @@
+/* No celular, o cartão pequeno esconde a biografia (Cartao.module.css), e ela vem embaixo dele. */
+.biografia {
+  display: none;
+  margin: 0;
+  font-size: var(--text-item);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+@media (width < 48rem) {
+  .biografia {
+    display: block;
+  }
+}

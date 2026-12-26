@@ -23,6 +23,7 @@ export const icones = {
   envelope: "M3 5h18v14H3zM3 6l9 7 9-7",
   info: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 11v6M12 7.5v.5",
   alerta: "M12 3 2 20h20zM12 10v4M12 17v.01",
+  globo: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM3.5 12h17M12 3c-4.5 5-4.5 13 0 18M12 3c4.5 5 4.5 13 0 18",
   cadeado: "M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3M12 15v2",
   mais: "M12 5v14M5 12h14",
   certo: "M5 12l5 5 9-10",

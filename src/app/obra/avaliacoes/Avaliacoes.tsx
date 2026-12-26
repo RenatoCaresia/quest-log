@@ -2,10 +2,12 @@
 import { useState, useRef, useEffect, createContext, useContext } from "react";
 import Image from "next/image";
 import { Icone as I } from "@/components/Icone";
+import { QuemVe } from "@/components/QuemVe";
 import { Cartao } from "@/app/(app)/perfil/Cartao";
 import { marcarFavoritoDoItem } from "@/lib/backlog/acoes";
 import { agir, ler } from "./acoes";
 import { Compartilhar, Heart, Icon, Janela, Mensagem, Pen, Pessoa, Selector, Star, dec, num } from "./Pecas";
+import { MeuCartao } from "./MeuCartao";
 import type { Acao, Consulta, Conversa, Filtro, Linha, Mural, Visita, Pagina } from "./tipos";
 import { chaveDoRascunho, guardar, recuperar, type Rascunho } from "./rascunho";
 import "./avaliacoes.css";
@@ -15,7 +17,7 @@ type Destino = { perfil?: string; conversa?: string; escrever?: boolean };
 type Tela =
   | { tipo: "perfil"; id: string }
   | { tipo: "conversa"; id: string }
-  | { tipo: "escrever" | "notas" }
+  | { tipo: "escrever" | "notas" | "cartao" }
   | { tipo: "entrar"; escrever?: boolean }
   | { tipo: "opcoes" | "excluir" | "denunciar"; linha: Linha }
   | { tipo: "compartilhar"; caminho: string; titulo: string };
@@ -114,7 +116,7 @@ function usePaginas<T extends Pagina>(pedido: Consulta, inicio: T | null, versao
 function Editor({ titulo, sair, voltar, aviso, conta }: {
   conta: string; titulo: string; sair: () => void; voltar?: () => void; aviso: string;
 }) {
-  const { mural, obra, favorito, salvar, ocupado, avisar } = usePainel();
+  const { mural, obra, favorito, salvar, ocupado, avisar, abrir } = usePainel();
   const minha = mural?.minha;
   const chave = chaveDoRascunho(conta, obra.id, minha?.id);
   const original = { texto: minha?.texto ?? "", nota: minha?.nota ?? 0, spoiler: !!minha?.spoiler };
@@ -221,10 +223,22 @@ function Editor({ titulo, sair, voltar, aviso, conta }: {
             <input type="checkbox" checked={spoiler} onChange={(e) => mudar({ spoiler: e.target.checked })} />
             Contém spoiler
           </label>
-          <p className="hint">
-            Qualquer pessoa poderá ver sua avaliação e seu cartão com nome, @, biografia e nível. Seu diário e sua nota
-            pessoal continuam separados.
-          </p>
+          <section className="quem" aria-label="Quem vê o quê">
+            <div className="split">
+              <strong>Quem vê o quê</strong>
+              <button type="button" className="minor" onClick={() => abrir({ tipo: "cartao" })}>
+                Ver meu cartão
+                <I nome="avancar" tamanho={14} />
+              </button>
+            </div>
+            <QuemVe
+              ve={{
+                todos: <p><strong>Qualquer pessoa</strong>, mesmo sem conta, lê esta avaliação e vê o seu cartão.</p>,
+                amigos: <p><strong>Seus amigos</strong> veem as notas e as conclusões que você deixou em Privacidade.</p>,
+                eu: <p><strong>Só você</strong> lê o seu diário.</p>,
+              }}
+            />
+          </section>
           <button className="botao botao-principal" disabled={ocupado || (!nota && !texto.trim())}>
             {minha ? "Salvar alterações" : "Publicar avaliação"}
           </button>
@@ -492,6 +506,8 @@ function Folha({ tela, conversa }: { tela: Tela; conversa?: string }) {
       return <Perfil id={tela.id} />;
     case "conversa":
       return <ConversaAberta id={tela.id} />;
+    case "cartao":
+      return <MeuCartao />;
     case "compartilhar":
       return <Compartilhar {...tela} />;
     case "entrar":
@@ -699,6 +715,7 @@ export function Avaliacoes(props: Props) {
     denunciar: "Denunciar",
     compartilhar: "Compartilhar",
     perfil: "Perfil público",
+    cartao: "Seu cartão público",
     conversa: obra.titulo,
   };
   const filtros: Filtro[] = entrou ? ["Todas", "Amigos", "Populares", "Recentes"] : ["Todas", "Populares", "Recentes"];
@@ -771,8 +788,10 @@ export function Avaliacoes(props: Props) {
           <Janela
             key={t.tipo + i}
             title={titulos[t.tipo]}
+            // O cartão abre por cima do editor: fechar volta para o que a pessoa estava escrevendo.
             exit={() => {
-              if (!trava.current) telas([]);
+              if (t.tipo === "cartao") fechar();
+              else if (!trava.current) telas([]);
             }}
             back={i ? fechar : undefined}
             toast={i === pilha.length - 1 ? aviso : ""}
