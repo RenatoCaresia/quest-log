@@ -2,6 +2,25 @@ import { expect, test } from "@playwright/test";
 import { esperarResponder } from "./apoio/conta";
 import { contaComDuna, esperarGravar } from "./apoio/backlog";
 
+/** O que um aplicativo de conversa lê para montar a prévia: só a cabeça da página, sem JavaScript. */
+const WHATSAPP = { "user-agent": "WhatsApp/2.23.20.0" };
+const cabecaDe = (html: string) => html.slice(0, html.indexOf("</head>"));
+
+// "o link diz qual é a obra", em docs/features/ql-09-compartilhar.feature.
+test("link da obra: quem recebe vê o título e a imagem, sem entrar", async ({ request }) => {
+  const cabeca = cabecaDe(await (await request.get("/obra/tmdb-filme-603", { headers: WHATSAPP })).text());
+  expect(cabeca).toContain('<meta property="og:title" content="Matrix (1999)"/>');
+  expect(cabeca).toContain('<meta property="og:description" content="Filme. Veja as avaliações');
+
+  const { pathname, search } = new URL(cabeca.match(/<meta property="og:image" content="([^"]+)"/)![1]);
+  const imagem = await request.get(pathname + search);
+  expect(imagem.status()).toBe(200);
+  expect(imagem.headers()["content-type"]).toBe("image/png");
+  // As medidas ficam no começo do PNG.
+  const png = await imagem.body();
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+});
+
 test("avaliação pública: só o que publiquei vai para o link, com o spoiler oculto @celular", async ({ page, browser }) => {
   await contaComDuna(page);
   await page.goto("/backlog/ol-OL893415W");
@@ -29,6 +48,10 @@ test("avaliação pública: só o que publiquei vai para o link, com o spoiler o
   const link = await page.getByRole("textbox", { name: "Link público" }).inputValue();
   expect(new URL(link).pathname).toBe("/obra/ol-OL893415W");
   expect(new URL(link).searchParams.get("avaliacao")).toBeTruthy();
+
+  // A prévia do link não leva nada da avaliação (QL-09).
+  const recebido = await page.request.get(link, { headers: WHATSAPP });
+  expect(cabecaDe(await recebido.text())).not.toMatch(/deserto|revelação|4,5/);
 
   const visitante = await browser.newPage({ viewport: page.viewportSize() });
   try {
