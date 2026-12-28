@@ -5,8 +5,13 @@ import { Suspense } from "react";
 import { AvisoNeutro } from "@/app/(conta)/avisos";
 import { oQueSePerde } from "@/domain/conta/exclusao";
 import { TAMANHO_MINIMO_DA_SENHA } from "@/domain/conta/senha";
+import { atividadeVisivel } from "@/lib/conta/atividade";
+import { publicacoesDeQuemEntrou } from "@/lib/conta/publicacoes";
+import { contaDeQuemEntrou } from "@/lib/conta/servidor";
 import { sessaoEncerrada } from "@/lib/conta/sessao-encerrada";
+import { cartaoPublico, quemVeOQue } from "@/lib/conta/visibilidade";
 import { descobertasDeQuemEntrou } from "@/lib/conquistas/servidor";
+import { escolhaDasFotos } from "@/lib/perfil/fotos";
 import { xpTotal } from "@/lib/progressao/servidor";
 import { criarClienteDoServidor } from "@/lib/supabase/servidor";
 import { EsqueletoDaConta } from "../../esqueletos";
@@ -14,6 +19,7 @@ import { BaixarMeusDados } from "./BaixarMeusDados";
 import { ExcluirConta } from "./ExcluirConta";
 import estilos from "./Conta.module.css";
 import { Parte } from "./Parte";
+import { QuemVeOQue } from "./QuemVeOQue";
 import { TrocarEmail } from "./TrocarEmail";
 import { TrocarSenha } from "./TrocarSenha";
 
@@ -22,7 +28,7 @@ export const metadata: Metadata = { title: "Minha conta · Quest Log" };
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 /**
- * Minha conta (QL-12): o e-mail, a senha, a cópia dos dados e, por último, excluir. O nome e o avatar ficam em
+ * Minha conta (QL-12): o e-mail, a senha, quem vê o quê, a cópia dos dados e, por último, excluir. O nome e o avatar ficam em
  * "Editar perfil" (QL-13). Critérios em docs/features/ql-12-minha-conta.feature.
  */
 export default function PaginaDaConta({ searchParams }: Props) {
@@ -43,11 +49,12 @@ async function ContaDeQuemEntrou({ searchParams }: Props) {
   await connection();
   const { email: veioDoLink } = await searchParams;
   const supabase = await criarClienteDoServidor();
-  const [quem, titulos, xp, descobertas] = await Promise.all([
+  const [quem, titulos, xp, descobertas, visivel] = await Promise.all([
     supabase.auth.getUser(),
     supabase.from("itens_do_backlog").select("id", { count: "exact", head: true }),
     xpTotal(supabase),
     descobertasDeQuemEntrou(supabase),
+    oQueEstaVisivel(supabase),
   ]);
   // A conta acabou de ser excluída, ou a sessão acabou em outro aparelho: a tela de entrar já vem.
   if (sessaoEncerrada(quem)) return <EsqueletoDaConta />;
@@ -74,6 +81,13 @@ async function ContaDeQuemEntrou({ searchParams }: Props) {
           </p>
           <TrocarSenha />
         </Parte>
+        <Parte titulo="Quem vê o quê" inteira>
+          <QuemVeOQue
+            ve={quemVeOQue({ ...visivel, temConquistas: !!descobertas?.length })}
+            cartao={visivel.cartao && xp !== null ? { cartao: cartaoPublico(visivel.cartao), xp } : null}
+            publicacoes={visivel.publicacoes}
+          />
+        </Parte>
         <Parte titulo="Meus dados">
           <p className="m-0 text-corpo leading-[1.6] text-texto-2">
             Um arquivo com tudo o que o app guarda de você: os títulos, as notas, o progresso, o XP, as quests e as metas.
@@ -87,6 +101,25 @@ async function ContaDeQuemEntrou({ searchParams }: Props) {
       </div>
     </div>
   );
+}
+
+/** O que está aberto da conta agora: o cartão, a atividade, a foto e o que foi publicado. */
+async function oQueEstaVisivel(supabase: Awaited<ReturnType<typeof criarClienteDoServidor>>) {
+  const { cartao, fuso } = await contaDeQuemEntrou();
+  const [atividade, fotos, publicacoes] = await Promise.all([
+    atividadeVisivel(supabase),
+    escolhaDasFotos(supabase),
+    publicacoesDeQuemEntrou(supabase, { agora: new Date(), fuso }),
+  ]);
+  const usaFoto = cartao?.avatar === "imagem" || cartao?.fundo === "imagem";
+  return {
+    cartao,
+    publicacoes,
+    publicadas: publicacoes?.length ?? null,
+    temUsuario: !!cartao?.usuario,
+    atividade,
+    foto: usaFoto && fotos ? fotos.quem : undefined,
+  };
 }
 
 /** O que aconteceu com o link da troca de e-mail que acabou de ser aberto (/auth/trocar-email). */

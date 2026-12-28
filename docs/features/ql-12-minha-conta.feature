@@ -152,6 +152,36 @@ Funcionalidade: Minha conta
       Quando alguém tenta excluir a conta da Ana sem ser a Ana
       Então nada é apagado
 
+  # ---------- Quem vê o quê (26/12/2026, item 03 da revisão para o beta) ----------
+
+  Regra: sei quem vê o quê, antes de publicar
+
+    Cenário: Escrever uma avaliação
+      Quando abro "Escrever avaliação"
+      Então leio que qualquer pessoa, mesmo sem conta, lê a avaliação e vê o meu cartão
+      E que os meus amigos veem as notas e as conclusões que deixei em Privacidade
+      E que só eu leio o meu diário
+      E "Publicar avaliação" continua na tela de um celular de 390 × 844, sem rolar
+
+    Cenário: Ver o meu cartão antes de publicar
+      Dado que comecei a escrever uma avaliação
+      Quando toco em "Ver meu cartão"
+      Então vejo o cartão como um visitante o recebe, sem a minha foto, o meu fundo próprio nem o título que escolhi
+      E, ao fechar, volto para o que estava escrevendo
+
+    Cenário: Conferir em Minha conta
+      Quando abro Minha conta
+      Então "Quem vê o quê" diz o que está aberto para qualquer pessoa, para os meus amigos e só para mim
+      E a parte dos amigos acompanha o que escolhi em Privacidade, com o caminho para mudar
+      E, sem nada publicado, leio que nada está aberto ainda
+
+    Cenário: Achar e apagar o que publiquei
+      Dado que publiquei avaliações e comentários
+      Quando toco em "O que publiquei"
+      Então vejo cada um com a obra, o tipo e o dia, do mais novo para o mais antigo
+      E, ao tocar, abro a conversa na obra, onde edito ou excluo
+      E, se eu excluir e voltar, a lista já está sem ela, com a janela fechada
+
   # ---------- Segunda fatia: nome e avatar (no cartão do Perfil desde 21/12/2026) ----------
 
   Regra: o nome é opcional
@@ -171,7 +201,8 @@ Funcionalidade: Minha conta
     Cenário: Onde o nome aparece
       Quando salvo o nome "Ana" no "Editar perfil"
       Então o cartão do Perfil mostra "Ana", e a barra do computador, a inicial "A"
-      E nenhuma outra pessoa vê o meu nome
+      # Desde 22/12/2026, com os amigos e as avaliações públicas, outras pessoas também o veem: a regra
+      # "sei quem vê o quê", abaixo, diz quem.
 
   Regra: o avatar é um desenho do app, e não uma foto
 

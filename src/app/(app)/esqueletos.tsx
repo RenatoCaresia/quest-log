@@ -264,8 +264,9 @@ export function EsqueletoDoPerfil() {
 export function EsqueletoDaConta() {
   return (
     <Esqueleto className={conta.partes}>
-      {vezes(4).map((parte) => (
-        <div key={parte} className={conta.parte}>
+      {vezes(5).map((parte) => (
+        // "Quem vê o quê", no meio, ocupa a linha toda.
+        <div key={parte} className={conta.parte} data-inteira={parte === 2 || undefined}>
           <Bloco largura={120} altura={20} />
           <div className="cartao-de-numero">
             <Bloco largura="80%" altura={48} />
