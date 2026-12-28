@@ -27,15 +27,38 @@ Funcionalidade: Barra do app no celular e no computador
       Quando abro cada página do app
       Então nada rola para o lado
 
-  Regra: no celular, a barra se recolhe suavemente ao descer a página
+  Regra: no celular, a barra se recolhe junto com a rolagem
 
+    # Desde 28/12/2026, a barra acompanha a rolagem. Antes, um gatilho a trocava de tamanho de uma vez.
     Cenário: Ler com mais espaço e voltar a navegar
       Quando desço a página com a busca fechada
-      Então a moldura encolhe 4% na largura e 6% na altura em 300 ms
+      Então a moldura encolhe aos poucos, junto com a página, até 4% na largura e 6% na altura
       E os nomes, a lupa e as áreas de toque mantêm o tamanho
-      Quando subo um pouco ou toco na barra
-      Então a barra volta ao tamanho original e o primeiro toque já funciona
+      Quando subo a página
+      Então a barra cresce na mesma medida, até o tamanho original
+      Quando toco na barra
+      Então ela volta ao tamanho original e o primeiro toque já funciona
       E a barra fica inteira com a busca aberta
+
+    Esquema do Cenário: Parar de rolar no meio do caminho
+      Dado que a barra está inteira
+      Quando desço <distância> px e solto o dedo
+      Então a barra termina <tamanho>
+
+      Exemplos:
+        | distância | tamanho   |
+        | 35        | inteira   |
+        | 36        | recolhida |
+        | 72        | recolhida |
+
+    Cenário: Rolar de uma vez
+      Quando dou um arranco na página
+      Então a barra muda de tamanho sem tranco, em uns 300 ms
+
+    Cenário: O efeito elástico no fim da página
+      Dado que a barra está recolhida
+      Quando a página passa do fim e volta sozinha
+      Então a barra continua recolhida
 
     Cenário: Menos movimento
       Dado que pedi para reduzir o movimento
