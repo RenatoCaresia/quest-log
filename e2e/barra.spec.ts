@@ -78,7 +78,7 @@ test("barra: no celular, só o desenho encolhe e o primeiro toque já navega", {
   await expect(backlog.locator(".fita-tecla")).toHaveCSS("font-size", "12px");
   await expect(barra.getByRole("button", { name: "Mostrar a busca" })).toHaveCSS("height", "44px");
 
-  await page.evaluate(() => window.scrollBy(0, -5));
+  await page.evaluate(() => window.scrollBy(0, -80));
   await expect.poll(medir).toBeCloseTo(largura, 1);
 
   await page.evaluate(() => window.scrollBy(0, 100));

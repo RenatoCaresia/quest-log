@@ -96,6 +96,22 @@ describe("BarraDeFitas ao rolar", () => {
     expect(recolhida()).toBe(1);
   });
 
+  it.each([
+    [35, 0],
+    [36, 1],
+    [72, 1],
+  ])("barraDeFitas_Descer%ipxESoltar_TerminaEm%i", (distancia, esperado) => {
+    // Arrange
+    render(<BarraDeFitas />);
+
+    // Act
+    rolar(distancia);
+    esperarParar();
+
+    // Assert
+    expect(recolhida()).toBe(esperado);
+  });
+
   it("barraDeFitas_SubirPouco_VoltaAFicarMenor_SubirMais_FicaInteira", () => {
     // Arrange
     render(<BarraDeFitas />);
