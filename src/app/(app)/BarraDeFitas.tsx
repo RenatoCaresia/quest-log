@@ -33,6 +33,7 @@ import { NOME_DO_CAMPO } from "./busca/PecasDaBusca";
 import { useBuscaDoApp, useCampoDaBusca } from "./BuscaDoApp";
 import { CarretelVhs } from "./CarretelVhs";
 import { INFO_DAS_TELAS } from "./telas";
+import "./BarraDeFitas.css";
 
 type Gesto = { x0: number; arrastando: boolean };
 type GestoDaLinha = { y0: number; comeco: number; arrastando: boolean };

@@ -24,11 +24,16 @@ const fileira = (container: HTMLElement) => container.querySelector<HTMLElement>
 
 // Critérios em docs/features/s2-02-barra-do-app.feature.
 describe("BarraDeFitas ao rolar", () => {
+  /** O Safari com a barra dele recolhida: a janela cresce 48 px, e o clientHeight continua o de antes. */
+  const JANELA = 698;
+  const FIM_DA_PAGINA = 1650 - JANELA;
+
   beforeEach(() => {
     navegacao.caminho = "/inicio";
     vi.useFakeTimers();
     vi.spyOn(document.documentElement, "scrollHeight", "get").mockReturnValue(1650);
     vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(650);
+    vi.stubGlobal("innerHeight", JANELA);
     vi.stubGlobal("scrollY", 0);
   });
 
@@ -38,66 +43,144 @@ describe("BarraDeFitas ao rolar", () => {
     vi.unstubAllGlobals();
   });
 
+  /** Quanto a barra está recolhida: 0 é o tamanho inteiro, e 1, o menor. */
+  const recolhida = () => Number(screen.getByRole("navigation").style.getPropertyValue("--recolhida"));
+
   function rolar(y: number) {
     vi.stubGlobal("scrollY", y);
     fireEvent.scroll(window);
     act(() => vi.advanceTimersToNextFrame());
   }
 
-  it("barraDeFitas_DescidaEVolta_IgnoraTremoresEAcumulaPassosCurtos", () => {
-    // Arrange
-    render(<BarraDeFitas />);
-    const barra = screen.getByRole("navigation");
+  /** O tamanho da barra em cada quadro, enquanto ninguém rola. */
+  function quadros(quantos: number) {
+    return Array.from({ length: quantos }, () => {
+      act(() => vi.advanceTimersToNextFrame());
+      return recolhida();
+    });
+  }
 
-    // Act / Assert
-    rolar(47);
-    expect(barra).not.toHaveAttribute("data-menor");
-    rolar(48);
-    expect(barra).toHaveAttribute("data-menor");
-    rolar(104);
-    rolar(100);
-    expect(barra).toHaveAttribute("data-menor");
-    rolar(99);
-    expect(barra).not.toHaveAttribute("data-menor");
-    rolar(120);
-    rolar(128);
-    expect(barra).not.toHaveAttribute("data-menor");
-    rolar(129);
-    expect(barra).toHaveAttribute("data-menor");
-  });
+  const esperarParar = () => act(() => vi.advanceTimersByTime(1000));
 
-  it("barraDeFitas_ElasticoNoFimDaPagina_NaoConfundeComSubida", () => {
+  // Bug visto no iPhone em 27/12/2026: mais da metade da mudança cabia num quadro só.
+  it("barraDeFitas_ArrancoRapido_MudaDeTamanhoSemTranco", () => {
     // Arrange
     render(<BarraDeFitas />);
 
     // Act
-    rolar(980);
-    rolar(1020);
-    rolar(1000);
+    rolar(300);
+    const tamanhos = [recolhida(), ...quadros(40)];
 
     // Assert
-    expect(screen.getByRole("navigation")).toHaveAttribute("data-menor");
+    const passos = tamanhos.map((tamanho, i) => tamanho - (tamanhos[i - 1] ?? 0));
+    expect(tamanhos.at(-1)).toBe(1);
+    expect(Math.max(...passos)).toBeLessThan(0.15);
+    expect(Math.min(...passos)).toBeGreaterThanOrEqual(0);
+    expect(passos[0]).toBeLessThan(0.08);
+  });
+
+  it("barraDeFitas_DedoNoMeioDoCaminho_FicaNoMeioAteSoltar", () => {
+    // Arrange
+    render(<BarraDeFitas />);
+    fireEvent.touchStart(window);
+
+    // Act
+    for (let y = 6; y <= 48; y += 6) rolar(y);
+    esperarParar();
+    const comODedo = recolhida();
+    fireEvent.touchEnd(window, { touches: [] });
+    esperarParar();
+
+    // Assert: 48 dos 72 px do caminho
+    expect(comODedo).toBeCloseTo(48 / 72, 5);
+    expect(recolhida()).toBe(1);
+  });
+
+  it.each([
+    [35, 0],
+    [36, 1],
+    [72, 1],
+  ])("barraDeFitas_Descer%ipxESoltar_TerminaEm%i", (distancia, esperado) => {
+    // Arrange
+    render(<BarraDeFitas />);
+
+    // Act
+    rolar(distancia);
+    esperarParar();
+
+    // Assert
+    expect(recolhida()).toBe(esperado);
+  });
+
+  it("barraDeFitas_SubirPouco_VoltaAFicarMenor_SubirMais_FicaInteira", () => {
+    // Arrange
+    render(<BarraDeFitas />);
+    rolar(300);
+    esperarParar();
+
+    // Act / Assert
+    rolar(290);
+    esperarParar();
+    expect(recolhida()).toBe(1);
+    rolar(250);
+    esperarParar();
+    expect(recolhida()).toBe(0);
+  });
+
+  // No mesmo vídeo: no fim da página, a volta do elástico contava como subida, e a barra crescia sozinha.
+  it("barraDeFitas_ElasticoNoFimDaPagina_NaoConfundeComSubida", () => {
+    // Arrange
+    render(<BarraDeFitas />);
+    rolar(FIM_DA_PAGINA);
+    esperarParar();
+
+    // Act
+    rolar(FIM_DA_PAGINA + 23);
+    rolar(FIM_DA_PAGINA + 9);
+    rolar(FIM_DA_PAGINA);
+
+    // Assert
+    expect([recolhida(), ...quadros(30)].every((tamanho) => tamanho === 1)).toBe(true);
   });
 
   it("barraDeFitas_ToqueNaBusca_ExpandeNoPrimeiroToqueEFicaInteira", () => {
     // Arrange
     render(<BarraDeFitas />);
-    const barra = screen.getByRole("navigation");
     rolar(90);
-    expect(barra).toHaveAttribute("data-menor");
+    esperarParar();
+    expect(recolhida()).toBe(1);
 
     // Act
     const linha = screen.getByRole("button", { name: "Mostrar a busca" });
     fireEvent.pointerDown(linha);
-    expect(barra).not.toHaveAttribute("data-menor");
+    esperarParar();
+    expect(recolhida()).toBe(0);
     fireEvent.pointerUp(linha);
     fireEvent.click(linha);
-    act(() => vi.advanceTimersByTime(500));
+    esperarParar();
     rolar(200);
+    esperarParar();
 
     // Assert
     expect(linha).toHaveAttribute("aria-expanded", "true");
-    expect(barra).not.toHaveAttribute("data-menor");
+    expect(recolhida()).toBe(0);
+  });
+
+  it("barraDeFitas_ReduzirMovimento_TrocaDeTamanhoSemAnimar", () => {
+    // Arrange
+    vi.stubGlobal("matchMedia", (consulta: string) =>
+      Object.assign(new EventTarget(), { matches: consulta.includes("reduced-motion"), media: consulta }),
+    );
+    render(<BarraDeFitas />);
+
+    // Act
+    rolar(40);
+    const noMeio = recolhida();
+    esperarParar();
+
+    // Assert
+    expect(noMeio).toBe(0);
+    expect(recolhida()).toBe(1);
   });
 
   it("barraDeFitas_NoComputador_NaoRecolheAoRolar", () => {
@@ -107,9 +190,10 @@ describe("BarraDeFitas ao rolar", () => {
 
     // Act
     rolar(120);
+    esperarParar();
 
     // Assert
-    expect(screen.getByRole("navigation")).not.toHaveAttribute("data-menor");
+    expect(recolhida()).toBe(0);
   });
 });
 

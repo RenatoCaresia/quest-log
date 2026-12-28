@@ -2,7 +2,7 @@ import { useId } from "react";
 
 // Os carretéis da fita VHS da barra do celular (desenho aprovado pelo Renato em 11/12/2026, no
 // pacote quest-log-vhs-360): a janela, o rolo de fita ao fundo e o disco com os cinco recortes, que
-// gira. O giro e o reduzir movimento estão em globals.css (.vhs-esquerda-rotor e .vhs-direita-rotor);
+// gira. O giro e o reduzir movimento estão em BarraDeFitas.css (.vhs-esquerda-rotor e .vhs-direita-rotor);
 // o atributo data-girar na raiz liga o giro, e sem ele o disco para onde estava.
 
 type Lado = "esquerda" | "direita";
