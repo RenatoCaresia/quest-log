@@ -19,7 +19,7 @@ function lerPosicao() {
 
 /**
  * A barra do celular se recolhe junto com a rolagem. O quanto, de 0 a 1, vai para o CSS em
- * --recolhida (globals.css). Só o desenho muda: o primeiro toque ou arrasto continua chegando à
+ * --recolhida (BarraDeFitas.css). Só o desenho muda: o primeiro toque ou arrasto continua chegando à
  * fita ou à busca.
  */
 export function useBarraSuave(caminho: string, ativa: boolean) {
