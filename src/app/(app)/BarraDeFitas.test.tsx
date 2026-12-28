@@ -88,7 +88,7 @@ describe("BarraDeFitas ao rolar", () => {
     for (let y = 6; y <= 48; y += 6) rolar(y);
     esperarParar();
     const comODedo = recolhida();
-    fireEvent.touchEnd(window);
+    fireEvent.touchEnd(window, { touches: [] });
     esperarParar();
 
     // Assert: 48 dos 72 px do caminho

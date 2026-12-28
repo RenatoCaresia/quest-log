@@ -1,84 +1,149 @@
 import { useLayoutEffect, useRef } from "react";
+import { recolherComARolagem, seguirComMola, terminarDeRecolher, type Mola } from "./recolher";
 
-// Limita a posição ao conteúdo. O efeito elástico do Safari nas pontas não é uma mudança de direção.
-function posicao() {
+/** Sem rolar por este tempo, e sem o dedo na tela, a rolagem parou. */
+const PAROU_DE_ROLAR = 120;
+
+/** Um quadro muito atrasado anda só isto, em segundos, para a barra não pular. */
+const QUADRO_MAIS_LONGO = 1 / 30;
+
+/**
+ * Limita a posição ao conteúdo: o efeito elástico do Safari nas pontas não é uma mudança de direção.
+ * Com a barra do Safari recolhida, a janela cresce, e o clientHeight continua o de antes.
+ */
+function lerPosicao() {
   const raiz = document.documentElement;
-  return Math.max(0, Math.min(window.scrollY, raiz.scrollHeight - raiz.clientHeight));
+  const janela = Math.max(raiz.clientHeight, window.innerHeight);
+  return Math.max(0, Math.min(window.scrollY, raiz.scrollHeight - janela));
 }
 
-/** Só o desenho se recolhe. O primeiro toque ou arrasto continua chegando à fita ou à busca. */
+/**
+ * A barra do celular se recolhe junto com a rolagem. O quanto, de 0 a 1, vai para o CSS em
+ * --recolhida (globals.css). Só o desenho muda: o primeiro toque ou arrasto continua chegando à
+ * fita ou à busca.
+ */
 export function useBarraSuave(caminho: string, ativa: boolean) {
   const barra = useRef<HTMLElement>(null);
   const anterior = useRef(caminho);
+  // A mola atravessa a troca de página e a abertura da busca, e a barra cresce de onde está.
+  const mola = useRef<Mola>({ valor: 0, velocidade: 0 });
 
   useLayoutEffect(() => {
     const elemento = barra.current;
     if (!elemento) return;
+    const nav = elemento;
     const mudouDePagina = anterior.current !== caminho;
     anterior.current = caminho;
-    elemento.removeAttribute("data-menor");
-    if (!ativa) return;
 
-    const alvo = elemento;
-    let marco = posicao();
-    let quadro = 0;
-    let tocando = false;
+    const menosMovimento = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const eventos = new AbortController();
+    const { signal } = eventos;
+    let destino = 0;
+    let posicao = lerPosicao();
+    let rolou = false;
+    let tocandoNaBarra = false;
+    let dedoNaTela = false;
     // Ao voltar, a página pode restaurar a posição de leitura.
     let pausaAte = mudouDePagina ? performance.now() + 140 : 0;
+    let quadro = 0;
+    let quadroAnterior: number | null = null;
+    let parada: ReturnType<typeof setTimeout> | undefined;
 
     function medir() {
-      quadro = 0;
-      const y = posicao();
-      if (
-        y <= 20 || tocando || performance.now() < pausaAte ||
+      const agora = lerPosicao();
+      const deslocou = agora - posicao;
+      posicao = agora;
+      const inteira =
+        tocandoNaBarra ||
+        performance.now() < pausaAte ||
         document.querySelector("dialog[open], textarea:focus, input:focus") ||
-        alvo.querySelector(":focus-visible")
-      ) {
-        marco = y;
-        alvo.removeAttribute("data-menor");
-        return;
+        nav.querySelector(":focus-visible");
+      destino = inteira ? 0 : recolherComARolagem(destino, deslocou, posicao);
+    }
+
+    function desenhar(agora: number) {
+      quadro = 0;
+      if (rolou) medir();
+      rolou = false;
+
+      const segundos = quadroAnterior === null ? 1 / 60 : (agora - quadroAnterior) / 1000;
+      quadroAnterior = agora;
+      if (!menosMovimento.matches) {
+        mola.current = seguirComMola(mola.current, destino, Math.min(segundos, QUADRO_MAIS_LONGO));
+      } else if (destino === 0 || destino === 1) {
+        // Sem animação, só os dois tamanhos, e nenhum no meio.
+        mola.current = { valor: destino, velocidade: 0 };
       }
 
-      // Acumula movimentos pequenos desde a última inversão. Subir exige menos esforço que descer.
-      const menor = alvo.hasAttribute("data-menor");
-      marco = menor ? Math.max(marco, y) : Math.min(marco, y);
-      if (menor ? marco - y >= 5 : y >= 48 && y - marco >= 30) {
-        alvo.toggleAttribute("data-menor", !menor);
-        marco = y;
-      }
+      const { valor, velocidade } = mola.current;
+      const andando = !menosMovimento.matches && (valor !== destino || velocidade !== 0);
+      nav.style.setProperty("--recolhida", String(valor));
+      nav.toggleAttribute("data-movendo", andando);
+      if (andando) pedirQuadro();
+      else quadroAnterior = null;
+    }
+
+    function pedirQuadro() {
+      if (!quadro) quadro = requestAnimationFrame(desenhar);
+    }
+
+    function esperarParar() {
+      clearTimeout(parada);
+      parada = setTimeout(() => {
+        if (dedoNaTela) return;
+        destino = terminarDeRecolher(destino);
+        pedirQuadro();
+      }, PAROU_DE_ROLAR);
     }
 
     function rolar() {
-      if (!quadro) quadro = requestAnimationFrame(medir);
+      rolou = true;
+      pedirQuadro();
+      esperarParar();
+    }
+
+    function encostar() {
+      dedoNaTela = true;
+    }
+
+    function levantar(evento: TouchEvent) {
+      dedoNaTela = evento.touches.length > 0;
+      esperarParar();
     }
 
     function expandir() {
       pausaAte = performance.now() + 240;
-      alvo.removeAttribute("data-menor");
-      marco = posicao();
+      destino = 0;
+      posicao = lerPosicao();
+      pedirQuadro();
     }
 
     function tocar() {
-      tocando = true;
+      tocandoNaBarra = true;
       expandir();
     }
 
     function soltar() {
-      if (!tocando) return;
-      tocando = false;
+      if (!tocandoNaBarra) return;
+      tocandoNaBarra = false;
       expandir();
     }
 
-    const eventos = new AbortController();
-    const { signal } = eventos;
-    window.addEventListener("scroll", rolar, { passive: true, signal });
-    alvo.addEventListener("pointerdown", tocar, { capture: true, signal });
-    alvo.addEventListener("focusin", expandir, { signal });
-    alvo.addEventListener("click", expandir, { capture: true, signal });
-    window.addEventListener("pointerup", soltar, { capture: true, signal });
-    window.addEventListener("pointercancel", soltar, { capture: true, signal });
+    if (mola.current.valor !== 0) pedirQuadro();
+    if (ativa) {
+      window.addEventListener("scroll", rolar, { passive: true, signal });
+      window.addEventListener("touchstart", encostar, { passive: true, signal });
+      window.addEventListener("touchend", levantar, { passive: true, signal });
+      window.addEventListener("touchcancel", levantar, { passive: true, signal });
+      nav.addEventListener("pointerdown", tocar, { capture: true, signal });
+      nav.addEventListener("focusin", expandir, { signal });
+      nav.addEventListener("click", expandir, { capture: true, signal });
+      window.addEventListener("pointerup", soltar, { capture: true, signal });
+      window.addEventListener("pointercancel", soltar, { capture: true, signal });
+    }
     return () => {
       eventos.abort();
+      clearTimeout(parada);
       cancelAnimationFrame(quadro);
     };
   }, [ativa, caminho]);
